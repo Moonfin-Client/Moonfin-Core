@@ -9,6 +9,24 @@ enum LayoutScrim { flat, bottom, start, none }
 /// The values a backdrop block's `scrim` option takes.
 const layoutScrims = {'flat', 'bottom', 'start', 'none'};
 
+/// The values a backdrop block's `position` option takes, the align names.
+const layoutPositions = {
+  'topStart',
+  'top',
+  'topEnd',
+  'start',
+  'center',
+  'end',
+  'bottomStart',
+  'bottom',
+  'bottomEnd',
+};
+
+/// The part of the art [block] keeps in view when it's cropped, or null when
+/// it names none.
+AlignmentDirectional? layoutPositionOf(LayoutBlock? block) =>
+    layoutAlignments[block?.options['position']];
+
 /// The scrim [block] asks for, or [fallback] when it names none.
 LayoutScrim layoutScrimOf(LayoutBlock? block, LayoutScrim fallback) =>
     LayoutScrim.values.asNameMap()[block?.options['scrim']] ?? fallback;

@@ -112,7 +112,6 @@ class DetailSeasonsRow extends StatelessWidget {
     final accentTitles = AppColorScheme.accentTitles;
     final watchedBehavior = prefs.get(UserPreferences.watchedIndicatorBehavior);
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final edgeGlow = AppColorScheme.edgeGlow;
     final isMobile = _isCompact(context);
     final desktopScale = _desktopUiScale(prefs: prefs);
     final cardWidth = isMobile ? 120.0 : 150.0 * desktopScale;
@@ -196,7 +195,6 @@ class DetailSeasonsRow extends StatelessWidget {
             ],
             focusColor: focusColor,
             cardFocusExpansion: detailCardFocusExpansion,
-            suppressFocusGlow: edgeGlow,
             isPlayed: season.isPlayed,
             unplayedCount: season.unplayedItemCount,
             watchedBehavior: watchedBehavior,
@@ -438,13 +436,9 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
   Widget build(BuildContext context) {
     final ep = widget.episode;
     final desktopScale = _desktopUiScale();
-    final epNum = ep.indexNumber;
+    final epNum = ep.shortEpisodeLabel(AppLocalizations.of(context));
     final runtime = ep.runtime;
-    final runtimeText = runtime != null
-        ? (runtime.inHours > 0
-              ? '${runtime.inHours}h ${runtime.inMinutes.remainder(60)}m'
-              : '${runtime.inMinutes}m')
-        : null;
+    final runtimeText = runtime != null ? formatRuntimeShort(runtime) : null;
     final prefs = GetIt.instance<UserPreferences>();
     final bodySmall = Theme.of(context).textTheme.bodySmall;
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
@@ -568,7 +562,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
                         children: [
                           if (epNum != null)
                             Text(
-                              'E$epNum',
+                              epNum,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     color: AppColorScheme.onSurface.withValues(
@@ -733,9 +727,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
   Widget build(BuildContext context) {
     final episode = widget.episode;
     final desktopScale = _desktopUiScale();
-    final s = episode.parentIndexNumber;
-    final e = episode.indexNumber;
-    final label = s != null && e != null ? 'S$s:E$e' : null;
+    final label = episode.seasonEpisodeLabel(AppLocalizations.of(context));
     final subtitle = [?label, episode.name].join(' - ');
 
     final isMobile = _isCompact(context);
@@ -909,15 +901,28 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
 /// titles unreadable on a phone. An episode with no title of its own still
 /// gets the spelled out label, since a bare number says nothing on its own.
 ///
+/// [last] is the final episode of a multi-episode file, numbered "E1-2".
+///
 /// Public for the title tests. Every production caller lives in this file.
 @visibleForTesting
-String episodeCardTitle(BuildContext context, String name, int? number) {
+String episodeCardTitle(
+  BuildContext context,
+  String name,
+  int? number, {
+  int? last,
+}) {
+  final l10n = AppLocalizations.of(context);
   if (name.isEmpty) {
-    return number == null
-        ? ''
-        : AppLocalizations.of(context).episodeLabel(number);
+    if (number == null) return '';
+    return last == null
+        ? l10n.episodeLabel(number)
+        : l10n.episodeRangeLabel(number, last);
   }
-  return number == null ? name : 'E$number: $name';
+  if (number == null) return name;
+  final code = last == null
+      ? l10n.marqueeEpisodeNumber(number)
+      : l10n.marqueeEpisodeRange(number, last);
+  return '$code: $name';
 }
 
 class DetailEpisodeCard extends StatefulWidget {
@@ -988,11 +993,7 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
     final desktopScale = _desktopUiScale();
     final epNum = episode.indexNumber;
     final runtime = episode.runtime;
-    final runtimeText = runtime != null
-        ? (runtime.inHours > 0
-              ? '${runtime.inHours}h ${runtime.inMinutes.remainder(60)}m'
-              : '${runtime.inMinutes}m')
-        : null;
+    final runtimeText = runtime != null ? formatRuntimeShort(runtime) : null;
 
     final prefs = GetIt.instance<UserPreferences>();
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
@@ -1143,7 +1144,12 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              episodeCardTitle(context, episode.name, epNum),
+                              episodeCardTitle(
+                                context,
+                                episode.name,
+                                epNum,
+                                last: episode.indexNumberEnd,
+                              ),
                               style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(
                                     color: AppColorScheme.accentTitles

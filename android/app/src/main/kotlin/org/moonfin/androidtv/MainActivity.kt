@@ -99,6 +99,13 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     private var castStatusListener: SessionManagerListener<CastSession>? = null
     // The TV UI has no cast buttons, so a TV never starts the Cast SDK.
     private val castSdkEnabled by lazy { !isTelevision(this) }
+    // Only a definite answer is kept: the TV check can't answer while
+    // system_server is busy (after boot or wake), and caching that as "no"
+    // would leave the remote's OK unmapped until the app restarts.
+    private var remapsRemoteOk: Boolean? = null
+
+    private fun remapsRemoteOk(): Boolean =
+        remapsRemoteOk ?: isTelevisionOrNull(this)?.also { remapsRemoteOk = it } ?: false
     // The Cast SDK reports to Google once it starts, so it waits until it's needed.
     private var castStarted = false
     private val castPrefs by lazy { getSharedPreferences("moonfin_cast", Context.MODE_PRIVATE) }
@@ -394,6 +401,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
                 override fun onControllerDiagnosticsButton(payload: Map<String, Any?>) =
                     sendControllerDiagnosticsButton(payload)
             },
+            remapsKeypadEnter = { remapsRemoteOk() },
         )
 
         MethodChannel(
@@ -946,7 +954,9 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     // EmulatorJS's WebView, which owns key focus but can't reliably read the
     // Gamepad API -- goes through GameInputRouter, captured here at the top
     // of the dispatch chain before any view sees it.
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(rawEvent: KeyEvent): Boolean {
+        // Remapped before the game paths too, so the remote's OK is A in games.
+        val event = RemoteOkKeyPolicy.remap(rawEvent, remapsRemoteOk())
         val pad = nativePad
         if (pad != null && pad.active && pad.onKey(event)) return true
         if (gameInputRouter.onKeyEvent(event)) return true

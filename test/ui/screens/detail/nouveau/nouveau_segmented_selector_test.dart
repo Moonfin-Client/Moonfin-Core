@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/ui/screens/detail/nouveau/episodes/nouveau_season_selector.dart';
 import 'package:moonfin/ui/screens/detail/nouveau/shared/nouveau_segmented_selector.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -16,6 +17,28 @@ void main() {
       body: Center(child: SizedBox(width: 400, child: selector)),
     ),
   );
+
+  testWidgets('a phone tap opens a lone season without a menu', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = false;
+    await tester.pumpWidget(
+      host(NouveauSeasonSelector(
+        seasonNumbers: const [1],
+        selectedSeasonNumber: 1,
+        labelBuilder: (value) => 'Season $value',
+        onSeasonActivated: (_) => fail('already selected'),
+        onSeasonOpened: () => opened = true,
+        onNavigateUp: null,
+        onNavigateDown: null,
+        allowLeftEdgeExit: false,
+        visible: true,
+      )),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Season 1'));
+    expect(opened, isTrue);
+  });
 
   Future<GlobalKey<NouveauSegmentedSelectorState<int>>> pumpSelector(
     WidgetTester tester, {

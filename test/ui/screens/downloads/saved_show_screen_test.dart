@@ -158,8 +158,8 @@ void main() {
     ]);
 
     // The show name is already the heading here.
-    expect(find.text('S1 E1 • Original'), findsOneWidget);
-    expect(find.text('Breaking Bad • S1 E1'), findsNothing);
+    expect(find.text('S1:E1 • Original'), findsOneWidget);
+    expect(find.text('Breaking Bad • S1:E1'), findsNothing);
   });
 
   // The episode row that holds focus, read off its title.

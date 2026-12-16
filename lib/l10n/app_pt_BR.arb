@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostrar bibliotecas na barra de ferramentas",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostrar bibliotecas na barra de ferramentas",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacidade da barra de navegação",
@@ -15089,5 +15089,21 @@
     "notificationChannelRecordings": "Gravações",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Cor da sobreposição",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Opacidade da sobreposição",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Pessoas",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Agora",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

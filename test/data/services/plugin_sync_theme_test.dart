@@ -214,6 +214,19 @@ void main() {
     expect(jsonDecode(cached.readAsStringSync())['someFutureField'], 'kept');
   });
 
+  test("the last server's cached themes register before sign-in", () async {
+    final dir = Directory.systemTemp.createTempSync('theme_cache_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    GetIt.instance.registerSingleton<StoragePathService>(_DirStorage(dir));
+    Directory('${dir.path}/srv1').createSync();
+    File('${dir.path}/srv1/cached_theme.json')
+        .writeAsStringSync(jsonEncode(_theme('cached_theme')));
+
+    await PluginSyncService.hydrateCachedThemesForStartup('srv1');
+
+    expect(ThemeRegistry.availableThemes, contains('cached_theme'));
+  });
+
   group('a missing theme never clears the choice', () {
     test('when the server no longer has it', () async {
       await pull({'customThemeId': 'gone_theme'});
@@ -301,6 +314,7 @@ void main() {
           'libraryStyle': 'docked',
           'detailsScreenBlur': 20,
           'browsingBlur': '4',
+          'mediaBarRowPeek': true,
         },
       });
 
@@ -308,7 +322,17 @@ void main() {
         'libraryStyle': 'docked',
         'detailsScreenBlur': '20',
         'browsingBlur': '4',
+        'mediaBarRowPeek': true,
       });
+    });
+
+    test('an integral double blur goes out as an int, not "12.0"', () {
+      // The text reader drops '12.0', so a 12.0 blur has to go out as '12'.
+      final changes = service.themeLayoutChanges({
+        'global': {'detailsScreenBlur': 12.0},
+      });
+
+      expect(changes, {'detailsScreenBlur': '12'});
     });
 
     test('leaves out what already matches, so nothing is asked', () async {
@@ -370,6 +394,42 @@ void main() {
       expect(prefs.get(UserPreferences.posterSize), PosterSize.small);
     });
 
+    test('Restore undoes only the last theme, leaving the first one\'s values '
+        'and switches in place', () async {
+      // Theme A takes both tree switches and sets a value.
+      await service.applyThemeLayout(
+        {'posterSize': 'small'},
+        screens: true,
+        mediaBar: true,
+      );
+      // Theme B changes only a value and its trees match, so it takes no
+      // switches and its snapshot holds no switch keys.
+      await service.applyThemeLayout({'posterSize': 'large'});
+
+      await service.restoreThemeLayout();
+
+      // Restore undoes B only, so A's value is back and its switches stay on.
+      expect(prefs.get(UserPreferences.posterSize), PosterSize.small);
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
+      expect(service.hasThemeLayoutSnapshot, isFalse);
+    });
+
+    test('an old snapshot with only the screens switch turns both back', () async {
+      await prefs.set(UserPreferences.themeScreenLayouts, true);
+      await prefs.set(UserPreferences.themeMediaBarLayout, true);
+      // A snapshot from before the media bar had its own switch.
+      await prefs.set(
+        UserPreferences.themeLayoutSnapshot,
+        jsonEncode({'localThemeScreenLayouts': false}),
+      );
+
+      await service.restoreThemeLayout();
+
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isFalse);
+    });
+
     test("taking a theme's screens is undone by Restore too", () async {
       await service.applyThemeLayout({'posterSize': 'small'}, screens: true);
 
@@ -383,6 +443,7 @@ void main() {
     });
 
     test('screens alone are taken and restored with no other change', () async {
+      await prefs.set(UserPreferences.themeMediaBarLayout, true);
       await service.applyThemeLayout({}, screens: true);
 
       expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
@@ -391,6 +452,32 @@ void main() {
       await service.restoreThemeLayout();
 
       expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
+    });
+
+    test("taking a theme's media bar layout is undone by Restore too", () async {
+      await service.applyThemeLayout({'posterSize': 'small'}, mediaBar: true);
+
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
+
+      await service.restoreThemeLayout();
+
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isFalse);
+      expect(prefs.get(UserPreferences.posterSize), PosterSize.medium);
+      expect(service.hasThemeLayoutSnapshot, isFalse);
+    });
+
+    test('screens and the media bar are taken and restored together', () async {
+      await service.applyThemeLayout({}, screens: true, mediaBar: true);
+
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
+      expect(service.hasThemeLayoutSnapshot, isTrue);
+
+      await service.restoreThemeLayout();
+
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isFalse);
     });
 
     test('the snapshot stays on the device, per server and user', () async {

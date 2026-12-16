@@ -3375,8 +3375,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "在工具栏中显示库",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "在工具栏中显示库",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "导航栏不透明度",
@@ -7745,5 +7745,13 @@
     "notificationChannelRecordings": "录音",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "People",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "现在",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

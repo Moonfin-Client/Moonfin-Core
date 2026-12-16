@@ -3333,8 +3333,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostrar bibliotecas en la barra de herramientas",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostrar bibliotecas en la barra de herramientas",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacidad de la barra de navegación",
@@ -9345,11 +9345,11 @@
     "@gameSaveFailedStillPlaying": {
         "description": "Message shown when Save & exit could not save, so the game keeps running"
     },
-    "uiScaleGrandparents": "Abuelos",
+    "uiScaleGrandparents": "Extragrande",
     "@uiScaleGrandparents": {
         "description": "UI scaling option above extra large"
     },
-    "uiScaleGreatGrandparents": "Bisabuelos",
+    "uiScaleGreatGrandparents": "MegaExtragrande",
     "@uiScaleGreatGrandparents": {
         "description": "UI scaling option above Grandparents"
     },
@@ -14459,5 +14459,281 @@
     "notificationChannelRecordings": "Grabaciones",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "themeLayoutKeepMine": "Quédate con el mío",
+    "@themeLayoutKeepMine": {
+        "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+    },
+    "subtitleSyncOriginalTiming": "Momento original",
+    "@subtitleSyncOriginalTiming": {
+        "description": "Silo subtitle sync: the subtitle's timing was never moved"
+    },
+    "subtitleSyncAnalyzing": "Escuchando el audio",
+    "@subtitleSyncAnalyzing": {
+        "description": "Silo subtitle sync: job is reading the audio"
+    },
+    "subtitleSyncMatching": "Coincidencia de los subtítulos",
+    "@subtitleSyncMatching": {
+        "description": "Silo subtitle sync: job is aligning the cues"
+    },
+    "minimalistEpisodeDetails": "Detalles del episodio minimalista",
+    "@minimalistEpisodeDetails": {
+        "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+    },
+    "minimalistEpisodeDetailsSubtitle": "Muestra la descripción, la duración y el progreso de cada episodio en tarjetas minimalistas.",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "kidsModeExitSubtitle": "Introduce tu PIN para restaurar la aplicación completa",
+    "@kidsModeExitSubtitle": {
+        "description": "Explanation under the Exit Kids Mode entry"
+    },
+    "themeLayoutMediaBar": "Diseño de la Barra Multimedia",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "Use el Diseño del Tema",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeLayoutScreens": "Diseño de la Página de Detalles",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "avatarPickerPeople": "Personas",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Ahora",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "loadingAnimationSpeedFast": "Rápido",
+    "@loadingAnimationSpeedFast": {
+        "description": "Loading animation speed option: Fast"
+    },
+    "darkGray": "Gris Oscuro",
+    "@darkGray": {
+        "description": "Color: dark gray"
+    },
+    "mediaBarSortReleaseDateNewest": "Fecha de Lanzamiento (Más reciente primero)",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "homeRowsGenresAndStudios": "Géneros y Estudios",
+    "@homeRowsGenresAndStudios": {
+        "description": "Home Rows editor: heading of the group of disabled genre and studio rows"
+    },
+    "genresAndTags": "Géneros y Etiquetas",
+    "@genresAndTags": {
+        "description": "Button and dialog title for browsing a title's genres, networks and tags"
+    },
+    "mediaBarModeGallery": "Galeria",
+    "@mediaBarModeGallery": {
+        "description": "Media bar style option: Gallery"
+    },
+    "adminMetadataDisplayOrderDvd": "DVD",
+    "achievementsEquipped": "Equipado",
+    "@achievementsEquipped": {
+        "description": "State of the avatar or title a profile is wearing"
+    },
+    "achievementsEarnedAt": "Obtenido con una puntuación de por vida de {score}",
+    "@achievementsEarnedAt": {
+        "description": "What a user has to reach to unlock a cosmetic without paying",
+        "placeholders": {
+            "score": {
+                "type": "int"
+            }
+        }
+    },
+    "setupDetailClassicHint": "Todo centrado en una sola pila.",
+    "@setupDetailClassicHint": {
+        "description": "What the classic detail screen style gives you"
+    },
+    "animationSpeedFast": "Rápido",
+    "@animationSpeedFast": {
+        "description": "Option label for fast animation speed"
+    },
+    "playbackInfoDroppedFrames": "Fotogramas Perdidos",
+    "@playbackInfoDroppedFrames": {
+        "description": "Playback information row label: how many video frames the player skipped"
+    },
+    "siloSectionRecentlyReleasedManga": "Manga Lanzado Recientemente",
+    "@siloSectionRecentlyReleasedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedMovies": "Peliculas Lanzadas Recientemente",
+    "@siloSectionRecentlyReleasedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecommendedForYou": "Recomendado para Ti",
+    "@siloSectionRecommendedForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "subtitleSyncReset": "Reiniciar sincronización",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncResetDone": "Sincronización original restablecida.",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
+    },
+    "groupByTitle": "Agrupar por",
+    "@groupByTitle": {
+        "description": "Dialog title and button label for library group by options"
+    },
+    "groupByType": "Agrupar por Tipo",
+    "@groupByType": {
+        "description": "Checkbox label to group playlists by their media type category"
+    },
+    "libraryView": "Vista de la Biblioteca",
+    "@libraryView": {
+        "description": "Section title for library view settings"
+    },
+    "nextUpMaxDaysDescription": "Cuánto tiempo permanece un programa en \"Siguiente\" después de que lo hayas visto por última vez",
+    "@nextUpMaxDaysDescription": {
+        "description": "Description for the Next Up window setting"
+    },
+    "hideDetailsMediaDescriptionSubtitle": "Ocultar el texto descriptivo de la película o episodio.",
+    "@hideDetailsMediaDescriptionSubtitle": {
+        "description": "Description for setting to hide media description on details page"
+    },
+    "hideHomeMediaDescriptionSubtitle": "Ocultar el texto descriptivo de la película o episodio.",
+    "@hideHomeMediaDescriptionSubtitle": {
+        "description": "Description for setting to hide media description on home screen"
+    },
+    "setupRowsModernHint": "Tarjetas más grandes con títulos debajo.",
+    "@setupRowsModernHint": {
+        "description": "What the modern home row style gives you"
+    },
+    "serverMessagesMarkAllRead": "Marcar todo como leído",
+    "@serverMessagesMarkAllRead": {
+        "description": "Button in the messages window that marks every message as read"
+    },
+    "screensaverLibraryContent": "Contenido de la Biblioteca",
+    "@screensaverLibraryContent": {
+        "description": "Section header for screensaver library content"
+    },
+    "showMissingCollectionItemsDesc": "Incluir los elementos que faltan en las páginas de la Colección",
+    "@showMissingCollectionItemsDesc": {
+        "description": "Setting subtitle explaining that missing items will be included on Collection pages"
+    },
+    "achievementsLeaderboard": "Tabla de clasificación",
+    "@achievementsLeaderboard": {
+        "description": "Leaderboard section title"
+    },
+    "achievementsLibraryCompletion": "Biblioteca finalizada",
+    "@achievementsLibraryCompletion": {
+        "description": "Library completion section title"
+    },
+    "achievementsLocked": "Bloqueado",
+    "@achievementsLocked": {
+        "description": "Badge filter: locked only"
+    },
+    "achievementsLoadout": "Carga",
+    "@achievementsLoadout": {
+        "description": "Screen holding the score bank and the power-ups a user owns"
+    },
+    "achievementsStatsHabits": "Hábitos",
+    "@achievementsStatsHabits": {
+        "description": "Section of counters for when a user watches"
+    },
+    "achievementsStatItems": "Elementos vistos",
+    "@achievementsStatItems": {
+        "description": "Counter label"
+    },
+    "achievementsStatLongestItem": "Elemento individual más largo",
+    "@achievementsStatLongestItem": {
+        "description": "Counter label, a run time in minutes"
+    },
+    "achievementsStatLateNight": "Sesiones nocturnas",
+    "@achievementsStatLateNight": {
+        "description": "Counter label"
+    },
+    "achievementsStatLibraries": "Bibliotecas visitadas",
+    "@achievementsStatLibraries": {
+        "description": "Counter label"
+    },
+    "achievementsStatGenres": "Géneros vistos",
+    "@achievementsStatGenres": {
+        "description": "Counter label"
+    },
+    "achievementsStatLanguages": "Idiomas vistos",
+    "@achievementsStatLanguages": {
+        "description": "Counter label"
+    },
+    "achievementsBuyConfirmBody": "Proviene directamente de tu banco de puntuaciones.",
+    "@achievementsBuyConfirmBody": {
+        "description": "Body of the dialog confirming a purchase"
+    },
+    "achievementsUsePowerUpBody": "Se gasta en cuanto lo confirmas.",
+    "@achievementsUsePowerUpBody": {
+        "description": "Body of the dialog confirming a power-up is spent"
+    },
+    "lightGray": "Gris Claro",
+    "@lightGray": {
+        "description": "Color: light gray"
+    },
+    "libraryBackdrops": "Fondos de Biblioteca",
+    "@libraryBackdrops": {
+        "description": "Setting to show or hide backdrop images while browsing library pages"
+    },
+    "goToDetailsScreen": "Ir a Detalles",
+    "@goToDetailsScreen": {
+        "description": "Option to navigate to the details screen for an item"
+    },
+    "homeScreenBackdropTop": "Arriba",
+    "@homeScreenBackdropTop": {
+        "description": "Home Screen Backdrop option that shows the focused item's backdrop across the top half of the screen, fading into the background toward the bottom"
+    },
+    "sinceYouWatchedIncludeWatched": "Incluir lo Visto Anteriormente",
+    "sinceYouWatchedIncludeWatchedSubtitle": "Incluir los elementos vistos en las recomendaciones",
+    "watchPartyReactionWow": "Guau",
+    "@watchPartyReactionWow": {
+        "description": "Name of a watch party reaction"
+    },
+    "profilePictureFailed": "No se pudo actualizar la foto de perfil",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "readerLeftToRight": "De izquierda a derecha",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerInvertColors": "Invertir colores",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "kidsPlayerAlmostDone": "¡Casi terminado!",
+    "@kidsPlayerAlmostDone": {
+        "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+    },
+    "avatarPickerTitle": "Elige un avatar",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerAnimals": "Animales",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "Usa este avatar",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "Foto de perfil actualizada",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerYourPicture": "Tu foto ahora",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "Conserva tu foto actual",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "mdblistWatchingNow": "Viéndolo en MDBList",
+    "@mdblistWatchingNow": {
+        "description": "Title of the Watching on MDBList home row"
     }
 }

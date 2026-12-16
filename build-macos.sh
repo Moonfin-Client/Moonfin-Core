@@ -135,6 +135,35 @@ if [ -z "$APP_SIGN_ID" ] && [ -z "$TEAM_ID" ]; then
     "$PBXPROJ"
 fi
 
+archive_app() {
+  local cmd=(
+    xcodebuild
+    -workspace "$WORKSPACE"
+    -scheme "$SCHEME"
+    -configuration "$CONFIGURATION"
+    -destination "generic/platform=macOS"
+    -archivePath "$1"
+    archive
+  )
+  if [ "$UNSIGNED" = "1" ]; then
+    # Ad-hoc sign rather than skipping signing. Don't add CODE_SIGNING_REQUIRED=NO
+    # here, because the CocoaPods framework script and the embedded emulator cores
+    # both check it and leave their bundles unsigned, which then fails the final
+    # CodeSign of the app. Arm64 binaries also need at least an ad-hoc signature
+    # to launch at all.
+    cmd+=( CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" )
+  else
+    cmd+=( CODE_SIGN_STYLE=Automatic )
+    if [ -n "$TEAM_ID" ]; then
+      cmd+=( DEVELOPMENT_TEAM="$TEAM_ID" )
+    fi
+  fi
+  if [ "$ALLOW_PROVISIONING_UPDATES" = "1" ]; then
+    cmd+=( -allowProvisioningUpdates ${ASC_AUTH_ARGS[@]+"${ASC_AUTH_ARGS[@]}"} )
+  fi
+  "${cmd[@]}"
+}
+
 echo "Preparing Flutter macOS generated files..."
 if [ "$BUILD_APPSTORE_PKG" = "1" ]; then
   flutter build macos --release --config-only --dart-define=DISTRIBUTION_CHANNEL=macos_pkg
@@ -147,32 +176,7 @@ rm -rf "$ARCHIVE_PATH" "$EXPORT_DIR"
 mkdir -p "$EXPORT_DIR"
 
 echo "Creating archive with xcodebuild archive..."
-ARCHIVE_CMD=(
-  xcodebuild
-  -workspace "$WORKSPACE"
-  -scheme "$SCHEME"
-  -configuration "$CONFIGURATION"
-  -destination "generic/platform=macOS"
-  -archivePath "$ARCHIVE_PATH"
-  archive
-)
-if [ "$UNSIGNED" = "1" ]; then
-  # Ad-hoc sign rather than skipping signing. Don't add CODE_SIGNING_REQUIRED=NO
-  # here, because the CocoaPods framework script and the embedded emulator cores
-  # both check it and leave their bundles unsigned, which then fails the final
-  # CodeSign of the app. Arm64 binaries also need at least an ad-hoc signature
-  # to launch at all.
-  ARCHIVE_CMD+=( CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" )
-else
-  ARCHIVE_CMD+=( CODE_SIGN_STYLE=Automatic )
-  if [ -n "$TEAM_ID" ]; then
-    ARCHIVE_CMD+=( DEVELOPMENT_TEAM="$TEAM_ID" )
-  fi
-fi
-if [ "$ALLOW_PROVISIONING_UPDATES" = "1" ]; then
-  ARCHIVE_CMD+=( -allowProvisioningUpdates ${ASC_AUTH_ARGS[@]+"${ASC_AUTH_ARGS[@]}"} )
-fi
-"${ARCHIVE_CMD[@]}"
+archive_app "$ARCHIVE_PATH"
 
 if [ "$BUILD_APPSTORE_PKG" = "1" ]; then
   echo "Writing export options plist..."
@@ -265,23 +269,7 @@ if [ "$BUILD_DMG_GITHUB" = "1" ]; then
     rm -rf "$DMG_ARCHIVE_PATH"
     mkdir -p "$(dirname "$DMG_ARCHIVE_PATH")"
     flutter build macos --release --config-only --dart-define=DISTRIBUTION_CHANNEL=macos_dmg
-    DMG_ARCHIVE_CMD=(
-      xcodebuild
-      -workspace "$WORKSPACE"
-      -scheme "$SCHEME"
-      -configuration "$CONFIGURATION"
-      -destination "generic/platform=macOS"
-      -archivePath "$DMG_ARCHIVE_PATH"
-      CODE_SIGN_STYLE=Automatic
-      archive
-    )
-    if [ -n "$TEAM_ID" ]; then
-      DMG_ARCHIVE_CMD+=( DEVELOPMENT_TEAM="$TEAM_ID" )
-    fi
-    if [ "$ALLOW_PROVISIONING_UPDATES" = "1" ]; then
-      DMG_ARCHIVE_CMD+=( -allowProvisioningUpdates )
-    fi
-    "${DMG_ARCHIVE_CMD[@]}"
+    archive_app "$DMG_ARCHIVE_PATH"
     DMG_APP_FROM_ARCHIVE="$DMG_ARCHIVE_PATH/Products/Applications/${APP_NAME}.app"
   else
     DMG_APP_FROM_ARCHIVE="$APP_FROM_ARCHIVE"

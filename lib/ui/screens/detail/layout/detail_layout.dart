@@ -3,6 +3,7 @@ import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../layout_tree/layout_scrim.dart';
 import '../../../layout_tree/screen_layout.dart';
+import '../detail_screen_picker.dart';
 
 const _focusableBlocks = [
   'overview',
@@ -30,7 +31,7 @@ const detailsLayoutBlocks = LayoutBlockCatalog(
   focusable: {..._focusableBlocks},
   required: {'actions'},
   options: {
-    'backdrop': {'scrim': layoutScrims},
+    'backdrop': {'scrim': layoutScrims, 'position': layoutPositions},
   },
   // The backdrop and poster are artwork a theme may leave out. Everything
   // else is content.
@@ -51,7 +52,7 @@ const personLayoutBlocks = LayoutBlockCatalog(
   focusable: {..._personFocusableBlocks},
   required: <String>{},
   options: {
-    'backdrop': {'scrim': layoutScrims},
+    'backdrop': {'scrim': layoutScrims, 'position': layoutPositions},
   },
   appendOrder: ['title', 'info', ..._personFocusableBlocks],
 );
@@ -88,13 +89,30 @@ DetailScreenStyle detailSettingsStyle(UserPreferences prefs) =>
     ? DetailScreenStyle.stage
     : prefs.get(UserPreferences.detailScreenStyle);
 
+/// Themes don't replace playlists, so the picked style decides who draws them.
+bool showsModernTabs(UserPreferences prefs) =>
+    pickDetailScreen(
+      type: 'Playlist',
+      style: prefs.get(UserPreferences.detailScreenStyle),
+    ) ==
+    DetailScreen.modern;
+
 /// Whether one of the theme's trees draws [section] where the style its
 /// settings follow doesn't.
 bool detailSectionInTree(DetailSection section, UserPreferences prefs) =>
     (activeDetailsLayout(prefs) != null &&
         (section == DetailSection.reviews ||
             section == DetailSection.seerrCollection)) ||
-    (activePersonLayout(prefs) != null &&
-        (section.group == DetailSectionGroup.person ||
-            section == DetailSection.seerrPersonAppearances ||
-            section == DetailSection.seerrPersonCrew));
+    (activePersonLayout(prefs) != null && section.isPersonSection);
+
+/// Whether the details settings list [section]. With a details tree on, the
+/// picked style still draws music, books and playlists, so its sections stay
+/// listed, even the ones a tree page ignores.
+bool detailSectionOffered(DetailSection section, UserPreferences prefs) {
+  if (section.isAvailableIn(detailSettingsStyle(prefs))) return true;
+  if (activeDetailsLayout(prefs) != null &&
+      section.isAvailableIn(prefs.get(UserPreferences.detailScreenStyle))) {
+    return true;
+  }
+  return detailSectionInTree(section, prefs);
+}

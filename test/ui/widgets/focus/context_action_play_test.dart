@@ -25,6 +25,7 @@ AggregatedItem _item(
   String id = 'item-1',
   Map<String, dynamic>? userData,
   int? recursiveItemCount,
+  int? runTimeTicks,
 }) => AggregatedItem(
   id: id,
   serverId: 'server-1',
@@ -34,6 +35,7 @@ AggregatedItem _item(
     'Name': 'Something',
     'UserData': ?userData,
     'RecursiveItemCount': ?recursiveItemCount,
+    'RunTimeTicks': ?runTimeTicks,
   },
 );
 
@@ -183,6 +185,113 @@ void main() {
           'without autoPlay the user lands on the detail screen and has to '
           'press play themselves',
     );
+  });
+
+  testWidgets('a started item offers Restart, which skips the resume point', (
+    tester,
+  ) async {
+    final built = await buildActions(
+      tester,
+      _item(
+        'Movie',
+        id: 'm-1',
+        userData: {'PlaybackPositionTicks': 6000000000},
+      ),
+    );
+    expect(built.actions.take(2).map((a) => a.label), ['Resume', 'Restart']);
+
+    await built.actions[1].onSelect();
+    await tester.pumpAndSettle();
+
+    expect(
+      built.router.state.uri.toString(),
+      '/item/m-1?serverId=server-1&autoPlay=true&fromStart=true',
+    );
+  });
+
+  testWidgets('a position past the runtime still gets Restart and the hide', (
+    tester,
+  ) async {
+    final built = await buildActions(
+      tester,
+      _item(
+        'Movie',
+        userData: {'PlaybackPositionTicks': 6000000000},
+        runTimeTicks: 5000000000,
+      ),
+    );
+    final labels = built.actions.map((a) => a.label);
+    expect(labels, contains('Restart'));
+    expect(
+      labels,
+      contains('Hide from Continue Watching'),
+      reason: 'the server still lists it in Continue Watching',
+    );
+  });
+
+  testWidgets('an item with nothing to resume offers no Restart', (
+    tester,
+  ) async {
+    final built = await buildActions(tester, _item('Movie'));
+    expect(built.actions.map((a) => a.label), isNot(contains('Restart')));
+  });
+
+  testWidgets('Play immediately keeps Restart under Go to Details (#2787)', (
+    tester,
+  ) async {
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.continueWatchingDefaultAction,
+      ContinueWatchingDefaultAction.play,
+    );
+    final built = await buildActions(
+      tester,
+      _item('Episode', userData: {'PlaybackPositionTicks': 6000000000}),
+      isContinueWatchingOrNextUp: true,
+    );
+    expect(built.actions.take(2).map((a) => a.label), [
+      'Go to Details',
+      'Restart',
+    ]);
+  });
+
+  group('watched actions', () {
+    Future<List<String>> watchedLabels(
+      WidgetTester tester,
+      Map<String, dynamic> userData,
+    ) async {
+      final built = await buildActions(
+        tester,
+        _item('Movie', userData: userData),
+      );
+      return [
+        for (final a in built.actions)
+          if (a.label.startsWith('Mark as')) a.label,
+      ];
+    }
+
+    testWidgets('an unwatched item can be marked watched', (tester) async {
+      expect(await watchedLabels(tester, {'Played': false}), [
+        'Mark as Watched',
+      ]);
+    });
+
+    testWidgets('a watched item can be marked unwatched', (tester) async {
+      expect(await watchedLabels(tester, {'Played': true}), [
+        'Mark as Unwatched',
+      ]);
+    });
+
+    testWidgets('a rewatch stopped part way offers both (#2787)', (
+      tester,
+    ) async {
+      expect(
+        await watchedLabels(tester, {
+          'Played': true,
+          'PlaybackPositionTicks': 6000000000,
+        }),
+        ['Mark as Watched', 'Mark as Unwatched'],
+      );
+    });
   });
 
   testWidgets(

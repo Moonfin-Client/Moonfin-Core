@@ -9,6 +9,7 @@ void main() {
       title: 'Title',
       overview: 'Overview',
       backdropUrl: 'http://server/backdrop',
+      thumbUrl: 'http://server/thumb',
       logoUrl: 'http://server/logo',
       officialRating: 'PG',
       year: 2004,
@@ -43,6 +44,51 @@ void main() {
     expect(back.newRelease?.episodeCount, 3);
     expect(back.newRelease?.unstarted, isTrue);
     expect(back.dateAdded, DateTime.utc(2026, 12, 1));
+  });
+
+  test('a slide shows the art asked for, or another when it lacks it', () {
+    const both = MediaBarSlideItem(
+      itemId: 'id',
+      serverId: 'server',
+      title: 'Title',
+      backdropUrl: 'backdrop',
+      thumbUrl: 'thumb',
+    );
+    const backdropOnly = MediaBarSlideItem(
+      itemId: 'id',
+      serverId: 'server',
+      title: 'Title',
+      backdropUrl: 'backdrop',
+    );
+    const thumbOnly = MediaBarSlideItem(
+      itemId: 'id',
+      serverId: 'server',
+      title: 'Title',
+      thumbUrl: 'thumb',
+    );
+    const withBanner = MediaBarSlideItem(
+      itemId: 'id',
+      serverId: 'server',
+      title: 'Title',
+      backdropUrl: 'backdrop',
+      bannerUrl: 'banner',
+    );
+    const outside = MediaBarSlideItem(
+      itemId: 'id',
+      serverId: MediaBarSlideItem.externalServerId,
+      title: 'Title',
+      backdropUrl: 'backdrop',
+      bannerUrl: 'banner',
+    );
+
+    expect(both.artUrl(), 'backdrop');
+    expect(both.artUrl(image: 'thumb'), 'thumb');
+    expect(backdropOnly.artUrl(image: 'thumb'), 'backdrop');
+    expect(thumbOnly.artUrl(), 'thumb');
+    expect(withBanner.artUrl(image: 'banner'), 'banner');
+    expect(both.artUrl(image: 'banner'), 'backdrop');
+    expect(thumbOnly.artUrl(image: 'banner'), 'thumb');
+    expect(outside.artUrl(image: 'banner'), 'backdrop');
   });
 
   test('a slide missing its id reads as nothing', () {

@@ -8,7 +8,6 @@ import '../../../../data/repositories/item_mutation_repository.dart';
 import '../../../../data/repositories/mdblist_repository.dart';
 import '../../../../data/repositories/tmdb_repository.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
-import '../../../../l10n/app_localizations.dart';
 import 'marquee_loaders.dart';
 
 /// The seasons that get a tab: every one the server lists, except those it
@@ -51,14 +50,6 @@ AggregatedItem? marqueeDefaultPick(List<AggregatedItem> episodes) {
     if (!e.isPlayed) return e;
   }
   return episodes.first;
-}
-
-/// "S2 · E3", or null when the episode has no numbers.
-String? marqueeEpisodeCode(AggregatedItem episode, AppLocalizations l10n) {
-  final season = episode.parentIndexNumber;
-  final number = episode.indexNumber;
-  if (season == null || number == null) return null;
-  return l10n.marqueeSeasonEpisode(season, number);
 }
 
 /// Where a season or episode page sends the series page it redirects to:

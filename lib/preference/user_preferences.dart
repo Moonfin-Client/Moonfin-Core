@@ -18,6 +18,7 @@ import '../util/platform_detection.dart';
 import '../preview/preview_mode.dart';
 import 'home_rows.dart';
 import 'home_section_config.dart';
+import 'media_bar_style.dart';
 import 'preference_constants.dart';
 import 'seerr_row_config.dart';
 
@@ -34,14 +35,8 @@ class UserPreferences extends ChangeNotifier {
   static const mediaBarModeBanner = 'banner';
   static const mediaBarModeAya = 'aya';
   static const mediaBarModeOff = 'off';
-  static const mediaBarModeValues = <String>{
-    mediaBarModeMoonfin,
-    mediaBarModeMakd,
-    mediaBarModeBookshelf,
-    mediaBarModeGallery,
-    mediaBarModeBanner,
-    mediaBarModeAya,
-    mediaBarModeOff,
+  static final mediaBarModeValues = {
+    for (final style in MediaBarStyle.values) style.name,
   };
 
   static const seasonalNone = 'none';
@@ -178,6 +173,7 @@ class UserPreferences extends ChangeNotifier {
     _repairMediaBarSourceType();
     _migrateDefaultAudioLanguagePreference();
     _migrateSeerrPreferenceKeys();
+    _migrateThemeMediaBarLayout();
     _migrateSeerrRowsVisibility();
     _enforceMediaQueuingAlwaysOn();
     _seedClockFormatFromSystem();
@@ -265,6 +261,12 @@ class UserPreferences extends ChangeNotifier {
       _setIfMissing(seerrBlockNsfw, value);
     }
   }
+
+  // The media bar's tree used to share the screens layout switch. Its value
+  // is stored even when off, so turning the screens layout on later can't
+  // carry over at the next launch.
+  void _migrateThemeMediaBarLayout() =>
+      _setIfMissing(themeMediaBarLayout, get(themeScreenLayouts));
 
   // The global "Display Seerr Discovery Rows" toggle (default off) was removed.
   // Seerr rows now show whenever any Seerr row category is enabled. Preserve the
@@ -541,13 +543,17 @@ class UserPreferences extends ChangeNotifier {
   String? activeProfileScopeSuffix() => _activeProfileScopeSuffix();
 
   String? _activeProfileScopeSuffix() {
-    final serverId = (_store.getString(_lastServerIdPreferenceKey) ?? '')
-        .trim();
-    final userId = (_store.getString(_lastUserIdPreferenceKey) ?? '').trim();
-    if (serverId.isEmpty || userId.isEmpty) {
-      return null;
-    }
-    return '${serverId}_$userId';
+    return _profileScopeSuffix(
+      _store.getString(_lastServerIdPreferenceKey) ?? '',
+      _store.getString(_lastUserIdPreferenceKey) ?? '',
+    );
+  }
+
+  static String? _profileScopeSuffix(String serverId, String userId) {
+    final server = serverId.trim();
+    final user = userId.trim();
+    if (server.isEmpty || user.isEmpty) return null;
+    return '${server}_$user';
   }
 
   static final Set<String> _scopedPreferenceKeys = {
@@ -569,6 +575,7 @@ class UserPreferences extends ChangeNotifier {
     // Per account but never synced: what a theme's layout replaced.
     'pref_theme_layout_snapshot',
     'pref_theme_screen_layouts',
+    'pref_theme_media_bar_layout',
     // Per account but never synced: Mine or Everyone on the Recordings
     // screen, which only means something for that user on that server.
     'pref_livetv_recordings_scope',
@@ -1039,9 +1046,27 @@ class UserPreferences extends ChangeNotifier {
     return pref.withKey('${pref.key}_$scopeSuffix');
   }
 
+  /// [get] for an account that may not be the last-used one, with the same
+  /// fallback to the unscoped value.
+  T getForAccount<T>(Preference<T> pref, String serverId, String userId) {
+    final suffix = _profileScopeSuffix(serverId, userId);
+    if (_isScopedPreference(pref) && suffix != null) {
+      final scoped = pref.withKey('${pref.key}_$suffix');
+      if (_store.containsKey(scoped.key)) return _store.get(scoped);
+    }
+    return _store.get(pref);
+  }
+
   T get<T>(Preference<T> pref) {
     if (_isScopedPreference(pref)) {
       final scoped = _scopedPreference(pref);
+      if (scoped != null &&
+          pref.key == themeMediaBarLayout.key &&
+          !_store.containsKey(scoped.key)) {
+        // Launch only migrates the account active then. One that becomes
+        // active later copies its own screens value the first time it's read.
+        _migrateThemeMediaBarLayout();
+      }
       if (scoped != null && _store.containsKey(scoped.key)) {
         return _store.get(scoped);
       }
@@ -1613,12 +1638,8 @@ class UserPreferences extends ChangeNotifier {
     return normalizeMediaBarMode(mode) != mediaBarModeOff;
   }
 
-  /// Banner already leaves the first row on screen, so only the other styles
-  /// let it peek over the bar.
-  static bool mediaBarModeAllowsRowPeek(String? mode) {
-    final normalized = normalizeMediaBarMode(mode);
-    return normalized != mediaBarModeOff && normalized != mediaBarModeBanner;
-  }
+  static bool mediaBarModeAllowsRowPeek(String? mode) =>
+      MediaBarStyle.of(mode).allowsRowPeek;
 
   /// Item types the media bar can show.
   ///
@@ -2143,7 +2164,8 @@ class UserPreferences extends ChangeNotifier {
   ///
   /// On by default on Apple TV. Off there routes controller input to the
   /// GameController profiles instead of the responder chain, which takes the
-  /// arrow presses third party remotes send along with it.
+  /// arrow presses third party remotes send along with it. Screens where Back
+  /// leaves the app turn it back on so Menu reaches the Home screen.
   static final gamepadNavigationEnabled = Preference(
     key: 'pref_gamepad_navigation_enabled',
     defaultValue: PlatformDetection.isAppleTV,
@@ -2522,6 +2544,13 @@ class UserPreferences extends ChangeNotifier {
   /// synced.
   static final themeScreenLayouts = Preference(
     key: 'pref_theme_screen_layouts',
+    defaultValue: false,
+  );
+
+  /// Whether a theme's media bar tree draws on this device. Taking a theme's
+  /// layout turns it on, and it's never synced.
+  static final themeMediaBarLayout = Preference(
+    key: 'pref_theme_media_bar_layout',
     defaultValue: false,
   );
 
@@ -2989,11 +3018,14 @@ class UserPreferences extends ChangeNotifier {
     values: AutoHdrSwitchingBehavior.values,
   );
 
-  /// Windows only. A native window that fails to start falls back to the
-  /// texture by itself.
+  /// Windows and Linux on Wayland. A native window that fails to start falls
+  /// back to the texture by itself. Linux keeps SDR on the texture by default:
+  /// the surface output is newer there, and SDR gains nothing from it.
   static final videoRenderer = EnumPreference(
     key: 'video_renderer',
-    defaultValue: VideoRenderer.nativeWindow,
+    defaultValue: PlatformDetection.isLinux
+        ? VideoRenderer.nativeHdrOnly
+        : VideoRenderer.nativeWindow,
     values: VideoRenderer.values,
   );
 
@@ -4121,14 +4153,6 @@ class UserPreferences extends ChangeNotifier {
     badges: mediaBarShowRatingBadges,
   );
 
-  static bool mediaBarModeDrawsRatings(String? mode) =>
-      const {
-        mediaBarModeMoonfin,
-        mediaBarModeMakd,
-        mediaBarModeGallery,
-        mediaBarModeBanner,
-      }.contains(normalizeMediaBarMode(mode));
-
   /// Content ratings the viewer has blocked, as an upper cased CSV. Blocked
   /// means hidden from every list and refused on open and on play, not just
   /// filtered out of the home rows. Scoped but deliberately not synced: a
@@ -4673,10 +4697,15 @@ class UserPreferences extends ChangeNotifier {
   /// already answered stays answered.
   static const setupWizardVersion = 1;
 
+  /// Synced across TV builds; Apple TV ignores it, see [shouldConfirmExit].
   static final confirmExit = Preference(
     key: 'confirm_exit',
     defaultValue: true,
   );
+
+  /// Whether leaving the app should ask first. Never on Apple TV.
+  bool get shouldConfirmExit =>
+      !PlatformDetection.isAppleTV && get(UserPreferences.confirmExit);
 
   static final remoteMediaNotification = Preference(
     key: 'remote_media_notification',

@@ -1422,7 +1422,7 @@ class _PlayerControls extends StatelessWidget {
     // player names a movie by its title alone.
     final episode = asItem && item != null && item!.itemType != 'Series'
         ? null
-        : 'S1:E3 - ${l10n.episodeNumber(3)}';
+        : '${l10n.seasonEpisodeLabel(1, 3)} - ${l10n.episodeNumber(3)}';
     Widget titleLine(String text, TextStyle style) =>
         Text(text, style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
     final title = Column(

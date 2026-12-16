@@ -18,6 +18,7 @@ import '../../../widgets/seerr/seerr_facts.dart';
 import '../detail_hold.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../spotlight/spotlight_images.dart';
 import '../stage/stage_detail_content.dart';
 import 'detail_layout.dart';
 
@@ -61,6 +62,21 @@ abstract class LayoutPageState<T extends LayoutDetailContent>
   LayoutContainer get focusTree => widget.root;
 
   bool _focusedFirst = false;
+  String? _personBackdropFor;
+  String? _personBackdrop;
+
+  /// Most people have no backdrop of their own, so a person's page borrows
+  /// one of their titles' backdrops, picked once per person.
+  @override
+  String? ownBackdropUrl(AggregatedItem item) {
+    final own = super.ownBackdropUrl(item);
+    if (own != null || item.type != 'Person') return own;
+    if (_personBackdropFor != item.id || _personBackdrop == null) {
+      _personBackdrop = randomPersonLocalBackdrop(widget.viewModel);
+      _personBackdropFor = item.id;
+    }
+    return _personBackdrop;
+  }
 
   /// With no button holding the page's first focus, such as a Seerr title
   /// with nothing left to request, focus starts on the first stop down the
@@ -153,6 +169,7 @@ abstract class LayoutPageState<T extends LayoutDetailContent>
         root: widget.root,
         blocks: blocks,
         fill: detailsFillBlocks,
+        previewScreen: item.type == 'Person' ? 'person' : 'details',
       ),
     );
 
@@ -255,6 +272,7 @@ abstract class LayoutPageState<T extends LayoutDetailContent>
       widget.backdropUrl,
       landscape: landscape,
       scrim: layoutScrimOf(widget.root.block('backdrop'), LayoutScrim.flat),
+      alignment: layoutPositionOf(widget.root.block('backdrop')),
     ),
   );
 }
@@ -282,7 +300,14 @@ class _LayoutDetailContentState extends LayoutPageState<LayoutDetailContent> {
               : null,
         ),
       ],
-      'facts': [?factsSection(item, sections)],
+      'facts': [
+        ?factsSection(
+          item,
+          sections,
+          onLeftEdge: () => leaveBlock('facts', TraversalDirection.left),
+          onRightEdge: () => leaveBlock('facts', TraversalDirection.right),
+        ),
+      ],
       'episodes': [?_episodesSection(item, sections, l10n, landscape)],
       'collection': collectionRows(l10n),
       'cast': [?castSection(item, sections, l10n)],
@@ -364,6 +389,9 @@ class _LayoutDetailContentState extends LayoutPageState<LayoutDetailContent> {
       landscape: landscape,
       onLeftEdge: landscape
           ? () => leaveBlock('episodes', TraversalDirection.left)
+          : null,
+      onRightEdge: landscape
+          ? () => leaveBlock('episodes', TraversalDirection.right)
           : null,
     );
   }

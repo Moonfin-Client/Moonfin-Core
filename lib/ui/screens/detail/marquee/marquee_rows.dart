@@ -509,7 +509,6 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                               ? focusColor.withValues(alpha: 0.45)
                               : focusColor,
                           cardFocusExpansion: detailCardFocusExpansion,
-                          suppressFocusGlow: picked,
                           isPlayed: card.isPlayed,
                           playedPercentage: card.playedPercentage,
                           unplayedCount: card.unplayedCount,

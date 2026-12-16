@@ -17,6 +17,7 @@ import '../../data/repositories/user_views_repository.dart';
 import '../../data/services/achievements_service.dart';
 import '../../data/services/library_scope_service.dart';
 import '../../data/services/plugin_sync_service.dart';
+import '../../preference/media_bar_style.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../preference/user_preferences.dart';
@@ -1035,12 +1036,11 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   Widget _buildMosaic(List<NavEntry> entries, AppLocalizations l10n) {
-    final mediaBarMode = drawnMediaBarMode(_prefs, effective: true);
+    final style = drawnMediaBarStyle(_prefs, effective: true);
     // Only the slideshow publishes a slide, so with the bar off or a banner
     // the one kept from before would be stale.
     final featured =
-        mediaBarMode == UserPreferences.mediaBarModeOff ||
-            mediaBarMode == UserPreferences.mediaBarModeBanner
+        style == MediaBarStyle.off || style == MediaBarStyle.banner
         ? null
         : MediaBar.featuredSlide.value;
     final clockBehavior = _prefs.get(UserPreferences.clockBehavior);

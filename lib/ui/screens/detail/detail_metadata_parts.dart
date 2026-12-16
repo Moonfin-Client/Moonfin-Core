@@ -51,9 +51,12 @@ final class EpisodeCountPart extends DetailMetadataPart {
 }
 
 final class EpisodeNumberPart extends DetailMetadataPart {
-  const EpisodeNumberPart(this.season, this.episode);
+  const EpisodeNumberPart(this.season, this.episode, {this.last});
   final int season;
   final int episode;
+
+  /// The final episode of a multi-episode file, null for a single episode.
+  final int? last;
   @override
   DetailMetadataItem get entry => DetailMetadataItem.runtimeAndSeasons;
 }
@@ -141,7 +144,7 @@ List<DetailMetadataPart> detailMetadataParts(
           if (item.type == 'Season' && episodeCount > 0)
             EpisodeCountPart(episodeCount),
           if (item.type == 'Episode' && season != null && episode != null)
-            EpisodeNumberPart(season, episode),
+            EpisodeNumberPart(season, episode, last: item.indexNumberEnd),
           if (runtime != null)
             RuntimePart(
               runtime,
@@ -190,7 +193,7 @@ List<Widget> detailMetadataWidgets(
   Widget Function(String rating)? ratingBadge,
   Widget? runtimeIcon,
   String Function(Duration runtime) runtimeLabel = formatRuntimeShort,
-  String Function(int season, int episode)? episodeLabel,
+  String Function(int season, int episode, int? last)? episodeLabel,
   String genreSeparator = ' · ',
 }) {
   final l10n = AppLocalizations.of(context);
@@ -213,8 +216,8 @@ List<Widget> detailMetadataWidgets(
         addText(l10n.seasonCount(count));
       case EpisodeCountPart(:final count):
         addText(l10n.episodeCount(count));
-      case EpisodeNumberPart(:final season, :final episode):
-        if (episodeLabel != null) addText(episodeLabel(season, episode));
+      case EpisodeNumberPart(:final season, :final episode, :final last):
+        if (episodeLabel != null) addText(episodeLabel(season, episode, last));
       case RuntimePart(:final runtime, :final endsAt):
         final label = Text(runtimeLabel(runtime), style: style);
         widgets.add(

@@ -1,10 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/detail/layout/detail_layout.dart';
 import 'package:moonfin/util/platform_detection.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _PluginSync extends Mock implements PluginSyncService {}
 
@@ -54,8 +59,7 @@ void main() {
     );
   });
 
-  test('Minimalist also lists what Spotlight draws for the pages it hands '
-      'over', () {
+  test('Minimalist keeps only the Spotlight sections its pages use', () {
     final minimalist = DetailSection.values
         .where((s) => s.isAvailableIn(DetailScreenStyle.minimalist))
         .toSet();
@@ -63,16 +67,17 @@ void main() {
         .where((s) => s.isAvailableIn(DetailScreenStyle.spotlight))
         .toSet();
 
-    expect(
-      minimalist,
-      containsAll(
-        spotlight.difference({
-          DetailSection.playlistOrder,
-          DetailSection.seerrCollection,
-        }),
-      ),
-    );
-    expect(minimalist, isNot(contains(DetailSection.seerrCollection)));
+    expect(spotlight.difference(minimalist), {
+      DetailSection.playlistOrder,
+      DetailSection.seerrCollection,
+      DetailSection.reviews,
+      DetailSection.seerrGenresTags,
+      DetailSection.seerrStats,
+      DetailSection.seerrStreaming,
+      DetailSection.seerrRecommendations,
+      DetailSection.seerrSimilar,
+    });
+    expect(minimalist, contains(DetailSection.versionBadge));
     expect(minimalist, contains(DetailSection.logo));
     expect(minimalist, isNot(contains(DetailSection.poster)));
   });
@@ -95,6 +100,31 @@ void main() {
       DetailSection.playlistOrder.isAvailableIn(DetailScreenStyle.modern),
       isTrue,
     );
+  });
+
+  test('Minimalist and Frost draw parent collections directly', () {
+    expect(
+      DetailSection.collections.styles,
+      containsAll([DetailScreenStyle.minimalist, DetailScreenStyle.frost]),
+    );
+  });
+
+  test('Stage, Premiere and Frost include settings for Modern pages', () {
+    for (final style in [
+      DetailScreenStyle.stage,
+      DetailScreenStyle.premiere,
+      DetailScreenStyle.frost,
+    ]) {
+      expect(
+        DetailSection.values.where((section) => section.isAvailableIn(style)),
+        containsAll([
+          DetailSection.mediaInfo,
+          DetailSection.logo,
+          DetailSection.collections,
+        ]),
+        reason: style.name,
+      );
+    }
   });
 
   test('Seerr pieces are only offered when Seerr is', () {
@@ -140,5 +170,36 @@ void main() {
       const DetailSectionVisibility({'a', 'b'}),
       const DetailSectionVisibility({'b', 'a'}),
     );
+  });
+
+  test('a details layout keeps the settings for Classic pages', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    final prefs = UserPreferences(store);
+    await prefs.set(UserPreferences.themeScreenLayouts, true);
+    await prefs.set(
+      UserPreferences.detailScreenStyle,
+      DetailScreenStyle.classic,
+    );
+    ThemeRegistry.setActiveSpec(
+      ThemeSpec.fromJson({
+        ...ThemeRegistry.resolveById(ThemeRegistry.moonfinId).toStoredJson(),
+        'screens': {
+          'details': {
+            'global': {
+              'type': 'column',
+              'children': ['actions'],
+            },
+          },
+        },
+      }),
+    );
+    addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
+
+    expect(activeDetailsLayout(prefs), isNotNull);
+    expect(detailSectionOffered(DetailSection.lyrics, prefs), isTrue);
+    expect(showsModernTabs(prefs), isFalse);
   });
 }

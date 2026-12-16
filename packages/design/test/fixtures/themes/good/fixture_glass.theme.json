@@ -5,6 +5,9 @@
   "transparentNavbarSurface": true,
   "navSurface": "transparent",
   "isGlass": true,
+  "card": {
+    "focusEffect": "glow"
+  },
   "colors": {
     "background": "#CC07090F",
     "onBackground": "#FFFFFFFF",

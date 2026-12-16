@@ -37,7 +37,6 @@ class GamePosterCard extends StatefulWidget {
     this.autofocus = false,
     this.focusColor,
     this.cardFocusExpansion = true,
-    this.suppressFocusGlow = false,
     this.onFocus,
     this.onFocusLost,
     this.onHoverStart,
@@ -52,6 +51,7 @@ class GamePosterCard extends StatefulWidget {
     this.artwork,
     this.onArtworkError,
     this.externalIsFocused,
+    this.focusGrowsDown = false,
   });
 
   final String? imageUrl;
@@ -69,7 +69,6 @@ class GamePosterCard extends StatefulWidget {
   final bool autofocus;
   final Color? focusColor;
   final bool cardFocusExpansion;
-  final bool suppressFocusGlow;
   final VoidCallback? onFocus;
   final VoidCallback? onFocusLost;
   final VoidCallback? onHoverStart;
@@ -90,6 +89,10 @@ class GamePosterCard extends StatefulWidget {
   /// Set by a row that owns focus itself, like Home's. The card then takes no
   /// focus of its own.
   final bool? externalIsFocused;
+
+  /// Keeps a focused card's top edge still, as [MediaCard.focusGrowsDown]
+  /// does.
+  final bool focusGrowsDown;
 
   @override
   State<GamePosterCard> createState() => _GamePosterCardState();
@@ -205,20 +208,24 @@ class _GamePosterCardState extends State<GamePosterCard> {
       shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
     );
 
+    const duration = Duration(milliseconds: 150);
+    final curve = PlatformDetection.isAppleTV
+        ? Curves.easeOutCubic
+        : Curves.linear;
+    final artHeight =
+        widget.imageHeight ??
+        widget.width * RetroArtworkShape.portraitHeightRatio;
     Widget art = AnimatedScale(
       scale: scale,
-      duration: const Duration(milliseconds: 150),
-      curve: PlatformDetection.isAppleTV ? Curves.easeOutCubic : Curves.linear,
+      duration: duration,
+      curve: curve,
       alignment: Alignment.bottomCenter,
       child: GameCardFocusFrame(
         active: active,
         focusColor: widget.focusColor,
-        suppressFocusGlow: widget.suppressFocusGlow,
         child: SizedBox(
           width: widget.width,
-          height:
-              widget.imageHeight ??
-              widget.width * RetroArtworkShape.portraitHeightRatio,
+          height: artHeight,
           child: ClipRRect(
             borderRadius: borders.cardRadius,
             child:
@@ -262,7 +269,7 @@ class _GamePosterCardState extends State<GamePosterCard> {
       );
     }
 
-    return Column(
+    final card = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -279,6 +286,15 @@ class _GamePosterCardState extends State<GamePosterCard> {
           ),
         ),
       ],
+    );
+    if (!widget.focusGrowsDown) return card;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: artHeight * (scale - 1)),
+      duration: duration,
+      curve: curve,
+      builder: (context, dy, child) =>
+          Transform.translate(offset: Offset(0, dy), child: child),
+      child: card,
     );
   }
 }

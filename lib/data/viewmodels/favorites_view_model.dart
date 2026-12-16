@@ -256,8 +256,7 @@ class FavoritesViewModel extends ChangeNotifier {
           fields: _browseFields,
         );
       } on DioException catch (e) {
-        final statusCode = e.response?.statusCode ?? 0;
-        if (statusCode < 500) rethrow;
+        if (!worthLighterRetry(e)) rethrow;
         final fallbackSort = sortValue.toLowerCase().contains('isfolder')
             ? 'SortName'
             : sortValue;
@@ -550,8 +549,7 @@ class FavoritesViewModel extends ChangeNotifier {
         fields: _browseFields,
       );
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      if (statusCode < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
       final fallbackSort = sortValue.toLowerCase().contains('isfolder')
           ? 'SortName'
           : sortValue;

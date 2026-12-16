@@ -276,7 +276,6 @@ class DetailSimilarRow extends StatelessWidget {
     final titleColor =
         AppColorScheme.accentTitles ? AppColorScheme.accent : null;
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final edgeGlow = AppColorScheme.edgeGlow;
     final isMobile = _isCompact(context);
     final desktopScale = _desktopUiScale(prefs: prefs);
     final cardWidth =
@@ -324,7 +323,6 @@ class DetailSimilarRow extends StatelessWidget {
             aspectRatio: ar,
             focusColor: focusColor,
             cardFocusExpansion: detailCardFocusExpansion,
-            suppressFocusGlow: edgeGlow,
             isFavorite: isSeerrItem ? false : item.isFavorite,
             isPlayed: isSeerrItem ? false : item.isPlayed,
             playedPercentage: isSeerrItem ? null : item.playedPercentage,

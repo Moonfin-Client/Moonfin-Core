@@ -169,7 +169,8 @@
             "children": [
               {
                 "block": "backdrop",
-                "scrim": "bottom"
+                "scrim": "bottom",
+                "position": "top"
               },
               {
                 "type": "column",
@@ -229,7 +230,9 @@
         "children": [
           {
             "block": "backdrop",
-            "scrim": "start"
+            "scrim": "start",
+            "image": "thumb",
+            "position": "topEnd"
           },
           {
             "type": "column",
@@ -257,7 +260,10 @@
       "mobile": {
         "type": "overlay",
         "children": [
-          "backdrop",
+          {
+            "block": "backdrop",
+            "image": "banner"
+          },
           {
             "type": "column",
             "align": "bottomStart",

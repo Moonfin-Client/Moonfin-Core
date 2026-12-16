@@ -24,7 +24,6 @@ class GameSystemCard extends StatefulWidget {
     this.autofocus = false,
     this.focusColor,
     this.cardFocusExpansion = true,
-    this.suppressFocusGlow = false,
     this.focusNode,
     this.onKeyEvent,
     this.retroArtworkTransport,
@@ -39,7 +38,6 @@ class GameSystemCard extends StatefulWidget {
   final bool autofocus;
   final Color? focusColor;
   final bool cardFocusExpansion;
-  final bool suppressFocusGlow;
   final FocusNode? focusNode;
   final FocusOnKeyEventCallback? onKeyEvent;
   final RetroArtworkTransport? retroArtworkTransport;
@@ -67,7 +65,6 @@ class _GameSystemCardState extends State<GameSystemCard> {
     final card = GameCardFocusFrame(
       active: active,
       focusColor: widget.focusColor,
-      suppressFocusGlow: widget.suppressFocusGlow,
       child: ClipRRect(
         borderRadius: borders.cardRadius,
         child: DecoratedBox(

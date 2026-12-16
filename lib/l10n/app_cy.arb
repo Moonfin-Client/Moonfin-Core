@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Dangos Llyfrgelloedd yn y Bar Offer",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Dangos Llyfrgelloedd yn y Bar Offer",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Anhryloywder Navbar",
@@ -9528,5 +9528,13 @@
     "notificationChannelRecordings": "Recordiadau",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Pobl",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Yn awr",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

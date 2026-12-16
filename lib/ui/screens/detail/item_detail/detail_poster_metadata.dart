@@ -73,7 +73,7 @@ class DetailPosterImage extends StatelessWidget {
               right: 6,
               child: MediaWatchedBadge(size: 26),
             ),
-          if ((item.playedPercentage ?? 0) > 0)
+          if (showsProgressBar(item.playedPercentage))
             Positioned(
               left: 6,
               right: 6,
@@ -159,7 +159,7 @@ class _EpisodeThumbnail extends StatelessWidget {
               right: 6,
               child: MediaWatchedBadge(size: 24),
             ),
-          if ((item.playedPercentage ?? 0) > 0)
+          if (showsProgressBar(item.playedPercentage))
             Positioned(
               left: 6,
               right: 6,
@@ -242,11 +242,7 @@ class DetailMetadataRow extends StatelessWidget {
             ),
             style: style,
             ratingBadge: (rating) => _badge(theme, rating),
-            runtimeLabel: (runtime) {
-              final h = runtime.inHours;
-              final m = runtime.inMinutes.remainder(60);
-              return h > 0 ? '${h}h ${m}m' : '${m}m';
-            },
+            runtimeLabel: formatRuntimeShort,
             genreSeparator: ' \u2022 ',
           );
 

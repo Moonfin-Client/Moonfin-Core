@@ -322,91 +322,153 @@ class MakdContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final center = m.touchPortrait;
-    final overview = cleanOverview(item.overview);
-    final info = _infoItems(context);
-    final release = item.newRelease;
+    final pieces = MakdPieces(
+      item: item,
+      m: m,
+      ratings: ratings,
+      enableAdditionalRatings: enableAdditionalRatings,
+      enabledRatings: enabledRatings,
+      use24Hour: use24Hour,
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: m.maxContentHeight),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: center
+        crossAxisAlignment: m.touchPortrait
             ? CrossAxisAlignment.center
             : CrossAxisAlignment.start,
         spacing: m.gap,
         children: [
-          Flexible(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 0.4 * m.rem),
-              child: SizedBox(
-                height: m.logoHeight,
-                width: double.infinity,
-                child: MakdLogo(
-                  url: item.logoUrl,
-                  title: item.title,
-                  rem: m.rem,
-                  alignment: center ? Alignment.center : Alignment.bottomLeft,
-                ),
-              ),
-            ),
-          ),
-          if (release != null)
-            MediaBarNewReleaseLine(
-              release: release,
-              showMessage: !center,
-              alignment: center
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-            ),
-          if (info.isNotEmpty)
-            _SeparatedWrap(
-              m: m,
-              spacing: 10 * m.px,
-              center: center,
-              children: info,
-            ),
-          if (item.genres.isNotEmpty)
-            _SeparatedWrap(
-              m: m,
-              spacing: 5 * m.px,
-              center: center,
-              children: [
-                for (final genre in item.genres.take(3))
-                  Text(genre, style: _archivo(m.rem, FontWeight.w500)),
-              ],
-            ),
-          if (m.plotLines > 0 && overview.isNotEmpty)
-            Text(
-              overview,
-              maxLines: m.plotLines,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'NotoSans',
-                fontSize: m.rem,
-                height: 1.35,
-                color: _white,
-              ),
-            ),
-          Padding(
-            padding: EdgeInsets.only(top: 0.4 * m.rem),
-            child: Transform.scale(
-              scale: m.buttonScale,
-              alignment: center ? Alignment.center : Alignment.centerLeft,
-              child: MakdButtons(
-                item: item,
-                m: m,
-                isFavorite: isFavorite,
-                focused: focused,
-                onPressed: onPressed,
-              ),
-            ),
+          Flexible(child: pieces.logo()),
+          ?pieces.release(),
+          ?pieces.facts(context),
+          ?pieces.genres(),
+          ?pieces.plot(),
+          pieces.buttons(
+            isFavorite: isFavorite,
+            focused: focused,
+            onPressed: onPressed,
           ),
         ],
       ),
     );
   }
+}
 
-  List<Widget> _infoItems(BuildContext context) {
+/// The pieces of MakD's text column, which [MakdContent] stacks and a theme's
+/// tree with the MakD look places itself. A piece is null when the slide has
+/// nothing for it.
+class MakdPieces {
+  final MediaBarSlideItem item;
+  final MakdMetrics m;
+  final Map<String, double> ratings;
+  final bool enableAdditionalRatings;
+  final String enabledRatings;
+  final bool use24Hour;
+
+  const MakdPieces({
+    required this.item,
+    required this.m,
+    required this.ratings,
+    required this.enableAdditionalRatings,
+    required this.enabledRatings,
+    required this.use24Hour,
+  });
+
+  bool get _center => m.touchPortrait;
+
+  Widget logo() => Padding(
+    padding: EdgeInsets.only(bottom: 0.4 * m.rem),
+    child: SizedBox(
+      height: m.logoHeight,
+      width: double.infinity,
+      child: MakdLogo(
+        url: item.logoUrl,
+        title: item.title,
+        rem: m.rem,
+        alignment: _center ? Alignment.center : Alignment.bottomLeft,
+      ),
+    ),
+  );
+
+  Widget? release() => switch (item.newRelease) {
+    final release? => MediaBarNewReleaseLine(
+      release: release,
+      showMessage: !_center,
+      alignment: _center
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+    ),
+    null => null,
+  };
+
+  /// The info line, the scores and then the year, age rating and length.
+  /// [scores] and [rest] leave out either part, for a tree that gives the
+  /// scores a spot of their own.
+  Widget? facts(BuildContext context, {bool scores = true, bool rest = true}) {
+    final info = _infoItems(context, scores: scores, rest: rest);
+    return info.isEmpty
+        ? null
+        : _SeparatedWrap(
+            m: m,
+            spacing: 10 * m.px,
+            center: _center,
+            children: info,
+          );
+  }
+
+  Widget? genres() => item.genres.isEmpty
+      ? null
+      : _SeparatedWrap(
+          m: m,
+          spacing: 5 * m.px,
+          center: _center,
+          children: [
+            for (final genre in item.genres.take(3))
+              Text(genre, style: _archivo(m.rem, FontWeight.w500)),
+          ],
+        );
+
+  Widget? plot() {
+    final overview = cleanOverview(item.overview);
+    if (m.plotLines == 0 || overview.isEmpty) return null;
+    return Text(
+      overview,
+      maxLines: m.plotLines,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: 'NotoSans',
+        fontSize: m.rem,
+        height: 1.35,
+        color: _white,
+      ),
+    );
+  }
+
+  Widget buttons({
+    required bool isFavorite,
+    required MakdButton? focused,
+    required ValueChanged<MakdButton> onPressed,
+  }) => Padding(
+    padding: EdgeInsets.only(top: 0.4 * m.rem),
+    child: Transform.scale(
+      scale: m.buttonScale,
+      alignment: _center ? Alignment.center : Alignment.centerLeft,
+      child: MakdButtons(
+        item: item,
+        m: m,
+        isFavorite: isFavorite,
+        focused: focused,
+        onPressed: onPressed,
+      ),
+    ),
+  );
+
+  List<Widget> _infoItems(
+    BuildContext context, {
+    required bool scores,
+    required bool rest,
+  }) {
     final l10n = AppLocalizations.of(context);
     final style = _archivo(m.rem, FontWeight.w500);
     final enabled = enabledRatings
@@ -444,13 +506,13 @@ class MakdContent extends StatelessWidget {
     );
 
     return [
-      if (community != null && shows('stars'))
+      if (scores && community != null && shows('stars'))
         scored(
           Icon(Icons.star, color: const Color(0xFFF2B01E), size: 1.4 * m.rem),
           community.toStringAsFixed(1),
           0.125 * 1.4 * m.rem,
         ),
-      if (critic != null && shows('tomatoes'))
+      if (scores && critic != null && shows('tomatoes'))
         scored(
           icon(
             'assets/icons/ratings/${critic < 60 ? 'rt-rotten' : 'rt-fresh'}.png',
@@ -458,7 +520,7 @@ class MakdContent extends StatelessWidget {
           '$critic%',
           0.25 * m.rem,
         ),
-      if (enableAdditionalRatings)
+      if (scores && enableAdditionalRatings)
         for (final source in enabled)
           if (!const {'stars', 'tomatoes', 'personal'}.contains(source))
             if (_extraRating(source) case final value?)
@@ -469,33 +531,35 @@ class MakdContent extends StatelessWidget {
                   RatingIconProvider.formatRating(source, value),
                   0.25 * m.rem,
                 ),
-      if (item.year case final year?) Text('$year', style: style),
-      if (item.officialRating case final rating? when rating.isNotEmpty)
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: _white.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(5 * m.px),
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 0.5 * m.rem),
-            child: Text(
-              rating,
-              style: _archivo(m.rem, FontWeight.w700, color: Colors.black),
+      if (rest) ...[
+        if (item.year case final year?) Text('$year', style: style),
+        if (item.officialRating case final rating? when rating.isNotEmpty)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: _white.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(5 * m.px),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 0.5 * m.rem),
+              child: Text(
+                rating,
+                style: _archivo(m.rem, FontWeight.w700, color: Colors.black),
+              ),
             ),
           ),
-        ),
-      if (seasons != null && seasons > 0)
-        Text(l10n.seasonCount(seasons), style: style)
-      else if (runtime != null && runtime > Duration.zero)
-        Text(
-          formatPlaybackEndsAt(
-            context,
-            position: Duration.zero,
-            duration: runtime,
-            use24Hour: use24Hour,
+        if (seasons != null && seasons > 0)
+          Text(l10n.seasonCount(seasons), style: style)
+        else if (runtime != null && runtime > Duration.zero)
+          Text(
+            formatPlaybackEndsAt(
+              context,
+              position: Duration.zero,
+              duration: runtime,
+              use24Hour: use24Hour,
+            ),
+            style: style,
           ),
-          style: style,
-        ),
+      ],
     ];
   }
 

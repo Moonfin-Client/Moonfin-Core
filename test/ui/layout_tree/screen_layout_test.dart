@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/ui/layout_tree/layout_scrim.dart';
 import 'package:moonfin/ui/layout_tree/screen_layout.dart';
 import 'package:moonfin/ui/screens/detail/layout/detail_layout.dart';
 import 'package:moonfin/ui/widgets/mediabar/media_bar_layout.dart';
@@ -100,7 +102,10 @@ void main() {
         detailsLayoutBlocks,
       ).root!;
       final hero = desktop.children.first as LayoutContainer;
-      expect((hero.children[0] as LayoutBlock).options, {'scrim': 'bottom'});
+      expect((hero.children[0] as LayoutBlock).options, {
+        'scrim': 'bottom',
+        'position': 'top',
+      });
       expect((hero.children[1] as LayoutContainer).surface, LayoutSurface.card);
 
       final tv = parseScreenLayout(
@@ -108,10 +113,20 @@ void main() {
         mediaBarLayoutBlocks,
       ).root!;
       final byId = {for (final b in tv.blocks) b.id: b.options};
-      expect(byId['backdrop'], {'scrim': 'start'});
+      expect(byId['backdrop'], {
+        'scrim': 'start',
+        'image': 'thumb',
+        'position': 'topEnd',
+      });
       expect(byId['dots'], {'style': 'bars'});
       expect(byId['arrows'], {'style': 'pair'});
       expect(byId['logo'], isEmpty);
+
+      final mobile = parseScreenLayout(
+        screens['mediaBar']['mobile'],
+        mediaBarLayoutBlocks,
+      ).root!;
+      expect(mobile.block('backdrop')!.options, {'image': 'banner'});
     });
 
     test('a device takes its own tree, or global', () {
@@ -333,6 +348,7 @@ void main() {
             {'block': 'logo', 'scrim': 'flat'},
             {'block': 'dots', 'style': 'edges'},
             {'block': 'arrows', 'style': 'edges'},
+            {'block': 'release', 'position': 'top'},
           ],
         },
         mediaBarLayoutBlocks,
@@ -341,8 +357,25 @@ void main() {
       expect(result.errors, [
         'm.children[0].scrim only applies to backdrop',
         'm.children[1].style must be one of dots, bars',
+        'm.children[3].position only applies to backdrop',
       ]);
     });
+  });
+
+  test('a backdrop position takes the align values', () {
+    expect(layoutPositions, layoutAlignments.keys.toSet());
+    final backdrop = parseScreenLayout(
+      {
+        'type': 'overlay',
+        'children': [
+          {'block': 'backdrop', 'position': 'bottomEnd'},
+          'logo',
+        ],
+      },
+      mediaBarLayoutBlocks,
+    ).root!.block('backdrop');
+    expect(layoutPositionOf(backdrop), AlignmentDirectional.bottomEnd);
+    expect(layoutPositionOf(null), isNull);
   });
 
   test('a tree over the node limit is refused once', () {

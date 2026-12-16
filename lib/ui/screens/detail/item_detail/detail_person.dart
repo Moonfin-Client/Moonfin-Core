@@ -476,17 +476,17 @@ class _ExpandableBiographyState extends State<ExpandableBiography> {
 
 /// The title and subtitle a person's credit card shows. An episode goes by its
 /// show, with the episode under it.
-({String title, String? subtitle}) filmographyLabels(AggregatedItem item) {
+({String title, String? subtitle}) filmographyLabels(
+  AggregatedItem item,
+  AppLocalizations l10n,
+) {
   if (item.type != 'Episode') {
     return (
       title: item.name,
       subtitle: item.personRole ?? item.productionYear?.toString(),
     );
   }
-  final episode = switch ((item.parentIndexNumber, item.indexNumber)) {
-    (final season?, final episode?) => 'S$season:E$episode',
-    _ => null,
-  };
+  final episode = item.seasonEpisodeLabel(l10n);
   return (
     title: item.seriesName ?? item.name,
     subtitle: episode != null ? '$episode - ${item.name}' : item.name,
@@ -557,7 +557,7 @@ class FilmographyRow extends StatelessWidget {
             SizedBox(width: isMobile ? 8 : 12 * desktopScale),
         itemBuilder: (context, index) {
           final item = items[index];
-          final labels = filmographyLabels(item);
+          final labels = filmographyLabels(item, AppLocalizations.of(context));
 
           return MediaCard(
             posterBadgeItemId: item.id,
@@ -638,7 +638,6 @@ class SeerrAppearancesRow extends StatelessWidget {
         _kDetailRowTopInset +
         (isMobile ? 240.0 : cardHeight + (56 * metadataScale));
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final suppressFocusGlow = ThemeRegistry.active.borders.focusGlow.isNotEmpty;
     final separatorWidth = isMobile ? 8.0 : 12 * desktopScale;
 
     return SizedBox(
@@ -663,7 +662,6 @@ class SeerrAppearancesRow extends StatelessWidget {
             aspectRatio: 2 / 3,
             focusColor: focusColor,
             cardFocusExpansion: detailCardFocusExpansion,
-            suppressFocusGlow: suppressFocusGlow,
             seerrMediaType: item.mediaType,
             seerrStatus: item.mediaInfo?.status,
             focusNode: index == 0 ? firstFocusNode : null,
@@ -718,7 +716,6 @@ class SeerrCrewCreditsRow extends StatelessWidget {
         _kDetailRowTopInset +
         (isMobile ? 240.0 : cardHeight + (56 * metadataScale));
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final suppressFocusGlow = ThemeRegistry.active.borders.focusGlow.isNotEmpty;
 
     return SizedBox(
       height: rowHeight,
@@ -737,13 +734,12 @@ class SeerrCrewCreditsRow extends StatelessWidget {
             title: item.displayTitle,
             subtitle: item.job ?? item.department,
             imageUrl: item.posterPath != null
-                ? 'https://image.tmdb.org/t/p/w342${item.posterPath}'
+                ? seerrImageUrl(seerrPosterBase, item.posterPath!)
                 : null,
             width: cardWidth,
             aspectRatio: 2 / 3,
             focusColor: focusColor,
             cardFocusExpansion: detailCardFocusExpansion,
-            suppressFocusGlow: suppressFocusGlow,
             seerrMediaType: item.mediaType,
             seerrStatus: item.mediaInfo?.status,
             focusNode: index == 0 ? firstFocusNode : null,

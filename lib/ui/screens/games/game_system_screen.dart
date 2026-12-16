@@ -1108,7 +1108,6 @@ class _GameSystemScreenState extends State<GameSystemScreen>
         }
         final focusColor =
             Color(_prefs.get(UserPreferences.focusColor).colorValue);
-        final edgeGlow = AppColorScheme.edgeGlow;
         return NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification is ScrollUpdateNotification) {
@@ -1217,7 +1216,6 @@ class _GameSystemScreenState extends State<GameSystemScreen>
                   focusNode: cardFocusNode,
                   focusColor: focusColor,
                   cardFocusExpansion: cardFocusExpansion,
-                  suppressFocusGlow: edgeGlow,
                   autoScroll: false,
                   onFocus: () {
                     _focusedGridIndex = index;
