@@ -44,7 +44,11 @@ void main() {
 
   tearDown(() => GetIt.instance.reset());
 
-  Future<void> pumpSheet(WidgetTester tester, {required bool has4k}) async {
+  Future<void> pumpSheet(
+    WidgetTester tester, {
+    required bool has4k,
+    int permissions = SeerrPermission.request | SeerrPermission.request4k,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -65,10 +69,7 @@ void main() {
                 SeerrDiscoverItem(id: 2, mediaType: 'movie', title: 'Two'),
               ],
             ),
-            user: const SeerrUser(
-              id: 1,
-              permissions: SeerrPermission.request | SeerrPermission.request4k,
-            ),
+            user: SeerrUser(id: 1, permissions: permissions),
             has4k: has4k,
             onResult: (value) => result = value,
           ),
@@ -146,6 +147,68 @@ void main() {
     expect(asked, [1, 2]);
     expect(result?.requested, 2);
     expect(result?.total, 2);
+  });
+
+  testWidgets('every movie goes out with the options that were confirmed', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.reset);
+    const server = SeerrServiceServer(
+      id: 7,
+      name: 'Radarr',
+      isDefault: true,
+      activeProfileId: 4,
+      activeDirectory: '/movies',
+    );
+    final servers = Completer<List<SeerrServiceServer>>();
+    when(() => seerr.getRadarrServers()).thenAnswer((_) => servers.future);
+    when(() => seerr.getRadarrServerDetails(7)).thenAnswer(
+      (_) async => const SeerrServiceServerDetails(
+        server: server,
+        profiles: [SeerrQualityProfile(id: 4, name: 'HD')],
+        rootFolders: [SeerrRootFolder(id: 1, path: '/movies')],
+      ),
+    );
+    final answer = Completer<SeerrRequest>();
+    final options = <(Object?, Object?, Object?)>[];
+    when(
+      () => seerr.createRequest(
+        mediaId: any(named: 'mediaId'),
+        mediaType: any(named: 'mediaType'),
+        is4k: any(named: 'is4k'),
+        profileId: any(named: 'profileId'),
+        rootFolder: any(named: 'rootFolder'),
+        serverId: any(named: 'serverId'),
+      ),
+    ).thenAnswer((invocation) {
+      final named = invocation.namedArguments;
+      options.add((named[#profileId], named[#rootFolder], named[#serverId]));
+      return answer.future;
+    });
+    await pumpSheet(
+      tester,
+      has4k: false,
+      permissions: SeerrPermission.request | SeerrPermission.requestAdvanced,
+    );
+
+    await tester.tap(find.text('Request 2 movies'));
+    await tester.pump();
+    await tester.pump();
+    expect(options, hasLength(1));
+
+    // The server's own options arrive while the first movie is on its way.
+    servers.complete([server]);
+    await tester.pump();
+    await tester.pump();
+    answer.complete(_FakeRequest());
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+
+    expect(options, hasLength(2));
+    expect(options.last, options.first);
   });
 
   testWidgets('fits a phone', (tester) async {

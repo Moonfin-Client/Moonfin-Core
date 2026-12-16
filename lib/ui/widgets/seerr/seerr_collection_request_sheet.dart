@@ -240,6 +240,12 @@ class _SeerrCollectionRequestSheetState
   Future<void> _submit() async {
     if (_submitting || _selected.isEmpty) return;
     final ids = _selected.toList();
+    // Read once, so every movie goes out with what was confirmed even if the
+    // options change or finish loading along the way.
+    final is4k = _is4k;
+    final profileId = _advanced.effectiveProfileId;
+    final rootFolder = _advanced.effectiveRootFolderPath;
+    final serverId = _advanced.effectiveServerId;
     setState(() {
       _submitting = true;
       _progress = 0;
@@ -254,10 +260,10 @@ class _SeerrCollectionRequestSheetState
         await repo.createRequest(
           mediaId: id,
           mediaType: 'movie',
-          is4k: _is4k,
-          profileId: _advanced.effectiveProfileId,
-          rootFolder: _advanced.effectiveRootFolderPath,
-          serverId: _advanced.effectiveServerId,
+          is4k: is4k,
+          profileId: profileId,
+          rootFolder: rootFolder,
+          serverId: serverId,
         );
         ok++;
       } on SeerrRequestException catch (e) {
