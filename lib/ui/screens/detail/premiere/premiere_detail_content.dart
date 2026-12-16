@@ -13,17 +13,19 @@ import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
-import '../../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../detail_hold.dart';
+import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
+import '../detail_logo.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
 import '../../../../util/original_title.dart';
+import '../../../../util/overview_text.dart';
 
 /// The title centered over its backdrop, filling the first screen, with the
 /// buttons and ratings under it. Every other part of the page is a section
@@ -43,6 +45,7 @@ class PremiereDetailContent extends StatefulWidget {
   final bool actionsExpanded;
   final ValueChanged<bool> onActionsExpandedChanged;
   final ValueChanged<bool>? onToggleNavbar;
+  final ValueChanged<Duration>? onPlayFromChapter;
 
   const PremiereDetailContent({
     super.key,
@@ -56,6 +59,7 @@ class PremiereDetailContent extends StatefulWidget {
     required this.actionsExpanded,
     required this.onActionsExpandedChanged,
     this.onToggleNavbar,
+    this.onPlayFromChapter,
   });
 
   @override
@@ -78,6 +82,9 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
 
   @override
   ValueChanged<bool>? get pageNavbarToggle => widget.onToggleNavbar;
+
+  @override
+  ValueChanged<Duration>? get pagePlayFromChapter => widget.onPlayFromChapter;
 
   @override
   String sectionTitle(String title) => title.toUpperCase();
@@ -271,7 +278,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   side.left,
-                  landscape ? 24 : 16,
+                  detailRowGap(landscape: landscape),
                   side.right,
                   0,
                 ),
@@ -296,12 +303,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
   /// stays sharp, since it's the point of this style.
   Widget _buildBackdrop(AggregatedItem item) {
     final own = ownBackdropUrl(item);
-    final amount = widget.prefs
-        .get(UserPreferences.detailsBackgroundBlurAmount)
-        .toDouble()
-        .clamp(0.0, 25.0);
-    final dim = 0.6 + (amount / 25.0) * 0.4;
-    final showImage = widget.prefs.get(UserPreferences.detailsBackdropEnabled);
+    final dim = 0.6 + (detailBackdropAmount(widget.prefs) / 25.0) * 0.4;
     final base = AppColorScheme.background;
 
     return RepaintBoundary(
@@ -313,12 +315,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
             fit: StackFit.expand,
             children: [
               ColoredBox(color: base),
-              if (showImage && url != null && url.isNotEmpty)
-                FullscreenBackdropSwitcher(
-                  imageUrl: url,
-                  duration: const Duration(milliseconds: 350),
-                  alignment: Alignment.topCenter,
-                ),
+              DetailBackdropImage(url: url, prefs: widget.prefs, fit: false),
               BakedGradient(
                 gradient: RadialGradient(
                   center: const Alignment(0, -0.3),
@@ -363,7 +360,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       color: muted,
       height: 1.5,
     );
-    final tagline = sections.shows(DetailSection.tagline) ? item.tagline : null;
+    final tagline = detailTagline(item, sections);
     final downloads = seerrItemDownloads(_vm);
 
     return Column(
@@ -387,11 +384,13 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
           itemId: item.id,
           textAlign: TextAlign.center,
         ),
-        if (landscape && tagline != null && tagline.isNotEmpty) ...[
+        if (tagline != null) ...[
           const SizedBox(height: 12),
           Text(
             tagline,
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: textTheme.bodyLarge?.copyWith(
               color: muted,
               fontStyle: FontStyle.italic,
@@ -463,30 +462,24 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
     Size size,
   ) {
     final partOfShow = item.type == 'Episode' || item.type == 'Season';
-    final logoTag = sections.shows(DetailSection.logo)
-        ? item.logoImageTag ?? (partOfShow ? item.seriesLogoImageTag : null)
-        : null;
-    final logoId = logoTag == null
-        ? null
-        : (item.logoImageTag != null ? item.id : item.seriesId);
+    final logo = detailLogoRef(item, sections);
     final shadows = [
       Shadow(color: AppColors.black.withValues(alpha: 0.6), blurRadius: 24),
     ];
 
     final showName = partOfShow ? (item.seriesName ?? item.name) : item.name;
-    final hasLogo = logoTag != null && logoId != null && logoId.isNotEmpty;
     final origSubtitle = detailOriginalTitleLine(
       widget.prefs,
       item,
       title: showName,
-      hasLogo: hasLogo,
+      hasLogo: logo != null,
     );
-    final Widget mark = hasLogo
+    final Widget mark = logo != null
         ? LogoView(
             imageUrl: _vm.imageApi.getLogoImageUrl(
-              logoId,
+              logo.id,
               maxWidth: 800,
-              tag: logoTag,
+              tag: logo.tag,
             ),
             maxWidth: landscape ? 520 : 280,
             maxHeight: landscape ? math.min(150.0, size.height * 0.22) : 110,
@@ -776,7 +769,7 @@ class _PremiereSectionState extends State<_PremiereSection> {
           children: [
             if (widget.title != null) ...[
               Text(widget.title!, style: widget.titleStyle),
-              const SizedBox(height: 12),
+              const SizedBox(height: detailRowHeadingGap),
             ],
             widget.child,
           ],

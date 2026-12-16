@@ -663,11 +663,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  // Issue #1886: on TV, Up from the seek bar never reached the skip button
-  // sitting just above it.
-  testWidgets('on TV, Up from the seek bar reaches the skip button', (
-    tester,
-  ) async {
+  /// A TV player with the skip intro button up and focused.
+  Future<void> mountTvSkipButton(WidgetTester tester) async {
     PlatformDetection.setTvMode(true);
     addTearDown(() => PlatformDetection.setTvMode(false));
     client.items.segments = [
@@ -684,29 +681,56 @@ void main() {
     manager.state.setPosition(const Duration(seconds: 5));
     await tester.pump();
     await tester.pump();
+  }
+
+  // Focus moves wait for a frame and retry a moment later, so this keeps
+  // frames coming the way playing video does.
+  Future<void> pressWithFrames(
+    WidgetTester tester,
+    LogicalKeyboardKey key,
+  ) async {
+    await tester.sendKeyEvent(key);
+    for (var i = 0; i < 3; i++) {
+      tester.binding.scheduleFrame();
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  // Issue #1886: on TV, Up from the seek bar never reached the skip button
+  // sitting just above it.
+  testWidgets('on TV, Up from the seek bar reaches the skip button', (
+    tester,
+  ) async {
+    await mountTvSkipButton(tester);
     final skip = tester
         .widget<SkipSegmentOverlay>(find.byType(SkipSegmentOverlay))
         .focusNode!;
 
-    // Focus moves wait for a frame and retry a moment later, so this keeps
-    // frames coming the way playing video does.
-    Future<void> press(LogicalKeyboardKey key) async {
-      await tester.sendKeyEvent(key);
-      for (var i = 0; i < 3; i++) {
-        tester.binding.scheduleFrame();
-        await tester.pump(const Duration(milliseconds: 60));
-      }
-    }
-
     expect(skip.hasPrimaryFocus, isTrue);
-    await press(LogicalKeyboardKey.arrowDown);
-    await press(LogicalKeyboardKey.arrowLeft);
+    await pressWithFrames(tester, LogicalKeyboardKey.arrowDown);
+    await pressWithFrames(tester, LogicalKeyboardKey.arrowLeft);
     expect(skip.hasPrimaryFocus, isFalse);
-    await press(LogicalKeyboardKey.arrowDown);
-    await press(LogicalKeyboardKey.arrowUp);
+    await pressWithFrames(tester, LogicalKeyboardKey.arrowDown);
+    await pressWithFrames(tester, LogicalKeyboardKey.arrowUp);
     expect(skip.hasPrimaryFocus, isFalse, reason: 'the seek bar comes first');
-    await press(LogicalKeyboardKey.arrowUp);
+    await pressWithFrames(tester, LogicalKeyboardKey.arrowUp);
     expect(skip.hasPrimaryFocus, isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('on TV, Back on the skip button hands focus to the controls', (
+    tester,
+  ) async {
+    await mountTvSkipButton(tester);
+
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+
+    await pressWithFrames(tester, LogicalKeyboardKey.arrowDown);
+    expect(focused(), 'video_player_tv_skip_segment');
+    await pressWithFrames(tester, LogicalKeyboardKey.escape);
+    expect(find.byType(SkipSegmentOverlay), findsNothing);
+    expect(focused(), 'video_player_tv_seekbar');
 
     await tester.pumpWidget(const SizedBox());
   });

@@ -12,6 +12,9 @@ class NouveauSeasonSelector extends StatefulWidget {
   final String Function(int seasonNumber) labelBuilder;
   final int? Function(int seasonNumber)? statusBuilder;
   final ValueChanged<int> onSeasonActivated;
+
+  /// Select or a tap on the season that's already showing.
+  final VoidCallback? onSeasonOpened;
   final bool Function()? onNavigateUp;
   final bool Function()? onNavigateDown;
   final bool allowLeftEdgeExit;
@@ -28,6 +31,7 @@ class NouveauSeasonSelector extends StatefulWidget {
     required this.allowLeftEdgeExit,
     required this.visible,
     this.statusBuilder,
+    this.onSeasonOpened,
   });
 
   @override
@@ -64,7 +68,7 @@ class NouveauSeasonSelectorState extends State<NouveauSeasonSelector>
   bool _phoneMenuOpen = false;
 
   bool get _selectorFocusable =>
-      widget.visible && widget.seasonNumbers.length > 1;
+      widget.visible && widget.seasonNumbers.isNotEmpty;
 
   bool _isCompactMobile(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -158,6 +162,11 @@ class NouveauSeasonSelectorState extends State<NouveauSeasonSelector>
 
   Future<void> _showPhoneMenu() async {
     if (!_selectorFocusable || _phoneMenuOpen) {
+      return;
+    }
+
+    if (widget.seasonNumbers.length == 1) {
+      widget.onSeasonOpened?.call();
       return;
     }
 
@@ -295,7 +304,11 @@ class NouveauSeasonSelectorState extends State<NouveauSeasonSelector>
       return;
     }
 
-    widget.onSeasonActivated(selected);
+    if (selected == widget.selectedSeasonNumber) {
+      widget.onSeasonOpened?.call();
+    } else {
+      widget.onSeasonActivated(selected);
+    }
   }
 
   KeyEventResult _handlePhoneKeyEvent(FocusNode node, KeyEvent event) {
@@ -441,6 +454,7 @@ class NouveauSeasonSelectorState extends State<NouveauSeasonSelector>
         labelBuilder: widget.labelBuilder,
         leadingBuilder: _buildStatusIndicator,
         onValueActivated: widget.onSeasonActivated,
+        onSelectedActivated: widget.onSeasonOpened,
         onNavigateUp: widget.onNavigateUp,
         onNavigateDown: widget.onNavigateDown,
         allowLeftEdgeExit: widget.allowLeftEdgeExit,

@@ -24,7 +24,6 @@ import '../../../data/services/log_service.dart';
 import '../../../data/services/media_segment_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
-import '../../../auth/repositories/user_repository.dart';
 import '../../../playback/cinema_skip_controller.dart';
 import '../../../playback/apple_player_ui.dart';
 import '../../../playback/native_apple_player_backend.dart';
@@ -41,15 +40,18 @@ import '../../widgets/watch_party/watch_party_player_overlay.dart';
 import '../watch_party/silo_watch_party_screen.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/nav_styles/nav_art.dart';
+import '../../widgets/playback/track_picker.dart';
 import '../../screensaver/screensaver_controller.dart';
 import '../../navigation/app_router.dart';
 import '../../navigation/destinations.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/current_app_localizations.dart';
 import '../../../util/remote_subtitle_labels.dart';
 import '../../../util/subtitle_appearance_schedule.dart';
 import '../../../util/episode_playability.dart';
+import '../../../util/episode_labels.dart';
 import '../../../util/overview_text.dart';
 import '../../../platform/pip_service.dart';
 import '../../../util/platform_detection.dart';
@@ -770,29 +772,12 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   bool _canDownloadSubtitles(dynamic item) {
     if (item is! AggregatedItem) return false;
-    final client = _clientForQueueItem(item);
-    if (client == null) return false;
-    bool canManage = false;
+    if (_clientForQueueItem(item) == null) return false;
     try {
-      canManage =
-          GetIt.instance<UserRepository>().currentUser?.canManageSubtitles ??
-          false;
+      return TrackPicker.canDownloadRemoteSubtitles(item);
     } catch (_) {
       return false;
     }
-    final mediaType = item.rawData['MediaType'] as String?;
-    final isAudio =
-        item.type == 'Audio' ||
-        item.type == 'MusicAlbum' ||
-        item.type == 'AudioBook' ||
-        mediaType == 'Audio';
-    return (client.serverType == ServerType.jellyfin ||
-            client.serverType == ServerType.silo) &&
-        canManage &&
-        item.mediaSources.isNotEmpty &&
-        item.type != 'Photo' &&
-        item.type != 'Book' &&
-        !isAudio;
   }
 
   Future<void> _sendSubtitleCues(
@@ -1211,9 +1196,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     String nextImageUrl = '';
     if (next is AggregatedItem) {
       nextTitle = next.name;
-      nextEpisodeInfo = next.indexNumber != null
-          ? 'S${next.parentIndexNumber ?? '?'}:E${next.indexNumber}'
-          : '';
+      nextEpisodeInfo = next.seasonEpisodeText(currentAppLocalizations()) ?? '';
       if (next.primaryImageTag != null) {
         nextImageUrl =
             _clientForQueueItem(next)?.imageApi.getPrimaryImageUrl(
@@ -1299,9 +1282,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     String topTitle = '';
     String topSubtitle = '';
     if (item is AggregatedItem) {
-      final episodeInfo = item.indexNumber != null
-          ? 'S${item.parentIndexNumber ?? '?'}:E${item.indexNumber}'
-          : null;
+      final episodeInfo = item.seasonEpisodeText(currentAppLocalizations());
       final episodeLine = [
         ?episodeInfo,
         item.name,
@@ -1317,10 +1298,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     } else if (item is Map) {
       final title = (item['Name'] as String?) ?? '';
       final series = (item['SeriesName'] as String?) ?? '';
-      final idx = item['IndexNumber'];
-      final episodeInfo = idx != null
-          ? 'S${item['ParentIndexNumber'] ?? '?'}:E$idx'
-          : null;
+      final episodeInfo = mapEpisodeText(currentAppLocalizations(), item);
       final episodeLine = [
         ?episodeInfo,
         title,
@@ -1336,9 +1314,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       final meta = manager.currentOfflineMetadata;
       final title = (meta?['Name'] as String?) ?? item.split('/').last;
       final series = (meta?['SeriesName'] as String?) ?? '';
-      final idx = meta?['IndexNumber'] as int?;
-      final parentIdx = meta?['ParentIndexNumber'] as int?;
-      final episodeInfo = idx != null ? 'S${parentIdx ?? '?'}:E$idx' : null;
+      final episodeInfo = mapEpisodeText(currentAppLocalizations(), meta);
       final episodeLine = [
         ?episodeInfo,
         title,

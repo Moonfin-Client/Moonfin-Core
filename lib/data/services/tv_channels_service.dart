@@ -216,10 +216,20 @@ class TvChannelsService {
           .then((row) => prefs.filterNextUp(row.items))
           .catchError((_) => <AggregatedItem>[]),
       dataSource
-          .loadLatestByType(serverId, const ['Movie'], limit: _maxItems)
+          .loadLatestByType(
+            serverId,
+            const ['Movie'],
+            limit: _maxItems,
+            respectLibraryVisibility: true,
+          )
           .catchError((_) => <AggregatedItem>[]),
       dataSource
-          .loadLatestByType(serverId, const ['Series', 'Episode'], limit: _maxItems)
+          .loadLatestByType(
+            serverId,
+            const ['Series', 'Episode'],
+            limit: _maxItems,
+            respectLibraryVisibility: true,
+          )
           .catchError((_) => <AggregatedItem>[]),
       _loadRecentlyReleased(dataSource, serverId, _ReleaseCollection.movies),
       _loadRecentlyReleased(dataSource, serverId, _ReleaseCollection.tvShows),

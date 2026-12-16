@@ -150,6 +150,7 @@ void main() {
     when(() => vm.directors).thenReturn(const []);
     when(() => vm.writers).thenReturn(const []);
     when(() => vm.features).thenReturn(const []);
+    when(() => vm.extras).thenReturn(const []);
     when(() => vm.similar).thenReturn(const []);
     when(() => vm.reviews).thenReturn(const []);
     when(() => vm.similarSource).thenReturn(SimilarSource.jellyfin);

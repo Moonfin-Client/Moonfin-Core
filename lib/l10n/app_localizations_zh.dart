@@ -199,6 +199,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profilePictureFailed => 'Couldn\'t update the profile picture';
 
   @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'This becomes your profile picture on this server.';
+
+  @override
+  String get avatarPickerPeople => '演职人员';
+
+  @override
+  String get avatarPickerAnimals => 'Animals';
+
+  @override
+  String get avatarPickerUse => 'Use this avatar';
+
+  @override
+  String get avatarPickerUpdated => 'Profile picture updated';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Upload a photo';
+
+  @override
+  String get avatarPickerNow => '现在';
+
+  @override
+  String get avatarPickerNew => 'New';
+
+  @override
+  String get avatarPickerYourPicture => 'Your picture now';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Keep your current picture';
+
+  @override
   String get addUser => '添加用户';
 
   @override
@@ -272,6 +306,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Moonfin 是经典布局；Modern 是自适应影院风布局。Spotlight 是一种以主视觉区优先、带有弹出式内容卡片的布局。Nouveau 是一种全屏布局，各个版块沿页面自上而下堆叠。Minimalist 是有封面图、一个播放按钮和各集列表。';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Moonfin';
@@ -2231,6 +2270,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unknown => '未知';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => '播放信息';
 
   @override
@@ -3013,8 +3058,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season:E$first-$last';
+  }
+
+  @override
   String episodeNumber(int number) {
     return '第 $number 集';
+  }
+
+  @override
+  String episodeRangeLabel(int first, int last) {
+    return 'Episode $first-$last';
   }
 
   @override
@@ -4834,7 +4889,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showDownloadsButton => '显示下载按钮';
 
   @override
-  String get showLibrariesInToolbar => '在工具栏中显示媒体库';
+  String get showLibrariesInButton => '在工具栏中显示媒体库';
 
   @override
   String get showLibrariesIndividually => '单独显示媒体库';
@@ -4854,6 +4909,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navbarColor => '导航栏颜色';
+
+  @override
+  String get mediaBarOverlayColor => 'Overlay Color';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Overlay Opacity';
 
   @override
   String get gray => '灰色';
@@ -6456,11 +6517,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get crewSection => '幕后人员';
 
   @override
-  String ageValue(int age) {
-    return '年龄 $age';
-  }
-
-  @override
   String get noRequests => '暂无请求';
 
   @override
@@ -6553,11 +6609,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get requestCollection => '请求整套合集';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '共$total部影片 · 已有$available部';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return '请求$count部影片';
   }
@@ -6576,9 +6627,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return '成功$ok部，总计$total部';
   }
-
-  @override
-  String get collectionAllRequested => '合集全部影片已拥有或已提交请求';
 
   @override
   String get reportIssue => '反馈媒体问题';
@@ -11927,6 +11975,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => '从收藏中移除';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => '前往剧集';
 
   @override
@@ -12727,6 +12778,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeLayoutRestore => 'Restore my previous layout';
+
+  @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
 
   @override
   String get themeEditor => '主题编辑器';
@@ -15388,6 +15458,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint => '提示：请在播放设置中提高“最大串流码率”，以允许直接串流。';
 
   @override
@@ -15463,6 +15541,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playlistSortOptions => '播放列表排序选项';
+
+  @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
 
   @override
   String get resetSort => '重置排序';
@@ -15915,6 +16003,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detailUseSeriesThumbnailsSubtitle => '将经典详情页上的所有缩略图替换为剧集缩略图';
 
   @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+
+  @override
   String get hideHomeMediaDescription => '在首页隐藏媒体描述';
 
   @override
@@ -16039,13 +16134,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marqueePartOf => 'Part of';
 
   @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
   }
 
   @override
-  String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
   }
 
   @override
@@ -16770,6 +16865,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advancedPlaybackSubtitle => '播放器路由、外部播放器和 mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle => '登录、PIN 码、儿童模式、家长控制和设置同步';
 
   @override
@@ -17154,6 +17264,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playbackInfoNoteTranscodeUnknown => '服务器正在转码此文件，以便此设备播放。';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => '正在播放已下载的副本。';
@@ -19384,6 +19510,30 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -19455,6 +19605,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get accountActive => '積極的';
+
+  @override
+  String get avatarPickerPeople => '人們';
+
+  @override
+  String get avatarPickerNow => '現在';
 
   @override
   String get addUser => '新增用戶';
@@ -22365,7 +22521,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get showFavoritesButton => '顯示收藏夾按鈕';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get navbarAlwaysExpanded => '一律展開導覽列標籤';
@@ -23236,11 +23392,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get crewSection => '幕後人員';
 
   @override
-  String ageValue(int age) {
-    return '$age 歲';
-  }
-
-  @override
   String get noRequests => '沒有請求';
 
   @override
@@ -23333,11 +23484,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get requestCollection => '請求整個合輯';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '共 $total 部電影 · $available 部可觀看';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return '請求 $count 部電影';
   }
@@ -23356,9 +23502,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String requestedMoviesPartial(int ok, int total) {
     return '$total 部電影中已請求 $ok 部';
   }
-
-  @override
-  String get collectionAllRequested => '所有電影皆已可觀看或已請求';
 
   @override
   String get reportIssue => '回報問題';

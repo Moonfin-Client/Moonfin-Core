@@ -150,6 +150,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('hideDetailsMediaDescriptionEpisode', UserPreferences.hideDetailsMediaDescriptionEpisode, SyncCodec.boolean),
   SyncedField('hideDetailsMediaDescriptionBoxSet', UserPreferences.hideDetailsMediaDescriptionBoxSet, SyncCodec.boolean),
   SyncedField('detailUseSeriesThumbnails', UserPreferences.detailUseSeriesThumbnails, SyncCodec.boolean),
+  SyncedField('minimalistEpisodeDetails', UserPreferences.minimalistEpisodeDetails, SyncCodec.boolean),
   SyncedField('hideHomeMediaDescription', UserPreferences.hideHomeMediaDescription, SyncCodec.boolean),
   SyncedField('hideHomeWatchProgress', UserPreferences.hideHomeWatchProgress, SyncCodec.boolean),
   SyncedField('hideHomeUnwatchedCount', UserPreferences.hideHomeUnwatchedCount, SyncCodec.boolean),

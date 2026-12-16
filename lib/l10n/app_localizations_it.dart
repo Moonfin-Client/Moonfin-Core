@@ -203,6 +203,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profilePictureFailed => 'Couldn\'t update the profile picture';
 
   @override
+  String get avatarPickerTitle => 'Choose an avatar';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'This becomes your profile picture on this server.';
+
+  @override
+  String get avatarPickerPeople => 'Persone';
+
+  @override
+  String get avatarPickerAnimals => 'Animals';
+
+  @override
+  String get avatarPickerUse => 'Use this avatar';
+
+  @override
+  String get avatarPickerUpdated => 'Profile picture updated';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Upload a photo';
+
+  @override
+  String get avatarPickerNow => 'Ora';
+
+  @override
+  String get avatarPickerNew => 'New';
+
+  @override
+  String get avatarPickerYourPicture => 'Your picture now';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Keep your current picture';
+
+  @override
   String get addUser => 'Aggiungi Utente';
 
   @override
@@ -276,6 +310,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Come appare un film o una serie quando lo apri.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Classica';
@@ -2286,6 +2325,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unknown => 'Sconosciuto';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Informazioni Riproduzione';
 
   @override
@@ -3098,8 +3143,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String seasonEpisodeRangeLabel(int season, int first, int last) {
+    return 'S$season:E$first-$last';
+  }
+
+  @override
   String episodeNumber(int number) {
     return 'Episodio $number';
+  }
+
+  @override
+  String episodeRangeLabel(int first, int last) {
+    return 'Episode $first-$last';
   }
 
   @override
@@ -5006,7 +5061,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get showDownloadsButton => 'Mostra Pulsante Media Salvati';
 
   @override
-  String get showLibrariesInToolbar => 'Mostra Librerie nella Barra Strumenti';
+  String get showLibrariesInButton => 'Mostra Librerie nella Barra Strumenti';
 
   @override
   String get showLibrariesIndividually => 'Mostra Librerie Separatamente';
@@ -5027,6 +5082,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get navbarColor => 'Colore Barra Navigazione';
+
+  @override
+  String get mediaBarOverlayColor => 'Colore Overlay';
+
+  @override
+  String get mediaBarOverlayOpacity => 'Opacità Overlay';
 
   @override
   String get gray => 'Grigio';
@@ -6705,11 +6766,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get crewSection => 'Troupe';
 
   @override
-  String ageValue(int age) {
-    return '$age anni';
-  }
-
-  @override
   String get noRequests => 'Nessuna richiesta';
 
   @override
@@ -6803,11 +6859,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get requestCollection => 'Richiedi Collezione';
 
   @override
-  String collectionMoviesSummary(int total, int available) {
-    return '$total film · $available disponibili';
-  }
-
-  @override
   String requestMoviesCount(int count) {
     return 'Richiedi $count film';
   }
@@ -6826,10 +6877,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String requestedMoviesPartial(int ok, int total) {
     return 'Richiesti $ok di $total film';
   }
-
-  @override
-  String get collectionAllRequested =>
-      'Tutti i film sono già disponibili o richiesti';
 
   @override
   String get reportIssue => 'Segnala Problema';
@@ -12504,6 +12551,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Rimuovi dai preferiti';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Vai alla serie';
 
   @override
@@ -13383,6 +13433,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get themeLayoutRestore => 'Restore my previous layout';
+
+  @override
+  String get themeLayoutScreens => 'Details Page Layout';
+
+  @override
+  String get themeLayoutMediaBar => 'Media Bar Layout';
+
+  @override
+  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+
+  @override
+  String themeMediaBarLayoutSubtitle(String themeName) {
+    return '$themeName lays out the media bar its own way, in place of the mode above';
+  }
+
+  @override
+  String themeScreenLayoutsSubtitle(String themeName) {
+    return '$themeName lays out this page its own way, in place of the style above';
+  }
 
   @override
   String get themeEditor => 'Editor Temi';
@@ -16200,6 +16269,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String transcodeServerBitrateExceededWithValues(
+    String fileBitrate,
+    String maxBitrate,
+  ) {
+    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+  }
+
+  @override
   String get transcodeBitrateHint =>
       'Suggerimento: aumenta \'Bitrate Massimo\' nelle impostazioni di Riproduzione per consentire lo streaming diretto.';
 
@@ -16285,6 +16362,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get playlistSortOptions => 'Opzioni Ordinamento Playlist';
+
+  @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
 
   @override
   String get resetSort => 'Ripristina Ordinamento';
@@ -16749,6 +16836,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sostituisce tutte le miniature nella pagina dettagli Classica con la miniatura della serie';
 
   @override
+  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+
+  @override
+  String get minimalistEpisodeDetailsSubtitle =>
+      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+
+  @override
   String get hideHomeMediaDescription => 'Nascondi descrizione media';
 
   @override
@@ -16890,13 +16984,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marqueePartOf => 'Part of';
 
   @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
+  String marqueeEpisodeNumber(int episode) {
+    return 'E$episode';
   }
 
   @override
-  String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+  String marqueeEpisodeRange(int first, int last) {
+    return 'E$first-$last';
   }
 
   @override
@@ -17672,6 +17766,21 @@ class AppLocalizationsIt extends AppLocalizations {
       'Instradamento del lettore, lettori esterni e mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Accesso, codice PIN, Modalità Bambini, controllo parentale e sincronizzazione impostazioni';
 
@@ -18078,6 +18187,22 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get playbackInfoNoteTranscodeUnknown =>
       'Il server sta convertendo questo file così che questo dispositivo possa riprodurlo.';
+
+  @override
+  String get playbackInfoNoteTranscodeVideoBitrate =>
+      'The server is converting the video to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeAudioBitrate =>
+      'The server is converting the audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeBothBitrate =>
+      'The server is converting the video and audio to stay under the streaming limit.';
+
+  @override
+  String get playbackInfoNoteTranscodeUnknownBitrate =>
+      'The server is converting this file to stay under the streaming limit.';
 
   @override
   String get playbackInfoNoteOffline => 'Riproduzione di una copia scaricata.';
@@ -20402,4 +20527,28 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

@@ -123,7 +123,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   required VoidCallback openThemeEditor,
 }) {
   final prefs = GetIt.instance<UserPreferences>();
-  final detailStyle = prefs.get(UserPreferences.detailScreenStyle);
+  final detailStyle = detailSettingsStyle(prefs);
   final seerrAvailable = GetIt.instance<PluginSyncService>().seerrAvailable;
   final tmdbAvailable = GetIt.instance<PluginSyncService>().tmdbAvailable;
   final pluginAvailable = GetIt.instance<PluginSyncService>().pluginAvailable;
@@ -601,7 +601,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.scrollSensitivitySubtitle,
         keywords: ['mouse', 'wheel', 'speed', 'scrolling'],
       ),
-    if (!PlatformDetection.isWeb)
+    if (!PlatformDetection.isWeb && !PlatformDetection.isAppleTV)
       general.leaf(
         'confirm_exit',
         l10n.confirmExit,
@@ -792,7 +792,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           : l10n.actionButtonsOnScreenDescription,
       keywords: ['more', 'overflow', 'buttons', 'actions'],
     ),
-    if (_showsModernTabs(detailStyle))
+    if (showsModernTabs(prefs))
       details.leaf(
         'pref_detail_expanded_tabs',
         l10n.expandedTabs,
@@ -834,6 +834,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.detailUseSeriesThumbnails,
         subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
         keywords: ['spoiler', 'thumbnails', 'series artwork'],
+      ),
+    if (detailStyle == DetailScreenStyle.minimalist)
+      details.leaf(
+        'pref_minimalist_episode_details',
+        l10n.minimalistEpisodeDetails,
+        subtitle: l10n.minimalistEpisodeDetailsSubtitle,
+        keywords: ['episodes', 'description', 'runtime', 'progress'],
       ),
     details.leaf(
       'pref_recommendation_system_source',
@@ -1033,7 +1040,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       ),
     navigation.leaf(
       'pref_show_libraries_in_toolbar',
-      l10n.showLibrariesInToolbar,
+      l10n.showLibrariesInButton,
       subtitle: l10n.settingsShowLibrariesButtonInNavigation,
     ),
     navigation.leaf(
@@ -1580,6 +1587,14 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         'newest',
         'oldest',
       ],
+    ),
+    mediaBar.leaf('mediaBarOverlayColor', l10n.mediaBarOverlayColor, keywords: [
+      'tint',
+    ]),
+    mediaBar.leaf(
+      'mediaBarOverlayOpacity',
+      l10n.mediaBarOverlayOpacity,
+      keywords: ['transparency'],
     ),
     mediaBar.leaf(
       'mediaBarEnableAdditionalRatings',

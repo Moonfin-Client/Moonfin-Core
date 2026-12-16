@@ -152,11 +152,13 @@ double? gameItemBoxartAspect(AggregatedItem item) =>
 const IconData gameLibraryIcon = Icons.sports_esports;
 
 /// The icon for a library's type, shared by Library Order and the nav buttons.
-IconData libraryIcon(AggregatedLibrary library) {
-  if (isGameLibrary(library.id, library.collectionType, library.name)) {
-    return gameLibraryIcon;
-  }
-  return switch (library.collectionType.toLowerCase()) {
+IconData libraryIcon(AggregatedLibrary library) =>
+    isGameLibrary(library.id, library.collectionType, library.name)
+    ? gameLibraryIcon
+    : libraryTypeIcon(library.collectionType);
+
+IconData libraryTypeIcon(String collectionType) {
+  return switch (collectionType.toLowerCase()) {
     'movies' => Icons.movie_rounded,
     'tvshows' => Icons.tv_rounded,
     'music' => Icons.music_note_rounded,

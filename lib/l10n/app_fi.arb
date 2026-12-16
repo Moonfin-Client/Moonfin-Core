@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Näytä Kirjastot Työkalupalkissa",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Näytä kirjastot painike",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navbarin Läpinäkyvyys",
@@ -11346,7 +11346,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "Vinkki: Nosta ”Maksimibittinopeus” -arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.",
+    "transcodeBitrateHint": "Vinkki: Nosta ”Suurin suoratoistobittinopeus” arvoa Toisto-asetuksissa, jotta suoratoisto on mahdollista.",
     "transcodeResolutionHint": "Vinkki: Nosta toistomäärityksissä ”Maksimiresoluutio”-arvoa, jotta suoratoisto on mahdollista.",
     "transcodeVideoRangeNotSupported": "Tämä näyttö ei tue videon dynaamista aluetta (esim. Dolby Vision / HDR).",
     "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profile 7 - tehostuskerros suoratoistossa on pois käytöstä.",
@@ -21409,5 +21409,190 @@
     "kidsPlayerAlmostDone": "Melkein valmis!",
     "@kidsPlayerAlmostDone": {
         "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+    },
+    "themeLayoutScreens": "Tietosivun asettelu",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeLayoutMediaBar": "Mediapalkin Asettelu",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "Käytä teeman asettelua",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeMediaBarLayoutSubtitle": "{themeName} järjestää mediapalkin omalla tavallaan edellä olevan tilan sijaan",
+    "@themeMediaBarLayoutSubtitle": {
+        "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeScreenLayoutsSubtitle": "{themeName} muotoilee tämän sivun omalla tavallaan edellä olevan tyylin sijaan",
+    "@themeScreenLayoutsSubtitle": {
+        "description": "Subtitle of the switch that lays the details page out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "minimalistEpisodeDetails": "Minimalistiset jakson tiedot",
+    "@minimalistEpisodeDetails": {
+        "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+    },
+    "minimalistEpisodeDetailsSubtitle": "Näytä kunkin jakson kuvaus, kesto ja katselun eteneminen Minimalistin jaksokorteissa.",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "mediaBarOverlayColor": "Peittoväri",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Peittokuvan läpinäkyvyys",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
+    },
+    "transcodeServerBitrateExceededWithValues": "Tiedoston bittinopeus ({fileBitrate}) ylittää palvelimella asetetun suoratoistorajan ({maxBitrate}).",
+    "@transcodeServerBitrateExceededWithValues": {
+        "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+        "placeholders": {
+            "fileBitrate": {
+                "type": "String"
+            },
+            "maxBitrate": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoNoteTranscodeVideoBitrate": "Palvelin muuntaa videon, jotta se pysyy suoratoistorajan alapuolella.",
+    "@playbackInfoNoteTranscodeVideoBitrate": {
+        "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeAudioBitrate": "Palvelin muuntaa äänen, jotta se pysyy suoratoistorajan alapuolella.",
+    "@playbackInfoNoteTranscodeAudioBitrate": {
+        "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeBothBitrate": "Palvelin muuntaa videon ja äänen, jotta ne mahtuvat suoratoistorajaan.",
+    "@playbackInfoNoteTranscodeBothBitrate": {
+        "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeUnknownBitrate": "Palvelin muuntaa tämän tiedoston, jotta se mahtuu suoratoistorajaan.",
+    "@playbackInfoNoteTranscodeUnknownBitrate": {
+        "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
+    },
+    "avatarPickerPeople": "Henkilöt",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Nyt",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "avatarPickerNew": "Uusi",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "avatarPickerTitle": "Valitse avatar",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerSubtitle": "Tästä tulee profiilikuvasi tällä palvelimella.",
+    "@avatarPickerSubtitle": {
+        "description": "Line under the title of the avatar picker"
+    },
+    "avatarPickerAnimals": "Eläimet",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "Käytä tätä avataria",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "Profiilikuva päivitetty",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerUploadPhoto": "Lataa valokuva",
+    "@avatarPickerUploadPhoto": {
+        "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+    },
+    "avatarPickerYourPicture": "Kuvasi nyt",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "Säilytä nykyinen kuvasi",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "seasonEpisodeRangeLabel": "S{season} E{first}-{last}",
+    "@seasonEpisodeRangeLabel": {
+        "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "episodeRangeLabel": "Jakso {first}-{last}",
+    "@episodeRangeLabel": {
+        "description": "Episode label for one file holding several episodes, like Episode 1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeSeasonEpisodeRange": "S{season} · E{first}-{last}",
+    "@marqueeSeasonEpisodeRange": {
+        "description": "Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeEpisodeRange": "E{first}-{last}",
+    "@marqueeEpisodeRange": {
+        "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "contextMenuGoToSeason": "Siirry kauteen",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "detailScreenStyleTreeDescription": "Käytetään musiikin, kirjojen ja soittolistojen kuunteluun, kun {themeName}:n ulkoasu on käytössä",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
     }
 }

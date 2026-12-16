@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../data/models/media_bar_slide_item.dart';
+import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../mixins/focus_state_mixin.dart';
 import '../focus/glass_focus_halo.dart';
@@ -52,6 +53,16 @@ class AyaMediaBar extends StatefulWidget {
   final List<Widget> navArrows;
   final ValueChanged<String?>? onAmbientArtworkChanged;
 
+  /// Draws each slide's content in place of the logo and label, for a
+  /// theme's tree with the Aya look.
+  final Widget Function(MediaBarSlideItem item)? content;
+
+  /// Whether the frame draws its own slide bars.
+  final bool indicators;
+
+  /// The art each slide shows in place of its backdrop, as `artUrl` names it.
+  final String? image;
+
   const AyaMediaBar({
     super.key,
     required this.items,
@@ -62,7 +73,87 @@ class AyaMediaBar extends StatefulWidget {
     this.trailerOverlay,
     this.navArrows = const <Widget>[],
     this.onAmbientArtworkChanged,
+    this.content,
+    this.indicators = true,
+    this.image,
   });
+
+  /// The slide's logo, or its title when it has none.
+  static Widget logo(ThemeData theme, MediaBarSlideItem item) {
+    final logoUrl = item.logoUrl;
+
+    if (logoUrl == null || logoUrl.isEmpty) {
+      return _title(theme, item.title);
+    }
+
+    return SizedBox(
+      width: _logoWidth,
+      height: _logoHeight,
+      child: OfflineAwareImage(
+        imageUrl: logoUrl,
+        fit: BoxFit.contain,
+        alignment: Alignment.topLeft,
+        fadeInDuration: Duration.zero,
+        errorWidget: (_, _, _) => _title(theme, item.title),
+      ),
+    );
+  }
+
+  static Widget _title(ThemeData theme, String title) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _titleMaxWidth),
+      child: Text(
+        title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.headlineLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+          height: 1.0,
+          color: AppColorScheme.onSurface,
+          shadows: [
+            Shadow(
+              color: AppColorScheme.scrim.withValues(
+                alpha: _titleShadowOpacity,
+              ),
+              blurRadius: _titleShadowBlurRadius,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget release(MediaBarNewReleaseInfo release) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: _titleMaxWidth),
+    child: MediaBarNewReleaseLine(
+      release: release,
+      showMessage: !PlatformDetection.useMobileUi,
+    ),
+  );
+
+  /// The space between the logo and the label under it.
+  static const gap = 8.0;
+
+  /// The widest the logo or title gets. On a narrow frame they run past its
+  /// edge and are cut off there.
+  static const contentWidth = _titleMaxWidth;
+
+  /// Where the logo sits in the frame.
+  static const contentInsets = EdgeInsets.fromLTRB(
+    _contentLeftPadding,
+    _contentTopPadding,
+    _contentLeftPadding,
+    _contentTopPadding,
+  );
+
+  /// The slide bars, [_indicatorTopInset] down and in from the right edge.
+  static const indicatorInsets = EdgeInsets.fromLTRB(
+    _indicatorRightInset,
+    _indicatorTopInset,
+    _indicatorRightInset,
+    _indicatorTopInset,
+  );
 
   @override
   State<AyaMediaBar> createState() => _AyaMediaBarState();
@@ -190,7 +281,9 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
       return item.posterUrl;
     }
 
-    return item.backdropUrl;
+    return widget.image == null
+        ? item.backdropUrl
+        : item.artUrl(image: widget.image);
   }
 
   @override
@@ -273,7 +366,8 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
                     children: [
                       _buildAnimatedSlide(context, theme, item),
                       if (widget.trailerOverlay != null) widget.trailerOverlay!,
-                      if (widget.items.length > 1) _buildIndicators(),
+                      if (widget.indicators && widget.items.length > 1)
+                        _buildIndicators(),
                       ...widget.navArrows,
                     ],
                   ),
@@ -323,7 +417,8 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
       transitionDuration: AyaMediaBar._slideTransitionDuration,
       slideScaleBegin: AyaMediaBar._slideScaleBegin,
       contentBuilder: (slideItem) {
-        return _buildContent(theme, slideItem);
+        return widget.content?.call(slideItem) ??
+            _buildContent(theme, slideItem);
       },
     );
   }
@@ -339,18 +434,10 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildLogoOrTitle(theme, item),
+              AyaMediaBar.logo(theme, item),
               if (item.newRelease case final release?) ...[
-                const SizedBox(height: 8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AyaMediaBar._titleMaxWidth,
-                  ),
-                  child: MediaBarNewReleaseLine(
-                    release: release,
-                    showMessage: !PlatformDetection.useMobileUi,
-                  ),
-                ),
+                const SizedBox(height: AyaMediaBar.gap),
+                AyaMediaBar.release(release),
               ],
             ],
           ),
@@ -359,81 +446,59 @@ class _AyaMediaBarState extends State<AyaMediaBar> {
     );
   }
 
-  Widget _buildLogoOrTitle(ThemeData theme, MediaBarSlideItem item) {
-    final logoUrl = item.logoUrl;
-
-    if (logoUrl == null || logoUrl.isEmpty) {
-      return _buildTitle(theme, item.title);
-    }
-
-    return SizedBox(
-      width: AyaMediaBar._logoWidth,
-      height: AyaMediaBar._logoHeight,
-      child: OfflineAwareImage(
-        imageUrl: logoUrl,
-        fit: BoxFit.contain,
-        alignment: Alignment.topLeft,
-        fadeInDuration: Duration.zero,
-        errorWidget: (_, _, _) => _buildTitle(theme, item.title),
-      ),
-    );
-  }
-
-  Widget _buildTitle(ThemeData theme, String title) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AyaMediaBar._titleMaxWidth),
-      child: Text(
-        title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.headlineLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.5,
-          height: 1.0,
-          color: AppColorScheme.onSurface,
-          shadows: [
-            Shadow(
-              color: AppColorScheme.scrim.withValues(
-                alpha: AyaMediaBar._titleShadowOpacity,
-              ),
-              blurRadius: AyaMediaBar._titleShadowBlurRadius,
-            ),
-          ],
+  Widget _buildIndicators() => Positioned(
+    top: AyaMediaBar._indicatorTopInset,
+    left: AyaMediaBar._indicatorRightInset,
+    right: AyaMediaBar._indicatorRightInset,
+    child: Align(
+      alignment: Alignment.centerRight,
+      // A long slideshow on a phone shrinks its bars to fit.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: MediaBarIndicatorBars(
+          count: widget.items.length,
+          current: widget.activeIndex,
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
-  Widget _buildIndicators() {
-    return Positioned(
-      top: AyaMediaBar._indicatorTopInset,
-      right: AyaMediaBar._indicatorRightInset,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(widget.items.length, (index) {
-          final isActive = index == widget.activeIndex;
+/// Aya's slim bars, one per slide, the current one longer.
+class MediaBarIndicatorBars extends StatelessWidget {
+  const MediaBarIndicatorBars({
+    super.key,
+    required this.count,
+    required this.current,
+  });
 
-          return AnimatedContainer(
-            duration: AyaMediaBar._indicatorAnimationDuration,
-            curve: Curves.easeOutCubic,
-            margin: const EdgeInsets.only(left: AyaMediaBar._indicatorSpacing),
-            width: isActive
-                ? AyaMediaBar._indicatorActiveWidth
-                : AyaMediaBar._indicatorInactiveWidth,
-            height: AyaMediaBar._indicatorHeight,
-            decoration: BoxDecoration(
-              color: isActive
-                  ? AppColorScheme.onSurface
-                  : AppColorScheme.onSurface.withValues(
-                      alpha: AyaMediaBar._indicatorInactiveOpacity,
-                    ),
-              borderRadius: AppRadius.circular(AyaMediaBar._indicatorHeight),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  final int count;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: AyaMediaBar._indicatorSpacing,
+    children: [
+      for (var i = 0; i < count; i++)
+        AnimatedContainer(
+          duration: AyaMediaBar._indicatorAnimationDuration,
+          curve: Curves.easeOutCubic,
+          width: i == current
+              ? AyaMediaBar._indicatorActiveWidth
+              : AyaMediaBar._indicatorInactiveWidth,
+          height: AyaMediaBar._indicatorHeight,
+          decoration: BoxDecoration(
+            color: i == current
+                ? AppColorScheme.onSurface
+                : AppColorScheme.onSurface.withValues(
+                    alpha: AyaMediaBar._indicatorInactiveOpacity,
+                  ),
+            borderRadius: AppRadius.circular(AyaMediaBar._indicatorHeight),
+          ),
+        ),
+    ],
+  );
 }
 
 class _AyaSlideVisual {
@@ -681,6 +746,7 @@ int _ayaBackdropDecodeWidth(BuildContext context) => ArtworkDecode.widthFor(
   MediaQuery.sizeOf(context).width,
   MediaQuery.devicePixelRatioOf(context),
   minWidth: 640,
+  maxWidth: screenBackdropMaxWidth,
 );
 
 class _AyaBackdrop extends StatelessWidget {

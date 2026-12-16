@@ -634,16 +634,9 @@ void main() {
                   caseSensitive: false),
             ),
       ];
-      // Obsolete routes the server keeps but leaves out of the document: one
-      // item by user, and the per-user items query the whole app uses.
-      final hidden = [
-        RegExp(r'^/Users/[^/]+/Items/[^/]+$'),
-        RegExp(r'^/Users/[^/]+/Items$'),
-      ];
       final unknown = [
         for (final (method, path) in requests)
-          if (!routes.any((r) => r.$1 == method && r.$2.hasMatch(path)) &&
-              !hidden.any((h) => h.hasMatch(path)))
+          if (!routes.any((r) => r.$1 == method && r.$2.hasMatch(path)))
             '$method $path',
       ];
       expect(unknown, isEmpty);

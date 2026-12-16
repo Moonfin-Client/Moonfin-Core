@@ -224,6 +224,21 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     return result;
   }
 
+  String _typeLabel(FavoriteTypeFilter type, AppLocalizations l10n) =>
+      switch (type) {
+        FavoriteTypeFilter.all => l10n.all,
+        FavoriteTypeFilter.movie => l10n.movies,
+        FavoriteTypeFilter.series => l10n.series,
+        FavoriteTypeFilter.episode => l10n.episodes,
+        FavoriteTypeFilter.person => l10n.people,
+        FavoriteTypeFilter.musicVideo => l10n.musicVideos,
+        FavoriteTypeFilter.musicAlbum => l10n.albums,
+        FavoriteTypeFilter.musicArtist => l10n.artists,
+        FavoriteTypeFilter.audio => l10n.songs,
+        FavoriteTypeFilter.collection => l10n.collections,
+        FavoriteTypeFilter.watchlist => l10n.watchlist,
+      };
+
   void _selectTab(int index) {
     if (index == _selectedTab) return;
     setState(() => _selectedTab = index);
@@ -497,9 +512,10 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     final isMobile = _isCompact(context);
     final horizontalPadding = isMobile ? 16.0 : _horizontalPadding;
 
+    final l10n = AppLocalizations.of(context);
     final labels = [
       for (final type in visibleTypes)
-        '${type.displayName}: ${_vm.rowTotalCount(type)}',
+        '${_typeLabel(type, l10n)}: ${_vm.rowTotalCount(type)}',
     ];
 
     final selectedType = visibleTypes[_selectedTab];
@@ -552,7 +568,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     );
     final focusColor = Color(_prefs.get(UserPreferences.focusColor).colorValue);
     final focusExpansion = _prefs.get(UserPreferences.cardFocusExpansion);
-    final suppressFocusGlow = ThemeRegistry.active.borders.focusGlow.isNotEmpty;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -605,7 +620,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             isMobile: isMobile,
             focusColor: focusColor,
             focusExpansion: focusExpansion,
-            suppressFocusGlow: suppressFocusGlow,
             watchedBehavior: watchedBehavior,
           ),
         );
@@ -622,7 +636,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     required bool isMobile,
     required Color focusColor,
     required bool focusExpansion,
-    required bool suppressFocusGlow,
     required WatchedIndicatorBehavior watchedBehavior,
   }) {
     final item = items[index];
@@ -646,7 +659,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       focusColor: focusColor,
       focusNode: _usesDpad ? getGridItemFocusNode(index) : null,
       cardFocusExpansion: focusExpansion,
-      suppressFocusGlow: suppressFocusGlow,
       isPlayed: item.isPlayed,
       isFavorite: item.isFavorite,
       unplayedCount: item.unplayedItemCount,
@@ -744,7 +756,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         final baseTopPadding = 18.0;
         final topPadding = baseTopPadding + upwardGrowth;
         final childAspectRatio = cellWidth / (imageHeight + textHeight);
-        final suppressFocusGlow = ThemeRegistry.active.borders.focusGlow.isNotEmpty;
 
         return CustomScrollView(
           controller: _scrollController,
@@ -778,7 +789,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                     focusColor: focusColor,
                     focusNode: getGridItemFocusNode(index),
                     cardFocusExpansion: focusExpansion,
-                    suppressFocusGlow: suppressFocusGlow,
                     isPlayed: item.isPlayed,
                     isFavorite: item.isFavorite,
                     unplayedCount: item.unplayedItemCount,

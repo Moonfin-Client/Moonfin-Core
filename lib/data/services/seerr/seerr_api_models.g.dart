@@ -334,6 +334,11 @@ SeerrMovieDetails _$SeerrMovieDetailsFromJson(
           ?.map((e) => SeerrWatchRegion.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  productionCompanies:
+      (json['productionCompanies'] as List<dynamic>?)
+          ?.map((e) => SeerrStudio.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$SeerrMovieDetailsToJson(SeerrMovieDetails instance) =>
@@ -363,6 +368,7 @@ Map<String, dynamic> _$SeerrMovieDetailsToJson(SeerrMovieDetails instance) =>
       'relatedVideos': instance.relatedVideos,
       'collection': instance.collection,
       'watchProviders': instance.watchProviders,
+      'productionCompanies': instance.productionCompanies,
     };
 
 SeerrTvDetails _$SeerrTvDetailsFromJson(Map<String, dynamic> json) =>

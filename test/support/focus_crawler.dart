@@ -60,6 +60,9 @@ Widget tvAppBuilder(BuildContext context, Widget? child) => TvUiScale(
 /// Lets focus moves, their scrolls and any lazily built rows land, without
 /// waiting on animations that never settle.
 Future<void> settleFocus(WidgetTester tester) async {
+  // A reveal scheduled after layout starts its ticker on the following
+  // frame. Give it that first tick before advancing the animation clock.
+  await tester.pump();
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 350));
   await tester.pump();
@@ -148,13 +151,15 @@ Future<List<String>> crawlFocus(
     await settleFocus(tester);
   }
 
-  /// Puts focus back on [node]. A node swapped out since it was reached, a
-  /// rail closing for one, is walked back to along [path] from the start.
+  /// Puts focus back on [node]. A node that was swapped out since it was
+  /// reached, as when a rail closes, or that can't take focus from here, as
+  /// with chrome a scrolled page hides, is walked back to along [path] from
+  /// the start.
   Future<FocusNode?> goTo(FocusNode node, List<LogicalKeyboardKey> path) async {
     if (FocusManager.instance.primaryFocus == node) return node;
     if (_mounted(node)) {
       await jumpTo(node);
-      return FocusManager.instance.primaryFocus == node ? node : null;
+      if (FocusManager.instance.primaryFocus == node) return node;
     }
     if (!_mounted(start)) return null;
     await jumpTo(start);

@@ -273,7 +273,7 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
             context,
             title: l10n.savedMediaDeleteDownload,
             message: [
-              ?episodeNumberLabel(episode),
+              ?episodeNumberLabel(l10n, episode),
               episode.name,
             ].join(' • '),
             itemIds: [episode.itemId],

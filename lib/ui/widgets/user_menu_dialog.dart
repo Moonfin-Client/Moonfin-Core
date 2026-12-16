@@ -15,9 +15,11 @@ import '../../auth/repositories/session_repository.dart';
 import '../../auth/repositories/user_repository.dart';
 import '../../auth/services/silo_household.dart';
 import '../../auth/store/authentication_store.dart';
+import '../../data/services/avatar_pack_service.dart';
 import '../../data/services/media_server_client_factory.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/services/pin_guard.dart';
+import '../../data/services/plugin_sync_service.dart';
 import '../../data/services/profile_picture_service.dart';
 import '../../data/services/server_pin_service.dart';
 import '../../util/platform_detection.dart';
@@ -25,6 +27,7 @@ import '../../util/signed_in_server_features.dart';
 import '../../util/silo_failure_message.dart';
 import '../navigation/destinations.dart';
 import 'adaptive/adaptive_dialog.dart';
+import 'avatar_picker.dart';
 import '../screens/auth/silo_profile_unlock.dart';
 import '../screens/settings/settings_side_panel.dart';
 import 'navigation_layout.dart';
@@ -38,7 +41,7 @@ import 'focus/focus_theme.dart';
 
 enum _AccountDialogAction { quickConnect }
 
-enum _PictureAction { change, remove }
+enum _PictureAction { change, avatar, remove }
 
 void showUserMenu(BuildContext context) {
   final shown = PlatformDetection.useMobileUi
@@ -92,10 +95,13 @@ class _AccountDialogState extends State<_AccountDialog> {
   bool _busy = false;
   final _carouselFocus = FocusNode();
 
-  // Both null when the picture can't be changed here, like on a TV, on Plex
-  // or when the server doesn't allow it.
+  // Both null when the picture can't be changed here, like on Plex, when the
+  // server doesn't allow it, or on a TV without Moonbase's avatar pack.
   ProfilePictureService? _picture;
   UserImageUpload? _pictureRules;
+
+  // Whether Moonbase offers its avatar pack and the picture can be changed.
+  bool _avatarsOffered = false;
 
   // Set from the picker until the refresh is done. Other actions wait, so the
   // change can't land on a profile switched to in the meantime.
@@ -119,8 +125,11 @@ class _AccountDialogState extends State<_AccountDialog> {
   Future<void> _loadPictureRules() async {
     final serverId = _activeServerId;
     final userId = _activeUserId;
-    // TVs have no file picker.
-    if (PlatformDetection.isTV ||
+    final avatars =
+        GetIt.instance.isRegistered<PluginSyncService>() &&
+        GetIt.instance<PluginSyncService>().avatarsSupported;
+    // TVs have no file picker, so there only the avatar pack can change it.
+    if ((PlatformDetection.isTV && !avatars) ||
         serverId == null ||
         userId == null ||
         !GetIt.instance.isRegistered<MediaServerClient>() ||
@@ -150,21 +159,32 @@ class _AccountDialogState extends State<_AccountDialog> {
     setState(() {
       _picture = rules == null ? null : service;
       _pictureRules = rules;
+      _avatarsOffered = avatars && rules != null;
     });
   }
 
-  Future<void> _openPictureMenu(Offset position) async {
+  /// [chosen] skips the menu, for the TV's own Choose an avatar button.
+  Future<void> _openPictureMenu(
+    Offset position, {
+    _PictureAction? chosen,
+  }) async {
     final service = _picture;
     final rules = _pictureRules;
     final account = _activeAccount;
     if (service == null || rules == null || account == null) return;
     if (_busy || _pictureBusy) return;
     final hasPicture = account.user.imageTag?.isNotEmpty ?? false;
-    final action = await OverlaySheetController.show<_PictureAction>(
-      context,
-      anchor: PlatformDetection.useMobileUi ? null : position,
-      builder: (_) => _PictureMenu(canRemove: hasPicture && rules.removable),
-    );
+    final action =
+        chosen ??
+        await OverlaySheetController.show<_PictureAction>(
+          context,
+          anchor: PlatformDetection.useMobileUi ? null : position,
+          builder: (_) => _PictureMenu(
+            canUpload: !PlatformDetection.isTV,
+            canChooseAvatar: _avatarsOffered,
+            canRemove: hasPicture && rules.removable,
+          ),
+        );
     if (action == null || !mounted || _busy || _pictureBusy) return;
 
     setState(() {
@@ -174,7 +194,26 @@ class _AccountDialogState extends State<_AccountDialog> {
     // Stays busy until the rules are read again, since Silo can only remove
     // an uploaded picture.
     try {
-      if (!await _sendPicture(service, rules, action, account)) return;
+      var next = action;
+      if (action == _PictureAction.avatar) {
+        final uploadPhoto = await showAvatarPicker(
+          context,
+          avatars: AvatarPackService(GetIt.instance<MediaServerClient>()),
+          pictures: service,
+          rules: rules,
+          current: ProfileEntry(
+            id: account.user.id,
+            name: account.user.name,
+            avatarUrl: _avatarUrl(account),
+          ),
+        );
+        // The picker may have saved an avatar before it closed.
+        if (mounted) await _loadAccounts();
+        if (mounted) await _loadPictureRules();
+        if (!uploadPhoto || !mounted) return;
+        next = _PictureAction.change;
+      }
+      if (!await _sendPicture(service, rules, next, account)) return;
       if (mounted) await _loadAccounts();
       if (mounted) await _loadPictureRules();
     } finally {
@@ -497,6 +536,13 @@ class _AccountDialogState extends State<_AccountDialog> {
     );
 
     return [
+      // A remote may have no menu key to open the carousel's picture menu.
+      if (PlatformDetection.isTV && _avatarsOffered)
+        action(
+          l10n.avatarPickerTitle,
+          () => _openPictureMenu(Offset.zero, chosen: _PictureAction.avatar),
+          icon: Icons.face_outlined,
+        ),
       // Phones add a user from the + at the end of the avatar row.
       if (!compact) action(l10n.addUser, _addUser, icon: Icons.person),
       if (!PlatformDetection.isWeb)
@@ -1083,19 +1129,30 @@ class _ActionButtonState extends State<_ActionButton> {
 }
 
 class _PictureMenu extends StatelessWidget {
-  const _PictureMenu({required this.canRemove});
+  const _PictureMenu({
+    required this.canUpload,
+    required this.canChooseAvatar,
+    required this.canRemove,
+  });
 
+  final bool canUpload;
+  final bool canChooseAvatar;
   final bool canRemove;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final first = canUpload
+        ? _PictureAction.change
+        : canChooseAvatar
+        ? _PictureAction.avatar
+        : _PictureAction.remove;
     Widget row(_PictureAction action, IconData icon, String label) =>
         MenuActionRow(
           icon: icon,
           label: label,
-          autofocus: action == _PictureAction.change,
+          autofocus: action == first,
           color: action == _PictureAction.remove
               ? theme.colorScheme.error
               : null,
@@ -1125,11 +1182,18 @@ class _PictureMenu extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              row(
-                _PictureAction.change,
-                Icons.photo_camera_outlined,
-                l10n.profilePictureChange,
-              ),
+              if (canUpload)
+                row(
+                  _PictureAction.change,
+                  Icons.photo_camera_outlined,
+                  l10n.profilePictureChange,
+                ),
+              if (canChooseAvatar)
+                row(
+                  _PictureAction.avatar,
+                  Icons.face_outlined,
+                  l10n.avatarPickerTitle,
+                ),
               if (canRemove)
                 row(
                   _PictureAction.remove,

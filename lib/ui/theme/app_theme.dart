@@ -135,9 +135,9 @@ class AppTheme {
         cursorColor: c.accent,
       ),
       cardTheme: CardThemeData(
-        // From the spec so OLED Mode reaches Cards instead of leaving them as
-        // grey slabs on a black scaffold.
-        color: c.card,
+        // Blended from the spec, so OLED Mode reaches it and a see-through
+        // Glass color can't show the page behind a dialog or sheet.
+        color: Color.alphaBlend(c.surfaceVariant, c.background),
         shape: buttonShape,
       ),
       appBarTheme: AppBarTheme(

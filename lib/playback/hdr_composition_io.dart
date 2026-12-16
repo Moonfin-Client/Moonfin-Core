@@ -6,8 +6,11 @@ import 'dart:io';
 /// `MOONFIN_HDR_DWM=0` falls back to the overlay-capture arrangement, and
 /// 1..4 picks a specific transparency technique.
 int readDwmMode() {
-  if (!Platform.isWindows) return 0;
   const fallback = 2;
+  // Linux has a single arrangement, the behind one: the video is a
+  // subsurface below a see-through Flutter view.
+  if (Platform.isLinux) return fallback;
+  if (!Platform.isWindows) return 0;
   final raw = Platform.environment['MOONFIN_HDR_DWM']?.trim();
   if (raw == null || raw.isEmpty) return fallback;
   final mode = int.tryParse(raw);

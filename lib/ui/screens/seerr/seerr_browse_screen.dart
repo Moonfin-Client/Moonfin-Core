@@ -284,8 +284,6 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                   final cardExpansion = GetIt.instance<UserPreferences>()
                       .get(UserPreferences.cardFocusExpansion);
                   final resolvedFocusColor = Color(focusColor);
-                    final suppressFocusGlow =
-                      ThemeRegistry.active.borders.focusGlow.isNotEmpty;
                   return MediaCard(
                     title: item.displayTitle,
                     subtitle: _cardSubtitle(item, l10n),
@@ -299,7 +297,6 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     seerrStatus: item.mediaInfo?.status,
                     focusColor: resolvedFocusColor,
                     cardFocusExpansion: cardExpansion,
-                    suppressFocusGlow: suppressFocusGlow,
                     onKeyEvent: (_, event) {
                       // On TV, Back on a grid card sends focus up to the alpha
                       // bar's All chip when it's shown. The next Back, now on

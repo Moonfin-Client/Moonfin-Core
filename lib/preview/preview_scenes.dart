@@ -28,6 +28,7 @@ class PreviewScenes {
     'home',
     'details-movie',
     'details-series',
+    'person',
     'library-video',
     'library-music',
     'library-books',
@@ -48,28 +49,31 @@ class PreviewScenes {
       if (routes.containsKey(id)) id,
   ];
 
-  /// Finds a movie, a series and the libraries to open on the active server.
-  /// A scene whose content the library lacks is left out.
+  /// Finds a movie, a series, a person and the libraries to open on the
+  /// active server. A scene whose content the library lacks is left out.
   static Future<PreviewScenes> resolve({required bool sample}) async {
     final getIt = GetIt.instance;
     final client = getIt<MediaServerClient>();
     final prefs = getIt<UserPreferences>();
     final kidsMode = prefs.get(UserPreferences.kidsModeEnabled);
 
-    Future<Map<String, dynamic>?> first(String type) async {
+    // A list only carries the cast when it's asked for, and the person scene
+    // opens the first credit on these titles.
+    Future<List<Map<String, dynamic>>> titles(String type) async {
       try {
         final page = await client.itemsApi.getItems(
           includeItemTypes: [type],
           recursive: true,
           sortBy: 'SortName',
-          limit: 1,
+          limit: 10,
+          fields: 'People',
         );
-        final items = page['Items'] as List?;
-        return items == null || items.isEmpty
-            ? null
-            : Map<String, dynamic>.from(items.first as Map);
+        return [
+          for (final item in (page['Items'] as List?) ?? const [])
+            if (item is Map) Map<String, dynamic>.from(item),
+        ];
       } catch (_) {
-        return null;
+        return const [];
       }
     }
 
@@ -78,17 +82,23 @@ class PreviewScenes {
       'player': playerRoute,
       'settings': Destinations.home,
     };
-    final movie = await first('Movie');
-    final series = await first('Series');
-    if (movie != null) {
+    final movies = await titles('Movie');
+    final shows = await titles('Series');
+    if (movies.firstOrNull case final movie?) {
       routes['details-movie'] = Destinations.item(movie['Id'] as String);
       final word = '${movie['Name']}'.split(' ').first;
       routes['search'] =
           '${Destinations.search}?query=${Uri.encodeQueryComponent(word)}';
     }
-    if (series != null) {
+    if (shows.firstOrNull case final series?) {
       routes['details-series'] = Destinations.item(series['Id'] as String);
     }
+    final person = [
+      for (final title in [...movies, ...shows])
+        for (final credit in (title['People'] as List?) ?? const [])
+          if (credit case {'Id': final String id} when id.isNotEmpty) id,
+    ].firstOrNull;
+    if (person != null) routes['person'] = Destinations.item(person);
 
     var libraries = const <AggregatedLibrary>[];
     try {
@@ -135,7 +145,7 @@ class PreviewScenes {
   }
 
   /// Opens [scene], closing whatever panel or keyboard the last one left up.
-  /// Titles open over Home, the way the app opens them from a row.
+  /// Titles and people open over Home, the way the app opens them from a row.
   Future<void> open(GoRouter router, String scene) async {
     final route = routes[scene];
     if (route == null) return;
@@ -143,7 +153,8 @@ class PreviewScenes {
     router.routerDelegate.navigatorKey.currentState?.popUntil(
       (r) => r is! PopupRoute,
     );
-    final overHome = scene == 'settings' || scene.startsWith('details-');
+    final page = scene == 'person' || scene.startsWith('details-');
+    final overHome = page || scene == 'settings';
     final target = overHome ? Destinations.home : route;
     // Going where the app already is keeps that screen, so opening a scene
     // again steps away first and the screen reads its settings afresh. Home
@@ -156,7 +167,7 @@ class PreviewScenes {
     }
     router.go(target);
     await WidgetsBinding.instance.endOfFrame;
-    if (scene.startsWith('details-')) {
+    if (page) {
       router.push(route);
     } else if (scene == 'settings') {
       final context = router.routerDelegate.navigatorKey.currentContext;

@@ -16,6 +16,7 @@ class JellyfinLiveTvApi implements LiveTvApi {
     String? fields,
     bool? enableTotalRecordCount,
     String? userId,
+    bool? addCurrentProgram,
   }) async {
     final response = await _dio.get('/LiveTv/Channels', queryParameters: {
       'StartIndex': ?startIndex,
@@ -25,6 +26,7 @@ class JellyfinLiveTvApi implements LiveTvApi {
       'Fields': ?fields,
       'EnableTotalRecordCount': ?enableTotalRecordCount,
       'UserId': ?userId,
+      'AddCurrentProgram': ?addCurrentProgram,
     });
     return response.data as Map<String, dynamic>;
   }

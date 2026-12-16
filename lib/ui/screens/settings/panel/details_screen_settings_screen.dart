@@ -29,7 +29,8 @@ class _DetailsScreenSettingsScreenState
     final l10n = AppLocalizations.of(context);
     final prefs = GetIt.instance<UserPreferences>();
     // Read inside the builder, so the tiles follow a style picked here.
-    DetailScreenStyle style() => prefs.get(UserPreferences.detailScreenStyle);
+    DetailScreenStyle style() => detailSettingsStyle(prefs);
+    final theme = ThemeRegistry.active;
     return Scaffold(
       appBar: buildSettingsAppBar(context, Text(l10n.detailsPage)),
       body: FocusScope(
@@ -47,7 +48,11 @@ class _DetailsScreenSettingsScreenState
                     autofocus: true,
                     preference: UserPreferences.detailScreenStyle,
                     title: l10n.detailScreenStyle,
-                    description: l10n.detailScreenStyleSubtitle,
+                    description: activeDetailsLayout(prefs) != null
+                        ? l10n.detailScreenStyleTreeDescription(
+                            theme.displayName,
+                          )
+                        : l10n.detailScreenStyleSubtitle,
                     icon: Icons.movie_outlined,
                     labelOf: (v) => switch (v) {
                       DetailScreenStyle.classic =>
@@ -70,6 +75,17 @@ class _DetailsScreenSettingsScreenState
                         l10n.detailScreenStyleMarquee,
                     },
                   ),
+                  if (detailsScreen.active != null ||
+                      personScreen.active != null)
+                    SwitchPreferenceTile(
+                      key: const ValueKey('pref_theme_screen_layouts'),
+                      preference: UserPreferences.themeScreenLayouts,
+                      title: l10n.themeScreenLayouts,
+                      subtitle: l10n.themeScreenLayoutsSubtitle(
+                        theme.displayName,
+                      ),
+                      icon: Icons.dashboard_outlined,
+                    ),
                   EnumPreferenceTile<PersonalRatingStyle>(
                     preference: UserPreferences.personalRatingStyle,
                     title: l10n.personalRatingStyle,
@@ -238,7 +254,7 @@ class _DetailsScreenSettingsScreenState
                       const _DetailSectionsScreen(),
                     ),
                   ),
-                  if (_showsModernTabs(style()))
+                  if (showsModernTabs(prefs))
                     SwitchPreferenceTile(
                       preference: UserPreferences.detailExpandedTabs,
                       title: l10n.expandedTabs,
@@ -297,6 +313,14 @@ class _DetailsScreenSettingsScreenState
                       title: l10n.detailUseSeriesThumbnails,
                       subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
                       icon: Icons.image_outlined,
+                      onChanged: _pushPersonalizationSync,
+                    ),
+                  if (style() == DetailScreenStyle.minimalist)
+                    SwitchPreferenceTile(
+                      preference: UserPreferences.minimalistEpisodeDetails,
+                      title: l10n.minimalistEpisodeDetails,
+                      subtitle: l10n.minimalistEpisodeDetailsSubtitle,
+                      icon: Icons.subject,
                       onChanged: _pushPersonalizationSync,
                     ),
                 ],
@@ -398,18 +422,15 @@ const _stylesWithBackdropSize = {
 /// The styles that swap an episode's still for the series artwork.
 const _seriesThumbnailStyles = {
   DetailScreenStyle.classic,
+  DetailScreenStyle.modern,
+  DetailScreenStyle.quickLook,
+  DetailScreenStyle.frost,
   DetailScreenStyle.nouveau,
   DetailScreenStyle.minimalist,
   DetailScreenStyle.stage,
   DetailScreenStyle.premiere,
   DetailScreenStyle.marquee,
 };
-
-/// Every style but Classic hands some pages to Modern: a playlist, and on
-/// Stage, Premiere and Frost a person or an album. Quick Look's full page is
-/// Modern too.
-bool _showsModernTabs(DetailScreenStyle style) =>
-    style != DetailScreenStyle.classic;
 
 /// Whether the blur slider blurs the backdrop (true) or darkens it (false), or
 /// null for a style that ignores it.

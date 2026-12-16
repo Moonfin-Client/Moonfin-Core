@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Hiển thị Thư viện trong Thanh công cụ",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Hiển thị Thư viện trong Thanh công cụ",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Độ mờ của thanh điều hướng",
@@ -9528,5 +9528,13 @@
     "notificationChannelRecordings": "Bản ghi",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Mọi người",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Hiện nay",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }
