@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -95,7 +96,7 @@ class _Player extends Fake implements Player {
   @override
   final _Streams stream = _Streams();
   @override
-  PlayerState get state => const PlayerState();
+  PlayerState state = const PlayerState();
   final selections = <String>[];
   final opened = <String>[];
   final volumes = <double>[];
@@ -759,6 +760,62 @@ void main() {
       expect(properties['sub-font'], 'Fira Sans');
       await backend.configureSubtitleStyle(fontFamily: '');
       expect(properties['sub-font'], 'sans-serif');
+    });
+  });
+
+  group('waiting for the tracks of a file', () {
+    late bool ready;
+    void start(Future<void> wait) {
+      ready = false;
+      wait.then((_) => ready = true);
+    }
+
+    void openFile(FakeAsync async) {
+      player.state = const PlayerState(
+        tracks: Tracks(audio: [AudioTrack('1', null, null)]),
+      );
+      player.stream.changes.add(player.state.tracks);
+      async.flushMicrotasks();
+    }
+
+    test('goes on for as long as a slow server needs to open it', () {
+      fakeAsync((async) {
+        start(backend.waitForTracksReady());
+        async.elapse(const Duration(seconds: 12));
+        expect(ready, isFalse);
+        openFile(async);
+        expect(ready, isTrue);
+      });
+    });
+
+    test('gives missing subtitles 5 seconds once it has opened', () {
+      fakeAsync((async) {
+        start(backend.waitForEmbeddedSubtitleCount(1));
+        async.elapse(const Duration(seconds: 12));
+        openFile(async);
+        async.elapse(const Duration(seconds: 4));
+        expect(ready, isFalse);
+        async.elapse(const Duration(seconds: 1));
+        expect(ready, isTrue);
+      });
+    });
+
+    test('asks mpv when media_kit has emptied its own list', () {
+      properties['track-list/count'] = '2';
+      fakeAsync((async) {
+        start(backend.waitForTracksReady());
+        async.elapse(const Duration(seconds: 5));
+        expect(ready, isTrue);
+      });
+    });
+
+    test('ends when playback stops before it opens', () {
+      fakeAsync((async) {
+        start(backend.waitForTracksReady());
+        backend.stop();
+        async.elapse(const Duration(seconds: 5));
+        expect(ready, isTrue);
+      });
     });
   });
 
