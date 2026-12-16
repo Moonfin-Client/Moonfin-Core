@@ -15,6 +15,7 @@ import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
@@ -25,6 +26,7 @@ import 'package:moonfin/ui/screens/detail/layout/layout_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/stage/stage_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/stage/stage_track_chips.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/detail_reviews.dart';
 import 'package:moonfin/ui/widgets/focus/focusable_button.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_item_status.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -64,9 +66,13 @@ class _StubbedViewModel extends ItemDetailViewModel {
   });
 
   SeerrMediaDetailViewModel? seerrOverride;
+  List<TmdbReview>? reviewsOverride;
 
   @override
   SeerrMediaDetailViewModel? get seerr => seerrOverride ?? super.seerr;
+
+  @override
+  List<TmdbReview> get reviews => reviewsOverride ?? super.reviews;
 }
 
 Future<UserPreferences> _preferences() async {
@@ -265,6 +271,26 @@ void main() {
       ],
     };
   }
+
+  testWidgets('reviews get a rail that the Reviews switch takes away', (
+    tester,
+  ) async {
+    const TmdbReview review = (
+      author: 'Critic',
+      rating: 8.0,
+      content: 'Loved it.',
+      createdAt: null,
+      avatarUrl: null,
+      url: null,
+    );
+    final vm = viewModel('Movie')..reviewsOverride = const [review, review];
+    await pumpContent(tester, vm);
+    expect(find.byType(DetailReviewsRow), findsOneWidget);
+
+    await prefs.set(detailSectionLayout.hiddenPreference, 'reviews');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(DetailReviewsRow), findsNothing);
+  });
 
   testWidgets('a movie leads with its poster', (tester) async {
     final vm = viewModel('Movie', data: movieWithTracks());

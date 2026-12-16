@@ -849,6 +849,8 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               break;
             case 'albums':
             case 'appearances':
+            case 'guestAppearances':
+            case 'musicVideos':
               _gridFirstFocusNode.requestFocus();
               break;
             case 'tracks':
@@ -1045,6 +1047,19 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       case 'Person':
         final movies = _sortJellyfinItems(_vm.filmographyMovies);
         final series = _sortJellyfinItems(_vm.filmographySeries);
+        final guestEpisodes = _vm.filmographyGuestEpisodes;
+        final showsGuest = sections.shows(DetailSection.guestAppearances);
+        final showsMusicVideos = sections.shows(DetailSection.musicVideos);
+        final guest = showsGuest ? _sortJellyfinItems(guestEpisodes) : const <AggregatedItem>[];
+        final musicVideos = showsMusicVideos
+            ? _sortJellyfinItems(_vm.filmographyMusicVideos)
+            : const <AggregatedItem>[];
+        // Falling back to everything can't bring back a hidden kind.
+        final hiddenIds = {
+          if (!showsGuest) for (final e in guestEpisodes) e.id,
+          if (!showsMusicVideos) for (final v in _vm.filmographyMusicVideos) v.id,
+        };
+        final everything = _vm.filmography.where((i) => !hiddenIds.contains(i.id)).toList();
         final hasSeerrAppearances = sections.shows(DetailSection.seerrPersonAppearances) &&
             (_vm.seerrCredits?.cast.isNotEmpty ?? false);
         final hasSeerrCrewCredits = sections.shows(DetailSection.seerrPersonCrew) &&
@@ -1056,12 +1071,16 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             _ModernTab('movies', l10n.movies, (context, item) => _moviesTab(context, movies)),
           if (series.isNotEmpty)
             _ModernTab('series', l10n.series, (context, item) => _seriesTab(context, series)),
+          if (guest.isNotEmpty)
+            _ModernTab('guestAppearances', l10n.guestAppearances, (_, _) => _itemGrid(guest)),
+          if (musicVideos.isNotEmpty)
+            _ModernTab('musicVideos', l10n.musicVideos, (_, _) => _itemGrid(musicVideos)),
           if (sortedSeerrAppearances.isNotEmpty)
             _ModernTab('seerrAppearances', seerrBrand(l10n.appearancesSeerr), (context, item) => _seerrAppearancesTab(context, sortedSeerrAppearances)),
           if (sortedSeerrCrewCredits.isNotEmpty)
             _ModernTab('seerrCrewContributions', seerrBrand(l10n.crewContributionsSeerr), (context, item) => _seerrCrewCreditsTab(context, sortedSeerrCrewCredits)),
-          if (movies.isEmpty && series.isEmpty && sortedSeerrAppearances.isEmpty && sortedSeerrCrewCredits.isEmpty && _vm.filmography.isNotEmpty)
-            _ModernTab('appearances', l10n.appearances, (_, _) => _itemGrid(_sortJellyfinItems(_vm.filmography))),
+          if (movies.isEmpty && series.isEmpty && guest.isEmpty && musicVideos.isEmpty && sortedSeerrAppearances.isEmpty && sortedSeerrCrewCredits.isEmpty && everything.isNotEmpty)
+            _ModernTab('appearances', l10n.appearances, (_, _) => _itemGrid(_sortJellyfinItems(everything))),
         ];
       case 'BoxSet':
         final showMissing = _vm.showsMissingCollectionItems(widget.prefs);

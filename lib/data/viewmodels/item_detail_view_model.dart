@@ -3515,6 +3515,15 @@ class ItemDetailViewModel extends ChangeNotifier {
   List<AggregatedItem> get filmographyEpisodes =>
       _filmography.where((i) => i.type == 'Episode').toList();
 
+  /// Episodes from shows the person isn't credited on as a whole.
+  List<AggregatedItem> get filmographyGuestEpisodes {
+    final shows = {for (final s in filmographySeries) s.id};
+    return [
+      for (final e in filmographyEpisodes)
+        if (!shows.contains(e.seriesId)) e,
+    ];
+  }
+
   @override
   void notifyListeners() {
     if (_isDisposed) return;

@@ -1675,7 +1675,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         if (books == null) return const [];
         final book = _vm.seriesFeaturedBook ?? item;
         final series = _seriesBooksRow(book, books, m);
-        final chapters = _heroChapters(l10n, m);
+        final chapters = _heroChapters(sections, l10n, m);
         if (series == null && chapters == null) {
           return [?_mainFallback(item, sections, l10n, m)];
         }
@@ -2307,7 +2307,12 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   /// The hero's chapters. While a picked audiobook's load, the last ones
   /// shown stay, dimmed, so the page keeps its height.
-  _Section? _heroChapters(AppLocalizations l10n, MarqueeMetrics m) {
+  _Section? _heroChapters(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    if (!sections.shows(DetailSection.chapters)) return null;
     final hero = _tabItem;
     if (hero.type == 'AudioBook' && _chapterLists[hero.id] != null) {
       _chaptersBook = hero;

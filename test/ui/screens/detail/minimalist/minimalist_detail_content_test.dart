@@ -22,6 +22,7 @@ import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/ui/screens/detail/detail_screen_picker.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/kids/kids_detail_content.dart';
+import 'package:moonfin/ui/screens/detail/minimalist/widgets/minimalist_episodes_section.dart';
 import 'package:moonfin/ui/screens/detail/modern/modern_detail_content.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
@@ -484,6 +485,17 @@ void main() {
     // Without a logo the show falls back to its name, so both lines show and
     // the episode isn't left looking like the whole series.
     expect(find.text('The Backyardigans'), findsOneWidget);
+  });
+
+  testWidgets('an episode lists its season unless More Episodes is hidden', (
+    tester,
+  ) async {
+    await pumpContent(tester, viewModel('Episode'));
+    expect(find.byType(MinimalistEpisodesSection), findsOneWidget);
+
+    await prefs.set(detailSectionLayout.hiddenPreference, 'moreEpisodes');
+    await pumpContent(tester, viewModel('Episode'));
+    expect(find.byType(MinimalistEpisodesSection), findsNothing);
   });
 
   testWidgets('a hidden logo leaves the title in its place', (tester) async {

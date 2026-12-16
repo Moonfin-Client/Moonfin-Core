@@ -70,7 +70,6 @@ void main() {
     expect(spotlight.difference(minimalist), {
       DetailSection.playlistOrder,
       DetailSection.seerrCollection,
-      DetailSection.moreEpisodes,
       DetailSection.reviews,
       DetailSection.seerrGenresTags,
       DetailSection.seerrStats,

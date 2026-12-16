@@ -154,6 +154,8 @@ void main() {
     when(() => vm.playlistLoadingMore).thenReturn(false);
     when(() => vm.filmographyMovies).thenReturn([]);
     when(() => vm.filmographySeries).thenReturn([]);
+    when(() => vm.filmographyGuestEpisodes).thenReturn([]);
+    when(() => vm.filmographyMusicVideos).thenReturn([]);
     when(() => vm.supportsNumericUserRatings).thenReturn(false);
     when(() => vm.supportsPersonalRating).thenReturn(true);
     when(() => vm.actionsSettled).thenReturn(true);
@@ -576,6 +578,51 @@ void main() {
     await tester.pumpWidget(buildTestWidget());
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Episodes'), findsOneWidget);
+  });
+
+  testWidgets('a guest star gets Guest Appearances and Music Videos tabs that '
+      'their switches take away', (tester) async {
+    final episode = AggregatedItem(
+      id: 'episode-9',
+      serverId: 'server-1',
+      rawData: const {
+        'Id': 'episode-9',
+        'Name': 'The Visit',
+        'Type': 'Episode',
+        'SeriesId': 'other-show',
+        'SeriesName': 'Other Show',
+      },
+    );
+    final video = AggregatedItem(
+      id: 'video-1',
+      serverId: 'server-1',
+      rawData: const {'Id': 'video-1', 'Name': 'Single', 'Type': 'MusicVideo'},
+    );
+    when(() => vm.item).thenReturn(
+      AggregatedItem(
+        id: 'person-1',
+        serverId: 'server-1',
+        rawData: const {'Id': 'person-1', 'Name': 'Ada', 'Type': 'Person'},
+      ),
+    );
+    when(() => vm.supportsPersonFavorites).thenReturn(true);
+    when(() => vm.seerrCredits).thenReturn(null);
+    when(() => vm.filmography).thenReturn([episode, video]);
+    when(() => vm.filmographyGuestEpisodes).thenReturn([episode]);
+    when(() => vm.filmographyMusicVideos).thenReturn([video]);
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Guest Appearances'), findsOneWidget);
+    expect(find.text('Music Videos'), findsOneWidget);
+    expect(find.text('Appearances'), findsNothing);
+
+    await hideSections('guestAppearances,musicVideos');
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Guest Appearances'), findsNothing);
+    expect(find.text('Music Videos'), findsNothing);
+    // The catch-all tab can't bring them back either.
+    expect(find.text('Appearances'), findsNothing);
   });
 
   testWidgets('with every tab hidden there is no tab bar and Down from Play stays off the navbar', (tester) async {
