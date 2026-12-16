@@ -5054,7 +5054,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get showDownloadsButton => 'Näytä Latauspainike';
 
   @override
-  String get showLibrariesInToolbar => 'Näytä Kirjastot Työkalupalkissa';
+  String get showLibrariesInButton => 'Näytä kirjastot painike';
 
   @override
   String get showLibrariesIndividually => 'Näytä kirjastot erikseen';

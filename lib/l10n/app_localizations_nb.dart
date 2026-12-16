@@ -5025,7 +5025,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Vis biblioteker i verktøylinjen';
+  String get showLibrariesInButton => 'Vis biblioteker i verktøylinjen';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

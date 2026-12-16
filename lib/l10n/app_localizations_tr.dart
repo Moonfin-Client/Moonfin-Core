@@ -5033,7 +5033,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get showDownloadsButton => 'İndirilenler Butonunu Göster';
 
   @override
-  String get showLibrariesInToolbar => 'Kitaplıkları Araç Çubuğunda Göster';
+  String get showLibrariesInButton => 'Kitaplıkları Araç Çubuğunda Göster';
 
   @override
   String get showLibrariesIndividually => 'Kütüphaneleri Tek Tek Göster';

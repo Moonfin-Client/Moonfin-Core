@@ -5043,7 +5043,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'టూల్‌బార్‌లో లైబ్రరీలను చూపండి';
+  String get showLibrariesInButton => 'టూల్‌బార్‌లో లైబ్రరీలను చూపండి';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

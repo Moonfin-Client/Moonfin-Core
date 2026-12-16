@@ -5029,7 +5029,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Hiển thị Thư viện trong Thanh công cụ';
+  String get showLibrariesInButton => 'Hiển thị Thư viện trong Thanh công cụ';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

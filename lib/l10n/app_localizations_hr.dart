@@ -5138,7 +5138,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Prikaži biblioteke na alatnoj traci';
+  String get showLibrariesInButton => 'Prikaži biblioteke na alatnoj traci';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

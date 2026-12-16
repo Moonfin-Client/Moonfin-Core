@@ -5040,7 +5040,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar Bibliotecas na Barra de Ferramentas';
 
   @override
@@ -24860,7 +24860,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get showDownloadsButton => 'Mostrar botão de downloads';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar bibliotecas na barra de ferramentas';
 
   @override
@@ -40179,7 +40179,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get showDownloadsButton => 'Mostrar botão Transferências';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar bibliotecas na barra de ferramentas';
 
   @override

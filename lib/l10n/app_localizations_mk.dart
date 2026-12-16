@@ -5044,8 +5044,7 @@ class AppLocalizationsMk extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
-      'Прикажи библиотеки во лентата со алатки';
+  String get showLibrariesInButton => 'Прикажи библиотеки во лентата со алатки';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

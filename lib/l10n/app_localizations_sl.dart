@@ -5051,7 +5051,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Prikaži knjižnice v orodni vrstici';
+  String get showLibrariesInButton => 'Prikaži knjižnice v orodni vrstici';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

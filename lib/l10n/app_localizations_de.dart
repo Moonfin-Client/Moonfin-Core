@@ -5125,7 +5125,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showDownloadsButton => 'Downloads-Schaltfläche anzeigen';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Bibliotheken in der Symbolleiste anzeigen';
 
   @override

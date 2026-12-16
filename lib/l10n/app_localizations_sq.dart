@@ -5050,8 +5050,7 @@ class AppLocalizationsSq extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
-      'Shfaq bibliotekat në shiritin e veglave';
+  String get showLibrariesInButton => 'Shfaq bibliotekat në shiritin e veglave';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

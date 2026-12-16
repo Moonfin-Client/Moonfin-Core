@@ -5061,7 +5061,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Rodyti bibliotekas įrankių juostoje';
+  String get showLibrariesInButton => 'Rodyti „Bibliotekos“ mygtuką';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

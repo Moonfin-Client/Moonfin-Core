@@ -5082,7 +5082,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get showDownloadsButton => 'Mostra el botó de baixades';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostra les biblioteques a la barra d\'eines';
 
   @override

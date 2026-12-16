@@ -5048,8 +5048,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
-      'Zobraziť knižnice na paneli s nástrojmi';
+  String get showLibrariesInButton => 'Zobraziť knižnice na paneli s nástrojmi';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

@@ -4974,7 +4974,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'ツールバーにライブラリを表示';
+  String get showLibrariesInButton => 'ツールバーにライブラリを表示';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

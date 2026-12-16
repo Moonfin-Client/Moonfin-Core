@@ -5036,7 +5036,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Bibliotheken weergeven in de werkbalk';
+  String get showLibrariesInButton => 'Bibliotheken weergeven in de werkbalk';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

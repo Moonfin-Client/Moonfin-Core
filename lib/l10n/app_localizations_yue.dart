@@ -4950,7 +4950,7 @@ class AppLocalizationsYue extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';
@@ -22565,7 +22565,7 @@ class AppLocalizationsYueCn extends AppLocalizationsYue {
   String get showFavoritesButton => '显示收藏夹按钮';
 
   @override
-  String get showLibrariesInToolbar => '在工具栏中显示库';
+  String get showLibrariesInButton => '在工具栏中显示库';
 
   @override
   String get navbarOpacity => '导航栏不透明度';
@@ -29994,7 +29994,7 @@ class AppLocalizationsYueHk extends AppLocalizationsYue {
   String get showFavoritesButton => '顯示收藏夾按鈕';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get navbarOpacity => '導覽列不透明度';

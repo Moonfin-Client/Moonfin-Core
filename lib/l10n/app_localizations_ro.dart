@@ -5077,7 +5077,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get showDownloadsButton => 'Arată butonul Descărcări';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Afișează bibliotecile în bara de instrumente';
 
   @override

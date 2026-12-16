@@ -5063,7 +5063,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Εμφάνιση βιβλιοθηκών στο Toolbar';
+  String get showLibrariesInButton => 'Εμφάνιση βιβλιοθηκών στο Toolbar';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

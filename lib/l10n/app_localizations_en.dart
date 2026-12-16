@@ -5013,7 +5013,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Show Libraries in Toolbar';
+  String get showLibrariesInButton => 'Show Libraries Button';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';
@@ -24341,7 +24341,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Show Libraries in Toolbar';
+  String get showLibrariesInButton => 'Show Libraries in Toolbar';
 
   @override
   String get navbarAlwaysExpanded => 'Always Expand Navbar Labels';

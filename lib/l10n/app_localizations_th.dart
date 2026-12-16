@@ -5010,7 +5010,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'แสดงไลบรารีในแถบเครื่องมือ';
+  String get showLibrariesInButton => 'แสดงไลบรารีในแถบเครื่องมือ';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

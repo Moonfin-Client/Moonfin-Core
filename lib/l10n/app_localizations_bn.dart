@@ -5021,7 +5021,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'টুলবারে লাইব্রেরি দেখান';
+  String get showLibrariesInButton => 'টুলবারে লাইব্রেরি দেখান';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

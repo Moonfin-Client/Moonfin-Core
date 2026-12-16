@@ -5041,7 +5041,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'إظهار المكتبات في شريط الأدوات';
+  String get showLibrariesInButton => 'إظهار المكتبات في شريط الأدوات';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

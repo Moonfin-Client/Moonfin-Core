@@ -5082,7 +5082,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showDownloadsButton => 'Afficher le bouton Téléchargements';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Afficher les bibliothèques dans la barre d’outils';
 
   @override

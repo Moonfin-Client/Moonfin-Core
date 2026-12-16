@@ -5054,7 +5054,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Dangos Llyfrgelloedd yn y Bar Offer';
+  String get showLibrariesInButton => 'Dangos Llyfrgelloedd yn y Bar Offer';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

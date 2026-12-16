@@ -4883,7 +4883,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showDownloadsButton => '显示下载按钮';
 
   @override
-  String get showLibrariesInToolbar => '在工具栏中显示媒体库';
+  String get showLibrariesInButton => '在工具栏中显示媒体库';
 
   @override
   String get showLibrariesIndividually => '单独显示媒体库';
@@ -22476,7 +22476,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get showFavoritesButton => '顯示收藏夾按鈕';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get navbarAlwaysExpanded => '一律展開導覽列標籤';

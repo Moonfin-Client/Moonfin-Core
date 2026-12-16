@@ -5201,7 +5201,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get showDownloadsButton => 'Pokaż przycisk pobierania';
 
   @override
-  String get showLibrariesInToolbar => 'Pokaż biblioteki na pasku narzędzi';
+  String get showLibrariesInButton => 'Pokaż biblioteki na pasku narzędzi';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

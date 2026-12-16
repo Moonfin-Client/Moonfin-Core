@@ -5027,7 +5027,7 @@ class AppLocalizationsEo extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Montru Bibliotekojn en Ilobreto';
+  String get showLibrariesInButton => 'Montru Bibliotekojn en Ilobreto';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

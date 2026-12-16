@@ -4933,7 +4933,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showDownloadsButton => '다운로드 버튼 표시';
 
   @override
-  String get showLibrariesInToolbar => '툴바에 라이브러리 표시';
+  String get showLibrariesInButton => '툴바에 라이브러리 표시';
 
   @override
   String get showLibrariesIndividually => '라이브러리 개별 표시';

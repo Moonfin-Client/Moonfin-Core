@@ -5064,7 +5064,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar bibliotecas en la barra de herramientas';
 
   @override
@@ -23342,7 +23342,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get showFavoritesButton => 'Mostrar botón de favoritos';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar bibliotecas en la barra de herramientas';
 
   @override
@@ -33469,7 +33469,7 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get showDownloadsButton => 'Mostrar botón de descargas';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar bibliotecas en la barra de herramientas';
 
   @override
@@ -51660,7 +51660,7 @@ class AppLocalizationsEsDo extends AppLocalizationsEs {
   String get showFavoritesButton => 'Mostrar botón de favoritos';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar bibliotecas en la barra de herramientas';
 
   @override
@@ -59436,7 +59436,7 @@ class AppLocalizationsEsMx extends AppLocalizationsEs {
   String get showFavoritesButton => 'Mostrar botón de favoritos';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Mostrar bibliotecas en la barra de herramientas';
 
   @override

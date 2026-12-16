@@ -5049,7 +5049,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Показати бібліотеки на панелі інструментів';
 
   @override

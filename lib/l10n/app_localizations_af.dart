@@ -5030,7 +5030,7 @@ class AppLocalizationsAf extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Wys biblioteke in Toolbar';
+  String get showLibrariesInButton => 'Wys biblioteke in Toolbar';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

@@ -5055,7 +5055,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Könyvtárak megjelenítése az eszköztárban';
 
   @override

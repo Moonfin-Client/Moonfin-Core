@@ -5008,7 +5008,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'הצג ספריות בסרגל הכלים';
+  String get showLibrariesInButton => 'הצג ספריות בסרגל הכלים';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

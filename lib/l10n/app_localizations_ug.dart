@@ -5030,7 +5030,7 @@ class AppLocalizationsUg extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'قورالبالدىقىدا كۈتۈپخانىلارنى كۆرسەت';
+  String get showLibrariesInButton => 'قورالبالدىقىدا كۈتۈپخانىلارنى كۆرسەت';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

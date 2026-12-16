@@ -5013,7 +5013,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'نمایش کتابخانه ها در نوار ابزار';
+  String get showLibrariesInButton => 'نمایش کتابخانه ها در نوار ابزار';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

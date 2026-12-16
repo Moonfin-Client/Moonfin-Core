@@ -5042,7 +5042,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Показване на библиотеки в лентата с инструменти';
 
   @override

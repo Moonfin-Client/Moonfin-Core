@@ -5029,7 +5029,7 @@ class AppLocalizationsMn extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Хэрэгслийн самбарт номын санг харуулах';
+  String get showLibrariesInButton => 'Хэрэгслийн самбарт номын санг харуулах';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

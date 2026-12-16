@@ -5049,7 +5049,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Ipakita ang Mga Aklatan sa Toolbar';
+  String get showLibrariesInButton => 'Ipakita ang Mga Aklatan sa Toolbar';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

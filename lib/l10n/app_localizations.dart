@@ -8863,8 +8863,8 @@ abstract class AppLocalizations {
   /// Setting for showing libraries in toolbar
   ///
   /// In en, this message translates to:
-  /// **'Show Libraries in Toolbar'**
-  String get showLibrariesInToolbar;
+  /// **'Show Libraries Button'**
+  String get showLibrariesInButton;
 
   /// Setting that puts each library in the navigation bar as its own button instead of grouping them under the Libraries menu
   ///

@@ -5021,7 +5021,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'टूलबार में लाइब्रेरी दिखाएं';
+  String get showLibrariesInButton => 'टूलबार में लाइब्रेरी दिखाएं';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

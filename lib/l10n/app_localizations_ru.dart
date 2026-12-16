@@ -5097,7 +5097,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showDownloadsButton => 'Показывать кнопку «Загрузки»';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Показывать библиотеки на панели инструментов';
 
   @override

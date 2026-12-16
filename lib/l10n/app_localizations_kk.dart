@@ -5036,7 +5036,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Құралдар тақтасында кітапханаларды көрсету';
 
   @override

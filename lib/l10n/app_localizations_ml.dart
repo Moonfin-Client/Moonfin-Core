@@ -5048,7 +5048,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'ടൂൾബാറിൽ ലൈബ്രറികൾ കാണിക്കുക';
+  String get showLibrariesInButton => 'ടൂൾബാറിൽ ലൈബ്രറികൾ കാണിക്കുക';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

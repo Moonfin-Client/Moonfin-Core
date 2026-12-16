@@ -5035,7 +5035,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Näita teeke tööriistaribal';
+  String get showLibrariesInButton => 'Näita teeke tööriistaribal';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

@@ -5082,8 +5082,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get showDownloadsButton => 'Прикажи дугме за преузимања';
 
   @override
-  String get showLibrariesInToolbar =>
-      'Прикажи библиотеке на траци са алаткама';
+  String get showLibrariesInButton => 'Прикажи библиотеке на траци са алаткама';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

@@ -5055,7 +5055,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get showDownloadsButton => 'Mostra Pulsante Media Salvati';
 
   @override
-  String get showLibrariesInToolbar => 'Mostra Librerie nella Barra Strumenti';
+  String get showLibrariesInButton => 'Mostra Librerie nella Barra Strumenti';
 
   @override
   String get showLibrariesIndividually => 'Mostra Librerie Separatamente';

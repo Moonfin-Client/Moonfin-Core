@@ -5043,7 +5043,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Zobrazit knihovny na liště Toolbar';
+  String get showLibrariesInButton => 'Zobrazit knihovny na liště Toolbar';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';

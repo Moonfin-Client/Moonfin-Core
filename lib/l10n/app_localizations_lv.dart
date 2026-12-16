@@ -5044,7 +5044,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Rādīt bibliotēkas rīkjoslā';
+  String get showLibrariesInButton => 'Rādīt bibliotēkas rīkjoslā';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';
