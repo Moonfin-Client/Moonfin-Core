@@ -7,6 +7,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/original_title.dart';
 import '../../../../util/overview_text.dart';
+import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
@@ -435,6 +436,7 @@ class MarqueeHero extends StatelessWidget {
             metrics: m,
             parts: _infoParts,
           ),
+        IncompleteRecordingDetailLine(itemId: item.id, textAlign: textAlign),
       ],
       if (ratings != null && !inlineRatings) ...[
         SizedBox(height: m.gap * 0.6),

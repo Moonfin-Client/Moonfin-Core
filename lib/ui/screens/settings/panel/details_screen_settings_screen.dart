@@ -422,6 +422,9 @@ const _stylesWithBackdropSize = {
 /// The styles that swap an episode's still for the series artwork.
 const _seriesThumbnailStyles = {
   DetailScreenStyle.classic,
+  DetailScreenStyle.modern,
+  DetailScreenStyle.quickLook,
+  DetailScreenStyle.frost,
   DetailScreenStyle.nouveau,
   DetailScreenStyle.minimalist,
   DetailScreenStyle.stage,

@@ -26,6 +26,7 @@ import '../../../navigation/destinations.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
@@ -40,6 +41,8 @@ import '../../../widgets/seerr_icons.dart';
 import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../minimalist/widgets/minimalist_episodes_section.dart'
+    show minimalistEpisodeImageUrl;
 import '../item_detail_screen.dart';
 import '../open_season_page.dart';
 import '../play_item_on_screen.dart';
@@ -1472,6 +1475,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     ),
   );
 
+  /// The show a season or an episode belongs to, above its own title, with
+  /// the episode's number.
+  String? _showLine(AggregatedItem item, AppLocalizations l10n) {
+    if (item.type != 'Season' && item.type != 'Episode') return null;
+    final show = item.seriesName?.trim();
+    final parts = [
+      if (show != null && show.isNotEmpty) show,
+      if (item.type == 'Episode') ?item.seasonEpisodeLabel(l10n),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   Widget _tvOverview(
     AggregatedItem item,
     DetailSectionVisibility sections,
@@ -1554,6 +1569,19 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
+          if (_showLine(item, l10n) case final show?) ...[
+            Text(
+              show,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: _muted,
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
           Text(
             detailHeading(widget.prefs, item),
             maxLines: 2,
@@ -1586,6 +1614,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             upcomingEpisode: _vm.upcomingEpisode,
             seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
           ),
+          IncompleteRecordingDetailLine(itemId: item.id),
           if (status != null) ...[const SizedBox(height: 14), status],
           if (ratings != null) ...[
             const SizedBox(height: 14),
@@ -1916,13 +1945,13 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final l10n = AppLocalizations.of(context);
     final node = _node(_Tab.episodes, index);
     final keys = _gridKeys(index, count, 1, upFromTop: upFromTop);
-    final still = episode.primaryImageTag == null
-        ? null
-        : _vm.imageApi.getPrimaryImageUrl(
-            episode.id,
-            maxWidth: 400,
-            tag: episode.primaryImageTag,
-          );
+    final still = minimalistEpisodeImageUrl(
+      episode,
+      _vm,
+      prefs: widget.prefs,
+      cardWidth: phone ? 132 : 192,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
     final runtime = episode.runtime;
     final resume = resumeLine(episode, l10n);
     final number = episode.episodeLabel(l10n);
@@ -2736,6 +2765,15 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               ),
             ),
             const SizedBox(height: 4),
+            if (_showLine(item, l10n) case final show?)
+              Text(
+                show,
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             Text(
               detailHeading(widget.prefs, item),
               style: TextStyle(
@@ -2766,6 +2804,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               upcomingEpisode: _vm.upcomingEpisode,
               seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
             ),
+            IncompleteRecordingDetailLine(itemId: item.id),
             const SizedBox(height: 14),
             _phoneTabs(tabs, l10n),
             const SizedBox(height: 16),
