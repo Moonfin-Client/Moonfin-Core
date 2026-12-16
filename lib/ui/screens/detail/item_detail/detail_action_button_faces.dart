@@ -459,9 +459,9 @@ class _DetailActionButtonState extends State<_DetailActionButton>
       final heartColor = (widget.icon == Icons.favorite && widget.isActive)
           ? const Color(0xFFE50914)
           : fg;
-      final pillInner = Container(
+      Widget pill({required bool fills}) => Container(
         height: height,
-        width: double.infinity,
+        width: fills ? double.infinity : null,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -507,7 +507,10 @@ class _DetailActionButtonState extends State<_DetailActionButton>
           ],
         ),
       );
-      return SizedBox(width: double.infinity, child: pillInner);
+      // The scrolling row has no width to fill.
+      return LayoutBuilder(
+        builder: (_, constraints) => pill(fills: constraints.hasBoundedWidth),
+      );
     }
 
     final containerColor = showHighlight

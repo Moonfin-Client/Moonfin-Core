@@ -25,14 +25,17 @@ class _FakeSeerr extends Fake implements SeerrRepository {
   /// The collection's parts, by TMDB id and Seerr status.
   Map<int, int?> parts = {1: 5, 2: null, 3: null};
 
+  /// Processing, so the open page keeps polling Seerr.
+  int movieStatus = 3;
+  Set<int> nsfw = {};
+
   int failuresLeft = 0;
   int collectionFetches = 0;
 
   SeerrMovieDetails get _details => SeerrMovieDetails(
     id: 1,
     title: 'Part One',
-    // Still processing, so the open page keeps polling Seerr.
-    mediaInfo: const SeerrMediaInfo(status: 3),
+    mediaInfo: SeerrMediaInfo(status: movieStatus),
     collection: collectionRef,
   );
 
@@ -70,6 +73,7 @@ class _FakeSeerr extends Fake implements SeerrRepository {
             id: id,
             mediaType: 'movie',
             title: 'Part $id',
+            adult: nsfw.contains(id),
             mediaInfo: status == null ? null : SeerrMediaInfo(status: status),
           ),
       ],
@@ -79,7 +83,7 @@ class _FakeSeerr extends Fake implements SeerrRepository {
 
 class _FakePrefs extends Fake implements SeerrPreferences {
   @override
-  bool get blockNsfw => false;
+  bool blockNsfw = false;
 }
 
 class _Client extends Mock implements MediaServerClient {}
@@ -96,6 +100,7 @@ void main() {
   late _Client client;
   late UserPreferences prefs;
   late _PluginSyncService pluginSync;
+  late _FakePrefs seerrPrefs;
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -111,7 +116,8 @@ void main() {
     GetIt.instance.registerLazySingletonAsync<SeerrRepository>(
       () async => seerr,
     );
-    GetIt.instance.registerSingleton<SeerrPreferences>(_FakePrefs());
+    seerrPrefs = _FakePrefs();
+    GetIt.instance.registerSingleton<SeerrPreferences>(seerrPrefs);
     client = _Client();
     pluginSync = _PluginSyncService();
     when(() => pluginSync.seerrAvailable).thenReturn(true);
@@ -170,6 +176,40 @@ void main() {
         vm.refreshSeerrCollections();
         async.flushMicrotasks();
         expect(vm.movieSeerrCollection?.id, 10);
+
+        vm.dispose();
+      });
+    });
+
+    test("is fetched again when the movie's own status changes", () {
+      fakeAsync((async) {
+        final vm = viewModel('tmdb:movie:1');
+        vm.load();
+        async.flushMicrotasks();
+        async.elapse(const Duration(minutes: 2));
+        expect(seerr.collectionFetches, 1);
+
+        seerr
+          ..movieStatus = 2
+          ..parts = {1: 2, 2: null, 3: null};
+        async.elapse(const Duration(minutes: 2));
+        expect(seerr.collectionFetches, 2);
+        expect(statuses(vm.movieSeerrCollection), [2, null, null]);
+
+        vm.dispose();
+      });
+    });
+
+    test('drops adult titles as soon as they are blocked', () {
+      fakeAsync((async) {
+        seerr.nsfw = {3};
+        final vm = viewModel('tmdb:movie:1');
+        vm.load();
+        async.flushMicrotasks();
+        expect(vm.movieSeerrCollection?.parts, hasLength(3));
+
+        seerrPrefs.blockNsfw = true;
+        expect(vm.movieSeerrCollection?.parts.map((part) => part.id), [1, 2]);
 
         vm.dispose();
       });
@@ -277,6 +317,21 @@ void main() {
 
       expect(vm.missingCollectionItems.map((item) => item.id), ['3']);
       expect(vm.seerrCollection?.parts.map((part) => part.id), [3]);
+
+      vm.dispose();
+    });
+
+    test('are looked up again on return after a failure', () async {
+      seerr.failuresLeft = 1;
+      final vm = viewModel('boxset-1');
+      await vm.load();
+      for (var i = 0; i < 100 && seerr.failuresLeft > 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(vm.seerrCollection, isNull);
+
+      await vm.refreshSeerrCollections();
+      expect(vm.seerrCollection, isNotNull);
 
       vm.dispose();
     });

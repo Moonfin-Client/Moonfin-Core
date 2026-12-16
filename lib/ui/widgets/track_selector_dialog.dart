@@ -155,7 +155,7 @@ Widget playerDialogPanel({
   required Widget child,
   bool opaque = false,
 }) {
-  final glass = AppColorScheme.isGlass;
+  final glass = AppColorScheme.isGlass && !opaque;
   final panel = Container(
     constraints: constraints,
     decoration: glass

@@ -364,6 +364,20 @@ void main() {
       expect(find.byIcon(Icons.collections_bookmark_outlined), findsOneWidget);
     });
 
+    testWidgets('fits the scrolling row of a phone that shows every button', (
+      tester,
+    ) async {
+      await prefs.set(UserPreferences.detailButtonsMaxVisible, -1);
+      final vm = viewModel('Movie')
+        ..seerrOnlyOverride = true
+        ..seerrOverride = seerrWith(canRequest4k: false)
+        ..collectionOverride = saga(SeerrMediaStatus.available);
+      await pumpContent(tester, vm, size: const Size(400, 800));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('The Saga'), findsOneWidget);
+    });
+
     testWidgets('can still be requested in 4K where Seerr has it', (
       tester,
     ) async {

@@ -19,6 +19,7 @@ import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/screens/detail/detail_buttons.dart';
 import 'package:moonfin/preference/preference_constants.dart'
     show DesktopUiScale, RecommendationSystemSource;
 import 'package:moonfin/preference/seerr_preferences.dart';
@@ -641,42 +642,64 @@ void main() {
     );
   }
 
-  testWidgets('the Collection tab leads with the request for all of it', (
-    tester,
-  ) async {
-    final vm = sagaMovie(seerrOnly: true);
-    await pumpContent(tester, vm);
-    await tester.pump();
+  group("a movie's Seerr collection on a desktop", () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
 
-    // Elsewhere only the movie's own request shows.
-    expect(find.text('Request'), findsOneWidget);
-    expect(find.text('Request Collection'), findsNothing);
-    expect(find.byIcon(Icons.library_add_outlined), findsNothing);
+    testWidgets('the Collection tab leads with the request for all of it', (
+      tester,
+    ) async {
+      final vm = sagaMovie(seerrOnly: true);
+      await pumpContent(tester, vm);
+      await tester.pump();
 
-    await tester.tap(find.text('Collection'));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Request Collection'), findsOneWidget);
-    expect(find.text('Request'), findsNothing);
-    expect(find.byIcon(Icons.library_add_outlined), findsNothing);
-    // The tab is the collection already, so nothing leads to it.
-    expect(find.text('View Collection'), findsNothing);
-  });
+      // Elsewhere only the movie's own request shows.
+      expect(find.text('Request'), findsOneWidget);
+      expect(find.text('Request Collection'), findsNothing);
+      expect(find.byIcon(Icons.library_add_outlined), findsNothing);
 
-  testWidgets('a library movie asks for its collection from the tab too', (
-    tester,
-  ) async {
-    const size = Size(960, 700);
-    await pumpContent(tester, sagaMovie(seerrOnly: false), size: size);
-    await tester.pump();
-    expect(find.text('Request Collection'), findsNothing);
+      await tester.tap(find.text('Collection'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Request Collection'), findsOneWidget);
+      expect(find.text('Request'), findsNothing);
+      expect(find.byIcon(Icons.library_add_outlined), findsNothing);
+      // The tab is the collection already, so nothing leads to it.
+      expect(find.text('View Collection'), findsNothing);
+    });
 
-    await tester.tap(find.text('Collection'));
-    await tester.pump(const Duration(milliseconds: 600));
-    final request = find.text('Request Collection');
-    expect(request, findsOneWidget);
-    expect(find.text('Play'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    expect((Offset.zero & size).contains(tester.getCenter(request)), isTrue);
+    testWidgets('a library movie asks for its collection from the tab too', (
+      tester,
+    ) async {
+      const size = Size(960, 700);
+      await pumpContent(tester, sagaMovie(seerrOnly: false), size: size);
+      await tester.pump();
+      expect(find.text('Request Collection'), findsNothing);
+
+      await tester.tap(find.text('Collection'));
+      await tester.pump(const Duration(milliseconds: 600));
+      final request = find.text('Request Collection');
+      expect(request, findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect((Offset.zero & size).contains(tester.getCenter(request)), isTrue);
+    });
+
+    testWidgets('hiding Request hides the collection request too', (
+      tester,
+    ) async {
+      await prefs.set(
+        detailButtonLayout.hiddenPreference,
+        DetailButton.seerrRequest.id,
+      );
+      await pumpContent(tester, sagaMovie(seerrOnly: true));
+      await tester.pump();
+
+      await tester.tap(find.text('Collection'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Request Collection'), findsNothing);
+    });
   });
 
   testWidgets('the Details tab names the file', (tester) async {

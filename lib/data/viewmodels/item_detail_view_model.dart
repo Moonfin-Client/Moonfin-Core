@@ -975,21 +975,36 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// from the fetched one, which stays null while every fetch fails.
   int? _movieSeerrCollectionFailuresId;
 
+  /// Where Seerr had the movie itself when the collection was last asked for.
+  (int?, int?)? _movieSeerrCollectionStatus;
+
+  (int?, int?) get _movieSeerrStatus {
+    final info = _seerr?.state.movie?.mediaInfo;
+    return (info?.status, info?.status4k);
+  }
+
   /// Fetches of one collection that may fail before Seerr changes stop
   /// retrying it. Coming back to the page tries again.
   static const _movieSeerrCollectionAttempts = 3;
 
   /// The TMDB collection a movie belongs to, with every part and where each
   /// stands in Seerr, less the ones the viewer's Seerr settings hide. Null
-  /// while Seerr is off, even if it was on when the page loaded.
-  SeerrCollection? get movieSeerrCollection =>
-      _movieSeerrCollection != null &&
-          GetIt.instance<PluginSyncService>().seerrAvailable
-      ? _movieSeerrCollection
-      : null;
+  /// while Seerr is off. Both are read here, since either may change while
+  /// the page is open.
+  SeerrCollection? get movieSeerrCollection {
+    final collection = _movieSeerrCollection;
+    if (collection == null ||
+        !GetIt.instance<PluginSyncService>().seerrAvailable) {
+      return null;
+    }
+    return GetIt.instance<SeerrPreferences>().blockNsfw
+        ? _collectionOf(collection, (part) => !part.isNsfw)
+        : collection;
+  }
 
   /// Keeps [movieSeerrCollection] on the collection Seerr names for this
-  /// movie: fetched once per collection, and cleared when it names none.
+  /// movie: fetched once per collection, again when the movie's own status
+  /// changes, and cleared when it names none.
   void _syncMovieSeerrCollection() {
     final ref = _seerr?.state.movie?.collection;
     if (ref == null) {
@@ -998,8 +1013,10 @@ class ItemDetailViewModel extends ChangeNotifier {
       }
       return;
     }
-    if (ref.id == _movieSeerrCollectionId) return;
-    if (_movieSeerrCollection?.id != ref.id) _movieSeerrCollection = null;
+    if (ref.id == _movieSeerrCollectionId &&
+        _movieSeerrStatus == _movieSeerrCollectionStatus) {
+      return;
+    }
     if (_movieSeerrCollectionFailuresId != ref.id) {
       _movieSeerrCollectionFailuresId = ref.id;
       _movieSeerrCollectionFailures = 0;
@@ -1017,15 +1034,15 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   void _fetchMovieSeerrCollection(int id) {
     _movieSeerrCollectionId = id;
+    _movieSeerrCollectionStatus = _movieSeerrStatus;
+    if (_movieSeerrCollection?.id != id) _movieSeerrCollection = null;
     final load = ++_movieSeerrCollectionLoad;
     unawaited(() async {
       try {
         final repo = await GetIt.instance.getAsync<SeerrRepository>();
         final collection = await repo.getCollectionDetails(id);
         if (_isDisposed || load != _movieSeerrCollectionLoad) return;
-        _movieSeerrCollection = GetIt.instance<SeerrPreferences>().blockNsfw
-            ? _collectionOf(collection, (part) => !part.isNsfw)
-            : collection;
+        _movieSeerrCollection = collection;
         _movieSeerrCollectionFailures = 0;
         notifyListeners();
       } catch (_) {
@@ -1051,7 +1068,11 @@ class ItemDetailViewModel extends ChangeNotifier {
       // The movie itself may be one of the titles requested.
       unawaited(_seerr?.refreshStatus());
     }
-    if (_seerrCollection != null) await reloadSeerrCollection();
+    // A library box set asks even with nothing to refresh, since its first
+    // lookup may have failed.
+    if (_seerrCollection != null || (_item?.type == 'BoxSet' && !_isSeerrOnly)) {
+      await reloadSeerrCollection();
+    }
   }
 
   // Seerr hands back the media server's own id for a title it knows is there.

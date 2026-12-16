@@ -2436,7 +2436,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         return null;
       }
 
-      final movieCollection = widget.onSeerrCollectionTab == true
+      final movieCollection =
+          widget.onSeerrCollectionTab == true &&
+              shows(DetailButton.seerrRequest)
           ? _movieCollectionButton(
               context,
               seerr,
