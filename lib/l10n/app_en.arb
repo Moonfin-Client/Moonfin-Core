@@ -12680,7 +12680,7 @@
     "settingsOpenGroupsSubtitle": "Start one or join one in progress",
     "settingsSyncplayEnabled": "Watch Parties",
     "settingsSyncplayEnabledSubtitle": "Watch with friends on this server, everyone in step",
-    "settingsSyncplayButton": "Watch Parties button",
+    "settingsSyncplayButton": "Show Watch Parties button",
     "settingsSyncplayButtonSubtitle": "Show the Watch Parties button on the navigation bar",
     "settingsSyncplayAdvancedCorrection": "Advanced correction",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Delays and extra offset",
