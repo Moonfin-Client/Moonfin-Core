@@ -695,6 +695,9 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     return FocusScope.of(context).previousFocus();
   }
 
+  /// Brings the page back to its top. A theme's layout can put the buttons
+  /// below the first screen, and there the page scrolls only far enough to
+  /// show this one.
   void _scrollToTopOnFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -711,9 +714,25 @@ class _DetailActionButtonState extends State<_DetailActionButton>
       });
       if (verticalScrollable == null) return;
       final position = verticalScrollable!.position;
-      if (position.pixels <= position.minScrollExtent) return;
+      final button = context.findRenderObject();
+      final page = verticalScrollable!.context.findRenderObject();
+      if (button is! RenderBox || page is! RenderBox) return;
+      final top =
+          button.localToGlobal(Offset.zero, ancestor: page).dy +
+          position.pixels;
+      final bottom = top + button.size.height;
+      const clearance = 32.0;
+      var target = position.minScrollExtent;
+      if (bottom > position.viewportDimension) {
+        final lowest = bottom + clearance - position.viewportDimension;
+        final highest = top - clearance;
+        target = position.pixels < lowest
+            ? math.min(lowest, position.maxScrollExtent)
+            : math.min(position.pixels, highest);
+      }
+      if (position.pixels == target) return;
       position.animateTo(
-        position.minScrollExtent,
+        target,
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOut,
       );

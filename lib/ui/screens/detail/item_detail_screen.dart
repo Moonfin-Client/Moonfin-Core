@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../../theme/focus_foreground.dart';
 import '../../widgets/baked_gradient.dart';
