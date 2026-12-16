@@ -3112,7 +3112,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'עונה $season פרקים $first-$last';
   }
 
   @override
@@ -4109,7 +4109,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'הבא: $date (S$season:E$episode)';
   }
 
   @override
@@ -16686,16 +16686,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marqueePartOf => 'Part of';
 
   @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
-
-  @override
   String marqueeEpisodeNumber(int episode) {
     return 'E$episode';
   }
@@ -18126,7 +18116,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S${season}E$episode)';
+    return 'אותו פרק (S${season}E$episode)';
   }
 
   @override

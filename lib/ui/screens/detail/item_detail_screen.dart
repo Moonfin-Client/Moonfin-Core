@@ -86,6 +86,7 @@ import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/detail_reviews.dart';
 import '../../widgets/trailer_picker.dart';
 import '../../widgets/progress_snack_bar.dart';
+import '../../../util/episode_labels.dart';
 import '../../../util/remote_subtitle_labels.dart';
 import '../../../util/subtitle_appearance_schedule.dart';
 import '../../../preference/preference_constants.dart';

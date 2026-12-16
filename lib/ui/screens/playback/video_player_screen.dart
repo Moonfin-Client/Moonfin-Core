@@ -77,6 +77,7 @@ import '../../widgets/video_mini_player.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/episode_playability.dart';
+import '../../../util/episode_labels.dart';
 import '../../../util/player_edge_drag.dart';
 import '../../../util/remote_subtitle_labels.dart';
 import '../../../util/player_surface_taps.dart';
@@ -2081,9 +2082,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     String topTitle = '';
     String topSubtitle = '';
     if (item is AggregatedItem) {
-      final episodeInfo = item.indexNumber != null
-          ? 'S${item.parentIndexNumber ?? '?'}:E${item.episodeNumberText}'
-          : null;
+      final episodeInfo = item.seasonEpisodeText(l10n);
       topSubtitle = item.seriesName ?? '';
       topTitle = [
         ?episodeInfo,
@@ -2092,19 +2091,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     } else if (item is Map) {
       final title = (item['Name'] as String?) ?? '';
       final series = (item['SeriesName'] as String?) ?? '';
-      final idx = item['IndexNumber'];
-      final episodeInfo = idx != null
-          ? 'S${item['ParentIndexNumber'] ?? '?'}:E$idx'
-          : null;
+      final episodeInfo = mapEpisodeText(l10n, item);
       topSubtitle = series;
       topTitle = [?episodeInfo, title].where((s) => s.isNotEmpty).join(' - ');
     } else if (item is String) {
       final meta = _manager.currentOfflineMetadata;
       final title = (meta?['Name'] as String?) ?? item.split('/').last;
       final series = (meta?['SeriesName'] as String?) ?? '';
-      final idx = meta?['IndexNumber'] as int?;
-      final parentIdx = meta?['ParentIndexNumber'] as int?;
-      final episodeInfo = idx != null ? 'S${parentIdx ?? '?'}:E$idx' : null;
+      final episodeInfo = mapEpisodeText(l10n, meta);
       topSubtitle = series;
       topTitle = [?episodeInfo, title].where((s) => s.isNotEmpty).join(' - ');
     }
@@ -5448,6 +5442,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   Widget _buildTitleInfo() {
     final item = _queue.currentItem;
     if (item == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
 
     final String title;
     final String? seriesName;
@@ -5455,22 +5450,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (item is AggregatedItem) {
       title = item.name;
       seriesName = item.seriesName;
-      episodeInfo = item.indexNumber != null
-          ? 'S${item.parentIndexNumber ?? '?'}:E${item.episodeNumberText}'
-          : null;
+      episodeInfo = item.seasonEpisodeText(l10n);
     } else if (item is Map) {
       title = (item['Name'] ?? '') as String;
       seriesName = item['SeriesName'] as String?;
-      episodeInfo = item['IndexNumber'] != null
-          ? 'S${item['ParentIndexNumber'] ?? '?'}:E${item['IndexNumber']}'
-          : null;
+      episodeInfo = mapEpisodeText(l10n, item);
     } else if (item is String) {
       final meta = _manager.currentOfflineMetadata;
       title = (meta?['Name'] as String?) ?? item.split('/').last;
       seriesName = meta?['SeriesName'] as String?;
-      final idx = meta?['IndexNumber'] as int?;
-      final parentIdx = meta?['ParentIndexNumber'] as int?;
-      episodeInfo = idx != null ? 'S${parentIdx ?? '?'}:E$idx' : null;
+      episodeInfo = mapEpisodeText(l10n, meta);
     } else {
       title = item.toString();
       seriesName = null;

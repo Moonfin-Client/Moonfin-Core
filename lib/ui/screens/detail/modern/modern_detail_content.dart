@@ -27,6 +27,7 @@ import '../../../../util/seerr_credits.dart';
 import '../../../../util/detail_playback_info.dart';
 import '../../../../util/detail_track_highlight.dart';
 import '../../../../util/direct_play_reasons_formatter.dart';
+import '../../../../util/episode_labels.dart';
 import '../../../../util/episode_playability.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/media_source_summary.dart';
@@ -3536,7 +3537,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             itemBuilder: (context, i) {
               final entry = items[i];
               final labels =
-                  entry.type == 'Episode' ? filmographyLabels(entry) : null;
+                  entry.type == 'Episode'
+                      ? filmographyLabels(entry, AppLocalizations.of(context))
+                      : null;
               return MediaCard(
                 posterBadgeItemId: entry.id,
                 title: labels?.title ?? entry.name,
@@ -4802,7 +4805,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     if (episode == null) return null;
 
-    final code = episode.seasonEpisodeCode;
+    final code = episode.seasonEpisodeLabel(l10n);
     final title = code != null ? '$code - ${episode.name}' : episode.name;
     final combinedLabel = customLabel != null
         ? '$customLabel - ${episode.name}'
@@ -5530,9 +5533,12 @@ Widget modernMetadataLine(
     ),
     style: style,
     runtimeIcon: Icon(Icons.schedule, size: 14, color: muted),
-    episodeLabel: (season, episode, last) => last == null
-        ? 'S$season:E$episode'
-        : 'S$season:E$episode-$last',
+    episodeLabel: (season, episode, last) => seasonEpisodeText(
+      AppLocalizations.of(context),
+      season: season,
+      episode: episode,
+      last: last,
+    )!,
   );
   if (pieces.isEmpty) return const SizedBox.shrink();
 

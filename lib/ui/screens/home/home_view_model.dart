@@ -40,6 +40,7 @@ import '../../../data/services/seerr/seerr_discover_sliders.dart';
 import '../../../data/utils/bounded_concurrency.dart';
 import '../../../util/calendar_days.dart';
 import '../../../util/date_format_util.dart';
+import '../../../util/episode_labels.dart';
 import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_section_title.dart';
@@ -3289,7 +3290,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
       final airDateUtc = DateTime.parse(picked['AirDateUtc'] as String);
       final sNum = picked['SeasonNumber'] as String? ?? '0';
       final eNum = picked['EpisodeNumber'] as String? ?? '0';
-      final episode = 'S$sNum:E$eNum';
+      final episode = seasonEpisodeText(l10n, season: sNum, episode: eNum);
       // Same wording as the Radarr row, so both read "In 3 days (Nov 3)".
       final release = l10n.calendarReleaseIn(
         calendarDaysBetween(now, airDateUtc.toLocal()),

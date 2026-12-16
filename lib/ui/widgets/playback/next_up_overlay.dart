@@ -16,6 +16,7 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/calendar_days.dart';
 import '../../../util/date_format_util.dart';
+import '../../../util/episode_labels.dart';
 import '../../../util/platform_detection.dart';
 import '../adaptive/adaptive_glass.dart';
 import '../anime_marker_badge.dart';
@@ -168,10 +169,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     final tvFocusMode =
         widget.focusNode != null || widget.dismissFocusNode != null;
     final epInfo = airDate != null
-        ? 'S${airDate.seasonNumber}:E${airDate.episodeNumber}'
-        : item!.indexNumber != null
-        ? 'S${item.parentIndexNumber ?? '?'}:E${item.episodeNumberText}'
-        : null;
+        ? l10n.seasonEpisodeLabel(airDate.seasonNumber, airDate.episodeNumber)
+        : item!.seasonEpisodeText(l10n);
 
     final mediaSegmentCountdown =
         widget.countdown ??

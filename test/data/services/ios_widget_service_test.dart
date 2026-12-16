@@ -195,7 +195,7 @@ void main() {
     await refresh();
     final resume = payload('continueWatching').single;
     expect(resume['title'], 'Severance');
-    expect(resume['detail'], 'S1 E9');
+    expect(resume['detail'], 'S1:E9');
     expect(resume['subtitle'], 'The We We Are');
     expect(resume['progress'], 0.58);
     expect(resume['minutesLeft'], 3);

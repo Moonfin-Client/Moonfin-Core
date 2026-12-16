@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:server_core/server_core.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../database/offline_database.dart';
 
 class AggregatedItem {
@@ -70,11 +72,18 @@ class AggregatedItem {
     return end == null ? '$start' : '$start-$end';
   }
 
-  /// "S2:E5", or "S2:E5-6" for a multi-episode file; null without both numbers.
-  String? get seasonEpisodeCode {
+  /// "S2:E5", or "S2:E5-6" for one file holding several episodes, for titles
+  /// built without a widget context.
+  String? get seasonEpisodeCode => seasonEpisodeLabel(currentAppLocalizations());
+
+  String? seasonEpisodeLabel(AppLocalizations l10n) {
     final season = parentIndexNumber;
-    final episode = episodeNumberText;
-    return season != null && episode != null ? 'S$season:E$episode' : null;
+    final first = indexNumber;
+    if (season == null || first == null) return null;
+    final last = indexNumberEnd;
+    return last == null
+        ? l10n.seasonEpisodeLabel(season, first)
+        : l10n.seasonEpisodeRangeLabel(season, first, last);
   }
 
   static int? _toInt(dynamic value) {

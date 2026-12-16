@@ -5428,16 +5428,16 @@ abstract class AppLocalizations {
   /// **'{minutes} min'**
   String durationMinutes(int minutes);
 
-  /// Season and episode label like S1 E2
+  /// Season and episode label like S1:E2
   ///
   /// In en, this message translates to:
-  /// **'S{season} E{episode}'**
+  /// **'S{season}:E{episode}'**
   String seasonEpisodeLabel(int season, int episode);
 
-  /// Season and episode label for one file holding several episodes, like S1 E1-2
+  /// Season and episode label for one file holding several episodes, like S1:E1-2
   ///
   /// In en, this message translates to:
-  /// **'S{season} E{first}-{last}'**
+  /// **'S{season}:E{first}-{last}'**
   String seasonEpisodeRangeLabel(int season, int first, int last);
 
   /// Episode label with number
@@ -29194,18 +29194,6 @@ abstract class AppLocalizations {
   /// **'Part of'**
   String get marqueePartOf;
 
-  /// Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3
-  ///
-  /// In en, this message translates to:
-  /// **'S{season} · E{episode}'**
-  String marqueeSeasonEpisode(int season, int episode);
-
-  /// Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4
-  ///
-  /// In en, this message translates to:
-  /// **'S{season} · E{first}-{last}'**
-  String marqueeSeasonEpisodeRange(int season, int first, int last);
-
   /// Short episode number before an episode's name in the Marquee phone episode list, like E4
   ///
   /// In en, this message translates to:
@@ -29932,7 +29920,7 @@ abstract class AppLocalizations {
   /// **'Downloading ({done}/{total})'**
   String downloadNotificationRunningBatch(int done, int total);
 
-  /// System notification body with the item label (for example Series S1E1) and its percentage
+  /// System notification body with the item label (for example Series S1:E1) and its percentage
   ///
   /// In en, this message translates to:
   /// **'{name} — {percent}%'**
@@ -29960,7 +29948,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Download complete} other{Downloads complete}}'**
   String downloadNotificationCompleteTitle(int count);
 
-  /// System notification body for one finished download; name is the item label (for example Series S1E1)
+  /// System notification body for one finished download; name is the item label (for example Series S1:E1)
   ///
   /// In en, this message translates to:
   /// **'{name} saved for offline'**
@@ -30020,7 +30008,7 @@ abstract class AppLocalizations {
   /// **'Not enough storage for new episodes'**
   String get autoDownloadStorageFullTitle;
 
-  /// System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1E1) and size its formatted size
+  /// System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1:E1) and size its formatted size
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{{name} needs {size}.} other{{count} episodes are waiting for space.}} Free up space or raise the download limit.'**
@@ -31449,7 +31437,7 @@ abstract class AppLocalizations {
   /// Note under the future showing when its season and episode match the program airing now
   ///
   /// In en, this message translates to:
-  /// **'Same episode (S{season}E{episode})'**
+  /// **'Same episode (S{season}:E{episode})'**
   String recordPromptSameEpisode(int season, int episode);
 
   /// Note in the future showing's card when a recording is already scheduled for it, by anyone

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../l10n/current_app_localizations.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/trace.dart';
@@ -170,12 +171,13 @@ class GuideProgram {
   /// Only Emby sends this flag.
   bool get isNew => rawData['IsNew'] == true;
 
-  /// `S{season}:E{episode}`, matching the quick channel changer's format.
-  String? get seasonEpisodeLabel {
-    final season = rawData['ParentIndexNumber'];
-    final episode = rawData['IndexNumber'];
-    return season != null && episode != null ? 'S$season:E$episode' : null;
-  }
+  /// "S1:E3", or null without both numbers.
+  String? get seasonEpisodeLabel =>
+      switch ((rawData['ParentIndexNumber'], rawData['IndexNumber'])) {
+        (final int season, final int episode) =>
+          currentAppLocalizations().seasonEpisodeLabel(season, episode),
+        _ => null,
+      };
 
   /// The episode title and its `(S1:E5)` numbering, with whichever of the two
   /// the program carries. Listings often name an episode without numbering it,

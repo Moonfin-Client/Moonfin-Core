@@ -3115,7 +3115,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season B$first-$last';
   }
 
   @override
@@ -16863,16 +16863,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Dahil olduğu koleksiyonlar';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · B$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {

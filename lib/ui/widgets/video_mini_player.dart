@@ -19,11 +19,13 @@ import '../../data/models/media_segment.dart';
 import '../../data/services/media_segment_service.dart';
 import '../../data/services/media_server_client_factory.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../../playback/hdr_composition.dart';
 import '../../playback/media_kit_player_backend.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/auto_hdr_switcher.dart';
+import '../../util/episode_labels.dart';
 import '../../util/platform_detection.dart';
 import '../../util/playback_time_label.dart';
 import '../../syncplay/syncplay_manager.dart';
@@ -559,15 +561,13 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
   _ItemInfo _describe(Object? item) {
     String? name;
     String? series;
-    int? season;
-    String? episode;
+    String? number;
     String? itemPage;
     String? seriesPage;
     if (item is AggregatedItem) {
       name = item.name;
       series = item.seriesName;
-      season = item.parentIndexNumber;
-      episode = item.episodeNumberText;
+      number = item.seasonEpisodeText(currentAppLocalizations());
       itemPage = Destinations.item(item.id, serverId: item.serverId);
       if (item.seriesId case final seriesId?) {
         seriesPage = Destinations.item(seriesId, serverId: item.serverId);
@@ -576,14 +576,7 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
       final meta = item is Map ? item : _manager.currentOfflineMetadata;
       name = meta?['Name'] as String?;
       series = meta?['SeriesName'] as String?;
-      season = meta?['ParentIndexNumber'] as int?;
-      episode = meta == null
-          ? null
-          : AggregatedItem(
-              id: '',
-              serverId: '',
-              rawData: Map<String, dynamic>.from(meta),
-            ).episodeNumberText;
+      number = mapEpisodeText(currentAppLocalizations(), meta);
       if (name == null && item is String) name = item.split('/').last;
     }
     name ??= '';
@@ -595,7 +588,6 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
         subtitlePage: null,
       );
     }
-    final number = episode == null ? null : 'S${season ?? '?'}:E$episode';
     final subtitle = [?number, if (name.isNotEmpty) name].join(' - ');
     return (
       title: series,

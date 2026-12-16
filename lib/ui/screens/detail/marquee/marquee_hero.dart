@@ -17,7 +17,6 @@ import 'marquee_layout.dart';
 import 'marquee_media_line.dart';
 import 'marquee_music.dart';
 import 'marquee_person.dart';
-import 'marquee_series.dart';
 import 'marquee_synopsis.dart';
 import 'marquee_theme.dart';
 
@@ -256,7 +255,7 @@ class MarqueeHero extends StatelessWidget {
   /// name, else the tagline.
   String? _titleLineOf(AppLocalizations l10n) {
     if (item.type == 'Episode') {
-      return [?marqueeEpisodeCode(item, l10n), item.name].join(' · ');
+      return [?item.seasonEpisodeLabel(l10n), item.name].join(' · ');
     }
     if (item.type == 'Season') return item.name;
     // A collection's name, under its logo; without one the name is already

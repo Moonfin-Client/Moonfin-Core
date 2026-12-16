@@ -436,7 +436,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
   Widget build(BuildContext context) {
     final ep = widget.episode;
     final desktopScale = _desktopUiScale();
-    final epNum = ep.episodeNumberText;
+    final epNum = ep.shortEpisodeLabel(AppLocalizations.of(context));
     final runtime = ep.runtime;
     final runtimeText = runtime != null
         ? (runtime.inHours > 0
@@ -566,7 +566,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
                         children: [
                           if (epNum != null)
                             Text(
-                              'E$epNum',
+                              epNum,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     color: AppColorScheme.onSurface.withValues(
@@ -731,7 +731,7 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
   Widget build(BuildContext context) {
     final episode = widget.episode;
     final desktopScale = _desktopUiScale();
-    final label = episode.seasonEpisodeCode;
+    final label = episode.seasonEpisodeLabel(AppLocalizations.of(context));
     final subtitle = [?label, episode.name].join(' - ');
 
     final isMobile = _isCompact(context);
@@ -923,7 +923,10 @@ String episodeCardTitle(
         : l10n.episodeRangeLabel(number, last);
   }
   if (number == null) return name;
-  return last == null ? 'E$number: $name' : 'E$number-$last: $name';
+  final code = last == null
+      ? l10n.marqueeEpisodeNumber(number)
+      : l10n.marqueeEpisodeRange(number, last);
+  return '$code: $name';
 }
 
 class DetailEpisodeCard extends StatefulWidget {

@@ -790,7 +790,9 @@ class _TrackTileState extends State<TrackTile> with FocusStateMixin {
     final subtitle = isEpisode
         ? () {
             final epName = widget.track.name;
-            final episodeInfo = widget.track.seasonEpisodeCode;
+            final episodeInfo = widget.track.seasonEpisodeLabel(
+              AppLocalizations.of(context),
+            );
             if (episodeInfo != null) {
               return '$episodeInfo - $epName';
             }
