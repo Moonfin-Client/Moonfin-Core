@@ -321,6 +321,54 @@ void main() {
       vm.dispose();
     });
 
+    test('include a movie whose id a series in the box set shares', () async {
+      when(() => itemsApi.getItems(parentId: 'boxset-1', fields: 'ProviderIds'))
+          .thenAnswer(
+            (_) async => {
+              'Items': [
+                {
+                  'Id': 'one',
+                  'Type': 'Movie',
+                  'ProviderIds': {'Tmdb': '1'},
+                },
+                {
+                  'Id': 'series',
+                  'Type': 'Series',
+                  'ProviderIds': {'Tmdb': '2'},
+                },
+              ],
+            },
+          );
+
+      final vm = viewModel('boxset-1');
+      await vm.load();
+      for (var i = 0; i < 100 && vm.seerrCollection == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      expect(vm.missingCollectionItems.map((item) => item.id), ['2', '3']);
+      expect(vm.seerrCollection?.parts.map((part) => part.id), [2, 3]);
+
+      vm.dispose();
+    });
+
+    test("can't be requested once adult titles are blocked", () async {
+      seerr.nsfw = {3};
+      final vm = viewModel('boxset-1');
+      await vm.load();
+      for (var i = 0; i < 100 && vm.seerrCollection == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(vm.seerrCollection?.parts.map((part) => part.id), [3]);
+
+      seerrPrefs.blockNsfw = true;
+      expect(vm.seerrCollection?.parts, isEmpty);
+      seerrPrefs.blockNsfw = false;
+      expect(vm.seerrCollection?.parts.map((part) => part.id), [3]);
+
+      vm.dispose();
+    });
+
     test('are looked up again on return after a failure', () async {
       seerr.failuresLeft = 1;
       final vm = viewModel('boxset-1');

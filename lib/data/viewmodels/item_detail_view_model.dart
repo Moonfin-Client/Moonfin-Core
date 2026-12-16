@@ -411,7 +411,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// What a collection page can still ask Seerr for: the whole TMDB
   /// collection on a Seerr-only page, and on a library box set the parts the
   /// library lacks.
-  SeerrCollection? get seerrCollection => _seerrCollection;
+  SeerrCollection? get seerrCollection => _withoutBlocked(_seerrCollection);
 
   SeerrUser? _seerrUser;
 
@@ -992,14 +992,11 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// while Seerr is off. Both are read here, since either may change while
   /// the page is open.
   SeerrCollection? get movieSeerrCollection {
-    final collection = _movieSeerrCollection;
-    if (collection == null ||
+    if (_movieSeerrCollection == null ||
         !GetIt.instance<PluginSyncService>().seerrAvailable) {
       return null;
     }
-    return GetIt.instance<SeerrPreferences>().blockNsfw
-        ? _collectionOf(collection, (part) => !part.isNsfw)
-        : collection;
+    return _withoutBlocked(_movieSeerrCollection);
   }
 
   /// Keeps [movieSeerrCollection] on the collection Seerr names for this
@@ -2579,9 +2576,11 @@ class ItemDetailViewModel extends ChangeNotifier {
     List<AggregatedItem> members,
   ) async {
     final collection = await repo.getCollectionDetails(collectionId);
+    // Movies only, because a series may share its id with an unrelated part.
     final memberTmdbIds = <String>{
       for (final member in members)
-        if (member.tmdbId case final id?) id,
+        if (member.type == 'Movie')
+          if (member.tmdbId case final id?) id,
     };
     final movieCount = members.where((m) => m.type == 'Movie').length;
     final overlap = collection.parts
@@ -2590,21 +2589,25 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (!seerrCollectionFits(overlap: overlap, movieCount: movieCount)) {
       return null;
     }
-    final blockNsfw = GetIt.instance<SeerrPreferences>().blockNsfw;
     return (
       missing: seerrMissingCollectionItems(
         parts: collection.parts,
         libraryTmdbIds: memberTmdbIds,
-        blockNsfw: blockNsfw,
+        blockNsfw: GetIt.instance<SeerrPreferences>().blockNsfw,
       ),
       lacking: _collectionOf(
         collection,
-        (part) =>
-            !memberTmdbIds.contains(part.id.toString()) &&
-            !(blockNsfw && part.isNsfw),
+        (part) => !memberTmdbIds.contains(part.id.toString()),
       ),
     );
   }
+
+  /// [collection] without adult titles while they're blocked. Applied when
+  /// it's read, since the setting may change while the page is open.
+  static SeerrCollection? _withoutBlocked(SeerrCollection? collection) =>
+      collection != null && GetIt.instance<SeerrPreferences>().blockNsfw
+      ? _collectionOf(collection, (part) => !part.isNsfw)
+      : collection;
 
   /// [collection] with only the parts [keep] lets through.
   static SeerrCollection _collectionOf(
