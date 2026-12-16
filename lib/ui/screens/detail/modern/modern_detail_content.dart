@@ -392,6 +392,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
       final parsed = await fetchDetailPlaybackInfo(
         itemId: item.id,
+        serverId: item.serverId,
         mediaSourceId: mediaSource?['Id']?.toString(),
         audioStreamIndex: _vm.selectedAudioIndex ?? effectiveAudio,
         subtitleStreamIndex: _vm.selectedSubtitleIndex ?? effectiveSubtitle,

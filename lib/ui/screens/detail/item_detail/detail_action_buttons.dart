@@ -3925,14 +3925,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
-  MediaServerClient _clientForItem(AggregatedItem item) {
-    final clientFactory = GetIt.instance<MediaServerClientFactory>();
-    final defaultClient = GetIt.instance<MediaServerClient>();
-    if (item.serverId.isEmpty) {
-      return defaultClient;
-    }
-    return clientFactory.getClientIfExists(item.serverId) ?? defaultClient;
-  }
+  MediaServerClient _clientForItem(AggregatedItem item) =>
+      GetIt.instance<MediaServerClientFactory>()
+          .clientForServerOrActive(item.serverId);
 
   Future<AggregatedItem> _ensureHydrated(AggregatedItem target) async {
     if (target.mediaSources.isNotEmpty) {
@@ -5665,7 +5660,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   Future<List<AggregatedItem>> _loadLocalTrailersOnDemand(
     AggregatedItem item,
   ) async {
-    final client = GetIt.instance<MediaServerClient>();
+    final client = _clientForItem(item);
     final candidates = <AggregatedItem>[];
     try {
       final trailers = await client.itemsApi.getLocalTrailers(item.id);
@@ -5881,7 +5876,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     List<Map<String, dynamic>> audioStreams,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final client = GetIt.instance<MediaServerClient>();
+    final client = _clientForItem(item);
     final languages = remoteSubtitleLanguages(subtitleStreams, audioStreams);
 
     List<Map<String, dynamic>> results;

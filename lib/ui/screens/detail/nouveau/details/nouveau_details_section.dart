@@ -932,6 +932,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
 
       final parsed = await fetchDetailPlaybackInfo(
         itemId: requestedItemId,
+        serverId: item.serverId,
         mediaSourceId: requestedMediaSourceId,
         audioStreamIndex: effectiveAudio,
         subtitleStreamIndex: requestedSubtitleIndex,
