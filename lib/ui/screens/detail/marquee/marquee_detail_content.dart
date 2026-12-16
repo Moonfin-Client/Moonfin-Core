@@ -175,29 +175,16 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   @override
   void dispose() {
-    routeLifecycleObserver.unsubscribe(this);
     _pickTimer?.cancel();
     _models?.dispose();
     super.dispose();
   }
-
-  ModalRoute<dynamic>? _route;
 
   /// The stop that had focus when the player, or another page, went on top.
   /// Back here focus goes back to it, so an episode played from its row has
   /// focus again. Left to TV's route observer, a page that lost track of its
   /// focus meanwhile hands it to the first tab.
   FocusNode? _coveredFrom;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _route) return;
-    if (_route != null) routeLifecycleObserver.unsubscribe(this);
-    _route = route;
-    routeLifecycleObserver.subscribe(this, route);
-  }
 
   @override
   void didPushNext() {
@@ -789,7 +776,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   // ---- Build ---------------------------------------------------------------
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      RouteListener(listener: this, child: _buildPage(context));
+
+  Widget _buildPage(BuildContext context) {
     final item = _vm.item;
     if (item == null) return const SizedBox.shrink();
     if (_redirect(item)) return ColoredBox(color: MarqueeTheme.background);

@@ -219,20 +219,6 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     });
   }
 
-  ModalRoute<dynamic>? _observedRoute;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _observedRoute) return;
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-    }
-    _observedRoute = route;
-    routeLifecycleObserver.subscribe(this, route);
-  }
-
   @override
   void didPopNext() {
     // Our route is current again. An out of order route teardown can leave
@@ -247,10 +233,6 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   @override
   void dispose() {
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-      _observedRoute = null;
-    }
     if (identical(
       NavigationLayout.focusNavbarNotifier.value,
       _focusNavbarCallback,
@@ -1197,7 +1179,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         ),
       ),
     );
-    return _wrapStyle(style, toolbar, totalHeight);
+    return RouteListener(
+      listener: this,
+      child: _wrapStyle(style, toolbar, totalHeight),
+    );
   }
 
   Widget _wrapStyle(TopNavbarStyle style, Widget toolbar, double totalHeight) {

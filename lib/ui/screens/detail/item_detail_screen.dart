@@ -404,7 +404,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   final Map<String, String> _focusedPrimaryBackdropUrlCache =
       <String, String>{};
   FocusNode? _initialContentFocusNode;
-  ModalRoute<dynamic>? _observedRoute;
   late DetailSectionVisibility _sectionVisibility;
 
   FocusNode _ensureInitialFocusNode() => _initialContentFocusNode ??= FocusNode(
@@ -450,18 +449,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         _backdropUrl.value = url;
       }
     });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _observedRoute) return;
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-    }
-    _observedRoute = route;
-    routeLifecycleObserver.subscribe(this, route);
   }
 
   @override
@@ -532,10 +519,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   @override
   void dispose() {
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-      _observedRoute = null;
-    }
     WidgetsBinding.instance.removeObserver(this);
     _themeMusicService.unregisterDetailScreen(this);
     _backgroundSub?.cancel();
@@ -783,7 +766,6 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     if (PlatformDetection.useMobileUi) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (ModalRoute.of(context)?.isCurrent == false) return;
       final focused = FocusManager.instance.primaryFocus;
       if (focused != null && focused is! FocusScopeNode) return;
       final node = _initialContentFocusNode;
@@ -791,7 +773,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       // the context is still mounted, not just that it has one.
       if (node != null &&
           node.context?.mounted == true &&
-          node.canRequestFocus) {
+          node.canRequestFocus &&
+          canClaimInitialFocus(node.context!)) {
         node.requestFocus();
       }
     });
@@ -837,9 +820,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         !kidsPage && (_viewModel.state != ItemDetailState.ready || _showNavbar);
 
     if (widget.quickLook) {
-      return RequestInitialFocus(
-        targetNode: node,
-        child: QuickLookFrame(child: _buildBody(context)),
+      return RouteListener(
+        listener: this,
+        child: RequestInitialFocus(
+          targetNode: node,
+          child: QuickLookFrame(child: _buildBody(context)),
+        ),
       );
     }
 
@@ -886,9 +872,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     }
 
     body = PopScope(canPop: !wasCollapsedRecently, child: body);
-    return RequestInitialFocus(
-      targetNode: node,
-      child: Scaffold(backgroundColor: Colors.black, body: body),
+    return RouteListener(
+      listener: this,
+      child: RequestInitialFocus(
+        targetNode: node,
+        child: Scaffold(backgroundColor: Colors.black, body: body),
+      ),
     );
   }
 
