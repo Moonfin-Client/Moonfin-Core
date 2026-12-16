@@ -928,7 +928,10 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func updateLoadingOverlay() {
         guard !loadingDismissed else { return }
-        if player.currentTime > 0 || player.state == .playing || player.state == .error {
+        // A resume seeds currentTime with its start position before the
+        // stream opens, so time alone doesn't count while still opening.
+        let advanced = player.currentTime > 0 && player.state != .opening
+        if advanced || player.state == .playing || player.state == .error {
             loadingDismissed = true
             loadingSpinner.stopAnimating()
             UIView.animate(withDuration: 0.25) {
