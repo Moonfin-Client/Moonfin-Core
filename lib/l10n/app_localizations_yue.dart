@@ -2281,6 +2281,12 @@ class AppLocalizationsYue extends AppLocalizations {
   String get unknown => '未知';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => '播放訊息';
 
   @override
@@ -15852,6 +15858,16 @@ class AppLocalizationsYue extends AppLocalizations {
   String get playlistSortOptions => '播放清單排序選項';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => '重設排序';
 
   @override
@@ -17222,6 +17238,21 @@ class AppLocalizationsYue extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

@@ -2324,6 +2324,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get unknown => 'Tuntematon';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Toistotiedot';
 
   @override
@@ -16331,6 +16337,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get playlistSortOptions => 'Soittolistan järjestysasetukset';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Palauta järjestys';
 
   @override
@@ -17717,6 +17733,21 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Soittimen reititys, ulkoiset soittimet ja mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

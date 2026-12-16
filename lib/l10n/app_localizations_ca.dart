@@ -2332,6 +2332,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get unknown => 'Desconegut';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Informació de reproducció';
 
   @override
@@ -16490,6 +16496,16 @@ class AppLocalizationsCa extends AppLocalizations {
       'Opcions d\'ordenació de la llista de reproducció';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Restableix l\'ordenació';
 
   @override
@@ -17888,6 +17904,21 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Encaminament del reproductor, reproductors externs i mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

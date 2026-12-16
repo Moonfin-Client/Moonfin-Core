@@ -2281,6 +2281,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unknown => '알 수 없음';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => '재생 정보';
 
   @override
@@ -15759,6 +15765,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlistSortOptions => '재생목록 정렬 옵션';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => '정렬 초기화';
 
   @override
@@ -17100,6 +17116,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get advancedPlaybackSubtitle => '플레이어 라우팅, 외부 플레이어 및 mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle => '로그인, PIN 코드, 키즈 모드, 자녀 보호 및 설정 동기화';

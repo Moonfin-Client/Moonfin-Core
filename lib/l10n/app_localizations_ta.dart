@@ -2327,6 +2327,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get unknown => 'தெரியவில்லை';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'பின்னணி தகவல்';
 
   @override
@@ -16283,6 +16289,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get playlistSortOptions => 'பிளேலிஸ்ட் வரிசை விருப்பங்கள்';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'வரிசையை மீட்டமை';
 
   @override
@@ -17656,6 +17672,21 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

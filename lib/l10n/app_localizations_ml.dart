@@ -2327,6 +2327,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get unknown => 'അജ്ഞാതം';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'പ്ലേബാക്ക് വിവരങ്ങൾ';
 
   @override
@@ -16324,6 +16330,16 @@ class AppLocalizationsMl extends AppLocalizations {
   String get playlistSortOptions => 'പ്ലേലിസ്റ്റ് അടുക്കൽ ഓപ്ഷനുകൾ';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'അടുക്കൽ പുനഃസജ്ജമാക്കുക';
 
   @override
@@ -17697,6 +17713,21 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

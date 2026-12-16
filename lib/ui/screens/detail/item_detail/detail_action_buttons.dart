@@ -3737,7 +3737,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               .trim()
               .isNotEmpty)
         _AdvancedPlaybackOption(
-          label: 'Open in External Player',
+          label: l10n.advancedPlaybackOpenInExternalPlayer,
           icon: Icons.open_in_new,
           onTap: () {
             _play(context, item, resume: resume, openInExternalPlayer: true);
@@ -3753,7 +3753,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           },
         ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: High Quality (1080p)',
+        label: l10n.advancedPlaybackTranscodeHigh,
         icon: Icons.high_quality,
         onTap: () {
           _play(
@@ -3766,7 +3766,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         },
       ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: Medium Quality (720p)',
+        label: l10n.advancedPlaybackTranscodeMedium,
         icon: Icons.video_settings,
         onTap: () {
           _play(
@@ -3779,7 +3779,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         },
       ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: Low Quality (480p)',
+        label: l10n.advancedPlaybackTranscodeLow,
         icon: Icons.sd,
         onTap: () {
           _play(
@@ -3798,7 +3798,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       context: context,
       useRootNavigator: false,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Advanced Playback'),
+        title: Text(l10n.advancedPlayback),
         // Lines the row icons up under the title.
         contentPadding: const EdgeInsets.fromLTRB(4, 12, 4, 16),
         children: options.asMap().entries.map((entry) {

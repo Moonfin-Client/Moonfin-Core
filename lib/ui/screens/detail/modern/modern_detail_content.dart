@@ -3051,11 +3051,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     // File name and Size
     final formattedSize =
         formatMediaSourceSize(mediaSource['Size'] as int? ?? 0) ??
-        'Unknown Size';
+        l10n.unknownSize;
 
     final String path = mediaSource['Path'] as String? ?? '';
     final String fileName = path.split('/').last.split('\\').last;
-    final String container = mediaSource['Container']?.toString().toUpperCase() ?? 'Unknown';
+    final String container = mediaSource['Container']?.toString().toUpperCase() ?? l10n.unknown;
 
     // Parse streams
     final rawStreams = mediaSourceStreams(mediaSource);
@@ -3066,10 +3066,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     final videoDetails = videoStreams.isEmpty
         ? const <String>[]
-        : videoStreamSummary(videoStreams.first, unknownCodec: 'Unknown Codec');
+        : videoStreamSummary(videoStreams.first, unknownCodec: l10n.unknownCodec);
 
     String formatLang(String? code) =>
-        streamLanguageLabel(code, unknown: 'Unknown');
+        streamLanguageLabel(code, unknown: l10n.unknown);
 
     final manager = GetIt.instance<PlaybackManager>();
     // The queue holds bare id strings during offline playback, so this checks

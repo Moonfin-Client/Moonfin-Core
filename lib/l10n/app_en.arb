@@ -3114,6 +3114,14 @@
     "@unknown": {
         "description": "Fallback label for unknown items"
     },
+    "unknownSize": "Unknown Size",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "unknownCodec": "Unknown Codec",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
     "playbackInformation": "Playback Information",
     "@playbackInformation": {
         "description": "Title for stream info sheet"
@@ -15592,6 +15600,24 @@
         }
     },
     "playlistSortOptions": "Playlist Sort Options",
+    "playlistSortPill": "Sort: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filter: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
     "resetSort": "Reset Sort",
     "rewatchSeasonEpisode": "Rewatch S{season}:E{episode}",
     "@rewatchSeasonEpisode": {
@@ -17308,6 +17334,22 @@
     "advancedPlaybackSubtitle": "Player routing, external players, and mpv",
     "@advancedPlaybackSubtitle": {
         "description": "Subtitle for the Advanced Playback entry"
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Open in External Player",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Transcode Stream: High Quality (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Transcode Stream: Medium Quality (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Transcode Stream: Low Quality (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
     },
     "settingsAccountSubtitle": "Sign-in, PIN code, Kids Mode, parental controls, and settings sync",
     "@settingsAccountSubtitle": {

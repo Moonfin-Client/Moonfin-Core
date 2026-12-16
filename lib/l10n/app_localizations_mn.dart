@@ -2316,6 +2316,12 @@ class AppLocalizationsMn extends AppLocalizations {
   String get unknown => 'Тодорхойгүй';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Тоглуулах мэдээлэл';
 
   @override
@@ -16228,6 +16234,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get playlistSortOptions => 'Тоглуулах жагсаалтын эрэмбийн сонголт';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Эрэмбийг сэргээх';
 
   @override
@@ -17599,6 +17615,21 @@ class AppLocalizationsMn extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

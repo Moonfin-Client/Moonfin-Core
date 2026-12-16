@@ -2328,6 +2328,12 @@ class AppLocalizationsLv extends AppLocalizations {
   String get unknown => 'Nezināms';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Atskaņošanas informācija';
 
   @override
@@ -16268,6 +16274,16 @@ class AppLocalizationsLv extends AppLocalizations {
   String get playlistSortOptions => 'Atskaņošanas saraksta kārtošanas opcijas';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Atiestatīt kārtošanu';
 
   @override
@@ -17641,6 +17657,21 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

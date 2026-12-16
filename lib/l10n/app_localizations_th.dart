@@ -2310,6 +2310,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get unknown => 'ไม่ทราบ';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'ข้อมูลการเล่น';
 
   @override
@@ -16140,6 +16146,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get playlistSortOptions => 'ตัวเลือกการเรียงเพลย์ลิสต์';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'รีเซ็ตการเรียงลำดับ';
 
   @override
@@ -17510,6 +17526,21 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>

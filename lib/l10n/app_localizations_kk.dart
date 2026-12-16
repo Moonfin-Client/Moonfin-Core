@@ -2319,6 +2319,12 @@ class AppLocalizationsKk extends AppLocalizations {
   String get unknown => 'Белгісіз';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Ойнату туралы ақпарат';
 
   @override
@@ -16254,6 +16260,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get playlistSortOptions => 'Ойнату тізімін сұрыптау параметрлері';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Сұрыптауды ысыру';
 
   @override
@@ -17625,6 +17641,21 @@ class AppLocalizationsKk extends AppLocalizations {
   @override
   String get advancedPlaybackSubtitle =>
       'Player routing, external players, and mpv';
+
+  @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
 
   @override
   String get settingsAccountSubtitle =>
