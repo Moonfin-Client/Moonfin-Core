@@ -237,6 +237,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('refreshes the open list without changing the picked theme', (
+      tester,
+    ) async {
+      await pumpThemes(tester);
+      expect(find.text('laid_out'), findsOneWidget);
+      ThemeRegistry.replaceCustomThemes([_theme('just_added')]);
+      await tester.pumpAndSettle();
+      expect(find.text('just_added'), findsOneWidget);
+      expect(find.text('laid_out'), findsNothing);
+    });
+
     Future<void> press(WidgetTester tester, String label) async {
       Focus.of(tester.element(find.text(label))).requestFocus();
       await tester.pumpAndSettle();

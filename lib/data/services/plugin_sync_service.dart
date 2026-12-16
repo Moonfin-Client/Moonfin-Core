@@ -683,18 +683,23 @@ class PluginSyncService extends ChangeNotifier {
             _serverSyncKey(client, serverId: serverId),
           );
       if (_prefs.get(syncInitializedPref)) {
-        if (_prefs.get(UserPreferences.pluginSyncEnabled) &&
-            availability == _PluginAvailabilityStatus.available) {
+        final syncEnabled = _prefs.get(UserPreferences.pluginSyncEnabled);
+        if (availability == _PluginAvailabilityStatus.available) {
+          // Themes and the stream run with sync off too. Only the settings
+          // wait on the sync switch.
           await _refreshCustomThemes(client, serverId: serverId);
 
-          final profile = syncProfile;
-          final resolved = await _fetchResolvedProfile(client, profile);
-          if (resolved != null) {
-            await _applyServerSettings(client, profile, resolved);
+          if (syncEnabled) {
+            final profile = syncProfile;
+            final resolved = await _fetchResolvedProfile(client, profile);
+            if (resolved != null) {
+              await _applyServerSettings(client, profile, resolved);
+            }
           }
 
           unawaited(_startSettingsStream(client));
-        } else if (!_prefs.get(UserPreferences.pluginSyncEnabled) ||
+        }
+        if (!syncEnabled ||
             availability == _PluginAvailabilityStatus.unavailable) {
           await _carryTvDownloadOptIn(client);
         }
@@ -780,8 +785,7 @@ class PluginSyncService extends ChangeNotifier {
           return;
         }
 
-        if (!_pluginAvailable ||
-            !_prefs.get(UserPreferences.pluginSyncEnabled)) {
+        if (!_pluginAvailable) {
           return;
         }
 
@@ -882,6 +886,10 @@ class PluginSyncService extends ChangeNotifier {
       return;
     }
 
+    if (!_prefs.get(UserPreferences.pluginSyncEnabled)) {
+      return;
+    }
+
     final profile = syncProfile;
     final resolved = await _fetchResolvedProfile(client, profile);
     if (resolved == null) {
@@ -903,7 +911,9 @@ class PluginSyncService extends ChangeNotifier {
     if (!client.features.supportsPluginSettingsStream) return;
     if (PreviewMode.active) return;
 
-    if (!_pluginAvailable || !_prefs.get(UserPreferences.pluginSyncEnabled)) {
+    // This runs with sync off too, since the stream also carries theme
+    // changes. The dispatcher skips settings while sync is off.
+    if (!_pluginAvailable) {
       return;
     }
 
