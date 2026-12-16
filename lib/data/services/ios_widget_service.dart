@@ -209,7 +209,6 @@ class IosWidgetService {
         final row = await source.loadFavorites(
           url,
           rowId: 'favorites',
-          title: 'Favorites',
           includeItemTypes: _moviesAndShows,
         );
         return row.items;
