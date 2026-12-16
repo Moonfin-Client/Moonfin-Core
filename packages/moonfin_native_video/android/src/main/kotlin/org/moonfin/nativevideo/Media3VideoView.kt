@@ -172,6 +172,7 @@ private class MoonfinRenderersFactory(
     private val channelMixingProcessor: ChannelMixingAudioProcessor,
     private val nightModeProcessor: NightModeCompressor,
     private val preferSoftwareAv1Renderer: Boolean,
+    private val parseAv1SampleDependencies: Boolean,
     private val passthroughPolicy: AudioPassthroughPolicy,
     private val stereoDownmixRequested: () -> Boolean,
     private val onPassthroughRecoveryNeeded: (String) -> Unit,
@@ -204,6 +205,7 @@ private class MoonfinRenderersFactory(
                 .setEventHandler(eventHandler)
                 .setEventListener(eventListener)
                 .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY)
+                .experimentalSetParseAv1SampleDependencies(parseAv1SampleDependencies)
 
         if (Build.VERSION.SDK_INT >= 34) {
             videoRendererBuilder =
@@ -1000,6 +1002,15 @@ class Media3VideoView(
     }
     private val isLowRamDevice = context.getSystemService<ActivityManager>()?.isLowRamDevice == true
     private val hasHardwareAv1Decoder by lazy { queryHardwareAv1DecoderAvailability() }
+    // c2.mtk.av1.decoder shows no frame when Media3 leaves out non-reference
+    // AV1 frames on the way to a resume or seek position (#2848).
+    private val hasMediaTekAv1Decoder by lazy {
+        runCatching {
+            MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos.any { codecInfo ->
+                codecInfo.name.startsWith("c2.mtk.av1.decoder", ignoreCase = true)
+            }
+        }.getOrDefault(false)
+    }
     // Recreated alongside the player in createPlayer(). A TrackSelector must not
     // be shared across ExoPlayer instances: it binds to the playback thread of
     // the player it is built with, so reusing it after the player is released
@@ -3013,6 +3024,7 @@ class Media3VideoView(
             channelMixingProcessor = channelMixingProcessor,
             nightModeProcessor = nightModeProcessor,
             preferSoftwareAv1Renderer = !hasHardwareAv1Decoder,
+            parseAv1SampleDependencies = !hasMediaTekAv1Decoder,
             passthroughPolicy = passthroughPolicy,
             stereoDownmixRequested = ::effectiveStereoDownmix,
             onPassthroughRecoveryNeeded = ::recoverPassthroughSilence,
