@@ -329,6 +329,35 @@ void main() {
     verifyNever(episodes);
   });
 
+  testWidgets('a show with one season still gets its season picker', (
+    tester,
+  ) async {
+    final vm = viewModel('Series');
+    addTearDown(vm.dispose);
+    when(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (var i = 1; i <= 2; i++)
+            {
+              'Id': 'episode-$i',
+              'Name': 'Episode $i',
+              'Type': 'Episode',
+              'IndexNumber': i,
+              'ParentIndexNumber': 1,
+            },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.tap(find.text('Episodes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Episode 1'), findsOneWidget);
+    expect(find.text('Season 1'), findsOneWidget);
+  });
+
   testWidgets('the Extras tab adds the extras of the season it opens on before '
       'the Episodes tab loads anything', (tester) async {
     final vm = viewModel('Series');

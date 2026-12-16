@@ -481,6 +481,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           .toList()
         ..sort();
 
+  /// OK on a show's season opens its page, so even one season gets a picker,
+  /// but a season page's own season would only lead back to itself.
+  bool get _showSeasonPicker =>
+      _seasonNumbers.length > (_vm.item?.type == 'Season' ? 1 : 0);
+
   /// The season picked, else the one the viewer is in, else the first that
   /// isn't Specials. The show's seasons stand in until the Episodes tab loads
   /// the episodes, so the Extras tab already knows which season to add.
@@ -1194,7 +1199,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
     final Widget? picker;
     final VoidCallback? upFromTop;
-    if (_tab == _Tab.episodes && _seasonNumbers.length > 1) {
+    if (_tab == _Tab.episodes && _showSeasonPicker) {
       picker = _seasonPicker(phone: false);
       upFromTop = () => _node(
         _Tab.episodes,
@@ -1894,7 +1899,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   Widget _seasonPicker({required bool phone}) {
     final numbers = _seasonNumbers;
-    if (numbers.length < 2) return const SizedBox.shrink();
+    if (!_showSeasonPicker) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return _segmentPicker(
       tab: _Tab.episodes,
