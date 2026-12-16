@@ -156,6 +156,7 @@ void main() {
 
       controller.jumpTo(500);
       await tester.pump();
+      expect(InlineBackInterceptor.wouldHandleBack, isTrue);
       expect(InlineBackInterceptor.handleBack(), isTrue);
       await tester.pumpAndSettle();
       expect(top.hasFocus, isTrue);
@@ -164,6 +165,7 @@ void main() {
       // the handler, so every later Back repeated it instead of leaving.
       controller.jumpTo(500);
       await tester.pump();
+      expect(InlineBackInterceptor.wouldHandleBack, isFalse);
       expect(InlineBackInterceptor.handleBack(), isFalse);
     });
 

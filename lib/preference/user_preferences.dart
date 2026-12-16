@@ -2157,7 +2157,8 @@ class UserPreferences extends ChangeNotifier {
   ///
   /// On by default on Apple TV. Off there routes controller input to the
   /// GameController profiles instead of the responder chain, which takes the
-  /// arrow presses third party remotes send along with it.
+  /// arrow presses third party remotes send along with it. Screens where Back
+  /// leaves the app turn it back on so Menu reaches the Home screen.
   static final gamepadNavigationEnabled = Preference(
     key: 'pref_gamepad_navigation_enabled',
     defaultValue: PlatformDetection.isAppleTV,
@@ -4689,10 +4690,15 @@ class UserPreferences extends ChangeNotifier {
   /// already answered stays answered.
   static const setupWizardVersion = 1;
 
+  /// Synced across TV builds; Apple TV ignores it, see [shouldConfirmExit].
   static final confirmExit = Preference(
     key: 'confirm_exit',
     defaultValue: true,
   );
+
+  /// Whether leaving the app should ask first. Never on Apple TV.
+  bool get shouldConfirmExit =>
+      !PlatformDetection.isAppleTV && get(UserPreferences.confirmExit);
 
   static final remoteMediaNotification = Preference(
     key: 'remote_media_notification',
