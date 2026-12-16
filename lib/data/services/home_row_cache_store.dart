@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:collection/collection.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../util/platform_detection.dart';
@@ -64,6 +65,49 @@ class HomeRowCacheStore {
 
   Future<void> _lastWrite = Future.value();
 
+  /// What the file holds, or will once the writes under way finish.
+  ({String key, List<HomeRow> rows, DateTime at})? _saved;
+
+  /// Home asks for a save every time it comes back into view. Copying every
+  /// row over to the writing isolate stalls the screen, so rows that match the
+  /// saved ones are left alone. Now and then they're written anyway, or a Home
+  /// that never changes would age past [_maxAge].
+  bool _isSaved(String cacheKey, List<HomeRow> rows) {
+    final saved = _saved;
+    if (saved == null ||
+        saved.key != cacheKey ||
+        saved.rows.length != rows.length ||
+        DateTime.now().difference(saved.at).abs() > const Duration(hours: 1)) {
+      return false;
+    }
+    for (final (i, row) in rows.indexed) {
+      if (!_sameRow(row, saved.rows[i])) return false;
+    }
+    return true;
+  }
+
+  static bool _sameRow(HomeRow a, HomeRow b) {
+    if (identical(a, b)) return true;
+    if (a.id != b.id ||
+        a.title != b.title ||
+        a.rowType != b.rowType ||
+        a.totalCount != b.totalCount ||
+        a.items.length != b.items.length) {
+      return false;
+    }
+    if (identical(a.items, b.items)) return true;
+    for (final (i, item) in a.items.indexed) {
+      final other = b.items[i];
+      if (identical(item, other)) continue;
+      if (item.id != other.id ||
+          item.serverId != other.serverId ||
+          !const DeepCollectionEquality().equals(item.rawData, other.rawData)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// Persists the populated, non-placeholder rows under [cacheKey]. With none
   /// to save, the rows already saved for that key are dropped, or every cold
   /// start would paint them again until they aged out.
@@ -71,19 +115,22 @@ class HomeRowCacheStore {
   /// Writes land in the order they were asked for, so an older set of rows
   /// that took longer to encode never lands on top of a newer one.
   Future<void> write(String cacheKey, List<HomeRow> rows) {
-    final serializable = rows
+    final kept = rows
         .where(
           (r) => !r.isLoading && r.items.isNotEmpty && !isTimeBound(r.rowType),
         )
-        .map(_rowToJson)
         .toList(growable: false);
-    if (serializable.isEmpty) {
+    if (kept.isEmpty) {
+      _saved = null;
       return _lastWrite = _lastWrite.then((_) => _clear(cacheKey));
     }
+    if (_isSaved(cacheKey, kept)) return _lastWrite;
+    final now = DateTime.now();
+    _saved = (key: cacheKey, rows: kept, at: now);
     final envelope = {
       'key': cacheKey,
-      'savedAt': DateTime.now().millisecondsSinceEpoch,
-      'rows': serializable,
+      'savedAt': now.millisecondsSinceEpoch,
+      'rows': kept.map(_rowToJson).toList(growable: false),
     };
     return _lastWrite = _lastWrite.then((_) => _writeEnvelope(envelope));
   }
@@ -99,10 +146,17 @@ class HomeRowCacheStore {
 
   Future<void> _writeEnvelope(Map<String, Object> envelope) async {
     try {
-      final payload = await Isolate.run(() => jsonEncode(envelope));
-      final file = await _file();
-      await file.writeAsString(payload, flush: true);
-    } catch (_) {}
+      final path = (await _file()).path;
+      // Turning hundreds of KB into bytes is slow too, so the isolate does the
+      // whole write.
+      await Isolate.run(
+        () => File(
+          path,
+        ).writeAsBytesSync(JsonUtf8Encoder().convert(envelope), flush: true),
+      );
+    } catch (_) {
+      _saved = null;
+    }
   }
 
   Map<String, dynamic> _rowToJson(HomeRow row) => {
