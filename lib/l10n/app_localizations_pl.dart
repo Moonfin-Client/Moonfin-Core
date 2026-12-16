@@ -37,10 +37,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get animeMarkerSubbedShort => 'Napisy';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Dubbing';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Napisy/Dubbing';
 
   @override
   String get animeMarkerPending => 'Oczekuje';
@@ -86,17 +86,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Lub zeskanuj ten kod telefonem zalogowanym na Twoim serwerze';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Dotknij, aby zatwierdzić w przeglądarce, lub zeskanuj ten kod innym urządzeniem';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Czas minął';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'To konto jest teraz niedostępne.';
 
   @override
   String timesUpMessageNamed(String name) {
@@ -20721,4 +20721,28 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

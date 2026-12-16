@@ -34861,6 +34861,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server is still syncing. The new timing shows the next time the subtitles load.'**
   String get subtitleSyncStillRunning;
+
+  /// Title of the home screen row with favorite movies
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Movies'**
+  String get favoriteMoviesRow;
+
+  /// Title of the home screen row with favorite series
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Series'**
+  String get favoriteSeriesRow;
+
+  /// Title of the home screen row with favorite episodes
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Episodes'**
+  String get favoriteEpisodesRow;
+
+  /// Title of the home screen row with favorite people
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite People'**
+  String get favoritePeopleRow;
+
+  /// Title of the home screen row with favorite artists
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Artists'**
+  String get favoriteArtistsRow;
+
+  /// Title of the home screen row with favorite music videos
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Music Videos'**
+  String get favoriteMusicVideosRow;
+
+  /// Title of the home screen row with favorite albums
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Albums'**
+  String get favoriteAlbumsRow;
+
+  /// Title of the home screen row with favorite songs
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Songs'**
+  String get favoriteSongsRow;
 }
 
 class _AppLocalizationsDelegate
