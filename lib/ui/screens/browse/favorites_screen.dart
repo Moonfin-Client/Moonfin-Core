@@ -9,7 +9,6 @@ import 'package:server_core/server_core.dart' hide ImageType;
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/repositories/mdblist_repository.dart';
-import '../../../data/services/background_service.dart';
 import '../../../data/viewmodels/favorites_view_model.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
@@ -20,7 +19,6 @@ import '../../navigation/destinations.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
-import '../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -30,6 +28,7 @@ import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../detail/playlist_sort_filter_bar.dart';
+import 'browse_backdrop.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 
@@ -60,9 +59,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   late final FavoritesViewModel _vm;
   final _scrollController = ScrollController();
   final _prefs = GetIt.instance<UserPreferences>();
-  final _backgroundService = GetIt.instance<BackgroundService>();
-  StreamSubscription<String?>? _backgroundSub;
-  String? _backdropUrl;
+  final _backdrop = BrowseBackdropController();
   int _selectedTab = 0;
   final _tabsFocusNode = FocusNode(debugLabel: 'favorites_tabs');
 
@@ -82,10 +79,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     _vm.load();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addObserver(this);
-    _backgroundSub = _backgroundService.backgroundStream.listen((url) {
-      if (mounted) setState(() => _backdropUrl = url);
-    });
-    _backdropUrl = _backgroundService.currentUrl;
+    _backdrop.share();
     _prefs.addListener(_onChanged);
   }
 
@@ -93,7 +87,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   void dispose() {
     _resizeCheckDebounce?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    _backgroundSub?.cancel();
+    _backdrop.dispose();
     _scrollController.dispose();
     _vm.removeListener(_onChanged);
     _prefs.removeListener(_onChanged);
@@ -163,8 +157,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   }
 
   void _onItemFocused(AggregatedItem item) {
-    _vm.setFocusedItem(item);
-    _backgroundService.setBackground(item, context: BlurContext.browsing);
+    _vm.focused.show(item);
+    _backdrop.show(item);
   }
 
   void _onScroll() {
@@ -422,35 +416,33 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
-    final hasBackdrop = !isMobile && !hideBackdrops && _backdropUrl != null;
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
         children: [
-          if (hasBackdrop)
-            Positioned.fill(
-              child: FullscreenBackdropSwitcher(
-                imageUrl: _backdropUrl!,
-                duration: BackgroundService.transitionDuration,
-              ),
-            ),
           Positioned.fill(
-            child: Container(
-              color: _navyBackground.withAlpha(hasBackdrop ? 115 : 191),
+            child: BrowseBackdrop(
+              url: _backdrop,
+              enabled: !isMobile && !hideBackdrops,
             ),
           ),
           Column(
             children: [
               _FavoritesHeader(
                 totalCount: _vm.totalCount,
-                focusedItem: _vm.focusedItem,
-                focusedRatings: _vm.focusedRatings,
-                enableAdditionalRatings: _prefs.get(
-                  UserPreferences.enableAdditionalRatings,
+                hud: ValueListenableBuilder(
+                  valueListenable: _vm.focused,
+                  builder: (context, focused, _) => _FocusedItemHud(
+                    item: focused.item,
+                    ratings: focused.ratings,
+                    enableAdditionalRatings: _prefs.get(
+                      UserPreferences.enableAdditionalRatings,
+                    ),
+                    enabledRatings: _prefs.get(UserPreferences.enabledRatings),
+                    showLabels: _prefs.get(UserPreferences.showRatingLabels),
+                    showBadges: _prefs.get(UserPreferences.showRatingBadges),
+                  ),
                 ),
-                enabledRatings: _prefs.get(UserPreferences.enabledRatings),
-                showLabels: _prefs.get(UserPreferences.showRatingLabels),
-                showBadges: _prefs.get(UserPreferences.showRatingBadges),
                 onHome: () => context.go(Destinations.home),
                 onSort: () => _showSortDialog(context),
                 onSettings: () => _showSettingsDialog(context),
@@ -667,7 +659,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       itemType: item.type,
       onFocus: isMobile ? null : () => _onItemFocused(item),
       onHoverStart: isMobile ? null : () => _onItemFocused(item),
-      onHoverEnd: isMobile ? null : () => _vm.setFocusedItem(null),
+      onHoverEnd: isMobile ? null : () => _vm.focused.show(null),
       onKeyEvent: _usesDpad
           ? (node, event) => _onTabGridKey(
               type: type,
@@ -803,7 +795,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                     onHoverStart: isMobile ? null : () => _onItemFocused(item),
                     onHoverEnd: isMobile
                         ? null
-                        : () => _vm.setFocusedItem(null),
+                        : () => _vm.focused.show(null),
                     onKeyEvent: (_, event) {
                       if (event.isActionable && event.logicalKey.isRightKey) {
                         final isLastColumn =
@@ -905,24 +897,14 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
 class _FavoritesHeader extends StatelessWidget {
   final int totalCount;
-  final AggregatedItem? focusedItem;
-  final Map<String, double> focusedRatings;
-  final bool enableAdditionalRatings;
-  final String enabledRatings;
-  final bool showLabels;
-  final bool showBadges;
+  final Widget hud;
   final VoidCallback onHome;
   final VoidCallback onSort;
   final VoidCallback onSettings;
 
   const _FavoritesHeader({
     required this.totalCount,
-    this.focusedItem,
-    this.focusedRatings = const {},
-    this.enableAdditionalRatings = false,
-    this.enabledRatings = 'tomatoes,stars',
-    this.showLabels = true,
-    this.showBadges = true,
+    required this.hud,
     required this.onHome,
     required this.onSort,
     required this.onSettings,
@@ -963,17 +945,7 @@ class _FavoritesHeader extends StatelessWidget {
               ],
             ],
           ),
-          if (!isMobile) ...[
-            const SizedBox(height: 6),
-            _FocusedItemHud(
-              item: focusedItem,
-              ratings: focusedRatings,
-              enableAdditionalRatings: enableAdditionalRatings,
-              enabledRatings: enabledRatings,
-              showLabels: showLabels,
-              showBadges: showBadges,
-            ),
-          ],
+          if (!isMobile) ...[const SizedBox(height: 6), hud],
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: isMobile
