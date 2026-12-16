@@ -2889,17 +2889,33 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     return current == null ? null : '${current + 1} / ${chapters.length}';
   }
 
+  /// The titles the Films row last drew, in order.
+  List<AggregatedItem> _shownFilms = const [];
+
   /// A collection's titles in Play's order, with the ones the library lacks
-  /// when Seerr may show them (never in Kids Mode, whose rating check they
-  /// haven't had).
+  /// when Seerr may show them. A first load waits for what the order needs,
+  /// but a row already on screen keeps its titles, since taking it away drops
+  /// the focus on it.
   List<AggregatedItem> _collectionFilms(DetailSectionVisibility sections) {
-    final showMissing =
-        _vm.showsMissingCollectionItems(widget.prefs) &&
-        !widget.prefs.get(UserPreferences.kidsModeEnabled);
-    return marqueeCollectionFilms(
+    final awaitsPages = marqueeFilmsAwaitPages(_vm, widget.prefs);
+    if (awaitsPages) {
+      final vm = _vm;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && vm == _vm) unawaited(vm.loadAllCollectionItems());
+      });
+    }
+    final followPlayOrder = sections.shows(DetailSection.playlistOrder);
+    if (awaitsPages || (followPlayOrder && _vm.playlistIndexBuilding)) {
+      final owned = {for (final f in _vm.collectionItems) f.id: f};
+      return [
+        for (final f in _shownFilms)
+          if (f.serverId == 'seerr') f else ?owned[f.id],
+      ];
+    }
+    return _shownFilms = marqueeCollectionFilms(
       owned: _vm.collectionItems,
-      missing: showMissing ? _vm.missingCollectionItems : const [],
-      followPlayOrder: sections.shows(DetailSection.playlistOrder),
+      missing: marqueeMissingFilms(_vm, widget.prefs),
+      followPlayOrder: followPlayOrder,
       sort: _vm.collectionSort,
       playOrder: _vm.flattenedIds,
       playItems: _vm.collectionPlaylistItems,

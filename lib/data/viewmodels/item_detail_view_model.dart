@@ -542,6 +542,8 @@ class ItemDetailViewModel extends ChangeNotifier {
   int _collectionTotalCount = 0;
   bool _collectionHasMore = false;
   bool _collectionLoadingMore = false;
+  bool _collectionPageStalled = false;
+  int _collectionLoad = 0;
 
   // --- Playlist index ---
 
@@ -1287,6 +1289,8 @@ class ItemDetailViewModel extends ChangeNotifier {
     _collectionTotalCount = 0;
     _collectionHasMore = false;
     _collectionLoadingMore = false;
+    _collectionLoad++;
+    _collectionPageStalled = false;
     _playlistIndexBuilding = false;
     _playlistFallbackTriggered = false;
     _playlistSortRefreshing = false;
@@ -2218,6 +2222,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// [_collectionItems]; playlist content is managed by [_buildPlaylistIndex]
   /// and [_fetchPlaylistPage].
   Future<void> _fetchCollectionPage() async {
+    final load = _collectionLoad;
     // Deliberately not recursive and not filtered by type. The server returns
     // exactly the collection's own members this way, episodes included, where
     // a recursive read either drags in every episode of a member series or,
@@ -2228,6 +2233,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       limit: _collectionPageSize,
       fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
     );
+    if (_isDisposed || load != _collectionLoad) return;
     final newItems = _mapItems((data['Items'] as List?) ?? []);
     final total = data['TotalRecordCount'] as int?;
     if (total != null) _collectionTotalCount = total;
@@ -2599,14 +2605,32 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Called by the UI scroll listener to load the next grid page.
   Future<void> loadMoreCollectionItems() async {
-    if (_collectionLoadingMore || !_collectionHasMore) return;
+    if (_isDisposed || _collectionLoadingMore || !_collectionHasMore) return;
+    final load = _collectionLoad;
+    final before = _collectionFetchedCount;
     _collectionLoadingMore = true;
     notifyListeners();
     try {
       await _fetchCollectionPage();
     } catch (_) {}
+    if (_isDisposed || load != _collectionLoad) return;
+    _collectionPageStalled = _collectionFetchedCount == before;
     _collectionLoadingMore = false;
     notifyListeners();
+  }
+
+  /// A failed or empty page leaves the loaded cards available to browse.
+  /// Only an explicit request for more can retry that page.
+  bool get collectionPagesPending => _collectionHasMore && !_collectionPageStalled;
+
+  Future<void> loadAllCollectionItems() async {
+    final load = _collectionLoad;
+    while (load == _collectionLoad &&
+        collectionPagesPending &&
+        !_collectionLoadingMore &&
+        !_isDisposed) {
+      await loadMoreCollectionItems();
+    }
   }
 
   /// Called by the UI scroll listener to load the next playlist page.
