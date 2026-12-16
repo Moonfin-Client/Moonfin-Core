@@ -45,6 +45,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../../support/pump_cards.dart';
 import '../../../widgets/bottom_nav/bottom_nav_fakes.dart';
 
 class _Client extends Mock implements MediaServerClient {}
@@ -943,6 +944,7 @@ void main() {
     );
     await openShow(tester, layout: InterfaceLayout.tv);
     await tester.pump(const Duration(seconds: 1));
+    await pumpCards(tester);
 
     expect(focusedRowTitle(), 'Season 1 · 8 episodes');
     expect(find.text('S1:E4 · Episode 1.4'), findsOneWidget);
@@ -1291,6 +1293,7 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump(const Duration(milliseconds: 600));
+    await pumpCards(tester);
     List<String> lit() => [
       for (final e in find.byType(MediaCard).evaluate())
         if ((e.widget as MediaCard).externalIsFocused ?? false)
@@ -1576,6 +1579,7 @@ void main() {
     });
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    await pumpCards(tester);
     Offset strip() => tester.getTopLeft(find.byType(DetailActionButtons));
     final before = strip();
 

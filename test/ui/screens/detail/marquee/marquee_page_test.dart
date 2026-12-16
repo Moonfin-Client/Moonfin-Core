@@ -27,6 +27,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../../support/pump_cards.dart';
 import '../../../widgets/bottom_nav/bottom_nav_fakes.dart';
 
 class _Client extends Mock implements MediaServerClient {}
@@ -229,6 +230,7 @@ void main() {
       itemsApi.pending['item-1']!.complete(movie);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
+      await pumpCards(tester);
 
       expect(find.text('Why are they here?'), findsOneWidget);
       expect(find.textContaining('Chapters'), findsOneWidget);
@@ -284,6 +286,7 @@ void main() {
 
       await tester.tap(find.text('Movie'));
       await tester.pump(const Duration(milliseconds: 600));
+      await pumpCards(tester);
       expect(find.text('1 · Opening'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
