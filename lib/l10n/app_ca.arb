@@ -3383,7 +3383,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Mostra les biblioteques a la barra d'eines",
+    "showLibrariesInButton": "Mostra el botó de biblioteques",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
