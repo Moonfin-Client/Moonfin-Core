@@ -438,11 +438,7 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
     final desktopScale = _desktopUiScale();
     final epNum = ep.shortEpisodeLabel(AppLocalizations.of(context));
     final runtime = ep.runtime;
-    final runtimeText = runtime != null
-        ? (runtime.inHours > 0
-              ? '${runtime.inHours}h ${runtime.inMinutes.remainder(60)}m'
-              : '${runtime.inMinutes}m')
-        : null;
+    final runtimeText = runtime != null ? formatRuntimeShort(runtime) : null;
     final prefs = GetIt.instance<UserPreferences>();
     final bodySmall = Theme.of(context).textTheme.bodySmall;
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
@@ -997,11 +993,7 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
     final desktopScale = _desktopUiScale();
     final epNum = episode.indexNumber;
     final runtime = episode.runtime;
-    final runtimeText = runtime != null
-        ? (runtime.inHours > 0
-              ? '${runtime.inHours}h ${runtime.inMinutes.remainder(60)}m'
-              : '${runtime.inMinutes}m')
-        : null;
+    final runtimeText = runtime != null ? formatRuntimeShort(runtime) : null;
 
     final prefs = GetIt.instance<UserPreferences>();
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);

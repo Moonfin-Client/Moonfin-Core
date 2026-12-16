@@ -697,22 +697,21 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final item = _vm.item;
     if (item == null || _tmdbStudiosItemId == item.id) return;
     _tmdbStudiosItemId = item.id;
+    if (_tmdbStudios.isNotEmpty && mounted) {
+      setState(() => _tmdbStudios = const []);
+    }
 
     final tmdbId = item.tmdbId;
     final tmdbType = TmdbRepository.tmdbMediaTypeForItemType(item.type);
     final pluginAvailable = GetIt.instance<PluginSyncService>().pluginAvailable;
-    if (tmdbType == null || tmdbId == null || !pluginAvailable) {
-      if (_tmdbStudios.isNotEmpty && mounted) {
-        setState(() => _tmdbStudios = const []);
-      }
-      return;
-    }
+    if (tmdbType == null || tmdbId == null || !pluginAvailable) return;
 
     final companies = await GetIt.instance<TmdbRepository>().getProductionCompanies(
       tmdbId: tmdbId,
       type: tmdbType,
     );
-    if (!mounted || companies == null) return;
+    // The page may have moved on to another item while this one was asked for.
+    if (!mounted || companies == null || _tmdbStudiosItemId != item.id) return;
     setState(() => _tmdbStudios = companies);
   }
 
@@ -4137,11 +4136,15 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           maxWidth: 150 * logoScaleFactor,
         ),
         const SizedBox(width: 16),
-        Text(
-          item.name,
-          style:
-              (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
-                  ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
+        Flexible(
+          child: Text(
+            item.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:
+                (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
+                    ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
+          ),
         ),
       ],
     );

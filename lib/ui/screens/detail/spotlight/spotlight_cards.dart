@@ -626,10 +626,16 @@ class _SpotlightCardsBuilder {
     );
   }
 
-  String get _seerrFactsSubtitle => [
-    if (_seerrFactCount > 0) l10n.spotlightFactsCount(_seerrFactCount),
-    if (_seerrTagCount > 0) l10n.spotlightTagsCount(_seerrTagCount),
-  ].join(' · ');
+  String get _seerrFactsSubtitle {
+    final counted = [
+      if (_seerrFactCount > 0) l10n.spotlightFactsCount(_seerrFactCount),
+      if (_seerrTagCount > 0) l10n.spotlightTagsCount(_seerrTagCount),
+    ];
+    if (counted.isNotEmpty) return counted.join(' · ');
+    // The card can show for its streaming services alone.
+    if (_seerrPieces.streaming) return l10n.streaming;
+    return '';
+  }
 
   /// What Seerr files a title under. A tap closes the card before Seerr's
   /// browse opens.

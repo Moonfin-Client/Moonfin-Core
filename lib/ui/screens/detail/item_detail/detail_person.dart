@@ -734,7 +734,7 @@ class SeerrCrewCreditsRow extends StatelessWidget {
             title: item.displayTitle,
             subtitle: item.job ?? item.department,
             imageUrl: item.posterPath != null
-                ? 'https://image.tmdb.org/t/p/w342${item.posterPath}'
+                ? seerrImageUrl(seerrPosterBase, item.posterPath!)
                 : null,
             width: cardWidth,
             aspectRatio: 2 / 3,

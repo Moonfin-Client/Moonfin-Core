@@ -773,9 +773,7 @@ class _TrackTileState extends State<TrackTile> with FocusStateMixin {
     final runtimeText = runtime != null
         ? (isAudio
               ? '${runtime.inMinutes}:${(runtime.inSeconds % 60).toString().padLeft(2, '0')}'
-              : (runtime.inHours > 0
-                    ? '${runtime.inHours}h ${runtime.inMinutes.remainder(60)}m'
-                    : '${runtime.inMinutes}m'))
+              : formatRuntimeShort(runtime))
         : null;
 
     final trackNumber = widget.isPlaylist
