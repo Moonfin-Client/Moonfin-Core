@@ -2287,6 +2287,8 @@ class _ToolbarLibrariesTriggerButtonState
   Widget build(BuildContext context) {
     final isLeanback = PlatformDetection.useLeanbackUi;
     final showLabel = _focused || _hovered || widget.alwaysExpanded;
+    final iconSize =
+        24.0 * _prefs.get(UserPreferences.desktopUiScale).scaleFactor;
 
     final Color bgColor;
     final Color fgColor;
@@ -2368,10 +2370,7 @@ class _ToolbarLibrariesTriggerButtonState
             duration: const Duration(milliseconds: 150),
             curve: Curves.easeOut,
             constraints: const BoxConstraints(minHeight: 44),
-            padding: EdgeInsets.symmetric(
-              horizontal: showLabel ? 18 : 10,
-              vertical: 10,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: showLabel ? 18 : 10),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: AppRadius.circular(36),
@@ -2382,8 +2381,8 @@ class _ToolbarLibrariesTriggerButtonState
               children: [
                 Image.asset(
                   'assets/icons/clapperboard.png',
-                  width: 24,
-                  height: 24,
+                  width: iconSize,
+                  height: iconSize,
                   color: fgColor,
                   fit: BoxFit.contain,
                 ),
@@ -2517,7 +2516,8 @@ class _ToolbarLibraryLabelButtonState
             duration: const Duration(milliseconds: 120),
             curve: Curves.easeOut,
             constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: active
                 ? BoxDecoration(
                     color: bgColor,

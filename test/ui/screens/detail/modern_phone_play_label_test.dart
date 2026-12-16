@@ -187,6 +187,23 @@ void main() {
     expect(play.color, AppColorScheme.accent);
   });
 
+  testWidgets('a long Play label stays inside the full-width pill', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(90, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    await pumpButtons(tester, fullWidthPrimary: true);
+
+    final label = find.text('Play');
+    final pill = find.ancestor(of: label, matching: find.byType(Container));
+    expect(
+      tester.getRect(pill.first).right - tester.getRect(label).right,
+      greaterThanOrEqualTo(16),
+    );
+  });
+
   // The row waits for the late lookups so a button doesn't pop in after the
   // rest, and nothing in it can be pressed or focused while it's invisible.
   testWidgets('the row stays hidden and untappable until its actions settle', (

@@ -3410,14 +3410,14 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     }
   }
 
-  /// Entries written before CacheVerV3 have a different shape, so the marker on
-  /// its own decides staleness. V3 keeps whether each release is already
-  /// downloaded, which older entries lack and were filtered by instead.
+  /// Entries written before CacheVerV4 have a different shape, so the marker on
+  /// its own decides staleness. V4 keeps the library's own id for a title,
+  /// which older entries lack.
   /// Artwork fields are deliberately not checked, because an entry whose poster
   /// is genuinely missing is still valid and refetching it only writes the same
   /// empty value back.
   static bool _isStaleCalendarCache(List<AggregatedItem> items) =>
-      items.any((x) => !x.rawData.containsKey('CacheVerV3'));
+      items.any((x) => !x.rawData.containsKey('CacheVerV4'));
 
   Future<List<AggregatedItem>> _loadRadarrCalendarFromCache() async {
     try {
@@ -3596,7 +3596,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
                 'PhysicalRelease': physicalReleaseStr,
                 'CalendarDate': defaultReleaseDate.toIso8601String(),
                 'HasFile': res['hasFile'] == true,
-                'CacheVerV3': true,
+                'LibraryItemId': res['moonfinItemId'],
+                'CacheVerV4': true,
               },
             ),
             date: defaultReleaseDate,
@@ -3654,9 +3655,11 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
             'series': seriesMap,
             'airDate': airDateUtc,
             'episodes': [episode],
+            'libraryItemId': res['moonfinItemId'],
           };
         } else {
           (existing['episodes'] as List).add(episode);
+          existing['libraryItemId'] ??= res['moonfinItemId'];
           final existingAirDate = existing['airDate'] as DateTime;
           if (airDateUtc.isBefore(existingAirDate)) {
             existing['airDate'] = airDateUtc;
@@ -3727,8 +3730,9 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
                 'BackdropPath': backdropPath,
                 'SeerrMediaType': 'tv',
                 'Episodes': episodeInfo['episodes'],
+                'LibraryItemId': episodeInfo['libraryItemId'],
                 'CalendarDate': airDateUtc.toIso8601String(),
-                'CacheVerV3': true,
+                'CacheVerV4': true,
               },
             ),
             date: airDateUtc,

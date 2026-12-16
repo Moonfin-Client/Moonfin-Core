@@ -480,22 +480,21 @@ class _DetailActionButtonState extends State<_DetailActionButton>
             width: showHighlight || accentPrimary ? 3 : 1.5,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AdaptiveIcon(
-              widget.icon ?? Icons.play_arrow,
-              color: heartColor,
-              size: 24,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AdaptiveIcon(
+                widget.icon ?? Icons.play_arrow,
+                color: heartColor,
+                size: 24,
+              ),
+              const SizedBox(width: 8),
+              Text(
                 widget.label,
                 maxLines: 1,
                 softWrap: false,
-                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: fg,
                   fontWeight: FontWeight.bold,
@@ -503,8 +502,8 @@ class _DetailActionButtonState extends State<_DetailActionButton>
                   height: 1.1,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
       // The scrolling row has no width to fill.

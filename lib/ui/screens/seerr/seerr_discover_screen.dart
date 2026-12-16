@@ -37,7 +37,9 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen>
     with RouteAware {
   SeerrDiscoverViewModel? _viewModel;
   final _prefs = GetIt.instance<UserPreferences>();
-  final _selection = HomeRowSelection();
+  late final _selection = HomeRowSelection(
+    isOnTop: () => ModalRoute.isCurrentOf(context) ?? true,
+  );
   final _rowsKey = GlobalKey<HomeRowListState>();
   final _isScrolledToTop = ValueNotifier(true);
 
