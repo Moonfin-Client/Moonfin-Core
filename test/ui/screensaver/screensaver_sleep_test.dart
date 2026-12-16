@@ -60,22 +60,14 @@ void main() {
     });
   }
 
-  test('defaults to 60 minutes without an explicit preference', () async {
-    SharedPreferences.setMockInitialValues({});
-    final store = PreferenceStore();
-    await store.init();
-    final defaultPrefs = UserPreferences(store);
-    expect(defaultPrefs.get(UserPreferences.sleepAfterIdle), 60);
-
-    fakeAsync((async) {
-      final controller = ScreensaverController(defaultPrefs, manager)
-        ..exitApp = () async => manager.events.add('exit');
+  test('closes after an hour when nobody has touched the setting', () async {
+    await prefs.removePreference(UserPreferences.sleepAfterIdle);
+    idle((async, _) {
       async.elapse(const Duration(minutes: 59));
       expect(manager.events, isEmpty);
 
       async.elapse(const Duration(minutes: 1));
       expect(manager.events, ['exit']);
-      controller.dispose();
     });
   });
 
@@ -112,12 +104,13 @@ void main() {
   });
 
   test('never closes while a game runs', () {
-    idle((async, c) {
-      c.setGameActive(true);
+    idle((async, controller) {
+      controller.setGameActive(true);
       async.elapse(const Duration(hours: 3));
+      expect(controller.visible.value, isFalse);
       expect(manager.events, isEmpty);
 
-      c.setGameActive(false);
+      controller.setGameActive(false);
       async.elapse(const Duration(minutes: 30));
       expect(manager.events, ['exit']);
     });
