@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:math' show Random, max;
+import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 import 'package:collection/collection.dart';
 import '../../../widgets/baked_gradient.dart';
@@ -65,6 +65,7 @@ import '../detail_extras.dart';
 import '../detail_logo.dart';
 import '../detail_layout_metrics.dart';
 import '../playlist_sort_filter_bar.dart';
+import '../spotlight/spotlight_images.dart';
 import '../detail_metadata_parts.dart';
 import '../item_detail_screen.dart'
     show
@@ -423,26 +424,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final item = _vm.item;
     if (item == null || item.type != 'Person') return;
     if (_randomBackdropForItemId == item.id && _randomBackdropUrl != null) return;
-    final candidates = <String>[];
-
-    // 1. Local Jellyfin items
-    for (final f in _vm.filmographyMovies) {
-      if (f.backdropImageTags.isNotEmpty) {
-        candidates.add(_vm.imageApi.getBackdropImageUrl(f.id,
-            tag: f.backdropImageTags.first, maxWidth: 1920));
-      }
-    }
-    for (final f in _vm.filmographySeries) {
-      if (f.backdropImageTags.isNotEmpty) {
-        candidates.add(_vm.imageApi.getBackdropImageUrl(f.id,
-            tag: f.backdropImageTags.first, maxWidth: 1920));
-      }
-    }
-
-    if (candidates.isNotEmpty) {
-      final randIndex = Random().nextInt(candidates.length);
+    final url = randomPersonLocalBackdrop(_vm);
+    if (url != null) {
       setState(() {
-        _randomBackdropUrl = candidates[randIndex];
+        _randomBackdropUrl = url;
         _randomBackdropForItemId = item.id;
       });
     }

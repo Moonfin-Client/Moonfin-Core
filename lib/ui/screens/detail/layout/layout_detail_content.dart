@@ -18,6 +18,7 @@ import '../../../widgets/seerr/seerr_facts.dart';
 import '../detail_hold.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../spotlight/spotlight_images.dart';
 import '../stage/stage_detail_content.dart';
 import 'detail_layout.dart';
 
@@ -61,6 +62,21 @@ abstract class LayoutPageState<T extends LayoutDetailContent>
   LayoutContainer get focusTree => widget.root;
 
   bool _focusedFirst = false;
+  String? _personBackdropFor;
+  String? _personBackdrop;
+
+  /// Most people have no backdrop of their own, so a person's page borrows
+  /// one of their titles' backdrops, picked once per person.
+  @override
+  String? ownBackdropUrl(AggregatedItem item) {
+    final own = super.ownBackdropUrl(item);
+    if (own != null || item.type != 'Person') return own;
+    if (_personBackdropFor != item.id || _personBackdrop == null) {
+      _personBackdrop = randomPersonLocalBackdrop(widget.viewModel);
+      _personBackdropFor = item.id;
+    }
+    return _personBackdrop;
+  }
 
   /// With no button holding the page's first focus, such as a Seerr title
   /// with nothing left to request, focus starts on the first stop down the

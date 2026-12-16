@@ -15,6 +15,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/layout_tree/screen_layout.dart';
+import 'package:moonfin/ui/screens/detail/detail_backdrop.dart';
 import 'package:moonfin/ui/screens/detail/layout/detail_layout.dart';
 import 'package:moonfin/ui/screens/detail/layout/layout_person_content.dart';
 import 'package:moonfin/ui/screens/detail/person_links_row.dart';
@@ -71,6 +72,42 @@ class _SeerrPersonViewModel extends ItemDetailViewModel {
     tiktok: null,
     youtube: null,
   );
+
+  @override
+  bool get actionsSettled => true;
+}
+
+/// A library person with no backdrop of their own, in one film that has one.
+class _LibraryPersonViewModel extends ItemDetailViewModel {
+  _LibraryPersonViewModel(MediaServerClient client)
+    : super(
+        itemId: 'person-1',
+        client: client,
+        mutations: ItemMutationRepository(client),
+        mdbListRepository: MdbListRepository(client, TmdbRepository(client)),
+        tmdbRepository: TmdbRepository(client),
+      );
+
+  @override
+  AggregatedItem? get item => AggregatedItem(
+    id: 'person-1',
+    serverId: 'server-1',
+    rawData: const {'Id': 'person-1', 'Name': 'Ada', 'Type': 'Person'},
+  );
+
+  @override
+  List<AggregatedItem> get filmography => [
+    AggregatedItem(
+      id: 'movie-1',
+      serverId: 'server-1',
+      rawData: const {
+        'Id': 'movie-1',
+        'Name': 'A Film',
+        'Type': 'Movie',
+        'BackdropImageTags': ['tag-1'],
+      },
+    ),
+  ];
 
   @override
   bool get actionsSettled => true;
@@ -156,5 +193,50 @@ void main() {
       find.byType(PersonLinksRow),
     );
     expect(linksRow.links, isNotEmpty);
+  });
+
+  testWidgets("a person with no backdrop borrows one from their titles", (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(1920, 1080);
+    addTearDown(tester.view.reset);
+    // Keeps the picture from loading while its url is still handed down.
+    await prefs.set(UserPreferences.detailsBackdropEnabled, false);
+
+    final root = parseScreenLayout({
+      'type': 'column',
+      'children': ['title', 'actions'],
+    }, personLayoutBlocks).root!;
+    final vm = _LibraryPersonViewModel(client);
+    addTearDown(vm.dispose);
+    final initialFocusNode = FocusNode();
+    addTearDown(initialFocusNode.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: LayoutPersonContent(
+            root: root,
+            viewModel: vm,
+            prefs: prefs,
+            backdropUrl: ValueNotifier<String?>(null),
+            initialFocusNode: initialFocusNode,
+            onSelectedMediaSourceChanged: (_) {},
+            actionsExpanded: false,
+            onActionsExpandedChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final backdrop = tester.widget<DetailBackdropImage>(
+      find.byType(DetailBackdropImage),
+    );
+    expect(backdrop.url, isNotNull);
   });
 }
