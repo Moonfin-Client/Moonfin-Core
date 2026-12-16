@@ -347,42 +347,80 @@ class _RailState extends State<_Rail> {
     );
   }
 
+  /// A row of cards in a cell takes a touch drag for itself, so the rest of a
+  /// drag past that row's end moves the rail instead of stopping dead.
+  bool _handOn(ScrollNotification note) {
+    final row = note.metrics;
+    if (note.depth == 0 || row.axis != Axis.horizontal || !_scroll.hasClients) {
+      return false;
+    }
+    final double excess;
+    if (note is OverscrollNotification && note.dragDetails != null) {
+      excess = note.overscroll;
+    } else if (note is ScrollUpdateNotification &&
+        note.dragDetails != null &&
+        row.outOfRange) {
+      // Bouncing physics reports updates beyond the edge, not overscroll.
+      // Pass only the outward part of this drag, never the spring back.
+      final delta = note.scrollDelta ?? 0.0;
+      final overflow = row.pixels -
+          row.pixels.clamp(row.minScrollExtent, row.maxScrollExtent);
+      if (delta * overflow <= 0) return false;
+      // Once past the edge the row resists the finger. The rail shouldn't.
+      excess = delta.abs() < overflow.abs()
+          ? delta.sign * (note.dragDetails!.primaryDelta?.abs() ?? delta.abs())
+          : overflow;
+    } else {
+      return false;
+    }
+    final position = _scroll.position;
+    final forward = row.axisDirection == position.axisDirection;
+    final target = (position.pixels + (forward ? excess : -excess))
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if (target != position.pixels) position.jumpTo(target);
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth * widget.itemWidth;
       return ScrollEdgeArrows(
         controller: _scroll,
-        child: SingleChildScrollView(
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < widget.children.length; i++) ...[
-                if (i > 0) SizedBox(width: widget.gap),
-                SizedBox(
-                  width: width,
-                  child: Builder(
-                    builder: (item) => Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
-                      onFocusChange: (has) {
-                        if (has) _reveal(item);
-                      },
-                      child: _cell(
-                        context,
-                        i,
-                        widget.children.length,
-                        widget.gap,
-                        widget.children[i],
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _handOn,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < widget.children.length; i++) ...[
+                  if (i > 0) SizedBox(width: widget.gap),
+                  SizedBox(
+                    width: width,
+                    child: Builder(
+                      builder: (item) => Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        onFocusChange: (has) {
+                          if (has) _reveal(item);
+                        },
+                        child: _cell(
+                          context,
+                          i,
+                          widget.children.length,
+                          widget.gap,
+                          widget.children[i],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       );
