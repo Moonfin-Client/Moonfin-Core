@@ -434,12 +434,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
         engine.clock.$currentTime
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] value in
-                // A reload after a background return reads 0 while it opens.
-                // Keep the saved position until the reload has finished, but
-                // not past a newer load that took over from it.
-                guard let self, self.foregroundRestore?.generation != self.loadGeneration
-                else { return }
+            .sink { [weak self, weak engine] value in
+                guard let self else { return }
+                // Every load zeroes the clock before it reaches its start
+                // position. For a reload of a playing session (background
+                // return, header refresh, AirPlay, audio delay) that would
+                // read as a jump to 0:00, so keep the last position instead.
+                if value == 0, engine?.state == .loading { return }
                 if value != self.currentTime {
                     self.lastClockAdvanceAt = CACurrentMediaTime()
                 }
@@ -1240,6 +1241,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         declaredSubtitleURLs = Set(
             sourceConfiguration.externalSubtitles.map { $0.url.absoluteString })
         state = .opening
+        // The clock's 0 is held back while loading, so start from this load's
+        // position rather than the last item's.
+        currentTime = startPosition
         loadGeneration &+= 1
         let generation = loadGeneration
         resetCadence()
