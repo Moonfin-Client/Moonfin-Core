@@ -202,7 +202,7 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
     _artworkActivityGate?.setGameplayActive(false);
   }
 
-  // The screensaver controller owns the wake lock, so marking playback active
+  // The screensaver controller owns the wake lock, so marking the game active
   // does both jobs at once: the display stays awake, and the idle screensaver
   // stays disarmed. Taking the wake lock directly leaves the controller
   // believing the app is idle, and the screensaver then draws itself over a
@@ -211,14 +211,14 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
   void _acquireScreensaverBlock() {
     if (!GetIt.instance.isRegistered<ScreensaverController>()) return;
     _screensaverController = GetIt.instance<ScreensaverController>();
-    _screensaverController!.setPlaybackActive(true);
+    _screensaverController!.setGameActive(true);
   }
 
   void _releaseScreensaverBlock() {
     final controller = _screensaverController;
     if (controller == null) return;
     _screensaverController = null;
-    controller.setPlaybackActive(false);
+    controller.setGameActive(false);
   }
 
   Future<dynamic> _onNativeGamepad(MethodCall call) async {

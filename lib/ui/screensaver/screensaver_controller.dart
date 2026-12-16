@@ -88,12 +88,11 @@ class ScreensaverController {
     _onStateChanged();
   }
 
-  /// A running game holds off sleep as well: its pad input is handled
-  /// natively and never restarts the idle wait.
+  /// A game counts as playback. It also holds off sleep, since its pad input
+  /// is handled natively and never restarts the sleep timer.
   void setGameActive(bool value) {
-    if (_gameActive == value) return;
     _gameActive = value;
-    _restartSleepTimer();
+    setPlaybackActive(value);
   }
 
   /// Apple TV presents its player over the Flutter view, so our screensaver
