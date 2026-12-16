@@ -2638,7 +2638,7 @@ class _MediaBarState extends State<MediaBar>
       blocks: blocks,
       fill: {'backdrop', if (!pairArrows) 'arrows'},
       bleed: const {'backdrop', 'arrows'},
-      reportBounds: true,
+      previewScreen: 'mediaBar',
       rootInsets: EdgeInsets.only(
         left: _sidebarInset + arrowRoom,
         right: arrowRoom,

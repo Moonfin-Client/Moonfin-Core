@@ -23,7 +23,7 @@ class LayoutTreeView extends StatelessWidget {
     this.rootInsets = EdgeInsets.zero,
     this.bleed = const {},
     this.card = layoutCard,
-    this.reportBounds = false,
+    this.previewScreen,
     this.spacing,
     this.place,
   });
@@ -41,9 +41,10 @@ class LayoutTreeView extends StatelessWidget {
   /// Draws a container's `card` surface behind its children.
   final Widget Function(Widget child) card;
 
-  /// Whether the theme editor's preview is told where each block lands. A
-  /// settings preview that draws a tree leaves it off.
-  final bool reportBounds;
+  /// The theme screen this tree lays out, such as `details`, when the theme
+  /// editor's preview is told where each block lands. A settings preview
+  /// that draws a tree leaves it null.
+  final String? previewScreen;
 
   /// The space between two neighbors in a column or row, in place of the
   /// container's gap, for a look that spaces its pieces its own way.
@@ -60,8 +61,12 @@ class LayoutTreeView extends StatelessWidget {
 
   Widget _node(BuildContext context, LayoutNode node) => switch (node) {
     LayoutBlock(:final id) =>
-      reportBounds && PreviewMode.active
-          ? PreviewBlockBounds(id: id, child: blocks[id]!)
+      previewScreen != null && PreviewMode.active
+          ? PreviewBlockBounds(
+              screen: previewScreen!,
+              id: id,
+              child: blocks[id]!,
+            )
           : blocks[id]!,
     LayoutContainer() when place != null && node.path == root.path => Stack(
       fit: StackFit.expand,

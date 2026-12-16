@@ -410,7 +410,7 @@ void main() {
             'title': SizedBox(height: 10),
             'actions': SizedBox(height: 10),
           },
-          reportBounds: report,
+          previewScreen: report ? 'details' : null,
         ),
       );
 
@@ -439,6 +439,7 @@ void main() {
             child: Padding(
               padding: EdgeInsets.fromLTRB(10, 20, 0, 0),
               child: PreviewBlockBounds(
+                screen: 'mediaBar',
                 id: 'logo',
                 child: SizedBox(width: 100.4, height: 50),
               ),
@@ -468,6 +469,7 @@ void main() {
         'size': [800, 600],
         'blocks': [
           {
+            'screen': 'mediaBar',
             'id': 'logo',
             'rect': [10, 20, 100, 50],
           },
@@ -477,16 +479,21 @@ void main() {
       expect(events('blocks'), hasLength(1), reason: 'nothing moved');
 
       // A page over Home covers Home's blocks, which stay mounted under it.
+      // Opened from inside the app, it's still Home's scene, so its blocks
+      // say which screen they're from.
       await open(
         const Center(
           child: PreviewBlockBounds(
+            screen: 'details',
             id: 'title',
             child: SizedBox(width: 200, height: 40),
           ),
         ),
       );
+      expect(events('blocks').last['scene'], 'home');
       expect(events('blocks').last['blocks'], [
         {
+          'screen': 'details',
           'id': 'title',
           'rect': [300, 280, 200, 40],
         },

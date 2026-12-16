@@ -153,7 +153,7 @@ abstract class LayoutPageState<T extends LayoutDetailContent>
         root: widget.root,
         blocks: blocks,
         fill: detailsFillBlocks,
-        reportBounds: true,
+        previewScreen: item.type == 'Person' ? 'person' : 'details',
       ),
     );
 
