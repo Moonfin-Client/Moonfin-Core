@@ -2520,8 +2520,11 @@ class PluginSyncService extends ChangeNotifier {
     final values = <String, Object>{};
     for (final MapEntry(:key, :value) in merged.entries) {
       if (!themeLayoutKeys.contains(key) || value == null) continue;
-      // A blur may come as a number, and this app carries it as text.
-      final Object wire = value is num ? '$value' : value;
+      // A blur may come as a number, and this app carries it as text. A whole
+      // number goes out as '12', since the text reader drops '12.0'.
+      final Object wire = value is num
+          ? (value == value.roundToDouble() ? '${value.toInt()}' : '$value')
+          : value;
       if (!_layoutValueSupported(key, wire)) continue;
       if (_readLayout({key: wire}).isEmpty) continue;
       values[key] = wire;
@@ -2565,7 +2568,8 @@ class PluginSyncService extends ChangeNotifier {
     final before = {
       if (screens)
         _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
-      if (mediaBar)
+      // A screens-only snapshot used to mean one switch controlled both.
+      if (screens || mediaBar)
         _mediaBarLayoutKey: _prefs.get(UserPreferences.themeMediaBarLayout),
       for (final key in changes.keys) key: local[key],
       if (changes.containsKey('homeBackdropStyle'))
@@ -2599,11 +2603,41 @@ class PluginSyncService extends ChangeNotifier {
       if (snapshot == null) return;
       if (snapshot[_screenLayoutsKey] case final bool screens) {
         await _prefs.set(UserPreferences.themeScreenLayouts, screens);
+        // A snapshot from before the media bar had its own switch holds one
+        // value for both, so the bar follows the screens value back.
+        if (!snapshot.containsKey(_mediaBarLayoutKey)) {
+          await _prefs.set(UserPreferences.themeMediaBarLayout, screens);
+        }
       }
       if (snapshot[_mediaBarLayoutKey] case final bool mediaBar) {
         await _prefs.set(UserPreferences.themeMediaBarLayout, mediaBar);
       }
       await _writeLayout(snapshot);
+    });
+  }
+
+  /// Turns off the tree switches a Keep mine answer declines. A layout already
+  /// saved for [restoreThemeLayout] stays as it is, so Restore still brings
+  /// back what the user had before it. With none saved, both switches are
+  /// saved, so Restore never takes it for an older one-switch snapshot.
+  Future<void> declineThemeLayout({
+    bool screens = false,
+    bool mediaBar = false,
+  }) async {
+    if (!screens && !mediaBar) return;
+    final before = {
+      _screenLayoutsKey: _prefs.get(UserPreferences.themeScreenLayouts),
+      _mediaBarLayoutKey: _prefs.get(UserPreferences.themeMediaBarLayout),
+    };
+    await _prefs.batchNotifications(() async {
+      if (!hasThemeLayoutSnapshot) {
+        await _prefs.set(
+          UserPreferences.themeLayoutSnapshot,
+          jsonEncode(before),
+        );
+      }
+      if (screens) await _prefs.set(UserPreferences.themeScreenLayouts, false);
+      if (mediaBar) await _prefs.set(UserPreferences.themeMediaBarLayout, false);
     });
   }
 

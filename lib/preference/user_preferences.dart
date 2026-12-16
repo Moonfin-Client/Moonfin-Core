@@ -1060,6 +1060,13 @@ class UserPreferences extends ChangeNotifier {
   T get<T>(Preference<T> pref) {
     if (_isScopedPreference(pref)) {
       final scoped = _scopedPreference(pref);
+      if (scoped != null &&
+          pref.key == themeMediaBarLayout.key &&
+          !_store.containsKey(scoped.key)) {
+        // Launch only migrates the account active then. One that becomes
+        // active later copies its own screens value the first time it's read.
+        _migrateThemeMediaBarLayout();
+      }
       if (scoped != null && _store.containsKey(scoped.key)) {
         return _store.get(scoped);
       }
