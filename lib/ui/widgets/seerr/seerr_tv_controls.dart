@@ -201,6 +201,9 @@ class SeerrDialogButton extends StatelessWidget {
   final Color? foreground;
   final FocusNode? focusNode;
 
+  /// Draws a border in place of the fill, for the quieter of two buttons.
+  final bool outlined;
+
   const SeerrDialogButton({
     super.key,
     required this.label,
@@ -212,6 +215,7 @@ class SeerrDialogButton extends StatelessWidget {
     this.icon,
     this.foreground,
     this.focusNode,
+    this.outlined = false,
   });
 
   @override
@@ -232,8 +236,9 @@ class SeerrDialogButton extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: background,
+          color: outlined ? null : background,
           borderRadius: AppRadius.circular(10),
+          border: outlined ? Border.all(color: Colors.white24) : null,
         ),
         child: busy
             ? Row(

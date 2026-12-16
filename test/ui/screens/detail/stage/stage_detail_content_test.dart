@@ -66,6 +66,15 @@ class _StubbedViewModel extends ItemDetailViewModel {
   });
 
   SeerrMediaDetailViewModel? seerrOverride;
+  SeerrCollection? collectionOverride;
+  bool seerrOnlyOverride = false;
+
+  @override
+  SeerrCollection? get movieSeerrCollection => collectionOverride;
+
+  @override
+  bool get isSeerrOnly => seerrOnlyOverride || super.isSeerrOnly;
+
   List<TmdbReview>? reviewsOverride;
 
   @override
@@ -339,6 +348,114 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  group("a movie's Seerr collection", () {
+    setUp(() {
+      final plugin = GetIt.instance<PluginSyncService>();
+      when(() => plugin.seerrAvailable).thenReturn(true);
+    });
+
+    _SeerrViewModel seerrWith({required bool canRequest4k}) {
+      final seerr = _SeerrViewModel();
+      when(() => seerr.state).thenReturn(
+        const SeerrMediaDetailState(
+          movie: SeerrMovieDetails(id: 1, title: 'Movie title'),
+          currentUser: SeerrUser(id: 1, permissions: SeerrPermission.admin),
+        ),
+      );
+      when(() => seerr.relatedLoadComplete).thenReturn(true);
+      when(() => seerr.canRequest).thenReturn(false);
+      when(() => seerr.canRequest4k).thenReturn(canRequest4k);
+      when(() => seerr.canRequestAdvanced).thenReturn(false);
+      when(() => seerr.canManageRequests).thenReturn(false);
+      when(() => seerr.canReportIssue).thenReturn(false);
+      return seerr;
+    }
+
+    SeerrCollection saga(int? otherStatus) => SeerrCollection(
+      id: 10,
+      name: 'The Saga',
+      parts: [
+        const SeerrDiscoverItem(id: 1, mediaType: 'movie', title: 'One'),
+        SeerrDiscoverItem(
+          id: 2,
+          mediaType: 'movie',
+          title: 'Two',
+          mediaInfo: otherStatus == null
+              ? null
+              : SeerrMediaInfo(status: otherStatus),
+        ),
+      ],
+    );
+
+    testWidgets('can be requested while another title is missing', (
+      tester,
+    ) async {
+      final vm = viewModel('Movie')
+        ..seerrOverride = seerrWith(canRequest4k: false)
+        ..collectionOverride = saga(null);
+      await pumpContent(tester, vm);
+
+      expect(find.byIcon(Icons.library_add_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.collections_bookmark_outlined), findsNothing);
+    });
+
+    testWidgets('reads out its label on a title only Seerr has', (
+      tester,
+    ) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+      addTearDown(
+        () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+      );
+      final seerr = seerrWith(canRequest4k: false);
+      when(() => seerr.canRequest).thenReturn(true);
+      final vm = viewModel('Movie')
+        ..seerrOnlyOverride = true
+        ..seerrOverride = seerr
+        ..collectionOverride = saga(null);
+      await pumpContent(tester, vm);
+
+      expect(find.text('Request'), findsOneWidget);
+      final label = find.text('Request Collection');
+      expect(label, findsOneWidget);
+      expect(tester.getSize(label).width, greaterThan(80));
+    });
+
+    testWidgets('stays out of the row while Seerr is off', (tester) async {
+      final plugin = GetIt.instance<PluginSyncService>();
+      when(() => plugin.seerrAvailable).thenReturn(false);
+      final vm = viewModel('Movie')
+        ..seerrOverride = seerrWith(canRequest4k: false)
+        ..collectionOverride = saga(null);
+      await pumpContent(tester, vm);
+
+      expect(find.byIcon(Icons.library_add_outlined), findsNothing);
+      expect(find.byIcon(Icons.collections_bookmark_outlined), findsNothing);
+    });
+
+    testWidgets('is a link once the rest is there and Seerr has no 4K', (
+      tester,
+    ) async {
+      final vm = viewModel('Movie')
+        ..seerrOverride = seerrWith(canRequest4k: false)
+        ..collectionOverride = saga(SeerrMediaStatus.available);
+      await pumpContent(tester, vm);
+
+      expect(find.byIcon(Icons.library_add_outlined), findsNothing);
+      expect(find.byIcon(Icons.collections_bookmark_outlined), findsOneWidget);
+    });
+
+    testWidgets('can still be requested in 4K where Seerr has it', (
+      tester,
+    ) async {
+      final vm = viewModel('Movie')
+        ..seerrOverride = seerrWith(canRequest4k: true)
+        ..collectionOverride = saga(SeerrMediaStatus.available);
+      await pumpContent(tester, vm);
+
+      expect(find.byIcon(Icons.library_add_outlined), findsOneWidget);
+    });
   });
 
   testWidgets('a download in progress shows its status once', (tester) async {

@@ -95,6 +95,7 @@ void main() {
   late _FakeSeerr seerr;
   late _Client client;
   late UserPreferences prefs;
+  late _PluginSyncService pluginSync;
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -112,6 +113,11 @@ void main() {
     );
     GetIt.instance.registerSingleton<SeerrPreferences>(_FakePrefs());
     client = _Client();
+    pluginSync = _PluginSyncService();
+    when(() => pluginSync.seerrAvailable).thenReturn(true);
+    when(() => pluginSync.arrQueueAvailable).thenReturn(false);
+    when(() => pluginSync.tmdbReviewsAvailable).thenReturn(false);
+    GetIt.instance.registerSingleton<PluginSyncService>(pluginSync);
   });
 
   tearDown(() async {
@@ -146,6 +152,38 @@ void main() {
 
         async.elapse(const Duration(seconds: 30));
         expect(vm.movieSeerrCollection?.id, 10);
+
+        vm.dispose();
+      });
+    });
+
+    test('is given up on after three failures, until the page is back', () {
+      fakeAsync((async) {
+        seerr.failuresLeft = 100;
+        final vm = viewModel('tmdb:movie:1');
+        vm.load();
+        async.flushMicrotasks();
+        async.elapse(const Duration(minutes: 10));
+        expect(seerr.collectionFetches, 3);
+
+        seerr.failuresLeft = 0;
+        vm.refreshSeerrCollections();
+        async.flushMicrotasks();
+        expect(vm.movieSeerrCollection?.id, 10);
+
+        vm.dispose();
+      });
+    });
+
+    test('goes away once Seerr is turned off', () {
+      fakeAsync((async) {
+        final vm = viewModel('tmdb:movie:1');
+        vm.load();
+        async.flushMicrotasks();
+        expect(vm.movieSeerrCollection?.id, 10);
+
+        when(() => pluginSync.seerrAvailable).thenReturn(false);
+        expect(vm.movieSeerrCollection, isNull);
 
         vm.dispose();
       });
@@ -187,10 +225,7 @@ void main() {
     late _ItemsApi itemsApi;
 
     setUp(() {
-      final pluginSync = _PluginSyncService();
-      when(() => pluginSync.seerrAvailable).thenReturn(true);
       when(() => pluginSync.collectionOrderSupported(any())).thenReturn(false);
-      GetIt.instance.registerSingleton<PluginSyncService>(pluginSync);
 
       itemsApi = _ItemsApi();
       when(() => client.itemsApi).thenReturn(itemsApi);
@@ -242,6 +277,34 @@ void main() {
 
       expect(vm.missingCollectionItems.map((item) => item.id), ['3']);
       expect(vm.seerrCollection?.parts.map((part) => part.id), [3]);
+
+      vm.dispose();
+    });
+
+    test('go away once the box set holds none of the collection', () async {
+      final vm = viewModel('boxset-1');
+      await vm.load();
+      for (var i = 0; i < 100 && vm.seerrCollection == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(vm.seerrCollection, isNotNull);
+
+      when(() => itemsApi.getItems(parentId: 'boxset-1', fields: 'ProviderIds'))
+          .thenAnswer(
+            (_) async => {
+              'Items': [
+                {
+                  'Id': 'other',
+                  'Type': 'Movie',
+                  'ProviderIds': {'Tmdb': '99'},
+                },
+              ],
+            },
+          );
+      await vm.reloadSeerrCollection();
+
+      expect(vm.missingCollectionItems, isEmpty);
+      expect(vm.seerrCollection, isNull);
 
       vm.dispose();
     });

@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/repositories/session_repository.dart';
+import 'package:moonfin/data/repositories/seerr_repository.dart';
+import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/seerr_preferences.dart';
+import 'package:moonfin/ui/widgets/offline_aware_image.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_collection_request_sheet.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Seerr extends Mock implements SeerrRepository {}
+
+class _SessionRepository extends Mock implements SessionRepository {}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    await GetIt.instance.reset();
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    GetIt.instance.registerSingleton<SeerrPreferences>(
+      SeerrPreferences(store, _SessionRepository()),
+    );
+    final seerr = _Seerr();
+    when(() => seerr.getUserQuota(any())).thenThrow(Exception('no quota'));
+    GetIt.instance.registerLazySingletonAsync<SeerrRepository>(
+      () async => seerr,
+    );
+  });
+
+  tearDown(() => GetIt.instance.reset());
+
+  Future<void> pumpSheet(WidgetTester tester, {required bool has4k}) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SeerrCollectionRequestSheet(
+            collection: const SeerrCollection(
+              id: 10,
+              name: 'The Saga',
+              parts: [
+                SeerrDiscoverItem(
+                  id: 1,
+                  mediaType: 'movie',
+                  title: 'One',
+                  releaseDate: '2006-06-08',
+                  posterPath: '/one.jpg',
+                ),
+                SeerrDiscoverItem(id: 2, mediaType: 'movie', title: 'Two'),
+              ],
+            ),
+            user: const SeerrUser(
+              id: 1,
+              permissions: SeerrPermission.request | SeerrPermission.request4k,
+            ),
+            has4k: has4k,
+            onResult: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('each movie shows its poster and year', (tester) async {
+    await pumpSheet(tester, has4k: false);
+
+    expect(find.text('One'), findsOneWidget);
+    expect(find.text('2006'), findsOneWidget);
+    expect(
+      tester
+          .widget<OfflineAwareImage>(find.byType(OfflineAwareImage))
+          .imageUrl,
+      endsWith('/one.jpg'),
+    );
+    // A movie without one keeps the space, so the titles stay lined up.
+    expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('One')).dx,
+      tester.getTopLeft(find.text('Two')).dx,
+    );
+  });
+
+  testWidgets('each movie says where it stands', (tester) async {
+    await pumpSheet(tester, has4k: false);
+    expect(find.text('Not Requested'), findsNWidgets(2));
+    expect(find.text('Request 2 movies'), findsOneWidget);
+
+    await tester.tap(find.text('One'));
+    await tester.pump();
+    expect(find.text('Request 1 movies'), findsOneWidget);
+  });
+
+  testWidgets('fits a phone', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.reset);
+    await pumpSheet(tester, has4k: true);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Not Requested'), findsNWidgets(2));
+  });
+
+  testWidgets('the 4K switch only shows where Seerr has a 4K server', (
+    tester,
+  ) async {
+    await pumpSheet(tester, has4k: false);
+    expect(find.byIcon(Icons.toggle_off), findsNothing);
+
+    await pumpSheet(tester, has4k: true);
+    expect(find.byIcon(Icons.toggle_off), findsOneWidget);
+  });
+}

@@ -198,6 +198,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
           capsAll: true,
           actionsExpanded: widget.actionsExpanded,
           onActionsExpandedChanged: widget.onActionsExpandedChanged,
+          linksSeerrCollection: true,
           omitTrackButtons: true,
           omitDownloads: true,
           labelsUnderCircles: landscape,

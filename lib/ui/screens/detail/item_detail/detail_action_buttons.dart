@@ -75,6 +75,16 @@ class DetailActionButtons extends StatefulWidget {
   /// Names that button for what it opens, when that isn't Collections.
   final String? collectionsLabel;
 
+  /// Keeps a button to a movie's Seerr collection in the row once there's
+  /// nothing left in it to request, for a style that has no other way there.
+  final bool linksSeerrCollection;
+
+  /// Whether the page is showing its tab for the movie's Seerr collection, or
+  /// null for a style with no such tab. A style with one keeps Request
+  /// Collection to it, where it leads the row in place of the movie's own
+  /// request on a title that's only in Seerr.
+  final bool? onSeerrCollectionTab;
+
   /// Leaves the audio, subtitle and version buttons out of the row, for a
   /// style that offers them on their own through
   /// [DetailActionButtonsState.trackChoices].
@@ -129,6 +139,8 @@ class DetailActionButtons extends StatefulWidget {
     this.onExtrasPressed,
     this.onCollectionsPressed,
     this.collectionsLabel,
+    this.linksSeerrCollection = false,
+    this.onSeerrCollectionTab,
     this.omitTrackButtons = false,
     this.omitDownloads = false,
     this.labelsUnderCircles = false,
@@ -636,6 +648,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     FocusNode? focusNode,
     bool? autofocus,
     bool? suppressAutoScrollToTop,
+    bool? isLabeled,
   }) {
     return _DetailActionButton(
       label: button.label,
@@ -656,6 +669,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       suppressAutoScrollToTop:
           suppressAutoScrollToTop ?? button.suppressAutoScrollToTop,
       isPrimary: button.isPrimary,
+      isLabeled: isLabeled ?? button.isLabeled,
     );
   }
 
@@ -1648,9 +1662,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }) {
     final collection = viewModel.seerrCollection;
     final user = viewModel.seerrUser;
+    final has4k = viewModel.seerrHas4kMovies;
     if (collection == null ||
         user == null ||
-        !canRequestCollection(user, collection)) {
+        !canRequestCollection(user, collection, has4k: has4k)) {
       return null;
     }
     return _DetailActionButton(
@@ -1665,8 +1680,61 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         context,
         collection: collection,
         user: user,
+        has4k: has4k,
         onRequested: viewModel.reloadSeerrCollection,
       ),
+    );
+  }
+
+  /// Request Collection on a movie's own page, for the collection Seerr files
+  /// it under. It needs another title of the collection left to ask for, since
+  /// the movie has its own request. With none, it leads to the collection
+  /// where the style asks for that.
+  Widget? _movieCollectionButton(
+    BuildContext context,
+    SeerrMediaDetailViewModel? seerr,
+    AppLocalizations l10n, {
+    bool isPrimary = false,
+    bool autofocus = false,
+  }) {
+    final collection = viewModel.movieSeerrCollection;
+    if (seerr == null || collection == null) return null;
+    if (widget.onSeerrCollectionTab == false) return null;
+    final isLabeled =
+        viewModel.isSeerrOnly || widget.onSeerrCollectionTab == true;
+    final user = seerr.state.currentUser;
+    final has4k = seerr.canRequest4k;
+    final others = SeerrCollection(
+      id: collection.id,
+      parts: [
+        for (final part in collection.parts)
+          if (part.id != seerr.state.tmdbId) part,
+      ],
+    );
+    if (user != null && canRequestCollection(user, others, has4k: has4k)) {
+      return _DetailActionButton(
+        label: l10n.requestCollection,
+        icon: isPrimary ? Icons.add : Icons.library_add_outlined,
+        isPrimary: isPrimary,
+        isLabeled: isLabeled,
+        focusNode: isPrimary ? _tvPlayFocusNode : null,
+        autofocus: isPrimary && autofocus,
+        onPressed: () => showSeerrCollectionRequestSheet(
+          context,
+          collection: collection,
+          user: user,
+          has4k: has4k,
+          onRequested: viewModel.refreshSeerrCollections,
+        ),
+      );
+    }
+    if (isPrimary || !widget.linksSeerrCollection) return null;
+    return _DetailActionButton(
+      label: collection.name ?? l10n.viewCollection,
+      icon: Icons.collections_bookmark_outlined,
+      isLabeled: isLabeled,
+      onPressed: () =>
+          context.push(Destinations.seerrCollection(collection.id.toString())),
     );
   }
 
@@ -2277,6 +2345,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         ),
     };
 
+    // A movie's collection rides in the request slot too, for the same reason
+    // as the cancel below.
+    final collectionByButton = <DetailButton, Widget>{
+      if (shows(DetailButton.seerrRequest))
+        DetailButton.seerrRequest: ?_movieCollectionButton(
+          context,
+          seerr,
+          l10n,
+        ),
+    };
+
     // Taking a request back rides in the same arrangement slot as the track's
     // request button, so moving or hiding seerrRequest carries its cancel
     // along with it. Swapping a stuck download for another release rides with
@@ -2357,8 +2436,20 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         return null;
       }
 
+      final movieCollection = widget.onSeerrCollectionTab == true
+          ? _movieCollectionButton(
+              context,
+              seerr,
+              l10n,
+              isPrimary: true,
+              autofocus: autofocusPlay,
+            )
+          : null;
+      if (movieCollection != null) collectionByButton.clear();
+
       primaryAction =
           _seerrCollectionRequestButton(context, l10n, autofocusPlay) ??
+          movieCollection ??
           requestSlot(false) ??
           requestSlot(true) ??
           cancelSlot();
@@ -2385,12 +2476,33 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           )
         : null;
 
+    // One that reads out its label goes right after the primary, whatever the
+    // arrangement. Nouveau builds its row from the arrangement itself.
+    const collectionId = ('collection', DetailButton.seerrRequest);
+    final movieCollectionButton =
+        collectionByButton[DetailButton.seerrRequest];
+    final labeledCollection =
+        !widget.nouveauStyle &&
+            movieCollectionButton is _DetailActionButton &&
+            movieCollectionButton.isLabeled
+        ? collectionByButton.remove(DetailButton.seerrRequest)
+        : null;
+
+    // The movie's own request shows its label beside it, or the collection
+    // would read as the main one of the two.
+    final leadAction =
+        labeledCollection != null && primaryAction is _DetailActionButton
+        ? _copyActionButton(primaryAction, isLabeled: true)
+        : primaryAction;
+
     var allButtons = <Widget>[
-      ?primaryAction,
+      ?leadAction,
+      ?labeledCollection,
       ?extrasButton,
       ?collectionsButton,
       for (final button in _orderedButtons(prefs)) ...[
         ?byButton[button],
+        ?collectionByButton[button],
         ?cancelByButton[button],
       ],
     ];
@@ -2398,10 +2510,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // follow it when the buttons before it come and go.
     final allIds = <Object>[
       if (primaryAction != null) 'primary',
+      if (labeledCollection != null) collectionId,
       if (extrasButton != null) 'extras',
       if (collectionsButton != null) 'collections',
       for (final button in _orderedButtons(prefs)) ...[
         if (byButton[button] != null) button,
+        if (collectionByButton[button] != null) ('collection', button),
         if (cancelByButton[button] != null) ('cancel', button),
       ],
     ];
@@ -2421,6 +2535,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           icon: widget.icon,
           iconBuilder: widget.iconBuilder,
           isPrimary: widget.isPrimary,
+          isLabeled: widget.isLabeled,
           onPressed: widget.onPressed,
           onLongPress: widget.onLongPress,
           onFocused: widget.onFocused,
@@ -2444,6 +2559,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           if (byButton[detailButton] case final btn?)
             if (_actionForOverflow(context, btn) case final action?)
               (detailButton, action),
+          if (collectionByButton[detailButton] case final btn?)
+            if (_actionForOverflow(context, btn) case final action?)
+              (('collection', detailButton), action),
           if (cancelByButton[detailButton] case final btn?)
             if (_actionForOverflow(context, btn) case final action?)
               (('cancel', detailButton), action),
@@ -2588,7 +2706,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         : 8.0 * desktopScale;
     final buttonRunSpacing = compact ? 10.0 : 12.0 * desktopScale;
     final stacked = _stackedLayout(context);
-    final rowFit = _rowFit(context, stacked, hasPrimary: primaryAction != null);
+    // Under a full width request the labeled collection has a line of its own
+    // too, so it takes no circle's place.
+    final ownLines = stacked != null && labeledCollection != null ? 1 : 0;
+    final fit = _rowFit(context, stacked, hasPrimary: primaryAction != null);
+    final rowFit = fit == null ? null : fit + ownLines;
     final maxVisible = _calculateMaxVisibleButtons(context, rowFit);
     // Only a full line of circles spreads to end flush with Play. A shorter
     // one keeps the usual gap rather than drifting apart.
@@ -2799,7 +2921,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           : Align(
               alignment: rowAlignment,
               child: Wrap(
-                spacing: circleSpacing(allButtons.length - 1),
+                spacing: circleSpacing(allButtons.length - 1 - ownLines),
                 runSpacing: buttonRunSpacing,
                 crossAxisAlignment: widget.modernStyle
                     ? WrapCrossAlignment.center

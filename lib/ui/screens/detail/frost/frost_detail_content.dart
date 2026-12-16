@@ -385,7 +385,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     return [
       _Tab.overview,
       if (collectionGroups(_vm, widget.prefs, l10n).isNotEmpty) _Tab.items,
-      if (_movieCollectionPosters(l10n).isNotEmpty) _Tab.collection,
+      if (_movieCollectionPosters().isNotEmpty) _Tab.collection,
       if (!seerrOnly &&
           isShow &&
           (item.type != 'Episode' ||
@@ -611,31 +611,13 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         for (final item in items) _itemPoster(item),
   ];
 
-  /// The collection a movie belongs to: the collection itself first, which
-  /// opens its page and the request for whatever it still lacks, then each
-  /// of its titles with where it stands.
-  List<_Poster> _movieCollectionPosters(AppLocalizations l10n) {
-    final collection = _vm.movieSeerrCollection;
-    if (collection == null || collection.parts.isEmpty) return const [];
-    final blockNsfw = GetIt.instance<SeerrPreferences>().blockNsfw;
-    final poster = collection.posterPath;
-    return [
-      (
-        title: l10n.viewCollection,
-        imageUrl: poster == null ? null : '$seerrPosterBase$poster',
-        seerrStatus: null,
-        open: () => context.push(
-          Destinations.seerrCollection(collection.id.toString()),
-        ),
-      ),
-      ..._seerrPosters([
-        for (final part in collection.parts)
-          if (part.mediaInfo?.status != SeerrMediaStatus.blocklisted &&
-              !(blockNsfw && part.isNsfw))
-            part,
-      ]),
-    ];
-  }
+  /// The titles of the collection a movie belongs to, each with where it
+  /// stands.
+  List<_Poster> _movieCollectionPosters() => _seerrPosters([
+    for (final part
+        in _vm.movieSeerrCollection?.parts ?? const <SeerrDiscoverItem>[])
+      if (part.mediaInfo?.status != SeerrMediaStatus.blocklisted) part,
+  ]);
 
   List<SeerrDiscoverItem> _seerrItems(_Seg seg, SeerrDetailPieces pieces) =>
       seg == _Seg.similar
@@ -989,6 +971,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       capsAll: true,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
+      onSeerrCollectionTab: _tab == _Tab.collection,
       omitTrackButtons: true,
     );
   }
@@ -1100,8 +1083,9 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           shadow: true,
           padding: const EdgeInsets.all(8),
           // Unbounded across, so the row sizes to its buttons and never wraps.
-          child: UnconstrainedBox(
-            constrainedAxis: Axis.vertical,
+          // A narrow window shrinks one that doesn't fit.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1290,7 +1274,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       _Tab.collection => area(
         _scroll(
           _posterGrid(
-            _movieCollectionPosters(l10n),
+            _movieCollectionPosters(),
             columns: 7,
             gap: 6,
             phone: false,
@@ -2972,7 +2956,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         );
       case _Tab.collection:
         return _posterGrid(
-          _movieCollectionPosters(l10n),
+          _movieCollectionPosters(),
           columns: 3,
           gap: 10,
           phone: true,

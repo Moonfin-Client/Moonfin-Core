@@ -419,6 +419,30 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// its request.
   SeerrUser? get seerrUser => _seerrUser;
 
+  bool _seerrHas4kMovies = true;
+
+  /// Whether Seerr has a 4K server for movies. Without one it takes no 4K
+  /// request, whatever the viewer is allowed.
+  bool get seerrHas4kMovies => _seerrHas4kMovies;
+
+  /// The viewer's Seerr account, or null when it can't be read, along with
+  /// what the server lets a collection be requested in.
+  Future<SeerrUser?> _fetchSeerrRequester(SeerrRepository repo) async {
+    final (user, settings) = await (
+      repo.getCurrentUser().then<SeerrUser?>(
+        (u) => u,
+        onError: (Object _) => null,
+      ),
+      repo.getPublicSettings().catchError((_) => const <String, dynamic>{}),
+    ).wait;
+    _seerrHas4kMovies = seerrPublicFlag(
+      settings,
+      'movie4kEnabled',
+      fallback: _seerrHas4kMovies,
+    );
+    return user;
+  }
+
   int? _selectedAudioIndex;
   int? get selectedAudioIndex => _selectedAudioIndex;
   set selectedAudioIndex(int? value) {
@@ -947,13 +971,22 @@ class ItemDetailViewModel extends ChangeNotifier {
   int _movieSeerrCollectionLoad = 0;
   int _movieSeerrCollectionFailures = 0;
 
+  /// The collection [_movieSeerrCollectionFailures] counts for. Kept apart
+  /// from the fetched one, which stays null while every fetch fails.
+  int? _movieSeerrCollectionFailuresId;
+
   /// Fetches of one collection that may fail before Seerr changes stop
   /// retrying it. Coming back to the page tries again.
   static const _movieSeerrCollectionAttempts = 3;
 
   /// The TMDB collection a movie belongs to, with every part and where each
-  /// stands in Seerr, for a style that lists them on the movie's own page.
-  SeerrCollection? get movieSeerrCollection => _movieSeerrCollection;
+  /// stands in Seerr, less the ones the viewer's Seerr settings hide. Null
+  /// while Seerr is off, even if it was on when the page loaded.
+  SeerrCollection? get movieSeerrCollection =>
+      _movieSeerrCollection != null &&
+          GetIt.instance<PluginSyncService>().seerrAvailable
+      ? _movieSeerrCollection
+      : null;
 
   /// Keeps [movieSeerrCollection] on the collection Seerr names for this
   /// movie: fetched once per collection, and cleared when it names none.
@@ -966,8 +999,9 @@ class ItemDetailViewModel extends ChangeNotifier {
       return;
     }
     if (ref.id == _movieSeerrCollectionId) return;
-    if (_movieSeerrCollection?.id != ref.id) {
-      _movieSeerrCollection = null;
+    if (_movieSeerrCollection?.id != ref.id) _movieSeerrCollection = null;
+    if (_movieSeerrCollectionFailuresId != ref.id) {
+      _movieSeerrCollectionFailuresId = ref.id;
       _movieSeerrCollectionFailures = 0;
     }
     _fetchMovieSeerrCollection(ref.id);
@@ -977,6 +1011,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _movieSeerrCollectionLoad++;
     _movieSeerrCollectionId = null;
     _movieSeerrCollection = null;
+    _movieSeerrCollectionFailuresId = null;
     _movieSeerrCollectionFailures = 0;
   }
 
@@ -988,7 +1023,9 @@ class ItemDetailViewModel extends ChangeNotifier {
         final repo = await GetIt.instance.getAsync<SeerrRepository>();
         final collection = await repo.getCollectionDetails(id);
         if (_isDisposed || load != _movieSeerrCollectionLoad) return;
-        _movieSeerrCollection = collection;
+        _movieSeerrCollection = GetIt.instance<SeerrPreferences>().blockNsfw
+            ? _collectionOf(collection, (part) => !part.isNsfw)
+            : collection;
         _movieSeerrCollectionFailures = 0;
         notifyListeners();
       } catch (_) {
@@ -1011,6 +1048,8 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (movieCollection != null) {
       _movieSeerrCollectionFailures = 0;
       _fetchMovieSeerrCollection(movieCollection);
+      // The movie itself may be one of the titles requested.
+      unawaited(_seerr?.refreshStatus());
     }
     if (_seerrCollection != null) await reloadSeerrCollection();
   }
@@ -1285,12 +1324,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     // The user decides whether Request Collection shows, so it loads with the
     // collection. A button that turns up later finds focus already moved down
     // the page and the title scrolled away.
-    final user = _seerrUser == null
-        ? repo.getCurrentUser().then<SeerrUser?>(
-            (u) => u,
-            onError: (Object _) => null,
-          )
-        : null;
+    final user = _seerrUser == null ? _fetchSeerrRequester(repo) : null;
     final collection = await repo.getCollectionDetails(id);
     if (_isDisposed) return;
     _seerrCollection = collection;
@@ -2401,14 +2435,21 @@ class ItemDetailViewModel extends ChangeNotifier {
         collectionId,
         members,
       );
-      if (diff == null || !current()) return;
+      if (!current()) return;
+      if (diff == null) {
+        // The box set no longer holds any of it, so what an earlier pass
+        // found is for another collection.
+        _boxSetSeerrCollectionId = null;
+        if (_missingCollectionItems.isEmpty && _seerrCollection == null) return;
+        _missingCollectionItems = const [];
+        _seerrCollection = null;
+        notifyListeners();
+        return;
+      }
       // The user decides whether Request Collection shows for the parts the
       // library lacks. A failed lookup leaves it unset, so the next pass, on a
       // refresh or on coming back to the page, asks again.
-      _seerrUser ??= await repo.getCurrentUser().then<SeerrUser?>(
-        (u) => u,
-        onError: (Object _) => null,
-      );
+      _seerrUser ??= await _fetchSeerrRequester(repo);
       if (!current()) return;
       _missingCollectionItems = diff.missing;
       _seerrCollection = diff.lacking;
@@ -2535,21 +2576,27 @@ class ItemDetailViewModel extends ChangeNotifier {
         libraryTmdbIds: memberTmdbIds,
         blockNsfw: blockNsfw,
       ),
-      lacking: SeerrCollection(
-        id: collection.id,
-        name: collection.name,
-        overview: collection.overview,
-        posterPath: collection.posterPath,
-        backdropPath: collection.backdropPath,
-        parts: [
-          for (final part in collection.parts)
-            if (!memberTmdbIds.contains(part.id.toString()) &&
-                !(blockNsfw && part.isNsfw))
-              part,
-        ],
+      lacking: _collectionOf(
+        collection,
+        (part) =>
+            !memberTmdbIds.contains(part.id.toString()) &&
+            !(blockNsfw && part.isNsfw),
       ),
     );
   }
+
+  /// [collection] with only the parts [keep] lets through.
+  static SeerrCollection _collectionOf(
+    SeerrCollection collection,
+    bool Function(SeerrDiscoverItem part) keep,
+  ) => SeerrCollection(
+    id: collection.id,
+    name: collection.name,
+    overview: collection.overview,
+    posterPath: collection.posterPath,
+    backdropPath: collection.backdropPath,
+    parts: collection.parts.where(keep).toList(),
+  );
 
   /// Puts [_flattenedIds] in place, either from a saved order or by scanning
   /// the collection, then starts the first page.
