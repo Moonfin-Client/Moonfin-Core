@@ -103,7 +103,9 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
                               themes[i].colors.background,
                               themes[i].colors.surface,
                               themes[i].colors.accent,
-                              themes[i].colors.rangeProgress,
+                              // Matches the Store swatch, so a theme looks the
+                              // same before and after saving.
+                              themes[i].borders.focusBorder.color,
                             ],
                           ),
                         ),
