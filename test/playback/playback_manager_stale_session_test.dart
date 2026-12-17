@@ -2831,6 +2831,217 @@ void main() {
       );
     }
 
+    for (final cancel in ['seek', 'disconnect']) {
+      test('coordinated Next holds EOF until $cancel', () async {
+        final backend = _SeekableTestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        await manager.playItems([
+          {'Id': 'a', 'Type': 'Episode'},
+          {'Id': 'b', 'Type': 'Episode'},
+        ]);
+        final actions = <TransportAction>[];
+        manager.setTransportInterceptor((action, {position}) async {
+          actions.add(action);
+          return true;
+        });
+        manager.suppressAutoNext = true;
+        await manager.nextInQueueAsFinished(
+          expectedSuccessor: manager.queueService.occurrenceIdentityAt(1),
+        );
+        backend.currentPosition = const Duration(minutes: 30);
+        manager.state.setPosition(backend.currentPosition);
+        backend.emitCompleted();
+        await pumpEventQueue();
+        expect(actions, [TransportAction.nextAsFinished]);
+        expect(manager.hasHeldPlaybackEnd, isTrue);
+        if (cancel == 'disconnect') {
+          manager.setTransportInterceptor(null);
+        } else {
+          await manager.seekTo(const Duration(minutes: 5));
+        }
+        expect(manager.suppressAutoNext, isFalse);
+        expect(manager.hasHeldPlaybackEnd, isFalse);
+        expect(backend.playedUrls, hasLength(1));
+      });
+    }
+
+    for (final fromQueue in [false, true]) {
+      test(
+        '${fromQueue ? 'Queue pick' : 'Play Now'} supersedes a pending autoplay-off exit',
+        () async {
+          final backend = _SeekableTestBackend();
+          final manager = _manager(backend, _TestResolver(), _TestService());
+          addTearDown(manager.dispose);
+          manager.autoAdvanceEnabled = false;
+          final incoming = {'Id': 'b', 'Type': 'Episode'};
+          await manager.playItems([
+            {'Id': 'a', 'Type': 'Episode'},
+            if (fromQueue) incoming,
+          ]);
+          var exits = 0;
+          final sub = manager.sessionEndedStream.listen((_) => exits++);
+          addTearDown(sub.cancel);
+          final gate = Completer<void>();
+          backend
+            ..stopGate = gate
+            ..stopEntered = Completer<void>();
+          backend.currentPosition = const Duration(minutes: 30);
+          manager.state.setPosition(backend.currentPosition);
+          backend.emitCompleted();
+          await backend.stopEntered!.future;
+          final start = fromQueue
+              ? manager.playFromQueue(1)
+              : manager.playItems([incoming]);
+          gate.complete();
+          await start;
+          await pumpEventQueue();
+          expect(manager.queueService.currentItem, same(incoming));
+          expect(exits, 0);
+          expect(backend.isPlaying, isTrue);
+          expect(manager.canChangeQueueModes, isTrue);
+          backend.currentPosition = const Duration(minutes: 30);
+          manager.state.setPosition(backend.currentPosition);
+          backend.emitCompleted();
+          await pumpEventQueue();
+          expect(
+            exits,
+            1,
+            reason: 'the newly selected item must still handle EOF',
+          );
+        },
+      );
+    }
+
+    test('Pause while Play Now joins a repeat stop survives open', () async {
+      final backend = _TestBackend();
+      final manager = _manager(backend, _TestResolver(), _TestService());
+      addTearDown(manager.dispose);
+      await manager.playItems([
+        {'Id': 'a', 'Type': 'Episode'},
+      ]);
+      manager.toggleRepeat();
+      manager.toggleRepeat();
+      final gate = Completer<void>();
+      backend
+        ..stopGate = gate
+        ..stopEntered = Completer<void>();
+      final replay = manager.nextInQueueAsFinished();
+      await backend.stopEntered!.future;
+      final incoming = {'Id': 'b', 'Type': 'Episode'};
+      final start = manager.playItems([incoming]);
+      await manager.pause();
+      gate.complete();
+      await replay;
+      await start;
+      expect(manager.queueService.currentItem, same(incoming));
+      expect(backend.isPlaying, isFalse);
+      expect(manager.viewerPaused, isTrue);
+      expect(manager.bringupState.unattendedEpisodeTransition, isFalse);
+    });
+
+    for (final overlap in [false, true]) {
+      test('Play Now resets queue modes (joining repeat: $overlap)', () async {
+        final backend = _SeekableTestBackend();
+        final manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        var now = DateTime.utc(2026, 12, 17);
+        manager.clock = () => now;
+        manager.autoAdvanceEnabled = false;
+        await manager.playItems([
+          {'Id': 'a', 'Type': 'Episode'},
+          {'Id': 'b', 'Type': 'Episode'},
+        ]);
+        manager.toggleShuffle();
+        manager.toggleRepeat();
+        manager.toggleRepeat();
+        final gate = Completer<void>();
+        if (overlap) {
+          backend
+            ..stopGate = gate
+            ..stopEntered = Completer<void>();
+          now = now.add(const Duration(seconds: 10));
+          backend.currentPosition = const Duration(minutes: 30);
+          manager.state.setPosition(backend.currentPosition);
+          backend.emitCompleted();
+          await backend.stopEntered!.future;
+        }
+        final incoming = {'Id': 'new', 'Type': 'Episode'};
+        final start = manager.playItems([incoming]);
+        gate.complete();
+        await start;
+        expect(manager.queueService.currentItem, same(incoming));
+        expect(manager.queueService.repeatMode, RepeatMode.none);
+        expect(manager.queueService.isShuffled, isFalse);
+        expect(manager.state.repeatMode, RepeatMode.none);
+        expect(manager.state.isShuffled, isFalse);
+        now = now.add(const Duration(seconds: 10));
+        backend.currentPosition = const Duration(minutes: 30);
+        manager.state.setPosition(backend.currentPosition);
+        backend.emitCompleted();
+        await pumpEventQueue();
+        expect(backend.playedUrls, hasLength(2));
+        expect(backend.isPlaying, isFalse);
+      });
+    }
+
+    for (final (preview, boundary, command) in [
+      for (final nextUp in [false, true])
+        for (final phase in ['resolve', 'open']) (nextUp, phase, 'pause'),
+      (true, 'resolve', 'play'),
+      (false, 'resolve', 'stop'),
+      (true, 'resolve', 'replace'),
+      (true, 'open', 'none'),
+    ]) {
+      test('manual finished start (Next Up: $preview) during $boundary '
+          'honors $command', () async {
+        final backend = _TestBackend()..applyCapturedAutoPlayAfterOpen = true;
+        final resolver = _TestResolver();
+        final manager = _manager(backend, resolver, _TestService());
+        addTearDown(manager.dispose);
+        final a = {'Id': 'a', 'Type': 'Episode'};
+        final b = {'Id': 'b', 'Type': 'Episode'};
+        final c = {'Id': 'c', 'Type': 'Episode'};
+        await manager.playItems([a, if (preview) b]);
+        if (!preview) {
+          manager.toggleRepeat();
+          manager.toggleRepeat();
+        }
+        final gate = Completer<void>();
+        if (boundary == 'resolve') {
+          resolver.resolveGate = gate;
+        } else {
+          backend.playGate = gate;
+        }
+        final start = manager.nextInQueueAsFinished(
+          expectedSuccessor: manager.queueService.occurrenceIdentityAt(1),
+        );
+        await pumpEventQueue();
+        expect(resolver.resolveGate, isNull);
+        expect(backend.playGate, isNull);
+        if (command != 'none') await manager.pause();
+        if (command == 'play') await manager.resume();
+        if (command == 'stop') await manager.stop(userInitiated: false);
+        if (command == 'replace') await manager.playItems([c]);
+        gate.complete();
+        await start;
+        expect(manager.bringupState.unattendedEpisodeTransition, isFalse);
+        expect(backend.playedUrls, hasLength(command == 'stop' ? 1 : 2));
+        if (command == 'stop') {
+          expect(manager.queueService.items, isEmpty);
+          return;
+        }
+        final expected = command == 'replace' ? c : (preview ? b : a);
+        expect(manager.queueService.currentItem, same(expected));
+        expect(backend.isPlaying, command != 'pause');
+        expect(manager.viewerPaused, command == 'pause');
+        if (command == 'pause') {
+          await manager.resume();
+          expect(backend.isPlaying, isTrue);
+        }
+      });
+    }
+
     test('repeat one restarts the same entry with autoplay disabled', () async {
       final backend = _TestBackend();
       final manager = _manager(backend, _TestResolver(), _TestService());

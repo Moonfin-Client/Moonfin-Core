@@ -1023,7 +1023,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
     _completedSub = _manager.sessionEndedStream.listen((_) {
       if (!mounted || _isStopping) return;
-      unawaited(_exitPlayback());
+      unawaited(_exitPlayback(sessionEnded: true));
     });
     _finishedItemStopSub = _manager.finishedItemStopStream.listen(
       _markCurrentItemPlayedForOutroSkip,
@@ -1132,7 +1132,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           } else if (stalePreview) {
             final ended = _manager.hasHeldPlaybackEnd;
             _manager.discardAutoNextSuppression();
-            if (ended) unawaited(_exitPlayback(finished: true));
+            if (ended &&
+                _nextUpOwner.source == _manager.playbackIntent.source) {
+              unawaited(_exitPlayback(finished: true));
+            }
           } else {
             _manager.releaseAutoNextSuppression();
           }
@@ -2663,6 +2666,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _checkNextUp(Duration position) {
+    if (_isNextUpAdvancing) return;
     final showNextUp = _shouldShowNextUpOverlay();
     if (!showNextUp && !_shouldShowNextAirDate()) {
       return;
@@ -2880,12 +2884,19 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
       // The next item, not the next chapter, even when the card came up
       // during one.
-      await _manager.nextInQueueAsFinished(
+      final handled = await _manager.nextInQueueAsFinished(
         expectedSuccessor: successor,
         unattended: unattended,
       );
-      // Only a rejected advance still owns this occurrence and source.
-      await recover();
+      if (!handled) {
+        await recover();
+      } else if (mounted &&
+          asked.source == _manager.playbackIntent.source &&
+          identical(entry, _queue.currentOccurrenceIdentity)) {
+        // The coordinator accepted Next but has not moved the local queue.
+        // Keep EOF held and don't present this episode's card a second time.
+        _nextUpDismissed = true;
+      }
     } finally {
       _isNextUpAdvancing = false;
     }
@@ -3249,11 +3260,36 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   /// [finished] is for leaving by skipping the rest of the item: the stop
   /// then reports its end, so the server counts it played.
-  Future<void> _exitPlayback({bool finished = false}) async {
+  Future<void> _exitPlayback({
+    bool finished = false,
+    bool sessionEnded = false,
+  }) async {
     if (_isStopping) return;
-    // A group or remote can move the queue during the awaits below, and only
-    // the item exiting now counts as finished.
-    final exitingItem = _queue.currentItem;
+    // A remote Play Now reuses this route and can start even the same item.
+    // Completion cleanup belongs to the source and occurrence that ended.
+    // A direct request to leave the player keeps its ordinary Stop behavior.
+    var source = _manager.playbackIntent.source;
+    final entry = _queue.currentOccurrenceIdentity;
+    bool canExit({bool stopping = false}) {
+      if (!finished && !sessionEnded) return true;
+      final current = _queue.currentOccurrenceIdentity;
+      if (source == _manager.playbackIntent.source &&
+          (identical(entry, current) || (stopping && current == null))) {
+        return true;
+      }
+      if (!mounted) return false;
+      setState(() {
+        _isStopping = false;
+        _readyToPop = false;
+      });
+      setImmersive(true);
+      if (PlatformDetection.isMobile) _applyMobileOrientations();
+      if (PlatformDetection.isAndroid && !PlatformDetection.isTV) {
+        _pipService.enableAutoPiP(true);
+      }
+      return false;
+    }
+
     setState(() {
       _isStopping = true;
     });
@@ -3261,30 +3297,39 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (!PlatformDetection.isTV) _pipService.enableAutoPiP(false);
     if (_wasAlwaysOnTopOnEntry == false && _isAlwaysOnTop) {
       await _setAlwaysOnTop(false);
+      if (!canExit()) return;
     }
     if (PlatformDetection.useDesktopUi &&
         _wasDesktopFullscreenOnEntry == false) {
       final isFullscreen = await FullscreenHelper.isFullscreen();
+      if (!canExit()) return;
       if (isFullscreen) {
         await _setDesktopFullscreen(false);
+        if (!canExit()) return;
       }
     }
     await _restoreSystemUiForExit();
+    if (!canExit()) return;
     if (mounted) {
       _dismissTopOverlayRouteIfAny();
+      if (!canExit()) return;
       setState(() {
         _readyToPop = true;
       });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _cancelPopAfterBackKeyUp = runAfterBackKeyUp(_popPlayerRoute);
-      });
     }
     unawaited(
-      finished && identical(_queue.currentItem, exitingItem)
+      finished
           ? _manager.stopAsFinished()
           : _manager.stop(userInitiated: false),
     );
+    // Stop itself moves the source generation and may empty the queue.
+    source = _manager.playbackIntent.source;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !canExit(stopping: true)) return;
+      _cancelPopAfterBackKeyUp = runAfterBackKeyUp(() {
+        if (mounted && canExit(stopping: true)) _popPlayerRoute();
+      });
+    });
   }
 
   /// Shrinks the player into the bar along the bottom of the app. Playback

@@ -243,6 +243,10 @@ class _Manager extends PlaybackManager {
   PlaybackBringupState bringup = const PlaybackBringupState.idle();
   final _ready = StreamController<PlaybackBringupState>.broadcast();
   int _readyToken = 0;
+  final _ended = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get sessionEndedStream => _ended.stream;
 
   @override
   Stream<PlaybackBringupState> get bringupStateStream => _ready.stream;
@@ -353,17 +357,25 @@ class _Manager extends PlaybackManager {
   }
 
   @override
-  Future<void> nextInQueueAsFinished({
+  Future<bool> nextInQueueAsFinished({
     Object? expectedSuccessor,
     bool unattended = false,
   }) async {
     finishedNextInQueueCalls++;
     finishedNextSuccessor = expectedSuccessor;
+    if (hasTransportInterceptor) {
+      return super.nextInQueueAsFinished(
+        expectedSuccessor: expectedSuccessor,
+        unattended: unattended,
+      );
+    }
     final gate = nextAdvanceGate;
     if (gate != null) await gate.future;
-    if (blockNextAdvance) return;
+    if (blockNextAdvance) return false;
     notifyFinishedItemStop(queueService.currentItem);
-    if (queueService.next() && unattended) reportReadyEpisodeTransition();
+    final advanced = queueService.next();
+    if (advanced && unattended) reportReadyEpisodeTransition();
+    return advanced;
   }
 }
 
@@ -399,6 +411,7 @@ void main() {
   tearDown(() async {
     manager.dispose();
     await manager._ready.close();
+    await manager._ended.close();
     pip.dispose();
     await GetIt.instance.reset();
   });
@@ -766,6 +779,132 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       expect(calls, 0);
       expect(manager.queueService.currentIndex, 0);
+    });
+  }
+
+  for (final held in [false, true]) {
+    testWidgets('coordinator owns intercepted Next Up (held: $held)', (
+      tester,
+    ) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+      final queue = manager.queueService;
+      queue.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+      await mountRoutedPlayer(tester);
+      await reachEnd(tester);
+      manager.heldEnd = held;
+      final requests = <TransportAction>[];
+      manager.setTransportInterceptor((action, {position}) async {
+        requests.add(action);
+        return true;
+      });
+      tester.widget<NextUpOverlay>(find.byType(NextUpOverlay)).onPlayNext!();
+      await tester.pumpAndSettle();
+      expect(requests, [TransportAction.nextAsFinished]);
+      expect(manager.finishedStopCalls, 0);
+      expect(manager.stopCalls, 0);
+      expect(find.byType(VideoPlayerScreen), findsOneWidget);
+      expect(manager.suppressAutoNext, isTrue);
+      expect(queue.currentIndex, 0);
+      expect(client.userLibrary.markedPlayed, isEmpty);
+      manager.state.setPosition(const Duration(milliseconds: 9700));
+      await tester.pump();
+      expect(find.byType(NextUpOverlay), findsNothing);
+      // The group, not the card, eventually supplies the next item.
+      queue.jumpTo(1);
+      await tester.pump();
+      expect(manager.suppressAutoNext, isFalse);
+      expect(queue.currentIndex, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('locally rejected Next Up still retires the preview', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+    final queue = manager.queueService;
+    queue.setQueue([nextUpEpisode('ep1'), nextUpEpisode('ep2')]);
+    await mountRoutedPlayer(tester);
+    await reachEnd(tester);
+    manager.setTransportInterceptor((action, {position}) async {
+      queue.insertNext(nextUpEpisode('inserted'));
+      return false;
+    });
+    tester.widget<NextUpOverlay>(find.byType(NextUpOverlay)).onPlayNext!();
+    await tester.pumpAndSettle();
+    expect(manager.suppressAutoNext, isFalse);
+    expect(manager.stopCalls, 0);
+    expect(manager.finishedStopCalls, 0);
+    expect(queue.currentIndex, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final when in [
+    'before stop',
+    'same entry',
+    'session ended',
+    'before pop',
+    'no replacement',
+  ]) {
+    testWidgets('held preview cleanup and Play Now ($when)', (tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.nextUpBehavior, NextUpBehavior.extended);
+      final queue = manager.queueService;
+      // Shuffle moves the final occurrence to the front. Restoring the
+      // original order always removes its successor, regardless of the seed.
+      queue.setQueue([
+        nextUpEpisode('ep1'),
+        nextUpEpisode('ep2'),
+      ], startIndex: 1);
+      manager.toggleShuffle();
+      await mountRoutedPlayer(tester);
+      await reachEnd(tester);
+      manager.heldEnd = true;
+      final gate = Completer<void>();
+      var restoring = false;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations' &&
+              (call.arguments as List).isEmpty) {
+            restoring = true;
+            await gate.future;
+          }
+          return null;
+        },
+      );
+      if (when == 'session ended') {
+        manager._ended.add(null);
+      } else {
+        expect(manager.tryToggleQueueShuffle(), isTrue);
+      }
+      await tester.pump();
+      expect(restoring, isTrue);
+      void replace() {
+        manager.replacements++;
+        queue.setQueue([nextUpEpisode('new')]);
+      }
+      if (when == 'before stop' || when == 'session ended') replace();
+      if (when == 'same entry') manager.replacements++;
+      gate.complete();
+      await tester.idle();
+      if (when == 'before pop') replace();
+      await tester.pumpAndSettle();
+      expect(manager.stopCalls, 0);
+      final stopped = when == 'before pop' || when == 'no replacement';
+      expect(manager.finishedStopCalls, stopped ? 1 : 0);
+      if (when == 'no replacement') {
+        expect(find.byType(VideoPlayerScreen), findsNothing);
+      } else {
+        expect(find.byType(VideoPlayerScreen), findsOneWidget);
+        expect(
+          (queue.currentItem as AggregatedItem).id,
+          when == 'same entry' ? 'ep2' : 'new',
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
     });
   }
 
