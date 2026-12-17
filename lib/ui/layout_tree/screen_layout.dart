@@ -430,12 +430,11 @@ LayoutContainer? themeScreenLayout(
   String profile,
   LayoutBlockCatalog catalog,
 ) {
-  final trees = screens?[screen];
-  if (trees is! Map) return null;
-  final scope = trees.containsKey(profile) ? profile : 'global';
-  if (!trees.containsKey(scope)) return null;
+  final selected = _screenTree(screens, screen, profile);
+  if (selected == null) return null;
+  final (scope, tree) = selected;
   final root = parseScreenLayout(
-    trees[scope],
+    tree,
     catalog,
     where: 'screens.$screen.$scope',
   ).root;
@@ -445,6 +444,17 @@ LayoutContainer? themeScreenLayout(
     for (final id in catalog.appendOrder)
       if (!placed.contains(id)) id,
   ]);
+}
+
+(String, Object?)? _screenTree(
+  Map<String, dynamic>? screens,
+  String screen,
+  String profile,
+) {
+  final trees = screens?[screen];
+  if (trees is! Map) return null;
+  final scope = trees.containsKey(profile) ? profile : 'global';
+  return trees.containsKey(scope) ? (scope, trees[scope]) : null;
 }
 
 /// One screen a theme can lay out, by its name in the theme's `screens`.
@@ -457,6 +467,10 @@ class ThemeScreen {
   Map<String, dynamic>? _screens;
   String? _profile;
   LayoutContainer? _root;
+
+  /// The raw tree selected for this device, without other profiles' overrides.
+  Object? treeIn(ThemeSpec theme) =>
+      _screenTree(theme.screens, name, PlatformDetection.formFactor)?.$2;
 
   /// The tree [theme] gives this screen on this device, or null when it has
   /// none.

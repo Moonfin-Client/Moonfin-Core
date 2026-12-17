@@ -18,6 +18,7 @@ import 'html_video_backend.dart';
 import 'media3_playback_status.dart';
 import 'media3_player_backend.dart';
 import 'media_kit_player_backend.dart';
+import 'native_apple_player_backend.dart';
 import 'playback_profile_diagnostics.dart';
 
 /// Sections are `{title, rows}` with `id: 'technical'` on Technical, and rows
@@ -874,7 +875,7 @@ String subtitleFormatName(String codec) => switch (codec.trim().toLowerCase()) {
 String? playerEngineName(PlayerBackend? backend) => switch (backend) {
   Media3PlayerBackend _ => 'Media3 (ExoPlayer)',
   HtmlVideoBackend _ => 'HTML5 (browser)',
-  AetherBackend _ => 'AetherEngine',
+  AetherBackend _ || NativeApplePlayerBackend _ => 'AetherEngine',
   MediaKitPlayerBackend _ => 'media_kit (libmpv)',
   _ => null,
 };

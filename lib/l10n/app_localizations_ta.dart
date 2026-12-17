@@ -2327,6 +2327,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get unknown => 'தெரியவில்லை';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'பின்னணி தகவல்';
 
   @override
@@ -3137,7 +3143,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -5047,7 +5053,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'கருவிப்பட்டியில் நூலகங்களைக் காட்டு';
+  String get showLibrariesInButton => 'கருவிப்பட்டியில் நூலகங்களைக் காட்டு';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';
@@ -16283,6 +16289,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get playlistSortOptions => 'பிளேலிஸ்ட் வரிசை விருப்பங்கள்';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'வரிசையை மீட்டமை';
 
   @override
@@ -16889,16 +16905,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -17668,6 +17674,21 @@ class AppLocalizationsTa extends AppLocalizations {
       'Player routing, external players, and mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
 
@@ -18227,10 +18248,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get settingsApplePlayerUi => 'Video player';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -18331,7 +18348,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S${season}E$episode)';
+    return 'Same episode (S$season:E$episode)';
   }
 
   @override
@@ -20403,4 +20420,28 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

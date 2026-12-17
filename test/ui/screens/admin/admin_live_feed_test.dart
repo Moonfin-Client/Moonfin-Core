@@ -17,6 +17,14 @@ class _FailingTasksApi extends Fake implements AdminTasksApi {
       Future.error(Exception('offline'));
 }
 
+class _TasksApi extends Fake implements AdminTasksApi {
+  @override
+  Future<List<Map<String, dynamic>>> getTasks({bool? isHidden}) async => [
+    {'Id': 'scan', 'Name': 'Bibliothek scannen', 'Category': 'Bibliothek'},
+    {'Id': 'lyrics', 'Name': 'Fehlende Songtexte', 'Category': 'Bibliothek'},
+  ];
+}
+
 class _FakeSocket implements ServerWebSocketClient {
   final _messages = StreamController<ServerWebSocketMessage>.broadcast();
   final _connections = StreamController<void>.broadcast();
@@ -85,5 +93,32 @@ void main() {
     final tasks = container.read(adminTasksProvider);
     expect(tasks.hasError, isFalse);
     expect(tasks.value?.single.id, 'scan');
+  });
+
+  test('a push keeps the names and order from the first load', () async {
+    final client = GetIt.instance<MediaServerClient>();
+    when(() => client.adminTasksApi).thenReturn(_TasksApi());
+    final sub = container.listen(adminTasksProvider, (_, _) {});
+    addTearDown(sub.close);
+    await pumpEventQueue();
+
+    socket.push(const ScheduledTasksInfoMessage([
+      {'Id': 'lyrics', 'Name': 'Download missing lyrics', 'Category': 'Library'},
+      {
+        'Id': 'scan',
+        'Name': 'Scan Media Library',
+        'Category': 'Library',
+        'State': 'Running',
+      },
+      {'Id': 'new', 'Name': 'New task', 'Category': 'Library'},
+    ]));
+    await pumpEventQueue();
+
+    final tasks = container.read(adminTasksProvider).value!;
+    expect(tasks.map((t) => t.id), ['scan', 'lyrics', 'new']);
+    expect(tasks.first.name, 'Bibliothek scannen');
+    expect(tasks.first.category, 'Bibliothek');
+    expect(tasks.first.state, 'Running');
+    expect(tasks.last.name, 'New task');
   });
 }

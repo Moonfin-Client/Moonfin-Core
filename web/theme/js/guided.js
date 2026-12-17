@@ -203,6 +203,8 @@ function colorFollowers(g){
   const old=rpath(g.path);
   if(typeof old!=='string') return [];
   const rgb=hex2rgb(old);
+  // Tokens in the accent's own color are the accent's, even while the second accent shares it.
+  if(g.path==='colors.accentSecondary'&&typeof ST.colors.accent==='string'&&hex2rgb(ST.colors.accent)===rgb) return [];
   let paths=g.follow.slice();
   if(g.glows){
     (ST.borders.focusGlow||[]).forEach((_,i)=>paths.push(`borders.focusGlow.${i}.color`));
@@ -227,7 +229,7 @@ function applyColor(i,rgb,alpha){
   const ch=(h,k)=>parseInt(argb(h).slice(2+k*2,4+k*2),16);
   const hex2=n=>Math.max(0,Math.min(255,n)).toString(16).padStart(2,'0').toUpperCase();
   const keepA=hex2a(d.old);
-  spath(g.path,rgb_a_to_hex(rgb,alpha!=null?alpha:(keepA||255)));
+  spath(g.path,rgb_a_to_hex(rgb,alpha!=null?alpha:keepA));
   d.follow.forEach(([p,v])=>spath(p,rgb_a_to_hex(rgb,hex2a(v))));
   const delta=[0,1,2].map(k=>ch(rgb,k)-ch(d.old,k));
   d.shade.forEach(([p,v])=>spath(p,'#'+hex2(hex2a(v))+[0,1,2].map(k=>hex2(ch(v,k)+delta[k])).join('')));
@@ -272,6 +274,8 @@ function onTouch(key,on){
 }
 function onNavSurface(v){
   ST.navSurface=v;
+  // Export fills the old flag in again, so it can't disagree with the new pick.
+  delete ST.transparentNavbarSurface;
   refresh(); queuePersist();
 }
 function onFocusEffect(v){

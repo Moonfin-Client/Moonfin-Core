@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/key_event_utils.dart';
 import '../../../util/focus/scroll_utils.dart';
+import '../staggered_build.dart';
 import 'hub_focus_memory.dart';
 import 'row_glide.dart';
 
@@ -124,6 +125,10 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   Ticker? _glideTicker;
   Duration _glideLastTick = Duration.zero;
 
+  /// Only the cards a row arrives with are staggered. One scrolled to later
+  /// comes in alone and builds right away.
+  bool _arriving = true;
+
   @override
   void initState() {
     super.initState();
@@ -136,6 +141,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     widget.glide?.reset(_focusedIndex);
     _syncItemKeys();
     _focusNode.addListener(_onRowFocusChange);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _arriving = false);
   }
 
   @override
@@ -506,6 +512,8 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
             item: widget.items[index],
             focusedIndex: _focusedIndexNotifier,
             rowHasFocus: _hasRowFocusNotifier,
+            stagger: _arriving,
+            width: widget.itemExtentOf?.call(index) ?? widget.itemExtent,
             builder: widget.itemBuilder,
           ),
         ),
@@ -523,6 +531,8 @@ class _RowItem<T> extends StatefulWidget {
     required this.item,
     required this.focusedIndex,
     required this.rowHasFocus,
+    required this.stagger,
+    required this.width,
     required this.builder,
   });
 
@@ -530,6 +540,10 @@ class _RowItem<T> extends StatefulWidget {
   final T item;
   final ValueListenable<int> focusedIndex;
   final ValueListenable<bool> rowHasFocus;
+  final bool stagger;
+
+  /// The room the card takes while it waits its turn to build.
+  final double width;
   final LockedFocusItemBuilder<T> builder;
 
   @override
@@ -576,6 +590,10 @@ class _RowItemState<T> extends State<_RowItem<T>> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, widget.item, widget.index, _isFocused);
+  Widget build(BuildContext context) => StaggeredBuild(
+    stagger: widget.stagger,
+    placeholder: SizedBox(width: widget.width),
+    builder: (context) =>
+        widget.builder(context, widget.item, widget.index, _isFocused),
+  );
 }

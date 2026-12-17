@@ -3329,8 +3329,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Visa bibliotek i verktygsfältet",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Visa bibliotek i verktygsfältet",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navigeringsfältets opacitet",
@@ -17483,10 +17483,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Apples inbyggda spelare har ingen knapp för casting eller PiP, och rotationslåset fungerar endast i Live TV",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Standard",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"
@@ -20813,5 +20809,77 @@
     "avatarPickerNow": "Nu",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "avatarPickerTitle": "Välj en profilbild",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerSubtitle": "Detta blir din profilbild på den här servern.",
+    "@avatarPickerSubtitle": {
+        "description": "Line under the title of the avatar picker"
+    },
+    "avatarPickerAnimals": "Djur",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "Använd den här profilbilden",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "Profilbild uppdaterad",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerUploadPhoto": "Ladda upp ett foto",
+    "@avatarPickerUploadPhoto": {
+        "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+    },
+    "avatarPickerNew": "Ny",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "avatarPickerYourPicture": "Din bild nu",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "Behåll din nuvarande bild",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "unknownCodec": "Okänd kodek",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Favoritfilmer",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Favoritserier",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Favoritavsnitt",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Favoritpersoner",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Favoritartister",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Favoritmusikvideor",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Favoritalbum",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Favoritlåtar",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }

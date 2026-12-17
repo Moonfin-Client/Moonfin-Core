@@ -39,11 +39,6 @@ class _VideoPlaybackScreen extends StatelessWidget {
                 EnumPreferenceTile<ApplePlayerUi>(
                   preference: UserPreferences.applePlayerUi,
                   title: l10n.settingsApplePlayerUi,
-                  // The description lists what the native player lacks on a
-                  // phone or tablet, which doesn't hold on a television.
-                  description: PlatformDetection.isAppleTV
-                      ? null
-                      : l10n.settingsApplePlayerUiDescription,
                   icon: Icons.smart_display_outlined,
                   labelOf: (v) => switch (v) {
                     ApplePlayerUi.flutter => l10n.settingsApplePlayerUiStandard,
@@ -61,11 +56,7 @@ class _VideoPlaybackScreen extends StatelessWidget {
                 title: l10n.playerZoomMode,
                 description: l10n.settingsPlayerZoomDescription,
                 icon: Icons.zoom_out_map,
-                labelOf: (v) => switch (v) {
-                  ZoomMode.fit => l10n.fit,
-                  ZoomMode.autoCrop => l10n.autoCrop,
-                  ZoomMode.stretch => l10n.stretch,
-                },
+                labelOf: (v) => zoomModeLabel(l10n, v),
               ),
               if (PlatformDetection.isIOS)
                 SwitchPreferenceTile(

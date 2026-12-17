@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_library.dart';
 import 'package:moonfin/data/models/media_bar_slide_item.dart';
+import 'package:moonfin/data/repositories/user_views_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -14,6 +17,8 @@ import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/preview_screen.dart';
+
+class _Views extends Mock implements UserViewsRepository {}
 
 /// Items with no artwork URLs, so every image resolves to the placeholder and
 /// nothing touches the network. The layout code runs exactly the same either
@@ -65,6 +70,32 @@ void main() {
     await GetIt.instance.unregister<UserPreferences>();
   });
 
+  test('loading the same libraries again redraws nothing', () async {
+    AggregatedLibrary library(String name) => AggregatedLibrary(
+      id: 'id',
+      name: name,
+      collectionType: 'movies',
+      serverId: 'server',
+    );
+    final views = _Views();
+    GetIt.instance.registerSingleton<UserViewsRepository>(views);
+    addTearDown(() => GetIt.instance.unregister<UserViewsRepository>());
+    addTearDown(() => SetupPreviewData.libraries.value = const []);
+    var redraws = 0;
+    void count() => redraws++;
+    SetupPreviewData.libraries.addListener(count);
+    addTearDown(() => SetupPreviewData.libraries.removeListener(count));
+
+    when(views.getUserViews).thenAnswer((_) async => [library('Films')]);
+    await SetupPreviewData.loadLibraries();
+    await SetupPreviewData.loadLibraries();
+    expect(redraws, 1);
+
+    when(views.getUserViews).thenAnswer((_) async => [library('Movies')]);
+    await SetupPreviewData.loadLibraries();
+    expect(redraws, 2);
+  });
+
   Future<void> pumpPreview(WidgetTester tester, Widget preview) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -105,6 +136,8 @@ void main() {
       'item1',
     ]);
     expect(ids(SetupPreviewData.keepDrawn(const [], reloaded)), ids(reloaded));
+    // Turning the bar off empties it, and the rows still need titles to draw.
+    expect(ids(SetupPreviewData.keepDrawn(drawn, const [])), ids(drawn));
   });
 
   testWidgets('a show in the detail preview follows the Show switch only', (
@@ -127,6 +160,28 @@ void main() {
     await prefs.set(UserPreferences.hideDetailsMediaDescriptionShow, true);
     await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
     expect(find.text('What the show is about'), findsNothing);
+  });
+
+  testWidgets('a movie follows the old description switch until its own is set', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    SetupPreviewData.debugOverride = ValueNotifier([
+      const MediaBarSlideItem(
+        itemId: 'film',
+        serverId: 'server',
+        title: 'Sample Film',
+        overview: 'What the film is about',
+        itemType: 'Movie',
+      ),
+    ]);
+    await prefs.set(UserPreferences.hideDetailsMediaDescription, true);
+    await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
+    expect(find.text('What the film is about'), findsNothing);
+
+    await prefs.set(UserPreferences.hideDetailsMediaDescriptionMovie, false);
+    await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
+    expect(find.text('What the film is about'), findsOneWidget);
   });
 
   testWidgets('an iPad previews at its own size, not a phone\'s', (

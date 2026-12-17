@@ -3329,8 +3329,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Bibliotheken in der Symbolleiste anzeigen",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Bibliotheken in der Symbolleiste anzeigen",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navigationsleisten-Transparenz",
@@ -17319,10 +17319,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Der native Player im Apple-Stil hat keine Cast- oder Bild-in-Bild-Schaltfläche, und seine Drehsperre gibt es nur bei Live-TV",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Standard",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"
@@ -21492,5 +21488,41 @@
                 "type": "int"
             }
         }
+    },
+    "unknownCodec": "Unbekannter Codec",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Lieblingsfilme",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Lieblingsserien",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Lieblingsepisoden",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Lieblingspersonen",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Lieblingskünstler",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Lieblingsmusikvideos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Lieblingsalben",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Lieblingstitel",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }

@@ -41,6 +41,9 @@ abs_files += [
   File.join(tvos_runner, 'Playback', 'ChannelCarousel.swift'),
   File.join(tvos_runner, 'Playback', 'ChannelCarouselOverlay.swift'),
   File.join(tvos_runner, 'Playback', 'EpisodeBrowser.swift'),
+  File.join(tvos_runner, 'Playback', 'PlaybackStatsOverlay.swift'),
+  File.join(tvos_runner, 'Playback', 'PlayerPanelModels.swift'),
+  File.join(tvos_runner, 'Playback', 'PlayerShared.swift'),
   File.join(tvos_runner, 'Playback', 'WatchPartyOverlay.swift'),
   File.join(tvos_runner, 'Playback', 'MoonfinTvosStubs.swift'),
 ].select { |f| File.exist?(f) }

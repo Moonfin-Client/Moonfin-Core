@@ -780,16 +780,21 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
       SliverToBoxAdapter(child: SettingsSectionHeader(l10n.disabled)),
       for (final MapEntry(key: category, value: rows) in groups.entries) ...[
         SliverToBoxAdapter(
-          child: _SectionGroupHeader(
+          child: SettingsPreviewReporter(
             key: ValueKey('group_$category'),
-            focusNode: _groupHeaderNode(category),
-            label: _groupLabel(category, l10n),
-            count: rows.length,
-            open: _openGroups.contains(category),
-            autofocus: !hasEnabledRows && category == groups.firstKey(),
-            onToggle: () => setState(() {
-              if (!_openGroups.remove(category)) _openGroups.add(category);
-            }),
+            describe: () => SettingsPreviewEntry(
+              title: _groupLabel(category, l10n),
+            ),
+            child: _SectionGroupHeader(
+              focusNode: _groupHeaderNode(category),
+              label: _groupLabel(category, l10n),
+              count: rows.length,
+              open: _openGroups.contains(category),
+              autofocus: !hasEnabledRows && category == groups.firstKey(),
+              onToggle: () => setState(() {
+                if (!_openGroups.remove(category)) _openGroups.add(category);
+              }),
+            ),
           ),
         ),
         if (_openGroups.contains(category))
@@ -3402,7 +3407,6 @@ class _SectionGroupHeader extends StatefulWidget {
   final VoidCallback onToggle;
 
   const _SectionGroupHeader({
-    super.key,
     required this.focusNode,
     required this.label,
     required this.count,
@@ -3525,22 +3529,14 @@ String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) =>
       HomeSectionType.audioArtists => l10n.artists,
       HomeSectionType.audioAlbums => l10n.albums,
       HomeSectionType.audioPlaylists => l10n.audioPlaylists,
-      HomeSectionType.favoriteMovies =>
-        'Favorite ${FavoriteTypeFilter.movie.displayName}',
-      HomeSectionType.favoriteSeries =>
-        'Favorite ${FavoriteTypeFilter.series.displayName}',
-      HomeSectionType.favoriteEpisodes =>
-        'Favorite ${FavoriteTypeFilter.episode.displayName}',
-      HomeSectionType.favoritePeople =>
-        'Favorite ${FavoriteTypeFilter.person.displayName}',
-      HomeSectionType.favoriteArtists =>
-        'Favorite ${FavoriteTypeFilter.musicArtist.displayName}',
-      HomeSectionType.favoriteMusicVideos =>
-        'Favorite ${FavoriteTypeFilter.musicVideo.displayName}',
-      HomeSectionType.favoriteAlbums =>
-        'Favorite ${FavoriteTypeFilter.musicAlbum.displayName}',
-      HomeSectionType.favoriteSongs =>
-        'Favorite ${FavoriteTypeFilter.audio.displayName}',
+      HomeSectionType.favoriteMovies => l10n.favoriteMoviesRow,
+      HomeSectionType.favoriteSeries => l10n.favoriteSeriesRow,
+      HomeSectionType.favoriteEpisodes => l10n.favoriteEpisodesRow,
+      HomeSectionType.favoritePeople => l10n.favoritePeopleRow,
+      HomeSectionType.favoriteArtists => l10n.favoriteArtistsRow,
+      HomeSectionType.favoriteMusicVideos => l10n.favoriteMusicVideosRow,
+      HomeSectionType.favoriteAlbums => l10n.favoriteAlbumsRow,
+      HomeSectionType.favoriteSongs => l10n.favoriteSongsRow,
       HomeSectionType.collections => l10n.collections,
       HomeSectionType.genres => l10n.genres,
       HomeSectionType.studios => l10n.studios,

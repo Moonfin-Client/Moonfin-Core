@@ -104,7 +104,8 @@ enum RowOptionsGroup {
     'pref_favorites_row_sort_order' => favorites,
     'pref_display_genres_rows' ||
     'pref_genres_row_sort_by' ||
-    'pref_genres_row_sort_order' => genres,
+    'pref_genres_row_sort_order' ||
+    'pref_genres_row_item_filter' => genres,
     'pref_display_playlists_rows' ||
     'pref_playlists_row_sort_by' ||
     'pref_playlists_row_sort_order' => playlists,
@@ -122,15 +123,53 @@ enum RowOptionsGroup {
 /// the sample rows can't show it.
 bool drawsHomeRows(String? key) =>
     key != null &&
-    (key.startsWith(homeRowsPreviewKeyPrefix) || _homeRowsKeys.contains(key));
+    (key.startsWith(homeRowsPreviewKeyPrefix) ||
+        _homeRowsKeys.contains(key) ||
+        _sectionsByKey.containsKey(key));
+
+const _sinceYouWatchedSections = {
+  HomeSectionType.sinceYouWatched1,
+  HomeSectionType.sinceYouWatched2,
+  HomeSectionType.sinceYouWatched3,
+  HomeSectionType.sinceYouWatched4,
+  HomeSectionType.sinceYouWatched5,
+};
+
+/// The sections each of these settings fills, turns on or merges.
+const _sectionsByKey = <String, Set<HomeSectionType>>{
+  'pref_merge_continue_watching_next_up': {
+    HomeSectionType.resume,
+    HomeSectionType.nextUp,
+  },
+  'pref_next_up_max_days': {HomeSectionType.nextUp},
+  'pref_merge_recent_rows_by_type': {
+    HomeSectionType.latestMedia,
+    HomeSectionType.recentlyReleased,
+  },
+  'pref_hide_watched_in_recent_rows': {
+    HomeSectionType.latestMedia,
+    HomeSectionType.recentlyReleased,
+  },
+  'recently_released_series_type': {HomeSectionType.recentlyReleased},
+  'pref_display_rewatch_row': {HomeSectionType.rewatch},
+  'pref_rewatch_sort_by': {HomeSectionType.rewatch},
+  'pref_rewatch_include_movies': {HomeSectionType.rewatch},
+  'pref_rewatch_include_shows': {HomeSectionType.rewatch},
+  'pref_rewatch_include_collections': {HomeSectionType.rewatch},
+  'pref_display_since_you_watched_rows': _sinceYouWatchedSections,
+  'pref_since_you_watched_source': _sinceYouWatchedSections,
+  'pref_since_you_watched_source_type': _sinceYouWatchedSections,
+  'pref_since_you_watched_source_item': _sinceYouWatchedSections,
+  'pref_since_you_watched_num_rows': _sinceYouWatchedSections,
+  'pref_since_you_watched_include_watched': _sinceYouWatchedSections,
+  'seasonal_row_enabled': {HomeSectionType.seasonal},
+  'seasonal_row_country': {HomeSectionType.seasonal},
+  'seasonal_row_all_year': {HomeSectionType.seasonal},
+  'seasonal_row_hidden_holidays': {HomeSectionType.seasonal},
+};
 
 const _homeRowsKeys = {
   'home_sections_config',
-  'pref_merge_continue_watching_next_up',
-  'pref_merge_recent_rows_by_type',
-  'pref_display_rewatch_row',
-  'pref_display_since_you_watched_rows',
-  'seasonal_row_enabled',
   'pref_hide_home_watch_progress',
   'pref_hide_home_unwatched_count',
   'pref_watched_indicator_behavior',
@@ -167,11 +206,16 @@ String? _homeRowsPreviewRow(String? key, List<HomeSectionConfig> configs) {
 /// visit. Every Row Options change reloads Home behind Settings, and a list
 /// caught mid-reload is placeholders and fresh random artwork, so the rows
 /// around the edited ones come from here and don't move. It's taken again
-/// when the rows Home shows change (Rows, Kids Mode, Multi-Server, the
-/// merges, the Display switches).
+/// when a setting in [_layoutOf] changes what Home shows, and once more after
+/// Home has reloaded for it.
 class _HomeSnapshot {
   final String layout;
   final List<HomeRow> rows;
+
+  /// The list [rows] came from, until Home is known to have reloaded for
+  /// [layout]. A setting is saved just before that reload starts, so a
+  /// snapshot taken in between has the new layout and the old rows.
+  final List<HomeRow>? unconfirmed;
 
   /// The sort each group's rows were loaded with, so only a request for that
   /// same sort is filled from [rows].
@@ -185,6 +229,7 @@ class _HomeSnapshot {
   _HomeSnapshot._(
     this.layout,
     this.rows,
+    this.unconfirmed,
     this.sorts,
     this.multiServer,
     this.complete,
@@ -201,6 +246,21 @@ class _HomeSnapshot {
     prefs.get(UserPreferences.hideWatchedInRecentRows),
     prefs.get(UserPreferences.displayRewatchRow),
     prefs.get(UserPreferences.displaySinceYouWatchedRows),
+    prefs.get(UserPreferences.nextUpMaxDays),
+    prefs.get(UserPreferences.recentlyReleasedSeriesType),
+    prefs.get(UserPreferences.rewatchSortBy),
+    prefs.get(UserPreferences.rewatchIncludeMovies),
+    prefs.get(UserPreferences.rewatchIncludeShows),
+    prefs.get(UserPreferences.rewatchIncludeCollections),
+    prefs.get(UserPreferences.sinceYouWatchedSource),
+    prefs.get(UserPreferences.sinceYouWatchedSourceType),
+    prefs.get(UserPreferences.sinceYouWatchedSourceItem),
+    prefs.get(UserPreferences.sinceYouWatchedNumRows),
+    prefs.get(UserPreferences.sinceYouWatchedIncludeWatched),
+    prefs.get(UserPreferences.seasonalRowCountry),
+    prefs.get(UserPreferences.seasonalRowAllYear),
+    prefs.get(UserPreferences.seasonalRowHiddenHolidays),
+    prefs.get(UserPreferences.genresRowItemFilter),
     for (final group in RowOptionsGroup.values) prefs.get(group.display),
   ].join('|');
 
@@ -210,22 +270,28 @@ class _HomeSnapshot {
   ) {
     final layout = _layoutOf(prefs);
     final taken = _byController[controller];
-    if (taken != null && taken.layout == layout) return taken;
-    final viewModel = GetIt.instance.isRegistered<HomeViewModel>()
-        ? GetIt.instance<HomeViewModel>()
-        : null;
+    final viewModel = _homeViewModel;
     final home = viewModel?.rows ?? const <HomeRow>[];
+    final loading = viewModel == null || _loadingHome(viewModel);
+    final sameLayout = taken?.layout == layout;
+    if (taken != null &&
+        sameLayout &&
+        (loading ||
+            taken.unconfirmed == null ||
+            identical(taken.unconfirmed, home))) {
+      return taken;
+    }
     final loaded = [
       for (final row in home)
         if (!row.isLoading && row.items.isNotEmpty) row,
     ];
     // Rows far down Home stay placeholders until Home scrolls near them, so
     // Home counts as loaded once its own load is done, whatever they show.
-    final complete =
-        viewModel != null && !viewModel.isLoading && loaded.isNotEmpty;
+    final complete = !loading && loaded.isNotEmpty;
     final snapshot = _HomeSnapshot._(
       layout,
       loaded,
+      taken == null || sameLayout ? null : home,
       {
         for (final group in RowOptionsGroup.values)
           group: (prefs.get(group.sortBy), prefs.get(group.sortOrder)),
@@ -239,6 +305,16 @@ class _HomeSnapshot {
     return snapshot;
   }
 }
+
+HomeViewModel? get _homeViewModel =>
+    GetIt.instance.isRegistered<HomeViewModel>()
+    ? GetIt.instance<HomeViewModel>()
+    : null;
+
+/// Whether [home] is still loading. A merged Continue Watching loads on its
+/// own and arrives after Home says it's done.
+bool _loadingHome(HomeViewModel home) =>
+    home.isLoading || home.rows.any((r) => r.id == 'resume' && r.isLoading);
 
 /// What the preview draws for a Row Options setting.
 class _Plan {
@@ -299,8 +375,27 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
   PreviewRowSamples? _samples;
   Set<PreviewRowQuery> _asked = const {};
 
+  final HomeViewModel? _home = _homeViewModel;
+  bool _homeLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _homeLoading = _home != null && _loadingHome(_home);
+    _home?.addListener(_onHome);
+  }
+
+  /// Saving a row setting reloads Home behind Settings, and its new rows are
+  /// only there to draw once that's done.
+  void _onHome() {
+    final loading = _loadingHome(_home!);
+    if (_homeLoading && !loading) setState(() {});
+    _homeLoading = loading;
+  }
+
   @override
   void dispose() {
+    _home?.removeListener(_onHome);
     // Nothing is drawn any more, so a fetch still waiting to start needn't,
     // unless another preview has asked for something since.
     _samples?.forget(_asked);
@@ -514,6 +609,10 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
     if (group == null && !snapshot.complete) return null;
     final multiServer = prefs.get(UserPreferences.enableMultiServerLibraries);
     final serverId = PreviewRowSamples.activeServerId;
+    final genresFilter = previewValue(
+      context,
+      UserPreferences.genresRowItemFilter,
+    );
     final queries = <HomeSectionType, PreviewRowQuery>{};
     for (final config in configs) {
       final owner = config.isBuiltin
@@ -524,6 +623,7 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
         section: config.type,
         sortBy: previewValue(context, owner.sortBy),
         sortOrder: previewValue(context, owner.sortOrder),
+        genresFilter: genresFilter,
         multiServer: multiServer,
         serverId: serverId,
       );
@@ -531,6 +631,7 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
       // Home's rows are only good for the sort Home loaded them with.
       if (snapshot.complete &&
           (query.sortBy, query.sortOrder) == snapshot.sorts[owner] &&
+          genresFilter == prefs.get(UserPreferences.genresRowItemFilter) &&
           multiServer == snapshot.multiServer) {
         final loaded = snapshot.rows.firstWhereOrNull(
           (row) =>
@@ -583,8 +684,7 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
     if (groupLoading) return null;
     if (group == null) {
       if (rows.isEmpty) return _Plan.home();
-      final target = _rowShowing(widget.focusedKey, configs);
-      focusedAt = target == null ? 0 : math.max(0, rows.indexWhere(target));
+      focusedAt = math.max(0, _rowShowing(widget.focusedKey, rows, configs));
     } else if (focusedAt < 0) {
       return _Plan.home(
         group: group,
@@ -613,31 +713,63 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
   }
 }
 
-/// What the Home setting [key] changes on a row, so the preview brings the
-/// first such row into focus. Null for a setting that shows on any row.
-bool Function(HomeRow row)? _rowShowing(
+/// The first of [rows] the Home setting [key] changes, for the preview to
+/// bring into focus. Below zero for a setting that shows on any row, and when
+/// no row has anything for it.
+int _rowShowing(
   String? key,
+  List<HomeRow> rows,
   List<HomeSectionConfig> configs,
 ) {
   // A row's own settings bring its first row into focus. Recently Added
   // makes a row for each library, all from one section.
   final id = _homeRowsPreviewRow(key, configs);
+  HomeSectionConfig? configOf(HomeRow row) =>
+      HomeViewModel.sectionConfigForRow(row, configs);
   if (id != null) {
-    return (row) =>
-        HomeViewModel.sectionConfigForRow(row, configs)?.stableId == id;
+    return rows.indexWhere((row) => configOf(row)?.stableId == id);
   }
-  final bool Function(AggregatedItem item)? shows = switch (key) {
-    'pref_hide_home_watch_progress' => (i) => showsProgressBar(
-      i.playedPercentage,
-    ),
-    'pref_hide_home_unwatched_count' => (i) => (i.unplayedItemCount ?? 0) > 0,
-    'pref_watched_indicator_behavior' =>
-      (i) => i.isPlayed || (i.unplayedItemCount ?? 0) > 0,
-    'pref_media_type_badge_behavior' => (i) => i.seerrMediaType != null,
-    'pref_enable_series_thumbnails' => (i) => i.type == 'Episode',
-    _ => null,
+  final sections = _sectionsByKey[key];
+  if (sections != null) {
+    bool changes(HomeRow row) => sections.contains(configOf(row)?.type);
+    // Recently Released makes a row for each library, and this only changes
+    // the shows.
+    if (key == 'recently_released_series_type') {
+      final shows = rows.indexWhere(
+        (row) =>
+            changes(row) &&
+            row.items.any(
+              (i) => const {'Series', 'Season', 'Episode'}.contains(i.type),
+            ),
+      );
+      if (shows >= 0) return shows;
+    }
+    return rows.indexWhere(changes);
+  }
+  // Only the cards on screen count, or the row picked could keep what the
+  // setting changes past its edge.
+  int having(List<bool Function(AggregatedItem item)> shows) =>
+      rows.indexWhere((row) => shows.every(row.items.take(6).any));
+  bool counted(AggregatedItem i) => (i.unplayedItemCount ?? 0) > 0;
+  bool played(AggregatedItem i) => i.isPlayed;
+  return switch (key) {
+    'pref_hide_home_watch_progress' => having([
+      (i) => showsProgressBar(i.playedPercentage),
+    ]),
+    'pref_hide_home_unwatched_count' => having([counted]),
+    // The choices treat a check mark and a count differently, so a row with
+    // both tells them apart.
+    'pref_watched_indicator_behavior' => [
+      having([counted, played]),
+      having([counted]),
+      having([played]),
+    ].firstWhere((at) => at >= 0, orElse: () => -1),
+    'pref_media_type_badge_behavior' => having([
+      (i) => i.seerrMediaType != null,
+    ]),
+    'pref_enable_series_thumbnails' => having([(i) => i.type == 'Episode']),
+    _ => -1,
   };
-  return shows == null ? null : (row) => row.items.any(shows);
 }
 
 /// Watching on MDBList puts each title on its card, so Home draws no label
@@ -940,8 +1072,8 @@ class _HomeFrame {
   /// The server's artwork for [item], the way Home asks for it.
   ImageApi? _apiFor(AggregatedItem item) {
     try {
-      if (GetIt.instance.isRegistered<HomeViewModel>()) {
-        return GetIt.instance<HomeViewModel>().imageApiForServer(item.serverId);
+      if (_homeViewModel case final home?) {
+        return home.imageApiForServer(item.serverId);
       }
       if (GetIt.instance.isRegistered<RowDataSource>()) {
         return GetIt.instance<RowDataSource>().imageApi;

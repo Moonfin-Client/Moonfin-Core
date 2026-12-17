@@ -409,12 +409,9 @@ void registerPlaybackModule() {
     // though on macOS media_kit itself stays for trailers and theme music.
     iosBackend = AetherBackend(prefs);
     _getIt.registerSingleton<AetherBackend>(iosBackend);
-    if (PlatformDetection.isIOS) {
-      // Backs the native player option, which plays video through the player
-      // the Apple TV app uses. It sits idle until a video picks it.
-      nativeApplePlayerBackend = NativeApplePlayerBackend(prefs);
-      _getIt.registerSingleton<NativeApplePlayerBackend>(nativeApplePlayerBackend);
-    }
+    // Backs the native player. It sits idle until a video picks it.
+    nativeApplePlayerBackend = NativeApplePlayerBackend(prefs);
+    _getIt.registerSingleton<NativeApplePlayerBackend>(nativeApplePlayerBackend);
   } else {
     backend = MediaKitPlayerBackend(prefs);
     _getIt.registerSingleton<MediaKitPlayerBackend>(backend);

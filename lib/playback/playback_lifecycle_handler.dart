@@ -249,7 +249,10 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
           startPosition: staleClaim.position,
           freshResolution: true,
         );
-        if (!staleClaim.wasPlaying && _manager.state.isPlaying) {
+        // Next Up can have moved on while this one was reopening.
+        if (!staleClaim.wasPlaying &&
+            identical(_manager.queueService.currentItem, staleClaim.item) &&
+            _manager.state.isPlaying) {
           await _manager.pause();
         }
       } catch (_) {

@@ -41,6 +41,7 @@ import 'preference/user_preferences.dart';
 import 'preview/preview_session.dart';
 import 'syncplay/syncplay_manager.dart';
 import 'ui/navigation/app_router.dart';
+import 'ui/navigation/back_chain.dart';
 import 'ui/navigation/deferred_route_pop.dart';
 import 'ui/navigation/deep_link_navigator.dart';
 import 'ui/navigation/destinations.dart';
@@ -66,6 +67,7 @@ import 'ui/screensaver/screensaver_controller.dart';
 import 'ui/screensaver/screensaver_host.dart';
 import 'util/achievement_icons.dart';
 import 'util/app_exit.dart';
+import 'util/apple_tv_menu_handoff.dart';
 import 'util/focus/dpad_keys.dart';
 import 'util/focus/siri_remote_glide.dart';
 import 'util/fullscreen_helper.dart';
@@ -565,6 +567,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
       _onRouterStateChanged();
     }
     WidgetsBinding.instance.addObserver(this);
+    if (PlatformDetection.isAppleTV) AppleTvMenuHandoff.install(_menuLeavesApp);
     if (_restoresWindowFocus) FocusManager.instance.addListener(_rememberFocus);
     if (PlatformDetection.isDesktop) {
       final prefs = GetIt.instance<UserPreferences>();
@@ -685,15 +688,18 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     return false;
   }
 
-  /// The admin area's group tabs and a kids ask opened from its notification
-  /// replace the router's stack, so they have nothing under them. Back there
-  /// goes home instead of offering to close the app.
-  bool _leaveStacklessPage() {
+  /// The admin area's group tabs, a kids ask and a page a link opened replace
+  /// the router's stack, so they have nothing under them. Back there goes home
+  /// instead of offering to close the app.
+  bool _isStacklessPage() {
     final path = appRouter.routerDelegate.currentConfiguration.uri.path;
-    if (!path.startsWith(Destinations.admin) &&
-        !path.startsWith('/kids-ask/')) {
-      return false;
-    }
+    return path.startsWith(Destinations.admin) ||
+        path.startsWith('/kids-ask/') ||
+        path == linkedStacklessPath;
+  }
+
+  bool _leaveStacklessPage() {
+    if (!_isStacklessPage()) return false;
     appRouter.go(Destinations.home);
     return true;
   }
@@ -753,32 +759,120 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     }
   }
 
-  @override
-  Future<bool> didPopRoute() async {
-    // The screensaver sits above the Time's up screen, so Back closes it first.
-    if (PlatformDetection.isTV && _screensaverController.dismissIfVisible()) {
-      return true;
-    }
-    if (TimesUpGate.isShowing()) return true;
-    if (DialogBackSuppressor.consume()) return true;
-    if (CustomTVTextField.closeTopKeyboard()) return true;
-    if (OverlaySheetController.closeTopSheet()) return true;
-    if (InlineBackInterceptor.handleBack()) return true;
-    if (_isPlayerRoute()) return false;
+  /// Whether Back would leave the app, whether Menu arrives as popRoute or as
+  /// a key. A pending [DialogBackSuppressor] mark doesn't count.
+  bool _menuLeavesApp() {
+    const popRoute = BackPress.popRoute();
+    const menuKey = BackPress.key();
+    return nextBackStep(_backState(popRoute, countSuppressor: false), popRoute) ==
+            BackStep.leaveApp &&
+        nextBackStep(_backState(menuKey), menuKey) == BackStep.leaveApp;
+  }
+
+  BackState _backState(BackPress press, {bool countSuppressor = true}) {
     final navigatorState = appRouter.routerDelegate.navigatorKey.currentState;
-    if (navigatorState == null) return false;
-    if (_hasPagelessRouteOnTop(navigatorState)) {
-      await navigatorState.maybePop();
-      return true;
-    }
-    if (!appRouter.canPop()) {
-      if (!_leaveStacklessPage() && !_exitDialogShowing) {
+    final focus = FocusManager.instance.primaryFocus;
+    final popup =
+        press.isKey ? openPopupFor(focus: focus, root: navigatorState) : null;
+    final editingText = press.isKey && _isEditingText();
+    return BackState(
+      isTV: PlatformDetection.isTV,
+      screensaverVisible: _screensaverController.visible.value,
+      timesUp: TimesUpGate.isShowing(),
+      suppressorPending: countSuppressor && DialogBackSuppressor.hasPending,
+      editingText: editingText,
+      keyboardOpen: CustomTVTextField.hasOpenKeyboard,
+      phoneKeyboardInset: press.fromRemote &&
+          editingText &&
+          View.of(context).viewInsets.bottom > 0,
+      sheetOpen: OverlaySheetController.hasOpenSheet,
+      hasInterceptors: InlineBackInterceptor.wouldHandleBack,
+      playerRoute: _isPlayerRoute(),
+      routeReadsBackKey: _routeReadsBackKey(),
+      hasNavigator: navigatorState != null,
+      pagelessOnTop: !press.isKey &&
+          navigatorState != null &&
+          _hasPagelessRouteOnTop(navigatorState),
+      popupOpen: popup != null,
+      focusInsidePopup: popup != null && focusIsInside(focus, popup.route),
+      canPop: appRouter.canPop(),
+      stackless: _isStacklessPage(),
+      exitDialogShowing: _exitDialogShowing,
+    );
+  }
+
+  /// What Back does next from here. Most steps close something in place
+  /// rather than pop a route.
+  BackStep _nextRoutePopAction(BackPress press) =>
+      nextBackStep(_backState(press), press);
+
+  /// Takes [step] and returns whether it consumed Back.
+  bool _runRoutePopAction(BackStep step, BackPress press) {
+    switch (step) {
+      case BackStep.dismissScreensaver:
+        _screensaverController.dismissIfVisible();
+        return true;
+      case BackStep.swallow:
+        return true;
+      case BackStep.consumeSuppressedPop:
+        DialogBackSuppressor.consume();
+        return true;
+      case BackStep.passThrough:
+        return false;
+      case BackStep.closeKeyboard:
+        CustomTVTextField.closeTopKeyboard();
+        if (press.androidGoBack) DialogBackSuppressor.markDismissed();
+        return true;
+      case BackStep.unfocusPhoneKeyboard:
+        FocusManager.instance.primaryFocus?.unfocus();
+        return true;
+      case BackStep.closeSheet:
+        OverlaySheetController.closeTopSheet();
+        return true;
+      case BackStep.runInterceptors:
+        if (InlineBackInterceptor.handleBack()) {
+          if (press.androidGoBack) DialogBackSuppressor.markDismissed();
+          return true;
+        }
+        final next =
+            nextBackStep(_backState(press), press, skipInterceptors: true);
+        return _runRoutePopAction(next, press);
+      case BackStep.popPageless:
+        final navigatorState =
+            appRouter.routerDelegate.navigatorKey.currentState;
+        if (navigatorState != null) unawaited(navigatorState.maybePop());
+        return true;
+      case BackStep.popPopup:
+        final popup = openPopupFor(
+          focus: FocusManager.instance.primaryFocus,
+          root: appRouter.routerDelegate.navigatorKey.currentState,
+        );
+        if (popup != null) unawaited(popup.navigator.maybePop());
+        if (press.androidGoBack) DialogBackSuppressor.markDismissed();
+        return true;
+      case BackStep.schedulePop:
+        scheduleRoutePop(appRouter, isMounted: () => mounted);
+        return true;
+      case BackStep.leaveStacklessPage:
+        appRouter.go(Destinations.home);
+        return true;
+      case BackStep.leaveApp:
+        // A Menu press that beat the handoff to tvOS; the next one leaves.
+        if (PlatformDetection.isAppleTV &&
+            AppleTvMenuHandoff.available &&
+            _menuLeavesApp()) {
+          return true;
+        }
         _exitDialogShowing = true;
         unawaited(_showExitConfirmation());
-      }
-      return true;
+        return true;
     }
-    return false;
+  }
+
+  @override
+  Future<bool> didPopRoute() async {
+    const press = BackPress.popRoute();
+    return _runRoutePopAction(_nextRoutePopAction(press), press);
   }
 
   /// A player is pushed over whichever tab launched it, so the router's uri
@@ -862,82 +956,14 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
         keys.contains(LogicalKeyboardKey.controlLeft) ||
         keys.contains(LogicalKeyboardKey.controlRight);
 
-    final isBackspace = key == LogicalKeyboardKey.backspace;
     if (key.isBackKey) {
-      // Nothing to go back to while the schedule is closed.
-      if (TimesUpGate.isShowing()) return true;
-      final fromRemote = GamepadKeySynthesizer.isRemote(event.physicalKey);
-      if (isBackspace && _isEditingText()) {
-        return false;
-      }
-      // Back with the on-screen keyboard up should dismiss the keyboard rather
-      // than navigate. This runs ahead of the focus tree and the field has no
-      // key handling of its own, so without it the route pops out from under
-      // an open keyboard.
-      if (CustomTVTextField.closeTopKeyboard()) {
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          DialogBackSuppressor.markDismissed();
-        }
-        return true;
-      }
-      // Dismiss a receiving phone's keyboard before leaving its page.
-      if (fromRemote &&
-          _isEditingText() &&
-          View.of(context).viewInsets.bottom > 0) {
-        FocusManager.instance.primaryFocus?.unfocus();
-        return true;
-      }
-      if (OverlaySheetController.closeTopSheet()) {
-        return true;
-      }
-      if (InlineBackInterceptor.handleBack()) {
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          DialogBackSuppressor.markDismissed();
-        }
-        return true;
-      }
-      final focus = FocusManager.instance.primaryFocus;
-      final popup = openPopupFor(
-        focus: focus,
-        root: appRouter.routerDelegate.navigatorKey.currentState,
+      final press = BackPress.key(
+        isBackspace: key == LogicalKeyboardKey.backspace,
+        fromRemote: GamepadKeySynthesizer.isRemote(event.physicalKey),
+        androidGoBack:
+            PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack,
       );
-      if (popup != null) {
-        // The focus tree sees every key after the handlers here, whatever they
-        // return, and a popup holding focus closes itself from there through
-        // its own back handler or the framework's dismiss action. Acting on it
-        // here as well would pop twice, so the handler only stands aside.
-        if (focusIsInside(focus, popup.route)) {
-          return false;
-        }
-        // Focus wandered out of the popup, so nothing else will close it.
-        unawaited(popup.navigator.maybePop());
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          DialogBackSuppressor.markDismissed();
-        }
-        return true;
-      }
-      if (_routeReadsBackKey()) {
-        return false;
-      }
-      if (appRouter.canPop()) {
-        // On Android the system also delivers popRoute via MethodChannel for the
-        // system back button (goBack). For other back-like keys (escape, browserBack),
-        // we must manually pop in Flutter even on Android.
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          return true;
-        }
-        scheduleRoutePop(appRouter, isMounted: () => mounted);
-      } else if (!_exitDialogShowing) {
-        // A server remote only navigates, it can't quit the app it's driving.
-        if (fromRemote) return true;
-        if (PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack) {
-          return true;
-        }
-        if (_leaveStacklessPage()) return true;
-        _exitDialogShowing = true;
-        unawaited(_showExitConfirmation());
-      }
-      return true;
+      return _runRoutePopAction(_nextRoutePopAction(press), press);
     }
 
     // ? and F1 list the keyboard shortcuts on every screen, trimmed to the
@@ -971,9 +997,8 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
 
   Future<void> _showExitConfirmation() async {
     try {
-      final shouldConfirm = GetIt.instance<UserPreferences>().get(
-        UserPreferences.confirmExit,
-      );
+      final shouldConfirm =
+          GetIt.instance<UserPreferences>().shouldConfirmExit;
       if (!shouldConfirm) {
         await AppExit.closeApp();
         return;
@@ -1219,6 +1244,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     with WidgetsBindingObserver {
   bool? _wasOnline;
   bool? _wasServerReachable;
+  bool _wasHidden = false;
   StreamSubscription<SyncPlayUiEvent>? _syncPlayEventsSub;
   StreamSubscription<String>? _downloadErrorSub;
   StreamSubscription<ChatThread>? _chatMessageSub;
@@ -1295,6 +1321,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     final coordinator = ref.read(syncPlayRuntimeCoordinatorProvider);
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
+      _wasHidden = true;
       coordinator.appDidEnterBackground();
       _backgroundAwareSession?.onAppBackgrounded();
     } else if (state == AppLifecycleState.resumed) {
@@ -1309,7 +1336,23 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
           GetIt.instance<RemoveWatchedService>().runForSignedInServer(),
         );
       }
+      // Desktop also resumes whenever its window gets focus back.
+      if (_wasHidden) {
+        _wasHidden = false;
+        _pullLatestSettings();
+      }
     }
+  }
+
+  void _pullLatestSettings() {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<PluginSyncService>() ||
+        !getIt.isRegistered<MediaServerClient>()) {
+      return;
+    }
+    unawaited(
+      getIt<PluginSyncService>().pullLatestSettings(getIt<MediaServerClient>()),
+    );
   }
 
   /// The session that drops its server websocket while backgrounded and idle.

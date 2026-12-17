@@ -55,5 +55,30 @@ void main() {
 
       expect(prefs.get(UserPreferences.themeMediaBarLayout), isFalse);
     });
+
+    test('an account that becomes active later gets its bar stamped from its '
+        'own screens value', () async {
+      SharedPreferences.setMockInitialValues({
+        'pref_last_server_id': 'srvA',
+        'pref_last_user_id': 'usrA',
+      });
+      final store = PreferenceStore();
+      await store.init();
+      await store.setBool('pref_theme_screen_layouts_srvA_usrA', true);
+      final prefs = UserPreferences(store);
+      // The constructor migration stamped the launch account's bar.
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
+
+      // Switch to account B. Its screens layout is on, but its bar key was
+      // never stamped, because the migration only ran for the launch account.
+      await store.setString('pref_last_server_id', 'srvB');
+      await store.setString('pref_last_user_id', 'usrB');
+      await store.setBool('pref_theme_screen_layouts_srvB_usrB', true);
+
+      // Reading B's bar stamps it from B's own screens value, not the bare
+      // default the launch account's stamp left behind.
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
+      expect(store.getBool('pref_theme_media_bar_layout_srvB_usrB'), isTrue);
+    });
   });
 }

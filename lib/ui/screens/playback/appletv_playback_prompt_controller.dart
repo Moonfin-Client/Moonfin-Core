@@ -26,6 +26,7 @@ class AppleTvQueueSnapshot {
     this.nextTitle = '',
     this.nextEpisodeInfo = '',
     this.nextImageUrl = '',
+    this.knowsNextAirDate = false,
   });
 
   final int currentIndex;
@@ -44,6 +45,9 @@ class AppleTvQueueSnapshot {
   final String nextTitle;
   final String nextEpisodeInfo;
   final String nextImageUrl;
+
+  /// Whether the host knows when the episode after this one airs.
+  final bool knowsNextAirDate;
 }
 
 /// Side effects the controller can request. The host wires these to the
@@ -54,6 +58,14 @@ abstract class AppleTvPromptCommands {
     required String title,
     required String episodeInfo,
     required String imageUrl,
+    required bool isMinimal,
+    required String countdownStyle,
+    required int timeoutMs,
+  });
+
+  /// The same card for an episode with nothing after it in the queue, saying
+  /// when the next one airs.
+  Future<void> showNextAirDate({
     required bool isMinimal,
     required String countdownStyle,
     required int timeoutMs,
@@ -157,36 +169,31 @@ class AppleTvPlaybackPromptController {
   }
 
   void _checkNextUp(Duration position, Duration duration) {
-    if (!_shouldShowNextUp()) return;
-
-    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     if (duration <= Duration.zero) return;
 
-    final remaining = duration - position;
+    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     final threshold = behavior == NextUpBehavior.extended
         ? const Duration(seconds: 1)
         : const Duration(milliseconds: 500);
+    if (duration - position > threshold) return;
 
-    final activeSegment = _segmentService()?.activeSegment;
-    final inOutro = activeSegment?.type == MediaSegmentType.outro;
-    if (inOutro && remaining > threshold) {
-      return;
-    }
-
-    if (remaining <= threshold) {
+    if (_shouldShowNextUp()) {
       _presentNextUp();
+    } else if (_shouldShowNextAirDate()) {
+      _presentNextAirDate();
     }
   }
 
+  bool get _mayShowCard =>
+      !_stillWatchingPending &&
+      !_isNextUpAdvancing &&
+      !_areSeekPromptsSuppressed() &&
+      _prefs.get(UserPreferences.nextUpBehavior) != NextUpBehavior.disabled &&
+      !_nextUpDismissed &&
+      !_showNextUp;
+
   bool _shouldShowNextUp() {
-    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
-    if (_stillWatchingPending ||
-        _areSeekPromptsSuppressed() ||
-        behavior == NextUpBehavior.disabled ||
-        _nextUpDismissed ||
-        _showNextUp) {
-      return false;
-    }
+    if (!_mayShowCard) return false;
 
     final snapshot = _queueSnapshot();
     if (snapshot.currentIsPreroll ||
@@ -195,6 +202,70 @@ class AppleTvPlaybackPromptController {
     }
 
     return _hasDistinctNext(snapshot);
+  }
+
+  bool _shouldShowNextAirDate() {
+    if (!_mayShowCard) return false;
+    final snapshot = _queueSnapshot();
+    return snapshot.knowsNextAirDate &&
+        !snapshot.currentIsPreroll &&
+        snapshot.repeatMode != RepeatMode.repeatOne &&
+        !_hasDistinctNext(snapshot);
+  }
+
+  void _presentNextAirDate() {
+    final timeoutMs = _prefs.get(UserPreferences.nextUpTimeout);
+    _openCard(
+      timeoutMs,
+      onTimeout: () => handleNextUpDismiss(unattended: true),
+    );
+    unawaited(
+      _commands.showNextAirDate(
+        isMinimal:
+            _prefs.get(UserPreferences.nextUpBehavior) ==
+            NextUpBehavior.minimal,
+        countdownStyle: _prefs.get(UserPreferences.mediaSegmentCountdown).name,
+        timeoutMs: timeoutMs,
+      ),
+    );
+  }
+
+  /// Holds the player on the last frame, so the card isn't closed with it.
+  void _openCard(
+    int timeoutMs, {
+    Object? successor,
+    required void Function() onTimeout,
+  }) {
+    final source = _playbackIntent().source;
+    final entry = _currentEntry;
+    bool ownsSource() =>
+        !_disposed &&
+        _playbackIntent().source == source &&
+        _currentEntry == entry;
+    bool matches() {
+      final live = _queueSnapshot();
+      if (!ownsSource() || live.repeatMode == RepeatMode.repeatOne) {
+        return false;
+      }
+      if (successor == null) return !_hasDistinctNext(live);
+      return _hasDistinctNext(live) &&
+          identical(live.nextOccurrence, successor);
+    }
+
+    _nextUpRequest = (
+      successor: successor,
+      ownsSource: ownsSource,
+      matches: matches,
+    );
+
+    _commands.setSuppressAutoNext(true);
+    _showNextUp = true;
+    _clearSkipSegment();
+    _nextUpTimer?.cancel();
+    if (timeoutMs <= 0) return;
+    _nextUpTimer = Timer(Duration(milliseconds: timeoutMs), () {
+      if (!_disposed && _showNextUp) onTimeout();
+    });
   }
 
   bool _hasDistinctNext(AppleTvQueueSnapshot snapshot) {
@@ -226,38 +297,27 @@ class AppleTvPlaybackPromptController {
   }
 
   void _presentNextUp() {
-    if (_isNextUpAdvancing || !_shouldShowNextUp()) return;
+    if (!_shouldShowNextUp()) return;
 
     final snapshot = _queueSnapshot();
     final successor = snapshot.nextOccurrence;
     if (!_hasDistinctNext(snapshot) || successor == null) return;
-    final source = _playbackIntent().source;
-    final entry = _currentEntry;
-    bool ownsSource() =>
-        !_disposed &&
-        _playbackIntent().source == source &&
-        _currentEntry == entry;
-    bool matches() {
-      final live = _queueSnapshot();
-      return ownsSource() &&
-          _hasDistinctNext(live) &&
-          live.repeatMode != RepeatMode.repeatOne &&
-          identical(live.nextOccurrence, successor);
-    }
-
-    _nextUpRequest = (
-      successor: successor,
-      ownsSource: ownsSource,
-      matches: matches,
-    );
-
     final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     final isMinimal = behavior == NextUpBehavior.minimal;
     final timeoutMs = _prefs.get(UserPreferences.nextUpTimeout);
 
-    _commands.setSuppressAutoNext(true);
-    _showNextUp = true;
-    _clearSkipSegment();
+    _openCard(
+      timeoutMs,
+      successor: successor,
+      onTimeout: () {
+        if (_queueSnapshot().repeatMode == RepeatMode.repeatAll ||
+            _prefs.get(UserPreferences.autoplayNextEpisode)) {
+          unawaited(handleNextUpPlay(unattended: true));
+        } else {
+          handleNextUpCancel();
+        }
+      },
+    );
     unawaited(
       _commands.showNextUp(
         title: snapshot.nextTitle,
@@ -268,23 +328,10 @@ class AppleTvPlaybackPromptController {
         timeoutMs: timeoutMs,
       ),
     );
-
-    _nextUpTimer?.cancel();
-    if (timeoutMs > 0) {
-      _nextUpTimer = Timer(Duration(milliseconds: timeoutMs), () {
-        if (_disposed || !_showNextUp) return;
-        // Repeat all carries on whatever the autoplay preference says.
-        if (_queueSnapshot().repeatMode == RepeatMode.repeatAll ||
-            _prefs.get(UserPreferences.autoplayNextEpisode)) {
-          unawaited(handleNextUpPlay(unattended: true));
-        } else {
-          handleNextUpCancel();
-        }
-      });
-    }
   }
 
-  ({Object successor, bool Function() ownsSource, bool Function() matches})?
+  // Air-date cards hold the end too, but never advertise a playable entry.
+  ({Object? successor, bool Function() ownsSource, bool Function() matches})?
   _nextUpRequest;
 
   void _retireStalePreview(bool ownsSource) {
@@ -299,6 +346,7 @@ class AppleTvPlaybackPromptController {
     if (_isNextUpAdvancing || _disposed || !_showNextUp || request == null) {
       return;
     }
+    if (request.successor == null) return;
     if (!request.matches()) {
       _hideNextUpCard();
       _retireStalePreview(request.ownsSource());
@@ -341,34 +389,48 @@ class AppleTvPlaybackPromptController {
     }
   }
 
-  /// Repeat One was enabled at a genuine held EOF: replay the same occurrence
-  /// once, after any Still Watching answer, and never start a successor.
-  Future<void> _replayHeldRepeatOne(bool Function() ownsSource) async {
+  /// Let the manager wrap or replay a held end only after the viewer answers.
+  Future<void> _releaseAfterStillWatching(bool Function() ownsSource) async {
+    final mode = _queueSnapshot().repeatMode;
     bool owns() =>
-        !_disposed &&
         ownsSource() &&
-        _queueSnapshot().repeatMode == RepeatMode.repeatOne &&
-        _commands.hasHeldPlaybackEnd;
+        _queueSnapshot().repeatMode == mode &&
+        (mode != RepeatMode.repeatOne || _commands.hasHeldPlaybackEnd);
+    int? ownedPause;
     _isNextUpAdvancing = true;
     try {
-      final proceed = await _checkStillWatching(previewMatches: owns);
+      final proceed = await _checkStillWatching(
+        previewMatches: owns,
+        onPauseOwned: (revision) => ownedPause = revision,
+      );
       if (!proceed || !owns()) return;
-      // The manager opens the replay. Don't restart the spent backend.
+      final ended = _commands.hasHeldPlaybackEnd;
       _commands.releaseAutoNextSuppression();
+      // A short air-date timer can expire before playback actually ends.
+      if (!ended && ownedPause == _commands.pauseCommandRevision) {
+        _commands.resume();
+      }
     } finally {
       _isNextUpAdvancing = false;
     }
   }
 
-  void handleNextUpDismiss() {
+  void handleNextUpDismiss({bool unattended = false}) {
     final request = _nextUpRequest;
     if (_disposed || !_showNextUp || request == null) return;
+    final airDate = request.successor == null;
+    if (airDate && _queueSnapshot().repeatMode != RepeatMode.repeatAll) {
+      handleNextUpCancel();
+      return;
+    }
     _hideNextUpCard();
     _nextUpDismissed = true;
-    if (request.matches()) {
-      _commands.releaseAutoNextSuppression();
-    } else {
+    if (!request.matches()) {
       _retireStalePreview(request.ownsSource());
+    } else if (airDate && unattended && _needsStillWatching) {
+      unawaited(_releaseAfterStillWatching(request.ownsSource));
+    } else {
+      _commands.releaseAutoNextSuppression();
     }
   }
 
@@ -497,16 +559,20 @@ class AppleTvPlaybackPromptController {
     _clearSkipSegment();
     final request = _nextUpRequest;
     if (request != null) {
-      if (request.matches() && _needsStillWatching) return;
+      final airDate = request.successor == null;
+      if (!airDate && request.matches() && _needsStillWatching) return;
       _hideNextUpCard();
+      final mode = _queueSnapshot().repeatMode;
+      final dueAirDate =
+          airDate && mode == RepeatMode.repeatAll && _needsStillWatching;
       if (!_isNextUpAdvancing &&
           request.ownsSource() &&
-          _queueSnapshot().repeatMode == RepeatMode.repeatOne &&
-          _commands.hasHeldPlaybackEnd) {
-        unawaited(_replayHeldRepeatOne(request.ownsSource));
+          (dueAirDate ||
+              (mode == RepeatMode.repeatOne && _commands.hasHeldPlaybackEnd))) {
+        unawaited(_releaseAfterStillWatching(request.ownsSource));
         return;
       }
-      if (request.matches()) {
+      if (request.matches() || (airDate && request.ownsSource())) {
         _commands.releaseAutoNextSuppression();
       } else {
         _retireStalePreview(request.ownsSource());

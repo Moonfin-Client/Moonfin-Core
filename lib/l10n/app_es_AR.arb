@@ -2368,7 +2368,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "T{season} E{episode}",
+    "seasonEpisodeLabel": "T{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -2802,7 +2802,7 @@
     "@scaleOnDevice": {
         "description": "Refresh rate option: scale on device"
     },
-    "trickPlay": "Juego de trucos",
+    "trickPlay": "Trick Play",
     "@trickPlay": {
         "description": "Setting for trick play thumbnails"
     },
@@ -3362,8 +3362,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostrar bibliotecas en la barra de herramientas",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostrar botón de bibliotecas",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacidad de la barra de navegación",
@@ -6528,11 +6528,11 @@
     },
     "settingsLiveTvDirect": "Reproducción directa de TV en vivo",
     "settingsLiveTvDirectSubtitle": "Habilitar reproducción directa para TV en vivo",
-    "settingsOpenGroups": "Salas abiertas",
+    "settingsOpenGroups": "Watch Parties abiertas",
     "settingsOpenGroupsSubtitle": "Creá una sala o unite a una en curso",
     "settingsSyncplayEnabled": "Salas de reproducción compartida",
     "settingsSyncplayEnabledSubtitle": "Mirá contenido con amigos en este servidor, todos sincronizados",
-    "settingsSyncplayButton": "Botón de salas compartidas",
+    "settingsSyncplayButton": "Mostrar botón de Watch Parties",
     "settingsSyncplayButtonSubtitle": "Muestra el botón de salas compartidas en la barra de navegación",
     "settingsSyncplayAdvancedCorrection": "Corrección avanzada",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Retrasos y desfase adicional",
@@ -7181,11 +7181,11 @@
     "@animeMarkerSubbedAndDubbed": {
         "description": "Badge on anime that carries both the original Japanese audio and a dub, so it can be watched either way"
     },
-    "animeMarkerSubbedShort": "Subt.",
+    "animeMarkerSubbedShort": "Subt",
     "@animeMarkerSubbedShort": {
         "description": "Short form of the Subbed badge"
     },
-    "animeMarkerDubbedShort": "Dobl.",
+    "animeMarkerDubbedShort": "Dobl",
     "@animeMarkerDubbedShort": {
         "description": "Short form of the Dubbed badge"
     },
@@ -12880,7 +12880,7 @@
     "sortOrder": "Orden",
     "ascending": "Ascendente",
     "descending": "Descendente",
-    "favoritesRowSortOrderDescription": "Ordena las filas de favoritos en sentido ascendente o descendente.",
+    "favoritesRowSortOrderDescription": "Ordená las filas de favoritos en orden ascendente o descendente.",
     "collectionsRowSortOrderDescription": "Ordena las filas de colecciones en sentido ascendente o descendente.",
     "collectionsRowShowEpisodes": "Mostrar episodios individuales",
     "collectionsRowShowEpisodesSubtitle": "Expande las series para mostrar cada episodio por separado.",
@@ -17084,10 +17084,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "El reproductor nativo estilo Apple no tiene envío ni botón PiP, y su bloqueo de rotación solo funciona en TV en vivo",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Estándar",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"
@@ -17213,7 +17209,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Mismo episodio (T{season}E{episode})",
+    "recordPromptSameEpisode": "Mismo episodio (T{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -19197,7 +19193,7 @@
     "@liveTvRecordingFromStartPrompt": {
         "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
     },
-    "playerSwipeSeek": "Deslizar para buscar",
+    "playerSwipeSeek": "Deslizá para buscar",
     "@playerSwipeSeek": {
         "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
     },
@@ -21349,5 +21345,54 @@
                 "type": "int"
             }
         }
+    },
+    "contextMenuGoToSeason": "Ir a la temporada",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "detailScreenStyleTreeDescription": "Se usa para música, libros y listas de reproducción mientras el diseño de {themeName} está activado",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "unknownCodec": "Códec desconocido",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Películas favoritas",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Series favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episodios favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Personas favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Videoclips favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbumes favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Canciones favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }

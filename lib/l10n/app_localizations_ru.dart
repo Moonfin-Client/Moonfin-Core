@@ -2361,6 +2361,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unknown => 'Неизвестно';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Сведения о воспроизведении';
 
   @override
@@ -3172,7 +3178,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -5097,7 +5103,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showDownloadsButton => 'Показывать кнопку «Загрузки»';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Показывать библиотеки на панели инструментов';
 
   @override
@@ -16412,6 +16418,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlistSortOptions => 'Сортировка плейлиста';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Сбросить сортировку';
 
   @override
@@ -17018,16 +17034,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -17816,6 +17822,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get advancedPlaybackSubtitle => 'Выбор движка, внешние плееры и mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Вход, PIN-код, детский режим, родительский контроль и синхронизация';
 
@@ -18375,10 +18396,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'Видеоплеер';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'В системном плеере Apple недоступны трансляция и «Картинка в картинке», а блокировка поворота работает только в прямом эфире';
 
   @override
   String get settingsApplePlayerUiStandard => 'Стандартный';
@@ -20619,4 +20636,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

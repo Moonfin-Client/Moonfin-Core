@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -86,5 +88,41 @@ void main() {
   ) async {
     expect(genreCardDecodeMaxWidth(3.0), 1024);
     expect(await decodeWidth(tester, 3.0), 1024);
+  });
+
+  testWidgets('a card tells its page when the focus or the mouse reaches it', (
+    tester,
+  ) async {
+    final reached = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          children: [
+            for (final id in ['a', 'b'])
+              SizedBox(
+                width: 200,
+                height: 111,
+                child: GenreGridCard(
+                  genre: GenreCardData(id: id, name: id, itemCount: 1),
+                  onTap: () {},
+                  onHighlight: () => reached.add(id),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(reached, ['a']);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(reached, ['a', 'b']);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.text('a')));
+    await tester.pump();
+    expect(reached, ['a', 'b', 'a']);
   });
 }

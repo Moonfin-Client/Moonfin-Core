@@ -242,11 +242,7 @@ class DetailMetadataRow extends StatelessWidget {
             ),
             style: style,
             ratingBadge: (rating) => _badge(theme, rating),
-            runtimeLabel: (runtime) {
-              final h = runtime.inHours;
-              final m = runtime.inMinutes.remainder(60);
-              return h > 0 ? '${h}h ${m}m' : '${m}m';
-            },
+            runtimeLabel: formatRuntimeShort,
             genreSeparator: ' \u2022 ',
           );
 

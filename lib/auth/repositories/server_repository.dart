@@ -259,7 +259,8 @@ class ServerRepository {
   }
 
   /// [server] with its type checked against what its address reports now,
-  /// saved when it was stored as Jellyfin but is Emby or the other way round.
+  /// saved when it was stored as Jellyfin but is Emby or the other way round,
+  /// or when the server reports a new version.
   /// It waits at most two seconds and otherwise hands [server] back as it was,
   /// though an answer that comes later is still saved for next time.
   Future<Server> withCheckedType(Server server) => _checkedType(
@@ -270,12 +271,32 @@ class ServerRepository {
     const switchable = {ServerType.jellyfin, ServerType.emby};
     if (!switchable.contains(server.serverType)) return server;
     try {
-      final (_, detected, _) = await _probeServer(server.address);
-      if (!switchable.contains(detected) || detected == server.serverType) {
+      final (info, detected, _) = await _probeServer(server.address);
+      final typeChanged =
+          switchable.contains(detected) && detected != server.serverType;
+      final version = info['Version'] as String?;
+      final versionChanged =
+          version != null && version.isNotEmpty && version != server.version;
+      if (!typeChanged && !versionChanged) return server;
+      Server withProbe(Server s) => s.copyWith(
+        serverType: typeChanged ? detected : null,
+        version: versionChanged ? version : null,
+      );
+      final index = _servers.indexWhere((s) => s.id == server.id);
+      if (index < 0) return server;
+      final base = _servers[index];
+      var corrected = withProbe(base);
+      await _authStore.putServer(corrected);
+      final current = _servers.indexWhere((s) => s.id == server.id);
+      if (current < 0) {
+        await _authStore.removeServer(server.id);
         return server;
       }
-      final corrected = server.copyWith(serverType: detected);
-      await saveServer(corrected);
+      if (!identical(_servers[current], base)) {
+        corrected = withProbe(_servers[current]);
+        await _authStore.putServer(corrected);
+      }
+      _servers[current] = corrected;
       return corrected;
     } catch (_) {
       return server;

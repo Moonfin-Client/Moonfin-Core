@@ -93,7 +93,9 @@ import '../../widgets/settings/button_layout_list.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
+import '../../widgets/shuffle_options_dialog.dart';
 import '../../widgets/sliding_pill_tabs.dart';
+import '../../widgets/staggered_build.dart';
 import 'live_preview/settings_live_preview.dart';
 import '../../widgets/settings/settings_section_header.dart';
 import '../../widgets/bottom_nav/bottom_nav_destinations.dart';
@@ -243,6 +245,8 @@ final _pillMaxTextScale = DesktopUiScale.large.scaleFactor;
 const _inspectorTextHeight = 90.0;
 const _inspectorFixedHeight = 90.0;
 
+const _pageRest = Duration(milliseconds: 150);
+
 /// One pill segment of Settings and the page it opens in the list column.
 class _SettingsCategory {
   final String title;
@@ -311,6 +315,12 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   /// return to.
   FocusNode? _scenesReturnFocus;
   String _query = '';
+
+  /// Kept while the panel rebuilds for a category, the search or where focus
+  /// is, none of which the preview shows.
+  Widget? _previewPane;
+
+  Timer? _pageTimer;
   List<_SettingsCategory> _categories = const [];
   int _categoryIndex = 0;
   String? _shownCategory;
@@ -421,8 +431,15 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _previewPane = null;
+  }
+
+  @override
   void dispose() {
     SettingsPanel.backHandlers.remove(_handleBack);
+    _pageTimer?.cancel();
     _preview.dispose();
     _listScope.dispose();
     _pillFocus.dispose();
@@ -548,6 +565,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   }
 
   void _enterList() {
+    if (_pageTimer?.isActive ?? false) _showCategory();
     if (_tv && _topBarFocused) setState(() => _topBarFocused = false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -566,23 +584,26 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
 
   void _selectCategory(int index) {
     if (index < 0 || index >= _categories.length) return;
-    if (index == _categoryIndex && _shownCategory == _categories[index].title) {
-      return;
-    }
-    final keepPill = _pillFocus.hasFocus;
+    final category = _categories[index];
+    if (index == _categoryIndex && _shownCategory == category.title) return;
     setState(() => _categoryIndex = index);
-    _showCategory(_categories[index]);
-    if (keepPill) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _pillFocus.requestFocus();
-      });
+    _shownCategory = category.title;
+    _describeCategory(category);
+    _pageTimer?.cancel();
+    // A page takes a TV several frames to build, so stepping along the pill
+    // skips the ones in between.
+    if (_tv && _pillFocus.hasFocus) {
+      _pageTimer = Timer(_pageRest, _showCategory);
+    } else {
+      _showCategory();
     }
   }
 
-  void _showCategory(_SettingsCategory category) {
+  void _showCategory() {
+    _pageTimer?.cancel();
     traceNextFrame('mf.settings.open');
-    _describeCategory(category);
-    _shownCategory = category.title;
+    final keepPill = _pillFocus.hasFocus;
+    final category = _categories[_categoryIndex];
     final screen = category.screen();
     _listNavKey.currentState?.pushAndRemoveUntil(
       PageRouteBuilder<void>(
@@ -595,6 +616,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       ),
       (_) => false,
     );
+    if (keepPill) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pillFocus.requestFocus();
+      });
+    }
   }
 
   /// The inspector speaks for the category until a setting takes focus.
@@ -734,9 +760,8 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     } else {
       _categoryIndex = _categoryIndex.clamp(0, _categories.length - 1);
       if (previous != null) {
-        final category = _categories[_categoryIndex];
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _showCategory(category);
+          if (mounted) _selectCategory(_categoryIndex);
         });
       }
     }
@@ -754,6 +779,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
         selectedIndex: _categoryIndex,
         onChanged: _selectCategory,
         focusNode: _pillFocus,
+        overFlatColor: true,
         alignment: _phone ? Alignment.centerLeft : Alignment.center,
         onVerticalNavigation: (isUp) {
           if (isUp || _phone) return false;
@@ -883,7 +909,8 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     );
 
     return Material(
-      color: AppColorScheme.background.withValues(alpha: 0.96),
+      // Solid, so the GPU can skip everything behind it.
+      color: AppColorScheme.background.withValues(alpha: 1),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(32, 20, 32, 24),
@@ -907,7 +934,13 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                       ),
                     ),
                     const SizedBox(width: 24),
-                    Expanded(child: _buildPreviewPane(context)),
+                    Expanded(
+                      // A frame after the list, so opening Settings doesn't
+                      // wait on both.
+                      child: _previewPane ??= StaggeredBuild(
+                        builder: _buildPreviewPane,
+                      ),
+                    ),
                   ],
                 ),
               ),

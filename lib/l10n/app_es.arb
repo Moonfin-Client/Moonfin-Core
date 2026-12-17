@@ -3333,8 +3333,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostrar bibliotecas en la barra de herramientas",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostrar bibliotecas en la barra de herramientas",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacidad de la barra de navegación",
@@ -14589,5 +14589,301 @@
     "libraryView": "Vista de la Biblioteca",
     "@libraryView": {
         "description": "Section title for library view settings"
+    },
+    "nextUpMaxDaysDescription": "Cuánto tiempo permanece un programa en \"Siguiente\" después de que lo hayas visto por última vez",
+    "@nextUpMaxDaysDescription": {
+        "description": "Description for the Next Up window setting"
+    },
+    "hideDetailsMediaDescriptionSubtitle": "Ocultar el texto descriptivo de la película o episodio.",
+    "@hideDetailsMediaDescriptionSubtitle": {
+        "description": "Description for setting to hide media description on details page"
+    },
+    "hideHomeMediaDescriptionSubtitle": "Ocultar el texto descriptivo de la película o episodio.",
+    "@hideHomeMediaDescriptionSubtitle": {
+        "description": "Description for setting to hide media description on home screen"
+    },
+    "setupRowsModernHint": "Tarjetas más grandes con títulos debajo.",
+    "@setupRowsModernHint": {
+        "description": "What the modern home row style gives you"
+    },
+    "serverMessagesMarkAllRead": "Marcar todo como leído",
+    "@serverMessagesMarkAllRead": {
+        "description": "Button in the messages window that marks every message as read"
+    },
+    "screensaverLibraryContent": "Contenido de la Biblioteca",
+    "@screensaverLibraryContent": {
+        "description": "Section header for screensaver library content"
+    },
+    "showMissingCollectionItemsDesc": "Incluir los elementos que faltan en las páginas de la Colección",
+    "@showMissingCollectionItemsDesc": {
+        "description": "Setting subtitle explaining that missing items will be included on Collection pages"
+    },
+    "achievementsLeaderboard": "Tabla de clasificación",
+    "@achievementsLeaderboard": {
+        "description": "Leaderboard section title"
+    },
+    "achievementsLibraryCompletion": "Biblioteca finalizada",
+    "@achievementsLibraryCompletion": {
+        "description": "Library completion section title"
+    },
+    "achievementsLocked": "Bloqueado",
+    "@achievementsLocked": {
+        "description": "Badge filter: locked only"
+    },
+    "achievementsLoadout": "Carga",
+    "@achievementsLoadout": {
+        "description": "Screen holding the score bank and the power-ups a user owns"
+    },
+    "achievementsStatsHabits": "Hábitos",
+    "@achievementsStatsHabits": {
+        "description": "Section of counters for when a user watches"
+    },
+    "achievementsStatItems": "Elementos vistos",
+    "@achievementsStatItems": {
+        "description": "Counter label"
+    },
+    "achievementsStatLongestItem": "Elemento individual más largo",
+    "@achievementsStatLongestItem": {
+        "description": "Counter label, a run time in minutes"
+    },
+    "achievementsStatLateNight": "Sesiones nocturnas",
+    "@achievementsStatLateNight": {
+        "description": "Counter label"
+    },
+    "achievementsStatLibraries": "Bibliotecas visitadas",
+    "@achievementsStatLibraries": {
+        "description": "Counter label"
+    },
+    "achievementsStatGenres": "Géneros vistos",
+    "@achievementsStatGenres": {
+        "description": "Counter label"
+    },
+    "achievementsStatLanguages": "Idiomas vistos",
+    "@achievementsStatLanguages": {
+        "description": "Counter label"
+    },
+    "achievementsBuyConfirmBody": "Proviene directamente de tu banco de puntuaciones.",
+    "@achievementsBuyConfirmBody": {
+        "description": "Body of the dialog confirming a purchase"
+    },
+    "achievementsUsePowerUpBody": "Se gasta en cuanto lo confirmas.",
+    "@achievementsUsePowerUpBody": {
+        "description": "Body of the dialog confirming a power-up is spent"
+    },
+    "lightGray": "Gris Claro",
+    "@lightGray": {
+        "description": "Color: light gray"
+    },
+    "libraryBackdrops": "Fondos de Biblioteca",
+    "@libraryBackdrops": {
+        "description": "Setting to show or hide backdrop images while browsing library pages"
+    },
+    "goToDetailsScreen": "Ir a Detalles",
+    "@goToDetailsScreen": {
+        "description": "Option to navigate to the details screen for an item"
+    },
+    "homeScreenBackdropTop": "Arriba",
+    "@homeScreenBackdropTop": {
+        "description": "Home Screen Backdrop option that shows the focused item's backdrop across the top half of the screen, fading into the background toward the bottom"
+    },
+    "sinceYouWatchedIncludeWatched": "Incluir lo Visto Anteriormente",
+    "sinceYouWatchedIncludeWatchedSubtitle": "Incluir los elementos vistos en las recomendaciones",
+    "watchPartyReactionWow": "Guau",
+    "@watchPartyReactionWow": {
+        "description": "Name of a watch party reaction"
+    },
+    "profilePictureFailed": "No se pudo actualizar la foto de perfil",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "readerLeftToRight": "De izquierda a derecha",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerInvertColors": "Invertir colores",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "kidsPlayerAlmostDone": "¡Casi terminado!",
+    "@kidsPlayerAlmostDone": {
+        "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+    },
+    "avatarPickerTitle": "Elige un avatar",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerAnimals": "Animales",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "Usa este avatar",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "Foto de perfil actualizada",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerYourPicture": "Tu foto ahora",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "Conserva tu foto actual",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "mdblistWatchingNow": "Viéndolo en MDBList",
+    "@mdblistWatchingNow": {
+        "description": "Title of the Watching on MDBList home row"
+    },
+    "favoriteMoviesRow": "Películas Favoritas",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Series Favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episodios Favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Personas Favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas Favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Vídeos Musicales Favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbumes Favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Canciones Favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "loadingAnimationPositionMiddleLeft": "Centro-Izquierda",
+    "@loadingAnimationPositionMiddleLeft": {
+        "description": "Loading animation position: Middle-Left"
+    },
+    "loadingAnimationPositionMiddleRight": "Centro-Derecha",
+    "@loadingAnimationPositionMiddleRight": {
+        "description": "Loading animation position: Middle-Right"
+    },
+    "loadingAnimationSpeedModerate": "Moderado",
+    "@loadingAnimationSpeedModerate": {
+        "description": "Loading animation speed option: Moderate"
+    },
+    "showChapterMarkersDescription": "Marca en la barra de búsqueda dónde comienza cada capítulo",
+    "@showChapterMarkersDescription": {
+        "description": "Description for the chapter marks setting"
+    },
+    "detailMetadata": "Fila de Metadatos",
+    "@detailMetadata": {
+        "description": "Settings screen for choosing and reordering details screen metadata items"
+    },
+    "mergeRecentRowsByType": "Combinar Filas Recientes por Tipo",
+    "@mergeRecentRowsByType": {
+        "description": "Setting for merging recently added and recently released libraries by media type"
+    },
+    "nextUpMaxDays": "Días máximos en Siguiente",
+    "@nextUpMaxDays": {
+        "description": "Setting for how far back the Next Up row reaches"
+    },
+    "achievementsStatMostEpisodes": "Mas episodios en un día",
+    "@achievementsStatMostEpisodes": {
+        "description": "Counter label"
+    },
+    "achievementsStatMostMovies": "Mas películas en un día",
+    "@achievementsStatMostMovies": {
+        "description": "Counter label"
+    },
+    "achievementsStatCommonBadge": "Insignia más común",
+    "@achievementsStatCommonBadge": {
+        "description": "Label for the badge the most users hold"
+    },
+    "achievementsShopPack": "{name} ×{count}",
+    "@achievementsShopPack": {
+        "description": "A shop item that grants more than one of a power-up",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsPeriodMonth": "Mes",
+    "@achievementsPeriodMonth": {
+        "description": "Recap period: the last month"
+    },
+    "friendsMessages": "Mensajes",
+    "@friendsMessages": {
+        "description": "Entry that opens the list of chats"
+    },
+    "friendsRequestFrom": "{name} quiere ser amigo",
+    "@friendsRequestFrom": {
+        "description": "Title of the dialog answering a friend request",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "friendsProfileHidden": "{name} mantiene su perfil privado.",
+    "@friendsProfileHidden": {
+        "description": "Shown when another user hides their profile",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "musicVideoPlaylistsSection": "Listas de Reproducción de Vídeos Músicales",
+    "@musicVideoPlaylistsSection": {
+        "description": "Section header above music video playlists when Group by Type is enabled"
+    },
+    "mixedPlaylistsSection": "Listas de Reproducción Variadas",
+    "@mixedPlaylistsSection": {
+        "description": "Section header above mixed playlists when Group by Type is enabled"
+    },
+    "filterInProgress": "En Progreso",
+    "@filterInProgress": {
+        "description": "Library filter for items the viewer has started but not finished."
+    },
+    "seerrMinRating": "Calificación Mínima",
+    "@seerrMinRating": {
+        "description": "Heading for the TMDB score floor filter in the Seerr browse dialog."
+    },
+    "seerrMinVotes": "Votos Mínimos",
+    "@seerrMinVotes": {
+        "description": "Heading for the TMDB vote count floor filter in the Seerr browse dialog."
+    },
+    "mediaDetailsAndSpoilers": "Detalles y Spoilers para los medios",
+    "@mediaDetailsAndSpoilers": {
+        "description": "Section header for media details and spoiler settings"
+    },
+    "serverMessagesEmpty": "Aún no hay mensajes de tu servidor",
+    "@serverMessagesEmpty": {
+        "description": "Shown in the messages window when the server has sent nothing"
+    },
+    "playbackInfoAudioOutput": "Salida",
+    "@playbackInfoAudioOutput": {
+        "description": "Playback information row in the Audio section: how the audio leaves the device"
+    },
+    "achievementsLeaderboardSubtitle": "Cómo te comparas con otros usuarios en este servidor",
+    "@achievementsLeaderboardSubtitle": {
+        "description": "Leaderboard section subtitle"
+    },
+    "serverMessages": "Mensajes",
+    "@serverMessages": {
+        "description": "Menu button and window title for messages sent by the server admin"
     }
 }

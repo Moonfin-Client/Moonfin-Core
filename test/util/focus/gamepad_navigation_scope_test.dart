@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gamepads/gamepads.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/util/focus/gamepad/gamepad_navigation_scope.dart';
 import 'package:moonfin/util/platform_detection.dart';
+import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 NormalizedGamepadEvent _button(GamepadButton button, {required bool pressed}) =>
@@ -38,6 +40,13 @@ Future<void> on(TargetPlatform platform, Future<void> Function() body) async {
   } finally {
     debugDefaultTargetPlatformOverride = null;
   }
+}
+
+class _FakeManager extends Fake implements PlaybackManager {
+  _FakeManager(this.backend);
+
+  @override
+  final PlayerBackend backend;
 }
 
 void main() {
@@ -121,6 +130,49 @@ void main() {
 
       expect(seen, isEmpty, reason: 'off is the default and has to mean off');
       await unmount(tester);
+    });
+  });
+
+  testWidgets('a pad drives the native player while that is on screen', (
+    tester,
+  ) async {
+    await on(TargetPlatform.macOS, () async {
+      final sent = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('moonfin/native_apple_player_control'),
+        (call) async {
+          if (call.method == 'remoteNavigation') sent.add(call.arguments);
+          return null;
+        },
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('moonfin/native_apple_player_events'),
+        (_) async => null,
+      );
+      final backend = NativeApplePlayerBackend(prefs);
+      GetIt.instance.registerSingleton<PlaybackManager>(_FakeManager(backend));
+      await prefs.set(UserPreferences.gamepadNavigationEnabled, true);
+      await mount(tester);
+      await backend.play({
+        'url': 'https://example.com/video',
+        'mediaType': 'video',
+      });
+
+      await send(tester, _button(GamepadButton.dpadUp, pressed: true));
+      await send(tester, _button(GamepadButton.dpadUp, pressed: false));
+      expect(sent, [
+        {'command': 'moveup'},
+      ]);
+      expect(seen, isEmpty, reason: 'nothing behind the player may react');
+
+      await backend.dismissPlayer();
+      await send(tester, _button(GamepadButton.dpadUp, pressed: true));
+      await send(tester, _button(GamepadButton.dpadUp, pressed: false));
+      expect(sent, hasLength(1));
+      expect(downs(), [LogicalKeyboardKey.arrowUp]);
+
+      await unmount(tester);
+      backend.dispose();
     });
   });
 

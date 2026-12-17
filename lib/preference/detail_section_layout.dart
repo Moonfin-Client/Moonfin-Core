@@ -141,13 +141,13 @@ enum DetailSection {
     'reviews',
     Icons.rate_review_outlined,
     DetailSectionGroup.sections,
-    {_classic, _modern, _spotlight, _nouveau, _marquee},
+    {_classic, _modern, _spotlight, _nouveau, _marquee, _stage},
   ),
   moreEpisodes(
     'moreEpisodes',
     Icons.view_list_outlined,
     DetailSectionGroup.sections,
-    {_classic, _modern, _spotlight, _stage, _premiere, _frost},
+    {_classic, _modern, _spotlight, _minimalist, _stage, _premiere, _frost},
   ),
   mediaInfo('mediaInfo', Icons.info_outline, DetailSectionGroup.sections, {
     _modern,
@@ -268,13 +268,13 @@ enum DetailSection {
     'guestAppearances',
     Icons.person_add_alt_outlined,
     DetailSectionGroup.person,
-    {_classic, _nouveau, _marquee},
+    {_classic, _modern, _nouveau, _marquee},
   ),
   musicVideos(
     'musicVideos',
     Icons.music_video_outlined,
     DetailSectionGroup.person,
-    {_classic, _nouveau, _marquee},
+    {_classic, _modern, _nouveau, _marquee},
   ),
   playlistOrder(
     'playlistOrder',
@@ -310,7 +310,6 @@ enum DetailSection {
       _minimalist =>
         styles.contains(_spotlight) &&
             this != playlistOrder &&
-            this != moreEpisodes &&
             this != reviews &&
             (group != DetailSectionGroup.seerr || isPersonSection),
       _stage || _premiere || _frost =>

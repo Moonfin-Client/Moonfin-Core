@@ -286,6 +286,7 @@ class _TestService implements PlayerService {
   final reportedVolumes = <(int?, bool?)>[];
   final List<StreamResolutionResult> stoppedResolutions =
       <StreamResolutionResult>[];
+  final List<Duration> stoppedPositions = <Duration>[];
   final List<StreamResolutionResult> transcodingStops =
       <StreamResolutionResult>[];
 
@@ -335,6 +336,7 @@ class _TestService implements PlayerService {
     events.add('stop:${resolution.playSessionId}');
     lastStopPosition = position;
     stoppedResolutions.add(resolution);
+    stoppedPositions.add(position);
   }
 
   @override
@@ -1277,6 +1279,94 @@ void main() {
       ]);
     } finally {
       if (!resolveGate.isCompleted) resolveGate.complete();
+      manager.dispose();
+    }
+  });
+
+  test('a start overtaken while resolving stops at its resume point', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver();
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    final resolveGate = Completer<void>();
+    const resumeAt = Duration(minutes: 21, seconds: 30);
+
+    try {
+      resolver.resolveGate = resolveGate;
+      final starting = manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'part-watched', 'Type': 'Episode'},
+      ], startPosition: resumeAt);
+      await pumpEventQueue(times: 4);
+      expect(resolver.calls, 1);
+
+      await manager.stop();
+      resolveGate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+
+      expect(backend.playedUrls, isEmpty);
+      expect(service.events, <String>['stop:session-1']);
+      expect(service.stoppedPositions, <Duration>[resumeAt]);
+    } finally {
+      if (!resolveGate.isCompleted) resolveGate.complete();
+      manager.dispose();
+    }
+  });
+
+  test('a download overtaken while resolving reports no stop', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..isLocalMedia = true;
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    final resolveGate = Completer<void>();
+
+    try {
+      resolver.resolveGate = resolveGate;
+      final starting = manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'downloaded', 'Type': 'Movie'},
+      ], startPosition: const Duration(minutes: 92));
+      await pumpEventQueue(times: 4);
+
+      await manager.stop();
+      resolveGate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+
+      expect(backend.playedUrls, isEmpty);
+      expect(service.events, isEmpty);
+    } finally {
+      if (!resolveGate.isCompleted) resolveGate.complete();
+      manager.dispose();
+    }
+  });
+
+  test('a resumed download stopped before it plays stops at its resume point',
+      () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..isLocalMedia = true;
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    final playGate = Completer<void>();
+    const resumeAt = Duration(minutes: 30);
+
+    try {
+      backend.playGate = playGate;
+      backend.onPlay = (_) => backend.currentPosition = Duration.zero;
+      final starting = manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'downloaded', 'Type': 'Movie'},
+      ], startPosition: resumeAt);
+      await pumpEventQueue(times: 10);
+      expect(backend.playedUrls, hasLength(1));
+      backend.currentPosition = Duration.zero;
+
+      await manager.stop();
+      playGate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+
+      expect(service.stoppedPositions, <Duration>[resumeAt]);
+    } finally {
+      if (!playGate.isCompleted) playGate.complete();
       manager.dispose();
     }
   });

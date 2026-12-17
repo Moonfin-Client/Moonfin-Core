@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "在工具栏中显示媒体库",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "在工具栏中显示媒体库",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "导航栏不透明度",
@@ -17034,10 +17034,6 @@
     "settingsApplePlayerUi": "视频播放器",
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
-    },
-    "settingsApplePlayerUiDescription": "原生 Apple 风格播放器没有投屏、音频延迟或画中画按钮，其旋转锁定仅在直播电视中可用",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
     },
     "settingsApplePlayerUiStandard": "标准",
     "@settingsApplePlayerUiStandard": {

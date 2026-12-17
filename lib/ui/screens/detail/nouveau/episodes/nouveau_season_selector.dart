@@ -68,7 +68,7 @@ class NouveauSeasonSelectorState extends State<NouveauSeasonSelector>
   bool _phoneMenuOpen = false;
 
   bool get _selectorFocusable =>
-      widget.visible && widget.seasonNumbers.length > 1;
+      widget.visible && widget.seasonNumbers.isNotEmpty;
 
   bool _isCompactMobile(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -162,6 +162,11 @@ class NouveauSeasonSelectorState extends State<NouveauSeasonSelector>
 
   Future<void> _showPhoneMenu() async {
     if (!_selectorFocusable || _phoneMenuOpen) {
+      return;
+    }
+
+    if (widget.seasonNumbers.length == 1) {
+      widget.onSeasonOpened?.call();
       return;
     }
 

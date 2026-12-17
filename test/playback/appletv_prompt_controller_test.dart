@@ -48,6 +48,13 @@ class _FakeCommands implements AppleTvPromptCommands {
   }
 
   @override
+  Future<void> showNextAirDate({
+    required bool isMinimal,
+    required String countdownStyle,
+    required int timeoutMs,
+  }) async => calls.add('showNextAirDate');
+
+  @override
   Future<void> hideNextUp() async => calls.add('hideNextUp');
 
   @override
@@ -108,7 +115,10 @@ class _FakeCommands implements AppleTvPromptCommands {
   }
 
   @override
-  void releaseAutoNextSuppression() => setSuppressAutoNext(false);
+  void releaseAutoNextSuppression() {
+    calls.add('releaseEnd');
+    setSuppressAutoNext(false);
+  }
 
   @override
   void discardAutoNextSuppression() => setSuppressAutoNext(false);
@@ -144,6 +154,7 @@ AppleTvQueueSnapshot _snapshot({
   String nextImageUrl = 'http://image/2',
   RepeatMode repeatMode = RepeatMode.none,
   Object? currentOccurrence,
+  bool knowsNextAirDate = false,
 }) {
   return AppleTvQueueSnapshot(
     repeatMode: repeatMode,
@@ -160,6 +171,7 @@ AppleTvQueueSnapshot _snapshot({
     nextTitle: nextTitle,
     nextEpisodeInfo: 'S1:E2',
     nextImageUrl: nextImageUrl,
+    knowsNextAirDate: knowsNextAirDate,
   );
 }
 
@@ -247,6 +259,117 @@ void main() {
 
       h.tick(remainingMs: 800);
       expect(h.commands.lastCountdownStyle, 'timer');
+    });
+  });
+
+  group('Next air date', () {
+    AppleTvQueueSnapshot lastEpisode(RepeatMode mode) => _snapshot(
+      currentIndex: 2,
+      repeatMode: mode,
+      hasNext: mode == RepeatMode.repeatAll,
+      knowsNextAirDate: true,
+    );
+
+    test('Repeat One hides the air date as well as Next Up', () async {
+      final h = _Harness(await testPrefs());
+      h.snapshot = lastEpisode(RepeatMode.repeatOne);
+      h.tick(remainingMs: 900);
+      expect(h.commands.count('showNextAirDate'), 0);
+      expect(h.commands.suppressAutoNext, isFalse);
+    });
+
+    test('Repeat All releases EOF on timeout with autoplay off', () async {
+      final h = _Harness(await testPrefs());
+      await h.prefs.set(UserPreferences.autoplayNextEpisode, false);
+      h.snapshot = lastEpisode(RepeatMode.repeatAll);
+      fakeAsync((async) {
+        h.tick(remainingMs: 900);
+        h.commands.hasHeldPlaybackEnd = true;
+        async.elapse(const Duration(seconds: 7));
+        expect(h.commands.count('showNextAirDate'), 1);
+        expect(h.commands.count('releaseEnd'), 1);
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 0);
+      });
+    });
+
+    test('Continue before EOF resumes the air-date prompt pause', () async {
+      final h = _Harness(await testPrefs());
+      await h.prefs.set(
+        UserPreferences.stillWatchingBehavior,
+        StillWatchingBehavior.short_,
+      );
+      h.controller.consecutiveEpisodes = 2;
+      h.snapshot = lastEpisode(RepeatMode.repeatAll);
+      fakeAsync((async) {
+        h.tick(remainingMs: 900);
+        async.elapse(const Duration(seconds: 7));
+        expect(h.commands.count('showStillWatching'), 1);
+        expect(h.commands.suppressAutoNext, isTrue);
+        h.controller.resolveStillWatching(shouldContinue: true);
+        async.flushMicrotasks();
+        expect(h.commands.count('releaseEnd'), 1);
+        expect(h.commands.count('resume'), 1);
+        expect(h.commands.count('advanceNext'), 0);
+      });
+    });
+
+    test('enqueue under an air date waits for Still Watching', () async {
+      final h = _Harness(await testPrefs());
+      await h.prefs.set(
+        UserPreferences.stillWatchingBehavior,
+        StillWatchingBehavior.short_,
+      );
+      h.controller.consecutiveEpisodes = 2;
+      h.snapshot = lastEpisode(RepeatMode.repeatAll);
+      h.tick(remainingMs: 900);
+      h.commands.hasHeldPlaybackEnd = true;
+      h.snapshot = _snapshot(
+        length: 4,
+        currentIndex: 2,
+        repeatMode: RepeatMode.repeatAll,
+      );
+      h.controller.onQueueChanged();
+      await pumpEventQueue();
+      h.controller.onQueueChanged();
+      h.tick(remainingMs: 0);
+      expect(h.commands.count('showStillWatching'), 1);
+      expect(h.commands.count('showNextUp'), 0);
+      expect(h.commands.suppressAutoNext, isTrue);
+      h.controller.resolveStillWatching(shouldContinue: true);
+      await pumpEventQueue();
+      expect(h.commands.count('releaseEnd'), 1);
+      expect(h.commands.count('resume'), 0);
+    });
+
+    test('a stale air date cannot finish replacement playback', () async {
+      final h = _Harness(await testPrefs());
+      h.snapshot = lastEpisode(RepeatMode.none);
+      h.tick(remainingMs: 900);
+      h.replacePlayback();
+      h.controller.handleNextUpDismiss();
+      expect(h.commands.count('markPlayed'), 0);
+      expect(h.commands.count('exitPlayback:finished'), 0);
+      expect(h.commands.count('releaseEnd'), 0);
+    });
+
+    test('shows only with nothing next, and closing it leaves', () async {
+      final h = _Harness(await testPrefs());
+      h.snapshot = _snapshot(knowsNextAirDate: true);
+      h.tick(remainingMs: 900);
+      expect(h.commands.count('showNextAirDate'), 0);
+
+      final last = _Harness(await testPrefs());
+      last.snapshot = _snapshot(hasNext: false, knowsNextAirDate: true);
+      last.tick(remainingMs: 1001);
+      expect(last.commands.count('showNextAirDate'), 0);
+      last.tick(remainingMs: 900);
+      last.tick(remainingMs: 800);
+      expect(last.commands.count('showNextAirDate'), 1);
+      expect(last.commands.suppressAutoNext, isTrue);
+
+      last.controller.handleNextUpDismiss();
+      expect(last.commands.count('exitPlayback:finished'), 1);
     });
   });
 

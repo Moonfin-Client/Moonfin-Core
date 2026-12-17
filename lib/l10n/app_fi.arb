@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin ei voinut käyttää järjestelmän avainketjua. \tVoit kirjautua, mutta suojatun tunnuksen tallennus ei välttämättä ole käytettävissä, ennen kuin avainketju on avattu.",
+    "secureStorageUnavailableMessage": "Moonfin ei voinut käyttää järjestelmän avainnippua. Kirjautumista voidaan jatkaa, mutta suojattu tunnusten tallennus ei välttämättä ole käytettävissä ennen kuin avainnipun lukitus on avattu.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,7 +168,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Ota käyttöön täysin mukautettu teema ja vaihda Apple tai Material tyylisen käyttöliittymän välillä.",
+    "settingsAppearanceThemeSubtitle": "Ota käyttöön täysin mukautettu teema ja vaihda Apple- tai Material-tyylisen käyttöliittymän välillä.",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -184,11 +184,11 @@
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
-    "themeNeonPulseSubtitle": "Synthwave tyyli magenta hehkulla, syaanilla tekstillä ja vahvemmalla kromikontrastilla",
+    "themeNeonPulseSubtitle": "Synthwave-tyyli: magentan hehku, syaani teksti ja vahvempi kromikontakti",
     "@themeNeonPulseSubtitle": {
         "description": "Preview description for the Neon Pulse theme"
     },
-    "embyConnectSignInSubtitle": "Kirjaudu sisään Emby Connect tililläsi",
+    "embyConnectSignInSubtitle": "Kirjaudu sisään Emby Connect -tililläsi",
     "@embyConnectSignInSubtitle": {
         "description": "Subtitle on the Emby Connect sign-in screen"
     },
@@ -220,7 +220,7 @@
     "@embyConnectExchangeNotSupported": {
         "description": "Error when server lacks Emby Connect exchange endpoint"
     },
-    "embyConnectNetworkError": "Verkkovirhe yhteyden muodostamisessa Emby Connectiin tai valittuun palvelimeen",
+    "embyConnectNetworkError": "Verkkovirhe otettaessa yhteyttä Emby Connectiin tai valittuun palvelimeen",
     "@embyConnectNetworkError": {
         "description": "Generic network error during Emby Connect flow"
     },
@@ -236,11 +236,11 @@
     "@noReachableAddress": {
         "description": "Shown when a discovered server has no usable address"
     },
-    "invalidServerExchangeResponse": "Virheellinen vastaus Exchange palvelimen päätelaitteelta",
+    "invalidServerExchangeResponse": "Virheellinen vastaus palvelimen exchange-päätepisteeltä",
     "@invalidServerExchangeResponse": {
         "description": "Error when server exchange returns invalid data"
     },
-    "unableToConnectTo": "Ei voida muodostaa yhteyttä {target}",
+    "unableToConnectTo": "Yhteyden muodostaminen kohteeseen {target} epäonnistui",
     "@unableToConnectTo": {
         "description": "Error when connection to a specific server or address fails",
         "placeholders": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Poistutko Moonfinista?",
+    "exitApp": "Poistutaanko Moonfinista?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -265,7 +265,7 @@
     "@noHomeRowsLoaded": {
         "description": "Heading when home screen has no rows to display"
     },
-    "noHomeRowsHint": "Yritä päivittää tai vähentää aktiivisia osioita etusivulla.",
+    "noHomeRowsHint": "Yritä päivittää sivu tai vähentää aktiivisten aloitusnäytön osioiden määrää.",
     "@noHomeRowsHint": {
         "description": "Hint text below the no-home-rows heading"
     },
@@ -313,7 +313,7 @@
     "@browseByLetter": {
         "description": "Title for alphabetical browse screen"
     },
-    "alphabeticalBrowsePlaceholder": "Aakkosellinen selaus tulee näkyviin tähän",
+    "alphabeticalBrowsePlaceholder": "Aakkosselain näkyy täällä",
     "@alphabeticalBrowsePlaceholder": {
         "description": "Placeholder text for alphabetical browse screen"
     },
@@ -325,7 +325,7 @@
     "@suggestionsPlaceholder": {
         "description": "Placeholder text for suggestions screen"
     },
-    "failedToLoadLibraries": "Kirjastoja ei voitu ladata",
+    "failedToLoadLibraries": "Kirjastojen lataaminen epäonnistui",
     "@failedToLoadLibraries": {
         "description": "Error when library list cannot be loaded"
     },
@@ -473,7 +473,7 @@
     "@bookmarks": {
         "description": "Bookmarks dialog title and navigation label"
     },
-    "noSavedBookmarks": "Tälle nimikkeelle ei ole vielä tallennettuja kirjanmerkkejä.",
+    "noSavedBookmarks": "Tälle nimikkeelle ei ole vielä tallennettu kirjanmerkkejä.",
     "@noSavedBookmarks": {
         "description": "Empty state in book bookmarks dialog"
     },
@@ -497,7 +497,7 @@
     "@justNow": {
         "description": "Relative time for less than a minute ago"
     },
-    "minutesAgo": "{count}min sitten",
+    "minutesAgo": "{count}m sitten",
     "@minutesAgo": {
         "description": "Relative time in minutes",
         "placeholders": {
@@ -524,7 +524,7 @@
             }
         }
     },
-    "discoverySubjects": "Tutustu ja Löydä",
+    "discoverySubjects": "Löydön kohteet",
     "@discoverySubjects": {
         "description": "Title for the book discovery subject picker panel"
     },
@@ -552,7 +552,7 @@
     "@scrollRight": {
         "description": "Tooltip for scroll right button"
     },
-    "couldNotLoadGenre": "Tätä genreä ei voitu ladata juuri nyt.",
+    "couldNotLoadGenre": "Tämän genren lataaminen ei onnistu juuri nyt.",
     "@couldNotLoadGenre": {
         "description": "Error when a genre row fails to load"
     },
@@ -600,31 +600,31 @@
     "@pickUpAgain": {
         "description": "Book rail title for in-progress bookmarked items"
     },
-    "bookHighlightsDescription": "Kirjasi kohokohdista, suosikeista tai lukemisen edistymisestä.",
+    "bookHighlightsDescription": "Kirjasi, joissa on korostuksia, suosikkeja tai lukuedistymää.",
     "@bookHighlightsDescription": {
         "description": "Subtitle for saved highlights section"
     },
-    "handPickedFromLibrary": "Käsin poimittu kirjastostasi.",
+    "handPickedFromLibrary": "Valikoitu kirjastostasi.",
     "@handPickedFromLibrary": {
         "description": "Subtitle for primary book rail from library"
     },
-    "handPickedFromListeningQueue": "Käsin poimittu kuuntelujonostasi.",
+    "handPickedFromListeningQueue": "Poimittu kuuntelujonostasi.",
     "@handPickedFromListeningQueue": {
         "description": "Subtitle for primary book rail from audiobooks"
     },
-    "booksWithHighlights": "Kirjat, joissa on kohokohtia, suosikkeja tai lukemisen edistymistä.",
+    "booksWithHighlights": "Kirjat, joissa on korostuksia, suosikkeja tai lukuedistymistä.",
     "@booksWithHighlights": {
         "description": "Subtitle for bookmarks secondary rail"
     },
-    "jumpBackNarration": "Hyppää takaisin selostukseen etsimättä paikkaasi.",
+    "jumpBackNarration": "Hyppää takaisin kerrontaan etsimättä kohtaasi uudelleen.",
     "@jumpBackNarration": {
         "description": "Subtitle for audiobook continue listening rail"
     },
-    "unreadBooksReady": "Lukemattomat kirjat valmiina seuraavaa hiljaista tuntia varten.",
+    "unreadBooksReady": "Lukemattomat kirjat valmiina seuraavaan rauhalliseen hetkeen.",
     "@unreadBooksReady": {
         "description": "Subtitle for unread discoveries rail"
     },
-    "quickAccessFavorites": "Nopea pääsy kirjoihin, joihin palaat jatkuvasti.",
+    "quickAccessFavorites": "Nopea pääsy kirjoihin, joiden luokse palaat yhä uudelleen.",
     "@quickAccessFavorites": {
         "description": "Subtitle for favorites book rail"
     },
@@ -708,7 +708,7 @@
     "@authors": {
         "description": "Stat card label for author count"
     },
-    "browseByAuthor": "Selaa kirjoittajien mukaan",
+    "browseByAuthor": "Selaa tekijän mukaan",
     "@browseByAuthor": {
         "description": "Collection picker dialog title for author browse"
     },
@@ -724,7 +724,7 @@
     "@noBookmarkedItems": {
         "description": "Empty state for bookmarks grid"
     },
-    "nothingMatchesSection": "Tälle jaksolle ei ole vielä löydetty vastaavuutta. Kokeile toista välilehteä tai palaa takaisin, kun kirjaston synkronointi on valmis.",
+    "nothingMatchesSection": "Tälle osiolle ei löydy vielä mitään. Kokeile toista välilehteä tai palaa asiaan kirjaston synkronoinnin päätyttyä.",
     "@nothingMatchesSection": {
         "description": "Empty state for book experience when no items match"
     },
@@ -801,7 +801,7 @@
     "@overview": {
         "description": "Section header for content overview/description"
     },
-    "noLibrivoxDescription": "LibriVox ei ole vielä toimittanut kuvausta tälle nimikkeelle.",
+    "noLibrivoxDescription": "LibriVox ei ole vielä lisännyt kuvausta tälle nimikkeelle.",
     "@noLibrivoxDescription": {
         "description": "Fallback when LibriVox title has no description"
     },
@@ -978,11 +978,11 @@
     "@authorDetails": {
         "description": "AppBar title for author detail screen"
     },
-    "noOverviewAvailable": "Tästä otsikosta ei ole vielä saatavilla yleiskatsausta.",
+    "noOverviewAvailable": "Tälle nimikkeelle ei ole vielä saatavilla yleiskuvausta.",
     "@noOverviewAvailable": {
         "description": "Placeholder when no overview text is available"
     },
-    "noBiographyAvailable": "Tämän kirjoittajan elämäkertaa ei ole saatavilla.",
+    "noBiographyAvailable": "Tällä kirjailijalla ei ole elämäkertaa.",
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
@@ -990,7 +990,7 @@
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
-    "unableToLoadAuthorDetails": "Tekijän tietoja ei voi ladata juuri nyt.",
+    "unableToLoadAuthorDetails": "Tekijän tietoja ei voitu ladata juuri nyt.",
     "@unableToLoadAuthorDetails": {
         "description": "Error message when author details fail to load"
     },
@@ -1142,7 +1142,7 @@
     "@deletePlaylist": {
         "description": "Dialog title for deleting a playlist"
     },
-    "deletePlaylistMessage": "Poistetaanko tämä soittolista palvelimelta?",
+    "deletePlaylistMessage": "Haluatko poistaa tämän soittolistan palvelimelta?",
     "@deletePlaylistMessage": {
         "description": "Confirmation message for deleting a playlist"
     },
@@ -1275,11 +1275,11 @@
             }
         }
     },
-    "subtitleDownloadedPending": "Tekstitys ladattu. Saattaa kestää hetken, ennen kuin Jellyfin päivittää kohteen.",
+    "subtitleDownloadedPending": "Tekstitys ladattu. Sen näkymisessä voi kestää hetki, kun Jellyfin päivittää kohdetta.",
     "@subtitleDownloadedPending": {
         "description": "Message when subtitle was downloaded but not yet visible"
     },
-    "noRemoteSubtitlesFound": "Etätekstitystä ei löytynyt haulle {language}.",
+    "noRemoteSubtitlesFound": "Kielelle {language} ei löytynyt etätekstityksiä.",
     "@noRemoteSubtitlesFound": {
         "description": "Message when no remote subtitles were found",
         "placeholders": {
@@ -1505,7 +1505,7 @@
     "@stereo": {
         "description": "Audio channel layout label for stereo"
     },
-    "remoteSubtitlePermissionError": "Etätekstitys {action} vaatii Jellyfin tekstityksen hallintaoikeudet tälle käyttäjälle.",
+    "remoteSubtitlePermissionError": "Etätekstityksen {action} edellyttää tämän käyttäjän Jellyfin-tekstityksen hallintaoikeutta.",
     "@remoteSubtitlePermissionError": {
         "description": "Error message when user lacks subtitle management permission",
         "placeholders": {
@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Näytä Kirjastot Työkalupalkissa",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Näytä kirjastot painike",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navbarin Läpinäkyvyys",
@@ -6596,7 +6596,7 @@
     "settingsOpenGroupsSubtitle": "Aloita uusi projekti tai liity jo käynnissä olevaan projektiin",
     "settingsSyncplayEnabled": "Watch Party",
     "settingsSyncplayEnabledSubtitle": "Katso ystävien kanssa tällä palvelimella, kaikki samassa tahdissa",
-    "settingsSyncplayButton": "Watch Party painike",
+    "settingsSyncplayButton": "Näytä Watch Parties painike",
     "settingsSyncplayButtonSubtitle": "Näytä Watch Party painike navigointipalkissa",
     "settingsSyncplayAdvancedCorrection": "Edistynyt korjaus",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Viivästykset ja ylimääräinen siirtymä",
@@ -7319,7 +7319,7 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Käytä Moonfin Recommends algoritmia paikalliskirjastosta, Server Recommends toimintoa mediakoneeltasi tai TMDb:n verkkopalvelun Similarity Metrics toimintoa. Huomautus: Verkkosuositukset edellyttävät Seerr integraatiota.",
+    "recommendationSystemSubtitle": "Käytä paikallisen kirjaston Moonfin Recommends -algoritmia, mediapalvelimesi Server Recommends -toimintoa tai verkossa olevan TMDb:n samankaltaisuusmittareita. Huomaa, että verkkosuositukset edellyttävät Seerr-integraatiota.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
@@ -7335,7 +7335,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin suosittelee ehdotuksia kohdemedian ikärajan mukaan",
+    "recommendationsApplyParentalRatingCapSubtitle": "Rajaa Moonfin Recommends -suosituksia kohdemedian ikärajan mukaan",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7343,7 +7343,7 @@
     "@interfaceStyle": {
         "description": "Label for the Automatic/Apple/Material interface style setting"
     },
-    "interfaceStyleSubtitle": "Automaattinen toiminto mukautuu laitteeseesi. Valitse Apple tai Material, jos haluat määrittää ulkoasun manuaalisesti.",
+    "interfaceStyleSubtitle": "Mukautuu automaattisesti laitteesi mukaan. Valitse Apple tai Material pakottaaksesi tietyn ulkoasun.",
     "@interfaceStyleSubtitle": {
         "description": "Explanation under the interface style setting"
     },
@@ -7363,7 +7363,7 @@
     "@glassQuality": {
         "description": "Label for the glass rendering quality setting"
     },
-    "glassQualitySubtitle": "Auto valitsee laitteelle parhaiten sopivan lasiefektin. Asetus ”Full” tuottaa voimakkaan sumennuksen; asetus ”Reduced” käyttää kevyttä lasiefektiä, joka säästää GPU:n tehoa.",
+    "glassQualitySubtitle": "Valitsee automaattisesti tälle laitteelle parhaan lasitehosteen. Täysi pakottaa aidon sumennuksen; Vaimennettu käyttää kevyttä lasitehostetta, joka säästää näytönohjaimen tehoa.",
     "@glassQualitySubtitle": {
         "description": "Explanation under the glass quality setting"
     },
@@ -7383,7 +7383,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Mukautetut teemat muuttavat Moonfinin ulkoasua kauttaaltaan. Valitse tyyliisi sopiva vaihtoehto.",
+    "customThemeSubtitle": "Mukautetut teemat muuttavat Moonfinin visuaalisia elementtejä. Valitse tyyliisi sopiva vaihtoehto.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7391,15 +7391,15 @@
     "@themeGlass": {
         "description": "Display name for the Glass theme"
     },
-    "themeGlassSubtitle": "Liquid glass tyyli, jossa on liukuva liukuväritausta, jäämaiset pinnat ja Applen sininen korostusväri",
+    "themeGlassSubtitle": "Nestemäinen lasityyli liukuvalla liukuväritaustalla, huurretuilla pinnoilla ja Apple-sinisellä korostuksella",
     "@themeGlassSubtitle": {
         "description": "Preview description for the Glass theme"
     },
-    "theme8BitHero": "8 bittinen sankari",
+    "theme8BitHero": "8-bit Hero",
     "@theme8BitHero": {
         "description": "Display name for the 8-bit Hero theme"
     },
-    "theme8BitHeroSubtitle": "Retrohenkinen pikselitaidetyyli, jossa on karkea väripaletti, kulmikkaat reunat, terävät varjot ja pikselifontti",
+    "theme8BitHeroSubtitle": "Retrohenkinen pikseligrafiikkatyyli, jossa on paksu väripaletti, rosoiset reunat, voimakkaat varjot ja pikselifontti",
     "@theme8BitHeroSubtitle": {
         "description": "Preview description for the 8-bit Hero theme"
     },
@@ -7431,7 +7431,7 @@
     "@gameEmulatorSettings": {
         "description": "In-game menu action opening the emulator settings"
     },
-    "gameNoCoreOptions": "Tässä ytimessä ei ole säädettäviä asetuksia.",
+    "gameNoCoreOptions": "Tällä ytimellä ei ole säädettäviä asetuksia.",
     "@gameNoCoreOptions": {
         "description": "Shown when a game core exposes no settings"
     },
@@ -7439,7 +7439,7 @@
     "@gameHoldToOpenMenu": {
         "description": "Hint shown while holding the gamepad combo to open the in-game menu"
     },
-    "gamePlaybackUnsupported": "Peliä ei vielä tueta tällä laitteella.",
+    "gamePlaybackUnsupported": "Pelien toistoa ei tueta tällä laitteella vielä.",
     "@gamePlaybackUnsupported": {
         "description": "Shown when the device cannot run the retro-game emulator"
     },
@@ -7468,7 +7468,7 @@
     "@bookFormatAudiobook": {
         "description": "Semantic label for the audiobook format badge on library cards"
     },
-    "bookPercentRead": "{percent} % luettu",
+    "bookPercentRead": "{percent}% luettu",
     "@bookPercentRead": {
         "description": "Reading progress label on book cards",
         "placeholders": {
@@ -10168,7 +10168,7 @@
     "@performanceMode": {
         "description": "Label for the device performance setting"
     },
-    "performanceModeSubtitle": "Toiminto mittaa laitteen resurssit automaattisesti ja rajoittaa toimintoja laitteissa, joissa on vähän muistia. Näin muistiin tallennetaan vähemmän kuvia ja videot tallennetaan still-kuvina. Muutos astuu voimaan seuraavalla käynnistyskerralla.",
+    "performanceModeSubtitle": "Automaattinen arvioi laitteen muistin ja keventää vähämuistisia laitteita: vähemmän kuvia muistissa ja trailerit pysäytyskuvina. Tulee täysin voimaan seuraavassa käynnistyksessä.",
     "@performanceModeSubtitle": {
         "description": "Explanation under the device performance setting"
     },
@@ -10434,7 +10434,7 @@
     "@screensaverSourceLibrariesDefault": {
         "description": "Subtitle when no source libraries are explicitly filtered in screensaver"
     },
-    "queuedMoreCount": "{count, plural, =1{1 more queued} other{{count} more queued}}",
+    "queuedMoreCount": "{count, plural, =1{1 jonoissa lisää} other{{count} muuta jonoissa}}",
     "@queuedMoreCount": {
         "description": "Row under the active downloads list standing in for queued items not shown individually",
         "placeholders": {
@@ -10535,7 +10535,7 @@
     "@bookFormatComic": {
         "description": "Semantic label for the comic format badge on library cards"
     },
-    "noBooksFoundDescription": "Tässä kirjastossa ei ole vielä kirjoja, äänikirjoja eikä sarjakuvia.",
+    "noBooksFoundDescription": "Tässä kirjastossa ei ole vielä yhtään kirjaa, äänikirjaa tai sarjakuvaa.",
     "@noBooksFoundDescription": {
         "description": "Description shown when a books library has no items"
     },
@@ -10945,7 +10945,7 @@
     "@spotlightRecommendationsSeerr": {
         "description": "Header of the Seerr recommendations section when it appears in the Spotlight recommendations modal"
     },
-    "spotlightPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+    "spotlightPeopleCount": "{count, plural, =1{1 henkilö} other{{count} henkilöä}}",
     "@spotlightPeopleCount": {
         "description": "Count fragment on spotlight summary cards: people",
         "placeholders": {
@@ -10954,7 +10954,7 @@
             }
         }
     },
-    "spotlightStudiosCount": "{count, plural, =1{1 studio} other{{count} studios}}",
+    "spotlightStudiosCount": "{count, plural, =1{1 studio} other{{count} studiota}}",
     "@spotlightStudiosCount": {
         "description": "Count fragment on spotlight summary cards: studios",
         "placeholders": {
@@ -10963,7 +10963,7 @@
             }
         }
     },
-    "spotlightChaptersCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+    "spotlightChaptersCount": "{count, plural, =1{1 luku} other{{count} lukua}}",
     "@spotlightChaptersCount": {
         "description": "Count fragment on spotlight summary cards: chapters",
         "placeholders": {
@@ -10972,7 +10972,7 @@
             }
         }
     },
-    "spotlightExtrasCount": "{count, plural, =1{1 extra} other{{count} extras}}",
+    "spotlightExtrasCount": "{count, plural, =1{1 lisämateriaali} other{{count} lisämateriaalia}}",
     "@spotlightExtrasCount": {
         "description": "Count fragment on spotlight summary cards: extras/special features",
         "placeholders": {
@@ -10981,7 +10981,7 @@
             }
         }
     },
-    "spotlightSeasonsCount": "{count, plural, =1{1 season} other{{count} seasons}}",
+    "spotlightSeasonsCount": "{count, plural, =1{1 tuotantokausi} other{{count} tuotantokautta}}",
     "@spotlightSeasonsCount": {
         "description": "Count fragment on spotlight summary cards: seasons",
         "placeholders": {
@@ -10990,7 +10990,7 @@
             }
         }
     },
-    "spotlightEpisodesCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+    "spotlightEpisodesCount": "{count, plural, =1{1 jakso} other{{count} jaksoa}}",
     "@spotlightEpisodesCount": {
         "description": "Count fragment on spotlight summary cards: episodes",
         "placeholders": {
@@ -10999,7 +10999,7 @@
             }
         }
     },
-    "spotlightMoviesCount": "{count, plural, =1{1 movie} other{{count} movies}}",
+    "spotlightMoviesCount": "{count, plural, =1{1 elokuva} other{{count} elokuvaa}}",
     "@spotlightMoviesCount": {
         "description": "Count fragment on spotlight summary cards: movies",
         "placeholders": {
@@ -11008,7 +11008,7 @@
             }
         }
     },
-    "spotlightShowsCount": "{count, plural, =1{1 show} other{{count} shows}}",
+    "spotlightShowsCount": "{count, plural, =1{1 sarja} other{{count} sarjaa}}",
     "@spotlightShowsCount": {
         "description": "Count fragment on spotlight summary cards: series/shows",
         "placeholders": {
@@ -11017,7 +11017,7 @@
             }
         }
     },
-    "spotlightTracksCount": "{count, plural, =1{1 track} other{{count} tracks}}",
+    "spotlightTracksCount": "{count, plural, =1{1 kappale} other{{count} kappaletta}}",
     "@spotlightTracksCount": {
         "description": "Count fragment on spotlight summary cards: audio tracks",
         "placeholders": {
@@ -11026,7 +11026,7 @@
             }
         }
     },
-    "spotlightItemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+    "spotlightItemsCount": "{count, plural, =1{1 kohde} other{{count} kohdetta}}",
     "@spotlightItemsCount": {
         "description": "Count fragment on spotlight summary cards: generic items",
         "placeholders": {
@@ -11035,7 +11035,7 @@
             }
         }
     },
-    "spotlightAlbumsCount": "{count, plural, =1{1 album} other{{count} albums}}",
+    "spotlightAlbumsCount": "{count, plural, =1{1 albumi} other{{count} albumia}}",
     "@spotlightAlbumsCount": {
         "description": "Count fragment on spotlight summary cards: albums",
         "placeholders": {
@@ -11044,7 +11044,7 @@
             }
         }
     },
-    "spotlightCollectionsCount": "{count, plural, =1{1 collection} other{{count} collections}}",
+    "spotlightCollectionsCount": "{count, plural, =1{1 kokoelma} other{{count} kokoelmaa}}",
     "@spotlightCollectionsCount": {
         "description": "Count fragment on spotlight summary cards: collections",
         "placeholders": {
@@ -11053,7 +11053,7 @@
             }
         }
     },
-    "spotlightTitlesCount": "{count, plural, =1{1 title} other{{count} titles}}",
+    "spotlightTitlesCount": "{count, plural, =1{1 nimike} other{{count} nimikettä}}",
     "@spotlightTitlesCount": {
         "description": "Count fragment on the spotlight similar card: titles across the library and Seerr sections",
         "placeholders": {
@@ -11669,7 +11669,7 @@
     "@showBookDiscoverTabDescription": {
         "description": "Explains the setting that shows or hides the discovery tab in book libraries"
     },
-    "spotlightFactsCount": "{count, plural, =1{1 fact} other{{count} facts}}",
+    "spotlightFactsCount": "{count, plural, =1{1 fakta} other{{count} faktaa}}",
     "@spotlightFactsCount": {
         "description": "Count fragment on spotlight summary cards: Seerr facts",
         "placeholders": {
@@ -11678,7 +11678,7 @@
             }
         }
     },
-    "spotlightTagsCount": "{count, plural, =1{1 tag} other{{count} tags}}",
+    "spotlightTagsCount": "{count, plural, =1{1 tunniste} other{{count} tunnistetta}}",
     "@spotlightTagsCount": {
         "description": "Count fragment on spotlight summary cards: genres, networks and keywords",
         "placeholders": {
@@ -13769,7 +13769,7 @@
     "@rendererMode": {
         "description": "Label for the TV graphics renderer setting"
     },
-    "rendererModeSubtitle": "Auto-tila käyttää Impelleriä laitteissa, joiden grafiikka tukee sitä sujuvasti, ja Skiaa kaikissa muissa tapauksissa. Valitse Skia, jos animaatiot tai videot näyttävät virheellisiltä. Muutos astuu voimaan seuraavalla käynnistyksellä.",
+    "rendererModeSubtitle": "Automaattinen käyttää Impelleria laitteilla, joilla grafiikka toimii sujuvasti, ja Skiaa muualla. Valitse Skia, jos animaatiot tai video näyttävät virheellisiltä. Tulee voimaan seuraavalla käynnistyksellä.",
     "@rendererModeSubtitle": {
         "description": "Explanation under the TV graphics renderer setting"
     },
@@ -14729,7 +14729,7 @@
     "@keepDownloadedSubtitle": {
         "description": "Explains the keep-downloaded toggle"
     },
-    "loginForbidden": "Tällä tilillä ei voi kirjautua sisään tällä hetkellä. Se saattaa olla sallittujen käyttöaikojen ulkopuolella, lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai ota yhteyttä järjestelmänvalvojaan.",
+    "loginForbidden": "Tällä tilillä ei voi kirjautua sisään juuri nyt. Kirjautuminen saattaa olla sallittujen aikojen ulkopuolella, tai tili on lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai ota yhteyttä järjestelmänvalvojaan.",
     "@loginForbidden": {
         "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
     },
@@ -14745,7 +14745,7 @@
     "@timesUpTitle": {
         "description": "Title of the screen that covers the app when the user's access schedule doesn't allow the current time"
     },
-    "timesUpMessage": "Tätä tiliä ei ole tällä hetkellä käytettävissä.",
+    "timesUpMessage": "Tämä tili ei ole juuri nyt käytettävissä.",
     "@timesUpMessage": {
         "description": "Explanation on the Time's up screen"
     },
@@ -15298,10 +15298,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone and iPad for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Applen omassa soittimessa ei ole casting- tai PiP-painiketta, ja sen kiertolukitus toimii vain Live TV -tilassa",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Standardi",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"
@@ -15533,7 +15529,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "Native-tilassa käytetään television omaa näppäimistöä. Classic on alkuperäinen Moonfin-näppäimistö. Glass on himmeä paneeli, jossa on suuremmat näppäimet. Docked-tilassa näppäimistö täyttää näytön alaosan ja näyttää kirjoittamasi tekstin näppäinten yläpuolella.",
+    "keyboardStyleDescription": "Natiivi käyttää television omaa näppäimistöä. Klassinen on alkuperäinen Moonfin-näppäimistö. Glass on huurrettu paneeli suuremmilla näppäimillä. Telakoitu täyttää ruudun alaosan ja näyttää kirjoittamasi tekstin näppäimien yläpuolella.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -16572,7 +16568,7 @@
     "@quickLookOpenFullPage": {
         "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
     },
-    "quickLookBackToClose": "Takaisin sulkemiseen",
+    "quickLookBackToClose": "Takaisin sulkeaksesi",
     "@quickLookBackToClose": {
         "description": "Hint on the Quick Look drawer telling a TV viewer that the Back button closes it"
     },
@@ -18038,7 +18034,7 @@
     "@episodeDirector": {
         "description": "Role label for an episode director"
     },
-    "episodeDirectorWithRole": "{role} (jakson ohjaaja)",
+    "episodeDirectorWithRole": "{role} (Jakson ohjaaja)",
     "@episodeDirectorWithRole": {
         "description": "Role label formatting an episode director with an existing role description",
         "placeholders": {
@@ -18047,11 +18043,11 @@
             }
         }
     },
-    "episodeWriter": "Jakson käsikirjoittaja",
+    "episodeWriter": "Jakson kirjoittaja",
     "@episodeWriter": {
         "description": "Role label for an episode writer"
     },
-    "episodeWriterWithRole": "{role} (jakson käsikirjoittaja)",
+    "episodeWriterWithRole": "{role} (jakson kirjoittaja)",
     "@episodeWriterWithRole": {
         "description": "Role label formatting an episode writer with an existing role description",
         "placeholders": {
@@ -18060,11 +18056,11 @@
             }
         }
     },
-    "guestStar": "Vierasnäyttelijä",
+    "guestStar": "Vierasesiintyjä",
     "@guestStar": {
         "description": "Role label for a guest star"
     },
-    "guestStarWithRole": "{role} (vierailija)",
+    "guestStarWithRole": "{role} (Vierasesiintyjä)",
     "@guestStarWithRole": {
         "description": "Role label formatting a character role as a guest star",
         "placeholders": {
@@ -19340,7 +19336,7 @@
     "@detailShowFullDate": {
         "description": "Label for the detail screen setting to show full release or air dates instead of only the year"
     },
-    "detailShowFullDateSubtitle": "Näytä yksityiskohdasivuilla koko julkaisu- tai esityspäivä pelkän vuoden sijaan",
+    "detailShowFullDateSubtitle": "Näytä koko julkaisu- tai esityspäivämäärä pelkän vuosiluvun sijaan tietosivuilla",
     "@detailShowFullDateSubtitle": {
         "description": "Explanation under the show full date setting"
     },
@@ -19971,7 +19967,7 @@
     "@readerInvertColors": {
         "description": "Comic reader button that swaps the page colors, white for black"
     },
-    "timesUpMessageNamed": "{name}:n tili ei ole tällä hetkellä käytettävissä.",
+    "timesUpMessageNamed": "Käyttäjän {name} tili ei ole juuri nyt käytettävissä.",
     "@timesUpMessageNamed": {
         "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
         "placeholders": {
@@ -19980,7 +19976,7 @@
             }
         }
     },
-    "timesUpBackIn": "{minutes, plural, =1{Takaisin 1 minuutin kuluttua} other{Takaisin {minutes} minuutin kuluttua}}",
+    "timesUpBackIn": "{minutes, plural, =1{Palaa 1 minuutin kuluttua} other{Palaa {minutes} minuutin kuluttua}}",
     "@timesUpBackIn": {
         "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
         "placeholders": {
@@ -21075,7 +21071,7 @@
     "@appIconStarlight": {
         "description": "Name of an app icon with a white logo under a navy night sky with stars"
     },
-    "appIconAndroidCloses": "Moonfin sulkeutuu, jotta sen kuvake voidaan vaihtaa. Avaa se uudelleen uudesta kuvakkeesta.",
+    "appIconAndroidCloses": "Moonfin sulkeutuu kuvakkeen vaihtamiseksi. Avaa se uudelleen uudesta kuvakkeesta.",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     },
@@ -21581,5 +21577,54 @@
                 "type": "int"
             }
         }
+    },
+    "contextMenuGoToSeason": "Siirry kauteen",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "detailScreenStyleTreeDescription": "Käytetään musiikille, kirjoille ja soittolistoille, kun teeman {themeName} asettelu on käytössä",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "unknownCodec": "Tuntematon Koodekki",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Suosikkielokuvat",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Suosikkisarjat",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Suosikkijaksoja",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Suosikkini",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Suosikkiartistit",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Suosikkimusiikkivideot",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Suosikkialbumit",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Suosikkikappaleet",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }

@@ -37,10 +37,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get animeMarkerSubbedShort => 'Napisy';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Dubbing';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Napisy/Dubbing';
 
   @override
   String get animeMarkerPending => 'Oczekuje';
@@ -86,17 +86,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Lub zeskanuj ten kod telefonem zalogowanym na Twoim serwerze';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Dotknij, aby zatwierdzić w przeglądarce, lub zeskanuj ten kod innym urządzeniem';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Czas minął';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'To konto jest teraz niedostępne.';
 
   @override
   String timesUpMessageNamed(String name) {
@@ -2447,6 +2447,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get unknown => 'Nieznane';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Informacje o odtwarzaniu';
 
   @override
@@ -3264,7 +3270,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -5201,7 +5207,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get showDownloadsButton => 'Pokaż przycisk pobierania';
 
   @override
-  String get showLibrariesInToolbar => 'Pokaż biblioteki na pasku narzędzi';
+  String get showLibrariesInButton => 'Pokaż biblioteki na pasku narzędzi';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';
@@ -16558,6 +16564,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get playlistSortOptions => 'Opcje sortowania playlisty';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Resetuj sortowanie';
 
   @override
@@ -17168,16 +17184,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -17961,6 +17967,21 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wybór odtwarzacza, odtwarzacze zewnętrzne i mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Logowanie, kod PIN, tryb dziecięcy, kontrola rodzicielska i synchronizacja ustawień';
 
@@ -18524,10 +18545,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsApplePlayerUi => 'Video player';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -18628,7 +18645,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S${season}E$episode)';
+    return 'Same episode (S$season:E$episode)';
   }
 
   @override
@@ -20700,4 +20717,28 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Ulubione filmy';
+
+  @override
+  String get favoriteSeriesRow => 'Ulubione seriale';
+
+  @override
+  String get favoriteEpisodesRow => 'Ulubione odcinki';
+
+  @override
+  String get favoritePeopleRow => 'Ulubione osoby';
+
+  @override
+  String get favoriteArtistsRow => 'Ulubieni artyści';
+
+  @override
+  String get favoriteMusicVideosRow => 'Ulubione teledyski';
+
+  @override
+  String get favoriteAlbumsRow => 'Ulubione albumy';
+
+  @override
+  String get favoriteSongsRow => 'Ulubione utwory';
 }

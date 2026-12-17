@@ -7,6 +7,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/original_title.dart';
 import '../../../../util/overview_text.dart';
+import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
@@ -17,7 +18,6 @@ import 'marquee_layout.dart';
 import 'marquee_media_line.dart';
 import 'marquee_music.dart';
 import 'marquee_person.dart';
-import 'marquee_series.dart';
 import 'marquee_synopsis.dart';
 import 'marquee_theme.dart';
 
@@ -256,7 +256,7 @@ class MarqueeHero extends StatelessWidget {
   /// name, else the tagline.
   String? _titleLineOf(AppLocalizations l10n) {
     if (item.type == 'Episode') {
-      return [?marqueeEpisodeCode(item, l10n), item.name].join(' · ');
+      return [?item.seasonEpisodeLabel(l10n), item.name].join(' · ');
     }
     if (item.type == 'Season') return item.name;
     // A collection's name, under its logo; without one the name is already
@@ -436,6 +436,7 @@ class MarqueeHero extends StatelessWidget {
             metrics: m,
             parts: _infoParts,
           ),
+        IncompleteRecordingDetailLine(itemId: item.id, textAlign: textAlign),
       ],
       if (ratings != null && !inlineRatings) ...[
         SizedBox(height: m.gap * 0.6),

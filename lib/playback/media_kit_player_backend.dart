@@ -3532,18 +3532,26 @@ class MediaKitPlayerBackend extends PlayerBackend
 
   @override
   Future<void> waitForTracksReady() async {
-    _updateStaleState();
-    if (!_isStale && _fileTracksLoaded(_player.state.tracks)) {
-      return;
+    final generation = _playbackGeneration;
+    while (_ownsPlayback(generation)) {
+      _updateStaleState();
+      if (!_isStale && _fileTracksLoaded(_player.state.tracks)) {
+        return;
+      }
+      try {
+        await _player.stream.tracks.first.timeout(const Duration(seconds: 5));
+      } on TimeoutException {
+        // media_kit also empties its list when a video ends, so check with mpv
+        // before waiting on.
+        final platform = _player.platform;
+        final count = platform == null
+            ? null
+            : await _tryNativeGetProperty(platform, 'track-list/count');
+        if ((int.tryParse(count ?? '') ?? 0) > 0) return;
+      } catch (_) {
+        return;
+      }
     }
-    try {
-      await _player.stream.tracks
-          .firstWhere((t) {
-            _updateStaleState();
-            return !_isStale && _fileTracksLoaded(t);
-          })
-          .timeout(const Duration(seconds: 5));
-    } catch (_) {}
   }
 
   /// Whether an mpv track id (a sid rendered as a string) is the CC track
@@ -3561,6 +3569,7 @@ class MediaKitPlayerBackend extends PlayerBackend
   @override
   Future<void> waitForEmbeddedSubtitleCount(int count) async {
     if (count <= 0) return;
+    await waitForTracksReady();
     _updateStaleState();
     if (!_isStale &&
         _realSubtitleTrackCount(_player.state.tracks.subtitle) >= count) {
