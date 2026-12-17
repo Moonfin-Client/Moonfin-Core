@@ -1244,6 +1244,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     with WidgetsBindingObserver {
   bool? _wasOnline;
   bool? _wasServerReachable;
+  bool _wasHidden = false;
   StreamSubscription<SyncPlayUiEvent>? _syncPlayEventsSub;
   StreamSubscription<String>? _downloadErrorSub;
   StreamSubscription<ChatThread>? _chatMessageSub;
@@ -1320,6 +1321,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     final coordinator = ref.read(syncPlayRuntimeCoordinatorProvider);
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
+      _wasHidden = true;
       coordinator.appDidEnterBackground();
       _backgroundAwareSession?.onAppBackgrounded();
     } else if (state == AppLifecycleState.resumed) {
@@ -1334,7 +1336,23 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
           GetIt.instance<RemoveWatchedService>().runForSignedInServer(),
         );
       }
+      // Desktop also resumes whenever its window gets focus back.
+      if (_wasHidden) {
+        _wasHidden = false;
+        _pullLatestSettings();
+      }
     }
+  }
+
+  void _pullLatestSettings() {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<PluginSyncService>() ||
+        !getIt.isRegistered<MediaServerClient>()) {
+      return;
+    }
+    unawaited(
+      getIt<PluginSyncService>().pullLatestSettings(getIt<MediaServerClient>()),
+    );
   }
 
   /// The session that drops its server websocket while backgrounded and idle.

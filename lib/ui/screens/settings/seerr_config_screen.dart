@@ -242,8 +242,8 @@ class _SeerrConfigScreenState extends State<SeerrConfigScreen> {
 
   Future<void> _setBlockNsfw(bool value) async {
     await _seerrPrefs.setBlockNsfw(value);
-    if (!mounted) return;
-    setState(() {});
+    if (mounted) setState(() {});
+    await _pushSync();
   }
 
   /// Kept in [UserPreferences] alone. That is the store the profile sync

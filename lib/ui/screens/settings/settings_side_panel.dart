@@ -93,6 +93,7 @@ import '../../widgets/settings/button_layout_list.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
+import '../../widgets/shuffle_options_dialog.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import 'live_preview/settings_live_preview.dart';
 import '../../widgets/settings/settings_section_header.dart';

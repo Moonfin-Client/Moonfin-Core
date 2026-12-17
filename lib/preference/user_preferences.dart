@@ -172,7 +172,6 @@ class UserPreferences extends ChangeNotifier {
     _repairMediaBarContentType();
     _repairMediaBarSourceType();
     _migrateDefaultAudioLanguagePreference();
-    _migrateSeerrPreferenceKeys();
     _migrateThemeMediaBarLayout();
     _migrateSeerrRowsVisibility();
     _enforceMediaQueuingAlwaysOn();
@@ -249,17 +248,6 @@ class UserPreferences extends ChangeNotifier {
       await _store.remove(_legacyTvOfflineDownloadsKey);
     }
     return write;
-  }
-
-  // Carry over the pre-rename jellyseerr* preference keys to their seerr* names.
-  void _migrateSeerrPreferenceKeys() {
-    const legacyBlockNsfw = 'jellyseerrBlockNsfw';
-    if (_store.containsKey(legacyBlockNsfw)) {
-      final value = _store.get(
-        Preference(key: legacyBlockNsfw, defaultValue: false),
-      );
-      _setIfMissing(seerrBlockNsfw, value);
-    }
   }
 
   // The media bar's tree used to share the screens layout switch. Its value
@@ -718,6 +706,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_detail_screen_style',
     'pref_detail_original_title_mode',
     'pref_library_original_title_mode',
+    'pref_playlists_group_by_type',
     'pref_library_style',
     'pref_book_library_style',
     'pref_music_library_style',
@@ -946,7 +935,6 @@ class UserPreferences extends ChangeNotifier {
     'pref_personal_rating_style',
     'pref_personal_rating_intervals',
     'tmdbApiKey',
-    'seerrBlockNsfw',
     'seerrShowMissingCollectionItems',
     'enabledRatings',
     'homeRowsEnableAdditionalRatings',
@@ -4988,11 +4976,6 @@ class UserPreferences extends ChangeNotifier {
 
   static final seerrEnabled = Preference(
     key: 'seerr_enabled',
-    defaultValue: false,
-  );
-
-  static final seerrBlockNsfw = Preference(
-    key: 'seerrBlockNsfw',
     defaultValue: false,
   );
 

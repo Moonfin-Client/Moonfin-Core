@@ -431,8 +431,7 @@ class _ShuffleContentTypePickerTile extends StatefulWidget {
 
 class _ShuffleContentTypePickerTileState
     extends State<_ShuffleContentTypePickerTile> {
-  static const _labels = <String>{'movies', 'tvshows', 'both'};
-  static const _fallbackKey = 'both';
+  static const _values = ['movies', 'tvshows', 'both'];
 
   late final PreferenceBinding<String> _binding;
   bool _pickerOpen = false;
@@ -452,7 +451,11 @@ class _ShuffleContentTypePickerTileState
     super.dispose();
   }
 
-  String _normalize(String key) => _labels.contains(key) ? key : _fallbackKey;
+  String _normalize(String key) => switch (shuffleTypeFromSetting(key)) {
+    'movie' => 'movies',
+    'show' => 'tvshows',
+    _ => 'both',
+  };
 
   String _label(String key, AppLocalizations l10n) => switch (_normalize(key)) {
     'movies' => l10n.movies,
@@ -493,8 +496,8 @@ class _ShuffleContentTypePickerTileState
       final result = await showSettingsPicker<String>(
         context,
         title: l10n.settingsShuffleContentTypeFilter,
-        values: _labels.toList(),
-        current: _normalize(current),
+        values: _values,
+        current: current,
         labelOf: (value) => _label(value, l10n),
       );
 
