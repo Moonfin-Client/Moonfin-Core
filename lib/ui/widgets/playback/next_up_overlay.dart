@@ -91,6 +91,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     with SingleTickerProviderStateMixin {
   late AnimationController _countdownController;
   Timer? _timer;
+  AppLifecycleListener? _lifecycle;
   bool _playFocused = false;
   bool _dismissFocused = false;
   bool _reminderSet = false;
@@ -107,18 +108,34 @@ class _NextUpOverlayState extends State<NextUpOverlay>
       animationBehavior: AnimationBehavior.preserve,
     );
     if (!widget.countsDown) return;
-    _countdownController.forward();
+    _startCountdown();
 
-    if (widget.timeoutMs > 0) {
-      _timer = Timer(
-        Duration(milliseconds: widget.timeoutMs),
-        widget.onTimeout ?? widget.onDismiss,
+    // Leaving the app on a TV means the viewer stopped watching, so the
+    // countdown waits for them to come back instead of starting the next item
+    // unseen.
+    if (PlatformDetection.isTV) {
+      _lifecycle = AppLifecycleListener(
+        onStateChange: (state) {
+          _timer?.cancel();
+          _countdownController.stop();
+          if (state == AppLifecycleState.resumed) _startCountdown();
+        },
       );
     }
   }
 
+  void _startCountdown() {
+    _countdownController.forward();
+    if (widget.timeoutMs <= 0) return;
+    _timer = Timer(
+      _countdownController.duration! * (1 - _countdownController.value),
+      widget.onTimeout ?? widget.onDismiss,
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle?.dispose();
     _timer?.cancel();
     _countdownController.dispose();
     super.dispose();
