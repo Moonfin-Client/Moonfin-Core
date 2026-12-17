@@ -3333,7 +3333,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Mostrar bibliotecas en la barra de herramientas",
+    "showLibrariesInButton": "Mostrar Botón Bibliotecas",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
@@ -7009,7 +7009,7 @@
     "savedThemesManageSubtitle": "Administrar temas de complementos descargados en este dispositivo",
     "themeEditor": "Editor de temas",
     "themeEditorSubtitle": "Abra el editor de temas Moonfin en su navegador",
-    "homeScreen": "Pantalla de inicio",
+    "homeScreen": "Pantalla de Inicio",
     "bottomBar": "Barra inferior",
     "homeRowsStyleClassic": "Clásico",
     "homeRowsStyleModern": "Moderno",
@@ -12051,7 +12051,7 @@
     "@watchPartyLeave": {
         "description": "Button that leaves the watch party"
     },
-    "settingsPreviewRowsOffInKidsMode": "El modo infantil mantiene estas filas fuera de la pantalla de inicio, por lo que esta configuración no lo modifica.",
+    "settingsPreviewRowsOffInKidsMode": "El Modo Niños mantiene estas filas fuera de la pantalla de inicio, por lo que esta configuración no lo modifica.",
     "@settingsPreviewRowsOffInKidsMode": {
         "description": "Notice over the dimmed Settings live preview while a Row Options setting has focus whose rows Kids Mode hides from Home, so Home doesn't change"
     },
@@ -14885,5 +14885,9 @@
     "serverMessages": "Mensajes",
     "@serverMessages": {
         "description": "Menu button and window title for messages sent by the server admin"
+    },
+    "showDownloadsButton": "Mostrar Botón de Descargas",
+    "@showDownloadsButton": {
+        "description": "Setting for showing downloads button"
     }
 }
