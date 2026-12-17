@@ -14735,5 +14735,155 @@
     "mdblistWatchingNow": "Viéndolo en MDBList",
     "@mdblistWatchingNow": {
         "description": "Title of the Watching on MDBList home row"
+    },
+    "favoriteMoviesRow": "Películas Favoritas",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Series Favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episodios Favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Personas Favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas Favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Vídeos Musicales Favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbumes Favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Canciones Favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "loadingAnimationPositionMiddleLeft": "Centro-Izquierda",
+    "@loadingAnimationPositionMiddleLeft": {
+        "description": "Loading animation position: Middle-Left"
+    },
+    "loadingAnimationPositionMiddleRight": "Centro-Derecha",
+    "@loadingAnimationPositionMiddleRight": {
+        "description": "Loading animation position: Middle-Right"
+    },
+    "loadingAnimationSpeedModerate": "Moderado",
+    "@loadingAnimationSpeedModerate": {
+        "description": "Loading animation speed option: Moderate"
+    },
+    "showChapterMarkersDescription": "Marca en la barra de búsqueda dónde comienza cada capítulo",
+    "@showChapterMarkersDescription": {
+        "description": "Description for the chapter marks setting"
+    },
+    "detailMetadata": "Fila de Metadatos",
+    "@detailMetadata": {
+        "description": "Settings screen for choosing and reordering details screen metadata items"
+    },
+    "mergeRecentRowsByType": "Combinar Filas Recientes por Tipo",
+    "@mergeRecentRowsByType": {
+        "description": "Setting for merging recently added and recently released libraries by media type"
+    },
+    "nextUpMaxDays": "Días máximos en Siguiente",
+    "@nextUpMaxDays": {
+        "description": "Setting for how far back the Next Up row reaches"
+    },
+    "achievementsStatMostEpisodes": "Mas episodios en un día",
+    "@achievementsStatMostEpisodes": {
+        "description": "Counter label"
+    },
+    "achievementsStatMostMovies": "Mas películas en un día",
+    "@achievementsStatMostMovies": {
+        "description": "Counter label"
+    },
+    "achievementsStatCommonBadge": "Insignia más común",
+    "@achievementsStatCommonBadge": {
+        "description": "Label for the badge the most users hold"
+    },
+    "achievementsShopPack": "{name} ×{count}",
+    "@achievementsShopPack": {
+        "description": "A shop item that grants more than one of a power-up",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsPeriodMonth": "Mes",
+    "@achievementsPeriodMonth": {
+        "description": "Recap period: the last month"
+    },
+    "friendsMessages": "Mensajes",
+    "@friendsMessages": {
+        "description": "Entry that opens the list of chats"
+    },
+    "friendsRequestFrom": "{name} quiere ser amigo",
+    "@friendsRequestFrom": {
+        "description": "Title of the dialog answering a friend request",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "friendsProfileHidden": "{name} mantiene su perfil privado.",
+    "@friendsProfileHidden": {
+        "description": "Shown when another user hides their profile",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "musicVideoPlaylistsSection": "Listas de Reproducción de Vídeos Músicales",
+    "@musicVideoPlaylistsSection": {
+        "description": "Section header above music video playlists when Group by Type is enabled"
+    },
+    "mixedPlaylistsSection": "Listas de Reproducción Variadas",
+    "@mixedPlaylistsSection": {
+        "description": "Section header above mixed playlists when Group by Type is enabled"
+    },
+    "filterInProgress": "En Progreso",
+    "@filterInProgress": {
+        "description": "Library filter for items the viewer has started but not finished."
+    },
+    "seerrMinRating": "Calificación Mínima",
+    "@seerrMinRating": {
+        "description": "Heading for the TMDB score floor filter in the Seerr browse dialog."
+    },
+    "seerrMinVotes": "Votos Mínimos",
+    "@seerrMinVotes": {
+        "description": "Heading for the TMDB vote count floor filter in the Seerr browse dialog."
+    },
+    "mediaDetailsAndSpoilers": "Detalles y Spoilers para los medios",
+    "@mediaDetailsAndSpoilers": {
+        "description": "Section header for media details and spoiler settings"
+    },
+    "serverMessagesEmpty": "Aún no hay mensajes de tu servidor",
+    "@serverMessagesEmpty": {
+        "description": "Shown in the messages window when the server has sent nothing"
+    },
+    "playbackInfoAudioOutput": "Salida",
+    "@playbackInfoAudioOutput": {
+        "description": "Playback information row in the Audio section: how the audio leaves the device"
+    },
+    "achievementsLeaderboardSubtitle": "Cómo te comparas con otros usuarios en este servidor",
+    "@achievementsLeaderboardSubtitle": {
+        "description": "Leaderboard section subtitle"
+    },
+    "serverMessages": "Mensajes",
+    "@serverMessages": {
+        "description": "Menu button and window title for messages sent by the server admin"
     }
 }
