@@ -14240,5 +14240,37 @@
     "timesUpMessage": "To konto jest teraz niedostępne.",
     "@timesUpMessage": {
         "description": "Explanation on the Time's up screen"
+    },
+    "favoriteMoviesRow": "Ulubione filmy",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Ulubione seriale",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Ulubione odcinki",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Ulubione osoby",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Ulubieni artyści",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Ulubione teledyski",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Ulubione albumy",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Ulubione utwory",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }
