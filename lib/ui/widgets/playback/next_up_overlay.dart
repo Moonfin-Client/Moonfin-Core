@@ -115,8 +115,11 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     // unseen.
     if (PlatformDetection.isTV) {
       _lifecycle = AppLifecycleListener(
-        onInactive: _pauseCountdown,
-        onResume: _startCountdown,
+        onStateChange: (state) {
+          _timer?.cancel();
+          _countdownController.stop();
+          if (state == AppLifecycleState.resumed) _startCountdown();
+        },
       );
     }
   }
@@ -124,16 +127,10 @@ class _NextUpOverlayState extends State<NextUpOverlay>
   void _startCountdown() {
     _countdownController.forward();
     if (widget.timeoutMs <= 0) return;
-    final remaining = widget.timeoutMs * (1.0 - _countdownController.value);
     _timer = Timer(
-      Duration(milliseconds: remaining.round()),
+      _countdownController.duration! * (1 - _countdownController.value),
       widget.onTimeout ?? widget.onDismiss,
     );
-  }
-
-  void _pauseCountdown() {
-    _timer?.cancel();
-    _countdownController.stop();
   }
 
   @override
