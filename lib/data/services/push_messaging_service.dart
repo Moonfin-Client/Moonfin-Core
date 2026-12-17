@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../auth/session_epoch.dart';
 import '../../firebase_options.dart';
 import '../../ui/navigation/app_router.dart';
 import '../../ui/navigation/deep_link_navigator.dart';
@@ -78,7 +79,7 @@ class PushMessagingService extends ChangeNotifier {
     } catch (_) {}
 
     messaging.onTokenRefresh.listen((token) {
-      _registerToken(token);
+      _registerToken(token, SessionEpoch.shared.capture());
     });
 
     FirebaseMessaging.onMessage.listen(_showForegroundMessage);
@@ -98,8 +99,14 @@ class PushMessagingService extends ChangeNotifier {
   /// Registers the current FCM token after login, starting Firebase first if
   /// the plugin can deliver push. Otherwise it waits for the availability
   /// listener, which retries once a server can.
-  Future<void> registerWithCurrentToken() async {
+  ///
+  /// [session] is the account change the registration is for. A registration
+  /// that finishes after another switch leaves the bookkeeping to the new
+  /// account's own, which would otherwise take the token as already sent.
+  Future<void> registerWithCurrentToken({SessionToken? session}) async {
     if (!PlatformDetection.isMobile) return;
+    final current = session ?? SessionEpoch.shared.capture();
+    if (current.isStale) return;
     // A server switch reuses the same FCM token, so drop the last server's
     // registration first and let this one get its own.
     _setRegisteredToken(null);
@@ -127,13 +134,14 @@ class PushMessagingService extends ChangeNotifier {
         }
       }
       final token = await FirebaseMessaging.instance.getToken();
+      if (current.isStale) return;
       if (token == null) {
         debugPrint('PushMessagingService: getToken returned null');
       }
-      await _registerToken(token);
+      await _registerToken(token, current);
     } catch (e) {
       debugPrint('PushMessagingService: register failed: $e');
-      _pendingRegistration = true;
+      if (current.isCurrent) _pendingRegistration = true;
     }
   }
 
@@ -153,7 +161,7 @@ class PushMessagingService extends ChangeNotifier {
     });
   }
 
-  Future<void> _registerToken(String? token) async {
+  Future<void> _registerToken(String? token, SessionToken session) async {
     if (!PlatformDetection.isMobile) return;
     if (token == null || token.isEmpty) {
       debugPrint('PushMessagingService: skip register, no FCM token');
@@ -185,6 +193,7 @@ class PushMessagingService extends ChangeNotifier {
       platform: PlatformDetection.isIOS ? 'ios' : 'android',
       deviceId: _deviceId(token),
     );
+    if (session.isStale) return;
     if (!sent) {
       _pendingRegistration = true;
       return;

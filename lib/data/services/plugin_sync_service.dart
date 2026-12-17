@@ -31,6 +31,7 @@ import '../../preference/home_rows.dart';
 import '../../preference/home_section_config.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/preference_constants.dart' as prefs;
+import '../../auth/session_epoch.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../preference/seerr_row_config.dart';
 import '../../preference/user_preferences.dart';
@@ -50,6 +51,13 @@ BaseOptions pluginRequestOptions() => BaseOptions(
   connectTimeout: const Duration(seconds: 8),
   receiveTimeout: const Duration(seconds: 30),
 );
+
+/// Thrown inside a sync when the account changed during one of its awaits.
+/// The entry point that started the sync catches it and stops without
+/// touching the state the new account now owns.
+class _SessionChanged implements Exception {
+  const _SessionChanged();
+}
 
 class PluginSyncService extends ChangeNotifier {
   static const List<String> supportedProfiles = <String>[
@@ -271,8 +279,10 @@ class PluginSyncService extends ChangeNotifier {
     this._store, {
     @visibleForTesting Dio? dio,
     @visibleForTesting ThemeStoreService? themeStore,
+    @visibleForTesting SessionEpoch? sessionEpoch,
   }) : _dio = dio ?? Dio(pluginRequestOptions()),
-       _injectedThemeStore = themeStore {
+       _injectedThemeStore = themeStore,
+       _epoch = sessionEpoch ?? SessionEpoch.shared {
     // An injected Dio brings its own adapter, so only the one built here needs
     // the server interceptors.
     if (dio == null) {
@@ -347,6 +357,13 @@ class PluginSyncService extends ChangeNotifier {
     return value is num && value >= 0 ? value.toInt() : null;
   }
 
+  final SessionEpoch _epoch;
+
+  /// Stops a sync whose account was left during its last await.
+  void _ensureCurrent(SessionToken session) {
+    if (session.isStale) throw const _SessionChanged();
+  }
+
   void resetState({
     bool notify = true,
     bool stopStream = true,
@@ -387,6 +404,9 @@ class PluginSyncService extends ChangeNotifier {
     if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
     if (notify) {
+      // A notifying reset ends the session, so the next one gets its own
+      // sign-in retries.
+      _syncRetryCount = 0;
       _siloRequestsAvailable = false;
       _siloIssuesOnly = false;
       _setLocalSeerrEnabled(false);
@@ -417,7 +437,9 @@ class PluginSyncService extends ChangeNotifier {
 
   Future<_PluginAvailabilityStatus> _refreshAvailabilityStatus(
     MediaServerClient client,
+    SessionToken session,
   ) async {
+    _ensureCurrent(session);
     // A re-ping of the same session keeps the incomplete recordings it has
     // unless the answer says the plugin no longer offers them.
     resetState(
@@ -442,6 +464,7 @@ class PluginSyncService extends ChangeNotifier {
 
     try {
       final pingResult = await _ping(client);
+      _ensureCurrent(session);
       if (pingResult == null && moonbaseKnownMissing(client)) {
         _incompleteRecordings?.setSupported(false);
         _recordingOwners?.setSupported(false);
@@ -528,6 +551,7 @@ class PluginSyncService extends ChangeNotifier {
       final seerrConfig = client.serverType == ServerType.silo
           ? null
           : await _fetchSeerrConfig(client);
+      _ensureCurrent(session);
       if (seerrConfig != null) {
         _seerrInfoAvailable = true;
         _seerrUrl = _readString(seerrConfig, 'url') ?? _seerrUrl;
@@ -543,11 +567,13 @@ class PluginSyncService extends ChangeNotifier {
         final variant = _readString(seerrConfig, 'variant');
         if (variant != null && variant.trim().isNotEmpty) {
           await _seerrPrefs.setMoonfinVariant(variant);
+          _ensureCurrent(session);
         }
 
         final displayName = _readString(seerrConfig, 'displayName');
         if (displayName != null && displayName.trim().isNotEmpty) {
           await _seerrPrefs.setMoonfinDisplayName(displayName);
+          _ensureCurrent(session);
         }
       } else {
         _setPluginSeerrEnabled(client, _seerrEnabled);
@@ -555,15 +581,26 @@ class PluginSyncService extends ChangeNotifier {
 
       notifyListeners();
       return _PluginAvailabilityStatus.available;
+    } on _SessionChanged {
+      rethrow;
     } catch (_) {
+      // A failure for the account that was left says nothing about this one.
+      _ensureCurrent(session);
       resetState(notify: false);
       return _PluginAvailabilityStatus.unknown;
     }
   }
 
   Future<bool> refreshAvailability(MediaServerClient client) async {
-    final status = await _refreshAvailabilityStatus(client);
-    return status == _PluginAvailabilityStatus.available;
+    try {
+      final status = await _refreshAvailabilityStatus(
+        client,
+        _epoch.capture(),
+      );
+      return status == _PluginAvailabilityStatus.available;
+    } on _SessionChanged {
+      return false;
+    }
   }
 
   String get _profileName => PlatformDetection.formFactor;
@@ -664,23 +701,33 @@ class PluginSyncService extends ChangeNotifier {
     return true;
   }
 
-  Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) async {
+  /// [session] is the sign-in's account change. Once the account changes
+  /// again, the sync stops and leaves the new account's state alone.
+  Future<void> syncOnLogin(
+    MediaServerClient client, {
+    String? serverId,
+    SessionToken? session,
+  }) async {
+    final token = session ?? _epoch.capture();
+    if (token.isStale) return;
     _readingProfileOnSignIn = true;
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);
     var retrying = false;
     try {
       _activeThemeCacheServerId = serverId;
-      await _hydrateCachedThemes(client, serverId: serverId);
+      await _hydrateCachedThemes(client, token, serverId: serverId);
 
-      final availability = await _refreshAvailabilityStatus(client);
+      final availability = await _refreshAvailabilityStatus(client, token);
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
       await _notePluginMissing(client, serverId, availability);
+      _ensureCurrent(token);
 
       // Reads the cache first, so messages are there even with no connection.
       await _messages?.refresh(client, serverId: serverId);
+      _ensureCurrent(token);
 
       final syncInitializedPref =
           UserPreferences.pluginSyncInitializedForServer(
@@ -691,21 +738,22 @@ class PluginSyncService extends ChangeNotifier {
         if (availability == _PluginAvailabilityStatus.available) {
           // Themes and the stream run with sync off too. Only the settings
           // wait on the sync switch.
-          await _refreshCustomThemes(client, serverId: serverId);
+          await _refreshCustomThemes(client, token, serverId: serverId);
 
           if (syncEnabled) {
             final profile = syncProfile;
             final resolved = await _fetchResolvedProfile(client, profile);
+            _ensureCurrent(token);
             if (resolved != null) {
-              await _applyServerSettings(client, profile, resolved);
+              await _applyServerSettings(client, profile, resolved, token);
             }
           }
 
-          unawaited(_startSettingsStream(client));
+          unawaited(_startSettingsStream(client, session: token));
         }
         if (!syncEnabled ||
             availability == _PluginAvailabilityStatus.unavailable) {
-          await _carryTvDownloadOptIn(client);
+          await _carryTvDownloadOptIn(client, token);
         }
 
         if (availability == _PluginAvailabilityStatus.unknown) {
@@ -721,30 +769,41 @@ class PluginSyncService extends ChangeNotifier {
 
       if (availability != _PluginAvailabilityStatus.available) {
         await _prefs.set(syncInitializedPref, true);
+        _ensureCurrent(token);
         await _applyFallbackHomeRows();
-        await _carryTvDownloadOptIn(client);
+        _ensureCurrent(token);
+        await _carryTvDownloadOptIn(client, token);
         return;
       }
 
-      await _refreshCustomThemes(client, serverId: serverId);
+      await _refreshCustomThemes(client, token, serverId: serverId);
 
       final profile = syncProfile;
       final resolved = await _fetchResolvedProfile(client, profile);
+      _ensureCurrent(token);
       if (resolved == null) {
         return;
       }
 
       await _prefs.set(UserPreferences.pluginSyncEnabled, true);
+      _ensureCurrent(token);
 
-      await _applyServerSettings(client, profile, resolved);
+      await _applyServerSettings(client, profile, resolved, token);
       await _prefs.set(syncInitializedPref, true);
-      unawaited(_startSettingsStream(client));
+      _ensureCurrent(token);
+      unawaited(_startSettingsStream(client, session: token));
+    } on _SessionChanged {
+      // The switch already reset this service for the new account.
     } catch (_) {
-      resetState();
+      if (token.isCurrent) resetState();
     } finally {
-      _readingProfileOnSignIn = false;
-      // A retry reads them later, so the wait isn't over yet.
-      if (!retrying) _signInSettingsRead.add(userKey);
+      // A left-behind sync must not end the sign-in the new account is
+      // running, or mark its settings read before they are.
+      if (token.isCurrent) {
+        _readingProfileOnSignIn = false;
+        // A retry reads them later, so the wait isn't over yet.
+        if (!retrying) _signInSettingsRead.add(userKey);
+      }
     }
   }
 
@@ -881,7 +940,12 @@ class PluginSyncService extends ChangeNotifier {
     }
 
     if (type == 'themesChanged') {
-      await _refreshCustomThemes(client);
+      final session = _epoch.capture();
+      try {
+        await _refreshCustomThemes(client, session);
+      } on _SessionChanged {
+        return;
+      }
       notifyListeners();
       return;
     }
@@ -892,7 +956,11 @@ class PluginSyncService extends ChangeNotifier {
   /// Sign-in leaves this running rather than waiting on it. The server can
   /// hold the first reply back until its heartbeat, and the stream reconnects
   /// on its own.
-  Future<void> _startSettingsStream(MediaServerClient client) async {
+  Future<void> _startSettingsStream(
+    MediaServerClient client, {
+    SessionToken? session,
+  }) async {
+    final token = session ?? _epoch.capture();
     // Emby servers have no SSE endpoint, so plugin events arrive over the
     // session websocket instead. Moonbase for Silo can't stream, so settings
     // arrive at sign-in and on a manual sync. Don't loop on 501 reconnects
@@ -907,7 +975,9 @@ class PluginSyncService extends ChangeNotifier {
     }
 
     final ep = await moonbaseEndpoint(client, _dio);
-    if (ep == null) {
+    // A stream for the account that was left would stop the new one's and
+    // carry the old server's changes in.
+    if (ep == null || token.isStale) {
       return;
     }
     final headers = ep.headers;
@@ -977,17 +1047,41 @@ class PluginSyncService extends ChangeNotifier {
     MediaServerClient client, {
     String? username,
     String? password,
+    SessionToken? session,
   }) async {
     final token = client.accessToken;
     if (token == null || token.isEmpty) return false;
+    final current = session ?? _epoch.capture();
+    try {
+      return await _configureSeerr(
+        client,
+        token,
+        current,
+        username: username,
+        password: password,
+      );
+    } on _SessionChanged {
+      return false;
+    }
+  }
 
+  Future<bool> _configureSeerr(
+    MediaServerClient client,
+    String token,
+    SessionToken session, {
+    String? username,
+    String? password,
+  }) async {
+    _ensureCurrent(session);
     final seerrRepo = await GetIt.instance.getAsync<SeerrRepository>();
+    _ensureCurrent(session);
 
     // Silo's requests need no plugin and no Seerr sign-in: the Silo session
     // is enough.
     if (client.serverType == ServerType.silo) {
       final wasAvailable = _siloRequestsAvailable;
       await seerrRepo.ensureInitialized(force: true);
+      _ensureCurrent(session);
       _siloRequestsAvailable = seerrRepo.isAvailable;
       _siloIssuesOnly = seerrRepo.siloIssuesOnly;
       if (_siloRequestsAvailable || _siloIssuesOnly) {
@@ -996,7 +1090,9 @@ class PluginSyncService extends ChangeNotifier {
         await _seerrPrefs.setMoonfinDisplayName(
           currentAppLocalizations().seerrRequestsTitle,
         );
+        _ensureCurrent(session);
         await _enableSeerrOnceSignedIn(client);
+        _ensureCurrent(session);
       }
       notifyListeners();
       return _siloRequestsAvailable && !wasAvailable;
@@ -1009,6 +1105,7 @@ class PluginSyncService extends ChangeNotifier {
     // client under those loads and reload the home for nothing.
     if (_pluginAvailable) {
       await seerrRepo.ensureInitialized();
+      _ensureCurrent(session);
       if (seerrRepo.isAvailable) {
         await _enableSeerrOnceSignedIn(client);
         return false;
@@ -1027,9 +1124,10 @@ class PluginSyncService extends ChangeNotifier {
     ];
     for (final delay in attemptDelays) {
       if (delay > Duration.zero) await Future<void>.delayed(delay);
+      _ensureCurrent(session);
 
       if (!_pluginAvailable) {
-        final status = await _refreshAvailabilityStatus(client);
+        final status = await _refreshAvailabilityStatus(client, session);
         if (status == _PluginAvailabilityStatus.unavailable) return false;
         if (!_pluginAvailable) continue;
       }
@@ -1041,8 +1139,11 @@ class PluginSyncService extends ChangeNotifier {
           username: username,
           password: password,
         );
+        _ensureCurrent(session);
         if (seerrRepo.isAvailable) await _enableSeerrOnceSignedIn(client);
-        await _refreshAvailabilityStatus(client);
+        await _refreshAvailabilityStatus(client, session);
+      } on _SessionChanged {
+        rethrow;
       } catch (_) {
         continue;
       }
@@ -1194,7 +1295,12 @@ class PluginSyncService extends ChangeNotifier {
 
   /// Takes the notification choices the server keeps for this user, so a new
   /// install shows them instead of pushing its defaults over them.
-  Future<void> syncNotificationPrefs(MediaServerClient client) async {
+  Future<void> syncNotificationPrefs(
+    MediaServerClient client, {
+    SessionToken? session,
+  }) async {
+    final token = session ?? _epoch.capture();
+    if (token.isStale) return;
     if (_seerrPrefs.dirtyNotificationPrefs.isNotEmpty) {
       return pushNotificationPrefs(client);
     }
@@ -1205,11 +1311,13 @@ class PluginSyncService extends ChangeNotifier {
 
     try {
       final ep = await moonbaseEndpoint(client, _dio);
-      if (ep == null) return;
+      if (ep == null || token.isStale) return;
       final response = await _dio.get(
         '${ep.base}/Moonfin/Notifications/Prefs',
         options: Options(headers: ep.headers),
       );
+      // The choices belong to the account that asked for them.
+      if (token.isStale) return;
       final data = response.data;
       if (data is! Map<String, dynamic>) return;
       for (final (key, save) in <(String, Future<void> Function(bool))>[
@@ -1469,6 +1577,7 @@ class PluginSyncService extends ChangeNotifier {
     }
     if (!_prefs.get(UserPreferences.pluginSyncEnabled)) return;
 
+    final session = _epoch.capture();
     final profile = syncProfile;
     if (_hasUnsentSettings(client, profile)) {
       _pushDebounceTimer?.cancel();
@@ -1476,8 +1585,16 @@ class PluginSyncService extends ChangeNotifier {
     }
     final resolved = await _fetchResolvedProfile(client, profile);
     // Checked after the read, so a change made while it ran is kept too.
-    if (resolved == null || _hasUnsentSettings(client, profile)) return;
-    await _applyServerSettings(client, profile, resolved);
+    if (resolved == null ||
+        session.isStale ||
+        _hasUnsentSettings(client, profile)) {
+      return;
+    }
+    try {
+      await _applyServerSettings(client, profile, resolved, session);
+    } on _SessionChanged {
+      return;
+    }
     notifyListeners();
   }
 
@@ -1490,17 +1607,19 @@ class PluginSyncService extends ChangeNotifier {
     MediaServerClient client, {
     required String profile,
   }) async {
+    final session = _epoch.capture();
     try {
       if (!supportedProfiles.contains(profile)) return false;
       if (!_pluginAvailable) return false;
 
-      await _refreshCustomThemes(client);
+      await _refreshCustomThemes(client, session);
 
       final resolved = await _fetchResolvedProfile(client, profile);
+      _ensureCurrent(session);
       if (resolved == null) {
         return false;
       }
-      await _applyServerSettings(client, profile, resolved);
+      await _applyServerSettings(client, profile, resolved, session);
 
       return true;
     } catch (_) {
@@ -1952,34 +2071,42 @@ class PluginSyncService extends ChangeNotifier {
     }());
   }
 
+  /// The registry is global and the cache folder is picked from the active
+  /// server after an await, so neither is touched once the account changed.
   Future<Directory?> _hydrateCachedThemes(
-    MediaServerClient client, {
+    MediaServerClient client,
+    SessionToken session, {
     String? serverId,
   }) async {
     final cacheDirectory = await _getThemeCacheDirectory(
       client,
       serverId: serverId,
     );
+    _ensureCurrent(session);
 
     if (cacheDirectory == null) {
       return null;
     }
 
     final cachedSpecs = await _loadCachedCustomThemes(cacheDirectory);
+    _ensureCurrent(session);
     ThemeRegistry.replaceCustomThemes(cachedSpecs);
     return cacheDirectory;
   }
 
   Future<void> _refreshCustomThemes(
-    MediaServerClient client, {
+    MediaServerClient client,
+    SessionToken session, {
     String? serverId,
   }) async {
     final cacheDirectory = await _hydrateCachedThemes(
       client,
+      session,
       serverId: serverId,
     );
 
     final payload = await _fetchThemesPayload(client);
+    _ensureCurrent(session);
     if (payload == null) {
       _findMissingCustomTheme();
       return;
@@ -2024,7 +2151,9 @@ class PluginSyncService extends ChangeNotifier {
     MediaServerClient client,
     String profile,
     Map<String, dynamic> resolved,
+    SessionToken session,
   ) async {
+    _ensureCurrent(session);
     // Batched so the dozens of pref writes below collapse into one listener
     // notification instead of one per key. Every notification makes the nav
     // chrome reload its libraries from the server.
@@ -2041,6 +2170,7 @@ class PluginSyncService extends ChangeNotifier {
     } finally {
       _isSyncingFromServer = false;
     }
+    _ensureCurrent(session);
     _findMissingCustomTheme();
 
     // Local now matches the server for every synced field, so a later push of
@@ -2050,14 +2180,18 @@ class PluginSyncService extends ChangeNotifier {
         _buildProfileFromLocal(),
       );
     } catch (_) {}
-    await _carryTvDownloadOptIn(client);
+    await _carryTvDownloadOptIn(client, session);
   }
 
   /// Runs [UserPreferences.carryTvDownloadOptIn] for the active account once
   /// its settings are in, or known never to come, and sends the list back.
   /// Forced, since the server may hold no list at all while the snapshot
   /// already counts the default.
-  Future<void> _carryTvDownloadOptIn(MediaServerClient client) async {
+  Future<void> _carryTvDownloadOptIn(
+    MediaServerClient client,
+    SessionToken session,
+  ) async {
+    _ensureCurrent(session);
     final auth = GetIt.instance.isRegistered<AuthenticationStore>()
         ? GetIt.instance<AuthenticationStore>()
         : null;
@@ -2067,6 +2201,7 @@ class PluginSyncService extends ChangeNotifier {
           for (final user in auth.getUsers(server.id)) '${server.id}_${user.id}',
     ];
     if (await _prefs.carryTvDownloadOptIn(scopes)) {
+      _ensureCurrent(session);
       await pushSettings(client, force: true);
     }
   }

@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart'
 import '../../l10n/current_app_localizations.dart';
 import '../../ui/navigation/app_router.dart';
 import '../../ui/navigation/destinations.dart';
+import '../session_epoch.dart';
 import '../../ui/navigation/home_refresh_bus.dart';
 import '../../ui/screensaver/screensaver_controller.dart';
 import '../../ui/widgets/overlay_sheet.dart';
@@ -139,7 +140,6 @@ class SessionRepository {
   String? _activeServerId;
   String? _activeUserId;
   SessionState _state = SessionState.ready;
-  int _accountSelectionGeneration = 0;
   int _accountChangesInProgress = 0;
   StreamSubscription<ServerWebSocketMessage>? _remoteCommandSubscription;
 
@@ -171,7 +171,11 @@ class SessionRepository {
     this._userRepository,
     this._pluginSyncService, {
     GoRouter? router,
-  }) : _router = router ?? appRouter;
+    SessionEpoch? sessionEpoch,
+  }) : _router = router ?? appRouter,
+       _epoch = sessionEpoch ?? SessionEpoch.shared;
+
+  final SessionEpoch _epoch;
 
   late final _siloTokens = SiloTokenStorage(_authStore);
 
@@ -188,7 +192,7 @@ class SessionRepository {
   /// Changes when the current account starts changing. No selection is stable
   /// while a switch or sign-out is in progress.
   int? get accountSelectionGeneration =>
-      _accountChangesInProgress == 0 ? _accountSelectionGeneration : null;
+      _accountChangesInProgress == 0 ? _epoch.value : null;
 
   // save or clear the auto login target based on the chosen behavior.
   Future<void> applyAutoLoginForBehavior(UserSelectBehavior behavior) async {
@@ -272,15 +276,20 @@ class SessionRepository {
     bool validateToken = false,
   }) => _whileChangingAccount(
     () async {
+      final session = _epoch.capture();
       final switched = await _switchCurrentSession(
         serverId: serverId,
         userId: userId,
         username: username,
         password: password,
         validateToken: validateToken,
+        session: session,
       );
-      // Widgets kept for this account would outlive a failed sign-in.
-      if (!switched && PlatformDetection.isIOS) await IosWidgetService.clear();
+      // Widgets kept for this account would outlive a failed sign-in. A
+      // switch that a newer one overtook leaves them to the newer one.
+      if (!switched && session.isCurrent && PlatformDetection.isIOS) {
+        await IosWidgetService.clear();
+      }
       return switched;
     },
     keepWidgetsOf: (serverId: serverId, userId: userId),
@@ -292,6 +301,7 @@ class SessionRepository {
     required String? username,
     required String? password,
     required bool validateToken,
+    required SessionToken session,
   }) async {
     if (serverId != _activeServerId || userId != _activeUserId) {
       await _stopPlaybackForSessionChange();
@@ -317,6 +327,7 @@ class SessionRepository {
       return false;
     }
     final server = await _serverRepository.withCheckedType(stored);
+    if (_overtaken(session)) return false;
 
     final users = _authStore.getUsers(serverId);
     final userIndex = users.indexWhere((u) => u.id == userId);
@@ -337,6 +348,7 @@ class SessionRepository {
     }
 
     final token = await _credentialStore.getToken(serverId);
+    if (_overtaken(session)) return false;
     final accessToken = user.accessToken.isNotEmpty ? user.accessToken : token;
 
     if (accessToken == null || accessToken.isEmpty) {
@@ -352,6 +364,7 @@ class SessionRepository {
     // saves a better one for next time.
     final address = await _bestPlexAddress(server)
         .timeout(const Duration(seconds: 2), onTimeout: () => server.address);
+    if (_overtaken(session)) return false;
     final client = _clientFactory.getClient(
       serverId: serverId,
       serverType: server.serverType,
@@ -380,6 +393,7 @@ class SessionRepository {
     // keeps the client's timeouts and only a server that doesn't answer a
     // ping in time skips it.
     final serverSilent = validateToken && !await _pingsInTime(client);
+    if (_overtaken(session)) return false;
     if (serverSilent) {
       // The same verdict the startup probe would reach, taken now so the
       // requests the session fires next go to the downloads catalog instead
@@ -389,6 +403,7 @@ class SessionRepository {
       try {
         validatedUser = await client.usersApi.getCurrentUser();
       } on DioException catch (e) {
+        if (_overtaken(session)) return false;
         if (e.response?.statusCode == 401) {
           _logger.w('Stored access token was rejected. Logging out.');
           // Point the teardown at this session so it removes the right
@@ -406,6 +421,7 @@ class SessionRepository {
         // has to reach the offline experience.
       } catch (_) {}
     }
+    if (_overtaken(session)) return false;
 
     setActiveServerClient(client);
     if (GetIt.instance.isRegistered<RemoteMediaNotificationService>()) {
@@ -441,10 +457,12 @@ class SessionRepository {
     if (user.isSiloProfile) {
       activeUser = user.copyWith(lastUsed: DateTime.now());
       await _authStore.putUser(activeUser);
+      if (_overtaken(session)) return false;
     }
     _userRepository.setCurrentUser(activeUser);
     await _authPrefs.setLastServerId(serverId);
     await _authPrefs.setLastUserId(userId);
+    if (_overtaken(session)) return false;
 
     // A server that said last time it has no plugin has nothing to sync yet,
     // and on a far away server the wait would run its full length.
@@ -465,6 +483,7 @@ class SessionRepository {
       username,
       password,
       preFetchedServerUser: validatedUser,
+      session: session,
     ).catchError((_) {});
 
     if (shouldPrioritizeInitialSync) {
@@ -506,8 +525,12 @@ class SessionRepository {
     String? username,
     String? password, {
     ServerUser? preFetchedServerUser,
+    required SessionToken session,
   }) async {
+    // Each step answers late on a slow server. Once the account has changed,
+    // the rest belongs to the account that was left.
     await _reportRemoteCapabilities(client);
+    if (session.isStale) return;
 
     // A server is signed in now, so crash reports from earlier runs can go.
     try {
@@ -519,9 +542,11 @@ class SessionRepository {
       user,
       serverId,
       preFetched: preFetchedServerUser,
+      session: session,
     )) {
       return;
     }
+    if (session.isStale) return;
     unawaited(_syncSiloHousehold(client, user, serverId));
 
     // The settings entry and the friends button stay hidden until this
@@ -530,13 +555,22 @@ class SessionRepository {
     if (GetIt.instance.isRegistered<AchievementsService>()) {
       final achievements = GetIt.instance<AchievementsService>();
       unawaited(
-        achievements.refreshAvailability(client).then((available) {
-          if (available) achievements.startPolling(client);
+        achievements.refreshAvailability(client, session: session).then((
+          available,
+        ) {
+          if (available && session.isCurrent) {
+            achievements.startPolling(client);
+          }
         }),
       );
     }
 
-    await _pluginSyncService.syncOnLogin(client, serverId: serverId);
+    await _pluginSyncService.syncOnLogin(
+      client,
+      serverId: serverId,
+      session: session,
+    );
+    if (session.isStale) return;
 
     // Register the FCM token now that a session exists. This is where Firebase
     // first starts, and only when the plugin can deliver push.
@@ -544,18 +578,21 @@ class SessionRepository {
       try {
         if (GetIt.instance.isRegistered<PushMessagingService>()) {
           await GetIt.instance<PushMessagingService>()
-              .registerWithCurrentToken();
+              .registerWithCurrentToken(session: session);
         }
       } catch (_) {}
     }
-    await _pluginSyncService.syncNotificationPrefs(client);
+    if (session.isStale) return;
+    await _pluginSyncService.syncNotificationPrefs(client, session: session);
+    if (session.isStale) return;
 
     final seerrCameUp = await _pluginSyncService.configureSeerr(
       client,
       username: username ?? user.name,
       password: password,
+      session: session,
     );
-    if (seerrCameUp) {
+    if (seerrCameUp && session.isCurrent) {
       homeRefreshBus.requestNowOrAfterNavigation(newSectionsOnly: true);
     }
   }
@@ -568,6 +605,7 @@ class SessionRepository {
     PrivateUser user,
     String serverId, {
     ServerUser? preFetched,
+    required SessionToken session,
   }) async {
     try {
       final serverUser = preFetched ?? await client.usersApi.getCurrentUser();
@@ -622,6 +660,9 @@ class SessionRepository {
         );
       }
     } on DioException catch (e) {
+      // A refusal for an account that was left must not end the one now
+      // signed in.
+      if (session.isStale) return false;
       if (e.response?.statusCode == 401) {
         _logger.w('Access token expired or unauthorized. Logging out.');
         await destroyCurrentSession(tokenKnownInvalid: true);
@@ -674,7 +715,9 @@ class SessionRepository {
         .where((u) => u.id == userId)
         .firstOrNull;
     if (user == null) return;
-    if (await _refreshServerUser(client, user, serverId)) {
+    final session = _epoch.capture();
+    if (await _refreshServerUser(client, user, serverId, session: session) &&
+        session.isCurrent) {
       homeRefreshBus.requestNowOrAfterNavigation();
     }
   }
@@ -1190,7 +1233,7 @@ class SessionRepository {
     Future<T> Function() change, {
     ({String serverId, String userId})? keepWidgetsOf,
   }) async {
-    _accountSelectionGeneration++;
+    _epoch.bump();
     _accountChangesInProgress++;
     try {
       if (PlatformDetection.isIOS) {
@@ -1200,6 +1243,14 @@ class SessionRepository {
     } finally {
       _accountChangesInProgress--;
     }
+  }
+
+  /// Whether a newer account change started while this switch awaited. The
+  /// newer one owns the session, so the older one stops without touching it.
+  bool _overtaken(SessionToken session) {
+    if (session.isCurrent) return false;
+    _logger.i('Account switch overtaken by a newer one; dropping it.');
+    return true;
   }
 
   void _setState(SessionState state) {

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart'
     show AppLifecycleListener, AppLifecycleState;
 import 'package:server_core/server_core.dart';
 
+import '../../auth/session_epoch.dart';
 import '../models/achievement_models.dart';
 
 /// Bounds for these requests, so a server that swallows connection attempts
@@ -113,8 +114,17 @@ class AchievementsService extends ChangeNotifier {
   /// Also sends the login ping, which is the one part of the plugin a client
   /// has to drive. The daily login streak only moves when a client reports the
   /// visit.
-  Future<bool> refreshAvailability(MediaServerClient client) async {
-    final probed = await _probe(client);
+  ///
+  /// An answer that lands after the account changed is the left account's,
+  /// so it changes nothing and answers false.
+  Future<bool> refreshAvailability(
+    MediaServerClient client, {
+    SessionToken? session,
+  }) async {
+    final current = session ?? SessionEpoch.shared.capture();
+    if (current.isStale) return false;
+    final probed = await _probe(client, current);
+    if (probed == null) return false;
     if (probed != _available) {
       _available = probed;
       notifyListeners();
@@ -125,7 +135,8 @@ class AchievementsService extends ChangeNotifier {
     return probed;
   }
 
-  Future<bool> _probe(MediaServerClient client) async {
+  /// Null once [session] went stale, with nothing written.
+  Future<bool?> _probe(MediaServerClient client, SessionToken session) async {
     // It's a Jellyfin plugin, so an Emby server never carries it.
     if (!client.features.supportsAchievements) {
       debugPrint('[AchievementsService] not probing a ${client.serverType} server');
@@ -136,6 +147,7 @@ class AchievementsService extends ChangeNotifier {
     // an administrator. A server without the plugin has no such route and
     // answers 404.
     final config = await _getMap(client, 'public-config');
+    if (session.isStale) return null;
     debugPrint('[AchievementsService] probed ${_base(client)}, plugin '
         '${config == null ? "did not answer" : "is there"}');
     if (config == null) return false;
@@ -150,6 +162,7 @@ class AchievementsService extends ChangeNotifier {
     // A plugin build without this route leaves the notifications off rather
     // than polling for unlocks it can't serve.
     final features = await _getMap(client, 'admin/ui-features');
+    if (session.isStale) return null;
     _unlockToastsEnabled =
         features != null && features['EnableUnlockToasts'] != false;
     return true;
