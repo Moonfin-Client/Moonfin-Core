@@ -3549,13 +3549,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loadingAnimationPositionTopRight => 'Top-Right';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Centro-Izquierda';
 
   @override
   String get loadingAnimationPositionMiddle => 'Centro';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Centro-Derecha';
 
   @override
   String get loadingAnimationPositionBottomLeft => 'Abajo a la izquierda';
@@ -3576,7 +3576,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loadingAnimationSpeedSlow => 'Slow';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Moderado';
 
   @override
   String get loadingAnimationSpeedFast => 'Rápido';
@@ -3885,7 +3885,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Marca en la barra de búsqueda dónde comienza cada capítulo';
 
   @override
   String get osdLockButton => 'Botón de bloqueo del OSD';
@@ -3964,7 +3964,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionButtonsOnScreenAll => 'Todo (Desplazamiento horizontal)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Fila de Metadatos';
 
   @override
   String get detailMetadataDescription =>
@@ -5191,7 +5191,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hide watched content from Recently Added and Recently Released home rows.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => 'Combinar Filas Recientes por Tipo';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
@@ -5672,7 +5672,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get playImmediately => 'Play immediately';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Días máximos en Siguiente';
 
   @override
   String get nextUpMaxDaysDescription =>
@@ -14852,7 +14852,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Cómo te comparas con otros usuarios en este servidor';
 
   @override
   String get achievementsRecap => 'Resumen';
@@ -15060,10 +15060,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La mejor racha de inicios de sesión';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => 'Mas episodios en un día';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Mas películas en un día';
 
   @override
   String get achievementsStatLongestItem => 'Elemento individual más largo';
@@ -15109,7 +15109,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get achievementsStatScoreEarned => 'Score earned';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Insignia más común';
 
   @override
   String get achievementsActivity => 'Actividad';
@@ -15205,7 +15205,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get achievementsPeriodWeek => 'Week';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Mes';
 
   @override
   String get achievementsPeriodYear => 'Año';
@@ -15244,7 +15244,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Amigos y chat desde el complemento de insignias de logros';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Mensajes';
 
   @override
   String friendsUnreadCount(int count) {
@@ -15338,7 +15338,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return '$name quiere ser amigo';
   }
 
   @override
@@ -15397,7 +15397,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return '$name mantiene su perfil privado.';
   }
 
   @override
@@ -16516,7 +16516,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get videoPlaylistsSection => 'Video Playlists';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection =>
+      'Listas de Reproducción de Vídeos Músicales';
 
   @override
   String get audioPlaylistsSection => 'Listas de reproducción de audio';
@@ -16532,7 +16533,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get photoPlaylistsSection => 'Photo Playlists';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Listas de Reproducción Variadas';
 
   @override
   String get currentTime => 'Hora actual';
@@ -16668,7 +16669,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'En Progreso';
 
   @override
   String get filterUnreleased => 'Unreleased';
@@ -16707,10 +16708,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seerrReleased => 'Estrenado';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Calificación Mínima';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Votos Mínimos';
 
   @override
   String get seerrOriginalLanguage => 'Idioma original';
@@ -16763,7 +16764,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Desplazamiento de una muesca de la rueda del ratón';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Detalles y Spoilers para los medios';
 
   @override
   String get openTrailersExternally => 'Open Trailers in External App';
@@ -17230,10 +17231,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get runSetupAgain => 'Ejecutar la configuración otra vez';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Mensajes';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Aún no hay mensajes de tu servidor';
 
   @override
   String get serverMessagesMarkAllRead => 'Marcar todo como leído';
@@ -18151,7 +18152,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get playbackInfoRateCorrections => 'Rate Corrections';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Salida';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
@@ -20527,28 +20528,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'El servidor aún se está sincronizando. La nueva hora indica cuándo se cargarán los subtítulos la próxima vez.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Películas Favoritas';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Series Favoritas';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Episodios Favoritos';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Personas Favoritas';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Artistas Favoritos';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Vídeos Musicales Favoritos';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Álbumes Favoritos';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Canciones Favoritas';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -30810,6 +30811,9 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get unknown => 'Desconocido';
 
   @override
+  String get unknownCodec => 'Códec desconocido';
+
+  @override
   String get playbackInformation => 'Información de reproducción';
 
   @override
@@ -31614,7 +31618,7 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String seasonEpisodeLabel(int season, int episode) {
-    return 'T$season E$episode';
+    return 'T$season:E$episode';
   }
 
   @override
@@ -46969,7 +46973,7 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Mismo episodio (T${season}E$episode)';
+    return 'Mismo episodio (T$season:E$episode)';
   }
 
   @override
@@ -49067,6 +49071,30 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   @override
   String get subtitleSyncStillRunning =>
       'El servidor sigue sincronizando. Los nuevos tiempos se verán la próxima vez que carguen los subtítulos.';
+
+  @override
+  String get favoriteMoviesRow => 'Películas favoritas';
+
+  @override
+  String get favoriteSeriesRow => 'Series favoritas';
+
+  @override
+  String get favoriteEpisodesRow => 'Episodios favoritos';
+
+  @override
+  String get favoritePeopleRow => 'Personas favoritas';
+
+  @override
+  String get favoriteArtistsRow => 'Artistas favoritos';
+
+  @override
+  String get favoriteMusicVideosRow => 'Videoclips favoritos';
+
+  @override
+  String get favoriteAlbumsRow => 'Álbumes favoritos';
+
+  @override
+  String get favoriteSongsRow => 'Canciones favoritas';
 }
 
 /// The translations for Spanish Castilian, as used in the Dominican Republic (`es_DO`).

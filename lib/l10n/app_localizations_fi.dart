@@ -2324,7 +2324,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get unknownSize => 'Unknown Size';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Tuntematon Koodekki';
 
   @override
   String get playbackInformation => 'Toistotiedot';
@@ -20507,26 +20507,26 @@ class AppLocalizationsFi extends AppLocalizations {
       'Palvelin synkronoi edelleen. Uusi ajoitus osoittaa, milloin tekstitykset ladataan seuraavan kerran.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Suosikkielokuvat';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Suosikkisarjat';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Suosikkijaksoja';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Suosikkini';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Suosikkiartistit';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Suosikkimusiikkivideot';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Suosikkialbumit';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Suosikkikappaleet';
 }

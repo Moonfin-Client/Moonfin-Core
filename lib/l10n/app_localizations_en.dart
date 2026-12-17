@@ -32874,4 +32874,28 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get readerFontBook => 'Book';
+
+  @override
+  String get favoriteMoviesRow => 'Favourite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favourite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favourite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favourite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favourite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favourite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favourite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favourite Songs';
 }

@@ -2324,7 +2324,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get unknownSize => 'Unknown Size';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Okänd kodek';
 
   @override
   String get playbackInformation => 'Uppspelningsinformation';
@@ -20517,26 +20517,26 @@ class AppLocalizationsSv extends AppLocalizations {
       'The server is still syncing. The new timing shows the next time the subtitles load.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Favoritfilmer';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Favoritserier';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Favoritavsnitt';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Favoritpersoner';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Favoritartister';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Favoritmusikvideor';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Favoritalbum';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Favoritlåtar';
 }

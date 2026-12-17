@@ -2332,10 +2332,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get unknown => 'Desconegut';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Mida desconeguda';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Còdec desconegut';
 
   @override
   String get playbackInformation => 'Informació de reproducció';
@@ -3154,7 +3154,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String seasonEpisodeLabel(int season, int episode) {
-    return 'T$season E$episode';
+    return 'T$season:E$episode';
   }
 
   @override
@@ -13274,7 +13274,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'Mira contingut amb amics d\'aquest servidor, tots sincronitzats';
 
   @override
-  String get settingsSyncplayButton => 'Botó de Watch Parties';
+  String get settingsSyncplayButton => 'Mostra el botó de Watch Parties';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
@@ -16496,12 +16496,12 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Ordre: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Filtre: $filter';
   }
 
   @override
@@ -17905,19 +17905,20 @@ class AppLocalizationsCa extends AppLocalizations {
       'Encaminament del reproductor, reproductors externs i mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'Obre al reproductor extern';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Flux de transcodificació: qualitat alta (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Flux de transcodificació: qualitat mitjana (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Flux de transcodificació: qualitat baixa (480p)';
 
   @override
   String get settingsAccountSubtitle =>
@@ -18589,7 +18590,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Mateix episodi (T${season}E$episode)';
+    return 'Mateix episodi (T$season:E$episode)';
   }
 
   @override
@@ -20699,26 +20700,26 @@ class AppLocalizationsCa extends AppLocalizations {
       'El servidor encara està sincronitzant. La nova temporització es mostrarà la pròxima vegada que es carreguin els subtítols.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Pel·lícules preferides';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Sèries preferides';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Episodis preferits';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Persones preferides';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Artistes preferits';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Vídeos musicals preferits';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Àlbums preferits';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Cançons preferides';
 }
