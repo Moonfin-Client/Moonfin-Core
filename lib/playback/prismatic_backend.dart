@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 import 'package:prismatic_texture/prismatic_texture.dart';
@@ -35,7 +35,24 @@ class PrismaticBackend implements PlayerBackend {
   final _completed = StreamController<bool>.broadcast();
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
 
-  final ValueNotifier<int?> textureId = ValueNotifier<int?>(null);
+  /// The video texture and the picture size to lay it out at. Every video
+  /// reuses the same texture id, so the size is what tells them apart.
+  final ValueNotifier<({int id, Size size})?> texture = ValueNotifier(null);
+
+  /// The picture. A texture has no size of its own, and one laid out without
+  /// limits throws on every mouse move, which leaves the app deaf to clicks.
+  Widget buildView({required BoxFit fit}) => ValueListenableBuilder(
+    valueListenable: texture,
+    builder: (context, texture, _) => texture == null
+        ? const SizedBox.shrink()
+        : FittedBox(
+            fit: fit,
+            child: SizedBox.fromSize(
+              size: texture.size,
+              child: Texture(textureId: texture.id),
+            ),
+          ),
+  );
 
   PrismaticController get _engine {
     final controller = _controller ??= _injectedController ?? _loadNative();
@@ -80,7 +97,14 @@ class PrismaticBackend implements PlayerBackend {
     final engine = _engine;
     _resetSession();
     final handle = await PrismaticTexture.register();
-    textureId.value = handle.id;
+    final width = payload['videoWidth'];
+    final height = payload['videoHeight'];
+    texture.value = (
+      id: handle.id,
+      size: width is int && height is int && width > 0 && height > 0
+          ? Size(width.toDouble(), height.toDouble())
+          : const Size(16, 9),
+    );
     engine.open(
       LocalMediaSource(_localPath(url)),
       videoSink: (texture: handle.texture, push: handle.push),
@@ -476,7 +500,7 @@ class PrismaticBackend implements PlayerBackend {
     _pump?.cancel();
     _events?.cancel();
     _controller?.dispose();
-    textureId.dispose();
+    texture.dispose();
     for (final stream in [
       _position,
       _duration,

@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
@@ -212,8 +214,53 @@ void main() {
     expect((api.lastSource! as LocalMediaSource).path, '/media/pulse.mp4');
     expect(api.lastTexture, 111);
     expect(api.lastPush, 222);
-    expect(backend.textureId.value, 7);
+    expect(backend.texture.value?.id, 7);
     expect(backend.isPlaying, isTrue);
+  });
+
+  testWidgets('the picture keeps its shape and the app still takes clicks', (
+    tester,
+  ) async {
+    final backend = (await tester.runAsync(() => makeBackend(controller)))!;
+    addTearDown(backend.dispose);
+    Future<void> play(Map<String, dynamic> size) => tester.runAsync(
+      () => backend.play({'url': '/media/pulse.mp4', ...size}),
+    );
+    await play({'videoWidth': 640, 'videoHeight': 480});
+
+    var taps = 0;
+    Widget app(Widget child) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: child),
+    );
+    final home = app(
+      GestureDetector(onTap: () => taps++, child: const Text('Home')),
+    );
+    await tester.pumpWidget(home);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(400, 300));
+
+    await tester.pumpWidget(
+      app(
+        SizedBox(
+          width: 800,
+          height: 450,
+          child: backend.buildView(fit: BoxFit.contain),
+        ),
+      ),
+    );
+    await mouse.moveTo(const Offset(410, 310));
+    await tester.pump();
+    expect(tester.getRect(find.byType(Texture)).size, const Size(600, 450));
+
+    // The next video arrives on the same texture.
+    await play({});
+    await tester.pump();
+    expect(tester.getRect(find.byType(Texture)).size, const Size(800, 450));
+
+    await tester.pumpWidget(home);
+    await tester.tap(find.text('Home'));
+    expect(taps, 1);
   });
 
   test('opened publishes duration, readies tracks and selects the audio track', () async {

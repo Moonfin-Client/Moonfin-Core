@@ -4791,15 +4791,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return Positioned.fill(
         child: ColoredBox(
           color: Colors.black,
-          child: ValueListenableBuilder<int?>(
-            valueListenable: prismaticBackend.textureId,
-            builder: (context, textureId, _) {
-              if (textureId == null) return const SizedBox.shrink();
-              return FittedBox(
-                fit: _zoomToFit(_effectiveZoomMode),
-                child: Texture(textureId: textureId),
-              );
-            },
+          child: prismaticBackend.buildView(
+            fit: _zoomToFit(_effectiveZoomMode),
           ),
         ),
       );
