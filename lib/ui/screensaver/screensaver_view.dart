@@ -325,21 +325,12 @@ class _ScreensaverSlideState extends State<ScreensaverSlide>
     return SizedBox.expand(
       child: OfflineAwareImage(
         imageUrl: widget.url,
+        fit: BoxFit.cover,
         // The zoom ends at kenBurnsScale, so decode for that size or the
         // last seconds of every slide paint an upscaled frame.
         sourceAspectRatio: 16 / 9,
         decodeScale: ScreensaverSlide.kenBurnsScale,
-        // Scaled in here, where it's part of the image's own picture. Around
-        // the image it would be a layer, and Skia moves those by whole pixels,
-        // which makes a zoom this slow shake.
-        imageBuilder: (_, image) => ScaleTransition(
-          scale: _zoom,
-          child: Image(
-            image: image,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.low,
-          ),
-        ),
+        zoom: _zoom,
         placeholder: (_, _) => const ColoredBox(color: Colors.black),
         errorWidget: (_, url, error) {
           _reportFailure(url, error);

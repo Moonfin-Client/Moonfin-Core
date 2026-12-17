@@ -48,7 +48,6 @@ import '../../playback/html_video_backend_profile.dart';
 import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
 import '../../playback/silo_plugin_for.dart';
-import 'bounded_network_image.dart';
 import 'fullscreen_backdrop_switcher.dart';
 import 'home_row_spacing.dart';
 import 'navigation_layout.dart';
@@ -3646,18 +3645,20 @@ class _BackdropLayer extends StatelessWidget {
         imageUrl: url,
         duration: crossfade,
         imageBuilder: (imageUrl) {
-          Widget image = BoundedNetworkImage(
+          Widget art([Animation<double>? zoom]) => OfflineAwareImage(
             imageUrl: imageUrl,
+            fit: BoxFit.cover,
             alignment: alignment,
             memCacheWidth: MediaBar.backdropDecodeWidth(context),
             priority: ImageFetchPriority.high,
-            errorBuilder: (_, _, _) =>
+            zoom: zoom,
+            errorWidget: (_, _, _) =>
                 ColoredBox(color: AppColorScheme.background),
           );
           final zoom = zoomDuration;
-          if (zoom != null) {
-            image = _KenBurnsImage(duration: zoom, child: image);
-          }
+          final image = zoom == null
+              ? art()
+              : _KenBurnsImage(duration: zoom, builder: art);
           return decorate?.call(image) ?? image;
         },
       ),
@@ -3666,10 +3667,10 @@ class _BackdropLayer extends StatelessWidget {
 }
 
 class _KenBurnsImage extends StatefulWidget {
-  final Widget child;
+  final Widget Function(Animation<double> zoom) builder;
   final Duration duration;
 
-  const _KenBurnsImage({required this.child, required this.duration});
+  const _KenBurnsImage({required this.builder, required this.duration});
 
   @override
   State<_KenBurnsImage> createState() => _KenBurnsImageState();
@@ -3698,9 +3699,7 @@ class _KenBurnsImageState extends State<_KenBurnsImage>
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: ScaleTransition(scale: _scale, child: widget.child),
-    );
+    return ClipRect(child: widget.builder(_scale));
   }
 }
 
