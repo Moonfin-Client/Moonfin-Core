@@ -28,6 +28,7 @@ import '../../../util/game_library.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../../util/tv_image_cache_stub.dart'
     if (dart.library.io) '../../../util/tv_image_cache_io.dart';
 import '../../navigation/destinations.dart';
@@ -658,11 +659,11 @@ class _GameSystemScreenState extends State<GameSystemScreen>
     final inlineSearch = !compact && availableWidth >= 700 * desktopScale;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        topPadding,
-        horizontalPadding,
-        2,
+      padding: safeSidePadding(
+        context,
+        horizontal: horizontalPadding,
+        top: topPadding,
+        bottom: 2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
