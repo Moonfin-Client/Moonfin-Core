@@ -21292,7 +21292,7 @@
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     },
-    "seasonEpisodeRangeLabel": "T{season} E{first}-{last}",
+    "seasonEpisodeRangeLabel": "T{season}:E{first}-{last}",
     "@seasonEpisodeRangeLabel": {
         "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
         "placeholders": {
@@ -21394,5 +21394,43 @@
     "favoriteSongsRow": "Canciones favoritas",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "unknownSize": "Tamaño desconocido",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "playlistSortPill": "Orden: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filtro: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Abrir en reproductor externo",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Transcodificar stream: Calidad alta (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Transcodificar stream: Calidad media (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Transcodificar stream: Calidad baja (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
     }
 }
