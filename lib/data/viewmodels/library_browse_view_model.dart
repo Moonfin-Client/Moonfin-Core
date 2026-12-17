@@ -969,6 +969,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         case 'playlists':
           includeTypes = ['Playlist'];
           break;
+        case 'musicvideos':
+          includeTypes = ['MusicVideo'];
+          break;
         case 'boxsets':
           includeTypes = ['BoxSet'];
           recursive = true;
@@ -2011,6 +2014,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       switch (_collectionType) {
         'movies' => const ['Movie'],
         'tvshows' => const ['Series'],
+        'musicvideos' => const ['MusicVideo'],
         null || '' when isGenreBrowse || isStudioBrowse => const [
           'Movie',
           'Series',
