@@ -295,9 +295,10 @@ Future<void> _switchUserAndNavigate(String route, String userId) async {
 
   bool pinned = false;
   final sessionRepo = GetIt.instance<SessionRepository>();
-  final change = sessionRepo.accountChangeCount;
+  var change = sessionRepo.accountChangeCount;
   try {
     await GetIt.instance<ServerRepository>().loadStoredServers();
+    change = sessionRepo.accountChangeCount;
     pinned = await sessionRepo.switchCurrentSession(
       serverId: serverId,
       userId: userId,
@@ -459,9 +460,10 @@ Future<_SwitchOutcome> _askAndSwitch(
 
   var switched = false;
   final sessionRepo = getIt<SessionRepository>();
-  final change = sessionRepo.accountChangeCount;
+  var change = sessionRepo.accountChangeCount;
   try {
     await getIt<ServerRepository>().loadStoredServers();
+    change = sessionRepo.accountChangeCount;
     switched = await sessionRepo.switchCurrentSession(
       serverId: serverId,
       userId: userId,

@@ -302,6 +302,8 @@ class SessionRepository {
     required bool validateToken,
     required SessionToken session,
   }) async {
+    // On iOS the widget clear awaits before this runs.
+    if (_overtaken(session)) return false;
     if (serverId != _activeServerId || userId != _activeUserId) {
       await _stopPlaybackForSessionChange();
       // The resets below would wipe the newer change's state.

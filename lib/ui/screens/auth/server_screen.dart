@@ -231,6 +231,7 @@ class _ServerScreenState extends State<ServerScreen> {
     }
 
     if (user.hasToken && !alwaysAuthenticate) {
+      final change = _sessionRepo.accountChangeCount;
       final success = await _whileSigningIn(
         () => _trySwitchSession(server.id, user.id),
       );
@@ -238,6 +239,8 @@ class _ServerScreenState extends State<ServerScreen> {
         context.go(Destinations.home);
         return;
       }
+      // A newer change took over and decides where the app goes.
+      if (_sessionRepo.overtakenSince(change)) return;
       if (mounted) {
         context.go(_buildUserLoginRoute(server, user));
       }

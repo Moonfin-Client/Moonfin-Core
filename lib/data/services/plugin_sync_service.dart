@@ -828,7 +828,14 @@ class PluginSyncService extends ChangeNotifier {
     }
   }
 
-  void _scheduleSettingsStreamReconnect(MediaServerClient client) {
+  /// [session] is the stream's own, so a stream of the account that was left
+  /// can't reconnect under the new account's.
+  void _scheduleSettingsStreamReconnect(
+    MediaServerClient client, {
+    SessionToken? session,
+  }) {
+    final current = session ?? _epoch.capture();
+    if (current.isStale) return;
     if (_settingsStreamReconnectPending) {
       return;
     }
@@ -845,12 +852,11 @@ class PluginSyncService extends ChangeNotifier {
     }
 
     _settingsStreamReconnectPending = true;
-    final session = _epoch.capture();
     unawaited(
       Future<void>.delayed(Duration(milliseconds: delayMs), () async {
         // A reconnect for the account that was left would replace the new
         // account's stream with the old server's.
-        if (session.isStale) return;
+        if (current.isStale) return;
         _settingsStreamReconnectPending = false;
 
         final cancelToken = _settingsStreamCancelToken;
@@ -862,7 +868,7 @@ class PluginSyncService extends ChangeNotifier {
           return;
         }
 
-        await _startSettingsStream(client, session: session);
+        await _startSettingsStream(client, session: current);
       }),
     );
   }
@@ -1007,7 +1013,7 @@ class PluginSyncService extends ChangeNotifier {
       if (token.isStale || cancelToken.isCancelled) return;
       if (body == null) {
         if (!cancelToken.isCancelled) {
-          _scheduleSettingsStreamReconnect(client);
+          _scheduleSettingsStreamReconnect(client, session: token);
         }
         return;
       }
@@ -1035,19 +1041,19 @@ class PluginSyncService extends ChangeNotifier {
             },
             onError: (_) {
               if (!cancelToken.isCancelled) {
-                _scheduleSettingsStreamReconnect(client);
+                _scheduleSettingsStreamReconnect(client, session: token);
               }
             },
             onDone: () {
               if (!cancelToken.isCancelled) {
-                _scheduleSettingsStreamReconnect(client);
+                _scheduleSettingsStreamReconnect(client, session: token);
               }
             },
             cancelOnError: false,
           );
     } catch (_) {
       if (!cancelToken.isCancelled) {
-        _scheduleSettingsStreamReconnect(client);
+        _scheduleSettingsStreamReconnect(client, session: token);
       }
     }
   }

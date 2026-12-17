@@ -137,6 +137,7 @@ class PushMessagingService extends ChangeNotifier {
           await Future.delayed(const Duration(milliseconds: 300));
         }
       }
+      if (current.isStale) return;
       final token = await FirebaseMessaging.instance.getToken();
       if (current.isStale) return;
       if (token == null) {

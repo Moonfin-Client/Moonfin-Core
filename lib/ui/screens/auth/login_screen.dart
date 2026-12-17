@@ -587,10 +587,13 @@ class _LoginScreenState extends State<LoginScreen> {
       });
       return;
     }
-    await _sessionRepo.switchCurrentSession(
+    final change = _sessionRepo.accountChangeCount;
+    final switched = await _sessionRepo.switchCurrentSession(
       serverId: authResult.serverId,
       userId: authResult.userId,
     );
+    // A newer change took over and decides where the app goes.
+    if (!switched && _sessionRepo.overtakenSince(change)) return;
     if (mounted) {
       if (!await _passesPinCheck(authResult.userId, canResetPin: true)) {
         if (mounted && _pinResetRefused) {
