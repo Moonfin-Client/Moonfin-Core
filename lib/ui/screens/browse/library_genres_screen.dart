@@ -14,6 +14,7 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/genre_grid_card.dart';
@@ -544,11 +545,11 @@ class _GenresHeader extends StatelessWidget {
         ? _mobileHorizontalPadding
         : _horizontalPadding * desktopScale;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        topPadding,
-        horizontalPadding,
-        8,
+      padding: safeSidePadding(
+        context,
+        horizontal: horizontalPadding,
+        top: topPadding,
+        bottom: 8,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
