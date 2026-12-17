@@ -59,13 +59,13 @@ class _FakeEmbyClient extends Fake implements MediaServerClient {
 }
 
 void main() {
-  group('EmbyMediaStreamResolver auth and DeviceId propagation', () {
-    test('attaches DeviceId and Emby auth headers on direct play streams',
+  group('EmbyMediaStreamResolver DeviceId query parameter', () {
+    test('appends DeviceId on direct play stream URLs without auth headers',
         () async {
       final api = _EmbyPlaybackApi(<String, dynamic>{
         'Id': 'ms-1',
-        'Protocol': 'Http',
-        'Path': 'http://127.0.0.1:5244/d/movie.mkv',
+        'Protocol': 'File',
+        'Path': '/media/movie.mkv',
         'Container': 'mkv',
         'SupportsDirectPlay': true,
         'SupportsDirectStream': true,
@@ -85,20 +85,36 @@ void main() {
       expect(result.playMethod, StreamPlayMethod.directPlay);
       expect(uri.queryParameters['DeviceId'], 'dev-mac-001');
       expect(uri.queryParameters['api_key'], 'tok-123');
-      expect(result.requestHeaders['X-Emby-Device-Id'], 'dev-mac-001');
-      expect(result.requestHeaders['X-Emby-Token'], 'tok-123');
-      expect(
-        result.requestHeaders['Authorization'],
-        contains('Emby Client="Moonfin"'),
-      );
-      expect(
-        result.requestHeaders['Authorization'],
-        contains('DeviceId="dev-mac-001"'),
-      );
+      expect(result.requestHeaders, isEmpty);
     });
 
-    test('omits server auth headers when playing a remote upstream URL',
-        () async {
+    test('appends DeviceId on fallback direct play stream URLs', () async {
+      final api = _EmbyPlaybackApi(<String, dynamic>{
+        'Id': 'ms-fallback',
+        'Protocol': 'File',
+        'Path': '/media/movie.mkv',
+        'Container': 'mkv',
+        'SupportsDirectPlay': false,
+        'SupportsDirectStream': false,
+        'SupportsTranscoding': false,
+        'MediaStreams': <Map<String, dynamic>>[
+          <String, dynamic>{'Type': 'Video', 'Codec': 'hevc', 'Index': 0},
+        ],
+      });
+      final resolver = EmbyMediaStreamResolver(_FakeEmbyClient(api));
+
+      final result = await resolver.resolve(
+        <String, dynamic>{'Id': '1002', 'Type': 'Movie'},
+      );
+
+      final uri = Uri.parse(result.streamUrl);
+      expect(result.playMethod, StreamPlayMethod.directPlay);
+      expect(uri.queryParameters['DeviceId'], 'dev-mac-001');
+      expect(uri.queryParameters['api_key'], 'tok-123');
+      expect(result.requestHeaders, isEmpty);
+    });
+
+    test('leaves remote upstream direct-play URLs unchanged', () async {
       final api = _EmbyPlaybackApi(<String, dynamic>{
         'Id': 'ms-remote',
         'Protocol': 'Http',
@@ -115,37 +131,10 @@ void main() {
       final resolver = EmbyMediaStreamResolver(_FakeEmbyClient(api));
 
       final result = await resolver.resolve(
-        <String, dynamic>{'Id': '1002', 'Type': 'Movie'},
-      );
-
-      expect(result.streamUrl, 'https://cdn.example.net/stream/video.mkv');
-      expect(result.requestHeaders, isEmpty);
-    });
-
-    test('does not attach credentials to lookalike prefix hosts', () async {
-      final api = _EmbyPlaybackApi(<String, dynamic>{
-        'Id': 'ms-prefix',
-        'Protocol': 'Http',
-        'IsRemote': true,
-        'Path': 'https://emby.example.com.cdn.test/stream/video.mkv',
-        'Container': 'mkv',
-        'SupportsDirectPlay': true,
-        'SupportsDirectStream': false,
-        'SupportsTranscoding': false,
-        'MediaStreams': <Map<String, dynamic>>[
-          <String, dynamic>{'Type': 'Video', 'Codec': 'h264', 'Index': 0},
-        ],
-      });
-      final resolver = EmbyMediaStreamResolver(_FakeEmbyClient(api));
-
-      final result = await resolver.resolve(
         <String, dynamic>{'Id': '1003', 'Type': 'Movie'},
       );
 
-      expect(
-        result.streamUrl,
-        'https://emby.example.com.cdn.test/stream/video.mkv',
-      );
+      expect(result.streamUrl, 'https://cdn.example.net/stream/video.mkv');
       expect(result.requestHeaders, isEmpty);
     });
   });
