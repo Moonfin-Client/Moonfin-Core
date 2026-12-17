@@ -2368,7 +2368,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "T{season} E{episode}",
+    "seasonEpisodeLabel": "T{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -17209,7 +17209,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Mismo episodio (T{season}E{episode})",
+    "recordPromptSameEpisode": "Mismo episodio (T{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -21358,5 +21358,41 @@
                 "type": "String"
             }
         }
+    },
+    "unknownCodec": "Códec desconocido",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Películas favoritas",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Series favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episodios favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Personas favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Videoclips favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbumes favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Canciones favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }
