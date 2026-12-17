@@ -2393,7 +2393,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "T{season} E{episode}",
+    "seasonEpisodeLabel": "T{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -6597,7 +6597,7 @@
     "settingsOpenGroupsSubtitle": "Inicia'n una o uneix-te a una que ja hagi començat",
     "settingsSyncplayEnabled": "Watch Parties",
     "settingsSyncplayEnabledSubtitle": "Mira contingut amb amics d'aquest servidor, tots sincronitzats",
-    "settingsSyncplayButton": "Botó de Watch Parties",
+    "settingsSyncplayButton": "Mostra el botó de Watch Parties",
     "settingsSyncplayButtonSubtitle": "Mostra el botó de Watch Parties a la barra de navegació",
     "settingsSyncplayAdvancedCorrection": "Correcció avançada",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Retards i desplaçament addicional",
@@ -15603,7 +15603,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Mateix episodi (T{season}E{episode})",
+    "recordPromptSameEpisode": "Mateix episodi (T{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -21602,5 +21602,43 @@
     "favoriteSongsRow": "Cançons preferides",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "unknownSize": "Mida desconeguda",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "playlistSortPill": "Ordre: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filtre: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Obre al reproductor extern",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Flux de transcodificació: qualitat alta (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Flux de transcodificació: qualitat mitjana (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Flux de transcodificació: qualitat baixa (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
     }
 }
