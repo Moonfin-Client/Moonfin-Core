@@ -17319,10 +17319,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Der native Player im Apple-Stil hat keine Cast- oder Bild-in-Bild-Schaltfläche, und seine Drehsperre gibt es nur bei Live-TV",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Standard",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"

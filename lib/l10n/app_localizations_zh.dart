@@ -17410,10 +17410,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsApplePlayerUi => '视频播放器';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      '原生 Apple 风格播放器没有投屏、音频延迟或画中画按钮，其旋转锁定仅在直播电视中可用';
-
-  @override
   String get settingsApplePlayerUiStandard => '标准';
 
   @override

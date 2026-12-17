@@ -17483,10 +17483,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "Apples inbyggda spelare har ingen knapp för casting eller PiP, och rotationslåset fungerar endast i Live TV",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Standard",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"

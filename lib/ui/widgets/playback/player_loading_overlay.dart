@@ -1,9 +1,60 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import 'loading_animation_widget.dart';
+
+const streamLoadingLabel = 'Loading Stream...';
+
+/// The loading animation where the viewer's settings put it on the screen.
+class PlacedPlayerLoadingOverlay extends StatelessWidget {
+  const PlacedPlayerLoadingOverlay({super.key, this.label});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = GetIt.instance<UserPreferences>();
+    final position = prefs.get(UserPreferences.loadingAnimationPosition);
+    if (position == LoadingAnimationPosition.bouncing) {
+      return BouncingPositionWrapper(
+        speed: prefs.get(UserPreferences.loadingAnimationSpeed),
+        safePadding: const EdgeInsets.all(40.0),
+        builder: (context, movingLeft) =>
+            PlayerLoadingOverlay(label: label, flipHorizontal: movingLeft),
+      );
+    }
+    return Align(
+      alignment: position.alignment,
+      child: Padding(
+        padding: position.safePadding,
+        child: PlayerLoadingOverlay(label: label),
+      ),
+    );
+  }
+}
+
+/// What shows through the native player until it has a picture.
+class NativePlayerLoadingOverlay extends StatelessWidget {
+  const NativePlayerLoadingOverlay({
+    super.key,
+    required this.preparing,
+    required this.awaitingPicture,
+  });
+
+  final bool preparing;
+  final ValueListenable<bool>? awaitingPicture;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([awaitingPicture]),
+    builder: (_, _) => preparing || awaitingPicture?.value == true
+        ? const PlacedPlayerLoadingOverlay(label: streamLoadingLabel)
+        : const SizedBox.expand(),
+  );
+}
 
 class PlayerLoadingOverlay extends StatefulWidget {
   const PlayerLoadingOverlay({

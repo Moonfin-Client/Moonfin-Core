@@ -17944,10 +17944,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsApplePlayerUi => 'נגן וידאו';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'לנגן בסגנון Apple המובנה אין כפתור שידור או תמונה-בתוך-תמונה, ונעילת הסיבוב שלו זמינה רק בשידור חי';
-
-  @override
   String get settingsApplePlayerUiStandard => 'רגיל';
 
   @override

@@ -1103,7 +1103,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get display => 'Rodymas';
 
   @override
-  String get imageType => 'Vaizdo tipas';
+  String get imageType => 'Paveikslėlio tipas';
 
   @override
   String get posterSize => 'Plakato dydis';
@@ -2811,7 +2811,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get noProgramData => 'No program data';
 
   @override
-  String get liveBadge => 'GYVAI';
+  String get liveBadge => 'TIESIOGIAI';
 
   @override
   String get liveTvJumpToLive => 'Jump to Live';
@@ -3285,7 +3285,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get savedMediaCancelDownload => 'Cancel download';
 
   @override
-  String get sortBySize => 'Didis';
+  String get sortBySize => 'Dydis';
 
   @override
   String get sortByName => 'Pavadinimas';
@@ -3321,7 +3321,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get musicAndAudiobooks => 'Muzika ir audioknygos';
 
   @override
-  String get images => 'Vaizdai';
+  String get images => 'Paveikslėliai';
 
   @override
   String get database => 'Duomenų bazė';
@@ -5071,7 +5071,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get showLibrariesInButton => 'Rodyti „Bibliotekos“ mygtuką';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Rodyti bibliotekas atskirai';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
@@ -5491,10 +5491,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get mediaBarNewReleaseKinds => 'Labels';
 
   @override
-  String get mediaBarNewEpisodeDays => 'Naujo epizodo trukmė';
+  String get mediaBarNewEpisodeDays => 'Naujo epizodo laikotarpis';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Naujo filmo laikotarpis';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
@@ -5552,7 +5552,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get trailerAudio => 'Anonsų garsas';
 
   @override
-  String get enableTrailerAudio => 'Įjungti anonsų garsą medijos juostoje';
+  String get enableTrailerAudio => 'Įjungti anonsų garsą medijos skydelyje';
 
   @override
   String get trailerVolume => 'Trailer Volume';
@@ -6048,7 +6048,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get recentRequests => 'Naujausi prašymai';
 
   @override
-  String get recentlyAdded => 'Neseniai pridėta medija';
+  String get recentlyAdded => 'Neseniai pridėta';
 
   @override
   String get trending => 'Tendencijos';
@@ -6486,7 +6486,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get navbarStyleToolbarAppearance =>
-      'Naršymo juostos stilius, įrankių juostos mygtukai, išvaizda';
+      'Naršymo skydelio stilius, įrankių skydelio mygtukai, išvaizda';
 
   @override
   String get featuredContentAppearance => 'Teminis turinys, išvaizda';
@@ -6896,7 +6896,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get reportIssue => 'Pranešti apie problemą';
 
   @override
-  String get issueTypeVideo => 'Vaizdas';
+  String get issueTypeVideo => 'Vaizdo įrašas';
 
   @override
   String get issueTypeAudio => 'Garsas';
@@ -9065,7 +9065,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLibrarySectionSubtitles => 'Subtitrai';
 
   @override
-  String get adminLibrarySectionImages => 'Vaizdai';
+  String get adminLibrarySectionImages => 'Paveikslėliai';
 
   @override
   String get adminLibrarySectionSeries => 'Serialai';
@@ -9136,7 +9136,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminLibDateAddedFile => 'Failo sukūrimo data';
 
   @override
-  String get adminLibMetadataTitle => 'Metaduomenys ir vaizdai';
+  String get adminLibMetadataTitle => 'Metaduomenys ir paveikslėliai';
 
   @override
   String get adminLibMetadataLangSection => 'Pageidaujama metaduomenų kalba';
@@ -9698,7 +9698,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminBackupSubtitles => 'Subtitrai';
 
   @override
-  String get adminBackupTrickplay => 'Trickplay vaizdai';
+  String get adminBackupTrickplay => 'Trickplay paveikslėliai';
 
   @override
   String get adminCreatingBackup => 'Kuriama atsarginė kopija...';
@@ -10311,43 +10311,44 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminImageUpdated(String imageType) {
-    return '$imageType vaizdas atnaujintas';
+    return '$imageType paveikslėlis atnaujintas';
   }
 
   @override
   String adminImageDownloadFailed(String error) {
-    return 'Nepavyko atsisiųsti vaizdo: $error';
+    return 'Nepavyko atsisiųsti paveikslėlio: $error';
   }
 
   @override
   String get adminUnsupportedImageFormat => 'Nepalaikomas vaizdo formatas';
 
   @override
-  String get adminImageReadFailed => 'Nepavyko nuskaityti pasirinkto vaizdo';
+  String get adminImageReadFailed =>
+      'Nepavyko nuskaityti pasirinkto paveikslėlio';
 
   @override
   String adminImageUploaded(String imageType) {
-    return '$imageType vaizdas įkeltas';
+    return '$imageType paveikslėlis įkeltas';
   }
 
   @override
   String adminImageUploadFailed(String error) {
-    return 'Nepavyko įkelti vaizdo: $error';
+    return 'Nepavyko įkelti paveikslėlio: $error';
   }
 
   @override
   String adminDeleteImage(String imageType) {
-    return 'Ištrinti $imageType vaizdą';
+    return 'Ištrinti $imageType paveikslėlį';
   }
 
   @override
   String adminImageDeleted(String imageType) {
-    return '$imageType vaizdas ištrintas';
+    return '$imageType paveikslėlis ištrintas';
   }
 
   @override
   String adminImageDeleteFailed(String error) {
-    return 'Nepavyko ištrinti vaizdo: $error';
+    return 'Nepavyko ištrinti paveikslėlio: $error';
   }
 
   @override
@@ -10619,7 +10620,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataExternalIds => 'Išoriniai ID';
 
   @override
-  String get adminMetadataImages => 'Vaizdai';
+  String get adminMetadataImages => 'Paveikslėliai';
 
   @override
   String get adminMetadataFieldTitle => 'Pavadinimas';
@@ -10643,7 +10644,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataFieldOfficialRating => 'Oficialus įvertinimas';
 
   @override
-  String get adminMetadataFieldCommunityRating => 'Bendrijos reitingas';
+  String get adminMetadataFieldCommunityRating => 'Bendruomenės įvertinimas';
 
   @override
   String get adminMetadataFieldCriticRating => 'Kritikų įvertinimas';
@@ -10888,45 +10889,45 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminMetadataImageUpdated(String imageType) {
-    return '$imageType vaizdas atnaujintas';
+    return '$imageType paveikslėlis atnaujintas';
   }
 
   @override
   String adminMetadataImageUploaded(String imageType) {
-    return '$imageType vaizdas įkeltas';
+    return '$imageType paveikslėlis įkeltas';
   }
 
   @override
   String adminMetadataImageDeleted(String imageType) {
-    return '$imageType vaizdas ištrintas';
+    return '$imageType paveikslėlis ištrintas';
   }
 
   @override
   String adminMetadataImageDownloadFailed(String error) {
-    return 'Nepavyko atsisiųsti vaizdo: $error';
+    return 'Nepavyko atsisiųsti paveikslėlio: $error';
   }
 
   @override
   String get adminMetadataImageReadFailed =>
-      'Nepavyko nuskaityti pasirinkto vaizdo';
+      'Nepavyko nuskaityti pasirinkto paveikslėlio';
 
   @override
   String adminMetadataImageUploadFailed(String error) {
-    return 'Nepavyko įkelti vaizdo: $error';
+    return 'Nepavyko įkelti paveikslėlio: $error';
   }
 
   @override
   String adminMetadataDeleteImageTitle(String imageType) {
-    return 'Ištrinti $imageType vaizdą';
+    return 'Ištrinti $imageType paveikslėlį';
   }
 
   @override
   String get adminMetadataDeleteImageContent =>
-      'Taip iš elemento pašalinamas dabartinis vaizdas.';
+      'Tai pašalina esamą paveikslėlį iš elemento.';
 
   @override
   String adminMetadataImageDeleteFailed(String error) {
-    return 'Nepavyko ištrinti vaizdo: $error';
+    return 'Nepavyko ištrinti paveikslėlio: $error';
   }
 
   @override
@@ -10941,7 +10942,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminMetadataUpdate => 'Atnaujinti';
 
   @override
-  String get adminMetadataRemoteImage => 'Nuotolinis vaizdas';
+  String get adminMetadataRemoteImage => 'Nuotolinis paveikslėlis';
 
   @override
   String get adminPluginsInstalled => 'Įdiegta';
@@ -11195,7 +11196,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get adminBrandingEnableSplash => 'Įjungti paleisties ekraną';
 
   @override
-  String get adminBrandingSplashUpload => 'Įkelti vaizdą';
+  String get adminBrandingSplashUpload => 'Įkelti paveikslėlį';
 
   @override
   String get adminBrandingSplashUploaded => 'Paleisties ekranas atnaujintas';
@@ -11720,7 +11721,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String adminChannelMappingsUpdateFailed(String error) {
-    return 'Nepavyko atnaujinti atvaizdų: $error';
+    return 'Nepavyko atnaujinti susiejimų: $error';
   }
 
   @override
@@ -11969,10 +11970,10 @@ class AppLocalizationsLt extends AppLocalizations {
   String get remoteControl => 'Nuotolinio valdymo pultas';
 
   @override
-  String get mediaBarLoading => 'Įkeliama medijos juosta...';
+  String get mediaBarLoading => 'Įkeliamas medijos skydelis...';
 
   @override
-  String get mediaBarError => 'Medijos juostos nepavyko įkelti';
+  String get mediaBarError => 'Medijos skydelio nepavyko įkelti';
 
   @override
   String get offlineServerUnavailable =>
@@ -12363,7 +12364,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get posterDisplayTitle => 'Rodymas';
 
   @override
-  String get posterImageType => 'Vaizdo tipas';
+  String get posterImageType => 'Paveikslėlio tipas';
 
   @override
   String get imageTypePoster => 'Plakatas';
@@ -12551,7 +12552,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsDynamicContentSubtitle =>
-      'Medijos juosta ir vaizdo sluoksniai';
+      'Medijos skydelis ir vaizdo sluoksniai';
 
   @override
   String get settingsAboutSubtitle =>
@@ -12699,31 +12700,31 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
-      'Rodyti „Nustebink mane“ mygtuką naršymo juostoje';
+      'Rodyti „Nustebink mane“ mygtuką naršymo skydelyje';
 
   @override
   String get settingsShowGenresButtonInNavigation =>
-      'Rodyti žanrų mygtuką naršymo juostoje';
+      'Rodyti žanrų mygtuką naršymo skydelyje';
 
   @override
   String get settingsShowFavoritesButtonInNavigation =>
-      'Rodyti mėgstamų mygtuką naršymo juostoje';
+      'Rodyti mėgstamų mygtuką naršymo skydelyje';
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Rodyti tiesioginės TV mygtuką naršymo juostoje, kai serveryje yra tiesioginės TV biblioteka';
+      'Rodyti tiesioginės TV mygtuką naršymo skydelyje, kai serveryje yra tiesioginės TV biblioteka';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
-      'Rodyti bibliotekų mygtuką naršymo juostoje';
+      'Rodyti bibliotekų mygtuką naršymo skydelyje';
 
   @override
   String get settingsShowSeerrButtonInNavigation =>
-      'Rodyti Seerr mygtuką naršymo juostoje';
+      'Rodyti Seerr mygtuką naršymo skydelyje';
 
   @override
   String get settingsAlwaysExpandNavbarLabels =>
-      'Visada rodyti tekstinius pavadinimus viršutinėje naršymo juostoje';
+      'Visada rodyti tekstinius pavadinimus viršutiniame naršymo skydelyje';
 
   @override
   String get settingsLibraryVisibilitySubtitle =>
@@ -12731,7 +12732,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get settingsMediaBarAndLocalPreviews =>
-      'Medijos juosta ir vietinės peržiūros';
+      'Medijos skydelis ir vietinės peržiūros';
 
   @override
   String get settingsVisualOverlays => 'Vaizdo sluoksniai';
@@ -13126,11 +13127,11 @@ class AppLocalizationsLt extends AppLocalizations {
       'Žiūrėkite su draugais šiame serveryje, visi vienu metu';
 
   @override
-  String get settingsSyncplayButton => 'Bendro žiūrėjimo mygtukas';
+  String get settingsSyncplayButton => 'Rodyti „Bendri žiūrėjimai“ mygtuką';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
-      'Rodyti bendro žiūrėjimo mygtuką naršymo juostoje';
+      'Rodyti bendro žiūrėjimo mygtuką naršymo skydelyje';
 
   @override
   String get settingsSyncplayAdvancedCorrection => 'Išplėstinis koregavimas';
@@ -13191,7 +13192,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String latestLibraryName(String libraryName) {
-    return 'Neseniai pridėta: $libraryName';
+    return 'Neseniai pridėta medija: $libraryName';
   }
 
   @override
@@ -13425,7 +13426,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get homeScreen => 'Pagrindinis ekranas';
 
   @override
-  String get bottomBar => 'Apatinė juosta';
+  String get bottomBar => 'Apatinis skydelis';
 
   @override
   String get homeRowsStyleClassic => 'Classic';
@@ -13444,7 +13445,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get rowsTypeDescription =>
-      'Classic išlaiko kiekvienos eilutės vaizdo tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai vaizdai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.';
+      'Classic išlaiko kiekvienos eilutės paveikslėlio tipą ir informacijos sluoksnį. Modern naudoja eilutes, kuriose portretiniai paveikslėliai keičiami fonu. Carousel prideda išsamios informacijos skydelį po kiekviena eilute.';
 
   @override
   String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
@@ -15788,11 +15789,11 @@ class AppLocalizationsLt extends AppLocalizations {
   String get confirmClearAll => 'Patvirtinti visų išvalymą';
 
   @override
-  String get imageUploadSuccess => 'Vaizdas sėkmingai įkeltas!';
+  String get imageUploadSuccess => 'Paveikslėlis sėkmingai įkeltas!';
 
   @override
   String imageUploadFailed(String error) {
-    return 'Nepavyko įkelti vaizdo: $error';
+    return 'Nepavyko įkelti paveikslėlio: $error';
   }
 
   @override
@@ -15802,7 +15803,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String imageDeleteFailed(String error) {
-    return 'Nepavyko ištrinti vaizdo: $error';
+    return 'Nepavyko ištrinti paveikslėlio: $error';
   }
 
   @override
@@ -15817,7 +15818,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get posterCategory => 'Plakatas';
 
   @override
-  String get backdropsCategory => 'Fono vaizdai';
+  String get backdropsCategory => 'Fonai';
 
   @override
   String get bannerCategory => 'Reklamjuostė';
@@ -15850,7 +15851,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get confirmItemPoster => 'plakatas';
 
   @override
-  String get confirmItemBackdrop => 'fono vaizdas';
+  String get confirmItemBackdrop => 'fonas';
 
   @override
   String get confirmItemBanner => 'reklamjuostė';
@@ -16827,7 +16828,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get setupSkip => 'Praleisti sąranką';
 
   @override
-  String get setupNavbarQuestion => 'Kur turėtų būti naršymo juosta?';
+  String get setupNavbarQuestion => 'Kur turėtų būti naršymo skydelis?';
 
   @override
   String get setupMediaBarQuestion =>
@@ -17603,7 +17604,7 @@ class AppLocalizationsLt extends AppLocalizations {
       'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
 
   @override
-  String get bottomNavbarStyle => 'Apatinės juostos stilius';
+  String get bottomNavbarStyle => 'Apatinio skydelio stilius';
 
   @override
   String get bottomNavbarStyleDock => 'Dock';
@@ -17615,7 +17616,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get bottomNavbarStyleStrip => 'Strip';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Apatinio skydelio skirtukai';
 
   @override
   String get bottomNavbarTabsDescription =>
@@ -17631,14 +17632,14 @@ class AppLocalizationsLt extends AppLocalizations {
   String get bottomNavbarTabsAvailable => 'Pasiekiama';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Atstatyti į automatinį';
 
   @override
   String get bottomNavbarTabsLimit =>
       'You can pin up to 3 tabs. Remove one to pin another.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Išjungta skiltyje „Mygtukai“';
 
   @override
   String get bottomNavbarSplitSearchNote =>
@@ -17646,7 +17647,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get bottomNavbarButtonsNote =>
-      'Tai nulemia, kas rodoma apatinės naršymo juostos centre ir kuriuos skirtukus galite prisegti prie apatinės juostos. Skirtukai, kurie jau yra juostoje, čia nerodomi.';
+      'Tai nulemia, kas rodoma apatiniame naršymo skydelyje centre ir kuriuos skirtukus galite prisegti prie apatinio skydelio. Skirtukai, kurie jau yra skydelyje, čia nerodomi.';
 
   @override
   String get navYou => 'You';
@@ -18297,10 +18298,6 @@ class AppLocalizationsLt extends AppLocalizations {
   String get settingsApplePlayerUi => 'Vaizdo leistuvas';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -18311,7 +18308,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get playerTransportPositionDescription =>
-      'Rodyti paleidimo, praleidimo ir prasukimo mygtukus vaizdo viduryje arba apatinėje juostoje';
+      'Rodyti paleidimo, praleidimo ir prasukimo mygtukus vaizdo viduryje arba apatiniame skydelyje';
 
   @override
   String get playerTransportOnScreen => 'On screen';
@@ -18991,7 +18988,7 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Rodyti būsimų epizodų ir filmų kalendorių naršymo juostoje';
+      'Rodyti būsimų epizodų ir filmų kalendorių naršymo skydelyje';
 
   @override
   String get calendarFullCalendar => 'Full calendar';
@@ -19631,7 +19628,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get clickpadSeekingPausedOnly => 'Tik kai pristabdyta';
 
   @override
-  String get topNavbarStyle => 'Viršutinės juostos stilius';
+  String get topNavbarStyle => 'Viršutinio skydelio stilius';
 
   @override
   String get topNavbarStyleClassic => 'Classic';
@@ -19643,7 +19640,7 @@ class AppLocalizationsLt extends AppLocalizations {
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'Standartinė juosta';
+  String get topNavbarStyleClassicHint => 'Standartinis skydelis';
 
   @override
   String get topNavbarStyleTablineHint =>

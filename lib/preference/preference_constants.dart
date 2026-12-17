@@ -72,8 +72,8 @@ enum PlaybackEnginePreference {
   mpv,
 }
 
-/// Which player plays video on iPhone and iPad. Native is the player the
-/// Apple TV app uses.
+/// Which player plays video on iOS, Apple TV and macOS. Native is the one
+/// drawn by the system's own toolkit, flutter the one every platform has.
 enum ApplePlayerUi {
   flutter,
   native,

@@ -18398,10 +18398,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsApplePlayerUi => 'Видеоплеер';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'В системном плеере Apple недоступны трансляция и «Картинка в картинке», а блокировка поворота работает только в прямом эфире';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Стандартный';
 
   @override

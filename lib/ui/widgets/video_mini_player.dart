@@ -21,7 +21,9 @@ import '../../data/services/media_server_client_factory.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../playback/hdr_composition.dart';
+import '../../playback/apple_player_ui.dart';
 import '../../playback/media_kit_player_backend.dart';
+import '../../playback/native_apple_player_backend.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/auto_hdr_switcher.dart';
@@ -36,6 +38,7 @@ import 'adaptive/sf_symbol.dart';
 import '../screensaver/screensaver_controller.dart';
 import 'aether_video_view.dart';
 import 'player_volume_control.dart';
+import 'playback/native_player_picture.dart';
 import 'playback/seek_icons.dart';
 import 'playback/track_picker.dart';
 import 'playback/trickplay.dart';
@@ -90,6 +93,13 @@ class VideoMiniPlayerController {
       ? GetIt.instance<MediaKitPlayerBackend>()
       : null;
 
+  /// The native Mac player's backend, which waits off screen while the video
+  /// is down here.
+  NativeApplePlayerBackend? get nativeAppleBackend =>
+      GetIt.instance.isRegistered<NativeApplePlayerBackend>()
+      ? GetIt.instance<NativeApplePlayerBackend>()
+      : null;
+
   /// The backend whose native HDR window this controller may present, on
   /// Windows only.
   MediaKitPlayerBackend? get hdrBackend =>
@@ -105,6 +115,7 @@ class VideoMiniPlayerController {
   void minimize({Object? screen}) {
     _minimized = true;
     _holdsSession = true;
+    holdApplePlayerChoice();
     final backend = hdrBackend;
     if (screen != null &&
         backend != null &&
@@ -175,6 +186,10 @@ class VideoMiniPlayerController {
 
   void _end() {
     _holdsSession = false;
+    dropApplePlayerChoice();
+    if (nativeAppleBackend case final backend? when backend.isPlayerSuspended) {
+      unawaited(backend.dismissPlayer());
+    }
     hdrHole.value = null;
     final backend = hdrBackend;
     if (backend != null) unawaited(backend.releaseNativeHdrPresenter(this));
@@ -885,14 +900,43 @@ class _VideoThumbnail extends StatelessWidget {
                 ? const _MpvVideoSurface()
                 : const ColoredBox(
                     color: Colors.black,
-                    // The engine draws into whichever view attached last, so
-                    // this takes the video over from the player and hands it
-                    // back on restore.
-                    child: AetherVideoView(),
+                    child: _AetherVideoSurface(),
                   ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// AetherEngine's picture on macOS, from whichever of the two players is
+/// playing.
+class _AetherVideoSurface extends StatefulWidget {
+  const _AetherVideoSurface();
+
+  @override
+  State<_AetherVideoSurface> createState() => _AetherVideoSurfaceState();
+}
+
+class _AetherVideoSurfaceState extends State<_AetherVideoSurface> {
+  final _backend =
+      GetIt.instance<PlaybackManager>().backend is NativeApplePlayerBackend
+      ? VideoMiniPlayerController.instance.nativeAppleBackend
+      : null;
+  late final Future<int?>? _texture = _backend?.suspendPlayer();
+
+  @override
+  Widget build(BuildContext context) {
+    // The engine draws into whichever view attached last, so this takes the
+    // video over from the Flutter player and hands it back on restore.
+    if (_backend == null) return const AetherVideoView();
+    return FutureBuilder<int?>(
+      future: _texture,
+      builder: (context, snapshot) {
+        final texture = snapshot.data;
+        if (texture == null) return const SizedBox.shrink();
+        return NativePlayerPicture(texture);
+      },
     );
   }
 }

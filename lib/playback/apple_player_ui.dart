@@ -45,15 +45,28 @@ class ApplePlayerChoiceLatch {
   final bool Function() _decide;
   Object? _owner;
   bool? _choice;
+  bool _held = false;
 
   /// The first build of a route decides, and rebuilds of it get the same
   /// answer.
   bool forRoute(Object routeKey) {
     if (_owner != routeKey) {
       _owner = routeKey;
-      _choice = _decide();
+      if (!_held) _choice = _decide();
+      _held = false;
     }
     return _choice!;
+  }
+
+  /// Keeps the choice past its route, for a video that carries on in the mini
+  /// player and has to reopen in the player it left. The next route takes it
+  /// over.
+  void hold() => _held = _choice != null;
+
+  void drop() {
+    if (!_held) return;
+    _held = false;
+    _choice = null;
   }
 
   /// The route's choice while one is up, otherwise a fresh answer that isn't
@@ -65,13 +78,15 @@ class ApplePlayerChoiceLatch {
   void release(Object? routeKey) {
     if (routeKey == null || routeKey != _owner) return;
     _owner = null;
-    _choice = null;
+    if (!_held) _choice = null;
   }
 }
 
 /// The platforms that let the viewer pick between the two players.
 bool get offersApplePlayerChoice =>
-    PlatformDetection.isIOS || PlatformDetection.isAppleTV;
+    PlatformDetection.isIOS ||
+    PlatformDetection.isAppleTV ||
+    PlatformDetection.isMacOS;
 
 bool _decideNow() {
   final getIt = GetIt.instance;
@@ -102,12 +117,17 @@ bool useNativeApplePlayer() {
   return _latch.current();
 }
 
-/// What the native player is told about its transport buttons. Null off iOS,
-/// where the television always docks them.
-bool? nativeTransportDocked(UserPreferences prefs) => PlatformDetection.isIOS
-    ? prefs.get(UserPreferences.playerTransportPosition) ==
-          PlayerTransportPosition.docked
-    : null;
+void holdApplePlayerChoice() => _latch.hold();
+
+void dropApplePlayerChoice() => _latch.drop();
+
+/// What the native player is told about its transport buttons. Null on the
+/// television, which always docks them.
+bool? nativeTransportDocked(UserPreferences prefs) =>
+    PlatformDetection.isAppleTV
+    ? null
+    : prefs.get(UserPreferences.playerTransportPosition) ==
+          PlayerTransportPosition.docked;
 
 /// Called when a player route leaves the navigator.
 void releaseApplePlayerRoute(Object? routeKey) {

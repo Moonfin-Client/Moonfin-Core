@@ -18425,10 +18425,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsApplePlayerUi => 'Lecteur vidéo';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'Le lecteur de style Apple natif n\'a pas de bouton de diffusion, de décalage audio ni de PiP, et son verrouillage de l\'orientation n\'est disponible que dans la TV en direct';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override

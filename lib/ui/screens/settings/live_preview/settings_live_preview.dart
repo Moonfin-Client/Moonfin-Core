@@ -716,9 +716,6 @@ enum _PlayerMoment {
   watching,
 }
 
-/// The label the player shows while a stream comes up.
-const _streamLoadingLabel = 'Loading Stream...';
-
 /// Subtitle settings get the episode playing with its controls hidden, so
 /// nothing covers the line.
 bool _isSubtitleKey(String key) =>
@@ -1761,7 +1758,7 @@ class _PlayerLoadingPreview extends StatelessWidget {
       UserPreferences.showLoadingAnimationText,
     );
     Widget overlay({bool? movingLeft}) => PlayerLoadingOverlay(
-      label: _streamLoadingLabel,
+      label: streamLoadingLabel,
       customImage: image,
       customSize: size,
       customPosition: position,

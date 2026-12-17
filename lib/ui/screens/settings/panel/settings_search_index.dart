@@ -1720,9 +1720,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       video.leaf(
         'pref_apple_player_ui',
         l10n.settingsApplePlayerUi,
-        subtitle: PlatformDetection.isAppleTV
-            ? null
-            : l10n.settingsApplePlayerUiDescription,
         keywords: ['native player', 'apple tv player', 'player'],
       ),
     video.leaf(

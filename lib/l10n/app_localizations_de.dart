@@ -18455,10 +18455,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsApplePlayerUi => 'Videoplayer';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'Der native Player im Apple-Stil hat keine Cast- oder Bild-in-Bild-Schaltfläche, und seine Drehsperre gibt es nur bei Live-TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override

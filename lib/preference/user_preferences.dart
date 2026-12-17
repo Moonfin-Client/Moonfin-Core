@@ -3377,14 +3377,11 @@ class UserPreferences extends ChangeNotifier {
     values: PlaybackEnginePreference.values,
   );
 
-  /// Which player video plays through on iOS and Apple TV. Belongs to the
-  /// device rather than the account, so it isn't synced. Apple TV keeps the
-  /// native player it always had unless the viewer switches.
+  /// Which player video plays through on iOS, Apple TV and macOS. Belongs to
+  /// the device rather than the account, so it isn't synced.
   static final applePlayerUi = EnumPreference(
     key: 'pref_apple_player_ui',
-    defaultValue: PlatformDetection.isAppleTV
-        ? ApplePlayerUi.native
-        : ApplePlayerUi.flutter,
+    defaultValue: ApplePlayerUi.native,
     values: ApplePlayerUi.values,
   );
 

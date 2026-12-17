@@ -179,4 +179,12 @@ class StreamResolutionResult {
 
   /// Bits per second on the wire, or null when that is the source figure.
   int? get deliveredBitrate => deliveredFormat?.totalBitrate;
+
+  /// What the server sends at. The URL only names a cap, which says nothing
+  /// once it's at or above the file's own rate.
+  int? get servedBitrate {
+    final cap = deliveredBitrate;
+    final source = sourceBitrate;
+    return cap != null && (source == null || cap < source) ? cap : source;
+  }
 }

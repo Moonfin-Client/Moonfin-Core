@@ -22795,7 +22795,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncplayButton.
   ///
   /// In en, this message translates to:
-  /// **'Watch Parties button'**
+  /// **'Show Watch Parties button'**
   String get settingsSyncplayButton;
 
   /// No description provided for @settingsSyncplayButtonSubtitle.
@@ -31332,25 +31332,19 @@ abstract class AppLocalizations {
   /// **'Play from Server'**
   String get playFromServer;
 
-  /// Settings label on iPhone, iPad and Apple TV for choosing which player plays video
+  /// Settings label on iPhone, iPad, Apple TV and Mac for choosing which player plays video
   ///
   /// In en, this message translates to:
   /// **'Video player'**
   String get settingsApplePlayerUi;
 
-  /// Settings description for the video player choice, listing what the native Apple style player lacks
-  ///
-  /// In en, this message translates to:
-  /// **'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV'**
-  String get settingsApplePlayerUiDescription;
-
-  /// Option for the regular Moonfin video player on iPhone and iPad
+  /// Option for the regular Moonfin video player that every platform has
   ///
   /// In en, this message translates to:
   /// **'Standard'**
   String get settingsApplePlayerUiStandard;
 
-  /// Option for the native video player that the Apple TV app uses, offered on iPhone and iPad
+  /// Option for the native Apple style video player on iPhone, iPad, Apple TV and Mac
   ///
   /// In en, this message translates to:
   /// **'Native Apple style'**

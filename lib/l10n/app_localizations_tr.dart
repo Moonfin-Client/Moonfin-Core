@@ -18223,10 +18223,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsApplePlayerUi => 'Video oynatıcı';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'Apple\'ın yerel stilindeki oynatıcıda yayınlama veya ekran içinde ekran düğmesi yoktur ve döndürme kilidi yalnızca Canlı TV\'de bulunur';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standart';
 
   @override

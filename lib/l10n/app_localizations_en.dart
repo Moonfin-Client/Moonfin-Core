@@ -12970,7 +12970,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Watch with friends on this server, everyone in step';
 
   @override
-  String get settingsSyncplayButton => 'Watch Parties button';
+  String get settingsSyncplayButton => 'Show Watch Parties button';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
@@ -18092,10 +18092,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'Video player';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standard';

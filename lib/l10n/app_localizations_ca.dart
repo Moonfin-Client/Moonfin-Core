@@ -5088,8 +5088,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get showDownloadsButton => 'Mostra el botó de baixades';
 
   @override
-  String get showLibrariesInButton =>
-      'Mostra les biblioteques a la barra d\'eines';
+  String get showLibrariesInButton => 'Mostra el botó de biblioteques';
 
   @override
   String get showLibrariesIndividually => 'Mostra les biblioteques per separat';
@@ -18488,10 +18487,6 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'Reproductor de vídeo';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'El reproductor natiu d\'estil Apple no té enviament a altres dispositius ni botó de PiP, i el bloqueig de la rotació només hi és a TV en directe';
 
   @override
   String get settingsApplePlayerUiStandard => 'Estàndard';

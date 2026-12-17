@@ -35,7 +35,16 @@
 		4D9A3FA11A441DE13D2B52CA /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6F34DBD260C2ADC6F64A8D2A /* Pods_RunnerTests.framework */; };
 		5313B8C31F568022D36053EC /* SubtitleOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36B66D5A31C21358F339649 /* SubtitleOverlay.swift */; };
 		671644C63A7634853A2706E9 /* MacosAetherVideoPlatformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66D508874A22AB77D25AF7E0 /* MacosAetherVideoPlatformView.swift */; };
+		AC05E1A00400000000000001 /* MacPlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A00400000000000002 /* MacPlayerViewController.swift */; };
+		AC05E1A00300000000000001 /* MacPlayerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A00300000000000002 /* MacPlayerPanel.swift */; };
+		AC05E1A00200000000000001 /* MacPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A00200000000000002 /* MacPlayerView.swift */; };
+		AC05E1A00100000000000001 /* MacPlayerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A00100000000000002 /* MacPlayerModel.swift */; };
 		6C864DCF0EB7873D0D9E562A /* AetherPlayerWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C7FAD2039BD3D141A17F53F /* AetherPlayerWrapper.swift */; };
+		AC05E1A01500000000000001 /* NextUpCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01500000000000002 /* NextUpCard.swift */; };
+		AC05E1A01400000000000001 /* PlaybackStatsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01400000000000002 /* PlaybackStatsOverlay.swift */; };
+		AC05E1A01300000000000001 /* PlayerPanelModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01300000000000002 /* PlayerPanelModels.swift */; };
+		AC05E1A01200000000000001 /* PlayerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01200000000000002 /* PlayerShared.swift */; };
+		AC05E1A01100000000000001 /* NativeApplePlayerChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01100000000000002 /* NativeApplePlayerChannel.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		7F2F20CDD44C0FF6F6D56C2B /* AssRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8404C97008E1B1C962BE2A8D /* AssRenderer.swift */; };
 		B0751379C9C582670D9B5B0B /* SubtitleFontLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F587942E0024D8B11C40C3FE /* SubtitleFontLocator.swift */; };
@@ -100,12 +109,21 @@
 		33E51914231749380026EE4D /* Release.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = Release.entitlements; sourceTree = "<group>"; };
 		33E5194F232828860026EE4D /* AppInfo.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppInfo.xcconfig; sourceTree = "<group>"; };
 		3C7FAD2039BD3D141A17F53F /* AetherPlayerWrapper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AetherPlayerWrapper.swift; path = ../../../tvos/Runner/Playback/Aether/AetherPlayerWrapper.swift; sourceTree = "<group>"; };
+		AC05E1A01500000000000002 /* NextUpCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NextUpCard.swift; path = ../../../tvos/Runner/Playback/NextUpCard.swift; sourceTree = "<group>"; };
+		AC05E1A01400000000000002 /* PlaybackStatsOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlaybackStatsOverlay.swift; path = ../../../tvos/Runner/Playback/PlaybackStatsOverlay.swift; sourceTree = "<group>"; };
+		AC05E1A01300000000000002 /* PlayerPanelModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlayerPanelModels.swift; path = ../../../tvos/Runner/Playback/PlayerPanelModels.swift; sourceTree = "<group>"; };
+		AC05E1A01200000000000002 /* PlayerShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlayerShared.swift; path = ../../../tvos/Runner/Playback/PlayerShared.swift; sourceTree = "<group>"; };
+		AC05E1A01100000000000002 /* NativeApplePlayerChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NativeApplePlayerChannel.swift; path = ../../../tvos/Runner/Playback/NativeApplePlayerChannel.swift; sourceTree = "<group>"; };
 		47A9772EBAFCDD593F932DB5 /* AppleTvPreviewChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppleTvPreviewChannel.swift; path = ../../../tvos/Runner/AppleTvPreviewChannel.swift; sourceTree = "<group>"; };
 		5C42FC11E9762F637A0E3AE5 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		5C4DDE0DB134246DD2F3D49D /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		628760915031C6D43C16745F /* AppleTvThemeMusicChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppleTvThemeMusicChannel.swift; path = ../../../tvos/Runner/AppleTvThemeMusicChannel.swift; sourceTree = "<group>"; };
 		A7C5D1000000000000000003 /* AppleArcadeSoundChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppleArcadeSoundChannel.swift; path = ../../../tvos/Runner/AppleArcadeSoundChannel.swift; sourceTree = "<group>"; };
 		66D508874A22AB77D25AF7E0 /* MacosAetherVideoPlatformView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacosAetherVideoPlatformView.swift; sourceTree = "<group>"; };
+		AC05E1A00400000000000002 /* MacPlayerViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacPlayerViewController.swift; sourceTree = "<group>"; };
+		AC05E1A00300000000000002 /* MacPlayerPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacPlayerPanel.swift; sourceTree = "<group>"; };
+		AC05E1A00200000000000002 /* MacPlayerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacPlayerView.swift; sourceTree = "<group>"; };
+		AC05E1A00100000000000002 /* MacPlayerModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacPlayerModel.swift; sourceTree = "<group>"; };
 		6F34DBD260C2ADC6F64A8D2A /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
@@ -242,7 +260,16 @@
 			isa = PBXGroup;
 			children = (
 				66D508874A22AB77D25AF7E0 /* MacosAetherVideoPlatformView.swift */,
+				AC05E1A00400000000000002 /* MacPlayerViewController.swift */,
+				AC05E1A00300000000000002 /* MacPlayerPanel.swift */,
+				AC05E1A00200000000000002 /* MacPlayerView.swift */,
+				AC05E1A00100000000000002 /* MacPlayerModel.swift */,
 				3C7FAD2039BD3D141A17F53F /* AetherPlayerWrapper.swift */,
+				AC05E1A01500000000000002 /* NextUpCard.swift */,
+				AC05E1A01400000000000002 /* PlaybackStatsOverlay.swift */,
+				AC05E1A01300000000000002 /* PlayerPanelModels.swift */,
+				AC05E1A01200000000000002 /* PlayerShared.swift */,
+				AC05E1A01100000000000002 /* NativeApplePlayerChannel.swift */,
 				10C04BD1A91A9A76BD9478F8 /* AetherVideoChannel.swift */,
 				8404C97008E1B1C962BE2A8D /* AssRenderer.swift */,
 				84E5B2CDBEA803A61630EC38 /* EngineTrustPolicy.swift */,
@@ -513,7 +540,16 @@
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,
 				671644C63A7634853A2706E9 /* MacosAetherVideoPlatformView.swift in Sources */,
+				AC05E1A00400000000000001 /* MacPlayerViewController.swift in Sources */,
+				AC05E1A00300000000000001 /* MacPlayerPanel.swift in Sources */,
+				AC05E1A00200000000000001 /* MacPlayerView.swift in Sources */,
+				AC05E1A00100000000000001 /* MacPlayerModel.swift in Sources */,
 				6C864DCF0EB7873D0D9E562A /* AetherPlayerWrapper.swift in Sources */,
+				AC05E1A01500000000000001 /* NextUpCard.swift in Sources */,
+				AC05E1A01400000000000001 /* PlaybackStatsOverlay.swift in Sources */,
+				AC05E1A01300000000000001 /* PlayerPanelModels.swift in Sources */,
+				AC05E1A01200000000000001 /* PlayerShared.swift in Sources */,
+				AC05E1A01100000000000001 /* NativeApplePlayerChannel.swift in Sources */,
 				147CC97F1B187B39F508DCA8 /* AetherVideoChannel.swift in Sources */,
 				7F2F20CDD44C0FF6F6D56C2B /* AssRenderer.swift in Sources */,
 				EA646F11FC2E7E5045B5A0FB /* EngineTrustPolicy.swift in Sources */,

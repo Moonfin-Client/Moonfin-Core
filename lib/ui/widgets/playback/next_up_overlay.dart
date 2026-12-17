@@ -269,7 +269,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              _airsText(context, l10n, airDate),
+              episodeAirsText(context, l10n, airDate),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.85),
                 fontSize: widget.isMinimal ? 12 : 13,
@@ -566,7 +566,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 }
 
 /// "Today (Nov 3)", "In 3 days (Nov 6)", the wording the Upcoming rows use.
-String _airsText(
+String episodeAirsText(
   BuildContext context,
   AppLocalizations l10n,
   UpcomingEpisodeInfo airDate,

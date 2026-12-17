@@ -18333,10 +18333,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsApplePlayerUi => 'Video player';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -33553,8 +33549,7 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
   String get showDownloadsButton => 'Mostrar botón de descargas';
 
   @override
-  String get showLibrariesInButton =>
-      'Mostrar bibliotecas en la barra de herramientas';
+  String get showLibrariesInButton => 'Mostrar botón de bibliotecas';
 
   @override
   String get showLibrariesIndividually => 'Mostrar bibliotecas por separado';
@@ -41708,7 +41703,7 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
       'Mirá contenido con amigos en este servidor, todos sincronizados';
 
   @override
-  String get settingsSyncplayButton => 'Botón de salas compartidas';
+  String get settingsSyncplayButton => 'Mostrar botón de Watch Parties';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
@@ -46871,10 +46866,6 @@ class AppLocalizationsEsAr extends AppLocalizationsEs {
 
   @override
   String get settingsApplePlayerUi => 'Reproductor de video';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'El reproductor nativo estilo Apple no tiene envío ni botón PiP, y su bloqueo de rotación solo funciona en TV en vivo';
 
   @override
   String get settingsApplePlayerUiStandard => 'Estándar';

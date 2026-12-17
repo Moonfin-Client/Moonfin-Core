@@ -18345,10 +18345,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsApplePlayerUi => 'Lettore video';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'Il lettore nativo in stile Apple non ha i pulsanti Trasmetti, Ritardo audio e PiP, e il suo blocco della rotazione è disponibile solo in TV Live';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override

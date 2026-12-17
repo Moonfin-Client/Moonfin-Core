@@ -17613,10 +17613,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsApplePlayerUi => '비디오 플레이어';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'Apple 기본 스타일 플레이어에는 전송 또는 PiP 버튼이 없으며, 화면 회전 잠금은 라이브 TV에서만 사용할 수 있습니다';
-
-  @override
   String get settingsApplePlayerUiStandard => '표준';
 
   @override

@@ -18315,10 +18315,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsApplePlayerUi => 'Videospelare';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'Apples inbyggda spelare har ingen knapp för casting eller PiP, och rotationslåset fungerar endast i Live TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
