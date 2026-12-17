@@ -3362,7 +3362,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Mostrar bibliotecas en la barra de herramientas",
+    "showLibrariesInButton": "Mostrar botón de bibliotecas",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
@@ -6532,7 +6532,7 @@
     "settingsOpenGroupsSubtitle": "Creá una sala o unite a una en curso",
     "settingsSyncplayEnabled": "Salas de reproducción compartida",
     "settingsSyncplayEnabledSubtitle": "Mirá contenido con amigos en este servidor, todos sincronizados",
-    "settingsSyncplayButton": "Botón de salas compartidas",
+    "settingsSyncplayButton": "Mostrar botón de Watch Parties",
     "settingsSyncplayButtonSubtitle": "Muestra el botón de salas compartidas en la barra de navegación",
     "settingsSyncplayAdvancedCorrection": "Corrección avanzada",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Retrasos y desfase adicional",
