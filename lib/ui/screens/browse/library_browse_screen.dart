@@ -28,6 +28,7 @@ import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/grid_section_target.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import '../../navigation/destinations.dart';
 import '../../navigation/route_lifecycle_observer.dart';
@@ -41,6 +42,7 @@ import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/rating_display.dart';
+import '../../../util/safe_scroll_padding.dart';
 import '../../widgets/staggered_build.dart';
 import '../detail/item_detail_screen.dart';
 import '../detail/playlist_sort_filter_bar.dart';
@@ -1137,9 +1139,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       children: [
         Positioned.fill(
           right: railGap,
-          child: Focus(
-            focusNode: _gridAreaFocusNode,
-            child: _body(),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeRight: showRail,
+            child: Focus(
+              focusNode: _gridAreaFocusNode,
+              child: _body(),
+            ),
           ),
         ),
         if (showRail)
@@ -1462,28 +1468,30 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     return CustomScrollView(
       controller: _scrollController,
       slivers: [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(hPad, 8, hPad, _gridBottomPadding(32)),
-          sliver: SliverFixedExtentList.builder(
-            itemExtent: _kSongRowHeight,
-            itemCount: items.length,
-            itemBuilder: (context, index) {
-              final track = items[index];
-              return TrackTile(
-                key: ValueKey('song-track-${track.id}'),
-                track: track,
-                focusNode: getGridItemFocusNode(index),
-                onFocused: () => _onItemFocused(track),
-                onArrowUp: index == 0 ? _focusAboveGrid : null,
-                index: index + 1,
-                totalCount: items.length,
-                currentIndex: index,
-                reorderable: false,
-                reorderIndex: index,
-                onTap: () => _playSongFromIndex(index),
-                showAlbum: true,
-              );
-            },
+        safeSidesSliver(
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(hPad, 8, hPad, _gridBottomPadding(32)),
+            sliver: SliverFixedExtentList.builder(
+              itemExtent: _kSongRowHeight,
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final track = items[index];
+                return TrackTile(
+                  key: ValueKey('song-track-${track.id}'),
+                  track: track,
+                  focusNode: getGridItemFocusNode(index),
+                  onFocused: () => _onItemFocused(track),
+                  onArrowUp: index == 0 ? _focusAboveGrid : null,
+                  index: index + 1,
+                  totalCount: items.length,
+                  currentIndex: index,
+                  reorderable: false,
+                  reorderIndex: index,
+                  onTap: () => _playSongFromIndex(index),
+                  showAlbum: true,
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -1517,6 +1525,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         final l10n = AppLocalizations.of(context);
         final isMobile = _isCompact(context);
         final gridPadding = isMobile ? 16.0 : _horizontalPadding;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gridPadding),
+        );
         final spacing = cardFocusExpansion && !isMobile
             ? MediaCard.focusGap(cardWidth)
             : 12.0;
@@ -1524,14 +1536,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             ? (constraints.maxWidth < 600 ? 1 : 2)
             : 2;
         final crossAxisCount =
-            ((constraints.maxWidth - gridPadding * 2 + spacing) /
+            ((constraints.maxWidth - sides.horizontal + spacing) /
                     (cardWidth + spacing))
                 .floor()
                 .clamp(minClamp, 20);
 
         final cellWidth =
             (constraints.maxWidth -
-                gridPadding * 2 -
+                sides.horizontal -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
         final ar = _gridBaseAspectRatio();
@@ -1590,7 +1602,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
             slivers.add(
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(gridPadding, 16, gridPadding, 8),
+                padding: EdgeInsets.fromLTRB(sides.left, 16, sides.right, 8),
                 sliver: SliverToBoxAdapter(
                   child: Text(
                     categoryTitle,
@@ -1606,7 +1618,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
             slivers.add(
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(gridPadding, topPadding, gridPadding, 16),
+                padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
@@ -1705,9 +1717,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           slivers: [
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                gridPadding,
+                sides.left,
                 topPadding,
-                gridPadding,
+                sides.right,
                 _gridBottomPadding(math.max(16.0, upwardGrowth)),
               ),
               sliver: SliverGrid(
@@ -2085,8 +2097,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             ),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  horizPadding, vertPadding, horizPadding, bottomPadding,
+                padding: withSafeSides(
+                  context,
+                  EdgeInsets.fromLTRB(
+                    horizPadding, vertPadding, horizPadding, bottomPadding,
+                  ),
                 ),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -2334,7 +2349,12 @@ class _LibraryHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding * desktopScale;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      padding: safeSidePadding(
+        context,
+        horizontal: hPad,
+        top: topPad,
+        bottom: 4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -3944,7 +3964,10 @@ class _GroupedCategoryRowState extends State<_GroupedCategoryRow> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(widget.gridPadding, 12, widget.gridPadding, 8),
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(widget.gridPadding, 12, widget.gridPadding, 8),
+          ),
           child: Row(
             children: [
               Text(
@@ -3971,7 +3994,10 @@ class _GroupedCategoryRowState extends State<_GroupedCategoryRow> {
           child: ListView.builder(
             controller: _horizontalController,
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: widget.gridPadding, vertical: 12),
+            padding: withSafeSides(
+              context,
+              EdgeInsets.symmetric(horizontal: widget.gridPadding, vertical: 12),
+            ),
             itemCount: widget.items.length,
             // The row's own context is what ensureVisible below needs, so the
             // builder's is left unnamed rather than shadowing it.
