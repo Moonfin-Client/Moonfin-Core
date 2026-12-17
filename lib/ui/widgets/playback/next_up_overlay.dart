@@ -115,8 +115,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     // unseen.
     if (PlatformDetection.isTV) {
       _lifecycle = AppLifecycleListener(
-        onHide: _pauseCountdown,
-        onShow: _startCountdown,
+        onInactive: _pauseCountdown,
+        onResume: _startCountdown,
       );
     }
   }

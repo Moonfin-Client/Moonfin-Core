@@ -21,7 +21,7 @@ void main() {
   });
 
   tearDown(() async {
-    PlatformDetection.setTvMode(false);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
     await GetIt.instance.reset();
   });
 
@@ -63,7 +63,7 @@ void main() {
   testWidgets(
     'on a TV the countdown waits while the app is in the background',
     (tester) async {
-      PlatformDetection.setTvMode(true);
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
       var timeouts = 0;
       await pump(tester, () => timeouts++);
 
@@ -80,6 +80,25 @@ void main() {
       expect(timeouts, 1);
     },
   );
+
+  testWidgets('on a TV the countdown stops as soon as Home is pressed', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    var timeouts = 0;
+    await pump(tester, () => timeouts++);
+
+    await tester.pump(const Duration(seconds: 2));
+    // Android reports inactive first and hidden a moment later.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    expect(timeouts, 0);
+  });
 
   testWidgets('off a TV the countdown keeps running in the background', (
     tester,
