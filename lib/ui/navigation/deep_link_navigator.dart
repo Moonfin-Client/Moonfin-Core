@@ -116,6 +116,7 @@ Future<void> _pinUserIfRequested(
   bool pinned = false;
   if (home) {
     final outcome = await _switchWithPrompts(serverId, userId);
+    if (outcome == _SwitchOutcome.overtaken) return;
     if (outcome != _SwitchOutcome.switched) {
       onDeclined();
       return;
@@ -278,6 +279,7 @@ Future<void> _switchUserAndNavigate(String route, String userId) async {
           unawaited(openLinkedRoute(appRouter, route));
         }
       case _SwitchOutcome.signingIn:
+      case _SwitchOutcome.overtaken:
         break;
     }
     return;
@@ -292,9 +294,11 @@ Future<void> _switchUserAndNavigate(String route, String userId) async {
   }
 
   bool pinned = false;
+  final sessionRepo = GetIt.instance<SessionRepository>();
+  final change = sessionRepo.accountChangeCount;
   try {
     await GetIt.instance<ServerRepository>().loadStoredServers();
-    pinned = await GetIt.instance<SessionRepository>().switchCurrentSession(
+    pinned = await sessionRepo.switchCurrentSession(
       serverId: serverId,
       userId: userId,
     );
@@ -302,6 +306,7 @@ Future<void> _switchUserAndNavigate(String route, String userId) async {
     pinned = false;
   }
   if (!pinned) {
+    if (sessionRepo.overtakenSince(change)) return;
     unawaited(openLinkedRoute(appRouter, route));
     return;
   }
@@ -323,6 +328,10 @@ enum _SwitchOutcome {
 
   /// The person was sent to sign in as that user, so nothing else navigates.
   signingIn,
+
+  /// A newer account change took over before this one finished, so it
+  /// decides where the app goes.
+  overtaken,
 }
 
 /// Set while a home link is asking for something, so a second link can't
@@ -449,9 +458,11 @@ Future<_SwitchOutcome> _askAndSwitch(
   }
 
   var switched = false;
+  final sessionRepo = getIt<SessionRepository>();
+  final change = sessionRepo.accountChangeCount;
   try {
     await getIt<ServerRepository>().loadStoredServers();
-    switched = await getIt<SessionRepository>().switchCurrentSession(
+    switched = await sessionRepo.switchCurrentSession(
       serverId: serverId,
       userId: userId,
     );
@@ -459,6 +470,7 @@ Future<_SwitchOutcome> _askAndSwitch(
     switched = false;
   }
   if (switched) return _SwitchOutcome.switched;
+  if (sessionRepo.overtakenSince(change)) return _SwitchOutcome.overtaken;
   // No stored session to switch to, so sign in as that user, as the user menu
   // does.
   appRouter.go(loginRoute());

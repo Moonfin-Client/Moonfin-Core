@@ -254,6 +254,7 @@ class _ServerScreenState extends State<ServerScreen> {
         () => _tryPasswordlessAuth(server, user),
       );
       if (result is Authenticated && mounted) {
+        final change = _sessionRepo.accountChangeCount;
         final switched = await _whileSigningIn(
           () => _sessionRepo.switchCurrentSession(
             serverId: server.id,
@@ -264,6 +265,7 @@ class _ServerScreenState extends State<ServerScreen> {
           context.go(Destinations.home);
           return;
         }
+        if (_sessionRepo.overtakenSince(change)) return;
       }
       if (mounted) {
         context.go(_buildUserLoginRoute(server, user));

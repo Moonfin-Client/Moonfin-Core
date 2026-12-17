@@ -234,12 +234,14 @@ void main() {
       _TestPluginSyncService(),
       sessionEpoch: epoch,
     );
+    final change = repo.accountChangeCount;
     final firstSwitch = repo.switchCurrentSession(
       serverId: 'server-1',
       userId: 'user-1',
     );
     await serverRepo.started.future;
     final before = epoch.value;
+    expect(repo.overtakenSince(change), isFalse);
 
     // A newer change starts while the first one waits on the server.
     expect(
@@ -252,6 +254,31 @@ void main() {
     expect(await firstSwitch, isFalse);
     expect(repo.activeServerId, isNull);
     expect(repo.activeUserId, isNull);
+    expect(
+      repo.overtakenSince(change),
+      isTrue,
+      reason: 'its caller leaves the screen to the newer switch',
+    );
+  });
+
+  test('a switch refused on its own is not taken as overtaken', () async {
+    final repo = SessionRepository(
+      _TestAuthStore(_user()),
+      _TestAuthPrefs(),
+      _TestCredentialStore(),
+      _TestClientFactory(),
+      _TestSocketHandler(),
+      _BlockingServerRepository(_server()),
+      _TestUserRepository(),
+      _TestPluginSyncService(),
+      sessionEpoch: SessionEpoch(),
+    );
+    final change = repo.accountChangeCount;
+    expect(
+      await repo.switchCurrentSession(serverId: 'missing', userId: 'user-2'),
+      isFalse,
+    );
+    expect(repo.overtakenSince(change), isFalse);
   });
 
   test('a token refusal for an account that was left signs nobody out',

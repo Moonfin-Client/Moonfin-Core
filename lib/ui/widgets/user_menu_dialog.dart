@@ -400,11 +400,14 @@ class _AccountDialogState extends State<_AccountDialog> {
       if (!unlocked || !mounted) return;
     }
 
+    final change = _sessionRepo.accountChangeCount;
     final ok = await _sessionRepo.switchCurrentSession(
       serverId: account.server.id,
       userId: account.user.id,
     );
     if (!mounted) return;
+    // A newer change took over and decides where the app goes.
+    if (!ok && _sessionRepo.overtakenSince(change)) return;
     final router = GoRouter.of(context);
 
     if (ok) {

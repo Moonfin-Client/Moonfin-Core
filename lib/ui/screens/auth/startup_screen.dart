@@ -138,11 +138,15 @@ class _StartupScreenState extends State<StartupScreen>
       pinEnabledForAutoLoginUser = pinUtil.isPinEnabled;
     }
 
+    final change = session.accountChangeCount;
     final restored = (authPrefs.shouldAlwaysAuthenticate || pinEnabledForAutoLoginUser)
         ? false
         : await session.restoreSession();
 
     if (!mounted) return;
+    // A link or a pick switched accounts while the restore ran, and that
+    // switch decides where the app goes.
+    if (!restored && session.overtakenSince(change)) return;
 
     // Read the flag either way so a one-off failure doesn't carry over to the
     // next launch, but only warn when it cost the user something. A session

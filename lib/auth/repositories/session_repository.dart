@@ -275,8 +275,7 @@ class SessionRepository {
     String? password,
     bool validateToken = false,
   }) => _whileChangingAccount(
-    () async {
-      final session = _epoch.capture();
+    (session) async {
       final switched = await _switchCurrentSession(
         serverId: serverId,
         userId: userId,
@@ -305,6 +304,8 @@ class SessionRepository {
   }) async {
     if (serverId != _activeServerId || userId != _activeUserId) {
       await _stopPlaybackForSessionChange();
+      // The resets below would wipe the newer change's state.
+      if (_overtaken(session)) return false;
     }
     _setState(SessionState.switching);
     _remoteVolumeGeneration++;
@@ -461,6 +462,7 @@ class SessionRepository {
     }
     _userRepository.setCurrentUser(activeUser);
     await _authPrefs.setLastServerId(serverId);
+    if (_overtaken(session)) return false;
     await _authPrefs.setLastUserId(userId);
     if (_overtaken(session)) return false;
 
@@ -493,6 +495,8 @@ class SessionRepository {
         postLoginSyncFuture,
         Future<void>.delayed(_initialLoginSyncWait),
       ]);
+      // The newer change owns the session state now.
+      if (_overtaken(session)) return false;
     } else {
       unawaited(postLoginSyncFuture);
     }
@@ -1088,7 +1092,7 @@ class SessionRepository {
 
   Future<void> destroyCurrentSession({bool tokenKnownInvalid = false}) =>
       _whileChangingAccount(
-        () => _destroyCurrentSession(tokenKnownInvalid: tokenKnownInvalid),
+        (_) => _destroyCurrentSession(tokenKnownInvalid: tokenKnownInvalid),
       );
 
   Future<void> _destroyCurrentSession({required bool tokenKnownInvalid}) async {
@@ -1229,17 +1233,20 @@ class SessionRepository {
     } catch (_) {}
   }
 
+  /// [change] gets the token of this account change, taken right at the
+  /// bump, so an await before [change] runs can't hand it a newer change's.
   Future<T> _whileChangingAccount<T>(
-    Future<T> Function() change, {
+    Future<T> Function(SessionToken session) change, {
     ({String serverId, String userId})? keepWidgetsOf,
   }) async {
     _epoch.bump();
+    final session = _epoch.capture();
     _accountChangesInProgress++;
     try {
       if (PlatformDetection.isIOS) {
         await IosWidgetService.clear(keep: keepWidgetsOf);
       }
-      return await change();
+      return await change(session);
     } finally {
       _accountChangesInProgress--;
     }
@@ -1252,6 +1259,17 @@ class SessionRepository {
     _logger.i('Account switch overtaken by a newer one; dropping it.');
     return true;
   }
+
+  /// Counts account changes. Read it right before a switch, and when the
+  /// switch answers false, ask [overtakenSince] whether it was refused or a
+  /// newer change took over.
+  int get accountChangeCount => _epoch.value;
+
+  /// Whether another account change started after the switch begun at
+  /// [count]. That switch stopped without being refused, so its caller leaves
+  /// the screen to the newer change instead of offering a sign-in. A refused
+  /// token also counts, since its sign-out already went to the login screen.
+  bool overtakenSince(int count) => _epoch.value > count + 1;
 
   void _setState(SessionState state) {
     _state = state;

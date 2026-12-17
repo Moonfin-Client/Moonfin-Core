@@ -261,7 +261,10 @@ class PluginSyncService extends ChangeNotifier {
   bool _settingsStreamReconnectPending = false;
   int _settingsStreamReconnectAttempt = 0;
 
-  bool _isSyncingFromServer = false;
+  /// How many server applies are running. A count, not a flag, so an apply
+  /// for an account that was left can't end the guard of the new account's.
+  int _syncingFromServer = 0;
+  bool get _isSyncingFromServer => _syncingFromServer > 0;
   final ThemeStoreService? _injectedThemeStore;
   Timer? _pushDebounceTimer;
   static const _pushDebounce = Duration(milliseconds: 1000);
@@ -405,8 +408,11 @@ class PluginSyncService extends ChangeNotifier {
     _activeThemeCacheServerId = null;
     if (notify) {
       // A notifying reset ends the session, so the next one gets its own
-      // sign-in retries.
+      // sign-in retries, and a sign-in read the switch left behind doesn't
+      // hold the new account's pulls and pushes back.
       _syncRetryCount = 0;
+      _readingProfileOnSignIn = false;
+      _settingsStreamReconnectPending = false;
       _siloRequestsAvailable = false;
       _siloIssuesOnly = false;
       _setLocalSeerrEnabled(false);
@@ -839,8 +845,12 @@ class PluginSyncService extends ChangeNotifier {
     }
 
     _settingsStreamReconnectPending = true;
+    final session = _epoch.capture();
     unawaited(
       Future<void>.delayed(Duration(milliseconds: delayMs), () async {
+        // A reconnect for the account that was left would replace the new
+        // account's stream with the old server's.
+        if (session.isStale) return;
         _settingsStreamReconnectPending = false;
 
         final cancelToken = _settingsStreamCancelToken;
@@ -852,7 +862,7 @@ class PluginSyncService extends ChangeNotifier {
           return;
         }
 
-        await _startSettingsStream(client);
+        await _startSettingsStream(client, session: session);
       }),
     );
   }
@@ -994,6 +1004,7 @@ class PluginSyncService extends ChangeNotifier {
         headers: headers,
         cancelToken: cancelToken,
       ).timeout(_settingsStreamIdleTimeout);
+      if (token.isStale || cancelToken.isCancelled) return;
       if (body == null) {
         if (!cancelToken.isCancelled) {
           _scheduleSettingsStreamReconnect(client);
@@ -1357,6 +1368,7 @@ class PluginSyncService extends ChangeNotifier {
         final value = _readString(data, key);
         if (value != null && value.isNotEmpty) await _prefs.set(pref, value);
       }
+      if (token.isStale) return;
       // Sends nothing but the clock offset, so quiet hours follow this device.
       await pushNotificationPrefs(client);
     } catch (_) {}
@@ -1683,11 +1695,11 @@ class PluginSyncService extends ChangeNotifier {
   /// not read back as a local edit and push themselves straight to the server
   /// that was just cleared.
   Future<void> _restoreLocalDefaults() async {
-    _isSyncingFromServer = true;
+    _syncingFromServer++;
     try {
       await _prefs.batchNotifications(_restoreLocalDefaultsUnbatched);
     } finally {
-      _isSyncingFromServer = false;
+      _syncingFromServer--;
     }
   }
 
@@ -2162,13 +2174,13 @@ class PluginSyncService extends ChangeNotifier {
     // flushes its one deferred notification in its own finally. A guard
     // cleared inside the action would already be down when that flush lands,
     // and the sync listener would read the apply as a local edit.
-    _isSyncingFromServer = true;
+    _syncingFromServer++;
     try {
       await _prefs.batchNotifications(
         () => _applyServerSettingsUnbatched(resolved),
       );
     } finally {
-      _isSyncingFromServer = false;
+      _syncingFromServer--;
     }
     _ensureCurrent(session);
     _findMissingCustomTheme();

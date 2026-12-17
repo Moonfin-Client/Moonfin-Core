@@ -120,9 +120,13 @@ class PushMessagingService extends ChangeNotifier {
     }
     try {
       await _start();
+      // A sign-out meanwhile turned auto-init off and dropped the token, and
+      // turning it back on here would make a new one.
+      if (current.isStale) return;
       // Someone who turned notifications down never gets a token from Google.
       final settings =
           await FirebaseMessaging.instance.getNotificationSettings();
+      if (current.isStale) return;
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
       // Info.plist turns auto-init off, and the iOS plugin won't ask for an
       // APNs token until it's back on. getToken fails until that token lands.
