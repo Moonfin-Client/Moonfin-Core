@@ -37,6 +37,7 @@ import '../../util/error_message.dart';
 import '../../util/search_group_title_localizer.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/row_focus_coordinator.dart';
+import '../../../util/safe_scroll_padding.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/library_row.dart';
@@ -989,6 +990,8 @@ class _SearchScreenState extends State<SearchScreen>
         showBackButton: true,
         pinTopToolbar: true,
         child: SafeArea(
+          left: false,
+          right: false,
           child: Column(
             children: [
               const SizedBox(height: 30),
@@ -1000,7 +1003,10 @@ class _SearchScreenState extends State<SearchScreen>
                     maxWidth: PlatformDetection.isTV ? 820 : 640,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: withSafeSides(
+                      context,
+                      const EdgeInsets.symmetric(horizontal: 16),
+                    ),
                     child: PlatformDetection.isTV
                         ? Focus(
                             focusNode: _searchFocus,
@@ -1242,11 +1248,9 @@ class _SearchScreenState extends State<SearchScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            12,
-            horizontalPadding,
-            4,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 4),
           ),
           child: SlidingPillTabs(
             labels: labels,
@@ -1266,11 +1270,9 @@ class _SearchScreenState extends State<SearchScreen>
         ),
         if (_pendingSources.isNotEmpty)
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              4,
-              horizontalPadding,
-              4,
+            padding: withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(horizontalPadding, 4, horizontalPadding, 4),
             ),
             child: Align(
               alignment: Alignment.centerLeft,
@@ -1590,7 +1592,10 @@ class _SearchScreenState extends State<SearchScreen>
       builder: (context, bottom) => ListView(
         controller: _resultsScrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(horizontalPadding, 8, 0, bottom),
+        padding: withSafeSides(
+          context,
+          EdgeInsets.fromLTRB(horizontalPadding, 8, 0, bottom),
+        ),
         children: rows,
       ),
     );
@@ -1808,7 +1813,11 @@ class _SearchScreenState extends State<SearchScreen>
       builder: (context, constraints) {
         const spacing = 12.0;
         final targetWidth = (imageAspect == 2/3) ? 108.0 : 150.0;
-        final available = constraints.maxWidth - horizontalPadding * 2;
+        final padding = withSafeSides(
+          context,
+          EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 32),
+        );
+        final available = constraints.maxWidth - padding.horizontal;
         final columns = ((available + spacing) / (targetWidth + spacing))
             .floor()
             .clamp(3, 20);
@@ -1819,12 +1828,7 @@ class _SearchScreenState extends State<SearchScreen>
         return GridView.builder(
           controller: _resultsScrollController,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            12,
-            horizontalPadding,
-            32,
-          ),
+          padding: padding,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             mainAxisSpacing: spacing,
