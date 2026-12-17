@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../mixins/focus_state_mixin.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
 import '../../widgets/focus/focus_theme.dart';
@@ -143,7 +144,12 @@ class ModernLibraryHeader extends StatelessWidget {
     final gap = SizedBox(width: 4 * scale);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 16 * scale, hPad, 4),
+      padding: safeSidePadding(
+        context,
+        horizontal: hPad,
+        top: 16 * scale,
+        bottom: 4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -280,7 +286,12 @@ class CompactLibraryHeader extends StatelessWidget {
     const gap = SizedBox(width: 8);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, topPad, 16, 4),
+      padding: safeSidePadding(
+        context,
+        horizontal: 16,
+        top: topPad,
+        bottom: 4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
