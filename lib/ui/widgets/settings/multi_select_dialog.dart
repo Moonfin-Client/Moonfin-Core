@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../adaptive/adaptive_dialog.dart';
 import '../overlay_sheet.dart';
@@ -36,7 +37,10 @@ Future<Set<String>?> showMultiSelectDialog({
   final working = Set<String>.from(selected);
   return showFocusRestoringDialog<Set<String>>(
     context: context,
-    useRootNavigator: false,
+    // A phone's settings list sits in its own navigator under the live
+    // preview, too short for the buttons and the rows together. The checklist
+    // has nothing to preview, so it opens over the whole screen there.
+    useRootNavigator: PlatformDetection.useMobileUi,
     builder: (dialogContext) {
       var popped = false;
       final closeOnce = createDialogBackCloseHandler(dialogContext);
