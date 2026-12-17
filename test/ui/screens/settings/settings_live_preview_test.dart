@@ -253,44 +253,51 @@ void main() {
     SettingsPreviewController listen() {
       final controller = SettingsPreviewController();
       redraws = [];
-      controller.addListener(() => redraws.add(controller.focused?.title));
+      controller.addListener(() {
+        redraws.add(controller.focused?.title);
+        controller.markDrawn();
+      });
       return controller;
     }
 
-    void focus(SettingsPreviewController controller, String title) =>
-        controller.focus(SettingsPreviewEntry(title: title));
+    void focus(
+      SettingsPreviewController controller,
+      String title, {
+      String? key,
+    }) => controller.focus(SettingsPreviewEntry(title: title, prefKey: key));
 
-    test('a single move redraws at once and only once', () {
-      fakeAsync((async) {
-        final controller = listen();
-        focus(controller, 'A');
-        expect(redraws, ['A']);
-
-        async.elapse(SettingsPreviewController.focusRest);
-        expect(redraws, ['A']);
-
-        focus(controller, 'B');
-        expect(redraws, ['A', 'B']);
-        controller.dispose();
-      });
-    });
-
-    test('quick moves redraw once at the start and once at rest', () {
+    test('quick moves redraw once, when focus rests', () {
       fakeAsync((async) {
         final controller = listen();
         for (final title in ['A', 'B', 'C', 'D']) {
           focus(controller, title);
           async.elapse(const Duration(milliseconds: 150));
         }
-        expect(redraws, ['A']);
+        expect(redraws, isEmpty);
         expect(controller.focused?.title, 'D');
 
         async.elapse(SettingsPreviewController.focusRest);
-        expect(redraws, ['A', 'D']);
+        expect(redraws, ['D']);
+        controller.dispose();
+      });
+    });
 
-        // Rested, so the next move redraws at once again.
-        focus(controller, 'E');
-        expect(redraws, ['A', 'D', 'E']);
+    test('moving between settings the preview looks the same for leaves it '
+        'alone', () {
+      fakeAsync((async) {
+        final controller = listen();
+        void rest(String title, {String? key}) {
+          focus(controller, title, key: key);
+          async.elapse(SettingsPreviewController.focusRest);
+        }
+
+        rest('Auto Login', key: 'auto_login');
+        rest('Server', key: 'server');
+        expect(redraws, ['Auto Login']);
+
+        rest('Card Size', key: 'poster_size');
+        rest('Clock', key: 'pref_clock_behavior');
+        expect(redraws, ['Auto Login', 'Card Size', 'Clock']);
         controller.dispose();
       });
     });
@@ -300,10 +307,10 @@ void main() {
         final controller = listen();
         focus(controller, 'A');
         focus(controller, 'B');
-        expect(redraws, ['A']);
+        expect(redraws, isEmpty);
 
         controller.tryValue('player_zoom_mode', 'fit');
-        expect(redraws, ['A', 'B']);
+        expect(redraws, ['B']);
         controller.dispose();
       });
     });
@@ -317,7 +324,7 @@ void main() {
 
         expect(async.pendingTimers, isEmpty);
         async.elapse(SettingsPreviewController.focusRest);
-        expect(redraws, ['A']);
+        expect(redraws, isEmpty);
       });
     });
 
@@ -359,7 +366,7 @@ void main() {
         const SettingsPreviewEntry(title: 'Card Size', prefKey: 'poster_size'),
         path: const ['Appearance', 'Cards'],
       );
-      await tester.pump();
+      await tester.pump(SettingsPreviewController.focusRest);
       final afterFirstMove = previewValueBuilds;
 
       for (final (title, key) in [
@@ -1469,7 +1476,13 @@ void main() {
         UserPreferences.homeRowsStyle,
         HomeRowsStyle.v1,
       );
-      final title = find.text(_fakeItems().first.title);
+      // The band draws its title much bigger than the cards do.
+      final band = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.data == _fakeItems().first.title &&
+            widget.style!.fontSize! > 20,
+      );
       final controller = SettingsPreviewController()
         ..focus(
           const SettingsPreviewEntry(
@@ -1479,11 +1492,11 @@ void main() {
         )
         ..tryValue('pref_home_row_info_overlay', false);
       await pumpPreview(tester, controller);
-      final without = tester.widgetList(title).length;
+      expect(band, findsNothing);
 
       controller.tryValue('pref_home_row_info_overlay', true);
       await pumpPreview(tester, controller);
-      expect(tester.widgetList(title).length, without + 1);
+      expect(band, findsOneWidget);
       debugDefaultTargetPlatformOverride = null;
     });
 
@@ -2927,6 +2940,8 @@ void main() {
           const SizedBox(width: 960, height: 600, child: SettingsLivePreview()),
         ),
       );
+      // The preview waits for focus to rest, then fades to the scene.
+      await tester.pump(SettingsPreviewController.focusRest);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
     }
@@ -3772,8 +3787,8 @@ void main() {
             prefKey: 'pref_calendar_style',
           ),
         );
-        // One frame starts the load and the next draws what it found.
-        await tester.pump();
+        // The load starts once focus rests and the next frame draws it.
+        await tester.pump(SettingsPreviewController.focusRest);
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.byType(CalendarAgendaView), findsOneWidget);
         expect(find.text('Upcoming Show'), findsWidgets);
@@ -3850,7 +3865,7 @@ void main() {
             prefKey: 'pref_calendar_style',
           ),
         );
-        await tester.pump();
+        await tester.pump(SettingsPreviewController.focusRest);
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Upcoming Show'), findsWidgets, reason: '$size');
         expect(named('_Preview'), findsNothing, reason: '$size');
@@ -3861,7 +3876,7 @@ void main() {
             prefKey: 'pref_calendar_week_start',
           ),
         );
-        await tester.pump();
+        await tester.pump(SettingsPreviewController.focusRest);
         await tester.pump(const Duration(milliseconds: 300));
         expect(named('_MobileCell'), findsWidgets, reason: '$size');
         expect(named('_WideCell'), findsNothing, reason: '$size');
@@ -3941,6 +3956,7 @@ void main() {
         ),
       );
       controller.focus(SettingsPreviewEntry(title: prefKey, prefKey: prefKey));
+      await tester.pump(SettingsPreviewController.focusRest);
       await settle(tester);
       expect(controller.scene, SettingsPreviewScene.calendar);
       await body(controller);
@@ -4276,7 +4292,7 @@ void main() {
           prefKey: 'pref_library_style',
         ),
       );
-      await tester.pump();
+      await tester.pump(SettingsPreviewController.focusRest);
       await tester.pump(const Duration(milliseconds: 300));
       LibraryBrowseScreen screen() =>
           tester.widget<LibraryBrowseScreen>(find.byType(LibraryBrowseScreen));
@@ -4369,7 +4385,7 @@ void main() {
           const SizedBox(width: 480, height: 640, child: SettingsLivePreview()),
         ),
       );
-      await tester.pump();
+      await tester.pump(SettingsPreviewController.focusRest);
       await tester.pump(const Duration(milliseconds: 300));
       final backdrop = find.byType(FullscreenBackdropSwitcher);
       expect(backdrop, findsOneWidget);

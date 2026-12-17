@@ -5,6 +5,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../util/focus/dpad_keys.dart';
 import '../../util/idiom/glass_capability.dart';
+import '../../util/platform_detection.dart';
 import '../theme/focus_foreground.dart';
 import 'focus/glass_focus_halo.dart';
 import 'scroll_edge_arrows.dart';
@@ -66,6 +67,11 @@ class SlidingPillTabs extends StatefulWidget {
   /// under the field on the left, a panel centres it over its list.
   final Alignment alignment;
 
+  /// Whether only a flat color sits behind the strip. Glass has nothing to
+  /// blur there, so a TV draws its veil alone, which looks the same and saves a
+  /// blur on every frame. Apple TV is fast enough to keep the real glass.
+  final bool overFlatColor;
+
   const SlidingPillTabs({
     super.key,
     required this.labels,
@@ -77,6 +83,7 @@ class SlidingPillTabs extends StatefulWidget {
     this.onExitRight,
     this.onSelectCurrent,
     this.alignment = Alignment.centerLeft,
+    this.overFlatColor = false,
   });
 
   @override
@@ -358,7 +365,13 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
   @override
   Widget build(BuildContext context) {
     final glass = GlassCapability.glassLookActive;
-    final jelly = glass && GlassSettings.usePackageRenderer;
+    final veilOnly =
+        glass &&
+        widget.overFlatColor &&
+        GlassSettings.blursBackdrop &&
+        PlatformDetection.isTV &&
+        !PlatformDetection.isAppleTV;
+    final jelly = glass && GlassSettings.usePackageRenderer && !veilOnly;
     final onSurface = AppColorScheme.onSurface;
     final selectedIndex = widget.selectedIndex;
 
@@ -492,8 +505,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
           }
 
           final pane = glassPane(
-            tier: glass ? GlassSettings.tier : GlassTier.solid,
-            fallbackColor: onSurface.withValues(alpha: 0.08),
+            tier: glass && !veilOnly ? GlassSettings.tier : GlassTier.solid,
+            fallbackColor: veilOnly
+                ? GlassRecipe.veil
+                : onSurface.withValues(alpha: 0.08),
             cornerRadius: 999,
             sigma: 12,
             context: context,

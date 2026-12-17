@@ -67,6 +67,7 @@ import '../layout_tree/screen_layout.dart';
 import 'mediabar/mobile_chrome_insets.dart';
 import 'mediabar/media_bar_title.dart';
 import 'rating_display.dart';
+import 'settings/settings_panel.dart';
 import 'web_local_trailer.dart';
 import 'web_youtube_trailer.dart';
 
@@ -740,7 +741,7 @@ class _MediaBarState extends State<MediaBar>
 
   void _onPrefsChanged() {
     if (!mounted) return;
-    setState(() {});
+    SettingsPanel.rebuildWhenVisible(context);
 
     if (!mediaBarPlaysTrailers(widget.prefs)) {
       _cancelTrailerPreview();

@@ -48,7 +48,6 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen>
   final _requestsEntryFocusNode = FocusNode(debugLabel: 'seerrRequestsEntry');
   final _searchEntryFocusNode = FocusNode(debugLabel: 'seerrSearchEntry');
   int _badgeCount = 0;
-  ModalRoute<dynamic>? _route;
 
   @override
   void initState() {
@@ -104,8 +103,9 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _route = ModalRoute.of(context);
-    if (_route case final route?) routeLifecycleObserver.subscribe(this, route);
+    if (ModalRoute.of(context) case final route?) {
+      routeLifecycleObserver.subscribe(this, route);
+    }
   }
 
   // Seerr's row picker saves without telling anyone, so look again whenever
@@ -165,7 +165,6 @@ class _SeerrDiscoverScreenState extends State<SeerrDiscoverScreen>
                     onItemSelected: _selection.select,
                     isHoverPausedNotifier: _hoverPaused,
                     isScrolledToTopNotifier: _isScrolledToTop,
-                    route: _route,
                     hostRoute: Destinations.seerrDiscover,
                     onUpFromTop: _requestsEntryFocusNode.requestFocus,
                     topBar: _buildEntryButtons(context),

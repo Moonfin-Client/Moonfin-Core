@@ -44,9 +44,10 @@ class SettingsPreviewController extends ChangeNotifier {
       ? GetIt.instance<UserPreferences>()
       : null;
 
-  /// How long focus has to rest before quick moves redraw the preview. Longer
-  /// than the gap between quick presses on a remote.
-  static const focusRest = Duration(milliseconds: 250);
+  /// How long focus has to rest before the preview redraws. Longer than the
+  /// list's own animation and the gap between quick presses on a remote, since
+  /// a redraw takes a TV several frames.
+  static const focusRest = Duration(milliseconds: 200);
 
   Timer? _focusTimer;
 
@@ -331,17 +332,22 @@ class SettingsPreviewController extends ChangeNotifier {
     final scene = sceneForKey(entry.prefKey);
     if (scene != null) _scene = scene;
     _focused.value = entry;
-    // Redrawing the preview can take longer than a frame, which makes the list
-    // stutter when every quick press does it. The first move redraws at once,
-    // and any that follow closely wait until focus rests.
-    final moving = _focusTimer != null;
     _focusTimer?.cancel();
     _focusTimer = Timer(focusRest, () {
-      _focusTimer = null;
-      if (moving) notifyListeners();
+      if (_drawn != _drawing) notifyListeners();
     });
-    if (!moving) notifyListeners();
   }
+
+  /// What the preview last drew. Settings it doesn't show all look the same in
+  /// it, so moving between them leaves it alone.
+  (SettingsPreviewScene, String?)? _drawn;
+
+  (SettingsPreviewScene, String?) get _drawing {
+    final key = focused?.prefKey;
+    return (scene, sceneForKey(key) == null ? null : key);
+  }
+
+  void markDrawn() => _drawn = _drawing;
 
   /// The option a picker has in focus, drawn in the preview before it's saved.
   void tryValue(String key, Object? value, {int? index}) {

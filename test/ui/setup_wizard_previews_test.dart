@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_library.dart';
 import 'package:moonfin/data/models/media_bar_slide_item.dart';
+import 'package:moonfin/data/repositories/user_views_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -14,6 +17,8 @@ import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/preview_screen.dart';
+
+class _Views extends Mock implements UserViewsRepository {}
 
 /// Items with no artwork URLs, so every image resolves to the placeholder and
 /// nothing touches the network. The layout code runs exactly the same either
@@ -63,6 +68,32 @@ void main() {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
     debugDefaultTargetPlatformOverride = null;
     await GetIt.instance.unregister<UserPreferences>();
+  });
+
+  test('loading the same libraries again redraws nothing', () async {
+    AggregatedLibrary library(String name) => AggregatedLibrary(
+      id: 'id',
+      name: name,
+      collectionType: 'movies',
+      serverId: 'server',
+    );
+    final views = _Views();
+    GetIt.instance.registerSingleton<UserViewsRepository>(views);
+    addTearDown(() => GetIt.instance.unregister<UserViewsRepository>());
+    addTearDown(() => SetupPreviewData.libraries.value = const []);
+    var redraws = 0;
+    void count() => redraws++;
+    SetupPreviewData.libraries.addListener(count);
+    addTearDown(() => SetupPreviewData.libraries.removeListener(count));
+
+    when(views.getUserViews).thenAnswer((_) async => [library('Films')]);
+    await SetupPreviewData.loadLibraries();
+    await SetupPreviewData.loadLibraries();
+    expect(redraws, 1);
+
+    when(views.getUserViews).thenAnswer((_) async => [library('Movies')]);
+    await SetupPreviewData.loadLibraries();
+    expect(redraws, 2);
   });
 
   Future<void> pumpPreview(WidgetTester tester, Widget preview) async {

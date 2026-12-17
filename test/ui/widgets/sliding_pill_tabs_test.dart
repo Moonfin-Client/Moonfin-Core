@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 /// Which thumb the pill draws, and that taps and drags both land on a
@@ -28,6 +29,7 @@ void main() {
     WidgetTester tester, {
     FocusNode? focusNode,
     VoidCallback? onSelectCurrent,
+    bool overFlatColor = false,
   }) async {
     final changes = <int>[];
     await tester.pumpWidget(MaterialApp(
@@ -38,6 +40,7 @@ void main() {
           onChanged: changes.add,
           focusNode: focusNode,
           onSelectCurrent: onSelectCurrent,
+          overFlatColor: overFlatColor,
         ),
       ),
     ));
@@ -69,6 +72,19 @@ void main() {
     await pumpPill(tester);
     expect(find.byType(AnimatedGlassIndicator), findsOneWidget);
     expect(find.byType(AnimatedPositioned), findsNothing);
+  });
+
+  testWidgets('over a flat color a TV draws the plain thumb with no blur',
+      (tester) async {
+    useJelly();
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await pumpPill(tester, overFlatColor: true);
+    expect(find.byType(AnimatedPositioned), findsOneWidget);
+    expect(find.byType(AnimatedGlassIndicator), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('a tap on a segment still selects it under the jelly thumb',

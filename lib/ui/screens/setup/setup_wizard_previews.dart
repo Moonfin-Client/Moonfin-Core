@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -209,11 +210,12 @@ abstract final class SetupPreviewData {
           ? await GetIt.instance<MultiServerRepository>()
                 .getAggregatedLibraries()
           : await GetIt.instance<UserViewsRepository>().getUserViews();
-      libraries.value = multiServer
+      final shown = multiServer
           ? await GetIt.instance<LibraryScopeService>().withoutHiddenLibraries(
               loaded,
             )
           : loaded;
+      if (!sameLibraries(libraries.value, shown)) libraries.value = shown;
     } catch (_) {
       // The navbar's libraries keep their stand-ins without a server to ask.
     } finally {
@@ -3409,7 +3411,7 @@ Widget _homeRowsColumn(
     );
   }
 
-  Widget row(
+  List<Widget> row(
     String title, {
     required HomeSectionType section,
     int offset = 0,
@@ -3444,35 +3446,32 @@ Widget _homeRowsColumn(
     ];
     final desktopScale = _desktopScale(context);
     final panelItem = _itemAt(items, offset);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        header(title),
-        cardsRow(cards),
-        if (isCarousel) ...[
-          SizedBox(height: carouselPanelGap(desktopScale)),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
-            child: SizedBox(
-              height: carouselPanelHeight(desktopScale),
-              child: CarouselPanel(
-                item: _slideAsItem(panelItem),
-                desktopScale: desktopScale,
-                backdropUrl: panelItem.backdropUrl,
-                ratings: _sampleRatings(
-                  context,
-                  panelItem,
-                  UserPreferences.homeRowsRatings,
-                  personal: true,
-                  singleLine: !_phone,
-                ),
-                showOverview: showOverview,
+    return [
+      header(title),
+      cardsRow(cards),
+      if (isCarousel) ...[
+        SizedBox(height: carouselPanelGap(desktopScale)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
+          child: SizedBox(
+            height: carouselPanelHeight(desktopScale),
+            child: CarouselPanel(
+              item: _slideAsItem(panelItem),
+              desktopScale: desktopScale,
+              backdropUrl: panelItem.backdropUrl,
+              ratings: _sampleRatings(
+                context,
+                panelItem,
+                UserPreferences.homeRowsRatings,
+                personal: true,
+                singleLine: !_phone,
               ),
+              showOverview: showOverview,
             ),
           ),
-        ],
+        ),
       ],
-    );
+    ];
   }
 
   // Classic keeps the info overlay band above the rows while Info Overlay is
@@ -3547,26 +3546,32 @@ Widget _homeRowsColumn(
   // next one starts below it and nothing peeks up.
   final oneRowPerScreen =
       !_phone && previewValue(context, UserPreferences.fullScreenRows);
-  return Padding(
-    padding: EdgeInsets.only(left: _rowLeftInset - 16, top: _phone ? 8 : 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // A list builds only what fits on the screen being previewed.
+  return SizedBox(
+    height: _designSize().height,
+    child: ListView(
+      padding: EdgeInsets.only(left: _rowLeftInset - 16, top: _phone ? 8 : 16),
+      physics: const NeverScrollableScrollPhysics(),
+      primary: false,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(0),
+      clipBehavior: Clip.none,
+      addRepaintBoundaries: false,
       children: [
         ?infoOverlay,
-        row(
+        ...row(
           l10n.continueWatching,
           section: HomeSectionType.resume,
           withFocus: focusFirst,
         ),
         if (!oneRowPerScreen) ...[
           SizedBox(height: rowGap),
-          row(
+          ...row(
             l10n.recentlyAdded,
             section: HomeSectionType.latestMedia,
             offset: 3,
           ),
           SizedBox(height: rowGap),
-          row(l10n.nextUp, section: HomeSectionType.nextUp, offset: 6),
+          ...row(l10n.nextUp, section: HomeSectionType.nextUp, offset: 6),
         ],
       ],
     ),
