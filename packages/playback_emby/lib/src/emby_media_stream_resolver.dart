@@ -7,52 +7,12 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
 
   EmbyMediaStreamResolver(this._client);
 
-  Map<String, String> _buildRequestHeaders() {
-    final token = _client.accessToken;
-    final headers = <String, String>{
-      'Authorization': buildServerAuthorizationHeader(
-        scheme: 'Emby',
-        deviceInfo: _client.deviceInfo,
-        accessToken: token,
-      ),
-    };
-    if (_client.deviceInfo.id.isNotEmpty) {
-      headers['X-Emby-Device-Id'] = _client.deviceInfo.id;
-    }
-    if (token != null && token.isNotEmpty) {
-      headers['X-Emby-Token'] = token;
-    }
-    return headers;
-  }
-
-  bool _isServerUrl(String url) {
-    final server = Uri.tryParse(_client.baseUrl);
-    final target = Uri.tryParse(url);
-    if (server == null || target == null) return false;
-    if (target.scheme != server.scheme ||
-        target.host.toLowerCase() != server.host.toLowerCase() ||
-        target.port != server.port) {
-      return false;
-    }
-    final basePath = server.path.endsWith('/')
-        ? server.path.substring(0, server.path.length - 1)
-        : server.path;
-    return basePath.isEmpty ||
-        target.path == basePath ||
-        target.path.startsWith('$basePath/');
-  }
-
   String _directPlayStreamUrl(String itemId, String? mediaSourceId) {
     final streamUrl = _client.playbackApi.getStreamUrl(
       itemId,
       mediaSourceId: mediaSourceId,
     );
-    final deviceId = _client.deviceInfo.id;
-    if (deviceId.isEmpty || streamUrl.toLowerCase().contains('deviceid=')) {
-      return streamUrl;
-    }
-    final separator = streamUrl.contains('?') ? '&' : '?';
-    return '$streamUrl${separator}DeviceId=${Uri.encodeComponent(deviceId)}';
+    return '$streamUrl&DeviceId=${Uri.encodeComponent(_client.deviceInfo.id)}';
   }
 
   @override
@@ -224,16 +184,12 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
         .firstWhere((value) => value != null && value.isNotEmpty, orElse: () => null);
     final normalizationGainDb =
         MediaStreamResolver.extractNormalizationGainDb(source.mediaStreams);
-    final requestHeaders = _isServerUrl(url)
-        ? _buildRequestHeaders()
-        : const <String, String>{};
 
     return StreamResolutionResult(
       streamUrl: url,
       mediaSourceId: source.id,
       liveStreamId: source.liveStreamId,
       playSessionId: playbackInfo.playSessionId,
-      requestHeaders: requestHeaders,
       playMethod: playMethod,
       container: source.container,
       videoRangeType: videoRangeType,
@@ -283,7 +239,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     if (token == null || token.isEmpty) {
       return url;
     }
-    if (!_isServerUrl(url)) {
+    if (!url.startsWith(_client.baseUrl)) {
       return url;
     }
     final lower = url.toLowerCase();

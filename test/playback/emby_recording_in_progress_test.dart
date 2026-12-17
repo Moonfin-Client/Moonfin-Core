@@ -57,13 +57,6 @@ class _FakeClient extends Fake implements MediaServerClient {
   String? get accessToken => 'token';
   @override
   String? get userId => 'u1';
-  @override
-  DeviceInfo get deviceInfo => const DeviceInfo(
-        id: 'd',
-        name: 'test',
-        appName: 'Moonfin',
-        appVersion: '1',
-      );
 }
 
 Map<String, dynamic> _recording() => <String, dynamic>{
