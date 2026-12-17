@@ -98,7 +98,12 @@ class HomeBackdrop extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            backdrop,
+            // Held back from the two faded edges, where it would show past the
+            // fade as a faint line.
+            Padding(
+              padding: const EdgeInsets.only(left: 2, bottom: 2),
+              child: backdrop,
+            ),
             _fade(Alignment.centerLeft, Alignment.centerRight),
             _fade(Alignment.bottomCenter, Alignment.topCenter),
           ],

@@ -1,6 +1,6 @@
 part of '../item_detail_screen.dart';
 
-class _PersonalRatingActionIcon extends StatelessWidget {
+class PersonalRatingActionIcon extends StatelessWidget {
   final PersonalRatingStyle style;
   final int intervals;
   final double? rating;
@@ -8,7 +8,8 @@ class _PersonalRatingActionIcon extends StatelessWidget {
   final double size;
   final Color color;
 
-  const _PersonalRatingActionIcon({
+  const PersonalRatingActionIcon({
+    super.key,
     required this.style,
     required this.intervals,
     required this.rating,

@@ -780,16 +780,21 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
       SliverToBoxAdapter(child: SettingsSectionHeader(l10n.disabled)),
       for (final MapEntry(key: category, value: rows) in groups.entries) ...[
         SliverToBoxAdapter(
-          child: _SectionGroupHeader(
+          child: SettingsPreviewReporter(
             key: ValueKey('group_$category'),
-            focusNode: _groupHeaderNode(category),
-            label: _groupLabel(category, l10n),
-            count: rows.length,
-            open: _openGroups.contains(category),
-            autofocus: !hasEnabledRows && category == groups.firstKey(),
-            onToggle: () => setState(() {
-              if (!_openGroups.remove(category)) _openGroups.add(category);
-            }),
+            describe: () => SettingsPreviewEntry(
+              title: _groupLabel(category, l10n),
+            ),
+            child: _SectionGroupHeader(
+              focusNode: _groupHeaderNode(category),
+              label: _groupLabel(category, l10n),
+              count: rows.length,
+              open: _openGroups.contains(category),
+              autofocus: !hasEnabledRows && category == groups.firstKey(),
+              onToggle: () => setState(() {
+                if (!_openGroups.remove(category)) _openGroups.add(category);
+              }),
+            ),
           ),
         ),
         if (_openGroups.contains(category))
@@ -3402,7 +3407,6 @@ class _SectionGroupHeader extends StatefulWidget {
   final VoidCallback onToggle;
 
   const _SectionGroupHeader({
-    super.key,
     required this.focusNode,
     required this.label,
     required this.count,

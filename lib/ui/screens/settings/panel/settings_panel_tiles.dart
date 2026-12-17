@@ -201,7 +201,12 @@ class _DoubleSliderTileState extends State<_DoubleSliderTile> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(title: widget.title),
+    child: _buildTile(context),
+  );
+
+  Widget _buildTile(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),

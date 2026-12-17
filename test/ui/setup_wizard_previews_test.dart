@@ -105,6 +105,8 @@ void main() {
       'item1',
     ]);
     expect(ids(SetupPreviewData.keepDrawn(const [], reloaded)), ids(reloaded));
+    // Turning the bar off empties it, and the rows still need titles to draw.
+    expect(ids(SetupPreviewData.keepDrawn(drawn, const [])), ids(drawn));
   });
 
   testWidgets('a show in the detail preview follows the Show switch only', (
@@ -127,6 +129,28 @@ void main() {
     await prefs.set(UserPreferences.hideDetailsMediaDescriptionShow, true);
     await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
     expect(find.text('What the show is about'), findsNothing);
+  });
+
+  testWidgets('a movie follows the old description switch until its own is set', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    SetupPreviewData.debugOverride = ValueNotifier([
+      const MediaBarSlideItem(
+        itemId: 'film',
+        serverId: 'server',
+        title: 'Sample Film',
+        overview: 'What the film is about',
+        itemType: 'Movie',
+      ),
+    ]);
+    await prefs.set(UserPreferences.hideDetailsMediaDescription, true);
+    await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
+    expect(find.text('What the film is about'), findsNothing);
+
+    await prefs.set(UserPreferences.hideDetailsMediaDescriptionMovie, false);
+    await pumpPreview(tester, detailStylePreview(DetailScreenStyle.premiere));
+    expect(find.text('What the film is about'), findsOneWidget);
   });
 
   testWidgets('an iPad previews at its own size, not a phone\'s', (

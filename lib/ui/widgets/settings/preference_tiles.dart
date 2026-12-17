@@ -1253,6 +1253,17 @@ class _MultiSelectPreferenceTileState extends State<MultiSelectPreferenceTile> {
 
   @override
   Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.description,
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       builder: (context, focused) => ValueListenableBuilder<String>(
         valueListenable: _binding,
@@ -1311,6 +1322,56 @@ class _MultiSelectPreferenceTileState extends State<MultiSelectPreferenceTile> {
     if (value == _binding.value) return;
     _binding.value = value;
     widget.onChanged?.call();
+  }
+}
+
+/// A row that opens the page or picker for [preference].
+class ActionPreferenceTile extends StatelessWidget {
+  final Preference<Object?> preference;
+  final Widget icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const ActionPreferenceTile({
+    super.key,
+    required this.preference,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: preference.key,
+        title: title,
+        description: subtitle,
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
+    return TvFocusHighlight(
+      builder: (ctx, focused) => ListTile(
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        leading: buildSettingsLeadingIconShell(
+          context,
+          icon: icon,
+          focused: focused,
+          iconColor: focused && settingsTileInvertsOnFocus
+              ? AppColors.black.withValues(alpha: 0.54)
+              : AppColorScheme.onSurface.withValues(alpha: 0.78),
+        ),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        onTap: onTap,
+      ),
+    );
   }
 }
 

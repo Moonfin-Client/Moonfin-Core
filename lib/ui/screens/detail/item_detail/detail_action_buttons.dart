@@ -2123,7 +2123,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             PersonalRatingStyle.stars => Icons.star_outline,
             PersonalRatingStyle.numeric => Icons.numbers,
           },
-          iconBuilder: (size, color) => _PersonalRatingActionIcon(
+          iconBuilder: (size, color) => PersonalRatingActionIcon(
             style: _personalRatingStyle(),
             intervals: _personalRatingIntervals(),
             rating: item.personalRating,

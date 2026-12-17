@@ -20,6 +20,7 @@ import '../../../util/episode_labels.dart';
 import '../../../util/platform_detection.dart';
 import '../adaptive/adaptive_glass.dart';
 import '../anime_marker_badge.dart';
+import '../settings/settings_preview_scope.dart';
 
 class NextUpOverlay extends StatefulWidget {
   final AggregatedItem? nextItem;
@@ -591,7 +592,11 @@ String episodeAirsText(
   final local = airDate.airDate.toLocal();
   return l10n.calendarReleaseIn(
     calendarDaysBetween(DateTime.now(), local),
-    formatShortDate(local, locale: Localizations.localeOf(context).toString()),
+    formatShortDate(
+      local,
+      locale: Localizations.localeOf(context).toString(),
+      setting: previewValue(context, UserPreferences.dateFormat),
+    ),
   );
 }
 
