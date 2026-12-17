@@ -137,12 +137,15 @@ class ServerMessagesService extends ChangeNotifier {
 
   Future<void> markNotificationsRead(MediaServerClient client) async {
     if (_notificationUnread == 0) return;
+    // A read still out from before this would bring the unread count back.
+    _notificationsGeneration++;
     _notificationUnread = 0;
     notifyListeners();
     await _sendNotificationsCall(client, 'POST', '/History/Read');
   }
 
   Future<void> clearNotifications(MediaServerClient client) async {
+    _notificationsGeneration++;
     _notifications = const [];
     _notificationUnread = 0;
     notifyListeners();

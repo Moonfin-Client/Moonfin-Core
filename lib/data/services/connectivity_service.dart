@@ -185,9 +185,10 @@ class ConnectivityService extends ChangeNotifier {
       _retryAttempt = 0;
     }
     _serverId = serverId;
+    final generation = _probeGeneration;
     await _checkServerReachability();
     // Another server may have taken over while this one was probed.
-    if (_serverReachable && serverId == _serverId) _triggerSync();
+    if (_serverReachable && generation == _probeGeneration) _triggerSync();
   }
 
   void _triggerSync() {
