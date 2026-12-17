@@ -655,6 +655,7 @@ class _HomeShellState extends State<_HomeShell>
             child: QuickReturnWrapper(
               isAtStart: _isScrolledToTopNotifier,
               onReturn: () => _contentRowsKey.currentState?.returnToTop(),
+              inVerticalBar: true,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
