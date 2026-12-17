@@ -15635,7 +15635,7 @@
             }
         }
     },
-    "recordPromptSameEpisode": "Sama jakso (S{season}E{episode})",
+    "recordPromptSameEpisode": "Sama jakso (K{season}:J{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -21524,7 +21524,7 @@
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     },
-    "seasonEpisodeRangeLabel": "S{season} E{first}-{last}",
+    "seasonEpisodeRangeLabel": "K{season} J{first}-{last}",
     "@seasonEpisodeRangeLabel": {
         "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
         "placeholders": {
@@ -21626,5 +21626,43 @@
     "favoriteSongsRow": "Suosikkikappaleet",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "unknownSize": "Tuntematon koko",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "playlistSortPill": "Järjestys: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Suodatin: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Avaa ulkoisessa soittimessa",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Muuntovirta: Korkea laatu (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Koodaa siirto uudelleen: Keskilaatu (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Muunnosvirta: Heikko laatu (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
     }
 }
