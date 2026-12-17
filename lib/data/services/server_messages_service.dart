@@ -31,9 +31,10 @@ class ServerMessagesService extends ChangeNotifier {
   List<NotificationHistoryItem> _notifications = const [];
   int _notificationUnread = 0;
 
-  /// Bumped by [clear] (sign-out, account switch) and by each refresh, so a
-  /// fetch that answers after either is dropped: it belongs to the account
-  /// that was left, or a newer fetch has the fresher list.
+  /// Bumped by [clear] (sign-out, account switch), so a fetch that answers
+  /// after it is dropped as the left account's. Each message refresh bumps
+  /// its own too, so an older list can't replace a newer one. Notification
+  /// refreshes don't: the history screen waits on its own read.
   int _messagesGeneration = 0;
   int _notificationsGeneration = 0;
 
@@ -106,7 +107,7 @@ class ServerMessagesService extends ChangeNotifier {
 
   Future<void> refreshNotifications(MediaServerClient client) async {
     if (!_notificationsSupported) return;
-    final generation = ++_notificationsGeneration;
+    final generation = _notificationsGeneration;
     try {
       final ep = await moonbaseEndpoint(client, _dio);
       if (ep == null) return;

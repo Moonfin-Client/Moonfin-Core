@@ -180,6 +180,7 @@ class UserDataSync extends ChangeNotifier {
     // account's, which must not be painted onto the new one's library.
     final session = _session;
     for (var start = 0; start < ids.length; start += _refreshChunkSize) {
+      if (session != _session) return;
       final chunk = ids.sublist(
         start,
         min(start + _refreshChunkSize, ids.length),

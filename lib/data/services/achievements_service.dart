@@ -842,6 +842,7 @@ class AchievementsService extends ChangeNotifier {
     final userId = client.userId;
     if (userId == null || userId.isEmpty) return false;
 
+    final session = _session;
     final current = await _getMap(client, 'users/$userId/preferences');
     if (current == null) return false;
     final next = {...current, 'EnableUnlockToasts': enabled};
@@ -852,6 +853,8 @@ class AchievementsService extends ChangeNotifier {
       body: next,
     );
     if (written.body == null) return false;
+    // Saved for the account that was left, whose cached copy is gone.
+    if (session != _session) return true;
     _unlockSettings = UnlockToastSettings.fromJson(next);
     _unlockSettingsReadAt = DateTime.now();
     return true;
@@ -1261,6 +1264,7 @@ class AchievementsService extends ChangeNotifier {
     final userId = client.userId;
     if (userId == null || userId.isEmpty) return false;
 
+    final session = _session;
     final current = await _getMap(client, 'users/$userId/preferences');
     if (current == null) return false;
     final written = await _post(
@@ -1270,7 +1274,9 @@ class AchievementsService extends ChangeNotifier {
       body: privacy.applyTo(current),
     );
     if (written.body == null) return false;
-    _messageNotifications = privacy.messageNotifications;
+    if (session == _session) {
+      _messageNotifications = privacy.messageNotifications;
+    }
     return true;
   }
 

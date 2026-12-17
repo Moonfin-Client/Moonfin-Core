@@ -23,6 +23,9 @@ class ConnectivityService extends ChangeNotifier {
   /// either answered.
   Future<void>? _inFlightProbe;
 
+  /// Bumped when the server changes, so a probe of the last one is ignored.
+  int _probeGeneration = 0;
+
   /// An unreachable verdict sends every browse call to the downloads catalog,
   /// and nothing else asks again until the network flips, so the verdict is
   /// re-checked on a growing delay for as long as it stands.
@@ -175,6 +178,7 @@ class ConnectivityService extends ChangeNotifier {
     // running isn't joined, and its retry backoff doesn't carry over.
     if (serverId != _serverId) {
       _answeredAt = null;
+      _probeGeneration++;
       _inFlightProbe = null;
       _retryTimer?.cancel();
       _retryTimer = null;
@@ -182,7 +186,8 @@ class ConnectivityService extends ChangeNotifier {
     }
     _serverId = serverId;
     await _checkServerReachability();
-    if (_serverReachable) _triggerSync();
+    // Another server may have taken over while this one was probed.
+    if (_serverReachable && serverId == _serverId) _triggerSync();
   }
 
   void _triggerSync() {
@@ -291,7 +296,7 @@ class ConnectivityService extends ChangeNotifier {
   Future<void> _probeServer() async {
     if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
     final client = GetIt.instance<MediaServerClient>();
-    final serverId = _serverId;
+    final generation = _probeGeneration;
     var reachable = false;
     // A pooled connection the server already dropped fails exactly like a
     // server that went away, and sending the whole app to the downloads
@@ -306,9 +311,9 @@ class ConnectivityService extends ChangeNotifier {
         // Ping shouldn't throw, but a client that does still means no answer.
       }
     }
-    // The server was switched while the pings ran, and this answer is about
-    // the one that was left. The new server's own probe decides.
-    if (serverId != _serverId) return;
+    // The server was switched while the pings ran (even away and back), and
+    // this answer is about the one that was left. The new probe decides.
+    if (generation != _probeGeneration) return;
     // Read after the pings, since startup's budget can mark the server down
     // while they run.
     final wasReachable = _serverReachable;
@@ -394,9 +399,15 @@ class ConnectivityService extends ChangeNotifier {
     final check = _isOnline
         ? _checkServerReachability()
         : _checkWithoutNetwork();
+    final probe = _inFlightProbe;
     if (budget == null) return check;
     await check.timeout(budget, onTimeout: () {
-      if (_inFlightProbe == null || !_serverReachable || _answeredRecently) {
+      // Only this check's probe still running counts: a server switch
+      // replaces it with the new server's.
+      if (probe == null ||
+          !identical(_inFlightProbe, probe) ||
+          !_serverReachable ||
+          _answeredRecently) {
         return;
       }
       _serverReachable = false;
