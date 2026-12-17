@@ -2393,7 +2393,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "S{season} E{episode}",
+    "seasonEpisodeLabel": "S{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -3363,11 +3363,11 @@
     "@navigationStyle": {
         "description": "Setting for navigation style"
     },
-    "topBar": "Viršutinis skydelis",
+    "topBar": "Viršutinė juosta",
     "@topBar": {
         "description": "Navigation style: top bar"
     },
-    "leftSidebar": "Kairysis šoninis skydelis",
+    "leftSidebar": "Kairioji šoninė juosta",
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
@@ -3387,11 +3387,11 @@
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
-    "navbarOpacity": "Naršymo skydelio neskaidrumas",
+    "navbarOpacity": "Navigacijos juostos neskaidrumas",
     "@navbarOpacity": {
         "description": "Setting for navbar opacity"
     },
-    "navbarColor": "Naršymo skydelio spalva",
+    "navbarColor": "Navigacijos juostos spalva",
     "@navbarColor": {
         "description": "Setting for navbar color"
     },
@@ -3512,15 +3512,15 @@
             }
         }
     },
-    "mediaBar": "Medijos skydelis",
+    "mediaBar": "Medijos juosta",
     "@mediaBar": {
         "description": "Media bar section title"
     },
-    "mediaBarMode": "Medijos skydelio stilius",
+    "mediaBarMode": "Medijos juostos stilius",
     "@mediaBarMode": {
         "description": "Setting for choosing media bar style"
     },
-    "mediaBarModeDescription": "Pasirinkite iš įvairių medijos skydelo stilių arba išjunkite medijos skydelį",
+    "mediaBarModeDescription": "Pasirinkite iš įvairių medijos juostos stilių arba išjunkite medijos juostą",
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
@@ -3536,7 +3536,7 @@
     "@mediaBarModeOff": {
         "description": "Media bar style option: Off"
     },
-    "enableMediaBar": "Įjungti medijos skydelį",
+    "enableMediaBar": "Įjungti medijos juostą",
     "@enableMediaBar": {
         "description": "Setting for enabling media bar"
     },
@@ -3588,7 +3588,7 @@
     "@trailerPreview": {
         "description": "Setting for trailer preview"
     },
-    "autoPlayTrailers": "Automatiškai paleisti anonsus medijos skydelyje po 3 sekundžių",
+    "autoPlayTrailers": "Automatiškai paleisti anonsus medijos juostoje po 3 sekundžių",
     "@autoPlayTrailers": {
         "description": "Description for trailer preview"
     },
@@ -4182,7 +4182,7 @@
     "@focusColorWatchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on desktop"
     },
-    "navbarStyleToolbarAppearance": "Naršymo skydelio stilius, įrankių skydelio mygtukai, išvaizda",
+    "navbarStyleToolbarAppearance": "Navigacijos juostos stilius, įrankių juostos mygtukai, išvaizda",
     "@navbarStyleToolbarAppearance": {
         "description": "Navigation settings subtitle"
     },
@@ -6223,8 +6223,8 @@
     "noItems": "Nėra elementų",
     "switchUser": "Pakeisti naudotoją",
     "remoteControl": "Nuotolinio valdymo pultas",
-    "mediaBarLoading": "Įkeliamas medijos skydelis...",
-    "mediaBarError": "Medijos skydelio nepavyko įkelti",
+    "mediaBarLoading": "Įkeliama medijos juosta...",
+    "mediaBarError": "Medijos juostos nepavyko įkelti",
     "offlineServerUnavailable": "Prisijungta prie interneto, bet dabartinis serveris nepasiekiamas.",
     "offlineNoInternet": "Esate neprisijungęs. Galimas tik atsisiųstas turinys.",
     "offlineFileNotAvailable": "Failas nepasiekiamas",
@@ -6476,7 +6476,7 @@
     "settingsPersonalization": "Personalizavimas",
     "settingsPersonalizationSubtitle": "Tema, naršymas, pagrindinės eilutės ir bibliotekos matomumas",
     "settingsDynamicContent": "Dinaminis turinys",
-    "settingsDynamicContentSubtitle": "Medijos skydelis ir vaizdo sluoksniai",
+    "settingsDynamicContentSubtitle": "Medijos juosta ir vaizdiniai sluoksniai",
     "settingsPlaybackSyncplay": "Atkūrimas ir SyncPlay",
     "settingsPlaybackSyncplaySubtitle": "Garso / vaizdo nustatymai, subtitrai, atsisiuntimai ir „SyncPlay“ valdikliai",
     "settingsIntegrationsSubtitle": "Papildinio sinchronizavimas, „Seerr“, įvertinimai ir kt",
@@ -6494,13 +6494,13 @@
     "settingsLibrariesSubtitle": "Bibliotekos matomumas, aplankų rodinys ir kelių serverių veikimas",
     "settingsTwentyFourHourClock": "24 valandų formatas",
     "settingsTwentyFourHourClockSubtitle": "Naudoti 24 valandų laiko formatą visur, kur rodomas laikrodis",
-    "settingsShowShuffleButtonInNavigation": "Rodyti „Nustebink mane“ mygtuką naršymo skydelyje",
-    "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką naršymo skydelyje",
-    "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamų mygtuką naršymo skydelyje",
-    "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką naršymo skydelyje",
+    "settingsShowShuffleButtonInNavigation": "Rodyti „Nustebink mane“ mygtuką navigacijos juostoje",
+    "settingsShowGenresButtonInNavigation": "Rodyti žanrų mygtuką navigacijos juostoje",
+    "settingsShowFavoritesButtonInNavigation": "Rodyti mėgstamų mygtuką navigacijos juostoje",
+    "settingsShowLibrariesButtonInNavigation": "Rodyti bibliotekų mygtuką navigacijos juostoje",
     "settingsLibraryVisibilitySubtitle": "Perjungti pagrindinio puslapio matomumą pagal biblioteką. Iš naujo paleiskite „Moonfin“, kad pakeitimai įsigaliotų.",
-    "settingsMediaBarAndLocalPreviews": "Medijos skydelis ir vietinės peržiūros",
-    "settingsVisualOverlays": "Vaizdo sluoksniai",
+    "settingsMediaBarAndLocalPreviews": "Medijos juosta ir vietinės peržiūros",
+    "settingsVisualOverlays": "Vaizdiniai sluoksniai",
     "settingsSeasonalSurprise": "Sezoninė staigmena",
     "settingsMetadataAndRatings": "Metaduomenys ir įvertinimai",
     "settingsPluginScreenDescription": "„Moonbase“ teikia serverio integraciją, įskaitant papildomus įvertinimo šaltinius, „Seerr“ užklausas ir sinchronizuojamas nuostatas.",
@@ -6598,7 +6598,7 @@
     "settingsSyncplayEnabled": "Bendri žiūrėjimai",
     "settingsSyncplayEnabledSubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
     "settingsSyncplayButton": "Rodyti „Bendri žiūrėjimai“ mygtuką",
-    "settingsSyncplayButtonSubtitle": "Rodyti bendro žiūrėjimo mygtuką naršymo skydelyje",
+    "settingsSyncplayButtonSubtitle": "Rodyti bendro žiūrėjimo mygtuką navigacijos juostoje",
     "settingsSyncplayAdvancedCorrection": "Išplėstinis koregavimas",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Vėlinimai ir papildomas poslinkis",
     "settingsSyncplaySyncCorrection": "Sinchronizavimo korekcija",
@@ -7010,7 +7010,7 @@
     "themeEditor": "Temos redaktorius",
     "themeEditorSubtitle": "Naršyklėje atidarykite Moonfin temų rengyklę",
     "homeScreen": "Pagrindinis ekranas",
-    "bottomBar": "Apatinis skydelis",
+    "bottomBar": "Apatinė juosta",
     "homeRowsStyleClassic": "Classic",
     "homeRowsStyleModern": "Modern",
     "homeRowsSection": "Pradžios eilutės",
@@ -7817,7 +7817,7 @@
     },
     "reportDownloadsActivity": "Rodyti atsisiuntimus serveryje",
     "reportDownloadsActivitySubtitle": "Leisti serverio administratoriui matyti jūsų perkoduotus atsisiuntimus valdymo skydelyje",
-    "navbarAlwaysExpanded": "Visada rodyti naršymo skydelio užrašus",
+    "navbarAlwaysExpanded": "Visada rodyti navigacijos juostos užrašus",
     "@navbarAlwaysExpanded": {
         "description": "Setting to keep every top navbar heading's text label visible at all times, tvOS-style"
     },
@@ -7845,7 +7845,7 @@
     "@trailerAudio": {
         "description": "Setting for trailer audio"
     },
-    "enableTrailerAudio": "Įjungti anonsų garsą medijos skydelyje",
+    "enableTrailerAudio": "Įjungti anonsų garsą medijos juostoje",
     "@enableTrailerAudio": {
         "description": "Description for trailer audio"
     },
@@ -8491,8 +8491,8 @@
     },
     "settingsDetailsScreen": "Išsamios informacijos ekranas",
     "settingsDetailsScreenSubtitle": "Stilius, fono suliejimas ir skirtukų veikimas",
-    "settingsShowSeerrButtonInNavigation": "Rodyti Seerr mygtuką naršymo skydelyje",
-    "settingsAlwaysExpandNavbarLabels": "Visada rodyti tekstinius pavadinimus viršutiniame naršymo skydelyje",
+    "settingsShowSeerrButtonInNavigation": "Rodyti Seerr mygtuką navigacijos juostoje",
+    "settingsAlwaysExpandNavbarLabels": "Visada rodyti tekstinius pavadinimus viršutinėje navigacijos juostoje",
     "settingsMediaSegmentCountdown": "Medijos segmento atgalinis skaičiavimas",
     "@settingsMediaSegmentCountdown": {
         "description": "Setting label for media segment countdown customizations"
@@ -9868,7 +9868,7 @@
     "@setupSkip": {
         "description": "Leaves the first-run setup wizard without answering anything"
     },
-    "setupNavbarQuestion": "Kur turėtų būti naršymo skydelis?",
+    "setupNavbarQuestion": "Kur turėtų būti navigacijos juosta?",
     "@setupNavbarQuestion": {
         "description": "Setup question asking where the navigation bar should sit"
     },
@@ -10312,7 +10312,7 @@
     "@librarySortDateEpisodeAdded": {
         "description": "Sort option for series: when the newest episode was added"
     },
-    "recordPromptSameEpisode": "Tas pats epizodas (S{season}E{episode})",
+    "recordPromptSameEpisode": "Tas pats epizodas (S{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -10328,7 +10328,7 @@
     "@settingsPreviewShowEpisodesNote": {
         "description": "Note over the Settings live preview while the Show Individual Episodes setting in Row Options has focus, explaining that it doesn't change the Collections row the preview shows"
     },
-    "showCalendarButtonSubtitle": "Rodyti būsimų epizodų ir filmų kalendorių naršymo skydelyje",
+    "showCalendarButtonSubtitle": "Rodyti būsimų epizodų ir filmų kalendorių navigacijos juostoje",
     "@showCalendarButtonSubtitle": {
         "description": "Subtitle of the Show Calendar Button setting"
     },
@@ -11410,7 +11410,7 @@
     "@playerSettingsSubtitle": {
         "description": "Subtitle for the Player entry on the Playback settings screen"
     },
-    "playerTransportPositionDescription": "Rodyti paleidimo, praleidimo ir prasukimo mygtukus vaizdo viduryje arba apatiniame skydelyje",
+    "playerTransportPositionDescription": "Rodyti paleidimo, praleidimo ir prasukimo mygtukus vaizdo viduryje arba apatinėje juostoje",
     "@playerTransportPositionDescription": {
         "description": "Settings description for where the video player's play buttons sit"
     },
@@ -12638,7 +12638,7 @@
     "@friendsMessageNotificationsSubtitle": {
         "description": "Subtitle of the Message notifications setting"
     },
-    "settingsShowLiveTvButtonInNavigation": "Rodyti tiesioginės TV mygtuką naršymo skydelyje, kai serveryje yra tiesioginės TV biblioteka",
+    "settingsShowLiveTvButtonInNavigation": "Rodyti tiesioginės TV mygtuką navigacijos juostoje, kai serveryje yra tiesioginės TV biblioteka",
     "playerTransportPosition": "Leistuvo mygtukai",
     "@playerTransportPosition": {
         "description": "Settings label for where the play, skip and seek buttons sit in the video player"
@@ -12791,7 +12791,7 @@
     "@detailButtonsSectionDescription": {
         "description": "Explains that the play buttons can't be hidden and that the list is per device kind"
     },
-    "showLibrariesIndividuallySubtitle": "Rodyti kiekvieną biblioteką kaip atskirą mygtuką naršymo skydelyje, o ne meniu „Bibliotekos“",
+    "showLibrariesIndividuallySubtitle": "Rodyti kiekvieną biblioteką kaip atskirą mygtuką navigacijos juostoje, o ne meniu „Bibliotekos“",
     "@showLibrariesIndividuallySubtitle": {
         "description": "Subtitle for the Show Libraries Individually setting"
     },
@@ -12799,7 +12799,7 @@
     "@friendsShowButtonSubtitle": {
         "description": "Subtitle of the setting that adds a Friends button"
     },
-    "bottomNavbarButtonsNote": "Tai nulemia, kas rodoma apatiniame naršymo skydelyje centre ir kuriuos skirtukus galite prisegti prie apatinio skydelio. Skirtukai, kurie jau yra skydelyje, čia nerodomi.",
+    "bottomNavbarButtonsNote": "Tai nulemia, kas rodoma apatinėje navigacijos juostoje centre ir kuriuos skirtukus galite prisegti prie apatinės juostos. Skirtukai, kurie jau yra juostoje, čia nerodomi.",
     "@bottomNavbarButtonsNote": {
         "description": "Note under the navigation buttons section while the bottom bar is in use"
     },
@@ -12865,7 +12865,7 @@
     "@musicLibraryStyle": {
         "description": "Label for the setting that picks the music library layout"
     },
-    "bottomNavbarStyle": "Apatinio skydelio stilius",
+    "bottomNavbarStyle": "Apatinės juostos stilius",
     "@bottomNavbarStyle": {
         "description": "Settings title for choosing how the mobile bottom navigation bar looks"
     },
@@ -12877,11 +12877,11 @@
     "@calendarSettingsStyle": {
         "description": "Calendar setting that picks what the Calendar button opens"
     },
-    "sidebarStyle": "Šoninio skydelio stilius",
+    "sidebarStyle": "Šoninės juostos stilius",
     "@sidebarStyle": {
         "description": "Settings title for choosing how the left sidebar looks"
     },
-    "topNavbarStyle": "Viršutinio skydelio stilius",
+    "topNavbarStyle": "Viršutinės juostos stilius",
     "@topNavbarStyle": {
         "description": "Settings title for choosing how the top navigation bar looks"
     },
@@ -12894,7 +12894,7 @@
             }
         }
     },
-    "topNavbarStyleClassicHint": "Standartinis skydelis",
+    "topNavbarStyleClassicHint": "Standartinė juosta",
     "@topNavbarStyleClassicHint": {
         "description": "Hint under the Classic top bar style option"
     },
@@ -12918,7 +12918,7 @@
     "@sidebarStyleMosaic": {
         "description": "Sidebar style: a panel of tiles with each library shown by its artwork"
     },
-    "sidebarStyleClassicHint": "Standartinis šoninis skydelis",
+    "sidebarStyleClassicHint": "Standartinė šoninė juosta",
     "@sidebarStyleClassicHint": {
         "description": "Hint under the Classic sidebar style option"
     },
@@ -12972,7 +12972,7 @@
     "@detailSectionMediaInfo": {
         "description": "Details screen section: file, stream and Direct Play details"
     },
-    "navigationBar": "Naršymo skydelis",
+    "navigationBar": "Navigacijos juosta",
     "@navigationBar": {
         "description": "Settings screen for the navigation bar style and buttons"
     },
@@ -13008,7 +13008,7 @@
     "@bottomNavbarStyleStrip": {
         "description": "Bottom bar style: a full-width bar along the bottom edge"
     },
-    "bottomNavbarTabs": "Apatinio skydelio skirtukai",
+    "bottomNavbarTabs": "Apatinės juostos skirtukai",
     "@bottomNavbarTabs": {
         "description": "Settings title for choosing which tabs sit on the mobile bottom navigation bar"
     },
@@ -13043,5 +13043,78 @@
     "favoriteSongsRow": "Mėgstamos dainos",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "peekHomeRowsDescription": "Rodyti viršutinę pirmos eilutės pusę medijos juostos apačioje",
+    "@peekHomeRowsDescription": {
+        "description": "Description of the Peek Home Rows media bar setting"
+    },
+    "mediaBarSortOrderDescription": "Pasirinktų medijos juostos skaidrių rodymo tvarka",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "trailerVolumeDescription": "Kokiu garsumu leidžiami anonsai medijos juostoje",
+    "@trailerVolumeDescription": {
+        "description": "Description for the trailer volume slider"
+    },
+    "themeLayoutMediaBar": "Medijos juostos išdėstymas",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeMediaBarLayoutSubtitle": "{themeName} išdėsto medijos juostą savaip, vietoj aukščiau pasirinkto režimo",
+    "@themeMediaBarLayoutSubtitle": {
+        "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackTimeDisplay": "Eigos juostos laikas",
+    "@playbackTimeDisplay": {
+        "description": "Setting title for what is shown next to the playback progress bar"
+    },
+    "playbackTimeBelowBarLeft": "Po juosta, kairėje",
+    "@playbackTimeBelowBarLeft": {
+        "description": "Progress bar time slot below the bar on the left"
+    },
+    "playbackTimeBelowBarCenter": "Po juosta, centre",
+    "@playbackTimeBelowBarCenter": {
+        "description": "Progress bar time slot below the bar in the center"
+    },
+    "playbackTimeBelowBarRight": "Po juosta, dešinėje",
+    "@playbackTimeBelowBarRight": {
+        "description": "Progress bar time slot below the bar on the right"
+    },
+    "settingsPlaybackTimeDisplayDescription": "Pasirinkite, kurie laiko rodmenys rodomi aplink atkūrimo eigos juostą.",
+    "@settingsPlaybackTimeDisplayDescription": {
+        "description": "Setting description for the progress bar time option"
+    },
+    "settingsMusicPlaybackTimeDescription": "Pasirinkite, kas rodoma dešinėje muzikos eigos juostos pusėje.",
+    "@settingsMusicPlaybackTimeDescription": {
+        "description": "Setting description for the music progress bar time option"
+    },
+    "bottomNavbarTabsPinned": "Prisegta",
+    "@bottomNavbarTabsPinned": {
+        "description": "Section header for the tabs pinned to the bottom bar"
+    },
+    "hideHomeWatchProgressSubtitle": "Slėpti eigos juostą plakatuose, kuriuos jau pradėjote žiūrėti.",
+    "@hideHomeWatchProgressSubtitle": {
+        "description": "Description for setting to hide the playback progress bar on home screen and library posters"
+    },
+    "loadingAnimationPositionBottomCenter": "Apačioje centre",
+    "@loadingAnimationPositionBottomCenter": {
+        "description": "Loading animation position: Bottom-Center"
+    },
+    "loadingAnimationPositionBottomLeft": "Apačioje kairėje",
+    "@loadingAnimationPositionBottomLeft": {
+        "description": "Loading animation position: Bottom-Left"
+    },
+    "loadingAnimationPositionBottomRight": "Apačioje dešinėje",
+    "@loadingAnimationPositionBottomRight": {
+        "description": "Loading animation position: Bottom-Right"
+    },
+    "setupNavbarStyleQuestion": "Kaip turėtų atrodyti apatinė juosta?",
+    "@setupNavbarStyleQuestion": {
+        "description": "Setup question asking which style the bottom navigation bar should use"
     }
 }
