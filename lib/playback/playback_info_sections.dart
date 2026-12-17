@@ -20,6 +20,7 @@ import 'media3_player_backend.dart';
 import 'media_kit_player_backend.dart';
 import 'native_apple_player_backend.dart';
 import 'playback_profile_diagnostics.dart';
+import 'prismatic_backend.dart';
 
 /// Sections are `{title, rows}` with `id: 'technical'` on Technical, and rows
 /// are `{label, value, bold?}` or `{note}`, localized and in final order so the
@@ -877,6 +878,7 @@ String? playerEngineName(PlayerBackend? backend) => switch (backend) {
   HtmlVideoBackend _ => 'HTML5 (browser)',
   AetherBackend _ || NativeApplePlayerBackend _ => 'AetherEngine',
   MediaKitPlayerBackend _ => 'media_kit (libmpv)',
+  PrismaticBackend _ => 'Prismatic Engine',
   _ => null,
 };
 

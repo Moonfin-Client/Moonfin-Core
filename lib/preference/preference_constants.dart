@@ -70,6 +70,7 @@ enum PassthroughCodec {
 enum PlaybackEnginePreference {
   media3,
   mpv,
+  prismatic,
 }
 
 /// Which player plays video on iOS, Apple TV and macOS. Native is the one

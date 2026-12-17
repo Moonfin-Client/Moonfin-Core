@@ -13081,6 +13081,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (nasljeđe)';
 
   @override
+  String get settingsPlaybackEngineLinux => 'Playback Engine';
+
+  @override
+  String get settingsPlaybackEnginePrismaticBeta => 'Prismatic Engine (Beta)';
+
+  @override
+  String get settingsPlaybackEnginePrismaticDescription =>
+      'Let the Prismatic Engine play local SDR video files. Everything else keeps using the current player. Changes apply to the next playback session.';
+
+  @override
   String get settingsRedetectDisplay => 'Re-detect display';
 
   @override

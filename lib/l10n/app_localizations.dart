@@ -22516,6 +22516,24 @@ abstract class AppLocalizations {
   /// **'mpv (legacy)'**
   String get settingsPlaybackEngineMpvLegacy;
 
+  /// No description provided for @settingsPlaybackEngineLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback Engine'**
+  String get settingsPlaybackEngineLinux;
+
+  /// No description provided for @settingsPlaybackEnginePrismaticBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Prismatic Engine (Beta)'**
+  String get settingsPlaybackEnginePrismaticBeta;
+
+  /// No description provided for @settingsPlaybackEnginePrismaticDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the Prismatic Engine play local SDR video files. Everything else keeps using the current player. Changes apply to the next playback session.'**
+  String get settingsPlaybackEnginePrismaticDescription;
+
   /// No description provided for @settingsRedetectDisplay.
   ///
   /// In en, this message translates to:

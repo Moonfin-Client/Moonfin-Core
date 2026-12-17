@@ -33,6 +33,27 @@ class _VideoPlaybackScreen extends StatelessWidget {
                       l10n.settingsPlaybackEngineMedia3Recommended,
                     PlaybackEnginePreference.mpv =>
                       l10n.settingsPlaybackEngineMpvLegacy,
+                    PlaybackEnginePreference.prismatic =>
+                      l10n.settingsPlaybackEnginePrismaticBeta,
+                  },
+                ),
+              if (PlatformDetection.isLinux)
+                EnumPreferenceTile<PlaybackEnginePreference>(
+                  preference: UserPreferences.playbackEnginePreference,
+                  title: l10n.settingsPlaybackEngineLinux,
+                  description: l10n.settingsPlaybackEnginePrismaticDescription,
+                  icon: Icons.video_settings,
+                  values: const [
+                    PlaybackEnginePreference.mpv,
+                    PlaybackEnginePreference.prismatic,
+                  ],
+                  labelOf: (v) => switch (v) {
+                    PlaybackEnginePreference.media3 =>
+                      l10n.settingsPlaybackEngineMedia3Recommended,
+                    PlaybackEnginePreference.mpv =>
+                      l10n.settingsPlaybackEngineMpvLegacy,
+                    PlaybackEnginePreference.prismatic =>
+                      l10n.settingsPlaybackEnginePrismaticBeta,
                   },
                 ),
               if (offersApplePlayerChoice)

@@ -1,0 +1,492 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:playback_core/playback_core.dart';
+import 'package:prismatic_engine/prismatic_engine.dart';
+import 'package:prismatic_texture/prismatic_texture.dart';
+
+import '../preference/user_preferences.dart';
+import 'device_profile_builder.dart';
+
+/// The Prismatic Engine backend, scoped to Linux local SDR video.
+class PrismaticBackend implements PlayerBackend {
+  PrismaticBackend(this._prefs, {PrismaticController? controller})
+    : _injectedController = controller;
+
+  final UserPreferences _prefs;
+  final PrismaticController? _injectedController;
+
+  PrismaticController? _controller;
+  StreamSubscription<EngineEvent>? _events;
+  Timer? _pump;
+  Completer<void>? _tracksReady;
+
+  double _rate = 1.0;
+  int? _pendingAudioTrack;
+  bool _firstPresented = false;
+  bool _ended = false;
+  bool _lastPlaying = false;
+
+  final _position = StreamController<Duration>.broadcast();
+  final _duration = StreamController<Duration>.broadcast();
+  final _buffer = StreamController<Duration>.broadcast();
+  final _playing = StreamController<bool>.broadcast();
+  final _buffering = StreamController<bool>.broadcast();
+  final _completed = StreamController<bool>.broadcast();
+  final _errors = StreamController<Map<String, dynamic>>.broadcast();
+
+  final ValueNotifier<int?> textureId = ValueNotifier<int?>(null);
+
+  PrismaticController get _engine {
+    final controller = _controller ??= _injectedController ?? _loadNative();
+    return controller;
+  }
+
+  PrismaticController _loadNative() {
+    try {
+      return PrismaticController.native();
+    } on Object catch (error) {
+      throw StateError('Prismatic Engine library unavailable: $error');
+    }
+  }
+
+  /// Whether [resolution] is a local SDR video file the engine can direct play.
+  static bool canPlay(StreamResolutionResult resolution) {
+    if (resolution.mediaType.toLowerCase() != 'video') return false;
+    if (resolution.playMethod != StreamPlayMethod.directPlay) return false;
+    if (resolution.liveStreamId != null) return false;
+    final range = resolution.videoRangeType?.toUpperCase();
+    if (range != null && range != 'SDR') return false;
+    if (resolution.externalSubtitles.isNotEmpty) return false;
+    if (resolution.embeddedTextSubtitles.isNotEmpty) return false;
+    if (resolution.mediaStreams.any((s) => s['Type'] == 'Subtitle')) {
+      return false;
+    }
+    final url = resolution.streamUrl;
+    return !url.startsWith('http://') && !url.startsWith('https://');
+  }
+
+  @override
+  Future<void> play(
+    dynamic mediaItem, {
+    Duration startPosition = Duration.zero,
+  }) async {
+    final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
+    final url = mediaItem is String
+        ? mediaItem
+        : payload['url']?.toString() ?? '';
+    if (url.isEmpty) return;
+    _rejectUnsupportedPayload(payload);
+    final engine = _engine;
+    _resetSession();
+    final handle = await PrismaticTexture.register();
+    textureId.value = handle.id;
+    engine.open(
+      LocalMediaSource(_localPath(url)),
+      videoSink: (texture: handle.texture, push: handle.push),
+    );
+    _events = engine.events.listen(_onEvent);
+    _startPump();
+    final track = payload['audioStreamIndex'];
+    _pendingAudioTrack = track is int && track >= 0 ? track : null;
+    _buffering.add(true);
+    if (payload['autoPlay'] != false) engine.play();
+  }
+
+  void _rejectUnsupportedPayload(Map<dynamic, dynamic> payload) {
+    if (payload['selectedExternalSubtitleUrl'] != null) {
+      throw UnsupportedError(
+        "Prismatic Engine (Beta) can't play a source with an external subtitle selected.",
+      );
+    }
+    final external = payload['externalSubtitles'];
+    if (external is List && external.isNotEmpty) {
+      throw UnsupportedError(
+        "Prismatic Engine (Beta) can't play a source with external subtitles.",
+      );
+    }
+    if (payload['secondarySubtitleUrl'] != null ||
+        payload['secondarySubtitleTrackId'] != null) {
+      throw UnsupportedError(
+        "Prismatic Engine (Beta) can't play a source with a secondary subtitle.",
+      );
+    }
+    if (payload['isLive'] == true) {
+      throw UnsupportedError(
+        "Prismatic Engine (Beta) can't play live streams.",
+      );
+    }
+  }
+
+  String _localPath(String url) {
+    if (!url.startsWith('file://')) return url;
+    return Uri.parse(url).toFilePath();
+  }
+
+  void _resetSession() {
+    _events?.cancel();
+    _events = null;
+    _tracksReady = Completer<void>();
+    _pendingAudioTrack = null;
+    _firstPresented = false;
+    _ended = false;
+    _lastPlaying = false;
+    _rate = 1.0;
+  }
+
+  void _onEvent(EngineEvent event) {
+    final engine = _controller;
+    switch (event.kind) {
+      case EngineEventKind.opened:
+        _duration.add(engine?.duration ?? Duration.zero);
+        _buffer.add(Duration.zero);
+        final track = _pendingAudioTrack;
+        if (track != null) {
+          engine?.selectAudioTrack(track);
+        }
+        _pendingAudioTrack = null;
+        final ready = _tracksReady;
+        if (ready != null && !ready.isCompleted) ready.complete();
+      case EngineEventKind.firstPresented:
+        _firstPresented = true;
+        _buffering.add(false);
+      case EngineEventKind.ended:
+        _ended = true;
+        _playing.add(false);
+        _completed.add(true);
+      case EngineEventKind.failed:
+        _playing.add(false);
+        _errors.add({
+          'event': 'playerError',
+          'message': 'Prismatic Engine failed while playing (code ${event.code}).',
+          'recoverable': false,
+        });
+      case EngineEventKind.outputLost:
+        _errors.add({
+          'event': 'playerError',
+          'message':
+              'Prismatic Engine lost its video output (code ${event.code}).',
+          'recoverable': false,
+        });
+      case EngineEventKind.created ||
+          EngineEventKind.cancelled ||
+          EngineEventKind.seekSettled ||
+          null:
+        break;
+    }
+  }
+
+  void _startPump() {
+    _pump?.cancel();
+    _pump = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      final engine = _controller;
+      if (engine == null || !engine.isOpen) return;
+      _position.add(engine.position);
+      final playing = !engine.isPaused;
+      if (playing != _lastPlaying) {
+        _lastPlaying = playing;
+        _playing.add(playing);
+      }
+    });
+  }
+
+  @override
+  Future<void> resume() async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.play();
+  }
+
+  @override
+  Future<void> pause() async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.pause();
+  }
+
+  @override
+  Future<void> stop() async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.stop();
+  }
+
+  @override
+  Future<void> seekTo(Duration position) async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.seek(position);
+  }
+
+  @override
+  Duration get position => _controller?.position ?? Duration.zero;
+
+  @override
+  Duration get duration => _controller?.duration ?? Duration.zero;
+
+  @override
+  Duration get buffer => Duration.zero;
+
+  @override
+  bool get isPlaying {
+    final engine = _controller;
+    return engine != null && engine.isOpen && !engine.isPaused;
+  }
+
+  @override
+  bool get isBuffering {
+    final engine = _controller;
+    return engine != null && engine.isOpen && !_firstPresented && !_ended;
+  }
+
+  @override
+  double get playbackSpeed => _rate;
+
+  @override
+  Stream<Duration> get positionStream => _position.stream;
+
+  @override
+  Stream<Duration> get durationStream => _duration.stream;
+
+  @override
+  Stream<Duration> get bufferStream => _buffer.stream;
+
+  @override
+  Stream<bool> get playingStream => _playing.stream;
+
+  @override
+  Stream<bool> get bufferingStream => _buffering.stream;
+
+  @override
+  Stream<bool> get completedStream => _completed.stream;
+
+  @override
+  Stream<Map<String, dynamic>>? get errorStream => _errors.stream;
+
+  @override
+  bool? get playWhenReady => null;
+
+  @override
+  Map<String, dynamic> getDeviceProfile({
+    bool useProgressiveTranscode = false,
+  }) {
+    return DeviceProfileBuilder.build(
+      maxBitrateMbps: int.tryParse(_prefs.get(UserPreferences.maxBitrate)),
+      audioCapabilityProfile: _prefs.detectedAudioCapabilities,
+      audioFallbackCodec: _prefs.resolveAudioFallbackCodec(),
+      transcodeAudioCodecs: _prefs.resolveTranscodeAudioCodecs(),
+      downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
+      appliesDownmixToStereo: true,
+      maxResolution: _prefs.get(UserPreferences.maxVideoResolution),
+      pgsDirectPlay: false,
+      assDirectPlay: false,
+      supportsEmbeddedSubtitles: false,
+      supportsExternalTextSubtitles: false,
+      supportsExternalPgsSubtitles: false,
+      supportsTtmlSubtitles: false,
+      // The engine's FFmpeg build decodes AVC and HEVC from the file itself.
+      supportsAvc: true,
+      supportsHevc: true,
+    );
+  }
+
+  @override
+  Future<void> setPlaybackSpeed(double speed) async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.setRate(speed);
+    _rate = speed <= 0 ? 1.0 : speed;
+  }
+
+  @override
+  Future<void> setAudioTrack(int index) async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.selectAudioTrack(index);
+  }
+
+  @override
+  Future<void> setSubtitleTrack(
+    int index, {
+    bool isBitmapSubtitle = false,
+    String? subtitleCodec,
+    bool isExternalSubtitle = false,
+    String? externalSubtitleUrl,
+  }) async {
+    throw UnsupportedError(
+      "Prismatic Engine (Beta) doesn't support subtitles.",
+    );
+  }
+
+  @override
+  Future<void> disableSubtitleTrack() async {
+    // Nothing to turn off, the engine renders no subtitles.
+  }
+
+  @override
+  Future<void> setSecondarySubtitle({
+    String? url,
+    String? codec,
+    String? language,
+    int? embeddedTrackId,
+  }) async {}
+
+  @override
+  Future<void> setSecondarySubtitleDelay(double seconds) async {}
+
+  @override
+  Future<void> configureSecondarySubtitleStyle({
+    double? fontSize,
+    double? verticalOffset,
+    int? textColor,
+  }) async {}
+
+  @override
+  int? get activeSubtitleTrackIndex => null;
+
+  @override
+  Future<int?> getActiveSubtitleTrackIndexAsync() async => null;
+
+  @override
+  Future<void> waitForTracksReady() async {
+    final ready = _tracksReady;
+    if (ready == null) return;
+    await ready.future.timeout(const Duration(seconds: 20));
+  }
+
+  @override
+  Future<void> waitForEmbeddedSubtitleCount(int count) async {
+    if (count <= 0) return;
+    throw UnsupportedError(
+      "Prismatic Engine (Beta) can't surface embedded subtitle tracks.",
+    );
+  }
+
+  @override
+  Future<void> setVolume(double volume) async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.setVolume(volume);
+  }
+
+  @override
+  Future<void> setAudioDelay(double seconds) async {
+    // The engine has no audio delay to apply.
+  }
+
+  @override
+  double get subtitleDelaySeconds => 0;
+
+  @override
+  Future<void> setSubtitleDelay(double seconds) async {}
+
+  @override
+  Future<void> addExternalSubtitle(
+    String url, {
+    String? title,
+    String? language,
+    String? codec,
+  }) async {
+    throw UnsupportedError(
+      "Prismatic Engine (Beta) doesn't support external subtitles.",
+    );
+  }
+
+  @override
+  Future<void> configureSubtitleStyle({
+    int? textColor,
+    int? backgroundColor,
+    int? strokeColor,
+    double? fontSize,
+    int? fontWeight,
+    double? verticalOffset,
+    double? strokeScale,
+    int? shadowColor,
+    double? shadowOffset,
+    double? shadowBlur,
+    String? fontFamily,
+  }) async {
+    // Nothing renders subtitles to style.
+  }
+
+  @override
+  Future<void> setSubtitleRendererMode(SubtitleRendererMode mode) async {}
+
+  @override
+  bool get supportsRuntimeTrackSelection => true;
+
+  @override
+  bool get supportsDirectPlayAudioSwitch => true;
+
+  @override
+  bool get canRenderBitmapSubtitles => false;
+
+  @override
+  bool get demuxesEmbeddedSubtitles => false;
+
+  @override
+  bool get requiresStartupMediaReadyCheck => true;
+
+  @override
+  bool get nativelyHandlesStartPosition => false;
+
+  @override
+  bool get managesAudioFocus => false;
+
+  @override
+  bool get decodesHevcOnlyFromOriginalFile => false;
+
+  @override
+  List<EmbeddedCaptionTrack> get embeddedCaptionTracks => const [];
+
+  @override
+  Future<void> setEmbeddedCaptionTrack(int id) async {}
+
+  @override
+  Future<bool> resumeLiveEdge() async => false;
+
+  @override
+  Future<bool> updateStreamCredentials(StreamCredentials credentials) async =>
+      false;
+
+  @override
+  LiveSeekWindow? get liveSeekWindow => null;
+
+  @override
+  Stream<void> get tracksChangedStream => const Stream.empty();
+
+  @override
+  Duration get typicalSeekLatency => const Duration(milliseconds: 1500);
+
+  @override
+  Duration get maxSeekLatency => const Duration(seconds: 8);
+
+  // The engine rebuilds its audio converter on every rate write.
+  @override
+  bool get supportsSmoothRateChange => false;
+
+  @override
+  LetterboxCropper get letterboxCropper => const UnsupportedLetterboxCropper();
+
+  @override
+  bool get supportsLetterboxCrop => letterboxCropper.isSupported;
+
+  @override
+  void dispose() {
+    _pump?.cancel();
+    _events?.cancel();
+    _controller?.dispose();
+    textureId.dispose();
+    for (final stream in [
+      _position,
+      _duration,
+      _buffer,
+      _playing,
+      _buffering,
+      _completed,
+      _errors,
+    ]) {
+      stream.close();
+    }
+  }
+}

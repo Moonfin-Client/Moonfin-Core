@@ -22,6 +22,7 @@ import '../../../data/utils/episode_cast_utils.dart';
 import '../../../data/utils/server_trickplay.dart';
 import '../../../data/utils/trickplay_headers.dart';
 import '../../../playback/now_playing_artwork.dart';
+import '../../../playback/prismatic_backend.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../playback/subtitle_view_config.dart';
 import '../../../playback/system_volume.dart';
@@ -315,6 +316,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   HtmlVideoBackend? get _activeHtmlVideoBackend {
     final backend = _activeBackend;
     return backend is HtmlVideoBackend ? backend : null;
+  }
+
+  PrismaticBackend? get _activePrismaticBackend {
+    final backend = _activeBackend;
+    return backend is PrismaticBackend ? backend : null;
   }
 
   /// The web backend lasts as long as the app, so this is only null off web.
@@ -4776,6 +4782,25 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 ),
               ),
           ],
+        ),
+      );
+    }
+
+    final prismaticBackend = _activePrismaticBackend;
+    if (prismaticBackend != null) {
+      return Positioned.fill(
+        child: ColoredBox(
+          color: Colors.black,
+          child: ValueListenableBuilder<int?>(
+            valueListenable: prismaticBackend.textureId,
+            builder: (context, textureId, _) {
+              if (textureId == null) return const SizedBox.shrink();
+              return FittedBox(
+                fit: _zoomToFit(_effectiveZoomMode),
+                child: Texture(textureId: textureId),
+              );
+            },
+          ),
         ),
       );
     }

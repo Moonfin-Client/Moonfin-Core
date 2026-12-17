@@ -1,0 +1,319 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
+import 'package:playback_core/playback_core.dart';
+import 'package:prismatic_engine/prismatic_engine.dart';
+
+import '../util/media_segment_fakes.dart';
+
+class _FakeEngineApi implements EngineApi {
+  int _nextMedia = 1;
+  int _selectedTrack = -1;
+  int _sequence = 0;
+  double _rate = 1.0;
+  bool _paused = false;
+  int _positionUs = 0;
+  final List<EngineEvent> _queued = [];
+
+  MediaSource? lastSource;
+  int? lastTexture;
+  int? lastPush;
+
+  double get rate => _rate;
+
+  @override
+  EngineCapabilities capabilities() => const EngineCapabilities(
+    flags: 0,
+    defaultEventCapacity: 16,
+    maxEventCapacity: 64,
+    maxSourceHintLen: 256,
+    abiMajor: 1,
+    abiMinor: 0,
+  );
+
+  @override
+  void shutdown() {}
+
+  @override
+  int openMedia(MediaSource source) {
+    lastSource = source;
+    _paused = false;
+    _positionUs = 0;
+    return _nextMedia++;
+  }
+
+  @override
+  void destroyMedia(int media) {}
+
+  @override
+  void play(int media) => _paused = false;
+
+  @override
+  void pause(int media) => _paused = true;
+
+  @override
+  void seek(int media, int targetUs) => _positionUs = targetUs;
+
+  @override
+  void stop(int media) => _paused = true;
+
+  @override
+  void setVolume(int media, double volume) {}
+
+  @override
+  void setRate(int media, double rate) => _rate = rate <= 0 ? 1.0 : rate;
+
+  @override
+  void selectAudioTrack(int media, int index) => _selectedTrack = index;
+
+  @override
+  List<EngineEvent> pumpEvents(int media) {
+    final drained = List<EngineEvent>.of(_queued);
+    _queued.clear();
+    return drained;
+  }
+
+  @override
+  int positionUs(int media) => _positionUs;
+
+  @override
+  int durationUs(int media) => 12000000;
+
+  @override
+  bool isPaused(int media) => _paused;
+
+  @override
+  int audioTrack(int media) => _selectedTrack;
+
+  @override
+  int createVideoOutput(String title) => 11;
+
+  @override
+  int createTextureVideoOutput(int texture, int pushFn) {
+    lastTexture = texture;
+    lastPush = pushFn;
+    return 12;
+  }
+
+  @override
+  int createAudioOutput() => 13;
+
+  @override
+  void attachOutput(int media, int output) {}
+
+  @override
+  void detachOutput(int media) {}
+
+  void queue(EngineEventKind kind, {int code = 0}) {
+    _queued.add(
+      EngineEvent(
+        kind: kind,
+        code: code,
+        sequence: ++_sequence,
+        timestamp: Duration.zero,
+      ),
+    );
+  }
+}
+
+const _textureChannel = MethodChannel('dev.prismaticengine/texture');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late _FakeEngineApi api;
+  late PrismaticController controller;
+
+  setUp(() {
+    api = _FakeEngineApi();
+    controller = PrismaticController(api);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_textureChannel, (call) async {
+          return {'id': 7, 'texture': 111, 'push': 222};
+        });
+  });
+
+  tearDown(() {
+    controller.dispose();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_textureChannel, null);
+  });
+
+  Future<PrismaticBackend> makeBackend(PrismaticController controller) async {
+    return PrismaticBackend(await testPrefs(), controller: controller);
+  }
+
+  test('canPlay takes local SDR direct-play video only', () {
+    StreamResolutionResult resolution({
+      String url = '/media/pulse.mp4',
+      StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
+      String? videoRangeType,
+      String mediaType = 'video',
+      String? liveStreamId,
+      List<Map<String, dynamic>> mediaStreams = const [],
+      List<ExternalSubtitle> externalSubtitles = const [],
+    }) => StreamResolutionResult(
+      streamUrl: url,
+      mediaSourceId: 'src1',
+      playMethod: playMethod,
+      videoRangeType: videoRangeType,
+      mediaType: mediaType,
+      liveStreamId: liveStreamId,
+      mediaStreams: mediaStreams,
+      externalSubtitles: externalSubtitles,
+    );
+
+    expect(PrismaticBackend.canPlay(resolution()), isTrue);
+    expect(PrismaticBackend.canPlay(resolution(videoRangeType: 'SDR')), isTrue);
+    expect(
+      PrismaticBackend.canPlay(resolution(url: 'http://host/x.mp4')),
+      isFalse,
+    );
+    expect(PrismaticBackend.canPlay(resolution(videoRangeType: 'HDR')), isFalse);
+    expect(
+      PrismaticBackend.canPlay(resolution(videoRangeType: 'DoVi')),
+      isFalse,
+    );
+    expect(
+      PrismaticBackend.canPlay(resolution(playMethod: StreamPlayMethod.transcode)),
+      isFalse,
+    );
+    expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isFalse);
+    expect(
+      PrismaticBackend.canPlay(resolution(liveStreamId: 'live1')),
+      isFalse,
+    );
+    expect(
+      PrismaticBackend.canPlay(
+        resolution(mediaStreams: [
+          {'Type': 'Video', 'Index': 0},
+          {'Type': 'Subtitle', 'Index': 1},
+        ]),
+      ),
+      isFalse,
+    );
+    expect(
+      PrismaticBackend.canPlay(
+        resolution(
+          externalSubtitles: [
+            const ExternalSubtitle(deliveryUrl: '/x.srt', codec: 'srt'),
+          ],
+        ),
+      ),
+      isFalse,
+    );
+  });
+
+  test('play opens the local path and pushes frames into the host texture', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'file:///media/pulse.mp4', 'autoPlay': true});
+    expect(api.lastSource, isA<LocalMediaSource>());
+    expect((api.lastSource! as LocalMediaSource).path, '/media/pulse.mp4');
+    expect(api.lastTexture, 111);
+    expect(api.lastPush, 222);
+    expect(backend.textureId.value, 7);
+    expect(backend.isPlaying, isTrue);
+  });
+
+  test('opened publishes duration, readies tracks and selects the audio track', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final durations = <Duration>[];
+    backend.durationStream.listen(durations.add);
+    await backend.play({
+      'url': '/media/tracks.mkv',
+      'audioStreamIndex': 2,
+      'mediaStreams': [
+        {'Type': 'Video', 'Index': 0},
+        {'Type': 'Audio', 'Index': 1},
+        {'Type': 'Audio', 'Index': 2},
+      ],
+    });
+    api.queue(EngineEventKind.opened);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(durations, [const Duration(seconds: 12)]);
+    // The engine matches the container's stream index, same as the server's.
+    expect(api.audioTrack(1), 2);
+    await backend
+        .waitForTracksReady()
+        .timeout(const Duration(seconds: 1));
+  });
+
+  test('firstPresented clears buffering and ended completes the session', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final buffering = <bool>[];
+    final completed = <bool>[];
+    backend.bufferingStream.listen(buffering.add);
+    backend.completedStream.listen(completed.add);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(backend.isBuffering, isTrue);
+    api.queue(EngineEventKind.firstPresented);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(buffering, contains(false));
+    expect(backend.isBuffering, isFalse);
+    api.queue(EngineEventKind.ended);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(completed, [true]);
+  });
+
+  test('failed reports a player error event', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final errors = <Map<String, dynamic>>[];
+    backend.errorStream!.listen(errors.add);
+    await backend.play({'url': '/media/pulse.mp4'});
+    api.queue(EngineEventKind.failed, code: 3);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(errors, hasLength(1));
+    expect(errors.single['event'], 'playerError');
+    expect(errors.single['recoverable'], false);
+  });
+
+  test('playback speed mirrors the engine rate reset', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    await backend.setPlaybackSpeed(1.5);
+    expect(backend.playbackSpeed, 1.5);
+    expect(api.rate, 1.5);
+    await backend.setPlaybackSpeed(0);
+    expect(backend.playbackSpeed, 1.0);
+    expect(api.rate, 1.0);
+  });
+
+  test('subtitle routes fail loudly instead of pretending', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await expectLater(
+      backend.play({
+        'url': '/media/x.mkv',
+        'selectedExternalSubtitleUrl': '/x.srt',
+      }),
+      throwsUnsupportedError,
+    );
+    await expectLater(backend.setSubtitleTrack(1), throwsUnsupportedError);
+    await expectLater(
+      backend.addExternalSubtitle('/x.srt'),
+      throwsUnsupportedError,
+    );
+    await expectLater(
+      backend.waitForEmbeddedSubtitleCount(1),
+      throwsUnsupportedError,
+    );
+    await backend.waitForEmbeddedSubtitleCount(0);
+  });
+
+  test('position and seek map through the engine timeline', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final positions = <Duration>[];
+    backend.positionStream.listen(positions.add);
+    await backend.play({'url': '/media/pulse.mp4'});
+    await backend.seekTo(const Duration(seconds: 7));
+    expect(backend.position, const Duration(seconds: 7));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(positions, contains(const Duration(seconds: 7)));
+  });
+}

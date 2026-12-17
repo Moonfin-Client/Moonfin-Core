@@ -145,6 +145,10 @@ dependencies:
     path: packages/playback_plex
   playback_silo:
     path: packages/playback_silo
+  prismatic_engine:
+    path: ../Prismatic-Engine/bindings/flutter
+  prismatic_texture:
+    path: ../Prismatic-Engine/bindings/prismatic_texture
   moonfin_design:
     path: packages/design
   jellyfin_preference:

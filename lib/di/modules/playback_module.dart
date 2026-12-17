@@ -41,6 +41,7 @@ import '../../playback/media_kit_player_backend.dart';
 import '../../playback/media3_player_backend.dart';
 import '../../playback/offline_stream_resolver.dart';
 import '../../playback/playback_profile_diagnostics.dart';
+import '../../playback/prismatic_backend.dart';
 import '../../playback/silo_playback_environment.dart';
 import '../../playback/server_shuffle_queue.dart';
 import '../../playback/silo_plugin_for.dart';
@@ -421,6 +422,10 @@ void registerPlaybackModule() {
       media3Backend = Media3PlayerBackend(prefs);
       _getIt.registerSingleton<Media3PlayerBackend>(media3Backend);
     }
+    // The constructor loads no engine library, that happens on the first play.
+    if (PlatformDetection.isLinux) {
+      _getIt.registerSingleton<PrismaticBackend>(PrismaticBackend(prefs));
+    }
   }
 
   HtmlVideoBackend? htmlBackend;
@@ -621,6 +626,15 @@ void registerPlaybackModule() {
       }
       if (currentBackend is MediaKitPlayerBackend) return currentBackend;
       return _getIt<MediaKitPlayerBackend>();
+    }
+
+    // Beta: only opted-in Linux local SDR video goes to the engine.
+    if (PlatformDetection.isLinux &&
+        prefs.get(UserPreferences.playbackEnginePreference) ==
+            PlaybackEnginePreference.prismatic &&
+        PrismaticBackend.canPlay(resolution)) {
+      if (currentBackend is PrismaticBackend) return currentBackend;
+      return _getIt<PrismaticBackend>();
     }
 
     if (currentBackend is MediaKitPlayerBackend) return currentBackend;

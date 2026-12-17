@@ -124,6 +124,23 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     COMPONENT Runtime)
 endforeach(bundled_library)
 
+# Bundle the engine library where the Dart binding can dlopen it by name.
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  set(PRISMATIC_FFI_CONFIG "debug")
+else()
+  set(PRISMATIC_FFI_CONFIG "release")
+endif()
+set(PRISMATIC_FFI_LIB
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../Prismatic-Engine/target/${PRISMATIC_FFI_CONFIG}/libprismatic_ffi.so")
+if(EXISTS "${PRISMATIC_FFI_LIB}")
+  install(FILES "${PRISMATIC_FFI_LIB}"
+    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    COMPONENT Runtime)
+else()
+  message(WARNING
+    "libprismatic_ffi.so not found at ${PRISMATIC_FFI_LIB}, the Prismatic Engine backend will report unavailable at runtime")
+endif()
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"
