@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -19,18 +20,26 @@ class _MessagesAdapter implements HttpClientAdapter {
   int status = 200;
   int calls = 0;
 
+  /// Per request in order: a held request waits for its gate, and answers
+  /// with the items given for it (or [items]).
+  final List<Completer<void>?> gates = [];
+  final List<List<Map<String, dynamic>>?> itemsPerCall = [];
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    calls++;
+    final index = calls++;
+    final gate = index < gates.length ? gates[index] : null;
+    if (gate != null) await gate.future;
     if (status != 200) {
       return ResponseBody.fromString('', status);
     }
+    final answer = index < itemsPerCall.length ? itemsPerCall[index] : null;
     return ResponseBody.fromString(
-      jsonEncode({'items': items}),
+      jsonEncode({'items': answer ?? items}),
       200,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -199,6 +208,43 @@ void main() {
     expect(service.unreadCount, 0);
     expect(service.isRead('a'), isFalse);
     expect(service.supported, isFalse);
+  });
+
+  group('a refresh that answers late', () {
+    test('after a sign-out or switch leaves the next user alone', () async {
+      final gate = Completer<void>();
+      adapter
+        ..gates.add(gate)
+        ..items = [_message('left_account')];
+      final refresh = service.refresh(client);
+      await pumpEventQueue();
+
+      service.clear();
+      service.setSupported(true);
+      gate.complete();
+      await refresh;
+
+      expect(service.messages, isEmpty);
+    });
+
+    test("doesn't replace a newer refresh's list", () async {
+      final older = Completer<void>();
+      adapter
+        ..gates.add(older)
+        ..itemsPerCall.addAll([
+          [_message('old')],
+          [_message('new')],
+        ]);
+      final first = service.refresh(client);
+      await pumpEventQueue();
+      await service.refresh(client);
+      expect(service.messages.map((m) => m.id), ['new']);
+
+      older.complete();
+      await first;
+
+      expect(service.messages.map((m) => m.id), ['new']);
+    });
   });
 
   group('parsing', () {

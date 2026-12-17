@@ -176,6 +176,9 @@ class UserDataSync extends ChangeNotifier {
         : all;
     if (ids.isEmpty) return;
 
+    // A sign-out or account switch during a read makes its answer the left
+    // account's, which must not be painted onto the new one's library.
+    final session = _session;
     for (var start = 0; start < ids.length; start += _refreshChunkSize) {
       final chunk = ids.sublist(
         start,
@@ -189,6 +192,7 @@ class UserDataSync extends ChangeNotifier {
           limit: chunk.length,
           enableTotalRecordCount: false,
         );
+        if (session != _session) return;
         final changes = <String, Map<String, dynamic>>{};
         for (final raw in (data['Items'] as List? ?? const [])) {
           if (raw is! Map) continue;

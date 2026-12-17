@@ -320,6 +320,37 @@ void main() {
       expect(sync.apply(_series()).unplayedItemCount, 3);
     });
 
+    test('an answer that lands after a reset paints nothing', () async {
+      final answer = Completer<Map<String, dynamic>>();
+      final itemsApi = _MockItemsApi();
+      when(
+        () => itemsApi.getItems(
+          ids: any(named: 'ids'),
+          fields: any(named: 'fields'),
+          recursive: any(named: 'recursive'),
+          limit: any(named: 'limit'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        ),
+      ).thenAnswer((_) => answer.future);
+      final client = _MockClient();
+      when(() => client.itemsApi).thenReturn(itemsApi);
+
+      final refresh = sync.refreshFromServer(client, ['series-1']);
+      // The account changes while the read is out.
+      sync.reset();
+      answer.complete({
+        'Items': [
+          {
+            'Id': 'series-1',
+            'UserData': {'UnplayedItemCount': 3, 'Played': false},
+          },
+        ],
+      });
+      await refresh;
+
+      expect(sync.apply(_series()).unplayedItemCount, isNot(3));
+    });
+
     test('asks for nothing when there are no ids', () async {
       final fake = clientReturning(const []);
       await sync.refreshFromServer(fake.client, const []);

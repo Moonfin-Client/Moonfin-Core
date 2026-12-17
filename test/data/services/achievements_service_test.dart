@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -439,6 +440,22 @@ void main() {
       expect(service.incomingRequestCount, 1);
       expect(service.unreadMessageCount, 2);
       expect(service.socialBadgeCount, 3);
+    });
+
+    test('a read that answers after a reset shows nothing', () async {
+      await service.refreshAvailability(client);
+      final gate = Completer<void>();
+      adapter.hold = gate.future;
+      final refresh = service.refreshSocial(client);
+      await pumpEventQueue();
+
+      // Signing out or switching accounts resets the service.
+      service.reset();
+      gate.complete();
+      await refresh;
+
+      expect(service.socialBadgeCount, 0);
+      expect(service.incomingRequestCount, 0);
     });
 
     test('nothing is asked when an admin turned friends off', () async {

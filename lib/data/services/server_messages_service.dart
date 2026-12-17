@@ -31,6 +31,12 @@ class ServerMessagesService extends ChangeNotifier {
   List<NotificationHistoryItem> _notifications = const [];
   int _notificationUnread = 0;
 
+  /// Bumped by [clear] (sign-out, account switch) and by each refresh, so a
+  /// fetch that answers after either is dropped: it belongs to the account
+  /// that was left, or a newer fetch has the fresher list.
+  int _messagesGeneration = 0;
+  int _notificationsGeneration = 0;
+
   ServerMessagesService(this._store, {@visibleForTesting Dio? dio})
     : _dio = dio ?? Dio() {
     if (dio == null) {
@@ -100,6 +106,7 @@ class ServerMessagesService extends ChangeNotifier {
 
   Future<void> refreshNotifications(MediaServerClient client) async {
     if (!_notificationsSupported) return;
+    final generation = ++_notificationsGeneration;
     try {
       final ep = await moonbaseEndpoint(client, _dio);
       if (ep == null) return;
@@ -109,8 +116,12 @@ class ServerMessagesService extends ChangeNotifier {
         options: Options(headers: ep.headers),
       );
       final data = response.data;
-      // A sign out during the fetch already cleared the history.
-      if (data is! Map || !_notificationsSupported) return;
+      // A sign out or switch during the fetch already cleared the history.
+      if (data is! Map ||
+          !_notificationsSupported ||
+          generation != _notificationsGeneration) {
+        return;
+      }
       final items = data['items'] ?? data['Items'];
       final unread = data['unreadCount'] ?? data['UnreadCount'];
       _notifications = [
@@ -154,11 +165,14 @@ class ServerMessagesService extends ChangeNotifier {
 
   /// Loads the cached list, then asks the server for a fresh one.
   Future<void> refresh(MediaServerClient client, {String? serverId}) async {
-    _scopeKey = _scopeKeyFor(client, serverId: serverId);
+    final generation = ++_messagesGeneration;
+    final scopeKey = _scopeKeyFor(client, serverId: serverId);
+    _scopeKey = scopeKey;
     _readIds = _loadReadIds();
 
     if (_messages.isEmpty) {
-      final cached = await _readCache();
+      final cached = await _readCache(scopeKey);
+      if (generation != _messagesGeneration) return;
       if (cached.isNotEmpty) {
         _messages = cached;
         notifyListeners();
@@ -174,14 +188,18 @@ class ServerMessagesService extends ChangeNotifier {
     }
 
     final fetched = await _fetch(client);
-    if (fetched == null) {
-      // Server unreachable. Keep whatever the cache gave us.
+    if (fetched == null || generation != _messagesGeneration) {
+      // Server unreachable: keep whatever the cache gave us. Or the account
+      // changed, or a newer refresh is on its way.
       return;
     }
 
     _messages = fetched;
     _pruneReadIds();
-    await _writeCache(fetched);
+    // Written under the scope this refresh read, since the active one may
+    // change while the cache folder is looked up.
+    await _writeCache(fetched, scopeKey);
+    if (generation != _messagesGeneration) return;
     notifyListeners();
   }
 
@@ -213,6 +231,8 @@ class ServerMessagesService extends ChangeNotifier {
   /// Forgets everything. Called on sign out, so the next user does not inherit
   /// another user's messages.
   void clear() {
+    _messagesGeneration++;
+    _notificationsGeneration++;
     _messages = const [];
     _readIds = <String>{};
     _scopeKey = null;
@@ -295,20 +315,19 @@ class ServerMessagesService extends ChangeNotifier {
   }
 
   // Disk cache
-  Future<File?> _cacheFile() async {
-    if (_scopeKey == null) return null;
+  Future<File?> _cacheFile(String scopeKey) async {
     try {
       final dir = await GetIt.instance<StoragePathService>()
           .getMessageCacheDir();
-      return File('${dir.path}/$_scopeKey.json');
+      return File('${dir.path}/$scopeKey.json');
     } catch (_) {
       return null;
     }
   }
 
-  Future<List<ServerMessage>> _readCache() async {
+  Future<List<ServerMessage>> _readCache(String scopeKey) async {
     try {
-      final file = await _cacheFile();
+      final file = await _cacheFile(scopeKey);
       if (file == null || !await file.exists()) return const [];
       return _parse(jsonDecode(await file.readAsString()));
     } catch (_) {
@@ -316,9 +335,12 @@ class ServerMessagesService extends ChangeNotifier {
     }
   }
 
-  Future<void> _writeCache(List<ServerMessage> messages) async {
+  Future<void> _writeCache(
+    List<ServerMessage> messages,
+    String scopeKey,
+  ) async {
     try {
-      final file = await _cacheFile();
+      final file = await _cacheFile(scopeKey);
       if (file == null) return;
       await file.writeAsString(
         jsonEncode(messages.map((message) => message.toJson()).toList()),

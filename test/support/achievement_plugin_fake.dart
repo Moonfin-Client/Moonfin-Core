@@ -18,6 +18,9 @@ class MockImageApi extends Mock implements ImageApi {}
 class AchievementPluginAdapter implements HttpClientAdapter {
   final List<String> requests = [];
 
+  /// While set, every request waits for it before answering.
+  Future<void>? hold;
+
   /// Set when no plugin is installed, which answers 404 for every route.
   bool pluginMissing = false;
 
@@ -432,6 +435,8 @@ class AchievementPluginAdapter implements HttpClientAdapter {
   ) async {
     final path = options.uri.path;
     requests.add('${options.method} $path');
+    final held = hold;
+    if (held != null) await held;
 
     // Which item a purchase names, and what a chat write carries, are worth
     // asserting on.

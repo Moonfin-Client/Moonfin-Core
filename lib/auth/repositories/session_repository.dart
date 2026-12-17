@@ -78,6 +78,7 @@ import '../models/user.dart';
 import 'server_repository.dart';
 import 'user_repository.dart';
 import '../../watch_party/silo_watch_party_manager.dart';
+import '../../watch_party/watch_party_rooms_service.dart';
 import '../../preview/preview_mode.dart';
 
 enum SessionState { ready, restoring, switching }
@@ -1080,6 +1081,10 @@ class SessionRepository {
         signedOut: true,
       );
     }
+    // The rooms list belongs to the account signing out, like the room.
+    if (GetIt.instance.isRegistered<WatchPartyRoomsService>()) {
+      GetIt.instance<WatchPartyRoomsService>().reset();
+    }
     if (GetIt.instance.isRegistered<AchievementsService>()) {
       GetIt.instance<AchievementsService>().reset();
     }
@@ -1161,6 +1166,7 @@ class SessionRepository {
       GetIt.instance<HeadlessSessionBootstrap>().invalidate();
       GetIt.instance<MediaBrowseService>().clearCache();
       if (signedIn) {
+        TopShelfService().forgetPending();
         WatchNextService().schedulePeriodicRefresh();
         // Building the channels asks the server for every row, so with the
         // app open it waits until the app is in the background rather than

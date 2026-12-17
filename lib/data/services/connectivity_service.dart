@@ -171,8 +171,15 @@ class ConnectivityService extends ChangeNotifier {
   /// moment that reconciles progress recorded offline.
   Future<void> onServerClientReady(String serverId) async {
     // An answer from the last server says nothing about this one, so startup
-    // waits for this server's own probe.
-    if (serverId != _serverId) _answeredAt = null;
+    // waits for this server's own probe. A probe of the last server still
+    // running isn't joined, and its retry backoff doesn't carry over.
+    if (serverId != _serverId) {
+      _answeredAt = null;
+      _inFlightProbe = null;
+      _retryTimer?.cancel();
+      _retryTimer = null;
+      _retryAttempt = 0;
+    }
     _serverId = serverId;
     await _checkServerReachability();
     if (_serverReachable) _triggerSync();
@@ -257,8 +264,17 @@ class ConnectivityService extends ChangeNotifier {
         getIt<PlaybackManager>().state.isPlaying;
   }
 
-  Future<void> _checkServerReachability() => _inFlightProbe ??= _probeServer()
-      .whenComplete(() => _inFlightProbe = null);
+  Future<void> _checkServerReachability() {
+    final running = _inFlightProbe;
+    if (running != null) return running;
+    late final Future<void> probe;
+    // Only this probe clears itself: a server switch may have started another.
+    probe = _probeServer().whenComplete(() {
+      if (identical(_inFlightProbe, probe)) _inFlightProbe = null;
+    });
+    _inFlightProbe = probe;
+    return probe;
+  }
 
   /// Windows reports no network whenever it can't see the internet, even on a
   /// LAN that still reaches the server, and a server on this device answers
@@ -290,12 +306,14 @@ class ConnectivityService extends ChangeNotifier {
         // Ping shouldn't throw, but a client that does still means no answer.
       }
     }
+    // The server was switched while the pings ran, and this answer is about
+    // the one that was left. The new server's own probe decides.
+    if (serverId != _serverId) return;
     // Read after the pings, since startup's budget can mark the server down
     // while they run.
     final wasReachable = _serverReachable;
     _serverReachable = reachable;
-    // The server may have been switched while the pings ran.
-    if (reachable && serverId == _serverId) _answeredAt = DateTime.now();
+    if (reachable) _answeredAt = DateTime.now();
     if (reachable) _isOnline = true;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(

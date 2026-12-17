@@ -181,6 +181,21 @@ void main() {
     expect(service.canReachServer, isFalse);
   });
 
+  test('a switch to another server runs its own probe', () async {
+    answerDelay = const Duration(milliseconds: 300);
+    final service = serviceOnline(online: true);
+    addTearDown(service.dispose);
+
+    final first = service.onServerClientReady('a');
+    registerDeadServer();
+    // Joining the last server's probe would take its late "reachable".
+    await service.onServerClientReady('b');
+    expect(service.canReachServer, isFalse);
+
+    await first;
+    expect(service.canReachServer, isFalse);
+  });
+
   // Startup's token check pinging into the void is the same verdict, and
   // taking it keeps the session's next requests off the dead link.
   test('an unanswered ping marks the server down until a retry answers',

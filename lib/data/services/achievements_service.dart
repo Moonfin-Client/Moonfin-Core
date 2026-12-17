@@ -89,9 +89,14 @@ class AchievementsService extends ChangeNotifier {
     };
   }
 
+  /// Bumped by [reset], so a read that answers after a sign-out or account
+  /// switch is dropped instead of showing the account that was left.
+  int _session = 0;
+
   /// Clears the flag when a session ends, so the entry can't survive into a
   /// server that has no plugin.
   void reset() {
+    _session++;
     _leaderboardEnabled = true;
     _questsEnabled = true;
     _activityEnabled = true;
@@ -509,8 +514,14 @@ class AchievementsService extends ChangeNotifier {
         : ActivityEntry.parseFeed(json);
   }
 
-  Future<Map<String, dynamic>?> _fetchCatalog(MediaServerClient client) async =>
-      _catalog ??= await _getMap(client, 'shop/catalog');
+  Future<Map<String, dynamic>?> _fetchCatalog(MediaServerClient client) async {
+    final cached = _catalog;
+    if (cached != null) return cached;
+    final session = _session;
+    final json = await _getMap(client, 'shop/catalog');
+    if (session == _session) _catalog = json;
+    return json;
+  }
 
   /// What the shop sells, narrowed to the power-ups.
   ///
@@ -726,8 +737,11 @@ class AchievementsService extends ChangeNotifier {
   bool get polling => _pollTimer != null;
 
   Future<void> _loadNotificationSetting(MediaServerClient client) async {
+    final session = _session;
     final privacy = await fetchSocialPrivacy(client);
-    if (privacy != null) _messageNotifications = privacy.messageNotifications;
+    if (privacy != null && session == _session) {
+      _messageNotifications = privacy.messageNotifications;
+    }
   }
 
   /// Reads the friends list and the chats again.
@@ -737,10 +751,12 @@ class AchievementsService extends ChangeNotifier {
   Future<void> refreshSocial(MediaServerClient client) async {
     if (!socialAvailable) return;
 
+    final session = _session;
     final results = await Future.wait<Object?>([
       fetchFriends(client),
       _fetchThreads(client),
     ]);
+    if (session != _session) return;
     final friends = results[0] as FriendsList?;
     final threads = results[1] as List<ChatThread>?;
 
@@ -811,8 +827,9 @@ class AchievementsService extends ChangeNotifier {
     final userId = client.userId;
     if (userId == null || userId.isEmpty) return null;
 
+    final session = _session;
     final json = await _getMap(client, 'users/$userId/preferences');
-    if (json == null) return null;
+    if (json == null || session != _session) return null;
     _unlockSettings = UnlockToastSettings.fromJson(json);
     _unlockSettingsReadAt = DateTime.now();
     return _unlockSettings;
@@ -850,6 +867,7 @@ class AchievementsService extends ChangeNotifier {
     final userId = client.userId;
     if (userId == null || userId.isEmpty) return;
 
+    final session = _session;
     var settings = _unlockSettings;
     final readAt = _unlockSettingsReadAt;
     if (readAt == null ||
@@ -858,7 +876,7 @@ class AchievementsService extends ChangeNotifier {
       // and every unlock earned before the next good read.
       settings = await fetchUnlockToastSettings(client) ?? settings;
     }
-    if (settings == null) return;
+    if (settings == null || session != _session) return;
     if (!settings.enabled) {
       // Turning them back on starts from then, not from before they were off.
       _unlockCursor = null;
@@ -876,7 +894,7 @@ class AchievementsService extends ChangeNotifier {
         'deviceId': client.deviceInfo.id,
       },
     );
-    if (json == null) return;
+    if (json == null || session != _session) return;
     final now = json['Now'];
     if (now is String && now.isNotEmpty) _unlockCursor = now;
     if (cursor == null) return;

@@ -60,6 +60,16 @@ class TopShelfService {
     unawaited(_writeCache(rows));
   }
 
+  /// Drops a write still waiting for the account that was just left, so its
+  /// rows can't reach the shelf through the next account's client. The next
+  /// home load writes the shelf again.
+  void forgetPending() {
+    if (!PlatformDetection.isAppleTV) return;
+    _debounce?.cancel();
+    _debounce = null;
+    _lastRows = null;
+  }
+
   /// Drops the cached snapshot so the shelf falls back to the Moonfin banner.
   /// Called on sign out, so the last account's artwork doesn't stay on the
   /// Apple TV home screen for whoever picks up the remote next.
