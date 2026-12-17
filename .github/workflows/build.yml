@@ -650,6 +650,9 @@ jobs:
         with:
           name: windows-exe
           path: Moonfin_Windows_v*.exe
+          # A re-run still has the last attempt's upload, and two with one name
+          # break the replace step below.
+          overwrite: true
           if-no-files-found: error
 
       # GitHub can take a few seconds to list a new upload, and SignPath fails
@@ -784,6 +787,9 @@ jobs:
         with:
           name: windows-arm64-exe
           path: Moonfin_WindowsARM64_v*.exe
+          # A re-run still has the last attempt's upload, and two with one name
+          # break the replace step below.
+          overwrite: true
           if-no-files-found: error
 
       # GitHub can take a few seconds to list a new upload, and SignPath fails
