@@ -3667,8 +3667,9 @@ class PlaybackManager implements AudioOwnable {
       ),
     );
 
-    if (!_backendSelectionLockedForSession) {
-      final selector = _backendSelector;
+    final selector = _backendSelector;
+    if (!_backendSelectionLockedForSession ||
+        (selector != null && _backend?.canOpen(resolution) == false)) {
       if (selector != null && _backend != null) {
         final selectedBackend = selector(resolution, _backend!);
         if (!identical(selectedBackend, _backend)) {

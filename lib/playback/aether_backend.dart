@@ -827,6 +827,9 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   bool get nativelyHandlesStartPosition => true;
 
   @override
+  bool canOpen(StreamResolutionResult resolution) => true;
+
+  @override
   bool get managesAudioFocus => false;
 
   @override

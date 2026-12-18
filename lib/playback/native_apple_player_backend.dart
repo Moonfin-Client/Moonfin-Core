@@ -1171,6 +1171,9 @@ class NativeApplePlayerBackend
   bool get nativelyHandlesStartPosition => true;
 
   @override
+  bool canOpen(StreamResolutionResult resolution) => true;
+
+  @override
   bool get managesAudioFocus => false;
 
   @override

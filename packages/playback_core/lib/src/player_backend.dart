@@ -1,5 +1,6 @@
 import 'letterbox_crop.dart';
 import 'stream_credentials.dart';
+import 'stream_resolution_result.dart';
 
 enum SubtitleRendererMode { native, assOverlay }
 
@@ -233,6 +234,10 @@ abstract class PlayerBackend {
   bool get requiresStartupMediaReadyCheck => true;
 
   bool get nativelyHandlesStartPosition => false;
+
+  /// Whether this backend can open [resolution]. A session keeps its backend
+  /// until it resolves to a stream that backend says no to.
+  bool canOpen(StreamResolutionResult resolution) => true;
 
   /// Whether this backend requests and holds Android audio focus itself, like
   /// media3/ExoPlayer built with handleAudioFocus=true. When true, the Dart

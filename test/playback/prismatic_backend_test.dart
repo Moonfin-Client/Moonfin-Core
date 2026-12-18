@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
+import 'package:server_core/server_core.dart';
 
 import '../util/media_segment_fakes.dart';
 
@@ -18,6 +20,7 @@ class _FakeEngineApi implements EngineApi {
   final List<EngineEvent> _queued = [];
 
   MediaSource? lastSource;
+  final List<HttpMediaSource?> renewed = [];
   int? lastTexture;
   int? lastPush;
 
@@ -48,7 +51,7 @@ class _FakeEngineApi implements EngineApi {
   void destroyMedia(int media) {}
 
   @override
-  void renewMedia(int media, HttpMediaSource? source) {}
+  void renewMedia(int media, HttpMediaSource? source) => renewed.add(source);
 
   @override
   void play(int media) => _paused = false;
@@ -151,7 +154,7 @@ void main() {
     return PrismaticBackend(await testPrefs(), controller: controller);
   }
 
-  test('canPlay takes local SDR direct-play video only', () {
+  test('canPlay takes SDR direct-play video only', () {
     StreamResolutionResult resolution({
       String url = '/media/pulse.mp4',
       StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
@@ -175,6 +178,22 @@ void main() {
     expect(PrismaticBackend.canPlay(resolution(videoRangeType: 'SDR')), isTrue);
     expect(
       PrismaticBackend.canPlay(resolution(url: 'http://host/x.mp4')),
+      isTrue,
+    );
+    expect(
+      PrismaticBackend.canPlay(resolution(url: 'https://host/x/main.m3u8')),
+      isFalse,
+    );
+    setClientCertificates([
+      const ClientCertificateMaterial(
+        host: 'locked.test',
+        chainPem: '',
+        keyPem: '',
+      ),
+    ]);
+    addTearDown(() => setClientCertificates(const []));
+    expect(
+      PrismaticBackend.canPlay(resolution(url: 'https://locked.test/x.mp4')),
       isFalse,
     );
     expect(PrismaticBackend.canPlay(resolution(videoRangeType: 'HDR')), isFalse);
@@ -222,6 +241,102 @@ void main() {
     expect(api.lastPush, 222);
     expect(backend.texture.value?.id, 7);
     expect(backend.isPlaying, isTrue);
+  });
+
+  test('play opens a server stream with its headers and trust setting', () async {
+    gAllowSelfSignedCertificates = true;
+    gIsOwnServerHost = (host) => host == 'own.test';
+    addTearDown(() {
+      gAllowSelfSignedCertificates = false;
+      gIsOwnServerHost = (_) => false;
+    });
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+
+    await backend.play(
+      {
+        'url': 'https://own.test/Videos/1/stream.mkv',
+        'headers': {'Authorization': 'token'},
+      },
+      startPosition: const Duration(seconds: 600),
+    );
+    final own = api.lastSource! as HttpMediaSource;
+    expect(own.url, 'https://own.test/Videos/1/stream.mkv');
+    expect(own.headers, {'Authorization': 'token'});
+    expect(own.allowUntrusted, isTrue);
+    expect(backend.position, const Duration(seconds: 600));
+    expect(backend.nativelyHandlesStartPosition, isTrue);
+
+    await backend.play({'url': 'https://other.test/x.mkv'});
+    expect((api.lastSource! as HttpMediaSource).allowUntrusted, isFalse);
+  });
+
+  test('a refused stream carries on with renewed credentials', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final errors = <Map<String, dynamic>>[];
+    backend.errorStream!.listen(errors.add);
+    await backend.play({'url': 'https://host/x.mkv?token=old'});
+
+    api.queue(EngineEventKind.expired);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(errors.single['event'], 'credentialsRefused');
+    expect(api.renewed, isEmpty);
+
+    const renewed = StreamCredentials(
+      streamUrl: 'https://host/x.mkv?token=new',
+      requestHeaders: {'Authorization': 'new'},
+    );
+    expect(await backend.updateStreamCredentials(renewed), isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(api.renewed.single?.url, renewed.streamUrl);
+    expect(api.renewed.single?.headers, renewed.requestHeaders);
+
+    // Credentials that arrive ahead of a refusal answer it without asking.
+    await backend.updateStreamCredentials(
+      const StreamCredentials(streamUrl: 'https://host/x.mkv?token=newer'),
+    );
+    api.queue(EngineEventKind.expired);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(api.renewed.last?.url, 'https://host/x.mkv?token=newer');
+    expect(errors, hasLength(1));
+  });
+
+  test("a new stream doesn't take the last one's renewed credentials", () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final errors = <Map<String, dynamic>>[];
+    backend.errorStream!.listen(errors.add);
+    await backend.play({'url': 'https://host/a.mkv'});
+    await backend.updateStreamCredentials(
+      const StreamCredentials(streamUrl: 'https://host/a.mkv?token=new'),
+    );
+
+    await backend.play({'url': '/downloads/a.mkv'});
+    await backend.play({'url': 'https://host/b.mkv'});
+    api.queue(EngineEventKind.expired);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(api.renewed, isEmpty);
+    expect(errors.single['event'], 'credentialsRefused');
+  });
+
+  test('a refusal nobody answers gives up', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'https://host/x.mkv'});
+    final source = api.lastSource! as HttpMediaSource;
+
+    fakeAsync((async) {
+      HttpMediaSource? answer = source;
+      source.onExpired!().then((value) => answer = value);
+      async.elapse(const Duration(seconds: 10));
+      expect(answer, isNull);
+    });
+
+    await backend.updateStreamCredentials(
+      const StreamCredentials(streamUrl: 'https://host/x.mkv?token=late'),
+    );
+    expect((await source.onExpired!())?.url, 'https://host/x.mkv?token=late');
   });
 
   testWidgets('the picture keeps its shape and the app still takes clicks', (
@@ -306,6 +421,16 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(buffering, contains(false));
     expect(backend.isBuffering, isFalse);
+
+    api.queue(EngineEventKind.buffering, code: 1);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.isBuffering, isTrue);
+    expect(buffering.last, isTrue);
+    api.queue(EngineEventKind.buffering);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.isBuffering, isFalse);
+    expect(buffering.last, isFalse);
+
     api.queue(EngineEventKind.ended);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(completed, [true]);
@@ -322,6 +447,20 @@ void main() {
     expect(errors, hasLength(1));
     expect(errors.single['event'], 'playerError');
     expect(errors.single['recoverable'], false);
+    expect(errors.single['kind'], isNull);
+  });
+
+  test('a lost connection and a refused stream are named for reconnecting', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final kinds = <Object?>[];
+    backend.errorStream!.listen((error) => kinds.add(error['kind']));
+    for (final failure in [MediaFailure.network, MediaFailure.expired]) {
+      await backend.play({'url': 'https://host/x.mkv'});
+      api.queue(EngineEventKind.failed, code: failure.wireValue);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    expect(kinds, ['network', 'source_refused']);
   });
 
   test('playback speed mirrors the engine rate reset', () async {

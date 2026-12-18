@@ -4,11 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 import 'package:prismatic_texture/prismatic_texture.dart';
+import 'package:server_core/server_core.dart';
 
 import '../preference/user_preferences.dart';
 import 'device_profile_builder.dart';
 
-/// The Prismatic Engine backend, scoped to Linux local SDR video.
+/// The Prismatic Engine backend, scoped to Linux SDR video that plays
+/// directly, from a local file or a server.
 class PrismaticBackend implements PlayerBackend {
   PrismaticBackend(this._prefs, {PrismaticController? controller})
     : _injectedController = controller;
@@ -24,7 +26,13 @@ class PrismaticBackend implements PlayerBackend {
   double _rate = 1.0;
   int? _pendingAudioTrack;
   bool _firstPresented = false;
+  bool _stalled = false;
   bool _ended = false;
+
+  /// Credentials the engine hasn't asked for yet, and a refusal waiting on
+  /// some.
+  HttpMediaSource? _freshSource;
+  Completer<HttpMediaSource?>? _renewal;
   bool _lastPlaying = false;
 
   final _position = StreamController<Duration>.broadcast();
@@ -67,7 +75,7 @@ class PrismaticBackend implements PlayerBackend {
     }
   }
 
-  /// Whether [resolution] is a local SDR video file the engine can direct play.
+  /// Whether [resolution] is an SDR video file the engine can direct play.
   static bool canPlay(StreamResolutionResult resolution) {
     if (resolution.mediaType.toLowerCase() != 'video') return false;
     if (resolution.playMethod != StreamPlayMethod.directPlay) return false;
@@ -80,8 +88,20 @@ class PrismaticBackend implements PlayerBackend {
       return false;
     }
     final url = resolution.streamUrl;
-    return !url.startsWith('http://') && !url.startsWith('https://');
+    if (!_isRemote(url)) return true;
+    // The engine reads one file over range requests and has no client
+    // certificate to offer.
+    final uri = Uri.tryParse(url);
+    return uri != null &&
+        !uri.path.toLowerCase().endsWith('.m3u8') &&
+        clientCertificateFor(uri.host) == null;
   }
+
+  @override
+  bool canOpen(StreamResolutionResult resolution) => canPlay(resolution);
+
+  static bool _isRemote(String url) =>
+      url.startsWith('http://') || url.startsWith('https://');
 
   @override
   Future<void> play(
@@ -105,8 +125,14 @@ class PrismaticBackend implements PlayerBackend {
           ? Size(width.toDouble(), height.toDouble())
           : const Size(16, 9),
     );
+    final headers = payload['headers'];
     engine.open(
-      LocalMediaSource(_localPath(url)),
+      _isRemote(url)
+          ? _httpSource(
+              url,
+              headers is Map ? Map<String, String>.from(headers) : const {},
+            )
+          : LocalMediaSource(_localPath(url)),
       videoSink: (texture: handle.texture, push: handle.push),
       start: startPosition,
     );
@@ -148,13 +174,47 @@ class PrismaticBackend implements PlayerBackend {
     return Uri.parse(url).toFilePath();
   }
 
+  HttpMediaSource _httpSource(String url, Map<String, String> headers) =>
+      HttpMediaSource(
+        url,
+        headers: headers,
+        allowUntrusted: acceptsUntrustedCertificate(
+          Uri.tryParse(url)?.host ?? '',
+        ),
+        onExpired: _renewSource,
+      );
+
+  /// Answers the engine when the server refuses the stream. The app is asked
+  /// to renew the credentials unless it already handed over newer ones.
+  Future<HttpMediaSource?> _renewSource() {
+    final fresh = _freshSource;
+    if (fresh != null) {
+      _freshSource = null;
+      return Future.value(fresh);
+    }
+    final renewal = _renewal = Completer();
+    _errors.add({'event': 'credentialsRefused'});
+    // A server whose credentials never lapse has nothing new to give, so
+    // this gives up well before the engine's own 30 seconds.
+    return renewal.future.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        if (identical(_renewal, renewal)) _renewal = null;
+        return null;
+      },
+    );
+  }
+
   void _resetSession() {
     _events?.cancel();
     _events = null;
     _tracksReady = Completer<void>();
     _pendingAudioTrack = null;
     _firstPresented = false;
+    _stalled = false;
     _ended = false;
+    _freshSource = null;
+    _renewal = null;
     _lastPlaying = false;
     _rate = 1.0;
   }
@@ -181,9 +241,18 @@ class PrismaticBackend implements PlayerBackend {
         _completed.add(true);
       case EngineEventKind.failed:
         _playing.add(false);
+        final failure = MediaFailure.fromWire(event.code);
         _errors.add({
           'event': 'playerError',
-          'message': 'Prismatic Engine failed while playing (code ${event.code}).',
+          'message': failure == MediaFailure.untrusted
+              ? "Prismatic Engine doesn't trust the server's certificate."
+              : 'Prismatic Engine failed while playing (code ${event.code}).',
+          // These two are what the app reconnects on.
+          'kind': switch (failure) {
+            MediaFailure.network => 'network',
+            MediaFailure.expired => 'source_refused',
+            _ => null,
+          },
           'recoverable': false,
         });
       case EngineEventKind.outputLost:
@@ -193,11 +262,13 @@ class PrismaticBackend implements PlayerBackend {
               'Prismatic Engine lost its video output (code ${event.code}).',
           'recoverable': false,
         });
+      case EngineEventKind.buffering:
+        _stalled = event.code == 1;
+        _buffering.add(isBuffering);
       case EngineEventKind.created ||
           EngineEventKind.cancelled ||
           EngineEventKind.seekSettled ||
           EngineEventKind.expired ||
-          EngineEventKind.buffering ||
           null:
         break;
     }
@@ -263,7 +334,10 @@ class PrismaticBackend implements PlayerBackend {
   @override
   bool get isBuffering {
     final engine = _controller;
-    return engine != null && engine.isOpen && !_firstPresented && !_ended;
+    return engine != null &&
+        engine.isOpen &&
+        !_ended &&
+        (!_firstPresented || _stalled);
   }
 
   @override
@@ -455,7 +529,7 @@ class PrismaticBackend implements PlayerBackend {
   bool get requiresStartupMediaReadyCheck => true;
 
   @override
-  bool get nativelyHandlesStartPosition => false;
+  bool get nativelyHandlesStartPosition => true;
 
   @override
   bool get managesAudioFocus => false;
@@ -473,8 +547,20 @@ class PrismaticBackend implements PlayerBackend {
   Future<bool> resumeLiveEdge() async => false;
 
   @override
-  Future<bool> updateStreamCredentials(StreamCredentials credentials) async =>
-      false;
+  Future<bool> updateStreamCredentials(StreamCredentials credentials) async {
+    final source = _httpSource(
+      credentials.streamUrl,
+      credentials.requestHeaders,
+    );
+    final renewal = _renewal;
+    _renewal = null;
+    if (renewal != null) {
+      renewal.complete(source);
+    } else {
+      _freshSource = source;
+    }
+    return true;
+  }
 
   @override
   LiveSeekWindow? get liveSeekWindow => null;

@@ -13076,7 +13076,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsPlaybackEnginePrismaticDescription =>
-      'Let the Prismatic Engine play local SDR video files. Everything else keeps using the current player. Changes apply to the next playback session.';
+      'Let the Prismatic Engine play SDR video files, on this device or straight from a server. Everything else keeps using the current player. Changes apply to the next playback session.';
 
   @override
   String get settingsRedetectDisplay => 'Redétecter l\'écran';

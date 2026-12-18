@@ -12,8 +12,13 @@ class _TestBackend extends Fake implements PlayerBackend {
   final List<Duration> playStarts = <Duration>[];
   final List<Duration> seeks = <Duration>[];
   bool playing = false;
+  bool opensTranscodes = true;
   Duration currentPosition = Duration.zero;
   Duration currentDuration = Duration.zero;
+
+  @override
+  bool canOpen(StreamResolutionResult resolution) =>
+      opensTranscodes || resolution.playMethod != StreamPlayMethod.transcode;
 
   void emitPosition(Duration position) {
     currentPosition = position;
@@ -246,6 +251,26 @@ void main() {
     ]);
     backend.emitPosition(const Duration(minutes: 20));
   }
+
+  test("a replan the session backend can't open moves to one that can",
+      () async {
+    final other = _TestBackend();
+    backend.opensTranscodes = false;
+    manager.setBackendSelector(
+      (resolution, current) => current.canOpen(resolution) ? current : other,
+    );
+    await start();
+    expect(manager.backend, same(backend));
+
+    await manager.changeBitrate(1);
+    await pumpEventQueue(times: 10);
+
+    expect(manager.backend, same(other));
+    expect(other.payloads.single['url'], endsWith('+1'));
+    expect(other.playStarts.single, const Duration(minutes: 20));
+    expect(backend.payloads, hasLength(1));
+    expect(backend.playing, isFalse);
+  });
 
   test('decoder recovery replans as a failure and preserves a later pause',
       () async {
