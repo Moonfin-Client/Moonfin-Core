@@ -14892,5 +14892,6 @@
     },
     "adminLiveTvTabSources": "Sintonizadores y Guía",
     "adminLiveTvAddTuner": "Añadir dispositivo sintonizador",
-    "adminLiveTvDetectDevices": "Detectar mis dispositivos"
+    "adminLiveTvDetectDevices": "Detectar mis dispositivos",
+    "adminLiveTvAddProvider": "Añadir proveedor"
 }
