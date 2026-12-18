@@ -1999,10 +1999,11 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Future<void> _exitPlayback({String? destination}) async {
     if (_isStopping) return;
     final state = _manager.bringupState;
+    // Recovery can retire the session while the confirmed request stays active.
     final confirmedChannelId =
         _channelIsUp &&
             state.phase != PlaybackBringupPhase.failed &&
-            _ownsChannelTune(state)
+            _ownsTuneRequest(state)
         ? _currentChannel.id
         : null;
     _isStopping = true;

@@ -1421,7 +1421,7 @@ void main() {
 
   for (final native in [false, true]) {
     for (final outcome in [
-      'ready', 'failed', 'ready then failed', 'late ready', 'replaced after ready',
+      'ready', 'failed', 'ready then failed', 'late ready', 'recovery starting', 'replaced after ready',
       if (!native) 'replaced after failure',
     ]) {
       testWidgets(
@@ -1466,6 +1466,10 @@ void main() {
             await playReplacement('new');
             await tester.pumpAndSettle();
             if (failed) expect(find.text(l10n.retry), findsOneWidget);
+          }
+          if (outcome == 'recovery starting') {
+            // Decoder recovery retires the old session before publishing a new one.
+            manager._session++;
           }
 
           if (native) {

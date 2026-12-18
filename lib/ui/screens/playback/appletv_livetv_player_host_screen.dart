@@ -1178,17 +1178,20 @@ class _AppleTvLiveTvPlayerHostScreenState
     }
   }
 
-  bool _ownsCurrentChannel(PlaybackBringupState state) =>
+  bool _ownsConfirmedTuneRequest(PlaybackBringupState state) =>
       _channelIsUp &&
       _confirmedTuneRequest.value == _manager.playbackRequestRevision &&
-      state.itemId == _currentChannel.id &&
+      state.itemId == _currentChannel.id;
+
+  bool _ownsCurrentChannel(PlaybackBringupState state) =>
+      _ownsConfirmedTuneRequest(state) &&
       state.sessionToken != null &&
       state.sessionToken == _manager.playbackSessionToken;
 
   String? get _confirmedChannelOnExit {
     final state = _manager.bringupState;
     return state.phase != PlaybackBringupPhase.failed &&
-            _ownsCurrentChannel(state)
+            _ownsConfirmedTuneRequest(state)
         ? _currentChannel.id
         : null;
   }
