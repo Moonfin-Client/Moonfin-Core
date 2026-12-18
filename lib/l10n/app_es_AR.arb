@@ -10969,7 +10969,7 @@
     "@showSeerrAvailabilityBadges": {
         "description": "Setting title for showing Seerr availability badges on posters across the app"
     },
-    "showSeerrAvailabilityBadgesDescription": "Muestra el estado de Seerr en pósteres y temporadas en toda la app",
+    "showSeerrAvailabilityBadgesDescription": "Muestra el estado de Seerr en pósteres y temporadas en toda la aplicación",
     "@showSeerrAvailabilityBadgesDescription": {
         "description": "Setting description for showing Seerr availability badges on posters across the app"
     },
