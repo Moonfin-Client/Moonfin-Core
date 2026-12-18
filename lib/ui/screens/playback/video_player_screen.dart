@@ -3965,7 +3965,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
           _tvNextUpDismissFocus.requestFocus();
         } else if (event.logicalKey == LogicalKeyboardKey.arrowUp &&
-            _tvNextUpHeaderDismissFocus.context != null) {
+            _tvNextUpHeaderDismissFocus.context?.mounted == true) {
           _tvNextUpHeaderDismissFocus.requestFocus();
         } else if (event.logicalKey == LogicalKeyboardKey.arrowDown &&
             primaryFocus == _tvNextUpHeaderDismissFocus) {
@@ -4020,7 +4020,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             return KeyEventResult.handled;
           case LogicalKeyboardKey.arrowUp:
             if (!PlatformDetection.isTV &&
-                _tvNextUpHeaderDismissFocus.context != null) {
+                _tvNextUpHeaderDismissFocus.context?.mounted == true) {
               _tvNextUpHeaderDismissFocus.requestFocus();
             }
             return KeyEventResult.handled;
