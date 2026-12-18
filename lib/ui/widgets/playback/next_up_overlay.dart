@@ -482,15 +482,34 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                       ),
                     ],
                   ),
+                if (!hasThumb && showHeaderDismiss)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      widget.isMinimal ? 10 : 14,
+                      widget.isMinimal ? 1 : 5,
+                      widget.isMinimal ? 1 : 5,
+                      0,
+                    ),
+                    child: headerRow,
+                  ),
                 Padding(
-                  padding: EdgeInsets.all(widget.isMinimal ? 10 : 14),
+                  padding: !hasThumb && showHeaderDismiss
+                      ? EdgeInsets.fromLTRB(
+                          widget.isMinimal ? 10 : 14,
+                          0,
+                          widget.isMinimal ? 10 : 14,
+                          widget.isMinimal ? 10 : 14,
+                        )
+                      : EdgeInsets.all(widget.isMinimal ? 10 : 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!hasThumb) ...[
-                        headerRow,
-                        SizedBox(height: widget.isMinimal ? 6 : 8),
+                        if (!showHeaderDismiss) ...[
+                          headerRow,
+                          SizedBox(height: widget.isMinimal ? 6 : 8),
+                        ],
                         titleBlock,
                         SizedBox(height: widget.isMinimal ? 10 : 14),
                       ],
