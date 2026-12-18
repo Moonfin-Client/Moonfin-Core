@@ -14895,5 +14895,6 @@
     "adminLiveTvDetectDevices": "Detectar mis dispositivos",
     "adminLiveTvAddProvider": "Añadir proveedor",
     "adminPremiereNoteBackups": "Copia de seguridad y Restauración necesita Emby Premiere una vez que finalice su prueba.",
-    "adminPluginNeedsPremiere": "Necesita Emby Premiere después de una prueba gratuita de 14 días"
+    "adminPluginNeedsPremiere": "Necesita Emby Premiere después de una prueba gratuita de 14 días",
+    "embyPremiereRequiredBody": "Esto necesita una suscripción activa a Emby Premiere en el servidor."
 }
