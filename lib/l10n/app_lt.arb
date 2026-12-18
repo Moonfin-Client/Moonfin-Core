@@ -13120,5 +13120,9 @@
     "setupNavbarLeftHint": "Siaura piktogramų juosta kairėje pusėje.",
     "@setupNavbarLeftHint": {
         "description": "What the Left Sidebar navigation position gives you"
+    },
+    "bottomNavbarTabsLimit": "Galite prisegti iki 3 skirtukų. Pašalinkite vieną, kad prisegtumėte kitą.",
+    "@bottomNavbarTabsLimit": {
+        "description": "Hint shown when the maximum number of bottom bar tabs is already pinned"
     }
 }
