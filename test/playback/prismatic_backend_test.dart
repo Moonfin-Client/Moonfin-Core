@@ -248,6 +248,13 @@ void main() {
     expect(backend.isPlaying, isTrue);
   });
 
+  test('a source opened with autoPlay off stays paused', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'file:///media/pulse.mp4', 'autoPlay': false});
+    expect(backend.isPlaying, isFalse);
+  });
+
   test('play opens a server stream with its headers and trust setting', () async {
     gAllowSelfSignedCertificates = true;
     gIsOwnServerHost = (host) => host == 'own.test';

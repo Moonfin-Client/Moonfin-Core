@@ -140,7 +140,12 @@ class PrismaticBackend implements PlayerBackend {
     _events = engine.events.listen(_onEvent);
     _startPump();
     _buffering.add(true);
-    if (payload['autoPlay'] != false) engine.play();
+    // The engine plays from the moment it opens unless it is told to hold.
+    if (payload['autoPlay'] == false) {
+      engine.pause();
+    } else {
+      engine.play();
+    }
   }
 
   void _rejectUnsupportedPayload(Map<dynamic, dynamic> payload) {
