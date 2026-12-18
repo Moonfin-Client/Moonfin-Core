@@ -326,10 +326,13 @@ void main() {
     expect(tester.widget<ChannelCarouselCard>(card).isFavorite, isTrue);
   });
 
-  testWidgets('the next carousel move can load after a listings failure', (tester) async {
+  testWidgets('the next carousel move shows recovered listings after a timeout', (tester) async {
     final vm = await pumpOverlay(tester);
     vm.requests.clear();
-    vm.onEnsurePrograms = (_) async => throw TimeoutException('listings');
+    vm.onEnsurePrograms = (_) async {
+      if (vm.requests.length == 1) throw TimeoutException('listings');
+      vm.changeProgram();
+    };
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump(const Duration(milliseconds: 200));
     expect(vm.requests, hasLength(1));
@@ -339,6 +342,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump(const Duration(milliseconds: 200));
     expect(vm.requests, hasLength(2));
+    expect(vm.requests.last, contains('ch10'));
+    final centered = find.byWidgetPredicate((w) => w is ChannelCarouselCard && w.centered);
+    expect(tester.widget<ChannelCarouselCard>(centered).programTitle, 'Show ch10 updated');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
