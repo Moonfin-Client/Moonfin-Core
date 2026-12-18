@@ -138,6 +138,23 @@ List<RouteMatchBase> _flattenMatches(List<RouteMatchBase> matches) {
   return flat;
 }
 
+/// Returns the matched location of the route directly underneath the top-most
+/// route (the player), or null if none exists.
+String? underlyingPlayerRoutePath(BuildContext context) {
+  final matches = GoRouter.of(
+    context,
+  ).routerDelegate.currentConfiguration.matches;
+  return _underlyingRouteMatch(matches)?.matchedLocation;
+}
+
+/// Returns the matched location of the current top-most route, or null if none.
+String? topPlayerRoutePath(BuildContext context) {
+  final matches = GoRouter.of(
+    context,
+  ).routerDelegate.currentConfiguration.matches;
+  return _topRouteMatch(matches)?.matchedLocation;
+}
+
 /// Returns the route match directly underneath the top-most route (the player),
 /// flattening any enclosing [ShellRouteMatch].
 RouteMatchBase? _underlyingRouteMatch(List<RouteMatchBase> matches) {

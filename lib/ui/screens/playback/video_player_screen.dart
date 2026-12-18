@@ -459,9 +459,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool _showNextUp = false;
   AggregatedItem? _nextUpItem;
   bool _endedByServer = false;
-  bool _reachedEndWhileNextUpOpen = false;
+  Object? _reachedEndItem;
   bool _completionNavigated = false;
   StreamSubscription<bool>? _backendCompletedSub;
+  Object? _exitingItem;
+  String? _expectedUnderlyingPathOnExit;
   AggregatedItem? _completionFinishedEpisode;
   AggregatedItem? _completionNextEpisode;
 
@@ -1098,7 +1100,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _resetSkipSegmentAutoHide();
       setState(() {
         _nextUpDismissed = false;
-        _reachedEndWhileNextUpOpen = false;
+        if (!identical(_queue.currentItem, _reachedEndItem)) {
+          _reachedEndItem = null;
+        }
         _lastOutroMarkedItemId = null;
         _showNextUp = false;
         _skipSegment = null;
@@ -2954,12 +2958,17 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // A group or remote can move the queue during the awaits below, and only
     // the item exiting now counts as finished.
     final exitingItem = _queue.currentItem;
+    _exitingItem = exitingItem;
+    _expectedUnderlyingPathOnExit = underlyingPlayerRoutePath(context);
     final completionNext = resolveEpisodeCompletionTarget(
       autoplayNextEpisode: _prefs.get(UserPreferences.autoplayNextEpisode),
       behavior: _prefs.get(UserPreferences.onEpisodeCompletion),
       currentItem: exitingItem,
       nextItem: _nextUpCandidate(),
-      completed: finished || naturalCompletion || _reachedEndWhileNextUpOpen,
+      completed:
+          finished ||
+          naturalCompletion ||
+          identical(_reachedEndItem, exitingItem),
     );
     _completionFinishedEpisode =
         completionNext != null && exitingItem is AggregatedItem
@@ -3050,14 +3059,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   void _listenToBackendCompletion(PlayerBackend? backend) {
     _backendCompletedSub?.cancel();
     _backendCompletedSub = backend?.completedStream.listen((completed) {
-      if (completed && _showNextUp) {
-        _reachedEndWhileNextUpOpen = true;
+      if (!completed) {
+        _reachedEndItem = null;
+      } else if (_showNextUp) {
+        _reachedEndItem = _queue.currentItem;
       }
     });
   }
 
   void _popPlayerRoute() {
     if (_completionNavigated) return;
+    if (!identical(_queue.currentItem, _exitingItem)) {
+      _completionFinishedEpisode = null;
+      _completionNextEpisode = null;
+    }
     // Newer Android sends the system back before the key up reaches here, and
     // that back has already popped the player.
     final alreadyPopped = ModalRoute.of(context)?.isCurrent == false;
@@ -4390,7 +4405,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       canPop: _readyToPop,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
-          if (!_completionNavigated && _completionNextEpisode != null) {
+          if (!identical(_queue.currentItem, _exitingItem)) {
+            _completionFinishedEpisode = null;
+            _completionNextEpisode = null;
+          }
+          if (_readyToPop &&
+              !_completionNavigated &&
+              _completionNextEpisode != null &&
+              topPlayerRoutePath(context) == _expectedUnderlyingPathOnExit) {
             _completionNavigated = true;
             exitPlayerRoute(
               context,
