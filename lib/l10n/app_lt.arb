@@ -3548,7 +3548,7 @@
     "@contentType": {
         "description": "Setting for content type"
     },
-    "moviesAndTvShows": "Filmai ir TV laidos",
+    "moviesAndTvShows": "Filmai ir TV serialai",
     "@moviesAndTvShows": {
         "description": "Content type: movies and TV shows"
     },
@@ -13128,5 +13128,17 @@
     "setupNavbarTopHint": "Skirtukai ekrano viršuje.",
     "@setupNavbarTopHint": {
         "description": "What the Top Bar navigation position gives you"
+    },
+    "spotlightMoviesAndShows": "Filmai ir serialai",
+    "@spotlightMoviesAndShows": {
+        "description": "Subtitle of the spotlight similar and recommendations card"
+    },
+    "shufflePickTypeTitle": "Filmas ar serialas?",
+    "@shufflePickTypeTitle": {
+        "description": "Help me pick shuffle: first question"
+    },
+    "shufflePickMovieOrShow": "Filmas ar serialas",
+    "@shufflePickMovieOrShow": {
+        "description": "Help me pick shuffle: answer chip when the user picked Either for movie or show"
     }
 }
