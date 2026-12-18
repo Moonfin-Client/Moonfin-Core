@@ -28,6 +28,7 @@ import '../../../../playback/letterbox_croppers.dart';
 import '../../../../playback/secondary_subtitle_position.dart';
 import '../../../../playback/subtitle_style.dart';
 import '../../../../playback/subtitle_view_config.dart';
+import '../../../../playback/apple_player_ui.dart';
 import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/device_performance.dart';
@@ -1076,7 +1077,7 @@ class SettingsPlayerPreview extends StatelessWidget {
                   timeoutMs: timeout,
                   onPlayNext: () {},
                   onDismiss: () {},
-                  onExit: () {},
+                  onExit: useNativeApplePlayer() ? null : () {},
                   countdown: countdown,
                   countsDown: false,
                 )

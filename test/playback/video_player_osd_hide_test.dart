@@ -1243,6 +1243,34 @@ void main() {
     );
 
     testWidgets(
+      'on desktop, focusing the upper-right X and pressing Space or Enter dismisses Next Up without pausing or exiting',
+      (tester) async {
+        PlatformDetection.setTvMode(false);
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+        await mountOutroNextUp(tester);
+        manager.state.setPlaying(true);
+
+        final nextUp = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+        expect(nextUp.headerDismissFocusNode, isNotNull);
+
+        nextUp.headerDismissFocusNode!.requestFocus();
+        await tester.pump();
+        expect(nextUp.headerDismissFocusNode!.hasFocus, isTrue);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(NextUpOverlay), findsNothing);
+        expect(manager.finishedStopCalls, 0);
+        expect(manager.stopCalls, 0);
+        expect(manager.state.isPlaying, isTrue);
+        expect(find.byType(VideoPlayerScreen), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+
+    testWidgets(
       'playing next from Next Up during outro marks the episode watched and advances finished',
       (tester) async {
         final prefs = GetIt.instance<UserPreferences>();

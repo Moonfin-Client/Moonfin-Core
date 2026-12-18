@@ -284,6 +284,35 @@ void main() {
   );
 
   testWidgets(
+    'Next Up remote MoveUp focuses upper-right dismiss X and Select dismisses without stopping',
+    (tester) async {
+      await open(tester);
+      await showNextUp(tester);
+      expect(find.byType(NextUpOverlay), findsOneWidget);
+      final nextUp = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+      expect(nextUp.focusNode?.hasFocus, isTrue);
+
+      await tap(tester, 'MoveUp');
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(nextUp.headerDismissFocusNode?.hasFocus, isTrue);
+
+      await tap(tester, 'Select');
+      await tester.pump();
+
+      expect(find.byType(NextUpOverlay), findsNothing);
+      expect(manager.suppressAutoNext, isFalse);
+      expect(manager.advances, 0);
+      expect(manager.pauses, 0);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.windows,
+    }),
+  );
+
+  testWidgets(
     'Play and Pause from Now Playing reach the engine-backed Flutter player',
     (tester) async {
       const control = MethodChannel('moonfin/ios_aether_control');

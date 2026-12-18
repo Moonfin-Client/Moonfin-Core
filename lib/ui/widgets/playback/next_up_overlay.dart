@@ -32,6 +32,7 @@ class NextUpOverlay extends StatefulWidget {
   final VoidCallback? onTimeout;
   final FocusNode? focusNode;
   final FocusNode? dismissFocusNode;
+  final FocusNode? headerDismissFocusNode;
   final bool isMinimal;
 
   /// When the next episode airs, for the card shown when the library has no
@@ -60,6 +61,7 @@ class NextUpOverlay extends StatefulWidget {
     this.onTimeout,
     this.focusNode,
     this.dismissFocusNode,
+    this.headerDismissFocusNode,
     this.isMinimal = false,
     this.countdown,
     this.countsDown = true,
@@ -85,7 +87,8 @@ class NextUpOverlay extends StatefulWidget {
   }) : nextItem = null,
        imageUrl = null,
        onPlayNext = null,
-       onExit = null;
+       onExit = null,
+       headerDismissFocusNode = null;
 
   @override
   State<NextUpOverlay> createState() => _NextUpOverlayState();
@@ -98,6 +101,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
   AppLifecycleListener? _lifecycle;
   bool _playFocused = false;
   bool _dismissFocused = false;
+  bool _headerDismissFocused = false;
   bool _reminderSet = false;
   bool _reminderBusy = false;
 
@@ -281,27 +285,53 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     final headerDismissButton = showHeaderDismiss
         ? Material(
             type: MaterialType.transparency,
-            child: Tooltip(
-              message: l10n.dismiss,
-              child: InkWell(
-                onTap: widget.onDismiss,
-                customBorder: const CircleBorder(),
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(
-                    child: Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.close_rounded,
-                        size: 15,
-                        color: Colors.white,
+            child: Focus(
+              focusNode: widget.headerDismissFocusNode,
+              onFocusChange: (focused) {
+                if (_headerDismissFocused != focused) {
+                  setState(() => _headerDismissFocused = focused);
+                }
+              },
+              onKeyEvent: (_, event) {
+                if (event is KeyDownEvent &&
+                    (event.logicalKey == LogicalKeyboardKey.select ||
+                        event.logicalKey == LogicalKeyboardKey.enter ||
+                        event.logicalKey == LogicalKeyboardKey.space)) {
+                  widget.onDismiss();
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: Tooltip(
+                message: l10n.dismiss,
+                child: InkWell(
+                  onTap: widget.onDismiss,
+                  canRequestFocus: false,
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: _headerDismissFocused
+                              ? AppColorScheme.accent.withValues(alpha: 0.45)
+                              : Colors.black.withValues(alpha: 0.45),
+                          shape: BoxShape.circle,
+                          border: _headerDismissFocused
+                              ? Border.fromBorderSide(
+                                  ThemeRegistry.active.borders.focusBorder,
+                                )
+                              : null,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.close_rounded,
+                          size: 15,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -556,8 +586,12 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                             ),
                             const SizedBox(width: 10),
                           ],
-                          Focus(
-                            focusNode: closeFocusNode,
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: widget.isMinimal ? 110 : 130,
+                            ),
+                            child: Focus(
+                              focusNode: closeFocusNode,
                             onFocusChange: (focused) {
                               if (_dismissFocused != focused) {
                                 setState(() => _dismissFocused = focused);
@@ -608,6 +642,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                         l10n.exit,
                                         maxLines: 1,
                                         softWrap: false,
+                                        overflow: TextOverflow.ellipsis,
                                       )
                                     : const Icon(
                                         Icons.close_rounded,
@@ -615,6 +650,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                       ),
                               ),
                             ),
+                          ),
                           ),
                         ],
                       ),

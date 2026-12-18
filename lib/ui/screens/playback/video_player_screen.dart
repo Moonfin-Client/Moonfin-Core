@@ -515,6 +515,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final _tvNextUpDismissFocus = FocusNode(
     debugLabel: 'video_player_tv_next_up_dismiss',
   );
+  final _tvNextUpHeaderDismissFocus = FocusNode(
+    debugLabel: 'video_player_tv_next_up_header_dismiss',
+  );
   final _tvTransportFirstFocus = FocusNode(
     debugLabel: 'video_player_tv_transport_first',
   );
@@ -1293,6 +1296,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvSkipSegmentFocus.dispose();
     _tvNextUpPlayFocus.dispose();
     _tvNextUpDismissFocus.dispose();
+    _tvNextUpHeaderDismissFocus.dispose();
     _tvTransportFirstFocus.dispose();
     _primaryPlayFocus.dispose();
     _kidsHomeFocus.dispose();
@@ -2724,7 +2728,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   Future<void> _handleNextUpPlay() async {
-    if (_isNextUpAdvancing) return;
+    if (_isNextUpAdvancing || _isStopping) return;
     if (!_hasDistinctQueueNextItem()) {
       _handleNextUpCancel();
       return;
@@ -2752,6 +2756,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _handleNextUpCancel() {
+    if (_isNextUpAdvancing || _isStopping) return;
     _suppressBackNavigation(duration: const Duration(milliseconds: 500));
     _markCurrentItemPlayedForOutroSkip();
     setState(() {
@@ -3959,9 +3964,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (_showNextUp) {
         if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
           _tvNextUpDismissFocus.requestFocus();
+        } else if (event.logicalKey == LogicalKeyboardKey.arrowUp &&
+            _tvNextUpHeaderDismissFocus.context != null) {
+          _tvNextUpHeaderDismissFocus.requestFocus();
+        } else if (event.logicalKey == LogicalKeyboardKey.arrowDown &&
+            primaryFocus == _tvNextUpHeaderDismissFocus) {
+          _tvNextUpPlayFocus.requestFocus();
         } else if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
             (primaryFocus != _tvNextUpPlayFocus &&
-                primaryFocus != _tvNextUpDismissFocus)) {
+                primaryFocus != _tvNextUpDismissFocus &&
+                primaryFocus != _tvNextUpHeaderDismissFocus)) {
           _tvNextUpPlayFocus.requestFocus();
         } else if (event.logicalKey == LogicalKeyboardKey.select) {
           return KeyEventResult.ignored;
@@ -4007,7 +4019,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             }
             return KeyEventResult.handled;
           case LogicalKeyboardKey.arrowUp:
+            if (!PlatformDetection.isTV &&
+                _tvNextUpHeaderDismissFocus.context != null) {
+              _tvNextUpHeaderDismissFocus.requestFocus();
+            }
+            return KeyEventResult.handled;
           case LogicalKeyboardKey.arrowDown:
+            if (primaryFocus == _tvNextUpHeaderDismissFocus) {
+              _tvNextUpPlayFocus.requestFocus();
+            }
             return KeyEventResult.handled;
           default:
             break;
@@ -4620,6 +4640,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               : _handleNextUpCancel,
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
+                          headerDismissFocusNode: _tvNextUpHeaderDismissFocus,
                         )
                       else if (_showNextUp && _nextAirDate != null)
                         NextUpOverlay.airDate(
