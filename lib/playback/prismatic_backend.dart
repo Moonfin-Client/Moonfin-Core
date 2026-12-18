@@ -195,6 +195,7 @@ class PrismaticBackend implements PlayerBackend {
       case EngineEventKind.created ||
           EngineEventKind.cancelled ||
           EngineEventKind.seekSettled ||
+          EngineEventKind.expired ||
           null:
         break;
     }

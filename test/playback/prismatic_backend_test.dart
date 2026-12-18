@@ -48,6 +48,9 @@ class _FakeEngineApi implements EngineApi {
   void destroyMedia(int media) {}
 
   @override
+  void renewMedia(int media, HttpMediaSource? source) {}
+
+  @override
   void play(int media) => _paused = false;
 
   @override
