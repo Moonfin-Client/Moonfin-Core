@@ -19,6 +19,7 @@ class PrismaticBackend
     implements
         PlayerBackend,
         AwaitsStreamCredentials,
+        SavedAudioDelay,
         SecondarySubtitleBackend,
         SecondarySubtitleAppearanceBackend {
   PrismaticBackend(
@@ -60,6 +61,8 @@ class PrismaticBackend
   SubtitleStyle? _subtitleStyle;
   int _styleRequest = 0;
   double _secondDelay = 0;
+  double _audioDelaySeconds = 0;
+  double _volume = 100;
   double _secondOffset = 0;
   double? _secondFontSize;
   int? _secondColor;
@@ -177,6 +180,14 @@ class PrismaticBackend
         ?.toDouble();
     _secondColor = payload['secondarySubtitleTextColor'] as int?;
     _writeSubtitleDelay(engine);
+    _writeAudioDelay(engine);
+    _writeVolume(engine);
+    // A stereo mix wins over the channel limit, and a limit of 0 means none.
+    engine.setAudioChannels(
+      _prefs.get(UserPreferences.downmixToStereo)
+          ? 2
+          : _prefs.get(UserPreferences.maxAudioChannels),
+    );
     _writeSubtitleStyles(engine);
     await setSecondarySubtitle(
       embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
@@ -561,15 +572,39 @@ class PrismaticBackend
 
   @override
   Future<void> setVolume(double volume) async {
+    _volume = volume;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
-    engine.setVolume(volume);
+    _writeVolume(engine);
   }
+
+  /// The engine takes a gain, so the app's percent is cubed to make equal
+  /// steps of the slider sound like equal steps of loudness.
+  void _writeVolume(PrismaticController engine) {
+    final level = _volume / 100;
+    engine.setVolume(level * level * level);
+  }
+
+  /// The engine decodes every track it plays, so the passthrough delay never
+  /// applies.
+  @override
+  double get audioDelayBaseSeconds =>
+      _prefs.get(UserPreferences.audioDelayDecoded) / 1000.0;
 
   @override
   Future<void> setAudioDelay(double seconds) async {
-    // The engine has no audio delay to apply.
+    _audioDelaySeconds = seconds;
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    _writeAudioDelay(engine);
   }
+
+  void _writeAudioDelay(PrismaticController engine) => engine.setAudioDelay(
+    Duration(
+      microseconds: ((_audioDelaySeconds + audioDelayBaseSeconds) * 1e6)
+          .round(),
+    ),
+  );
 
   @override
   Future<void> setSubtitleDelay(double seconds) async {
@@ -765,9 +800,8 @@ class PrismaticBackend
   @override
   Duration get maxSeekLatency => const Duration(seconds: 8);
 
-  // The engine rebuilds its audio converter on every rate write.
   @override
-  bool get supportsSmoothRateChange => false;
+  bool get supportsSmoothRateChange => true;
 
   @override
   LetterboxCropper get letterboxCropper => const UnsupportedLetterboxCropper();

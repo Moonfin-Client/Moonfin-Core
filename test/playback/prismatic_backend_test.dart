@@ -33,6 +33,9 @@ class _FakeEngineApi implements EngineApi {
   int? lastPush;
   int subtitleTrack = -1;
   int subtitleDelayUs = 0;
+  int audioDelayUs = 0;
+  int audioChannels = -1;
+  double volume = 1;
   SubtitleStyle? subtitleStyle;
   final List<MediaSource> subtitleFiles = [];
   int secondSubtitleTrack = -1;
@@ -86,7 +89,7 @@ class _FakeEngineApi implements EngineApi {
   void stop(int media) => _paused = true;
 
   @override
-  void setVolume(int media, double volume) {}
+  void setVolume(int media, double volume) => this.volume = volume;
 
   @override
   void setRate(int media, double rate) => _rate = rate <= 0 ? 1.0 : rate;
@@ -108,6 +111,12 @@ class _FakeEngineApi implements EngineApi {
   @override
   void openSubtitle(int media, MediaSource source, {bool second = false}) =>
       (second ? secondSubtitleFiles : subtitleFiles).add(source);
+
+  @override
+  void setAudioDelay(int media, int delayUs) => audioDelayUs = delayUs;
+
+  @override
+  void setAudioChannels(int media, int max) => audioChannels = max;
 
   @override
   void setSubtitleDelay(int media, int delayUs, {bool second = false}) =>
@@ -193,9 +202,12 @@ void main() {
         .setMockMethodCallHandler(_textureChannel, null);
   });
 
-  Future<PrismaticBackend> makeBackend(PrismaticController controller) async {
+  Future<PrismaticBackend> makeBackend(
+    PrismaticController controller, {
+    UserPreferences? prefs,
+  }) async {
     return PrismaticBackend(
-      await testPrefs(),
+      prefs ?? await testPrefs(),
       ({bool useProgressiveTranscode = false}) => const {'Name': 'other'},
       controller: controller,
     );
@@ -577,6 +589,45 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     expect(kinds, ['network', 'source_refused']);
+  });
+
+  test('the volume percent reaches the engine as a gain', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.setVolume(50);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.volume, 0.125);
+    await backend.setVolume(100);
+    expect(api.volume, 1);
+    await backend.setVolume(0);
+    expect(api.volume, 0);
+  });
+
+  test('the audio delay is added to the saved one', () async {
+    final prefs = await testPrefs();
+    await prefs.set(UserPreferences.audioDelayDecoded, 80);
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    await backend.setAudioDelay(-0.2);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.audioDelayUs, -120000);
+    await backend.setAudioDelay(0.5);
+    expect(api.audioDelayUs, 580000);
+    expect(backend.audioDelayBaseSeconds, 0.08);
+  });
+
+  test('the stereo mix setting wins over the channel limit', () async {
+    final prefs = await testPrefs();
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.audioChannels, 0);
+    await prefs.set(UserPreferences.maxAudioChannels, 6);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.audioChannels, 6);
+    await prefs.set(UserPreferences.downmixToStereo, true);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.audioChannels, 2);
   });
 
   test('playback speed mirrors the engine rate reset', () async {
