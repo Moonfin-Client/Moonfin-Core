@@ -24,7 +24,6 @@ class PrismaticBackend implements PlayerBackend {
   Completer<void>? _tracksReady;
 
   double _rate = 1.0;
-  int? _pendingAudioTrack;
   bool _firstPresented = false;
   bool _stalled = false;
   bool _ended = false;
@@ -126,6 +125,7 @@ class PrismaticBackend implements PlayerBackend {
           : const Size(16, 9),
     );
     final headers = payload['headers'];
+    final track = payload['audioStreamIndex'];
     engine.open(
       _isRemote(url)
           ? _httpSource(
@@ -135,11 +135,10 @@ class PrismaticBackend implements PlayerBackend {
           : LocalMediaSource(_localPath(url)),
       videoSink: (texture: handle.texture, push: handle.push),
       start: startPosition,
+      audioTrack: track is int ? track : -1,
     );
     _events = engine.events.listen(_onEvent);
     _startPump();
-    final track = payload['audioStreamIndex'];
-    _pendingAudioTrack = track is int && track >= 0 ? track : null;
     _buffering.add(true);
     if (payload['autoPlay'] != false) engine.play();
   }
@@ -209,7 +208,6 @@ class PrismaticBackend implements PlayerBackend {
     _events?.cancel();
     _events = null;
     _tracksReady = Completer<void>();
-    _pendingAudioTrack = null;
     _firstPresented = false;
     _stalled = false;
     _ended = false;
@@ -225,11 +223,6 @@ class PrismaticBackend implements PlayerBackend {
       case EngineEventKind.opened:
         _duration.add(engine?.duration ?? Duration.zero);
         _buffer.add(Duration.zero);
-        final track = _pendingAudioTrack;
-        if (track != null) {
-          engine?.selectAudioTrack(track);
-        }
-        _pendingAudioTrack = null;
         final ready = _tracksReady;
         if (ready != null && !ready.isCompleted) ready.complete();
       case EngineEventKind.firstPresented:

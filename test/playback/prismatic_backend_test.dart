@@ -20,6 +20,7 @@ class _FakeEngineApi implements EngineApi {
   final List<EngineEvent> _queued = [];
 
   MediaSource? lastSource;
+  int trackSwitches = 0;
   final List<HttpMediaSource?> renewed = [];
   int? lastTexture;
   int? lastPush;
@@ -40,8 +41,9 @@ class _FakeEngineApi implements EngineApi {
   void shutdown() {}
 
   @override
-  int openMedia(MediaSource source, {int startUs = 0}) {
+  int openMedia(MediaSource source, {int startUs = 0, int audioTrack = -1}) {
     lastSource = source;
+    _selectedTrack = audioTrack;
     _paused = false;
     _positionUs = startUs;
     return _nextMedia++;
@@ -75,7 +77,10 @@ class _FakeEngineApi implements EngineApi {
   void setRate(int media, double rate) => _rate = rate <= 0 ? 1.0 : rate;
 
   @override
-  void selectAudioTrack(int media, int index) => _selectedTrack = index;
+  void selectAudioTrack(int media, int index) {
+    _selectedTrack = index;
+    trackSwitches++;
+  }
 
   @override
   List<EngineEvent> pumpEvents(int media) {
@@ -384,7 +389,7 @@ void main() {
     expect(taps, 1);
   });
 
-  test('opened publishes duration, readies tracks and selects the audio track', () async {
+  test('play opens on the audio track, and opened publishes duration and readies tracks', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
     final durations = <Duration>[];
@@ -398,11 +403,12 @@ void main() {
         {'Type': 'Audio', 'Index': 2},
       ],
     });
+    // The engine matches the container's stream index, same as the server's.
+    expect(api.audioTrack(1), 2);
     api.queue(EngineEventKind.opened);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(durations, [const Duration(seconds: 12)]);
-    // The engine matches the container's stream index, same as the server's.
-    expect(api.audioTrack(1), 2);
+    expect(api.trackSwitches, 0);
     await backend
         .waitForTracksReady()
         .timeout(const Duration(seconds: 1));
