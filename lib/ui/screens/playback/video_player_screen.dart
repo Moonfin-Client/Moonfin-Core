@@ -2992,10 +2992,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
     await _restoreSystemUiForExit();
     if (mounted) {
-      if (!identical(_queue.currentItem, exitingItem)) {
-        _completionFinishedEpisode = null;
-        _completionNextEpisode = null;
-      }
+      _clearStaleCompletionTarget();
       _dismissTopOverlayRouteIfAny();
       setState(() {
         _readyToPop = true;
@@ -3067,12 +3064,17 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
   }
 
-  void _popPlayerRoute() {
-    if (_completionNavigated) return;
-    if (!identical(_queue.currentItem, _exitingItem)) {
+  void _clearStaleCompletionTarget() {
+    final current = _queue.currentItem;
+    if (current != null && !identical(current, _exitingItem)) {
       _completionFinishedEpisode = null;
       _completionNextEpisode = null;
     }
+  }
+
+  void _popPlayerRoute() {
+    if (_completionNavigated) return;
+    _clearStaleCompletionTarget();
     // Newer Android sends the system back before the key up reaches here, and
     // that back has already popped the player.
     final alreadyPopped = ModalRoute.of(context)?.isCurrent == false;
@@ -4405,10 +4407,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       canPop: _readyToPop,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
-          if (!identical(_queue.currentItem, _exitingItem)) {
-            _completionFinishedEpisode = null;
-            _completionNextEpisode = null;
-          }
+          _clearStaleCompletionTarget();
           if (_readyToPop &&
               !_completionNavigated &&
               _completionNextEpisode != null &&
