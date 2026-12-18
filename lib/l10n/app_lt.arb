@@ -13116,5 +13116,9 @@
     "setupNavbarStyleQuestion": "Kaip turėtų atrodyti apatinė juosta?",
     "@setupNavbarStyleQuestion": {
         "description": "Setup question asking which style the bottom navigation bar should use"
+    },
+    "setupNavbarLeftHint": "Siaura piktogramų juosta kairėje pusėje.",
+    "@setupNavbarLeftHint": {
+        "description": "What the Left Sidebar navigation position gives you"
     }
 }
