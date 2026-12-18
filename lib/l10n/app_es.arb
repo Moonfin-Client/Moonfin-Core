@@ -14890,5 +14890,6 @@
     "@showDownloadsButton": {
         "description": "Setting for showing downloads button"
     },
-    "adminLiveTvTabSources": "Sintonizadores y Guía"
+    "adminLiveTvTabSources": "Sintonizadores y Guía",
+    "adminLiveTvAddTuner": "Añadir dispositivo sintonizador"
 }
