@@ -14889,5 +14889,6 @@
     "showDownloadsButton": "Mostrar Botón de Descargas",
     "@showDownloadsButton": {
         "description": "Setting for showing downloads button"
-    }
+    },
+    "adminLiveTvTabSources": "Sintonizadores y Guía"
 }
