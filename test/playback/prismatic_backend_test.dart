@@ -37,10 +37,10 @@ class _FakeEngineApi implements EngineApi {
   void shutdown() {}
 
   @override
-  int openMedia(MediaSource source) {
+  int openMedia(MediaSource source, {int startUs = 0}) {
     lastSource = source;
     _paused = false;
-    _positionUs = 0;
+    _positionUs = startUs;
     return _nextMedia++;
   }
 
@@ -57,7 +57,10 @@ class _FakeEngineApi implements EngineApi {
   void pause(int media) => _paused = true;
 
   @override
-  void seek(int media, int targetUs) => _positionUs = targetUs;
+  int seek(int media, int targetUs) {
+    _positionUs = targetUs;
+    return 0;
+  }
 
   @override
   void stop(int media) => _paused = true;
@@ -353,6 +356,16 @@ void main() {
       throwsUnsupportedError,
     );
     await backend.waitForEmbeddedSubtitleCount(0);
+  });
+
+  test('play starts at the requested position', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play(
+      {'url': '/media/pulse.mp4'},
+      startPosition: const Duration(seconds: 42),
+    );
+    expect(backend.position, const Duration(seconds: 42));
   });
 
   test('position and seek map through the engine timeline', () async {

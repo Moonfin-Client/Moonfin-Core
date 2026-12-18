@@ -108,6 +108,7 @@ class PrismaticBackend implements PlayerBackend {
     engine.open(
       LocalMediaSource(_localPath(url)),
       videoSink: (texture: handle.texture, push: handle.push),
+      start: startPosition,
     );
     _events = engine.events.listen(_onEvent);
     _startPump();
