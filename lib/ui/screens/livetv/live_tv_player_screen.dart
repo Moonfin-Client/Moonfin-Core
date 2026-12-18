@@ -108,6 +108,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   bool _isStopping = false;
   bool _isSwitching = false;
   bool _isGuidePickerOpen = false;
+  bool _filterPanelOpen = false;
   final _guideBackController = LiveTvGuideBackController();
   bool _isCarouselOpen = false;
   int _carouselSelectionRevision = 0;
@@ -1839,7 +1840,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
 
   void _closeGuideOverlay() {
     if (!_isGuidePickerOpen) return;
-    setState(() => _isGuidePickerOpen = false);
+    setState(() {
+      _isGuidePickerOpen = false;
+      _filterPanelOpen = false;
+    });
     _applyPlayerDisplayMode();
     _suppressBackNavigation();
     if (_infoVisible) {
@@ -2198,32 +2202,39 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                   }
                 }
               },
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _buildVideoSurface(),
-                  _buildBufferingIndicator(),
-                  _buildReconnectingOverlay(),
-                  if (PlatformDetection.isMobile) _buildBrightnessOverlay(),
-                  if (PlatformDetection.isMobile) _buildVolumeOverlay(),
-                  if (_isGuidePickerOpen) _buildGuideOverlay(),
-                  if (_isCarouselOpen) _buildChannelCarouselOverlay(),
-                  if (_infoVisible &&
-                      !_isGuidePickerOpen &&
-                      !_isCarouselOpen) ...[
-                    const Positioned.fill(
-                      child: IgnorePointer(
-                        child: ColoredBox(color: Color(0x4D000000)),
-                      ),
-                    ),
-                    _buildTopOverlay(),
-                    _buildBottomOverlay(),
-                  ],
-                  if (_channelFailed &&
-                      !_isGuidePickerOpen &&
-                      !_isCarouselOpen)
-                    _buildChannelFailedCard(),
-                ],
+              child: ClipRect(
+                child: Transform.translate(
+                  offset: _filterPanelOpen
+                      ? LiveTvGuideScreen.filterPanelOffset(context)
+                      : Offset.zero,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _buildVideoSurface(),
+                      _buildBufferingIndicator(),
+                      _buildReconnectingOverlay(),
+                      if (PlatformDetection.isMobile) _buildBrightnessOverlay(),
+                      if (PlatformDetection.isMobile) _buildVolumeOverlay(),
+                      if (_isGuidePickerOpen) _buildGuideOverlay(),
+                      if (_isCarouselOpen) _buildChannelCarouselOverlay(),
+                      if (_infoVisible &&
+                          !_isGuidePickerOpen &&
+                          !_isCarouselOpen) ...[
+                        const Positioned.fill(
+                          child: IgnorePointer(
+                            child: ColoredBox(color: Color(0x4D000000)),
+                          ),
+                        ),
+                        _buildTopOverlay(),
+                        _buildBottomOverlay(),
+                      ],
+                      if (_channelFailed &&
+                          !_isGuidePickerOpen &&
+                          !_isCarouselOpen)
+                        _buildChannelFailedCard(),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -2238,10 +2249,15 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   // matching intact.
   Rect _videoRect(Size size) {
     if (_isGuidePickerOpen) {
-      return const Rect.fromLTWH(
-        LiveTvGuideScreen.miniPlayerVideoLeft,
+      final inset = LiveTvGuideScreen.miniPlayerVideoLeft;
+      const width = LiveTvGuideScreen.miniPlayerVideoWidth;
+      final left = Directionality.of(context) == TextDirection.rtl
+          ? size.width - inset - width
+          : inset;
+      return Rect.fromLTWH(
+        left,
         LiveTvGuideScreen.miniPlayerVideoTop,
-        LiveTvGuideScreen.miniPlayerVideoWidth,
+        width,
         LiveTvGuideScreen.miniPlayerVideoHeight,
       );
     }
@@ -2311,6 +2327,8 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         miniPlayerMode: true,
         currentChannel: _currentChannel,
         onChannelSelected: _onGuideChannelSelected,
+        canOpenFilterPicker: () => !_isStopping,
+        onFilterPanelChanged: (open) => setState(() => _filterPanelOpen = open),
         onClose: _closeGuideOverlay,
         onOpenRecordings: _openRecordings,
         backController: _guideBackController,
