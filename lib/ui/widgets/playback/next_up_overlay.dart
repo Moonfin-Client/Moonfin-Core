@@ -32,7 +32,6 @@ class NextUpOverlay extends StatefulWidget {
   final VoidCallback? onTimeout;
   final FocusNode? focusNode;
   final FocusNode? dismissFocusNode;
-  final FocusNode? headerDismissFocusNode;
   final bool isMinimal;
 
   /// When the next episode airs, for the card shown when the library has no
@@ -61,7 +60,6 @@ class NextUpOverlay extends StatefulWidget {
     this.onTimeout,
     this.focusNode,
     this.dismissFocusNode,
-    this.headerDismissFocusNode,
     this.isMinimal = false,
     this.countdown,
     this.countsDown = true,
@@ -87,8 +85,7 @@ class NextUpOverlay extends StatefulWidget {
   }) : nextItem = null,
        imageUrl = null,
        onPlayNext = null,
-       onExit = null,
-       headerDismissFocusNode = null;
+       onExit = null;
 
   @override
   State<NextUpOverlay> createState() => _NextUpOverlayState();
@@ -101,7 +98,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
   AppLifecycleListener? _lifecycle;
   bool _playFocused = false;
   bool _dismissFocused = false;
-  bool _headerDismissFocused = false;
+  bool _exitFocused = false;
   bool _reminderSet = false;
   bool _reminderBusy = false;
 
@@ -281,56 +278,59 @@ class _NextUpOverlayState extends State<NextUpOverlay>
       overflow: TextOverflow.ellipsis,
     );
 
-    final showHeaderDismiss = widget.onExit != null && !PlatformDetection.isTV;
-    final headerDismissButton = showHeaderDismiss
-        ? Material(
-            type: MaterialType.transparency,
-            child: Focus(
-              focusNode: widget.headerDismissFocusNode,
-              onFocusChange: (focused) {
-                if (_headerDismissFocused != focused) {
-                  setState(() => _headerDismissFocused = focused);
-                }
-              },
-              onKeyEvent: (_, event) {
-                if (event is KeyDownEvent &&
-                    (event.logicalKey == LogicalKeyboardKey.select ||
-                        event.logicalKey == LogicalKeyboardKey.enter ||
-                        event.logicalKey == LogicalKeyboardKey.space)) {
-                  widget.onDismiss();
-                  return KeyEventResult.handled;
-                }
-                return KeyEventResult.ignored;
-              },
-              child: Tooltip(
-                message: l10n.dismiss,
-                child: InkWell(
-                  onTap: widget.onDismiss,
-                  canRequestFocus: false,
-                  customBorder: const CircleBorder(),
-                  child: SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: Center(
-                      child: Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: _headerDismissFocused
-                              ? AppColorScheme.accent.withValues(alpha: 0.45)
-                              : Colors.black.withValues(alpha: 0.45),
-                          shape: BoxShape.circle,
-                          border: _headerDismissFocused
-                              ? Border.fromBorderSide(
-                                  ThemeRegistry.active.borders.focusBorder,
-                                )
-                              : null,
-                        ),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.close_rounded,
-                          size: 15,
-                          color: Colors.white,
+    final exitButton = widget.onExit != null
+        ? Focus(
+            onFocusChange: (focused) {
+              if (_exitFocused != focused) {
+                setState(() => _exitFocused = focused);
+              }
+            },
+            onKeyEvent: (_, event) {
+              if (event is KeyDownEvent &&
+                  (event.logicalKey == LogicalKeyboardKey.select ||
+                      event.logicalKey == LogicalKeyboardKey.enter ||
+                      event.logicalKey == LogicalKeyboardKey.space)) {
+                widget.onExit!();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: Tooltip(
+              message: l10n.exit,
+              excludeFromSemantics: true,
+              child: Semantics(
+                button: true,
+                label: l10n.exit,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: widget.onExit,
+                    canRequestFocus: false,
+                    customBorder: const CircleBorder(),
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Center(
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _exitFocused
+                                ? AppColorScheme.accent
+                                : Colors.black.withValues(alpha: 0.45),
+                            border: _exitFocused
+                                ? Border.fromBorderSide(
+                                    ThemeRegistry.active.borders.focusBorder,
+                                  )
+                                : null,
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.arrow_back_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -343,17 +343,24 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 
     final headerRow = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Flexible(child: eyebrow),
-        if (countdownText != null || headerDismissButton != null) ...[
-          const SizedBox(width: 8),
-          Row(
+        Flexible(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ?countdownText,
-              ?headerDismissButton,
+              if (exitButton != null) ...[
+                exitButton,
+                const SizedBox(width: 2),
+              ],
+              Flexible(child: eyebrow),
             ],
           ),
+        ),
+        if (countdownText != null) ...[
+          const SizedBox(width: 8),
+          countdownText,
         ],
       ],
     );
@@ -387,8 +394,6 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 
     final hasPrimary = item != null || widget.reminder != null;
     final primaryAction = item != null ? widget.onPlayNext! : _toggleReminder;
-    final secondaryAction = widget.onExit ?? widget.onDismiss;
-    final showExitLabel = widget.onExit != null;
     // A lone close button takes the primary node, which is the one the player
     // focuses when the card comes up.
     final closeFocusNode = hasPrimary
@@ -468,10 +473,11 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: 14,
-                        top: showHeaderDismiss ? 3 : 12,
-                        right: showHeaderDismiss ? 5 : 14,
+                      Positioned.directional(
+                        textDirection: Directionality.of(context),
+                        start: exitButton != null ? 8 : 14,
+                        top: exitButton != null ? 6 : 12,
+                        end: 14,
                         child: headerRow,
                       ),
                       Positioned(
@@ -482,34 +488,15 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                       ),
                     ],
                   ),
-                if (!hasThumb && showHeaderDismiss)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      widget.isMinimal ? 10 : 14,
-                      widget.isMinimal ? 1 : 5,
-                      widget.isMinimal ? 1 : 5,
-                      0,
-                    ),
-                    child: headerRow,
-                  ),
                 Padding(
-                  padding: !hasThumb && showHeaderDismiss
-                      ? EdgeInsets.fromLTRB(
-                          widget.isMinimal ? 10 : 14,
-                          0,
-                          widget.isMinimal ? 10 : 14,
-                          widget.isMinimal ? 10 : 14,
-                        )
-                      : EdgeInsets.all(widget.isMinimal ? 10 : 14),
+                  padding: EdgeInsets.all(widget.isMinimal ? 10 : 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!hasThumb) ...[
-                        if (!showHeaderDismiss) ...[
-                          headerRow,
-                          SizedBox(height: widget.isMinimal ? 6 : 8),
-                        ],
+                        headerRow,
+                        SizedBox(height: widget.isMinimal ? 6 : 8),
                         titleBlock,
                         SizedBox(height: widget.isMinimal ? 10 : 14),
                       ],
@@ -587,16 +574,12 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                           size: 20,
                                         ),
                                       const SizedBox(width: 9),
-                                      Flexible(
-                                        child: Text(
-                                          item != null
-                                              ? l10n.playNext
-                                              : _reminderSet
-                                              ? l10n.calendarReminderSet
-                                              : l10n.calendarRemindMe,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
+                                      Text(
+                                        item != null
+                                            ? l10n.playNext
+                                            : _reminderSet
+                                            ? l10n.calendarReminderSet
+                                            : l10n.calendarRemindMe,
                                       ),
                                     ],
                                   ),
@@ -605,12 +588,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                             ),
                             const SizedBox(width: 10),
                           ],
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: widget.isMinimal ? 110 : 130,
-                            ),
-                            child: Focus(
-                              focusNode: closeFocusNode,
+                          Focus(
+                            focusNode: closeFocusNode,
                             onFocusChange: (focused) {
                               if (_dismissFocused != focused) {
                                 setState(() => _dismissFocused = focused);
@@ -622,15 +601,15 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                           LogicalKeyboardKey.select ||
                                       event.logicalKey ==
                                           LogicalKeyboardKey.enter)) {
-                                secondaryAction();
+                                widget.onDismiss();
                                 return KeyEventResult.handled;
                               }
                               return KeyEventResult.ignored;
                             },
                             child: Tooltip(
-                              message: showExitLabel ? l10n.exit : l10n.close,
+                              message: l10n.close,
                               child: OutlinedButton(
-                                onPressed: secondaryAction,
+                                onPressed: widget.onDismiss,
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   backgroundColor: _dismissFocused
@@ -641,35 +620,20 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                   side: _dismissFocused
                                       ? ThemeRegistry.active.borders.focusBorder
                                       : ThemeRegistry.active.borders.chipBorder,
-                                  padding: showExitLabel
-                                      ? EdgeInsets.symmetric(
-                                          vertical: widget.isMinimal ? 8 : 11,
-                                          horizontal: widget.isMinimal
-                                              ? 12
-                                              : 16,
-                                        )
-                                      : EdgeInsets.all(
-                                          widget.isMinimal ? 8 : 11,
-                                        ),
+                                  padding: EdgeInsets.all(
+                                    widget.isMinimal ? 8 : 11,
+                                  ),
                                   minimumSize: const Size(44, 44),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: AppRadius.circular(12),
                                   ),
                                 ),
-                                child: showExitLabel
-                                    ? Text(
-                                        l10n.exit,
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow: TextOverflow.ellipsis,
-                                      )
-                                    : const Icon(
-                                        Icons.close_rounded,
-                                        size: 20,
-                                      ),
+                                child: const Icon(
+                                  Icons.close_rounded,
+                                  size: 20,
+                                ),
                               ),
                             ),
-                          ),
                           ),
                         ],
                       ),
