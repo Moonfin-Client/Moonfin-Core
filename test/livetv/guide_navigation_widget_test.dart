@@ -580,6 +580,29 @@ void main() {
     });
   }
 
+  testTvGuide('mini-player Up and Down navigate through the active filter', (tester) async {
+    stubLocalGroup();
+    await pumpGuide(tester, miniPlayerMode: true, currentStation: 0, initialFilter: local);
+
+    await press(tester, LogicalKeyboardKey.arrowUp, from: 'GuideChannel:0', to: 'GuideBrowse');
+    await press(tester, LogicalKeyboardKey.arrowUp, to: 'GuideMiniPlayer');
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(picker, findsOneWidget);
+    await press(tester, LogicalKeyboardKey.escape, to: 'GuideMiniPlayer');
+    expect(picker, findsNothing);
+    await press(tester, LogicalKeyboardKey.arrowDown, to: 'GuideBrowse');
+    await press(tester, LogicalKeyboardKey.select);
+    expect(picker, findsOneWidget);
+    await closePicker(tester);
+    await press(tester, LogicalKeyboardKey.arrowDown, from: 'GuideBrowse', to: 'GuideChannel:0');
+
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(picker, findsOneWidget);
+    await closePicker(tester);
+
+    await press(tester, LogicalKeyboardKey.arrowUp, from: 'GuideProgramRow0:0', to: 'GuideBrowse');
+  });
+
   testTvGuide('mini-player Down reaches Browse while the first listings page loads', (tester) async {
     stubLocalGroup();
     final listings = Completer<void>();
@@ -598,7 +621,7 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown, to: 'GuideChannel:0');
   });
 
-  testTvGuide('Down from the mini-player reaches Guide Retry', (tester) async {
+  testTvGuide('Down from the mini-player reaches Guide Retry via Browse', (tester) async {
     when(() => liveTvApi.getChannels(
       sortBy: any(named: 'sortBy'),
       sortOrder: any(named: 'sortOrder'),
@@ -608,7 +631,9 @@ void main() {
       addCurrentProgram: false,
     )).thenAnswer((_) async => throw TimeoutException('channel lineup'));
     await pumpGuide(tester, miniPlayerMode: true);
-    await press(tester, LogicalKeyboardKey.arrowDown, from: 'GuideMiniPlayer', to: 'GuideErrorRetry');
+    await press(tester, LogicalKeyboardKey.arrowDown, from: 'GuideMiniPlayer', to: 'GuideBrowse');
+    await press(tester, LogicalKeyboardKey.arrowDown, to: 'GuideErrorRetry');
+    await press(tester, LogicalKeyboardKey.arrowUp, to: 'GuideBrowse');
   });
 
   testTvGuide('Down retries a category page that failed after closing Browse', (tester) async {

@@ -1144,7 +1144,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// UP out of the grid or channel column.
   void _focusAboveGrid() {
     if (widget.miniPlayerMode) {
-      _focusMiniPlayer();
+      if (PlatformDetection.isTV && _browseFocus.context?.mounted == true) {
+        _focusFilterRail();
+      } else {
+        _focusMiniPlayer();
+      }
       return;
     }
     // Compact phone search hides the window controls.
@@ -2896,13 +2900,14 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         if (key.isTowardStart(_timelineDirection) &&
             _browseFocus.context?.mounted == true) {
           _onNavigationKey();
-          _focusFilterRail();
+          unawaited(_openFilterPicker());
           return KeyEventResult.handled;
         }
         if (key.isDownKey) {
           _onNavigationKey();
-          if (_vm.state != GuideState.error &&
-              (_vm.state == GuideState.loading || _vm.filteredChannels.isEmpty)) {
+          if ((PlatformDetection.isTV && _browseFocus.context?.mounted == true) ||
+              (_vm.state != GuideState.error &&
+                  (_vm.state == GuideState.loading || _vm.filteredChannels.isEmpty))) {
             _browseFocus.requestFocus();
           } else {
             _focusLastChannelRow();
