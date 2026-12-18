@@ -9872,7 +9872,7 @@
     "@setupNavbarQuestion": {
         "description": "Setup question asking where the navigation bar should sit"
     },
-    "setupCurrent": "Dabar",
+    "setupCurrent": "Dabartinis",
     "@setupCurrent": {
         "description": "Tag beside the option that is chosen right now in a setup wizard list"
     },
