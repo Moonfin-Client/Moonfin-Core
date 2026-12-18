@@ -1,5 +1,10 @@
 import 'package:dio/dio.dart';
 
+/// Opts a request into the same redirect restrictions as a protected client.
+/// Set [Options.followRedirects] to false on the initial request so the
+/// interceptor can evaluate each redirect.
+const sameOriginRedirectsOnly = 'sameOriginRedirectsOnly';
+
 /// Interceptor that follows HTTP redirects (301, 302, 307, 308) for all
 /// request methods including POST/PUT, which Dart's HttpClient does not
 /// follow automatically.
@@ -19,28 +24,47 @@ Interceptor redirectInterceptor(Dio dio, {bool sameOriginOnly = false}) {
               statusCode == 302 ||
               statusCode == 307 ||
               statusCode == 308)) {
-        final depth =
-            (error.requestOptions.extra['_redirectDepth'] as int?) ?? 0;
+        final request = error.requestOptions;
+        final depth = (request.extra['_redirectDepth'] as int?) ?? 0;
         if (depth >= 5) return handler.next(error);
-        final location = error.response?.headers.value('location');
+        final guardedRequest = request.extra[sameOriginRedirectsOnly] == true;
+        final location = guardedRequest
+            ? error.response?.headers['location']?.singleOrNull
+            : error.response?.headers.value('location');
         if (location != null && location.isNotEmpty) {
-          final redirectUri = error.requestOptions.uri.resolve(location);
-          if (sameOriginOnly &&
-              !isSameOriginRedirect(error.requestOptions.uri, redirectUri)) {
+          final Uri redirectUri;
+          try {
+            redirectUri = request.uri.resolve(location);
+            if ((sameOriginOnly || guardedRequest) &&
+                !isSameOriginRedirect(request.uri, redirectUri)) {
+              return handler.next(error);
+            }
+          } on FormatException {
+            if (!guardedRequest) rethrow;
             return handler.next(error);
           }
+          final extra = {...request.extra, '_redirectDepth': depth + 1};
           try {
+            if (guardedRequest) {
+              // Keep this request's timeout and check each redirect ourselves.
+              final response = await dio.fetch(
+                request.copyWith(
+                  path: redirectUri.toString(),
+                  queryParameters: <String, dynamic>{},
+                  extra: extra,
+                  followRedirects: false,
+                ),
+              );
+              return handler.resolve(response);
+            }
             final response = await dio.request(
               redirectUri.toString(),
-              data: error.requestOptions.data,
-              queryParameters: error.requestOptions.queryParameters,
+              data: request.data,
+              queryParameters: request.queryParameters,
               options: Options(
-                method: error.requestOptions.method,
-                headers: error.requestOptions.headers,
-                extra: {
-                  ...error.requestOptions.extra,
-                  '_redirectDepth': depth + 1,
-                },
+                method: request.method,
+                headers: request.headers,
+                extra: extra,
               ),
             );
             return handler.resolve(response);
