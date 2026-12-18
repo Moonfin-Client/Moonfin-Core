@@ -30,6 +30,10 @@ class _FakeEngineApi implements EngineApi {
   final List<HttpMediaSource?> renewed = [];
   int? lastTexture;
   int? lastPush;
+  int subtitleTrack = -1;
+  int subtitleDelayUs = 0;
+  SubtitleStyle? subtitleStyle;
+  final List<MediaSource> subtitleFiles = [];
 
   double get rate => _rate;
 
@@ -87,6 +91,19 @@ class _FakeEngineApi implements EngineApi {
     _selectedTrack = index;
     trackSwitches++;
   }
+
+  @override
+  void selectSubtitleTrack(int media, int index) => subtitleTrack = index;
+
+  @override
+  void openSubtitle(int media, MediaSource source) => subtitleFiles.add(source);
+
+  @override
+  void setSubtitleDelay(int media, int delayUs) => subtitleDelayUs = delayUs;
+
+  @override
+  void setSubtitleStyle(int media, SubtitleStyle style) =>
+      subtitleStyle = style;
 
   @override
   List<EngineEvent> pumpEvents(int media) {
@@ -228,7 +245,7 @@ void main() {
           {'Type': 'Subtitle', 'Index': 1},
         ]),
       ),
-      isFalse,
+      isTrue,
     );
     expect(
       PrismaticBackend.canPlay(
@@ -238,7 +255,7 @@ void main() {
           ],
         ),
       ),
-      isFalse,
+      isTrue,
     );
     expect(PrismaticBackend.refusal(resolution()), isNull);
     expect(
@@ -541,26 +558,116 @@ void main() {
     expect(api.rate, 1.0);
   });
 
-  test('subtitle routes fail loudly instead of pretending', () async {
+  test('an embedded subtitle track is picked by its place', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
-    await expectLater(
-      backend.play({
-        'url': '/media/x.mkv',
-        'selectedExternalSubtitleUrl': '/x.srt',
-      }),
-      throwsUnsupportedError,
+    await backend.play({'url': '/media/x.mkv'});
+    await backend.waitForEmbeddedSubtitleCount(2);
+    await backend.setSubtitleTrack(2);
+    expect(api.subtitleTrack, 1);
+    await backend.disableSubtitleTrack();
+    expect(api.subtitleTrack, -1);
+  });
+
+  test('a subtitle file is opened from where it is', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({
+      'url': 'https://host/x.mkv',
+      'headers': {'Authorization': 'secret'},
+    });
+    await backend.addExternalSubtitle('https://host/x.srt');
+    expect(api.subtitleFiles, isEmpty);
+
+    Future<MediaSource> pick(String url) async {
+      await backend.setSubtitleTrack(
+        3,
+        isExternalSubtitle: true,
+        externalSubtitleUrl: url,
+      );
+      return api.subtitleFiles.last;
+    }
+
+    final same = await pick('https://host/x.srt') as HttpMediaSource;
+    expect(same.url, 'https://host/x.srt');
+    expect(same.headers, {'Authorization': 'secret'});
+    final other = await pick('https://elsewhere/x.srt') as HttpMediaSource;
+    expect(other.headers, isEmpty);
+    final local = await pick('/downloads/x_sub_2.srt') as LocalMediaSource;
+    expect(local.path, '/downloads/x_sub_2.srt');
+
+    await backend.setSubtitleTrack(3, isExternalSubtitle: true);
+    expect(api.subtitleFiles, hasLength(3));
+    expect(api.subtitleTrack, -1);
+  });
+
+  test('the subtitle delay and style carry into the next stream', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/x.mkv', 'subtitleDelaySessionId': 1});
+    await backend.setSubtitleDelay(-0.25);
+    await backend.configureSubtitleStyle(
+      fontSize: 24,
+      textColor: 0xFFFFFF00,
+      fontWeight: 700,
     );
-    await expectLater(backend.setSubtitleTrack(1), throwsUnsupportedError);
-    await expectLater(
-      backend.addExternalSubtitle('/x.srt'),
-      throwsUnsupportedError,
+    expect(api.subtitleDelayUs, -250000);
+    expect(backend.subtitleDelaySeconds, -0.25);
+    expect(api.subtitleStyle?.size, 55);
+    expect(api.subtitleStyle?.color, 0xFFFFFF00);
+    expect(api.subtitleStyle?.bold, isTrue);
+
+    api
+      ..subtitleDelayUs = 0
+      ..subtitleStyle = null;
+    await backend.play({'url': '/media/x.mkv', 'subtitleDelaySessionId': 1});
+    expect(api.subtitleDelayUs, -250000);
+    expect(api.subtitleStyle?.color, 0xFFFFFF00);
+
+    // Another viewing session starts without the delay.
+    api.subtitleDelayUs = 0;
+    await backend.play({'url': '/media/y.mkv', 'subtitleDelaySessionId': 2});
+    expect(api.subtitleDelayUs, 0);
+    expect(backend.subtitleDelaySeconds, 0);
+  });
+
+  test("the subtitle settings map onto the engine's style", () {
+    final plain = PrismaticBackend.engineSubtitleStyle(fontSize: 20);
+    expect(plain.size, closeTo(45.83, 0.01));
+    expect(plain.outline, 3);
+    expect(plain.margin, 22);
+    expect(plain.boxed, isFalse);
+    expect(plain.shadow, 0);
+    expect(plain.scriptScale, 1);
+
+    final shadowed = PrismaticBackend.engineSubtitleStyle(
+      fontSize: 24,
+      strokeColor: 0xFF000000,
+      strokeScale: 1.5,
+      verticalOffset: 0.1,
+      shadowColor: 0x80000000,
+      shadowOffset: 0.04,
+      shadowBlur: 0.02,
+      scaleScripts: false,
     );
-    await expectLater(
-      backend.waitForEmbeddedSubtitleCount(1),
-      throwsUnsupportedError,
+    expect(shadowed.outline, 3);
+    expect(shadowed.margin, 72);
+    expect(shadowed.backColor, 0x80000000);
+    expect(shadowed.shadow, closeTo(2.2, 0.001));
+    expect(shadowed.blur, closeTo(1.1, 0.001));
+    expect(shadowed.scriptScale, 1);
+
+    final boxed = PrismaticBackend.engineSubtitleStyle(
+      fontSize: 30,
+      backgroundColor: 0xCC101010,
+      shadowColor: 0x80000000,
+      shadowOffset: 0.04,
     );
-    await backend.waitForEmbeddedSubtitleCount(0);
+    expect(boxed.boxed, isTrue);
+    expect(boxed.backColor, 0xCC101010);
+    expect(boxed.shadow, 4);
+    expect(boxed.blur, 0);
+    expect(boxed.scriptScale, 1.5);
   });
 
   test('play starts at the requested position', () async {

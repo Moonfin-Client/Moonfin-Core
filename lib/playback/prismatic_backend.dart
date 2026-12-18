@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:playback_core/playback_core.dart';
@@ -8,10 +9,15 @@ import 'package:server_core/server_core.dart';
 
 import '../preference/user_preferences.dart';
 import 'device_profile_builder.dart';
+import 'secondary_subtitle_position.dart';
+import 'subtitle_fonts.dart';
 
 /// The Prismatic Engine backend, scoped to Linux SDR video that plays
-/// directly, from a local file or a server.
-class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
+/// directly, from a local file or a server, with its subtitles drawn onto the
+/// picture.
+class PrismaticBackend
+    with SubtitleDelayState
+    implements PlayerBackend, AwaitsStreamCredentials {
   PrismaticBackend(this._prefs, {PrismaticController? controller})
     : _injectedController = controller;
 
@@ -33,6 +39,16 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
   HttpMediaSource? _freshSource;
   Completer<HttpMediaSource?>? _renewal;
   bool _lastPlaying = false;
+
+  /// The stream's host and headers, which a subtitle file on that host is
+  /// asked for with too.
+  String _streamHost = '';
+  Map<String, String> _streamHeaders = const {};
+
+  /// The style last asked for. Every stream opens a new engine session, which
+  /// starts on the engine's own.
+  SubtitleStyle? _subtitleStyle;
+  int _styleRequest = 0;
 
   final _position = StreamController<Duration>.broadcast();
   final _duration = StreamController<Duration>.broadcast();
@@ -88,11 +104,6 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
     if (resolution.liveStreamId != null) return 'live stream';
     final range = resolution.videoRangeType?.toUpperCase();
     if (range != null && range != 'SDR') return 'HDR video';
-    if (resolution.externalSubtitles.isNotEmpty ||
-        resolution.embeddedTextSubtitles.isNotEmpty ||
-        resolution.mediaStreams.any((s) => s['Type'] == 'Subtitle')) {
-      return 'subtitles';
-    }
     final url = resolution.streamUrl;
     if (!_isRemote(url)) return null;
     final uri = Uri.tryParse(url);
@@ -132,17 +143,20 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
     );
     final headers = payload['headers'];
     final track = payload['audioStreamIndex'];
+    _streamHost = _isRemote(url) ? Uri.tryParse(url)?.host ?? '' : '';
+    _streamHeaders = headers is Map
+        ? Map<String, String>.from(headers)
+        : const {};
     engine.open(
-      _isRemote(url)
-          ? _httpSource(
-              url,
-              headers is Map ? Map<String, String>.from(headers) : const {},
-            )
-          : LocalMediaSource(_localPath(url)),
+      _source(url, _streamHeaders),
       videoSink: (texture: handle.texture, push: handle.push),
       start: startPosition,
       audioTrack: track is int ? track : -1,
     );
+    updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
+    if (subtitleDelaySeconds != 0) _writeSubtitleDelay(engine);
+    final style = _subtitleStyle;
+    if (style != null) engine.setSubtitleStyle(style);
     _events = engine.events.listen(_onEvent);
     _startPump();
     _buffering.add(true);
@@ -155,17 +169,6 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
   }
 
   void _rejectUnsupportedPayload(Map<dynamic, dynamic> payload) {
-    if (payload['selectedExternalSubtitleUrl'] != null) {
-      throw UnsupportedError(
-        "Prismatic Engine (Beta) can't play a source with an external subtitle selected.",
-      );
-    }
-    final external = payload['externalSubtitles'];
-    if (external is List && external.isNotEmpty) {
-      throw UnsupportedError(
-        "Prismatic Engine (Beta) can't play a source with external subtitles.",
-      );
-    }
     if (payload['secondarySubtitleUrl'] != null ||
         payload['secondarySubtitleTrackId'] != null) {
       throw UnsupportedError(
@@ -183,6 +186,10 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
     if (!url.startsWith('file://')) return url;
     return Uri.parse(url).toFilePath();
   }
+
+  MediaSource _source(String url, Map<String, String> headers) => _isRemote(url)
+      ? _httpSource(url, headers)
+      : LocalMediaSource(_localPath(url));
 
   HttpMediaSource _httpSource(String url, Map<String, String> headers) =>
       HttpMediaSource(
@@ -273,6 +280,7 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
           EngineEventKind.cancelled ||
           EngineEventKind.seekSettled ||
           EngineEventKind.expired ||
+          EngineEventKind.subtitleLoaded ||
           null:
         break;
     }
@@ -383,11 +391,9 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
       downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
       appliesDownmixToStereo: true,
       maxResolution: _prefs.get(UserPreferences.maxVideoResolution),
-      pgsDirectPlay: false,
-      assDirectPlay: false,
-      supportsEmbeddedSubtitles: false,
-      supportsExternalTextSubtitles: false,
-      supportsExternalPgsSubtitles: false,
+      pgsDirectPlay: _prefs.get(UserPreferences.pgsDirectPlay),
+      assDirectPlay: _prefs.get(UserPreferences.assDirectPlay),
+      // The engine has nothing that reads TTML.
       supportsTtmlSubtitles: false,
       // The engine's FFmpeg build decodes AVC and HEVC from the file itself.
       supportsAvc: true,
@@ -418,14 +424,30 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
     bool isExternalSubtitle = false,
     String? externalSubtitleUrl,
   }) async {
-    throw UnsupportedError(
-      "Prismatic Engine (Beta) doesn't support subtitles.",
-    );
+    final engine = _controller;
+    if (engine == null || !engine.isOpen || index < 1) return;
+    if (!isExternalSubtitle) {
+      // The engine counts the stream's own subtitle tracks from 0.
+      engine.selectSubtitleTrack(index - 1);
+    } else if (externalSubtitleUrl == null) {
+      engine.selectSubtitleTrack(-1);
+    } else {
+      engine.openSubtitle(
+        _source(
+          externalSubtitleUrl,
+          Uri.tryParse(externalSubtitleUrl)?.host == _streamHost
+              ? _streamHeaders
+              : const {},
+        ),
+      );
+    }
   }
 
   @override
   Future<void> disableSubtitleTrack() async {
-    // Nothing to turn off, the engine renders no subtitles.
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.selectSubtitleTrack(-1);
   }
 
   @override
@@ -461,10 +483,7 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
 
   @override
   Future<void> waitForEmbeddedSubtitleCount(int count) async {
-    if (count <= 0) return;
-    throw UnsupportedError(
-      "Prismatic Engine (Beta) can't surface embedded subtitle tracks.",
-    );
+    // The engine finds a track by its number when it is picked.
   }
 
   @override
@@ -480,10 +499,17 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
   }
 
   @override
-  double get subtitleDelaySeconds => 0;
+  Future<void> setSubtitleDelay(double seconds) async {
+    subtitleDelaySeconds = seconds;
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    _writeSubtitleDelay(engine);
+  }
 
-  @override
-  Future<void> setSubtitleDelay(double seconds) async {}
+  void _writeSubtitleDelay(PrismaticController engine) => engine
+      .setSubtitleDelay(
+        Duration(microseconds: (subtitleDelaySeconds * 1e6).round()),
+      );
 
   @override
   Future<void> addExternalSubtitle(
@@ -492,9 +518,7 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
     String? language,
     String? codec,
   }) async {
-    throw UnsupportedError(
-      "Prismatic Engine (Beta) doesn't support external subtitles.",
-    );
+    // The engine reads a subtitle file when it is picked.
   }
 
   @override
@@ -511,7 +535,76 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
     double? shadowBlur,
     String? fontFamily,
   }) async {
-    // Nothing renders subtitles to style.
+    final request = ++_styleRequest;
+    final family = fontFamily ?? '';
+    final files = await SubtitleFonts.instance.files(family);
+    // A later call that finished first keeps its style.
+    if (request != _styleRequest) return;
+    final style = _subtitleStyle = engineSubtitleStyle(
+      textColor: textColor,
+      backgroundColor: backgroundColor,
+      strokeColor: strokeColor,
+      fontSize: fontSize ?? UserPreferences.subtitlesTextSize.defaultValue,
+      fontWeight: fontWeight,
+      verticalOffset: verticalOffset,
+      strokeScale: strokeScale ?? 1,
+      shadowColor: shadowColor ?? 0,
+      shadowOffset: shadowOffset ?? 0,
+      shadowBlur: shadowBlur ?? 0,
+      // A font that isn't on this device leaves the engine's own.
+      font: files == null ? '' : family,
+      fontsDir: files == null ? '' : File(files.regular).parent.path,
+      scaleScripts: _prefs.get(UserPreferences.assDirectPlay),
+    );
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.setSubtitleStyle(style);
+  }
+
+  /// The app's subtitle settings as the engine draws them. The engine
+  /// measures on a picture 720 lines tall.
+  @visibleForTesting
+  static SubtitleStyle engineSubtitleStyle({
+    int? textColor,
+    int? backgroundColor,
+    int? strokeColor,
+    required double fontSize,
+    int? fontWeight,
+    double? verticalOffset,
+    double strokeScale = 1,
+    int shadowColor = 0,
+    double shadowOffset = 0,
+    double shadowBlur = 0,
+    String font = '',
+    String fontsDir = '',
+    bool scaleScripts = true,
+  }) {
+    const base = SubtitleStyle();
+    final size = mpvSubtitleFontSize(fontSize);
+    final boxed =
+        backgroundColor != null && (backgroundColor >> 24) & 0xff != 0;
+    final shadowed = !boxed && shadowColor != 0;
+    return SubtitleStyle(
+      font: font,
+      fontsDir: fontsDir,
+      size: size,
+      bold: (fontWeight ?? 0) >= 700,
+      color: textColor ?? base.color,
+      outlineColor: strokeColor ?? base.outlineColor,
+      outline: strokeColor == null
+          ? base.outline
+          : (2 * strokeScale).roundToDouble(),
+      backColor: boxed ? backgroundColor : shadowColor,
+      boxed: boxed,
+      shadow: boxed
+          ? 4
+          : shadowed
+          ? shadowOffset * size
+          : 0,
+      blur: shadowed ? shadowBlur * size : 0,
+      margin: verticalOffset == null ? base.margin : verticalOffset * 720,
+      scriptScale: scaleScripts ? fontSize / 20 : 1,
+    );
   }
 
   @override
@@ -524,10 +617,10 @@ class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
   bool get supportsDirectPlayAudioSwitch => true;
 
   @override
-  bool get canRenderBitmapSubtitles => false;
+  bool get canRenderBitmapSubtitles => true;
 
   @override
-  bool get demuxesEmbeddedSubtitles => false;
+  bool get demuxesEmbeddedSubtitles => true;
 
   @override
   bool get requiresStartupMediaReadyCheck => true;
