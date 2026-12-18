@@ -2728,7 +2728,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   Future<void> _handleNextUpPlay() async {
-    if (_isNextUpAdvancing) return;
+    if (_isNextUpAdvancing || _isStopping) return;
     if (!_hasDistinctQueueNextItem()) {
       _handleNextUpCancel();
       return;
@@ -2756,6 +2756,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _handleNextUpCancel() {
+    if (_isNextUpAdvancing || _isStopping) return;
     _suppressBackNavigation(duration: const Duration(milliseconds: 500));
     _markCurrentItemPlayedForOutroSkip();
     setState(() {
