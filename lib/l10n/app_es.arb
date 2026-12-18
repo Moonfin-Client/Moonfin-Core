@@ -14891,5 +14891,6 @@
         "description": "Setting for showing downloads button"
     },
     "adminLiveTvTabSources": "Sintonizadores y Guía",
-    "adminLiveTvAddTuner": "Añadir dispositivo sintonizador"
+    "adminLiveTvAddTuner": "Añadir dispositivo sintonizador",
+    "adminLiveTvDetectDevices": "Detectar mis dispositivos"
 }
