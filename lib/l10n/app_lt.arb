@@ -469,11 +469,11 @@
     "@artists": {
         "description": "Music browse view button label"
     },
-    "bookmarks": "Žymės",
+    "bookmarks": "Žymelės",
     "@bookmarks": {
         "description": "Bookmarks dialog title and navigation label"
     },
-    "noSavedBookmarks": "Dar nėra išsaugotų šio pavadinimo žymių.",
+    "noSavedBookmarks": "Dar nėra išsaugotų šio pavadinimo žymelių.",
     "@noSavedBookmarks": {
         "description": "Empty state in book bookmarks dialog"
     },
@@ -1673,15 +1673,15 @@
     "@remotePlayback": {
         "description": "Label for Jellyfin session remote playback"
     },
-    "castingToGoogleCast": "Perduodama į „Google Cast“",
+    "castingToGoogleCast": "Transliuoti į Google Cast",
     "@castingToGoogleCast": {
         "description": "Cast mini bar label for Google Cast"
     },
-    "castingViaAirPlay": "Perdavimas per AirPlay",
+    "castingViaAirPlay": "Transliuoti per AirPlay",
     "@castingViaAirPlay": {
         "description": "Cast mini bar label for AirPlay"
     },
-    "castingViaDlna": "Perdavimas per DLNA",
+    "castingViaDlna": "Transliuoti per DLNA",
     "@castingViaDlna": {
         "description": "Cast mini bar label for DLNA"
     },
@@ -2745,7 +2745,7 @@
     "@playThemeMusicOnDetailPages": {
         "description": "Description for theme music setting"
     },
-    "themeMusicVolume": "Tema Muzikos tomas",
+    "themeMusicVolume": "Teminės muzikos garsumas",
     "@themeMusicVolume": {
         "description": "Setting for theme music volume"
     },
@@ -3495,7 +3495,7 @@
     "@sourceCollections": {
         "description": "Setting for source collections"
     },
-    "excludedGenres": "Išskirti žanrai",
+    "excludedGenres": "Neįtraukti žanrus",
     "@excludedGenres": {
         "description": "Setting for excluded genres"
     },
@@ -3564,11 +3564,11 @@
     "@itemCount": {
         "description": "Setting for item count"
     },
-    "noneSelected": "Nepasirinkta nė vieno",
+    "noneSelected": "Nieko nepasirinkta",
     "@noneSelected": {
         "description": "Label when nothing is selected"
     },
-    "noneExcluded": "Nė vienas neįtrauktas",
+    "noneExcluded": "Nėra neįtrauktų",
     "@noneExcluded": {
         "description": "Label when no genres are excluded"
     },
@@ -4631,7 +4631,7 @@
     "sessionRewind": "Atsukti atgal",
     "sessionForward": "Prasukti pirmyn",
     "sessionNext": "Kitas",
-    "sessionVolumeDown": "tomas –",
+    "sessionVolumeDown": "Gars. –",
     "sessionVolumeUp": "Gars. +",
     "uhd4k": "4K",
     "nowPlaying": "Dabar leidžiama",
@@ -6234,7 +6234,7 @@
     "castAirPlay": "AirPlay",
     "castDlna": "DLNA",
     "castRemotePlayback": "Nuotolinis atkūrimas",
-    "castControlFailed": "Nepavyko valdyti perdavimo: {error}",
+    "castControlFailed": "Transliavimo valdymo klaida: {error}",
     "@castControlFailed": {
         "placeholders": {
             "error": {
@@ -6242,7 +6242,7 @@
             }
         }
     },
-    "castKindControls": "{kind} Valdikliai",
+    "castKindControls": "{kind} valdikliai",
     "@castKindControls": {
         "placeholders": {
             "kind": {
@@ -6319,8 +6319,8 @@
     "unknownUser": "Nežinoma",
     "unknownItem": "Nežinoma",
     "remoteNothingPlaying": "Šioje sesijoje nieko negroja",
-    "castingStarted": "Perdavimas pradėtas pasirinktame įrenginyje",
-    "castingFailed": "Nepavyko pradėti perdavimo: {error}",
+    "castingStarted": "Transliavimas pradėtas pasirinktame įrenginyje",
+    "castingFailed": "Nepavyko pradėti transliavimo: {error}",
     "@castingFailed": {
         "placeholders": {
             "error": {
@@ -7771,7 +7771,7 @@
     "@subtitleMode": {
         "description": "Setting for subtitle mode"
     },
-    "subtitleModeFlagged": "Pažymėti",
+    "subtitleModeFlagged": "Pažymėta",
     "@subtitleModeFlagged": {
         "description": "Subtitle mode: default/flagged"
     },
@@ -8661,7 +8661,7 @@
         "description": "Title of the artwork source-provider filter dialog"
     },
     "audiobookChapters": "Skyriai",
-    "audiobookBookmarks": "Žymės",
+    "audiobookBookmarks": "Žymelės",
     "audiobookNotes": "Pastabos",
     "audiobookQueue": "Eilė",
     "audiobookTimeline": "Laiko juosta",
@@ -8990,7 +8990,7 @@
     "@interfaceLayoutDesktop": {
         "description": "Interface layout option: desktop layout"
     },
-    "mediaBarModeBanner": "Reklamjuostė",
+    "mediaBarModeBanner": "Banner",
     "@mediaBarModeBanner": {
         "description": "Media bar style option: Banner"
     },
@@ -9900,11 +9900,11 @@
     "@mediaBarSourceType": {
         "description": "Setting for which titles the media bar draws from"
     },
-    "mediaBarModeGallery": "Galerija",
+    "mediaBarModeGallery": "Gallery",
     "@mediaBarModeGallery": {
         "description": "Media bar style option: Gallery"
     },
-    "mediaBarModeBookshelf": "Knygų lentyna",
+    "mediaBarModeBookshelf": "Bookshelf",
     "@mediaBarModeBookshelf": {
         "description": "Media bar style option: Bookshelf"
     },
@@ -11215,7 +11215,7 @@
     "@goToArtist": {
         "description": "Now Playing menu entry that opens the artist of the playing track"
     },
-    "downloadQualityMedium": "Vidutinis",
+    "downloadQualityMedium": "Vidutinė",
     "@downloadQualityMedium": {
         "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
     },
@@ -12898,7 +12898,7 @@
     "@topNavbarStyleClassicHint": {
         "description": "Hint under the Classic top bar style option"
     },
-    "topNavbarStyleTablineHint": "Teksto skirtukai su pabraukimu, be piliulės",
+    "topNavbarStyleTablineHint": "Teksto skirtukai su pabraukimu, be kapsulės formos paryškinimo",
     "@topNavbarStyleTablineHint": {
         "description": "Hint under the Tabline top bar style option"
     },
@@ -12922,7 +12922,7 @@
     "@sidebarStyleClassicHint": {
         "description": "Hint under the Classic sidebar style option"
     },
-    "sidebarStyleReelHint": "Ratas, besisukantis per tikslus",
+    "sidebarStyleReelHint": "Ratas, besisukantis per meniu",
     "@sidebarStyleReelHint": {
         "description": "Hint under the Reel sidebar style option"
     },
@@ -13148,5 +13148,148 @@
     "setupSidebarStyleQuestion": "Kaip turėtų atrodyti šoninė juosta?",
     "@setupSidebarStyleQuestion": {
         "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "addServerFound": "Serveris rastas",
+    "@addServerFound": {
+        "description": "Add Server dialog: title once the address answered"
+    },
+    "plexNoServers": "Šioje paskyroje nerasta jokių Plex serverių",
+    "@plexNoServers": {
+        "description": "Shown when the Plex account has no servers"
+    },
+    "seerrDownloadingSize": "Atsisiunčiama · {done} / {total}",
+    "@seerrDownloadingSize": {
+        "description": "Label above the Seerr download progress bar when byte counts are known",
+        "placeholders": {
+            "done": {
+                "type": "String"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrDownloadedOfTotal": "{done} / {total}",
+    "@seerrDownloadedOfTotal": {
+        "description": "Short form of the Seerr download label, used when the card is too narrow for the verb",
+        "placeholders": {
+            "done": {
+                "type": "String"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadQualityHigh": "Aukšta",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Žema",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "downloadEstimateTotal": "Iš viso ~{size}",
+    "@downloadEstimateTotal": {
+        "description": "Estimated total download size for a batch, e.g. '~1.2 GB total'",
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadBytesOfTotal": "{received} iš {total}",
+    "@downloadBytesOfTotal": {
+        "description": "Transfer status of a running download, e.g. '1.2 GB of 4.6 GB'",
+        "placeholders": {
+            "received": {
+                "type": "String"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadSpeed": "{speed}/sek.",
+    "@downloadSpeed": {
+        "description": "Transfer rate of a running download, e.g. '25.3 MB/s'",
+        "placeholders": {
+            "speed": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadSizeTotal": "Iš viso {size}",
+    "@downloadSizeTotal": {
+        "description": "Exact total file size of a batch of original files, e.g. '12.4 GB total'",
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "previewVolume": "Peržiūros garsumas",
+    "@previewVolume": {
+        "description": "Setting for how loud media previews on cards play"
+    },
+    "trailerVolume": "Anonso garsumas",
+    "@trailerVolume": {
+        "description": "Setting for how loud media bar trailers play"
+    },
+    "shortcutVolumeUp": "Padidinti garsą",
+    "@shortcutVolumeUp": {
+        "description": "Player shortcut action"
+    },
+    "shortcutVolumeDown": "Sumažinti garsą",
+    "@shortcutVolumeDown": {
+        "description": "Player shortcut action"
+    },
+    "setupTvHint": "Aukštyn ir žemyn – peržiūrėti · OK – pasirinkti · Du kartus atgal – praleisti",
+    "@setupTvHint": {
+        "description": "Remote control hint at the bottom of the setup wizard on TVs"
+    },
+    "settingsPreviewShowsOn": "Rodoma „{screen}“ peržiūroje",
+    "@settingsPreviewShowsOn": {
+        "description": "Under the Settings live preview, says the focused setting changes the named preview screen",
+        "placeholders": {
+            "screen": {
+                "type": "String",
+                "example": "Home"
+            }
+        }
+    },
+    "mediaBarNewReleasesSection": "Nauji išleidimai",
+    "@mediaBarNewReleasesSection": {
+        "description": "Media bar settings section with the new release label settings"
+    },
+    "mediaBarSourceNewReleasesAll": "Nauji išleidimai",
+    "@mediaBarSourceNewReleasesAll": {
+        "description": "Media bar source showing what came out recently: new series, seasons, episodes and movies"
+    },
+    "mergedCalendarRow": "Artėjantys išleidimai",
+    "@mergedCalendarRow": {
+        "description": "Home row title when the Radarr and Sonarr calendars are merged"
+    },
+    "mediaBarNewReleaseKinds": "Etiketės",
+    "@mediaBarNewReleaseKinds": {
+        "description": "Setting that picks which titles get a new release label in the media bar"
+    },
+    "mediaBarNewReleaseBanner": "Naujo išleidimo reklaminė juosta",
+    "@mediaBarNewReleaseBanner": {
+        "description": "Setting that flags new series, seasons, episodes and movies in the media bar"
+    },
+    "siloPasswordChangeConfirm": "Patvirtinkite naują slaptažodį",
+    "@siloPasswordChangeConfirm": {
+        "description": "Field label in the Silo change-password dialog: the new password typed a second time"
+    },
+    "siloPasswordChangeTitle": "Pasirinkite naują slaptažodį",
+    "@siloPasswordChangeTitle": {
+        "description": "Title of the dialog shown after signing in to a Silo server with a temporary password"
+    },
+    "adminNewPasswordEmpty": "Naujas slaptažodis negali būti tuščias",
+    "adminLiveTvNoNewDevices": "Naujų įrenginių nerasta",
+    "settingsHideControlsAfterDescription": "Kiek laiko leistuvo valdikliai lieka ekrane po paskutinio mygtuko paspaudimo, palietimo ar pelės judesio.",
+    "@settingsHideControlsAfterDescription": {
+        "description": "Description under the Hide Controls After playback setting"
     }
 }
