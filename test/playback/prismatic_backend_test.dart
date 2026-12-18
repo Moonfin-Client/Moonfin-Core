@@ -27,6 +27,7 @@ class _FakeEngineApi implements EngineApi {
 
   MediaSource? lastSource;
   int trackSwitches = 0;
+  int? audioTrackNumber;
   final List<HttpMediaSource?> renewed = [];
   int? lastTexture;
   int? lastPush;
@@ -95,6 +96,10 @@ class _FakeEngineApi implements EngineApi {
     _selectedTrack = index;
     trackSwitches++;
   }
+
+  @override
+  void selectAudioTrackNumber(int media, int number) =>
+      audioTrackNumber = number;
 
   @override
   void selectSubtitleTrack(int media, int index, {bool second = false}) =>
@@ -189,8 +194,26 @@ void main() {
   });
 
   Future<PrismaticBackend> makeBackend(PrismaticController controller) async {
-    return PrismaticBackend(await testPrefs(), controller: controller);
+    return PrismaticBackend(
+      await testPrefs(),
+      ({bool useProgressiveTranscode = false}) => const {'Name': 'other'},
+      controller: controller,
+    );
   }
+
+  test('the server is told what the other player plays', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    expect(backend.getDeviceProfile(), {'Name': 'other'});
+  });
+
+  test('an audio track is switched by its place among the audio tracks', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/tracks.mkv'});
+    await backend.setAudioTrack(2);
+    expect(api.audioTrackNumber, 1);
+  });
 
   test('canPlay takes SDR direct-play video only', () {
     StreamResolutionResult resolution({
@@ -266,6 +289,14 @@ void main() {
         ),
       ),
       isTrue,
+    );
+    expect(
+      PrismaticBackend.refusal(
+        resolution(mediaStreams: [
+          {'Type': 'Video', 'Index': 0, 'Codec': 'AV1'},
+        ]),
+      ),
+      'AV1 video',
     );
     expect(PrismaticBackend.refusal(resolution()), isNull);
     expect(

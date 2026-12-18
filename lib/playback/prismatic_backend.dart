@@ -8,7 +8,6 @@ import 'package:prismatic_texture/prismatic_texture.dart';
 import 'package:server_core/server_core.dart';
 
 import '../preference/user_preferences.dart';
-import 'device_profile_builder.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
@@ -22,10 +21,17 @@ class PrismaticBackend
         AwaitsStreamCredentials,
         SecondarySubtitleBackend,
         SecondarySubtitleAppearanceBackend {
-  PrismaticBackend(this._prefs, {PrismaticController? controller})
-    : _injectedController = controller;
+  PrismaticBackend(
+    this._prefs,
+    this._otherProfile, {
+    PrismaticController? controller,
+  }) : _injectedController = controller;
 
   final UserPreferences _prefs;
+
+  /// The device profile of the player that takes what the engine refuses.
+  final Map<String, dynamic> Function({bool useProgressiveTranscode})
+  _otherProfile;
   final PrismaticController? _injectedController;
 
   PrismaticController? _controller;
@@ -114,6 +120,11 @@ class PrismaticBackend
     if (resolution.liveStreamId != null) return 'live stream';
     final range = resolution.videoRangeType?.toUpperCase();
     if (range != null && range != 'SDR') return 'HDR video';
+    // The engine's FFmpeg build can't decode AV1 in software.
+    final video = resolution.mediaStreams
+        .where((stream) => stream['Type'] == 'Video')
+        .firstOrNull;
+    if ('${video?['Codec']}'.toLowerCase() == 'av1') return 'AV1 video';
     final url = resolution.streamUrl;
     if (!_isRemote(url)) return null;
     final uri = Uri.tryParse(url);
@@ -396,27 +407,13 @@ class PrismaticBackend
   @override
   bool? get playWhenReady => null;
 
+  /// The server is told what the other player plays, since a shorter list of
+  /// the engine's own would have it convert streams that player plays as they
+  /// are.
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) {
-    return DeviceProfileBuilder.build(
-      maxBitrateMbps: int.tryParse(_prefs.get(UserPreferences.maxBitrate)),
-      audioCapabilityProfile: _prefs.detectedAudioCapabilities,
-      audioFallbackCodec: _prefs.resolveAudioFallbackCodec(),
-      transcodeAudioCodecs: _prefs.resolveTranscodeAudioCodecs(),
-      downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
-      appliesDownmixToStereo: true,
-      maxResolution: _prefs.get(UserPreferences.maxVideoResolution),
-      pgsDirectPlay: _prefs.get(UserPreferences.pgsDirectPlay),
-      assDirectPlay: _prefs.get(UserPreferences.assDirectPlay),
-      // The engine reads a TTML file but not TTML carried inside the media.
-      supportsTtmlSubtitles: false,
-      // The engine's FFmpeg build decodes AVC and HEVC from the file itself.
-      supportsAvc: true,
-      supportsHevc: true,
-    );
-  }
+  }) => _otherProfile(useProgressiveTranscode: useProgressiveTranscode);
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {
@@ -429,8 +426,9 @@ class PrismaticBackend
   @override
   Future<void> setAudioTrack(int index) async {
     final engine = _controller;
-    if (engine == null || !engine.isOpen) return;
-    engine.selectAudioTrack(index);
+    if (engine == null || !engine.isOpen || index < 1) return;
+    // The engine counts the stream's audio tracks from 0.
+    engine.selectAudioTrackNumber(index - 1);
   }
 
   @override

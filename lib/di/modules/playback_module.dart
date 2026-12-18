@@ -424,7 +424,9 @@ void registerPlaybackModule() {
     }
     // The constructor loads no engine library, that happens on the first play.
     if (PlatformDetection.isLinux) {
-      _getIt.registerSingleton<PrismaticBackend>(PrismaticBackend(prefs));
+      _getIt.registerSingleton<PrismaticBackend>(
+        PrismaticBackend(prefs, backend.getDeviceProfile),
+      );
     }
   }
 
