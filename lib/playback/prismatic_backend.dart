@@ -75,25 +75,31 @@ class PrismaticBackend implements PlayerBackend {
   }
 
   /// Whether [resolution] is an SDR video file the engine can direct play.
-  static bool canPlay(StreamResolutionResult resolution) {
-    if (resolution.mediaType.toLowerCase() != 'video') return false;
-    if (resolution.playMethod != StreamPlayMethod.directPlay) return false;
-    if (resolution.liveStreamId != null) return false;
+  static bool canPlay(StreamResolutionResult resolution) =>
+      refusal(resolution) == null;
+
+  /// Why the engine leaves [resolution] to another player, in words for
+  /// playback information. Null when it can play it.
+  static String? refusal(StreamResolutionResult resolution) {
+    if (resolution.mediaType.toLowerCase() != 'video') return 'not video';
+    if (resolution.playMethod != StreamPlayMethod.directPlay) {
+      return 'not direct play';
+    }
+    if (resolution.liveStreamId != null) return 'live stream';
     final range = resolution.videoRangeType?.toUpperCase();
-    if (range != null && range != 'SDR') return false;
-    if (resolution.externalSubtitles.isNotEmpty) return false;
-    if (resolution.embeddedTextSubtitles.isNotEmpty) return false;
-    if (resolution.mediaStreams.any((s) => s['Type'] == 'Subtitle')) {
-      return false;
+    if (range != null && range != 'SDR') return 'HDR video';
+    if (resolution.externalSubtitles.isNotEmpty ||
+        resolution.embeddedTextSubtitles.isNotEmpty ||
+        resolution.mediaStreams.any((s) => s['Type'] == 'Subtitle')) {
+      return 'subtitles';
     }
     final url = resolution.streamUrl;
-    if (!_isRemote(url)) return true;
-    // The engine reads one file over range requests and has no client
-    // certificate to offer.
+    if (!_isRemote(url)) return null;
     final uri = Uri.tryParse(url);
-    return uri != null &&
-        !uri.path.toLowerCase().endsWith('.m3u8') &&
-        clientCertificateFor(uri.host) == null;
+    if (uri == null) return 'unreadable address';
+    if (uri.path.toLowerCase().endsWith('.m3u8')) return 'HLS stream';
+    if (clientCertificateFor(uri.host) != null) return 'client certificate';
+    return null;
   }
 
   @override

@@ -1924,7 +1924,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _prefs.get(UserPreferences.maxBitrate),
       ),
       localFile: item is String ? item : null,
-      player: playerEngineName(_activeBackend),
+      player: playerEngineName(_activeBackend, _prefs, resolution),
       device: device,
       audioRoute: playbackAudioRoute(
         resolution?.mediaSourceId ?? mediaSource?['Id']?.toString(),

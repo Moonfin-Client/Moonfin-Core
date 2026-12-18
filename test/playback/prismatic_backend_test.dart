@@ -3,12 +3,18 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/playback/media_kit_player_backend.dart';
+import 'package:moonfin/playback/playback_info_sections.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
+import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 import 'package:server_core/server_core.dart';
 
 import '../util/media_segment_fakes.dart';
+
+class _FakeMpvBackend extends Fake implements MediaKitPlayerBackend {}
 
 class _FakeEngineApi implements EngineApi {
   int _nextMedia = 1;
@@ -234,6 +240,42 @@ void main() {
       ),
       isFalse,
     );
+    expect(PrismaticBackend.refusal(resolution()), isNull);
+    expect(
+      PrismaticBackend.refusal(resolution(videoRangeType: 'HDR')),
+      'HDR video',
+    );
+    expect(
+      PrismaticBackend.refusal(resolution(url: 'https://host/x/main.m3u8')),
+      'HLS stream',
+    );
+  });
+
+  test('the player row says why the chosen engine stood aside', () async {
+    final prefs = await testPrefs();
+    final mpv = _FakeMpvBackend();
+    StreamResolutionResult resolution(StreamPlayMethod playMethod) =>
+        StreamResolutionResult(
+          streamUrl: 'http://host/x.mkv',
+          mediaSourceId: 'src1',
+          playMethod: playMethod,
+          mediaType: 'video',
+        );
+    final transcode = resolution(StreamPlayMethod.transcode);
+    expect(playerEngineName(mpv, prefs, transcode), 'media_kit (libmpv)');
+    await prefs.set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.prismatic,
+    );
+    expect(
+      playerEngineName(mpv, prefs, transcode),
+      'media_kit (libmpv) (Prismatic Engine not used: not direct play)',
+    );
+    expect(
+      playerEngineName(mpv, prefs, resolution(StreamPlayMethod.directPlay)),
+      'media_kit (libmpv)',
+    );
+    expect(playerEngineName(mpv, prefs, null), 'media_kit (libmpv)');
   });
 
   test('play opens the local path and pushes frames into the host texture', () async {
