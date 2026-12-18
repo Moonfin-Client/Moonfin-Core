@@ -4612,10 +4612,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               : null,
                           timeoutMs: _prefs.get(UserPreferences.nextUpTimeout),
                           onPlayNext: _handleNextUpPlay,
-                          // TV dismisses with Back, so its X exits the player.
-                          onDismiss: PlatformDetection.isTV
-                              ? _handleNextUpCancel
-                              : _handleNextUpDismiss,
+                          onDismiss: _handleNextUpDismiss,
+                          onExit: _handleNextUpCancel,
                           onTimeout:
                               _prefs.get(UserPreferences.autoplayNextEpisode)
                               ? _handleNextUpPlay

@@ -1076,6 +1076,7 @@ class SettingsPlayerPreview extends StatelessWidget {
                   timeoutMs: timeout,
                   onPlayNext: () {},
                   onDismiss: () {},
+                  onExit: () {},
                   countdown: countdown,
                   countsDown: false,
                 )

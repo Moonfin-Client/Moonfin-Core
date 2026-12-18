@@ -28,6 +28,7 @@ class NextUpOverlay extends StatefulWidget {
   final int timeoutMs;
   final VoidCallback? onPlayNext;
   final VoidCallback onDismiss;
+  final VoidCallback? onExit;
   final VoidCallback? onTimeout;
   final FocusNode? focusNode;
   final FocusNode? dismissFocusNode;
@@ -55,6 +56,7 @@ class NextUpOverlay extends StatefulWidget {
     required this.timeoutMs,
     required VoidCallback this.onPlayNext,
     required this.onDismiss,
+    this.onExit,
     this.onTimeout,
     this.focusNode,
     this.dismissFocusNode,
@@ -82,7 +84,8 @@ class NextUpOverlay extends StatefulWidget {
     this.countsDown = true,
   }) : nextItem = null,
        imageUrl = null,
-       onPlayNext = null;
+       onPlayNext = null,
+       onExit = null;
 
   @override
   State<NextUpOverlay> createState() => _NextUpOverlayState();
@@ -231,6 +234,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 
     final eyebrow = Text(
       l10n.upNext,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(
         color: Colors.white.withValues(alpha: 0.85),
         fontSize: widget.isMinimal ? 11 : 12,
@@ -272,9 +277,55 @@ class _NextUpOverlayState extends State<NextUpOverlay>
       overflow: TextOverflow.ellipsis,
     );
 
+    final showHeaderDismiss = widget.onExit != null && !PlatformDetection.isTV;
+    final headerDismissButton = showHeaderDismiss
+        ? Material(
+            type: MaterialType.transparency,
+            child: Tooltip(
+              message: l10n.dismiss,
+              child: InkWell(
+                onTap: widget.onDismiss,
+                customBorder: const CircleBorder(),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+        : null;
+
     final headerRow = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [eyebrow, ?countdownText],
+      children: [
+        Flexible(child: eyebrow),
+        if (countdownText != null || headerDismissButton != null) ...[
+          const SizedBox(width: 8),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ?countdownText,
+              ?headerDismissButton,
+            ],
+          ),
+        ],
+      ],
     );
 
     final titleBlock = Column(
@@ -306,6 +357,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 
     final hasPrimary = item != null || widget.reminder != null;
     final primaryAction = item != null ? widget.onPlayNext! : _toggleReminder;
+    final secondaryAction = widget.onExit ?? widget.onDismiss;
+    final showExitLabel = widget.onExit != null;
     // A lone close button takes the primary node, which is the one the player
     // focuses when the card comes up.
     final closeFocusNode = hasPrimary
@@ -387,8 +440,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                       ),
                       Positioned(
                         left: 14,
-                        top: 12,
-                        right: 14,
+                        top: showHeaderDismiss ? 3 : 12,
+                        right: showHeaderDismiss ? 5 : 14,
                         child: headerRow,
                       ),
                       Positioned(
@@ -485,12 +538,16 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                           size: 20,
                                         ),
                                       const SizedBox(width: 9),
-                                      Text(
-                                        item != null
-                                            ? l10n.playNext
-                                            : _reminderSet
-                                            ? l10n.calendarReminderSet
-                                            : l10n.calendarRemindMe,
+                                      Flexible(
+                                        child: Text(
+                                          item != null
+                                              ? l10n.playNext
+                                              : _reminderSet
+                                              ? l10n.calendarReminderSet
+                                              : l10n.calendarRemindMe,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -512,15 +569,15 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                           LogicalKeyboardKey.select ||
                                       event.logicalKey ==
                                           LogicalKeyboardKey.enter)) {
-                                widget.onDismiss();
+                                secondaryAction();
                                 return KeyEventResult.handled;
                               }
                               return KeyEventResult.ignored;
                             },
                             child: Tooltip(
-                              message: l10n.close,
+                              message: showExitLabel ? l10n.exit : l10n.close,
                               child: OutlinedButton(
-                                onPressed: widget.onDismiss,
+                                onPressed: secondaryAction,
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
                                   backgroundColor: _dismissFocused
@@ -531,18 +588,31 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                   side: _dismissFocused
                                       ? ThemeRegistry.active.borders.focusBorder
                                       : ThemeRegistry.active.borders.chipBorder,
-                                  padding: EdgeInsets.all(
-                                    widget.isMinimal ? 8 : 11,
-                                  ),
+                                  padding: showExitLabel
+                                      ? EdgeInsets.symmetric(
+                                          vertical: widget.isMinimal ? 8 : 11,
+                                          horizontal: widget.isMinimal
+                                              ? 12
+                                              : 16,
+                                        )
+                                      : EdgeInsets.all(
+                                          widget.isMinimal ? 8 : 11,
+                                        ),
                                   minimumSize: const Size(44, 44),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: AppRadius.circular(12),
                                   ),
                                 ),
-                                child: const Icon(
-                                  Icons.close_rounded,
-                                  size: 20,
-                                ),
+                                child: showExitLabel
+                                    ? Text(
+                                        l10n.exit,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                      )
+                                    : const Icon(
+                                        Icons.close_rounded,
+                                        size: 20,
+                                      ),
                               ),
                             ),
                           ),

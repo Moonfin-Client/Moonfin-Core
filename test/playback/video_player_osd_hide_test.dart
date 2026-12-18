@@ -1117,45 +1117,59 @@ void main() {
       PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
     });
 
+    Future<Map<String, dynamic>> mountOutroNextUp(WidgetTester tester) async {
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.replaceSkipOutroWithNextUp, true);
+      await prefs.set(UserPreferences.nextUpTimeout, 0);
+      client.items.segments = [
+        segmentJson(id: 'outro', type: 'Outro', startMs: 3000, endMs: 10000),
+      ];
+      final ep1Raw = <String, dynamic>{
+        'Id': 'ep1',
+        'Type': 'Episode',
+        'SeriesId': 'series1',
+        'Name': 'Episode 1',
+        'UserData': <String, dynamic>{'Played': false},
+      };
+      final ep2Raw = <String, dynamic>{
+        'Id': 'ep2',
+        'Type': 'Episode',
+        'SeriesId': 'series1',
+        'Name': 'Episode 2',
+        'IndexNumber': 2,
+        'ParentIndexNumber': 1,
+      };
+      manager.queueService.setQueue([
+        AggregatedItem(id: 'ep1', serverId: 'server', rawData: ep1Raw),
+        AggregatedItem(id: 'ep2', serverId: 'server', rawData: ep2Raw),
+      ]);
+      await mountRoutedPlayer(tester);
+      manager.state.setDuration(const Duration(seconds: 10));
+      manager.state.setPosition(const Duration(milliseconds: 3500));
+      await tester.pump();
+      await tester.pump();
+      return ep1Raw;
+    }
+
     testWidgets(
       'closing Next Up during outro on TV marks the episode watched and exits finished',
       (tester) async {
-        final prefs = GetIt.instance<UserPreferences>();
-        await prefs.set(UserPreferences.replaceSkipOutroWithNextUp, true);
-        await prefs.set(UserPreferences.nextUpTimeout, 0);
-        client.items.segments = [
-          segmentJson(id: 'outro', type: 'Outro', startMs: 3000, endMs: 10000),
-        ];
-        final ep1Raw = <String, dynamic>{
-          'Id': 'ep1',
-          'Type': 'Episode',
-          'SeriesId': 'series1',
-          'Name': 'Episode 1',
-        };
-        final ep2Raw = <String, dynamic>{
-          'Id': 'ep2',
-          'Type': 'Episode',
-          'SeriesId': 'series1',
-          'Name': 'Episode 2',
-          'IndexNumber': 2,
-          'ParentIndexNumber': 1,
-        };
-        manager.queueService.setQueue([
-          AggregatedItem(id: 'ep1', serverId: 'server', rawData: ep1Raw),
-          AggregatedItem(id: 'ep2', serverId: 'server', rawData: ep2Raw),
-        ]);
-        await mountRoutedPlayer(tester);
-        manager.state.setDuration(const Duration(seconds: 10));
-        manager.state.setPosition(const Duration(milliseconds: 3500));
-        await tester.pump();
-        await tester.pump();
+        final ep1Raw = await mountOutroNextUp(tester);
 
         expect(find.byType(NextUpOverlay), findsOneWidget);
+        // TV uses remote Back to dismiss, so the upper-right dismiss X is hidden.
+        expect(
+          find.descendant(
+            of: find.byType(NextUpOverlay),
+            matching: find.byIcon(Icons.close_rounded),
+          ),
+          findsNothing,
+        );
 
         await tester.tap(
           find.descendant(
             of: find.byType(NextUpOverlay),
-            matching: find.byIcon(Icons.close_rounded),
+            matching: find.text('Exit'),
           ),
         );
         await tester.pumpAndSettle();
@@ -1169,6 +1183,63 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       },
       variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+
+    testWidgets(
+      'on desktop, Next Up Exit button exits playback while upper-right X is shown',
+      (tester) async {
+        PlatformDetection.setTvMode(false);
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+        await mountOutroNextUp(tester);
+
+        expect(find.byType(NextUpOverlay), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(NextUpOverlay),
+            matching: find.byIcon(Icons.close_rounded),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NextUpOverlay),
+            matching: find.text('Exit'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(manager.finishedStopCalls, 1);
+        expect(find.byType(VideoPlayerScreen), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+
+    testWidgets(
+      'on desktop, upper-right Next Up X dismisses the card and keeps playback open',
+      (tester) async {
+        PlatformDetection.setTvMode(false);
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+        await mountOutroNextUp(tester);
+
+        expect(find.byType(NextUpOverlay), findsOneWidget);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NextUpOverlay),
+            matching: find.byIcon(Icons.close_rounded),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(NextUpOverlay), findsNothing);
+        expect(manager.finishedStopCalls, 0);
+        expect(manager.stopCalls, 0);
+        expect(find.byType(VideoPlayerScreen), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
 
     testWidgets(

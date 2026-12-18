@@ -93,4 +93,60 @@ void main() {
     expect(rect.right, screen.width - 24);
     expect(rect.bottom, screen.height - 120);
   });
+
+  testWidgets(
+    'minimal card with Exit and upper-right dismiss fits German labels without a Scaffold',
+    (tester) async {
+      tester.view.physicalSize = screen;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      var dismissed = false;
+      var exited = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Stack(
+            children: [
+              NextUpOverlay(
+                nextItem: const AggregatedItem(
+                  id: 'next',
+                  serverId: 'server',
+                  rawData: {'Name': 'Nächste Folge', 'SeriesId': 'series'},
+                ),
+                isMinimal: true,
+                timeoutMs: 30000,
+                onPlayNext: () {},
+                onDismiss: () => dismissed = true,
+                onExit: () => exited = true,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final dismissFinder = find.ancestor(
+        of: find.descendant(
+          of: find.byType(NextUpOverlay),
+          matching: find.byIcon(Icons.close_rounded),
+        ),
+        matching: find.byType(InkWell),
+      );
+      expect(dismissFinder, findsOneWidget);
+      final hitSize = tester.getSize(dismissFinder);
+      expect(hitSize.width, greaterThanOrEqualTo(44));
+      expect(hitSize.height, greaterThanOrEqualTo(44));
+
+      await tester.tap(dismissFinder);
+      await tester.pump();
+      expect(dismissed, isTrue);
+      expect(exited, isFalse);
+
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }
