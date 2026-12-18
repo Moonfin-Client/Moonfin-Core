@@ -14893,5 +14893,6 @@
     "adminLiveTvTabSources": "Sintonizadores y Guía",
     "adminLiveTvAddTuner": "Añadir dispositivo sintonizador",
     "adminLiveTvDetectDevices": "Detectar mis dispositivos",
-    "adminLiveTvAddProvider": "Añadir proveedor"
+    "adminLiveTvAddProvider": "Añadir proveedor",
+    "adminPremiereNoteBackups": "Copia de seguridad y Restauración necesita Emby Premiere una vez que finalice su prueba."
 }
