@@ -13144,5 +13144,9 @@
     "setupTopNavbarStyleQuestion": "Kaip turėtų atrodyti viršutinė juosta?",
     "@setupTopNavbarStyleQuestion": {
         "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "Kaip turėtų atrodyti šoninė juosta?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
     }
 }
