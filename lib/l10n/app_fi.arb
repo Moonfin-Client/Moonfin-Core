@@ -5192,7 +5192,7 @@
     "adminNoPackagesAvailable": "Paketteja ei ole saatavilla",
     "adminExperimentalIntegration": "Kokeellinen tietojen yhdistäminen",
     "adminExperimentalWarning": "Plugin asetusten integrointi on vielä kokeellista. Jotkin asetussivut eivät välttämättä näy oikein.",
-    "continueAction": "Jatkaa",
+    "continueAction": "Jatka",
     "adminPluginRemoveAfterRestart": "\"{name}\" poistetaan palvelimen uudelleenkäynnistyksen jälkeen",
     "@adminPluginRemoveAfterRestart": {
         "placeholders": {
@@ -6165,7 +6165,7 @@
     "syncPlayAvailableGroups": "Saatavilla olevat ryhmät",
     "syncPlayNoGroupsAvailable": "Ryhmiä ei ole saatavilla",
     "syncPlayJoinGroupQuestion": "Liitytkö SyncPlay ryhmään?",
-    "syncPlayJoinGroupWarning": "SyncPlay ryhmään liittyminen voi korvata nykyisen toistojonosi. Jatkaa?",
+    "syncPlayJoinGroupWarning": "SyncPlay-ryhmään liittyminen voi korvata nykyisen toistojonosi. Jatketaanko?",
     "syncPlayJoin": "Liity",
     "syncPlayStateIdle": "Toimeton",
     "syncPlayStateWaiting": "Odottaa",
@@ -6374,7 +6374,7 @@
     "playNext": "Toista seuraavaksi",
     "stillWatchingContent": "Toisto on keskeytetty. Katsotko vielä?",
     "stillWatchingStop": "Pysäytä",
-    "stillWatchingContinue": "Jatkaa",
+    "stillWatchingContinue": "Jatka",
     "skipSegment": "Ohita {segment}",
     "@skipSegment": {
         "placeholders": {
@@ -6441,11 +6441,11 @@
     "@playerTooltipPrevious": {
         "description": "Tooltip label for previous item control in player"
     },
-    "playerTooltipSeekBack": "Etsi takaisin",
+    "playerTooltipSeekBack": "Hyppää taaksepäin",
     "@playerTooltipSeekBack": {
         "description": "Tooltip label for seek back control in player"
     },
-    "playerTooltipSeekForward": "Etsi eteenpäin",
+    "playerTooltipSeekForward": "Hyppää eteenpäin",
     "@playerTooltipSeekForward": {
         "description": "Tooltip label for seek forward control in player"
     },
@@ -8970,7 +8970,7 @@
     "@oledModeSubtle": {
         "description": "OLED Mode level that darkens surfaces gently and lightly enriches artwork"
     },
-    "oledModeVivid": "Vivid",
+    "oledModeVivid": "Elävä",
     "@oledModeVivid": {
         "description": "OLED Mode level that uses pure black surfaces and the strongest artwork enrichment"
     },
@@ -10593,7 +10593,7 @@
     "@autoDownloadTranscodedForegroundNote": {
         "description": "Shown under transcoded options when choosing the quality of an auto-download subscription"
     },
-    "autoDownloadTranscodedRunningNote": "Transkoodattujen latausten lataamista ei voi jatkaa keskeytyksen jälkeen, vaan ne alkavat alusta. Alkuperäisellä laadulla olevien latausten lataamista voi jatkaa.",
+    "autoDownloadTranscodedRunningNote": "Transkoodattujen latauksia ei voi jatkaa keskeytyksen jälkeen, vaan ne alkavat alusta. Alkuperäisellä laadulla olevien lataamista voi jatkaa.",
     "@autoDownloadTranscodedRunningNote": {
         "description": "Shown under a running transcoded download that a subscription queued"
     },
@@ -13448,7 +13448,7 @@
     "@smartDownloadsKeepReadyLowered": {
         "description": "Shown after lowering the episodes to keep downloaded, explaining nothing is deleted"
     },
-    "fetchingSubtitles": "Tekstitysten lataaminen",
+    "fetchingSubtitles": "Ladataan tekstityksiä",
     "@fetchingSubtitles": {
         "description": "Playback status shown while the selected subtitle file is loading"
     },
@@ -15553,7 +15553,7 @@
     "@keyboardSpace": {
         "description": "Label on the on-screen keyboard's space bar, lowercase like a printed key"
     },
-    "keyboardHoldForAccents": "varata aksentteja varten",
+    "keyboardHoldForAccents": "Pidä painettuna isoja kirjaimia varten",
     "@keyboardHoldForAccents": {
         "description": "On-screen keyboard hint next to an OK button cap: holding OK on a letter shows its accented versions"
     },
@@ -16490,7 +16490,7 @@
     "@signedInOnThisDevice": {
         "description": "Status under a user on the Who's watching screen when this device already has their session"
     },
-    "pinRequired": "PIN koodi vaaditaan",
+    "pinRequired": "PIN-koodi vaaditaan",
     "@pinRequired": {
         "description": "Status under a user or account that asks for a PIN before signing in"
     },
