@@ -4,6 +4,11 @@ import 'package:dio/dio.dart';
 /// Set [Options.followRedirects] to false on the initial request so the
 /// interceptor can evaluate each redirect.
 const sameOriginRedirectsOnly = 'sameOriginRedirectsOnly';
+const _redirectDepthKey = '_redirectDepth';
+
+/// Whether [redirectInterceptor] followed a redirect for this request.
+bool hasFollowedRedirect(RequestOptions request) =>
+    (request.extra[_redirectDepthKey] as int? ?? 0) > 0;
 
 /// Interceptor that follows HTTP redirects (301, 302, 307, 308) for all
 /// request methods including POST/PUT, which Dart's HttpClient does not
@@ -25,7 +30,7 @@ Interceptor redirectInterceptor(Dio dio, {bool sameOriginOnly = false}) {
               statusCode == 307 ||
               statusCode == 308)) {
         final request = error.requestOptions;
-        final depth = (request.extra['_redirectDepth'] as int?) ?? 0;
+        final depth = (request.extra[_redirectDepthKey] as int?) ?? 0;
         if (depth >= 5) return handler.next(error);
         final guardedRequest = request.extra[sameOriginRedirectsOnly] == true;
         final location = guardedRequest
@@ -43,7 +48,7 @@ Interceptor redirectInterceptor(Dio dio, {bool sameOriginOnly = false}) {
             if (!guardedRequest) rethrow;
             return handler.next(error);
           }
-          final extra = {...request.extra, '_redirectDepth': depth + 1};
+          final extra = {...request.extra, _redirectDepthKey: depth + 1};
           try {
             if (guardedRequest) {
               // Keep this request's timeout and check each redirect ourselves.

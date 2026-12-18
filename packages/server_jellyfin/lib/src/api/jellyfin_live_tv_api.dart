@@ -25,7 +25,9 @@ class JellyfinLiveTvApi implements LiveTvApi, ChannelGroupApi {
       return await request;
     } on DioException catch (error) {
       if (error.response?.statusCode != 404) rethrow;
-      if (identical(_latestGroupRequests[account], request)) {
+      // A redirect target's 404 does not establish that Moonbase is missing.
+      if (!hasFollowedRedirect(error.requestOptions) &&
+          identical(_latestGroupRequests[account], request)) {
         _missingGroupEndpoints[account] = _now().add(_missingEndpointTtl);
       }
       return ChannelGroupLineup.unavailable;
