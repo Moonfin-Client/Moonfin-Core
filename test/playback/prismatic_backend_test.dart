@@ -34,6 +34,10 @@ class _FakeEngineApi implements EngineApi {
   int subtitleDelayUs = 0;
   SubtitleStyle? subtitleStyle;
   final List<MediaSource> subtitleFiles = [];
+  int secondSubtitleTrack = -1;
+  int secondSubtitleDelayUs = 0;
+  SubtitleStyle? secondSubtitleStyle;
+  final List<MediaSource> secondSubtitleFiles = [];
 
   double get rate => _rate;
 
@@ -93,17 +97,23 @@ class _FakeEngineApi implements EngineApi {
   }
 
   @override
-  void selectSubtitleTrack(int media, int index) => subtitleTrack = index;
+  void selectSubtitleTrack(int media, int index, {bool second = false}) =>
+      second ? secondSubtitleTrack = index : subtitleTrack = index;
 
   @override
-  void openSubtitle(int media, MediaSource source) => subtitleFiles.add(source);
+  void openSubtitle(int media, MediaSource source, {bool second = false}) =>
+      (second ? secondSubtitleFiles : subtitleFiles).add(source);
 
   @override
-  void setSubtitleDelay(int media, int delayUs) => subtitleDelayUs = delayUs;
+  void setSubtitleDelay(int media, int delayUs, {bool second = false}) =>
+      second ? secondSubtitleDelayUs = delayUs : subtitleDelayUs = delayUs;
 
   @override
-  void setSubtitleStyle(int media, SubtitleStyle style) =>
-      subtitleStyle = style;
+  void setSubtitleStyle(
+    int media,
+    SubtitleStyle style, {
+    bool second = false,
+  }) => second ? secondSubtitleStyle = style : subtitleStyle = style;
 
   @override
   List<EngineEvent> pumpEvents(int media) {
@@ -569,6 +579,62 @@ void main() {
     expect(api.subtitleTrack, -1);
   });
 
+  test('captions inside the video are offered once they turn up', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    var changes = 0;
+    backend.tracksChangedStream.listen((_) => changes++);
+    await backend.play({'url': '/media/x.mkv'});
+    expect(backend.embeddedCaptionTracks, isEmpty);
+    api.queue(EngineEventKind.captionsFound);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(changes, 1);
+    expect(backend.embeddedCaptionTracks.single.label, 'CC1');
+    await backend.setEmbeddedCaptionTrack(1);
+    expect(api.subtitleTrack, kCaptionsTrack);
+    await backend.play({'url': '/media/y.mkv'});
+    expect(backend.embeddedCaptionTracks, isEmpty);
+  });
+
+  test('a second subtitle keeps its own track, delay and look', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({
+      'url': 'https://host/x.mkv',
+      'headers': {'Authorization': 'secret'},
+      'secondarySubtitleTrackId': 2,
+      'secondarySubtitleDelayMs': 500,
+      'secondarySubtitleOffset': 0.05,
+      'secondarySubtitleFontSize': 12,
+      'secondarySubtitleTextColor': 0xFF00FFFF,
+    });
+    expect(api.secondSubtitleTrack, 1);
+    expect(api.secondSubtitleDelayUs, 500000);
+    expect(api.secondSubtitleStyle?.size, 27.5);
+    expect(api.secondSubtitleStyle?.color, 0xFF00FFFF);
+    expect(api.secondSubtitleStyle?.margin, closeTo(44, 0.01));
+
+    // Its delay is counted from the first track's, and without a size or
+    // color of its own it looks like the first.
+    await backend.setSubtitleDelay(1);
+    await backend.setSecondarySubtitleDelay(-0.25);
+    await backend.configureSubtitleStyle(fontSize: 24, textColor: 0xFFFFFF00);
+    await backend.configureSecondarySubtitleStyle();
+    expect(api.subtitleDelayUs, 1000000);
+    expect(api.secondSubtitleDelayUs, 750000);
+    expect(api.secondSubtitleStyle?.size, 55);
+    expect(api.secondSubtitleStyle?.color, 0xFFFFFF00);
+    expect(api.secondSubtitleStyle?.margin, 8);
+
+    await backend.setSecondarySubtitle(url: 'https://host/x.srt');
+    final file = api.secondSubtitleFiles.single as HttpMediaSource;
+    expect(file.headers, {'Authorization': 'secret'});
+    await backend.setSecondarySubtitle();
+    expect(api.secondSubtitleTrack, -1);
+    expect(api.subtitleTrack, -1);
+    expect(api.subtitleFiles, isEmpty);
+  });
+
   test('a subtitle file is opened from where it is', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
@@ -639,6 +705,7 @@ void main() {
     expect(plain.boxed, isFalse);
     expect(plain.shadow, 0);
     expect(plain.scriptScale, 1);
+    expect(plain.plainScripts, isFalse);
 
     final shadowed = PrismaticBackend.engineSubtitleStyle(
       fontSize: 24,
@@ -656,6 +723,7 @@ void main() {
     expect(shadowed.shadow, closeTo(2.2, 0.001));
     expect(shadowed.blur, closeTo(1.1, 0.001));
     expect(shadowed.scriptScale, 1);
+    expect(shadowed.plainScripts, isTrue);
 
     final boxed = PrismaticBackend.engineSubtitleStyle(
       fontSize: 30,

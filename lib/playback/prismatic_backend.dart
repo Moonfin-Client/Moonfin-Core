@@ -17,7 +17,11 @@ import 'subtitle_fonts.dart';
 /// picture.
 class PrismaticBackend
     with SubtitleDelayState
-    implements PlayerBackend, AwaitsStreamCredentials {
+    implements
+        PlayerBackend,
+        AwaitsStreamCredentials,
+        SecondarySubtitleBackend,
+        SecondarySubtitleAppearanceBackend {
   PrismaticBackend(this._prefs, {PrismaticController? controller})
     : _injectedController = controller;
 
@@ -49,6 +53,10 @@ class PrismaticBackend
   /// starts on the engine's own.
   SubtitleStyle? _subtitleStyle;
   int _styleRequest = 0;
+  double _secondDelay = 0;
+  double _secondOffset = 0;
+  double? _secondFontSize;
+  int? _secondColor;
 
   final _position = StreamController<Duration>.broadcast();
   final _duration = StreamController<Duration>.broadcast();
@@ -57,6 +65,8 @@ class PrismaticBackend
   final _buffering = StreamController<bool>.broadcast();
   final _completed = StreamController<bool>.broadcast();
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
+  final _tracksChanged = StreamController<void>.broadcast();
+  bool _hasCaptions = false;
 
   /// The video texture and the picture size to lay it out at. Every video
   /// reuses the same texture id, so the size is what tells them apart.
@@ -154,9 +164,18 @@ class PrismaticBackend
       audioTrack: track is int ? track : -1,
     );
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
-    if (subtitleDelaySeconds != 0) _writeSubtitleDelay(engine);
-    final style = _subtitleStyle;
-    if (style != null) engine.setSubtitleStyle(style);
+    _secondDelay = ((payload['secondarySubtitleDelayMs'] as num?) ?? 0) / 1000;
+    _secondOffset =
+        (payload['secondarySubtitleOffset'] as num?)?.toDouble() ?? 0;
+    _secondFontSize = (payload['secondarySubtitleFontSize'] as num?)
+        ?.toDouble();
+    _secondColor = payload['secondarySubtitleTextColor'] as int?;
+    _writeSubtitleDelay(engine);
+    _writeSubtitleStyles(engine);
+    await setSecondarySubtitle(
+      embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
+      url: payload['secondarySubtitleUrl'] as String?,
+    );
     _events = engine.events.listen(_onEvent);
     _startPump();
     _buffering.add(true);
@@ -169,12 +188,6 @@ class PrismaticBackend
   }
 
   void _rejectUnsupportedPayload(Map<dynamic, dynamic> payload) {
-    if (payload['secondarySubtitleUrl'] != null ||
-        payload['secondarySubtitleTrackId'] != null) {
-      throw UnsupportedError(
-        "Prismatic Engine (Beta) can't play a source with a secondary subtitle.",
-      );
-    }
     if (payload['isLive'] == true) {
       throw UnsupportedError(
         "Prismatic Engine (Beta) can't play live streams.",
@@ -233,6 +246,7 @@ class PrismaticBackend
     _renewal = null;
     _lastPlaying = false;
     _rate = 1.0;
+    _hasCaptions = false;
   }
 
   void _onEvent(EngineEvent event) {
@@ -276,6 +290,9 @@ class PrismaticBackend
       case EngineEventKind.buffering:
         _stalled = event.code == 1;
         _buffering.add(isBuffering);
+      case EngineEventKind.captionsFound:
+        _hasCaptions = true;
+        _tracksChanged.add(null);
       case EngineEventKind.created ||
           EngineEventKind.cancelled ||
           EngineEventKind.seekSettled ||
@@ -393,7 +410,7 @@ class PrismaticBackend
       maxResolution: _prefs.get(UserPreferences.maxVideoResolution),
       pgsDirectPlay: _prefs.get(UserPreferences.pgsDirectPlay),
       assDirectPlay: _prefs.get(UserPreferences.assDirectPlay),
-      // The engine has nothing that reads TTML.
+      // The engine reads a TTML file but not TTML carried inside the media.
       supportsTtmlSubtitles: false,
       // The engine's FFmpeg build decodes AVC and HEVC from the file itself.
       supportsAvc: true,
@@ -432,16 +449,16 @@ class PrismaticBackend
     } else if (externalSubtitleUrl == null) {
       engine.selectSubtitleTrack(-1);
     } else {
-      engine.openSubtitle(
-        _source(
-          externalSubtitleUrl,
-          Uri.tryParse(externalSubtitleUrl)?.host == _streamHost
-              ? _streamHeaders
-              : const {},
-        ),
-      );
+      engine.openSubtitle(_subtitleSource(externalSubtitleUrl));
     }
   }
+
+  /// A subtitle file on the stream's own server is asked for as the stream
+  /// is.
+  MediaSource _subtitleSource(String url) => _source(
+    url,
+    Uri.tryParse(url)?.host == _streamHost ? _streamHeaders : const {},
+  );
 
   @override
   Future<void> disableSubtitleTrack() async {
@@ -456,17 +473,80 @@ class PrismaticBackend
     String? codec,
     String? language,
     int? embeddedTrackId,
-  }) async {}
+  }) async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    if (embeddedTrackId != null && embeddedTrackId > 0) {
+      engine.selectSubtitleTrack(embeddedTrackId - 1, second: true);
+    } else if (url != null && url.isNotEmpty) {
+      engine.openSubtitle(_subtitleSource(url), second: true);
+    } else {
+      engine.selectSubtitleTrack(-1, second: true);
+    }
+  }
 
   @override
-  Future<void> setSecondarySubtitleDelay(double seconds) async {}
+  Future<void> setSecondarySubtitleDelay(double seconds) async {
+    _secondDelay = seconds;
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    _writeSubtitleDelay(engine);
+  }
 
   @override
   Future<void> configureSecondarySubtitleStyle({
     double? fontSize,
     double? verticalOffset,
     int? textColor,
-  }) async {}
+  }) async {
+    _secondFontSize = fontSize;
+    _secondOffset = verticalOffset ?? 0;
+    _secondColor = textColor;
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    _writeSubtitleStyles(engine);
+  }
+
+  @override
+  bool get supportsSecondarySubtitleDelay => true;
+
+  @override
+  bool get supportsSecondarySubtitlePosition => true;
+
+  @override
+  bool get supportsSecondarySubtitleStyle => true;
+
+  @override
+  bool get supportsSecondarySubtitleSize => true;
+
+  @override
+  bool get supportsSecondarySubtitleColor => true;
+
+  /// The second track looks like the first apart from its own size and
+  /// color, and its margin is the gap it keeps from the first.
+  SubtitleStyle _secondSubtitleStyle() {
+    final first = _subtitleStyle ?? const SubtitleStyle();
+    final size = _secondFontSize;
+    return SubtitleStyle(
+      font: first.font,
+      size: size == null ? first.size : mpvSubtitleFontSize(size),
+      bold: first.bold,
+      color: _secondColor ?? first.color,
+      outlineColor: first.outlineColor,
+      outline: first.outline,
+      backColor: first.backColor,
+      boxed: first.boxed,
+      shadow: first.shadow,
+      blur: first.blur,
+      margin: (mpvSecondarySubtitleGap + _secondOffset) * 720,
+    );
+  }
+
+  void _writeSubtitleStyles(PrismaticController engine) {
+    final style = _subtitleStyle;
+    if (style != null) engine.setSubtitleStyle(style);
+    engine.setSubtitleStyle(_secondSubtitleStyle(), second: true);
+  }
 
   @override
   int? get activeSubtitleTrackIndex => null;
@@ -506,10 +586,17 @@ class PrismaticBackend
     _writeSubtitleDelay(engine);
   }
 
-  void _writeSubtitleDelay(PrismaticController engine) => engine
-      .setSubtitleDelay(
-        Duration(microseconds: (subtitleDelaySeconds * 1e6).round()),
+  /// The second track's delay is counted from the first's.
+  void _writeSubtitleDelay(PrismaticController engine) {
+    Duration delay(double seconds) =>
+        Duration(microseconds: (seconds * 1e6).round());
+    engine
+      ..setSubtitleDelay(delay(subtitleDelaySeconds))
+      ..setSubtitleDelay(
+        delay(subtitleDelaySeconds + _secondDelay),
+        second: true,
       );
+  }
 
   @override
   Future<void> addExternalSubtitle(
@@ -540,7 +627,7 @@ class PrismaticBackend
     final files = await SubtitleFonts.instance.files(family);
     // A later call that finished first keeps its style.
     if (request != _styleRequest) return;
-    final style = _subtitleStyle = engineSubtitleStyle(
+    _subtitleStyle = engineSubtitleStyle(
       textColor: textColor,
       backgroundColor: backgroundColor,
       strokeColor: strokeColor,
@@ -558,7 +645,7 @@ class PrismaticBackend
     );
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
-    engine.setSubtitleStyle(style);
+    _writeSubtitleStyles(engine);
   }
 
   /// The app's subtitle settings as the engine draws them. The engine
@@ -604,6 +691,7 @@ class PrismaticBackend
       blur: shadowed ? shadowBlur * size : 0,
       margin: verticalOffset == null ? base.margin : verticalOffset * 720,
       scriptScale: scaleScripts ? fontSize / 20 : 1,
+      plainScripts: !scaleScripts,
     );
   }
 
@@ -635,10 +723,16 @@ class PrismaticBackend
   bool get decodesHevcOnlyFromOriginalFile => false;
 
   @override
-  List<EmbeddedCaptionTrack> get embeddedCaptionTracks => const [];
+  List<EmbeddedCaptionTrack> get embeddedCaptionTracks => _hasCaptions
+      ? const [EmbeddedCaptionTrack(id: 1, label: 'CC1')]
+      : const [];
 
   @override
-  Future<void> setEmbeddedCaptionTrack(int id) async {}
+  Future<void> setEmbeddedCaptionTrack(int id) async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen || id != 1) return;
+    engine.selectSubtitleTrack(kCaptionsTrack);
+  }
 
   @override
   Future<bool> resumeLiveEdge() async => false;
@@ -670,7 +764,7 @@ class PrismaticBackend
   LiveSeekWindow? get liveSeekWindow => null;
 
   @override
-  Stream<void> get tracksChangedStream => const Stream.empty();
+  Stream<void> get tracksChangedStream => _tracksChanged.stream;
 
   @override
   Duration get typicalSeekLatency => const Duration(milliseconds: 1500);
@@ -702,6 +796,7 @@ class PrismaticBackend
       _buffering,
       _completed,
       _errors,
+      _tracksChanged,
     ]) {
       stream.close();
     }
