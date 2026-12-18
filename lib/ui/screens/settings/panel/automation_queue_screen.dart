@@ -56,6 +56,7 @@ class _AutomationQueueScreenState extends State<_AutomationQueueScreen> {
     final l10n = AppLocalizations.of(context);
     final cinemaEnabled = _prefs.get(UserPreferences.cinemaModeEnabled) ||
         _prefs.get(UserPreferences.cinemaModeEpisodesEnabled);
+    final autoplayNextEpisode = _prefs.get(UserPreferences.autoplayNextEpisode);
     final nextUpBehavior = _prefs.get(UserPreferences.nextUpBehavior);
     final mediaSegmentActions = _prefs.get(UserPreferences.mediaSegmentActions);
     final segmentActions = parseMediaSegmentActions(mediaSegmentActions);
@@ -149,6 +150,19 @@ class _AutomationQueueScreenState extends State<_AutomationQueueScreen> {
                 title: l10n.autoplayNextEpisode,
                 subtitle: l10n.autoplayNextEpisodeSubtitle,
                 icon: Icons.play_circle,
+              ),
+              EnumPreferenceTile<EpisodeCompletionBehavior>(
+                preference: UserPreferences.onEpisodeCompletion,
+                title: l10n.onEpisodeCompletion,
+                description: l10n.onEpisodeCompletionSubtitle,
+                icon: Icons.playlist_play,
+                enabled: !autoplayNextEpisode,
+                labelOf: (v) => switch (v) {
+                  EpisodeCompletionBehavior.episodeDetails =>
+                    l10n.episodeCompletionEpisodeDetails,
+                  EpisodeCompletionBehavior.nextEpisode =>
+                    l10n.episodeCompletionNextEpisode,
+                },
               ),
               EnumPreferenceTile<NextUpBehavior>(
                 preference: UserPreferences.nextUpBehavior,
