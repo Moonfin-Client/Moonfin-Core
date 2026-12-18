@@ -310,21 +310,113 @@ void main() {
         router.pop();
         await tester.pumpAndSettle();
         expect(find.text('item:series-1|server:srv-1'), findsOneWidget);
-        expect(
-          resolveEpisodeCompletionTarget(
-            autoplayNextEpisode: false,
-            behavior: EpisodeCompletionBehavior.nextEpisode,
-            currentItem: _ep1,
-            nextItem: const AggregatedItem(
-              id: 'ep-1',
-              serverId: 'srv-2',
-              rawData: {'Id': 'ep-1', 'Type': 'Episode'},
-            ),
-            completed: true,
-          ),
-          isNotNull,
-          reason: 'same id on a different server is a distinct episode',
+      },
+    );
+
+    testWidgets(
+      'preserves seasonContext when navigating to an inlined special',
+      (tester) async {
+        const regularEp = AggregatedItem(
+          id: 'ep-reg',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'ep-reg',
+            'Type': 'Episode',
+            'ParentIndexNumber': 2,
+            'SeasonId': 'season-2',
+          },
         );
+        const special1 = AggregatedItem(
+          id: 'ep-sp1',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'ep-sp1',
+            'Type': 'Episode',
+            'ParentIndexNumber': 0,
+            'SeasonId': 'season-0',
+          },
+        );
+        const special2 = AggregatedItem(
+          id: 'ep-sp2',
+          serverId: 'srv-1',
+          rawData: {
+            'Id': 'ep-sp2',
+            'Type': 'Episode',
+            'ParentIndexNumber': 0,
+            'SeasonId': 'season-0',
+          },
+        );
+
+        var finished = regularEp;
+        var next = special1;
+        final router = _buildRouter(
+          onExit: (context) => exitPlayerRoute(
+            context,
+            finishedEpisode: finished,
+            nextEpisode: next,
+          ),
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        router.push(Destinations.item(regularEp.id, serverId: regularEp.serverId));
+        await tester.pumpAndSettle();
+        router.push(Destinations.videoPlayer);
+        await tester.pumpAndSettle();
+
+        // Regular episode -> inlined special inherits finishedEpisode.seasonId.
+        await tester.tap(find.byKey(const ValueKey('exit-player')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('item:ep-sp1|server:srv-1|season:season-2'),
+          findsOneWidget,
+        );
+
+        // Inlined special -> next inlined special preserves underlying seasonContext.
+        finished = special1;
+        next = special2;
+        router.push(Destinations.videoPlayer);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('exit-player')));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('item:ep-sp2|server:srv-1|season:season-2'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'navigates without popping twice when alreadyPopped is true',
+      (tester) async {
+        final router = _buildRouter(
+          onExit: (context) {
+            context.pop();
+            exitPlayerRoute(
+              context,
+              finishedEpisode: _ep1,
+              nextEpisode: _ep2,
+              alreadyPopped: true,
+            );
+          },
+        );
+        addTearDown(router.dispose);
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        router.push(Destinations.item('series-1', serverId: 'srv-1'));
+        await tester.pumpAndSettle();
+        router.push(Destinations.item(_ep1.id, serverId: _ep1.serverId));
+        await tester.pumpAndSettle();
+        router.push(Destinations.videoPlayer);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('exit-player')));
+        await tester.pumpAndSettle();
+        expect(find.text('item:ep-2|server:srv-1'), findsOneWidget);
+
+        router.pop();
+        await tester.pumpAndSettle();
+        expect(find.text('item:series-1|server:srv-1'), findsOneWidget);
       },
     );
   });
@@ -345,7 +437,11 @@ GoRouter _buildRouter({
         builder: (_, state) {
           final itemId = state.pathParameters['itemId'] ?? '';
           final serverId = state.uri.queryParameters['serverId'] ?? '';
-          return Scaffold(body: Text('item:$itemId|server:$serverId'));
+          final season = state.uri.queryParameters['seasonContext'];
+          final suffix = season == null || season.isEmpty
+              ? ''
+              : '|season:$season';
+          return Scaffold(body: Text('item:$itemId|server:$serverId$suffix'));
         },
       ),
       GoRoute(

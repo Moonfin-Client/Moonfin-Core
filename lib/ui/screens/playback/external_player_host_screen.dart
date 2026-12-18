@@ -267,13 +267,14 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           break;
         }
 
-        if (!_prefs.get(UserPreferences.autoplayNextEpisode)) {
+        if (currentItem.type == 'Episode' &&
+            !_prefs.get(UserPreferences.autoplayNextEpisode)) {
           final completionNext = resolveEpisodeCompletionTarget(
             autoplayNextEpisode: false,
             behavior: _prefs.get(UserPreferences.onEpisodeCompletion),
             currentItem: currentItem,
             nextItem: _manager.queueService.peekNext,
-            completed: true,
+            completed: launchResult.completed,
           );
           _completionFinishedEpisode = completionNext != null
               ? currentItem

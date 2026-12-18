@@ -65,11 +65,33 @@ void exitPlayerRoute(
       ? null
       : Destinations.item(finishedEpisode.id);
   final matches = router.routerDelegate.currentConfiguration.matches;
-  final targetUnderlyingPath = alreadyPopped
-      ? _topRoutePath(matches)
-      : _underlyingRoutePath(matches);
+  final targetMatch = alreadyPopped
+      ? _topRouteMatch(matches)
+      : _underlyingRouteMatch(matches);
+  final targetUnderlyingPath = targetMatch?.matchedLocation;
   final replacesCompletedEpisode =
       completedPath != null && targetUnderlyingPath == completedPath;
+
+  // Preserve the browsed regular season when navigating to an inlined special
+  // (Season 0) so pressing Play from the special continues in that season.
+  String? seasonContext;
+  if (nextEpisode != null && nextEpisode.parentIndexNumber == 0) {
+    final targetUri = targetMatch is ImperativeRouteMatch
+        ? targetMatch.matches.uri
+        : router.routerDelegate.currentConfiguration.uri;
+    final existingContext = targetUri.queryParameters['seasonContext'];
+    final candidateSeason =
+        (existingContext != null && existingContext.isNotEmpty)
+        ? existingContext
+        : (finishedEpisode != null && finishedEpisode.parentIndexNumber != 0
+              ? finishedEpisode.seasonId
+              : null);
+    if (candidateSeason != null &&
+        candidateSeason.isNotEmpty &&
+        candidateSeason != nextEpisode.seasonId) {
+      seasonContext = candidateSeason;
+    }
+  }
 
   if (nextEpisode != null) {
     _navigatedOnEpisodeCompletion = true;
@@ -90,6 +112,7 @@ void exitPlayerRoute(
   final nextRoute = Destinations.item(
     nextEpisode.id,
     serverId: nextEpisode.serverId,
+    seasonContext: seasonContext,
   );
 
   if (replacesCompletedEpisode) {
@@ -115,16 +138,16 @@ List<RouteMatchBase> _flattenMatches(List<RouteMatchBase> matches) {
   return flat;
 }
 
-/// Returns the matched path of the route directly underneath the top-most
-/// route (the player), flattening any enclosing [ShellRouteMatch].
-String? _underlyingRoutePath(List<RouteMatchBase> matches) {
+/// Returns the route match directly underneath the top-most route (the player),
+/// flattening any enclosing [ShellRouteMatch].
+RouteMatchBase? _underlyingRouteMatch(List<RouteMatchBase> matches) {
   final flat = _flattenMatches(matches);
   if (flat.length < 2) return null;
-  return flat[flat.length - 2].matchedLocation;
+  return flat[flat.length - 2];
 }
 
-String? _topRoutePath(List<RouteMatchBase> matches) {
+RouteMatchBase? _topRouteMatch(List<RouteMatchBase> matches) {
   final flat = _flattenMatches(matches);
   if (flat.isEmpty) return null;
-  return flat.last.matchedLocation;
+  return flat.last;
 }

@@ -460,6 +460,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   AggregatedItem? _nextUpItem;
   bool _endedByServer = false;
   bool _reachedEndWhileNextUpOpen = false;
+  bool _completionNavigated = false;
   StreamSubscription<bool>? _backendCompletedSub;
   AggregatedItem? _completionFinishedEpisode;
   AggregatedItem? _completionNextEpisode;
@@ -2982,6 +2983,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
     await _restoreSystemUiForExit();
     if (mounted) {
+      if (!identical(_queue.currentItem, exitingItem)) {
+        _completionFinishedEpisode = null;
+        _completionNextEpisode = null;
+      }
       _dismissTopOverlayRouteIfAny();
       setState(() {
         _readyToPop = true;
@@ -3042,9 +3047,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
   }
 
-  void _listenToBackendCompletion(PlayerBackend backend) {
+  void _listenToBackendCompletion(PlayerBackend? backend) {
     _backendCompletedSub?.cancel();
-    _backendCompletedSub = backend.completedStream.listen((completed) {
+    _backendCompletedSub = backend?.completedStream.listen((completed) {
       if (completed && _showNextUp) {
         _reachedEndWhileNextUpOpen = true;
       }
@@ -3052,10 +3057,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _popPlayerRoute() {
+    if (_completionNavigated) return;
     // Newer Android sends the system back before the key up reaches here, and
     // that back has already popped the player.
     final alreadyPopped = ModalRoute.of(context)?.isCurrent == false;
     if (alreadyPopped && _completionNextEpisode == null) return;
+    _completionNavigated = true;
     exitPlayerRoute(
       context,
       finishedEpisode: _completionFinishedEpisode,
@@ -4382,7 +4389,18 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return PopScope(
       canPop: _readyToPop,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop) {
+          if (!_completionNavigated && _completionNextEpisode != null) {
+            _completionNavigated = true;
+            exitPlayerRoute(
+              context,
+              finishedEpisode: _completionFinishedEpisode,
+              nextEpisode: _completionNextEpisode,
+              alreadyPopped: true,
+            );
+          }
+          return;
+        }
         if (_isBackNavigationSuppressed()) {
           return;
         }
