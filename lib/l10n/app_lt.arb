@@ -13140,5 +13140,9 @@
     "shufflePickMovieOrShow": "Filmas ar serialas",
     "@shufflePickMovieOrShow": {
         "description": "Help me pick shuffle: answer chip when the user picked Either for movie or show"
+    },
+    "setupTopNavbarStyleQuestion": "Kaip turėtų atrodyti viršutinė juosta?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
     }
 }
