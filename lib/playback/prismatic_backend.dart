@@ -19,6 +19,7 @@ class PrismaticBackend
     implements
         PlayerBackend,
         AwaitsStreamCredentials,
+        CoordinatedBackend,
         SavedAudioDelay,
         SecondarySubtitleBackend,
         SecondarySubtitleAppearanceBackend {
@@ -38,6 +39,7 @@ class PrismaticBackend
   PrismaticController? _controller;
   StreamSubscription<EngineEvent>? _events;
   Timer? _pump;
+  bool _coordinated = false;
   Completer<void>? _tracksReady;
 
   double _rate = 1.0;
@@ -322,7 +324,8 @@ class PrismaticBackend
 
   void _startPump() {
     _pump?.cancel();
-    _pump = Timer.periodic(const Duration(milliseconds: 250), (_) {
+    final every = Duration(milliseconds: _coordinated ? 50 : 250);
+    _pump = Timer.periodic(every, (_) {
       final engine = _controller;
       if (engine == null || !engine.isOpen) return;
       _position.add(engine.position);
@@ -802,6 +805,13 @@ class PrismaticBackend
 
   @override
   bool get supportsSmoothRateChange => true;
+
+  @override
+  void setCoordinated(bool coordinated) {
+    if (coordinated == _coordinated) return;
+    _coordinated = coordinated;
+    if (_pump?.isActive ?? false) _startPump();
+  }
 
   @override
   LetterboxCropper get letterboxCropper => const UnsupportedLetterboxCropper();

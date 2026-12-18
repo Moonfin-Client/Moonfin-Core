@@ -833,4 +833,25 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(positions, contains(const Duration(seconds: 7)));
   });
+
+  test('positions come more often while a coordinator follows', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    fakeAsync((async) {
+      final positions = <Duration>[];
+      backend.positionStream.listen(positions.add);
+      backend.play({'url': '/media/pulse.mp4'});
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 1));
+      expect(positions, hasLength(4));
+      backend.setCoordinated(true);
+      positions.clear();
+      async.elapse(const Duration(seconds: 1));
+      expect(positions, hasLength(20));
+      backend.setCoordinated(false);
+      positions.clear();
+      async.elapse(const Duration(seconds: 1));
+      expect(positions, hasLength(4));
+    });
+  });
 }

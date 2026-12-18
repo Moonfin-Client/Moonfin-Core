@@ -77,6 +77,13 @@ abstract interface class SubtitleLoadingBackend {
   Stream<bool> get subtitleLoadingStream;
 }
 
+/// A player that reports its position only as often as a progress bar needs.
+/// A coordinator keeping players in step judges on the last position reported,
+/// so the player is told while one is following and reports more often then.
+abstract interface class CoordinatedBackend {
+  void setCoordinated(bool coordinated);
+}
+
 /// Reports which secondary subtitle controls a backend supports.
 abstract interface class SecondarySubtitleBackend {
   bool get supportsSecondarySubtitleDelay;

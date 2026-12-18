@@ -1345,6 +1345,7 @@ class PlaybackManager implements AudioOwnable {
     _disposeStreamSubs();
     _backend = backend;
     _retainedBackends.add(backend);
+    _tellCoordinated();
     _bindStreams(backend);
     _subtitleRendererMode = SubtitleRendererMode.native;
     if (previous != null && !identical(previous, backend)) {
@@ -1525,6 +1526,13 @@ class PlaybackManager implements AudioOwnable {
     interceptor,
   ) {
     _transportInterceptor = interceptor;
+    _tellCoordinated();
+  }
+
+  void _tellCoordinated() {
+    if (_backend case final CoordinatedBackend coordinated) {
+      coordinated.setCoordinated(hasTransportInterceptor);
+    }
   }
 
   /// Whether transport actions are being routed to a coordinator (SyncPlay)
