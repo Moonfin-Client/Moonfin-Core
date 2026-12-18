@@ -37,18 +37,20 @@ class JellyfinLiveTvApi implements LiveTvApi, ChannelGroupApi {
   }
 
   Future<ChannelGroupLineup> _fetchChannelGroups() async {
+    const web = bool.fromEnvironment('dart.library.js_interop');
     try {
       final response = await _dio.get(
         '/Moonfin/LiveTv/ChannelGroups',
         options: Options(
+          // Dio adds the connect and receive timeouts together on web.
+          connectTimeout: web ? Duration.zero : null,
           receiveTimeout: const Duration(seconds: 6),
           followRedirects: false,
-          extra: {
-            if (!const bool.fromEnvironment('dart.library.js_interop'))
-              sameOriginRedirectsOnly: true,
-          },
+          extra: {if (!web) sameOriginRedirectsOnly: true},
         ),
       );
+      // The browser follows redirects without exposing the destination to Dio.
+      if (web && response.isRedirect) return ChannelGroupLineup.unavailable;
       final data = response.data;
       if (data is! Map ||
           data['supported'] is! bool ||
@@ -79,7 +81,8 @@ class JellyfinLiveTvApi implements LiveTvApi, ChannelGroupApi {
       );
     } on DioException catch (error) {
       final status = error.response?.statusCode;
-      if (status != null && status >= 300 && status < 400) {
+      if ((web && error.response?.isRedirect == true) ||
+          (status != null && status >= 300 && status < 400)) {
         return ChannelGroupLineup.unavailable;
       }
       rethrow;
