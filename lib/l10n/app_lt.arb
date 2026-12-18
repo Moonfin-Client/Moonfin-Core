@@ -13124,5 +13124,9 @@
     "bottomNavbarTabsLimit": "Galite prisegti iki 3 skirtukų. Pašalinkite vieną, kad prisegtumėte kitą.",
     "@bottomNavbarTabsLimit": {
         "description": "Hint shown when the maximum number of bottom bar tabs is already pinned"
+    },
+    "setupNavbarTopHint": "Skirtukai ekrano viršuje.",
+    "@setupNavbarTopHint": {
+        "description": "What the Top Bar navigation position gives you"
     }
 }
