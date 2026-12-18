@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
@@ -274,6 +275,63 @@ void main() {
         isFalse,
         reason: 'the episode ends on its own once the card is dismissed',
       );
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.windows,
+    }),
+  );
+
+  testWidgets(
+    'MoveUp then Select focuses the top-left Exit back arrow and exits playback',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (_) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const SizedBox()),
+          GoRoute(path: '/player', builder: (_, _) => const VideoPlayerScreen()),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: const [Locale('en')],
+          routerConfig: router,
+        ),
+      );
+      router.push('/player');
+      await tester.pumpAndSettle();
+
+      await showNextUp(tester);
+      expect(find.byType(NextUpOverlay), findsOneWidget);
+      final nextUp = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+
+      await tap(tester, 'MoveUp');
+      expect(nextUp.exitFocusNode?.hasFocus, isTrue);
+      await tap(tester, 'MoveDown');
+      expect(nextUp.focusNode?.hasFocus, isTrue);
+      await tap(tester, 'MoveUp');
+      expect(nextUp.exitFocusNode?.hasFocus, isTrue);
+      await tap(tester, 'Select');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(VideoPlayerScreen), findsNothing);
+      expect(manager.advances, 0);
       await tester.pumpWidget(const SizedBox());
     },
     variant: TargetPlatformVariant({
