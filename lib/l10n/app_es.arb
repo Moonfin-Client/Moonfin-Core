@@ -14896,5 +14896,12 @@
     "adminLiveTvAddProvider": "Añadir proveedor",
     "adminPremiereNoteBackups": "Copia de seguridad y Restauración necesita Emby Premiere una vez que finalice su prueba.",
     "adminPluginNeedsPremiere": "Necesita Emby Premiere después de una prueba gratuita de 14 días",
-    "embyPremiereRequiredBody": "Esto necesita una suscripción activa a Emby Premiere en el servidor."
+    "embyPremiereRequiredBody": "Esto necesita una suscripción activa a Emby Premiere en el servidor.",
+    "embyPremiereRequiredSaveBody": "Esto necesita una suscripción activa a Emby Premiere. Emby mantiene la configuración pero no la usará hasta que Premiere esté activo.",
+    "adminPremiereNote": "Necesita Emby Premiere. El servidor mantiene esta configuración pero no la usará hasta que Premiere esté activo.",
+    "adminCinemaIntrosPlayBefore": "Reproducir introducciones antes",
+    "adminCinemaIntrosUnwatchedOnly": "Reproduzca solo introducciones antes de contenido no visto",
+    "adminCinemaIntrosCodecPathHelp": "Una carpeta de vídeos. Uno cuyo nombre de archivo coincida con el códec de video, códec de audio, perfil de audio o una etiqueta se reproduce antes de la función principal.",
+    "adminCinemaIntrosParental": "Control parental inteligente",
+    "adminCinemaIntrosCustomPath": "Carpeta de introducciones personalizadas"
 }
