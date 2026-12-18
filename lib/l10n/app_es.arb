@@ -3618,7 +3618,7 @@
     "@playlists": {
         "description": "Home section: playlists"
     },
-    "liveTV": "TV en vivo",
+    "liveTV": "TV en Directo",
     "@liveTV": {
         "description": "Home section: live TV"
     },
@@ -4442,7 +4442,7 @@
     "adminDrawerScheduledTasks": "Tareas programadas",
     "adminDrawerPlugins": "Complementos",
     "adminDrawerRepositories": "Repositorios",
-    "adminDrawerLiveTv": "TV en vivo",
+    "adminDrawerLiveTv": "TV en Directo",
     "adminExitTooltip": "Salir de Admin",
     "adminDashboardLoadFailed": "Error al cargar el panel de control",
     "adminMediaOverview": "Vista general de medios",
@@ -6639,7 +6639,7 @@
     },
     "settingsLiveTvDirect": "TV en vivo directo",
     "settingsLiveTvDirectSubtitle": "Habilitar reproducción directa para Live TV",
-    "settingsOpenGroups": "Fiestas de visionado abiertas",
+    "settingsOpenGroups": "Fiestas de Visualización Abiertas",
     "settingsOpenGroupsSubtitle": "Inicia uno o únete a uno que ya esté en marcha",
     "settingsSyncplayEnabled": "SyncPlay Habilitado",
     "settingsSyncplayEnabledSubtitle": "Mira con tus amigos en este servidor, todos a la vez",
@@ -9786,7 +9786,7 @@
     "@noProgramData": {
         "description": "Guide cell label for a real EPG schedule gap, not a genre-filtered program"
     },
-    "liveTvJumpToLive": "Reproducir en vivo",
+    "liveTvJumpToLive": "Reproducir en directo",
     "@liveTvJumpToLive": {
         "description": "Live TV player button that leaves a rewound or paused stream and returns to what is airing now"
     },
@@ -12489,7 +12489,7 @@
     "@watchPartyChatOverlaySubtitle": {
         "description": "Line under the Show chat over the video setting"
     },
-    "watchPartyAlerts": "Alertas de Party",
+    "watchPartyAlerts": "Alertas de Fiesta",
     "@watchPartyAlerts": {
         "description": "Watch Parties setting: tell the user when someone on the server starts a party"
     },
@@ -14903,5 +14903,51 @@
     "adminCinemaIntrosUnwatchedOnly": "Reproduzca solo introducciones antes de contenido no visto",
     "adminCinemaIntrosCodecPathHelp": "Una carpeta de vídeos. Uno cuyo nombre de archivo coincida con el códec de video, códec de audio, perfil de audio o una etiqueta se reproduce antes de la función principal.",
     "adminCinemaIntrosParental": "Control parental inteligente",
-    "adminCinemaIntrosCustomPath": "Carpeta de introducciones personalizadas"
+    "adminCinemaIntrosCustomPath": "Carpeta de introducciones personalizadas",
+    "adminPremiereInactive": "Este servidor no tiene clave Premiere.",
+    "achievementsAppearanceEmpty": "Este servidor no tiene avatares ni títulos que usar.",
+    "@achievementsAppearanceEmpty": {
+        "description": "Shown when the plugin carries no cosmetics this panel can draw"
+    },
+    "rommNotAvailable": "Este servidor no tiene la biblioteca RomM.",
+    "@rommNotAvailable": {
+        "description": "Shown on the RomM account screen when the server has no RomM library"
+    },
+    "adminPremiereNewKey": "Nueva clave",
+    "adminPremiereNewKeyHint": "Pega la clave de tu correo electrónico de Emby Premiere.",
+    "adminPremiereSaveKey": "Guardar clave",
+    "adminPremiereKeyRejected": "Emby guardó la clave pero no la aceptó.",
+    "embyPremiereLearnMore": "Leer mas",
+    "adminPageDescSettings": "Nombre del servidor, idioma, rutas, rendimiento",
+    "adminPageDescBranding": "Mensaje de inicio de sesión, CSS personalizado, pantalla de bienvenida",
+    "adminPageDescNetworking": "Puertos, HTTPS, LAN y acceso remoto",
+    "adminPageDescPlugins": "Catálogo y Complementos instalados",
+    "adminPageDescBackups": "Crear y restaurar copias de seguridad del servidor",
+    "adminPageDescDatabase": "Tamaño y mantenimiento de la caché",
+    "adminDatabaseCacheSize": "Tamaño de la caché de la base de datos (MB)",
+    "adminDatabaseCacheSizeHelp": "Cuánto de cada archivo de base de datos mantiene el servidor en la memoria. Más puede hacer que el servidor sea más rápido. Entra en vigor después de un reinicio.",
+    "adminPageDescPremiere": "Estado de la licencia y clave",
+    "adminPageDescLogs": "Archivos de registro del servidor",
+    "adminSessionGoHome": "Ir a la pantalla de inicio",
+    "notificationsSettingsSubtitle": "Alertas de su servidor, horas de reposo e historial",
+    "@notificationsSettingsSubtitle": {
+        "description": "Subtitle for the Notifications settings category"
+    },
+    "notificationsSeerrLink": "Elige qué alertas de solicitud, problema y biblioteca deseas recibir",
+    "@notificationsSeerrLink": {
+        "description": "Subtitle of the tile in the Seerr settings that opens the notification settings"
+    },
+    "adminDashboardAlerts": "Alertas",
+    "watchPartyAlertsSubtitle": "Dime cuando alguien en este servidor inicie uno",
+    "@watchPartyAlertsSubtitle": {
+        "description": "Line under the Party alerts setting"
+    },
+    "adminDatabaseVacuum": "Vacía la base de datos en el próximo inicio",
+    "adminDatabaseVacuumHelp": "Reconstruye el archivo de la base de datos para que ocupe el menor espacio posible, lo que puede mejorar el rendimiento. El servidor no se puede usar mientras se ejecuta y no muestra ningún progreso, así que no lo cierre a la fuerza. Se apaga automáticamente después de iniciarse.",
+    "adminLibMetadataChangeHelp": "Los cambios en la configuración de metadatos se aplican al contenido nuevo. Para actualizar el contenido existente, actualícelo desde su página de detalles o actualice la biblioteca.",
+    "adminMetadataLockItem": "Bloquea este elemento para evitar futuros cambios en los metadatos",
+    "showLiveTvButton": "Mostrar botón de TV en Directo",
+    "@showLiveTvButton": {
+        "description": "Setting for showing live TV button"
+    }
 }
