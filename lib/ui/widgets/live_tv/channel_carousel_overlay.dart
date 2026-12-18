@@ -147,11 +147,16 @@ class ChannelCarouselPrewarm {
       try {
         await viewModel.ensureProgramsForChannels(ids, fromPlaybackLineup: true);
       } catch (_) {
-        // Hourly refresh only covers cached rows. Retry missing rows once per tune.
-        if (!_disposed && identical(lineup, _channels) && _canRetryWarm) {
-          _canRetryWarm = false;
-          _timer = Timer(settleDelay, _requestWarm);
-        }
+        // Failed rows remain missing.
+      }
+      // Hourly refresh only covers cached rows. Retry missing rows once per tune.
+      final now = _now();
+      if (!_disposed &&
+          identical(lineup, _channels) &&
+          _canRetryWarm &&
+          ids.any((id) => !viewModel.hasUnfilteredListingsFor(id, at: now))) {
+        _canRetryWarm = false;
+        _timer = Timer(settleDelay, _requestWarm);
       }
       return;
     }

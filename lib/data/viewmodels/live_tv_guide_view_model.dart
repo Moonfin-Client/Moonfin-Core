@@ -357,8 +357,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       ? _categoryPrograms.containsKey(channelId)
       : hasUnfilteredListingsFor(channelId);
 
-  bool hasUnfilteredListingsFor(String channelId) =>
-      _programsLoadedWindows.containsKey(channelId);
+  bool hasUnfilteredListingsFor(String channelId, {DateTime? at}) =>
+      _hasLoadedPrograms(channelId, at);
 
   LiveTvGuideViewModel(
     this._client, {

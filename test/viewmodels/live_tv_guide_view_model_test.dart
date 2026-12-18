@@ -1102,6 +1102,58 @@ void main() {
     });
   }
 
+  testWidgets('carousel retries a warm batch superseded by a programme boundary', (tester) async {
+    final rows = _numberedChannels(52);
+    _stubChannels(liveTv, rows);
+    final channels = rows.map(GuideChannel.fromRawItem).toList();
+    var now = firstWindow;
+    final boundary = now.add(const Duration(seconds: 3));
+    final pending = Completer<Map<String, dynamic>>();
+    var lastRequests = 0;
+    Map<String, dynamic> schedule(List<String> ids) => {
+      'Items': [
+        for (final id in ids)
+          _span('p-$id', id, firstWindow.subtract(const Duration(minutes: 1)),
+              now.isBefore(boundary) ? boundary : boundary.add(const Duration(minutes: 30))),
+      ],
+    };
+    final requests = stubListings((ids, _) {
+      if (ids.contains('c51') && ++lastRequests == 1) return pending.future;
+      return schedule(ids);
+    });
+    final warm = ChannelCarouselPrewarm(
+      client,
+      now: () => now,
+      viewModelFactory: (client) => LiveTvGuideViewModel(client, now: () => now),
+    );
+    Future<void> tick() async {
+      now = now.add(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+    }
+    try {
+      warm.tuned([channels.first], 'c0');
+      await tick();
+      expect(warm.viewModel.boundaryDueAt?.isAtSameMomentAs(boundary), isTrue);
+      warm.tuned(channels.skip(1).toList(), 'c51');
+      await tick();
+      expect(lastRequests, 1);
+      expect(warm.viewModel.hasProgramsFor('c50'), isTrue);
+      expect(warm.viewModel.hasProgramsFor('c51'), isFalse);
+      // The scheduled boundary refresh retires the outstanding last batch.
+      await tick();
+      expect(requests.where((ids) => ids.contains('c50')), hasLength(2));
+      pending.complete(schedule(['c51']));
+      await tester.pump();
+      expect(warm.viewModel.hasProgramsFor('c51'), isFalse);
+      await tick();
+      expect(lastRequests, 2, reason: 'the superseded batch should be retried');
+      expect(requests.last, ['c51']);
+      expect(warm.viewModel.hasProgramsFor('c51'), isTrue);
+    } finally {
+      warm.dispose();
+    }
+  });
+
   testWidgets('carousel refresh skips the previous group after a tune', (tester) async {
     final rows = _numberedChannels(52);
     _stubChannels(liveTv, rows);
