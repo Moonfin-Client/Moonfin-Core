@@ -496,10 +496,6 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   @override
   Future<void> seekTo(Duration position) async {
     await _invoke<void>('seek', {'positionMs': position.inMilliseconds});
-    if (_completed && (_duration == Duration.zero || position < _duration)) {
-      _completed = false;
-      _completedStream.add(false);
-    }
   }
 
   @override
