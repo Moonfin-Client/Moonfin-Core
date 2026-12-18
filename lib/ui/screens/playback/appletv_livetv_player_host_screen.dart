@@ -40,11 +40,13 @@ import 'osd_buttons.dart';
 class AppleTvLiveTvPlayerHostScreen extends StatefulWidget {
   final List<GuideChannel> channels;
   final int startIndex;
+  final GuideFilterChoice guideFilter;
 
   const AppleTvLiveTvPlayerHostScreen({
     super.key,
     required this.channels,
     required this.startIndex,
+    this.guideFilter = (GuideFilter.all, null),
   });
 
   @override
@@ -76,6 +78,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   bool _inGuide = false;
   bool _recordingFlow = false;
   bool _channelIsUp = false;
+  final _confirmedTuneRequest = ValueNotifier<int?>(null);
 
   /// Holds landscape until the viewer unlocks rotation, like the Flutter player.
   bool _orientationLocked = true;
@@ -98,7 +101,7 @@ class _AppleTvLiveTvPlayerHostScreenState
 
   GuideProgram? _currentProgram;
   final Map<String, GuideProgram> _nowPlayingByChannel = {};
-  final Map<String, String> _logoUrlCache = {};
+  final _logoUrlCache = <(String, String?), String>{};
 
   /// Holds the lineup's schedule for the header and the channel list, and
   /// refreshes it on a program boundary and once an hour.
@@ -115,12 +118,22 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   late List<GuideChannel> _syncedChannels;
-
-  void _syncChannels() => _syncedChannels = [
-    for (final channel in widget.channels) channel.withSyncedUserData(),
-  ];
+  late GuideFilterChoice _guideFilter;
+  GuidePlaybackSelection? _pendingGuideSelection;
+  ({int requestRevision, int minimumSessionToken})? _timedOutTune;
+  String? _flutterTuneFailure;
 
   GuideChannel get _currentChannel => _syncedChannels[_currentIndex];
+
+  void _adoptGuideSelection(GuidePlaybackSelection selection) {
+    _syncedChannels = [
+      for (final channel in selection.channels) channel.withSyncedUserData(),
+    ];
+    _currentIndex = selection.index;
+    _guideFilter = selection.filter;
+    _pendingGuideSelection = null;
+    _clearTuneTimeout();
+  }
 
   @override
   void initState() {
@@ -130,8 +143,13 @@ class _AppleTvLiveTvPlayerHostScreenState
       _screensaverController = GetIt.instance<ScreensaverController>();
     } catch (_) {}
     _screensaverController?.setNativePlayerPresented(true);
-    _currentIndex = widget.startIndex;
-    _syncChannels();
+    _adoptGuideSelection(
+      GuidePlaybackSelection(
+        channels: widget.channels,
+        index: widget.startIndex,
+        filter: widget.guideFilter,
+      ),
+    );
     userDataSync.addListener(_onChannelUserDataChanged);
     if (PlatformDetection.isIOS) unawaited(_applyOrientationLock());
     if (!PlatformDetection.isAppleTV) {
@@ -148,7 +166,11 @@ class _AppleTvLiveTvPlayerHostScreenState
       (_) => _onPlayerTracksChanged(),
     );
     _bringupSub = _manager.bringupStateStream.listen((state) {
-      _pushMetadata();
+      if (!mounted || _exiting) return;
+      final recovered =
+          state.phase == PlaybackBringupPhase.ready &&
+          _finishTimedOutTune();
+      if (!recovered) _pushMetadata();
       if (state.phase == PlaybackBringupPhase.ready) {
         _pushSubtitleStyle(force: true);
         _backend?.reportVolumeTo(_manager);
@@ -156,6 +178,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       // A failure once the channel is playing means the manager's recovery
       // couldn't save the stream. The tune never sees it.
       if (state.phase == PlaybackBringupPhase.failed &&
+          identical(state, _manager.bringupState) &&
           _channelIsUp &&
           !_exiting) {
         _channelIsUp = false;
@@ -238,7 +261,19 @@ class _AppleTvLiveTvPlayerHostScreenState
   @override
   void didUpdateWidget(covariant AppleTvLiveTvPlayerHostScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.channels, widget.channels)) _syncChannels();
+    if (!identical(oldWidget.channels, widget.channels) ||
+        oldWidget.guideFilter != widget.guideFilter) {
+      final index = widget.channels.indexWhere(
+        (channel) => channel.id == _currentChannel.id,
+      );
+      _adoptGuideSelection(
+        GuidePlaybackSelection(
+          channels: widget.channels,
+          index: index < 0 ? widget.startIndex : index,
+          filter: widget.guideFilter,
+        ),
+      );
+    }
   }
 
   @override
@@ -257,6 +292,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     _screensaverController?.setNativePlayerPresented(false);
     _themeController?.removeListener(_onThemeChanged);
     _prefs.removeListener(_onPrefsChanged);
+    _confirmedTuneRequest.dispose();
     _guideTexture.dispose();
     if (!PlatformDetection.isAppleTV) {
       _screensaverController?.setPlaybackActive(false);
@@ -316,49 +352,134 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   Future<void> _playCurrentChannel() async {
+    _clearTuneTimeout();
     _captions.onNewStream();
     // Until the new channel is up, a failure belongs to the tune below.
     _channelIsUp = false;
-    final channel = _currentChannel;
-    unawaited(_prefs.set(UserPreferences.liveTvLastChannelId, channel.id));
+    final selection = _pendingGuideSelection;
+    final channel = selection?.channel ?? _currentChannel;
+    if (selection == null) {
+      unawaited(_prefs.set(UserPreferences.liveTvLastChannelId, channel.id));
+    }
     final item = AggregatedItem(
       id: channel.id,
       serverId: _client.baseUrl,
       rawData: channel.rawData,
     );
     final allowDirect = _prefs.get(UserPreferences.liveTvDirectPlayEnabled);
+    final previousRequest = _manager.playbackRequestRevision;
+    final previousSession = _manager.playbackSessionToken;
+    int? minimumSession;
+    int? requestRevision;
     final terminalState = await observeChannelTune(
       channelId: channel.id,
       states: _manager.bringupStateStream,
       timeout: channelTuneTimeout,
-      start: () => _manager.playItems(
-        [item],
-        subtitleStreamIndex: _captions.picked ? -1 : null,
-        subtitleSelectionExplicit: _captions.picked,
-        enableDirectPlay: allowDirect,
-        // Always allowed, the same as the Flutter player. The remux keeps the
-        // original codecs and arrives as HLS, which has the live window a raw
-        // transport stream lacks.
-        enableDirectStream: true,
-        // Keep transcoding available as a fallback so a failed direct-play of
-        // the upstream URL recovers to the server transcode instead of erroring.
-        enableTranscoding: true,
-      ),
+      onTimeout: (token) => minimumSession = token ?? (previousSession + 1),
+      start: () {
+        final playback = _manager.playItems(
+          [item],
+          subtitleStreamIndex: _captions.picked ? -1 : null,
+          subtitleSelectionExplicit: _captions.picked,
+          enableDirectPlay: allowDirect,
+          // The remux keeps the live window a raw transport stream lacks.
+          enableDirectStream: true,
+          // A failed direct-play can recover through a server transcode.
+          enableTranscoding: true,
+        );
+        requestRevision = _manager.playbackRequestRevision;
+        return playback;
+      },
     );
-    if (!mounted || _exiting || _currentChannel.id != channel.id) return;
-    _channelIsUp = terminalState?.phase == PlaybackBringupPhase.ready;
-    if (!_channelIsUp) {
-      _showChannelFailed(channel.name);
+    if (!mounted ||
+        _exiting ||
+        selection != _pendingGuideSelection ||
+        (selection == null && _currentChannel.id != channel.id)) {
       return;
     }
+    final latest = _manager.bringupState;
+    final readySession = latest.sessionToken;
+    final observedSession = terminalState?.sessionToken;
+    // A startup fallback can open a newer session within this same request.
+    final isReady =
+        observedSession != null &&
+        readySession != null &&
+        readySession == _manager.playbackSessionToken &&
+        latest.phase == PlaybackBringupPhase.ready &&
+        latest.itemId == channel.id &&
+        readySession >= observedSession &&
+        requestRevision != previousRequest &&
+        requestRevision == _manager.playbackRequestRevision;
+    if (!isReady) {
+      final session = minimumSession;
+      final request = requestRevision;
+      // Startup can report a failure before a fallback in the same request.
+      if (session != null &&
+          request != null &&
+          request != previousRequest &&
+          request == _manager.playbackRequestRevision) {
+        _timedOutTune = (
+          requestRevision: request,
+          minimumSessionToken: session,
+        );
+        if (_finishTimedOutTune()) return;
+      }
+      if (selection != null) _pushMetadata();
+      _showChannelFailed(channel.name, timedOut: _timedOutTune != null);
+      return;
+    }
+    _finishChannelTune(selection);
+  }
+
+  bool _matchesTimedOutTune(PlaybackBringupState state) {
+    final tune = _timedOutTune;
+    final channelId = (_pendingGuideSelection?.channel ?? _currentChannel).id;
+    final session = state.sessionToken;
+    return tune != null &&
+        state.itemId == channelId &&
+        session != null &&
+        session == _manager.playbackSessionToken &&
+        session >= tune.minimumSessionToken &&
+        tune.requestRevision == _manager.playbackRequestRevision;
+  }
+
+  bool _finishTimedOutTune() {
+    final latest = _manager.bringupState;
+    if (latest.phase != PlaybackBringupPhase.ready ||
+        !_matchesTimedOutTune(latest)) {
+      return false;
+    }
+    _finishChannelTune(_pendingGuideSelection);
+    return true;
+  }
+
+  void _finishChannelTune(GuidePlaybackSelection? selection) {
+    _channelIsUp = true;
+    if (selection != null) {
+      _adoptGuideSelection(selection);
+      unawaited(
+        _prefs.set(UserPreferences.liveTvLastChannelId, selection.channel.id),
+      );
+      _readSchedule();
+    } else {
+      _clearTuneTimeout();
+    }
+    _confirmedTuneRequest.value = _manager.playbackRequestRevision;
     _pushMetadata();
     _warmSchedule();
+  }
+
+  void _clearTuneTimeout() {
+    _timedOutTune = null;
+    if (_flutterTuneFailure != null) {
+      setState(() => _flutterTuneFailure = null);
+    }
   }
 
   /// The Flutter player's failure card, as an alert over the native player
   /// with the same Retry. Before the player is up, there's only Flutter to
   /// show it on.
-  void _showChannelFailed(String channelName) {
+  void _showChannelFailed(String channelName, {bool timedOut = false}) {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final message = l10n.failedToPlayChannel(channelName);
@@ -373,6 +494,10 @@ class _AppleTvLiveTvPlayerHostScreenState
       );
       return;
     }
+    if (timedOut) {
+      setState(() => _flutterTuneFailure = message);
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -385,7 +510,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   Future<void> _retryCurrentChannel() async {
-    if (_switching || _exiting) return;
+    if (_switching || _exiting || _channelIsUp) return;
     _switching = true;
     try {
       await _playCurrentChannel();
@@ -394,16 +519,43 @@ class _AppleTvLiveTvPlayerHostScreenState
     }
   }
 
-  Future<void> _switchChannel(String channelId) async {
-    if (_switching) return;
-    final index = _syncedChannels.indexWhere((c) => c.id == channelId);
-    if (index < 0 || index == _currentIndex) return;
+  Future<void> _switchChannel(
+    String channelId, {
+    GuidePlaybackSelection? selection,
+  }) async {
+    if (_switching || _exiting) return;
+    final index =
+        selection?.index ?? _syncedChannels.indexWhere((c) => c.id == channelId);
+    final sameChannel = channelId == _currentChannel.id;
+    if (index < 0 ||
+        (selection == null && sameChannel && _pendingGuideSelection == null)) {
+      return;
+    }
+
+    final state = _manager.bringupState;
+    final keepPlaying =
+        sameChannel &&
+        state.phase == PlaybackBringupPhase.ready &&
+        _ownsCurrentChannel(state);
     _switching = true;
     try {
-      _currentIndex = index;
+      _pendingGuideSelection = selection;
+      if (selection != null && !keepPlaying) {
+        await _playCurrentChannel();
+        return;
+      }
+      if (selection == null) {
+        _currentIndex = index;
+      } else {
+        _adoptGuideSelection(selection);
+      }
       _readSchedule();
       _pushMetadata();
-      await _playCurrentChannel();
+      if (keepPlaying) {
+        _warmSchedule();
+      } else {
+        await _playCurrentChannel();
+      }
     } finally {
       _switching = false;
     }
@@ -423,14 +575,19 @@ class _AppleTvLiveTvPlayerHostScreenState
       return;
     }
 
-    String? selectedId;
+    GuidePlaybackSelection? selection;
     try {
-      selectedId = await Navigator.of(context).push<String>(
+      selection = await Navigator.of(context).push<GuidePlaybackSelection>(
         MaterialPageRoute(
-          builder: (_) => LiveTvGuideScreen(
-            miniPlayerMode: true,
-            currentChannel: _currentChannel,
-            appleTvTextureId: _guideTexture,
+          builder: (_) => ListenableBuilder(
+            listenable: _confirmedTuneRequest,
+            builder: (_, _) => LiveTvGuideScreen(
+              miniPlayerMode: true,
+              currentChannel: _currentChannel,
+              currentProgram: _currentProgram,
+              initialFilter: _guideFilter,
+              appleTvTextureId: _guideTexture,
+            ),
           ),
         ),
       );
@@ -441,7 +598,9 @@ class _AppleTvLiveTvPlayerHostScreenState
 
     if (!mounted || _exiting) return;
     await backend.resumePlayer();
-    if (selectedId != null) await _switchChannel(selectedId);
+    if (mounted && selection != null) {
+      await _switchChannel(selection.channel.id, selection: selection);
+    }
   }
 
   /// The recording dialogs are the Flutter player's own, so the native player
@@ -550,11 +709,10 @@ class _AppleTvLiveTvPlayerHostScreenState
     }
   }
 
-  String _channelLogoUrl(GuideChannel channel) {
-    final cached = _logoUrlCache[channel.id];
-    if (cached != null) return cached;
-    return _logoUrlCache[channel.id] = _buildLogoUrl(channel);
-  }
+  String _channelLogoUrl(GuideChannel channel) => _logoUrlCache.putIfAbsent(
+    (channel.id, channel.imageTag),
+    () => _buildLogoUrl(channel),
+  );
 
   String _buildLogoUrl(GuideChannel channel) {
     final tag = channel.imageTag;
@@ -962,9 +1120,8 @@ class _AppleTvLiveTvPlayerHostScreenState
     if (!mounted) return;
     final updated = GuideChannel.withSyncedUserDataAll(_syncedChannels);
     if (updated == null) return;
-    // The native carousel and channel buttons follow this order, so it sorts
-    // the way the guide and the Flutter carousel do.
-    if (_carouselPrewarm?.viewModel.sortBy == ChannelSortBy.favoritesFirst) {
+    if (_guideFilter.$2 == null &&
+        _carouselPrewarm?.viewModel.sortBy == ChannelSortBy.favoritesFirst) {
       final currentId = _currentChannel.id;
       updated.sort(
         LiveTvGuideViewModel.comparatorFor(ChannelSortBy.favoritesFirst),
@@ -1006,6 +1163,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       navigator.popUntil((route) => route == hostRoute);
       return;
     }
+    final confirmedChannelId = _confirmedChannelOnExit;
     _exiting = true;
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     final router = GoRouter.of(context);
@@ -1013,27 +1171,64 @@ class _AppleTvLiveTvPlayerHostScreenState
     final below = matches.length < 2
         ? null
         : matches[matches.length - 2].matchedLocation;
-    navigator.pop();
+    navigator.pop<String>(confirmedChannelId);
     // A player opened from the guide is already back there once it closes.
     if (below != Destinations.liveTvGuide) {
       unawaited(router.push(Destinations.liveTvGuide));
     }
   }
 
+  bool _ownsCurrentChannel(PlaybackBringupState state) =>
+      _channelIsUp &&
+      _confirmedTuneRequest.value == _manager.playbackRequestRevision &&
+      state.itemId == _currentChannel.id &&
+      state.sessionToken != null &&
+      state.sessionToken == _manager.playbackSessionToken;
+
+  String? get _confirmedChannelOnExit {
+    final state = _manager.bringupState;
+    return state.phase != PlaybackBringupPhase.failed &&
+            _ownsCurrentChannel(state)
+        ? _currentChannel.id
+        : null;
+  }
+
   void _handleExit() {
     if (_exiting || _inGuide || !mounted) return;
+    final confirmedChannelId = _confirmedChannelOnExit;
     _exiting = true;
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     if (context.canPop()) {
-      context.pop();
+      context.pop<String>(confirmedChannelId);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final texture = _recordingTexture;
+    final failure = _flutterTuneFailure;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Colors.black,
+      bottomNavigationBar: failure == null
+          ? null
+          : SafeArea(
+              top: false,
+              child: MaterialBanner(
+                content: Text(failure),
+                actions: [
+                  TextButton(
+                    onPressed: _handleExit,
+                    child: Text(l10n.close),
+                  ),
+                  TextButton(
+                    autofocus: true,
+                    onPressed: _retryCurrentChannel,
+                    child: Text(l10n.retry),
+                  ),
+                ],
+              ),
+            ),
       body: texture != null
           ? NativePlayerPicture(texture)
           : PlatformDetection.isAppleTV

@@ -262,7 +262,7 @@ enum GuideChannelLoadState { loaded, loading, failed }
 class LiveTvGuideViewModel extends ChangeNotifier {
   final MediaServerClient _client;
   final bool _includeChannelGroups;
-  final String? _previewChannelId;
+  String? _previewChannelId;
   bool _disposed = false;
 
   // The smallest responsive guide span. Wider landscape surfaces replace it
@@ -509,6 +509,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   Map<String, Set<String>> _channelGroups = const {};
   Map<String, int> _groupCounts = const {};
+  bool _groupsComplete = false;
   List<String> _availableGroups = const [];
   Set<String>? _programmeCategories;
   String? _selectedGroup;
@@ -1146,6 +1147,23 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     }
   }
 
+  void updatePlayback(String? channelId, {GuideFilterChoice? filter}) {
+    _previewChannelId = channelId;
+    if (filter == null) return;
+    final (value, group) = filter;
+    if (_lineupSession == null) {
+      // Discovery will validate the new group when the lineup arrives.
+      _groupToRestore = null;
+      _filter = value;
+      _selectedGroup = group;
+    } else if (group != null && !_groupCounts.containsKey(group)) {
+      setFilter(GuideFilter.all);
+      if (!_groupsComplete) _groupToRestore = group;
+    } else {
+      setFilter(value, group: group);
+    }
+  }
+
   void setFilter(GuideFilter value, {String? group, bool clearSearch = false}) {
     if (group != null && !_groupCounts.containsKey(group)) return;
     _groupToRestore = null;
@@ -1664,8 +1682,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   void _applyChannelGroups(ChannelGroupLineup? lineup, (int, String?) viewer) {
     _channelGroups = lineup?.groupsByChannelId ?? const {};
-    final complete = _hasCompleteGroups(lineup);
-    _programmeCategories = complete ? lineup?.programmeCategories : null;
+    _groupsComplete = _hasCompleteGroups(lineup);
+    _programmeCategories = _groupsComplete ? lineup?.programmeCategories : null;
     final counts = <String, int>{};
     for (final channel in _channels) {
       for (final label in _channelGroups[channel.id] ?? const <String>{}) {
@@ -1678,7 +1696,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final sameViewer = _groupViewer == null || _groupViewer == viewer;
     final group = _selectedGroup ?? (sameViewer ? _groupToRestore : null);
     _selectedGroup = counts.containsKey(group) ? group : null;
-    _groupToRestore = sameViewer && !complete && _selectedGroup == null
+    _groupToRestore = sameViewer && !_groupsComplete && _selectedGroup == null
         ? group
         : null;
     _groupViewer = viewer;
@@ -2045,9 +2063,30 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     scheduleBoundaryRefresh();
   }
 
+  // Keep earlier groups cached, but only refresh the current playback lineup.
+  Iterable<String>? _carouselIds;
+
+  void setCarouselLineup(List<GuideChannel> channels) {
+    _carouselIds = channels.map((channel) => channel.id);
+  }
+
+  List<String> _prepareRefreshIds() {
+    final lineup = _carouselIds;
+    if (lineup == null) return _programsLoadedWindows.keys.toList();
+    final active = lineup.where(_programsByChannel.containsKey).toSet();
+    // Keep old listings visible, but recheck stations that missed this refresh
+    // the next time their group becomes active.
+    _programsLoadedWindows.removeWhere((id, _) => !active.contains(id));
+    return active.toList();
+  }
+
+  Iterable<List<GuideProgram>> get _refreshPrograms =>
+      _carouselIds?.map((id) => _programsByChannel[id]).nonNulls ??
+      _programsByChannel.values;
+
   Future<void> _refreshCarouselPrograms() async {
     final now = _now();
-    final ids = _programsLoadedWindows.keys.toList();
+    final ids = _prepareRefreshIds();
     if (ids.isEmpty) {
       scheduleBoundaryRefresh();
       return;
@@ -2096,7 +2135,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }) async {
     final includesPreview = additionalChannelId != null &&
         !_programsLoadedWindows.containsKey(additionalChannelId);
-    final ids = _programsLoadedWindows.keys.toList();
+    final ids = _prepareRefreshIds();
     final scope = _categoryWindowScope;
     final from = _windowStart.isBefore(now) ? _windowStart : now;
     final rolling = now.add(_guideWindow);
@@ -2163,7 +2202,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     return replacements;
   }
 
-  Iterable<DateTime> _boundaries() => _programsByChannel.values.expand(
+  Iterable<DateTime> _boundaries() => _refreshPrograms.expand(
     (programs) => programs.expand((p) => [p.startDate, p.endDate]),
   );
 
@@ -2189,7 +2228,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   /// True when some channel with cached programs has run out of them, which is
   /// the only case a local promotion can't cover.
   bool _coverageLapsed(DateTime now) {
-    for (final programs in _programsByChannel.values) {
+    for (final programs in _refreshPrograms) {
       if (programs.isEmpty) continue;
       final end = programs
           .map((p) => p.endDate)

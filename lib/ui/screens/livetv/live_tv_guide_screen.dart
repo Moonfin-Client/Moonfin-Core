@@ -117,10 +117,7 @@ class LiveTvGuideScreen extends StatefulWidget {
   /// of [Navigator] pops.
   final bool embedded;
 
-  /// Called with the selected channel id instead of `Navigator.pop(channelId)`
-  /// when [embedded]. Required for the in-player overlay; null on the standalone
-  /// route (where the pop result is used).
-  final ValueChanged<String>? onChannelSelected;
+  final ValueChanged<GuidePlaybackSelection>? onChannelSelected;
   final bool Function()? canOpenFilterPicker;
 
   /// Lets the embedded player move the guide alongside its video surface.
@@ -241,6 +238,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     int navigation,
   })?
   _pendingPickerRestore;
+  Future<void> Function()? _pendingPlaybackFocusRestore;
   bool _checkingPickerRestore = false;
   ({Object token, String channelId})? _pendingChannelRebind;
   String? get _pendingChannelRebindId => _pendingChannelRebind?.channelId;
@@ -297,6 +295,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   ({Object token, int navigation})? _pendingMiniPlayerLookup;
   bool _didRestoreInitialChannelFocus = false;
   bool _usedChannelSearch = false;
+  bool _pickedFilter = false;
 
   late EpgMobileView _mobileView;
   // A placeholder for the one frame before the first layout measures the real
@@ -330,6 +329,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// When the last d-pad event arrived, or null before the first one.
   DateTime? _lastDpadEventAt;
   int _navigationRevision = 0;
+  int _playbackReturnRevision = 0;
 
   /// Mounted program rows by row index, so the screen can focus a cell in a
   /// row whose focus nodes are private to that row's state.
@@ -346,6 +346,36 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     miniPlayerMode: widget.miniPlayerMode,
   );
 
+  GuideFilterChoice get _playbackFilter =>
+      _categoryDisplay == LiveTvCategoryDisplay.programmes && widget.initialFilter.$2 != null
+          ? (GuideFilter.all, null)
+          : widget.initialFilter;
+
+  @override
+  void didUpdateWidget(covariant LiveTvGuideScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final lookup = _pendingMiniPlayerLookup;
+    final stationChanged = oldWidget.currentChannel?.id != widget.currentChannel?.id;
+    if (stationChanged && lookup != null) {
+      _pendingMiniPlayerLookup = null;
+      if (_canRestoreFocus(lookup.navigation) && !_searchOrBrowseFocused) {
+        _didInitializeMiniPlayerMode = false;
+      }
+    }
+    _syncPlayback(oldWidget.initialFilter);
+    if (stationChanged && lookup != null && !_didInitializeMiniPlayerMode) {
+      unawaited(_initializeMiniPlayerMode());
+    }
+  }
+
+  void _syncPlayback(GuideFilterChoice previousFilter) {
+    if (!widget.miniPlayerMode) return;
+    // A late tune can finish after the viewer has already reopened the Guide.
+    final followPlayback = widget.initialFilter != previousFilter &&
+        !_pickedFilter && !_pickerOpen && !_usedChannelSearch;
+    _vm.updatePlayback(widget.currentChannel?.id, filter: followPlayback ? _playbackFilter : null);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -358,11 +388,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       previewChannelId: widget.miniPlayerMode
           ? widget.currentChannel?.id
           : null,
-      initialFilter:
-          _categoryDisplay == LiveTvCategoryDisplay.programmes &&
-              widget.initialFilter.$2 != null
-          ? (GuideFilter.all, null)
-          : widget.initialFilter,
+      initialFilter: _playbackFilter,
     );
     _prefs.addListener(_onCategoryDisplayChanged);
     _vm.addListener(_onChanged);
@@ -547,6 +573,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     }
     _scheduleInitialChannelFocus();
     if (_pendingPickerRestore != null) _schedulePickerRestore();
+    final restorePlaybackFocus = _pendingPlaybackFocusRestore;
+    if (restorePlaybackFocus != null && _vm.state != GuideState.loading) {
+      _pendingPlaybackFocusRestore = null;
+      if (_vm.state == GuideState.ready) unawaited(restorePlaybackFocus());
+    }
     _scheduleApplyPendingVerticalMove();
   }
 
@@ -903,6 +934,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final navigation = _navigationRevision;
     final choice = _vm.filterChoice;
     bool canRestore() {
+      if (widget.currentChannel?.id != currentChannelId) return false;
       final ownsFocus = _canRestoreFocus(navigation) && !_searchOrBrowseFocused;
       if (ownsFocus &&
           _vm.state == GuideState.loading &&
@@ -1970,6 +2002,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _pendingPickerRestore = null;
     _suppressPickerRestorePrefetch = false;
     final panel = _sidePanel;
+    final playbackFilter = widget.initialFilter;
     final previousFocus = FocusManager.instance.primaryFocus;
     final previousRow = _focusedChannelRow;
     final channels = _vm.filteredChannels;
@@ -2028,6 +2061,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       if (!_usesPicker) _focusFilterRail();
       return;
     }
+    _syncPlayback(playbackFilter);
     if (!closedWithArrow && previousChannelId == null) {
       if (!_usesPicker && previousFocus == _browseFocus) _focusFilterRail();
       return;
@@ -2074,6 +2108,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   }
 
   void _selectGuideFilter(GuideFilter filter, {String? group}) {
+    _pickedFilter = true;
     if (_vm.filterChoice != (filter, group)) {
       _navigationRevision++;
       _suppressPickerRestorePrefetch = false;
@@ -2104,6 +2139,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   void _applyChannelQuery(String query) {
     _suppressPickerRestorePrefetch = false;
     _pendingPickerRestore = null;
+    _pendingPlaybackFocusRestore = null;
     _pendingChannelRebind = null;
     final previousIds = _visibleChannelIds;
     final previousSelection = _selection;
@@ -4065,20 +4101,46 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     );
   }
 
-  Future<void> _watchChannel(String channelId) async {
+  Future<void> _watchChannel(String channelId, {bool fromDetails = false}) async {
+    if (!fromDetails &&
+        !_vm.filteredChannels.any((channel) => channel.id == channelId)) {
+      return;
+    }
+    var channels = _vm.surfingChannels;
+    var index = channels.indexWhere((channel) => channel.id == channelId);
+    if (index < 0) {
+      if (!fromDetails) return;
+      final channel = _vm.channelForId(channelId);
+      if (channel == null) return;
+      if (_vm.filterChoice.$2 != null) {
+        final message = AppLocalizations.of(context)
+            .failedToPlayChannel(channel.name);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+        return;
+      }
+      // A window change can remove a category row while details are open.
+      if (!_vm.filter.isProgrammeCategory) return;
+      channels = [...channels, channel]
+        ..sort(LiveTvGuideViewModel.comparatorFor(_vm.sortBy));
+      index = channels.indexOf(channel);
+    }
+    final filter = _vm.filterChoice;
+    if (widget.embedded || widget.miniPlayerMode) {
+      final selection = GuidePlaybackSelection(
+        channels: channels,
+        index: index,
+        filter: filter,
+      );
+      if (widget.embedded) {
+        widget.onChannelSelected?.call(selection);
+      } else {
+        Navigator.of(context).pop(selection);
+      }
+      return;
+    }
     unawaited(_prefs.set(UserPreferences.liveTvLastChannelId, channelId));
-    if (widget.embedded && widget.onChannelSelected != null) {
-      widget.onChannelSelected!(channelId);
-      return;
-    }
-    if (widget.miniPlayerMode) {
-      Navigator.of(context).pop(channelId);
-      return;
-    }
-
-    final channels = _vm.filteredChannels;
-    final index = channels.indexWhere((channel) => channel.id == channelId);
-    if (index < 0) return;
     final timerId = _vm.nowNextForChannel(channelId).now?.rawData['TimerId'];
     if (timerId != null) {
       final handled = await offerRecordingFromStart(
@@ -4087,37 +4149,74 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       );
       if (handled != false || !mounted) return;
     }
-    _vm.resetWindowOnExit(windowStart: guideLeftEdge(DateTime.now()));
+    _vm.resetWindowOnExit(windowStart: guideLeftEdge(widget.now()));
     // With the setting off nothing is awaited, so the built-in player still
     // opens on this frame.
     final external =
         ExternalPlayerPolicy.isEnabled &&
         await queueChannelForExternalPlayer(channels[index]);
     if (!mounted) return;
-    await context.push(
-      external ? Destinations.externalPlayer : Destinations.liveTvPlayer,
-      extra: external ? null : {'channels': channels, 'startIndex': index},
-    );
-    if (!mounted) return;
-    await _vm.reloadIfStale(
-      window: _layoutProfile.guideWindow,
-      windowStart: guideLeftEdge(DateTime.now()),
-    );
-    if (!mounted) return;
-    _vm.scheduleBoundaryRefresh();
-    // The player may have switched channels (carousel) while it was up, so
-    // the preference it kept current names the channel to restore focus to,
-    // not the one this call originally launched.
-    final restoredChannels = _vm.filteredChannels;
-    var restoredIndex = restoredChannels.indexWhere(
-      (channel) => channel.id == _homeChannelId,
-    );
-    if (restoredIndex < 0) {
-      restoredIndex = restoredChannels.indexWhere(
-        (channel) => channel.id == channelId,
+    final playbackReturn = ++_playbackReturnRevision;
+    final navigation = ++_navigationRevision;
+    String? confirmedChannelId;
+    if (external) {
+      await context.push<void>(Destinations.externalPlayer);
+    } else {
+      confirmedChannelId = await context.push<String>(
+        Destinations.liveTvPlayer,
+        extra: {'channels': channels, 'startIndex': index, 'guideFilter': filter},
       );
     }
-    if (restoredIndex >= 0) _focusChannelRow(restoredIndex);
+    if (!mounted || _navigationRevision != navigation) return;
+    final refresh = _vm.reloadIfStale(
+      window: _layoutProfile.guideWindow,
+      windowStart: guideLeftEdge(widget.now()),
+    );
+    // Clear before the refreshed lineup can move focus to an empty Search.
+    if (confirmedChannelId != null) _clearChannelSearch();
+    final search = _channelSearch.text;
+    final searchRevision = _channelSearchRevision;
+    await refresh;
+    if (!mounted) return;
+    _vm.scheduleBoundaryRefresh();
+
+    bool canRestore() =>
+        mounted &&
+        _playbackReturnRevision == playbackReturn &&
+        !_pickerOpen &&
+        _vm.filterChoice == filter &&
+        _navigationRevision == navigation &&
+        _mayTakeFocus &&
+        !_channelSearchFocus.hasFocus &&
+        _channelSearchRevision == searchRevision &&
+        _channelSearch.text == search;
+    if (!canRestore()) return;
+
+    Future<void> restoreFocus() async {
+      bool isVisible(String? id) =>
+          _vm.filteredChannels.any((channel) => channel.id == id);
+
+      final home = confirmedChannelId ?? (search.isEmpty ? _homeChannelId : null);
+      if (confirmedChannelId != null &&
+          filter.$1.isProgrammeCategory &&
+          _vm.hasMorePrograms &&
+          canRestore() &&
+          !isVisible(confirmedChannelId)) {
+        try {
+          await _vm.ensureCategoryChannel(confirmedChannelId);
+        } catch (_) {
+          // The launch channel remains the fallback if the lookup fails.
+        }
+      }
+      if (!canRestore()) return;
+      await _restoreChannelFocus(isVisible(home) ? home : channelId, canRestore);
+    }
+
+    if (_vm.state == GuideState.loading) {
+      _pendingPlaybackFocusRestore = restoreFocus;
+    } else {
+      await restoreFocus();
+    }
   }
 
   void _showProgramDetails(GuideProgram program) {
@@ -4573,7 +4672,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 if (dialogActionInProgress) return;
                 dialogActionInProgress = true;
                 Navigator.of(dialogContext).pop();
-                _watchChannel(program.channelId);
+                _watchChannel(program.channelId, fromDetails: true);
               },
               // A future or ended showing won't itself play. The label says so.
               child: Text(

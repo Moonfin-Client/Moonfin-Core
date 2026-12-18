@@ -6,6 +6,7 @@ import 'package:moonfin/data/models/live_tv_recording_state.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/ui/widgets/live_tv/channel_carousel_overlay.dart';
 import 'package:server_core/server_core.dart';
 
 class _MockClient extends Mock implements MediaServerClient {}
@@ -1061,6 +1062,39 @@ void main() {
       });
     }
   }
+
+  testWidgets('carousel refresh skips the previous group after a tune', (tester) async {
+    final rows = _numberedChannels(52);
+    _stubChannels(liveTv, rows);
+    final requests = stubListings((_, _) => emptyPage);
+    final channels = rows.map(GuideChannel.fromRawItem).toList();
+    const interval = Duration(seconds: 5);
+    final warm = ChannelCarouselPrewarm(client, hourlyRefreshInterval: interval);
+    try {
+      warm.tuned(channels.take(50).toList(), 'c0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      warm.tuned(channels.skip(50).toList(), 'c50');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      expect(requests.first, hasLength(50));
+      requests.clear();
+      await tester.pump(interval);
+      notifyLiveTvRecordingsChanged();
+      await tester.pump();
+      await warm.viewModel.handleBoundaryElapsed(forceRefresh: true);
+      const active = ['c50', 'c51'];
+      expect(requests, [active, active, active]);
+
+      // Only c0 missed the refresh. Switching back again reuses both cached rows.
+      requests.clear();
+      warm.tuned([channels.first, channels[50]], 'c0');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      warm.tuned(channels.skip(50).toList(), 'c50');
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      expect(requests, [['c0']]);
+    } finally {
+      warm.dispose();
+    }
+  });
 
   test('group Retry refreshes the lineup after a viewer session change', () async {
     final api = stubGroups(_numberedChannels(51));
