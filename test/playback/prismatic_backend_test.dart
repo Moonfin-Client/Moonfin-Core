@@ -393,6 +393,17 @@ void main() {
     expect((await source.onExpired!())?.url, 'https://host/x.mkv?token=late');
   });
 
+  test('a refusal the app has nothing new for gives up at once', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'https://host/x.mkv'});
+    final source = api.lastSource! as HttpMediaSource;
+
+    final answer = source.onExpired!();
+    backend.streamCredentialsUnchanged();
+    expect(await answer.timeout(const Duration(seconds: 1)), isNull);
+  });
+
   testWidgets('the picture keeps its shape and the app still takes clicks', (
     tester,
   ) async {

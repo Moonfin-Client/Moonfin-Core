@@ -6,7 +6,8 @@ import 'package:playback_core/playback_core.dart';
 
 /// A backend whose errors the test emits, and which records the credentials
 /// it is handed.
-class _TestBackend extends Fake implements PlayerBackend {
+class _TestBackend extends Fake
+    implements PlayerBackend, AwaitsStreamCredentials {
   final positions = StreamController<Duration>.broadcast(sync: true);
   final errors = StreamController<Map<String, dynamic>>.broadcast(sync: true);
   final playingChanges = StreamController<bool>.broadcast(sync: true);
@@ -14,6 +15,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final List<Object?> playAutoPlays = <Object?>[];
   final List<Duration> seeks = <Duration>[];
   final List<StreamCredentials> credentialUpdates = <StreamCredentials>[];
+  int credentialsUnchanged = 0;
 
   /// Emitted while the next stream opens, before it is ready.
   Map<String, dynamic>? errorWhileOpening;
@@ -39,6 +41,9 @@ class _TestBackend extends Fake implements PlayerBackend {
     credentialUpdates.add(credentials);
     return takesCredentialsLive;
   }
+
+  @override
+  void streamCredentialsUnchanged() => credentialsUnchanged++;
 
   @override
   Duration get position => currentPosition;
@@ -466,7 +471,18 @@ void main() {
           backend.credentialUpdates.single.requestHeaders['Authorization'],
           'Bearer t9',
         );
+        expect(backend.credentialsUnchanged, 0);
         expect(manager.isReconnecting, isFalse);
+      });
+    });
+
+    test('tell the player at once when there are no new ones', () {
+      _withPlayback(_Resolver(), (async, manager, backend, service) {
+        backend.errors.add({'event': 'credentialsRefused', 'status': 401});
+        async.flushMicrotasks();
+
+        expect(backend.credentialUpdates, isEmpty);
+        expect(backend.credentialsUnchanged, 1);
       });
     });
   });

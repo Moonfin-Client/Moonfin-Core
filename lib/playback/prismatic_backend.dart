@@ -11,7 +11,7 @@ import 'device_profile_builder.dart';
 
 /// The Prismatic Engine backend, scoped to Linux SDR video that plays
 /// directly, from a local file or a server.
-class PrismaticBackend implements PlayerBackend {
+class PrismaticBackend implements PlayerBackend, AwaitsStreamCredentials {
   PrismaticBackend(this._prefs, {PrismaticController? controller})
     : _injectedController = controller;
 
@@ -204,8 +204,8 @@ class PrismaticBackend implements PlayerBackend {
     }
     final renewal = _renewal = Completer();
     _errors.add({'event': 'credentialsRefused'});
-    // A server whose credentials never lapse has nothing new to give, so
-    // this gives up well before the engine's own 30 seconds.
+    // The app answers either way. If it never does, this gives up well
+    // before the engine's own 30 seconds.
     return renewal.future.timeout(
       const Duration(seconds: 10),
       onTimeout: () {
@@ -564,6 +564,13 @@ class PrismaticBackend implements PlayerBackend {
       _freshSource = source;
     }
     return true;
+  }
+
+  @override
+  void streamCredentialsUnchanged() {
+    final renewal = _renewal;
+    _renewal = null;
+    renewal?.complete(null);
   }
 
   @override

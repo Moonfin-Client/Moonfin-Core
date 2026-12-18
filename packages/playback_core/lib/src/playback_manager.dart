@@ -2663,7 +2663,10 @@ class PlaybackManager implements AudioOwnable {
         'The server refused the stream\'s credentials '
         '(HTTP ${event['status'] ?? '?'}), renewing them',
       );
-      await _refreshStreamCredentials(refresh: true);
+      final renewed = await _refreshStreamCredentials(refresh: true);
+      if (_backend case final AwaitsStreamCredentials waiting when !renewed) {
+        waiting.streamCredentialsUnchanged();
+      }
       return;
     }
 

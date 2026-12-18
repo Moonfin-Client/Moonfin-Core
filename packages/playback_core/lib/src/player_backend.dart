@@ -92,6 +92,13 @@ abstract interface class SecondarySubtitleAppearanceBackend {
   bool get supportsSecondarySubtitleColor;
 }
 
+/// A player that holds a refused stream open while it waits for new
+/// credentials.
+abstract interface class AwaitsStreamCredentials {
+  /// None are coming, so the wait can end now.
+  void streamCredentialsUnchanged();
+}
+
 /// A backend that adds a saved default audio delay to the one set through
 /// [PlayerBackend.setAudioDelay], so the player UI can show the total.
 abstract interface class SavedAudioDelay {
