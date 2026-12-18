@@ -32,6 +32,7 @@ class NextUpOverlay extends StatefulWidget {
   final VoidCallback? onTimeout;
   final FocusNode? focusNode;
   final FocusNode? dismissFocusNode;
+  final FocusNode? exitFocusNode;
   final bool isMinimal;
 
   /// When the next episode airs, for the card shown when the library has no
@@ -60,6 +61,7 @@ class NextUpOverlay extends StatefulWidget {
     this.onTimeout,
     this.focusNode,
     this.dismissFocusNode,
+    this.exitFocusNode,
     this.isMinimal = false,
     this.countdown,
     this.countsDown = true,
@@ -85,7 +87,8 @@ class NextUpOverlay extends StatefulWidget {
   }) : nextItem = null,
        imageUrl = null,
        onPlayNext = null,
-       onExit = null;
+       onExit = null,
+       exitFocusNode = null;
 
   @override
   State<NextUpOverlay> createState() => _NextUpOverlayState();
@@ -280,6 +283,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 
     final exitButton = widget.onExit != null
         ? Focus(
+            focusNode: widget.exitFocusNode,
             onFocusChange: (focused) {
               if (_exitFocused != focused) {
                 setState(() => _exitFocused = focused);

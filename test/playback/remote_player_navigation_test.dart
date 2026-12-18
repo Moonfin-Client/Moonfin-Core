@@ -284,6 +284,34 @@ void main() {
   );
 
   testWidgets(
+    'MoveUp then Select focuses the top-left Exit back arrow and exits playback',
+    (tester) async {
+      await open(tester);
+      await showNextUp(tester);
+      expect(find.byType(NextUpOverlay), findsOneWidget);
+      final nextUp = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+
+      await tap(tester, 'MoveUp');
+      expect(nextUp.exitFocusNode?.hasFocus, isTrue);
+      await tap(tester, 'MoveDown');
+      expect(nextUp.focusNode?.hasFocus, isTrue);
+      await tap(tester, 'MoveUp');
+      expect(nextUp.exitFocusNode?.hasFocus, isTrue);
+      await tap(tester, 'Select');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NextUpOverlay), findsNothing);
+      expect(manager.advances, 0);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+      TargetPlatform.windows,
+    }),
+  );
+
+  testWidgets(
     'Play and Pause from Now Playing reach the engine-backed Flutter player',
     (tester) async {
       const control = MethodChannel('moonfin/ios_aether_control');
