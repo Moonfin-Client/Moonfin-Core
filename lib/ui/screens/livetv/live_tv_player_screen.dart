@@ -2000,11 +2000,11 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     if (_isStopping) return;
     final state = _manager.bringupState;
     // Recovery can retire the session while the confirmed request stays active.
-    final confirmedChannelId =
+    final confirmedPlayback =
         _channelIsUp &&
             state.phase != PlaybackBringupPhase.failed &&
             _ownsTuneRequest(state)
-        ? _currentChannel.id
+        ? (channelId: _currentChannel.id, filter: _guideFilter)
         : null;
     _isStopping = true;
     try {
@@ -2025,7 +2025,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       final below = matches != null && matches.length >= 2
           ? matches[matches.length - 2].matchedLocation
           : null;
-      Navigator.of(context).pop<String>(confirmedChannelId);
+      Navigator.of(context).pop<GuidePlaybackResult>(confirmedPlayback);
       if (router != null && destination != null && below != destination) {
         unawaited(router.push(destination));
       }

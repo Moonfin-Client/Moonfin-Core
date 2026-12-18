@@ -1275,7 +1275,8 @@ void main() {
     WidgetTester tester,
     String from, {
     List<GuideChannel> channels = const [ard],
-    ValueChanged<String?>? onReturn,
+    GuideFilterChoice guideFilter = (GuideFilter.all, null),
+    ValueChanged<GuidePlaybackResult?>? onReturn,
     bool native = false,
   }) async {
     if (native) stubNativeBackend(tester);
@@ -1299,8 +1300,8 @@ void main() {
         GoRoute(
           path: Destinations.liveTvPlayer,
           builder: (_, _) => native
-              ? AppleTvLiveTvPlayerHostScreen(channels: channels, startIndex: 0)
-              : LiveTvPlayerScreen(channels: channels, startIndex: 0),
+              ? AppleTvLiveTvPlayerHostScreen(channels: channels, startIndex: 0, guideFilter: guideFilter)
+              : LiveTvPlayerScreen(channels: channels, startIndex: 0, guideFilter: guideFilter),
         ),
       ],
     );
@@ -1312,7 +1313,7 @@ void main() {
         routerConfig: router,
       ),
     );
-    unawaited(router.push<String>(Destinations.liveTvPlayer).then((id) => onReturn?.call(id)));
+    unawaited(router.push<GuidePlaybackResult>(Destinations.liveTvPlayer).then((result) => onReturn?.call(result)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     return router;
@@ -1356,7 +1357,7 @@ void main() {
 
   testWidgets('Close leaves the Apple TV player after a timeout before presentation', (tester) async {
     final firstTune = holdNextTune();
-    final returned = <String?>[];
+    final returned = <GuidePlaybackResult?>[];
     final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide, native: true, onReturn: returned.add);
     await expireTune(tester);
     await tester.tap(find.widgetWithText(TextButton, l10n.close));
@@ -1383,7 +1384,7 @@ void main() {
   });
 
   testWidgets('Stop waits for a covering dialog and ignores playback commands', (tester) async {
-    final returned = <String?>[];
+    final returned = <GuidePlaybackResult?>[];
     final router = await pumpRoutedPlayer(
       tester, Destinations.liveTvGuide, channels: const [ard, zdf], onReturn: returned.add,
     );
@@ -1416,12 +1417,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(await coveringDialog, 1);
     expect(topLocation(router), Destinations.liveTvGuide);
-    expect(returned, ['ard']);
+    expect(returned, [(channelId: 'ard', filter: (GuideFilter.all, null))]);
   });
 
   for (final native in [false, true]) {
     for (final outcome in [
       'ready', 'failed', 'ready then failed', 'late ready', 'recovery starting', 'replaced after ready',
+      'group ready', 'group failed',
       if (!native) 'replaced after failure',
     ]) {
       testWidgets(
@@ -1430,17 +1432,23 @@ void main() {
           final failed = outcome.endsWith('failed') || outcome == 'replaced after failure';
           final replaced = outcome.startsWith('replaced');
           final late = outcome == 'late ready';
-          final returned = <String?>[];
+          final groupTune = outcome.startsWith('group');
+          if (groupTune) stubGuideGroups(carouselChannels: const [ardRow, zdfRow, newsRow]);
+          final returned = <GuidePlaybackResult?>[];
           final router = await pumpRoutedPlayer(
-            tester, Destinations.liveTvGuide, channels: const [ard, zdf], native: native, onReturn: returned.add,
+            tester, Destinations.liveTvGuide, channels: groupTune ? const [ard] : const [ard, zdf],
+            guideFilter: groupTune ? sports : (GuideFilter.all, null), native: native, onReturn: returned.add,
           );
           if (failed) {
             manager.failedChannel = 'zdf';
             manager.readyBeforeFailure = outcome == 'ready then failed';
           }
           final ready = late ? holdNextTune() : null;
-          if (native) {
-            await sendNativeAction(tester, 'presented');
+          if (native) await sendNativeAction(tester, 'presented');
+          if (groupTune) {
+            await openNews(tester, native: native);
+            await tapZdf(tester);
+          } else if (native) {
             await sendNativeAction(tester, 'selectChannel', channelId: 'zdf');
           } else {
             await press(tester, LogicalKeyboardKey.channelUp);
@@ -1475,6 +1483,10 @@ void main() {
           if (native) {
             await sendNativeAction(tester, 'userExited');
           } else {
+            if (groupTune) {
+              // The mini-guide's close suppresses Back briefly in wall time.
+              await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 750)));
+            }
             await tester.binding.handlePopRoute();
             await tester.pumpAndSettle();
             if (topLocation(router) == Destinations.liveTvPlayer) {
@@ -1483,7 +1495,9 @@ void main() {
           }
           await tester.pumpAndSettle();
           expect(topLocation(router), Destinations.liveTvGuide);
-          expect(returned, [failed || replaced ? null : 'zdf']);
+          expect(returned, [
+            failed || replaced ? null : (channelId: 'zdf', filter: groupTune ? news : (GuideFilter.all, null)),
+          ]);
         },
       );
     }
@@ -1523,7 +1537,7 @@ void main() {
   });
 
   testWidgets('Recordings exit does not return a tune already marked failed', (tester) async {
-    final returned = <String?>[];
+    final returned = <GuidePlaybackResult?>[];
     final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide, onReturn: returned.add);
     final guide = await openGuide(tester);
     expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
@@ -1588,7 +1602,7 @@ void main() {
   });
 
   testWidgets('a failed exit leaves the embedded Guide open and lets Recordings retry', (tester) async {
-    final returned = <String?>[];
+    final returned = <GuidePlaybackResult?>[];
     final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide, onReturn: returned.add);
     final guide = await openGuide(tester);
 

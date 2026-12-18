@@ -4163,22 +4163,35 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     if (!mounted) return;
     final playbackReturn = ++_playbackReturnRevision;
     final navigation = ++_navigationRevision;
-    String? confirmedChannelId;
+    GuidePlaybackResult? result;
     if (external) {
       await context.push<void>(Destinations.externalPlayer);
     } else {
-      confirmedChannelId = await context.push<String>(
+      result = await context.push<GuidePlaybackResult>(
         Destinations.liveTvPlayer,
         extra: {'channels': channels, 'startIndex': index, 'guideFilter': filter},
       );
     }
     if (!mounted || _navigationRevision != navigation) return;
+    final confirmedChannelId = result?.channelId;
     final refresh = _vm.reloadIfStale(
       window: _layoutProfile.guideWindow,
       windowStart: guideLeftEdge(widget.now()),
     );
     // Clear before the refreshed lineup can move focus to an empty Search.
     if (confirmedChannelId != null) _clearChannelSearch();
+    var returnFilter = filter;
+    if (result != null && result.filter != filter) {
+      final (value, group) = result.filter;
+      final visible = group != null
+          ? _categoryDisplay != LiveTvCategoryDisplay.programmes
+          : !value.isProgrammeCategory || _showProgrammeCategories;
+      _vm.updatePlayback(
+        null,
+        filter: visible ? result.filter : (GuideFilter.all, null),
+      );
+      returnFilter = _vm.filterChoice;
+    }
     final search = _channelSearch.text;
     final searchRevision = _channelSearchRevision;
     await refresh;
@@ -4189,7 +4202,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         mounted &&
         _playbackReturnRevision == playbackReturn &&
         !_pickerOpen &&
-        _vm.filterChoice == filter &&
+        _vm.filterChoice == returnFilter &&
         _navigationRevision == navigation &&
         _mayTakeFocus &&
         !_channelSearchFocus.hasFocus &&
@@ -4203,7 +4216,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
       final home = confirmedChannelId ?? (search.isEmpty ? _homeChannelId : null);
       if (confirmedChannelId != null &&
-          filter.$1.isProgrammeCategory &&
+          returnFilter.$1.isProgrammeCategory &&
           _vm.hasMorePrograms &&
           canRestore() &&
           !isVisible(confirmedChannelId)) {

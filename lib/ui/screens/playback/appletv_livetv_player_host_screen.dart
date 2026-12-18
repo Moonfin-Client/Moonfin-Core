@@ -1163,7 +1163,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       navigator.popUntil((route) => route == hostRoute);
       return;
     }
-    final confirmedChannelId = _confirmedChannelOnExit;
+    final confirmedPlayback = _confirmedPlaybackOnExit;
     _exiting = true;
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     final router = GoRouter.of(context);
@@ -1171,7 +1171,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     final below = matches.length < 2
         ? null
         : matches[matches.length - 2].matchedLocation;
-    navigator.pop<String>(confirmedChannelId);
+    navigator.pop<GuidePlaybackResult>(confirmedPlayback);
     // A player opened from the guide is already back there once it closes.
     if (below != Destinations.liveTvGuide) {
       unawaited(router.push(Destinations.liveTvGuide));
@@ -1188,21 +1188,21 @@ class _AppleTvLiveTvPlayerHostScreenState
       state.sessionToken != null &&
       state.sessionToken == _manager.playbackSessionToken;
 
-  String? get _confirmedChannelOnExit {
+  GuidePlaybackResult? get _confirmedPlaybackOnExit {
     final state = _manager.bringupState;
     return state.phase != PlaybackBringupPhase.failed &&
             _ownsConfirmedTuneRequest(state)
-        ? _currentChannel.id
+        ? (channelId: _currentChannel.id, filter: _guideFilter)
         : null;
   }
 
   void _handleExit() {
     if (_exiting || _inGuide || !mounted) return;
-    final confirmedChannelId = _confirmedChannelOnExit;
+    final confirmedPlayback = _confirmedPlaybackOnExit;
     _exiting = true;
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     if (context.canPop()) {
-      context.pop<String>(confirmedChannelId);
+      context.pop<GuidePlaybackResult>(confirmedPlayback);
     }
   }
 

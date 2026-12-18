@@ -1002,8 +1002,10 @@ void main() {
     expect(selection.filter, filter);
   }
 
-  Future<void> returnToGuide(WidgetTester tester, GoRouter router, String? confirmed) async {
-    router.pop<String>(confirmed);
+  Future<void> returnToGuide(WidgetTester tester, GoRouter router, String? confirmed, {GuideFilterChoice? filter}) async {
+    router.pop<GuidePlaybackResult>(confirmed == null
+        ? null
+        : (channelId: confirmed, filter: filter ?? playerSelection(tester).filter));
     await _pumpFrames(tester);
   }
 
@@ -1320,7 +1322,7 @@ void main() {
     await playRow(tester, 0);
 
     final releaseRefresh = holdNextRefresh(tester);
-    router.pop<String>('ch1');
+    router.pop<GuidePlaybackResult>((channelId: 'ch1', filter: (GuideFilter.all, null)));
     unawaited(router.push(Destinations.liveTvRecordings));
     await _pumpFrames(tester);
     expect(find.text('Recording list'), findsOneWidget);
@@ -1414,6 +1416,28 @@ void main() {
       expect(channelCells, findsNWidgets(confirmed ? 3 : 1));
     });
   }
+
+  testTvGuide('return follows the successfully tuned group from the mini-player', (tester) async {
+    channelCount = 4;
+    stubGroups(const {
+      'ch0': {'Local'}, 'ch1': {'Local'},
+      'ch2': {'Other'}, 'ch3': {'Other'},
+    });
+    final router = await pumpRoutedGuide(tester, filter: local);
+    final search = await searchFor(tester, 'Channel 0');
+    await playRow(tester, 0);
+    expect(playerSelection(tester).filter, local);
+
+    final releaseRefresh = holdNextRefresh(tester);
+    await returnToGuide(tester, router, 'ch3', filter: (GuideFilter.all, 'Other'));
+    expect(find.text('Other'), findsOneWidget);
+    await releaseRefresh();
+    expect(search.controller.text, isEmpty);
+    expect(tester.widgetList<EpgChannelCell>(channelCells).map((c) => c.name), ['Channel 2', 'Channel 3']);
+    expect(_focusedLabel(), 'GuideChannel:1');
+    final vm = await openPicker(tester, close: true);
+    expect(vm.filterChoice, (GuideFilter.all, 'Other'));
+  });
 
   testTvGuide('return focuses the station still in the group after the Search match leaves', (tester) async {
     channelCount = 3;

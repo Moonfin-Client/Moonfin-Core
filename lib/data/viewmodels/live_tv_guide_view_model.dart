@@ -238,6 +238,7 @@ enum GuideFilter {
 }
 
 typedef GuideFilterChoice = (GuideFilter, String?);
+typedef GuidePlaybackResult = ({String channelId, GuideFilterChoice filter});
 
 /// A tune request and the guide lineup it came from.
 class GuidePlaybackSelection {
