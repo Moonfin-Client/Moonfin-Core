@@ -4027,15 +4027,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             }
             return KeyEventResult.handled;
           case LogicalKeyboardKey.arrowUp:
-            if (!PlatformDetection.isTV &&
-                _tvNextUpHeaderDismissFocus.context?.mounted == true) {
-              _tvNextUpHeaderDismissFocus.requestFocus();
-            }
-            return KeyEventResult.handled;
           case LogicalKeyboardKey.arrowDown:
-            if (primaryFocus == _tvNextUpHeaderDismissFocus) {
-              _tvNextUpPlayFocus.requestFocus();
-            }
             return KeyEventResult.handled;
           default:
             break;
