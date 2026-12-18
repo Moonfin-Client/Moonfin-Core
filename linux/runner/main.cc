@@ -9,6 +9,10 @@ int main(int argc, char** argv) {
   // turns off glibc's own tuning of both.
   mallopt(M_MMAP_THRESHOLD, 128 * 1024 * 1024);
   mallopt(M_TRIM_THRESHOLD, 128 * 1024 * 1024);
+  // Each play starts about twenty threads, and with that trim threshold every
+  // arena they land in keeps its peak. Four held flat where the default of
+  // eight per core grew by about 30 MiB a play.
+  mallopt(M_ARENA_MAX, 4);
 
   g_autoptr(MyApplication) app = my_application_new();
   return g_application_run(G_APPLICATION(app), argc, argv);
