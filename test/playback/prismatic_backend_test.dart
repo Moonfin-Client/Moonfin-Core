@@ -290,14 +290,6 @@ void main() {
       ),
       isTrue,
     );
-    expect(
-      PrismaticBackend.refusal(
-        resolution(mediaStreams: [
-          {'Type': 'Video', 'Index': 0, 'Codec': 'AV1'},
-        ]),
-      ),
-      'AV1 video',
-    );
     expect(PrismaticBackend.refusal(resolution()), isNull);
     expect(
       PrismaticBackend.refusal(resolution(videoRangeType: 'HDR')),

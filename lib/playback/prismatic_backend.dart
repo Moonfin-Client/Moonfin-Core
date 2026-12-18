@@ -120,11 +120,6 @@ class PrismaticBackend
     if (resolution.liveStreamId != null) return 'live stream';
     final range = resolution.videoRangeType?.toUpperCase();
     if (range != null && range != 'SDR') return 'HDR video';
-    // The engine's FFmpeg build can't decode AV1 in software.
-    final video = resolution.mediaStreams
-        .where((stream) => stream['Type'] == 'Video')
-        .firstOrNull;
-    if ('${video?['Codec']}'.toLowerCase() == 'av1') return 'AV1 video';
     final url = resolution.streamUrl;
     if (!_isRemote(url)) return null;
     final uri = Uri.tryParse(url);
