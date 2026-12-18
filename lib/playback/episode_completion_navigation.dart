@@ -6,6 +6,17 @@ import '../preference/preference_constants.dart';
 import '../ui/navigation/destinations.dart';
 import '../util/episode_playability.dart';
 
+bool _navigatedOnEpisodeCompletion = false;
+
+/// Returns true once when [exitPlayerRoute] just navigated to the next episode
+/// on completion, allowing covered detail screens to skip their own post-exit
+/// `lastPlayed` redirect before GoRouter finishes mounting the new route.
+bool consumeEpisodeCompletionNavigation() {
+  if (!_navigatedOnEpisodeCompletion) return false;
+  _navigatedOnEpisodeCompletion = false;
+  return true;
+}
+
 /// Returns the next episode to open after [currentItem] finishes playback,
 /// or null when the setting is inactive or no distinct next episode exists.
 AggregatedItem? resolveEpisodeCompletionTarget({
@@ -24,7 +35,9 @@ AggregatedItem? resolveEpisodeCompletionTarget({
   if (nextItem is! AggregatedItem || nextItem.type != 'Episode') {
     return null;
   }
-  if (nextItem.id.isEmpty || nextItem.id == currentItem.id) {
+  if (nextItem.id.isEmpty ||
+      (nextItem.id == currentItem.id &&
+          nextItem.serverId == currentItem.serverId)) {
     return null;
   }
   if (!isEligibleNextEpisodeCandidate(nextItem)) {
@@ -37,25 +50,40 @@ AggregatedItem? resolveEpisodeCompletionTarget({
 /// its details page. If the route uncovered by popping the player is the
 /// completed episode's own details page, replaces it so Back returns to the
 /// parent screen instead of stacking completed episodes.
+///
+/// Pass [alreadyPopped] as true when a platform Back action has already removed
+/// the player route before this runs, so completion navigation still executes
+/// without popping a second route.
 void exitPlayerRoute(
   BuildContext context, {
   AggregatedItem? finishedEpisode,
   AggregatedItem? nextEpisode,
+  bool alreadyPopped = false,
 }) {
   final router = GoRouter.of(context);
   final completedPath = finishedEpisode == null
       ? null
       : Destinations.item(finishedEpisode.id);
-  final underlyingPath = _underlyingRoutePath(
-    router.routerDelegate.currentConfiguration.matches,
-  );
+  final matches = router.routerDelegate.currentConfiguration.matches;
+  final targetUnderlyingPath = alreadyPopped
+      ? _topRoutePath(matches)
+      : _underlyingRoutePath(matches);
   final replacesCompletedEpisode =
-      completedPath != null && underlyingPath == completedPath;
+      completedPath != null && targetUnderlyingPath == completedPath;
 
-  if (context.canPop()) {
-    context.pop();
-  } else if (Navigator.of(context).canPop()) {
-    Navigator.of(context).pop();
+  if (nextEpisode != null) {
+    _navigatedOnEpisodeCompletion = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigatedOnEpisodeCompletion = false;
+    });
+  }
+
+  if (!alreadyPopped) {
+    if (context.canPop()) {
+      context.pop();
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
   }
   if (nextEpisode == null) return;
 
@@ -71,9 +99,7 @@ void exitPlayerRoute(
   }
 }
 
-/// Returns the matched path of the route directly underneath the top-most
-/// route (the player), flattening any enclosing [ShellRouteMatch].
-String? _underlyingRoutePath(List<RouteMatchBase> matches) {
+List<RouteMatchBase> _flattenMatches(List<RouteMatchBase> matches) {
   final flat = <RouteMatchBase>[];
   void collect(List<RouteMatchBase> list) {
     for (final match in list) {
@@ -86,6 +112,19 @@ String? _underlyingRoutePath(List<RouteMatchBase> matches) {
   }
 
   collect(matches);
+  return flat;
+}
+
+/// Returns the matched path of the route directly underneath the top-most
+/// route (the player), flattening any enclosing [ShellRouteMatch].
+String? _underlyingRoutePath(List<RouteMatchBase> matches) {
+  final flat = _flattenMatches(matches);
   if (flat.length < 2) return null;
   return flat[flat.length - 2].matchedLocation;
+}
+
+String? _topRoutePath(List<RouteMatchBase> matches) {
+  final flat = _flattenMatches(matches);
+  if (flat.isEmpty) return null;
+  return flat.last.matchedLocation;
 }

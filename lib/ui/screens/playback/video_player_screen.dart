@@ -459,6 +459,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   bool _showNextUp = false;
   AggregatedItem? _nextUpItem;
   bool _endedByServer = false;
+  bool _reachedEndWhileNextUpOpen = false;
+  StreamSubscription<bool>? _backendCompletedSub;
   AggregatedItem? _completionFinishedEpisode;
   AggregatedItem? _completionNextEpisode;
 
@@ -1022,8 +1024,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _markCurrentItemPlayedForOutroSkip,
     );
     _listenToLetterboxCropState(_activeBackend);
+    _listenToBackendCompletion(_activeBackend);
     _backendSub = _manager.backendChangedStream.listen((backend) {
       _listenToLetterboxCropState(backend);
+      _listenToBackendCompletion(backend);
       if (backend is Media3PlayerBackend) {
         unawaited(_syncMedia3ZoomMode());
         _syncMedia3VolumeBoostLevel();
@@ -1093,6 +1097,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _resetSkipSegmentAutoHide();
       setState(() {
         _nextUpDismissed = false;
+        _reachedEndWhileNextUpOpen = false;
         _lastOutroMarkedItemId = null;
         _showNextUp = false;
         _skipSegment = null;
@@ -1288,6 +1293,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _aetherRemoteCommandSub?.cancel();
     _screenLockSub?.cancel();
     _completedSub?.cancel();
+    _backendCompletedSub?.cancel();
     _endedByServerSub?.cancel();
     _tvBackgroundExitTimer?.cancel();
     _pausedBackgroundExit.dispose();
@@ -2952,7 +2958,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       behavior: _prefs.get(UserPreferences.onEpisodeCompletion),
       currentItem: exitingItem,
       nextItem: _nextUpCandidate(),
-      completed: finished || naturalCompletion,
+      completed: finished || naturalCompletion || _reachedEndWhileNextUpOpen,
     );
     _completionFinishedEpisode =
         completionNext != null && exitingItem is AggregatedItem
@@ -3036,14 +3042,25 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
   }
 
+  void _listenToBackendCompletion(PlayerBackend backend) {
+    _backendCompletedSub?.cancel();
+    _backendCompletedSub = backend.completedStream.listen((completed) {
+      if (completed && _showNextUp) {
+        _reachedEndWhileNextUpOpen = true;
+      }
+    });
+  }
+
   void _popPlayerRoute() {
     // Newer Android sends the system back before the key up reaches here, and
     // that back has already popped the player.
-    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final alreadyPopped = ModalRoute.of(context)?.isCurrent == false;
+    if (alreadyPopped && _completionNextEpisode == null) return;
     exitPlayerRoute(
       context,
       finishedEpisode: _completionFinishedEpisode,
       nextEpisode: _completionNextEpisode,
+      alreadyPopped: alreadyPopped,
     );
   }
 

@@ -117,7 +117,7 @@ void main() {
         );
         const sameIdEp = AggregatedItem(
           id: 'ep-1',
-          serverId: 'srv-2',
+          serverId: 'srv-1',
           rawData: {'Id': 'ep-1', 'Type': 'Episode'},
         );
         const virtualUnairedEp = AggregatedItem(
@@ -150,6 +150,21 @@ void main() {
             reason: 'nextItem=$next should yield null',
           );
         }
+        expect(
+          resolveEpisodeCompletionTarget(
+            autoplayNextEpisode: false,
+            behavior: EpisodeCompletionBehavior.nextEpisode,
+            currentItem: _ep1,
+            nextItem: const AggregatedItem(
+              id: 'ep-1',
+              serverId: 'srv-2',
+              rawData: {'Id': 'ep-1', 'Type': 'Episode'},
+            ),
+            completed: true,
+          ),
+          isNotNull,
+          reason: 'same id on a different server is a distinct episode',
+        );
       },
     );
   });
@@ -295,6 +310,21 @@ void main() {
         router.pop();
         await tester.pumpAndSettle();
         expect(find.text('item:series-1|server:srv-1'), findsOneWidget);
+        expect(
+          resolveEpisodeCompletionTarget(
+            autoplayNextEpisode: false,
+            behavior: EpisodeCompletionBehavior.nextEpisode,
+            currentItem: _ep1,
+            nextItem: const AggregatedItem(
+              id: 'ep-1',
+              serverId: 'srv-2',
+              rawData: {'Id': 'ep-1', 'Type': 'Episode'},
+            ),
+            completed: true,
+          ),
+          isNotNull,
+          reason: 'same id on a different server is a distinct episode',
+        );
       },
     );
   });
