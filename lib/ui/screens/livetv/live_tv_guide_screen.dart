@@ -229,6 +229,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   final _channelSearchKey = GlobalKey();
   final _channelSearchFocus = FocusNode(debugLabel: 'GuideSearch');
   final _channelSearch = TextEditingController();
+  int _channelSearchRevision = 0;
   Timer? _channelSearchDebounce;
   bool? _pickerSidePanel;
   bool get _pickerOpen => _pickerSidePanel != null;
@@ -293,6 +294,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// a fling doesn't resubmit on every frame.
   Timer? _artworkPrefetchScrollDebounce;
   bool _didInitializeMiniPlayerMode = false;
+  ({Object token, int navigation})? _pendingMiniPlayerLookup;
   bool _didRestoreInitialChannelFocus = false;
   bool _usedChannelSearch = false;
 
@@ -507,9 +509,40 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     setState(() {});
     unawaited(_initializeMiniPlayerMode());
     if (lineupChanged) {
+      final programSelection = _selection;
+      final programFocus = FocusManager.instance.primaryFocus;
+      final restoreProgram =
+          widget.miniPlayerMode &&
+          programSelection != null &&
+          _rowStates.values.any((row) => row.hasPrimaryFocus) &&
+          channelIds.contains(programSelection.channelId);
+      // Rebuilding and scrolling can send focus to the old rail row or preview.
+      final oldRailFocus = restoreProgram
+          ? _channelFocusNodes[previousIds.indexOf(programSelection.channelId)]
+          : null;
+      final navigation = _navigationRevision;
+      final filter = _vm.filterChoice;
+      bool canRestoreProgram() =>
+          _canRestoreFocus(navigation, filter) &&
+          _pendingVerticalMove == null &&
+          (_focusUnchangedOrUnset(programFocus) ||
+              FocusManager.instance.primaryFocus == oldRailFocus ||
+              _miniPlayerFocusNode.hasFocus);
+
       _refreshFocusedChannelAfterLineupChange(previousIds);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _rebindSelectionAfterLineupChange();
+        if (!mounted) return;
+        if (restoreProgram && canRestoreProgram()) {
+          unawaited(
+            _restoreChannelFocus(
+              programSelection.channelId,
+              canRestoreProgram,
+              programSelection: programSelection,
+            ),
+          );
+        } else {
+          _rebindSelectionAfterLineupChange();
+        }
       });
     }
     _scheduleInitialChannelFocus();
@@ -868,6 +901,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _focusedProgram.value = _currentProgramForChannel(channel.id);
 
     final navigation = _navigationRevision;
+    final choice = _vm.filterChoice;
     bool canRestore() {
       final ownsFocus = _canRestoreFocus(navigation) && !_searchOrBrowseFocused;
       if (ownsFocus &&
@@ -878,6 +912,22 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       return ownsFocus && _vm.state == GuideState.ready;
     }
 
+    if (currentChannelId != null &&
+        currentChannelId != channel.id &&
+        choice.$1.isProgrammeCategory &&
+        canRestore()) {
+      final display = _categoryDisplay;
+      final lookup = (token: Object(), navigation: navigation);
+      _pendingMiniPlayerLookup = lookup;
+      await _vm.ensureCategoryChannel(currentChannelId);
+      if (_pendingMiniPlayerLookup != lookup) return;
+      _pendingMiniPlayerLookup = null;
+      if (_vm.filterChoice != choice &&
+          (_categoryDisplay == display ||
+              !_vm.filteredChannels.any((row) => row.id == currentChannelId))) {
+        return;
+      }
+    }
     await _restoreChannelFocus(
       currentChannelId ?? channel.id,
       canRestore,
@@ -992,6 +1042,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       !_pickerOpen &&
       _navigationRevision == navigation &&
       (choice == null || _vm.filterChoice == choice);
+
+  bool _focusUnchangedOrUnset(FocusNode? original) {
+    final focus = FocusManager.instance.primaryFocus;
+    return focus == original || focus is FocusScopeNode || focus == null;
+  }
 
   void _focusChannelRow(int index, {bool animate = true}) {
     if (!_mayTakeFocus) return;
@@ -1546,6 +1601,13 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _pendingGuideWindow = window;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _pendingGuideWindow != window) return;
+      final lookup = _pendingMiniPlayerLookup;
+      if (lookup != null &&
+          _canRestoreFocus(lookup.navigation) &&
+          !_searchOrBrowseFocused) {
+        _pendingMiniPlayerLookup = null;
+        _didInitializeMiniPlayerMode = false;
+      }
       try {
         await _vm.setWindow(window);
       } finally {
@@ -1807,6 +1869,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         (_showGroups &&
             mode == LiveTvCategoryDisplay.groups &&
             _vm.filter.isProgrammeCategory)) {
+      if (_vm.filter.isProgrammeCategory &&
+          _pendingMiniPlayerLookup?.navigation == _navigationRevision) {
+        _pendingMiniPlayerLookup = null;
+        _didInitializeMiniPlayerMode = false;
+      }
       _vm.setFilter(GuideFilter.all);
     }
     _syncFilterControlFocus();
@@ -2021,6 +2088,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   }
 
   void _searchChannels(String value) {
+    _channelSearchRevision++;
     _usedChannelSearch = true;
     _channelSearchDebounce?.cancel();
     if (value.trim().isEmpty) {
@@ -2037,6 +2105,21 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _suppressPickerRestorePrefetch = false;
     _pendingPickerRestore = null;
     _pendingChannelRebind = null;
+    final previousIds = _visibleChannelIds;
+    final previousSelection = _selection;
+    final focusedProgramme =
+        PlatformDetection.isTV &&
+            query.trim().isNotEmpty &&
+            _rowStates.values.any((row) => row.hasPrimaryFocus)
+        ? previousSelection
+        : null;
+    final originalFocus = FocusManager.instance.primaryFocus;
+    final previousRow = _lastFocusedRowIndex;
+    final previousProgram = _focusedProgram.value;
+    final previousChannel = _focusedChannel.value;
+    final focusedRow =
+        _focusedChannelRow ??
+        (previousChannel == null ? -1 : previousIds.indexOf(previousChannel.id));
     // The view model notifies listeners synchronously. Clear the old grid
     // selection first so a retained channel cannot restore its previous row.
     _cancelPendingVerticalMove();
@@ -2045,6 +2128,40 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _focusedProgram.value = null;
     _focusedChannel.value = null;
     _vm.setChannelQuery(query);
+    final retainedFocusedRow =
+        focusedRow >= 0 &&
+        focusedRow < _visibleChannelIds.length &&
+        previousIds.elementAtOrNull(focusedRow) == _visibleChannelIds[focusedRow];
+    if (_gridHasFocus &&
+        (retainedFocusedRow || listEquals(previousIds, _visibleChannelIds))) {
+      _selection = previousSelection;
+      _lastFocusedRowIndex = previousRow;
+      _focusedProgram.value = previousProgram;
+      _focusedChannel.value = previousChannel;
+      return;
+    }
+    if (focusedProgramme != null && _mayTakeFocus && !_pickerOpen) {
+      if (_visibleChannelIds.isEmpty) {
+        _channelSearchFocus.requestFocus();
+        return;
+      }
+      originalFocus?.unfocus(disposition: UnfocusDisposition.scope);
+      final navigation = _navigationRevision;
+      final filter = _vm.filterChoice;
+      final search = _channelSearchRevision;
+      unawaited(
+        _restoreChannelFocus(
+          focusedProgramme.channelId,
+          () =>
+              _canRestoreFocus(navigation, filter) &&
+              search == _channelSearchRevision &&
+              _focusUnchangedOrUnset(originalFocus),
+          fallbackToFirst: true,
+          programSelection: focusedProgramme,
+        ),
+      );
+      return;
+    }
     _scrollToRow(0, animate: false);
     if (_nowNextScrollController.hasClients) {
       _nowNextScrollController.jumpTo(0);
@@ -3433,15 +3550,21 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// puts focus back on the cell the new anchor lands on.
   Future<void> _reanchor(DateTime now) async {
     if (!_vm.atLivePosition) return;
+    final start = guideLeftEdge(now);
+    final searched = _hasProgrammeSearch;
     try {
-      await _vm.setWindowStart(guideLeftEdge(now), livePosition: true);
+      if (searched) {
+        await _moveSearchedWindow(start, livePosition: true);
+      } else {
+        await _vm.setWindowStart(start, livePosition: true);
+      }
     } catch (_) {
       if (mounted) _vm.scheduleBoundaryRefresh();
       return;
     }
     if (!mounted) return;
     await _vm.refreshAtQuarterHour();
-    if (!mounted) return;
+    if (!mounted || searched) return;
     final selection = _selection;
     if (selection == null) return;
     final cells = _cellsForChannel(selection.channelId);
@@ -3460,6 +3583,69 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _cancelPendingVerticalMove();
     _selection = updated;
     if (_gridHasFocus) _focusSelectedCell(updated, cells);
+  }
+
+  bool get _hasProgrammeSearch =>
+      _vm.filter.isProgrammeCategory && _channelSearch.text.trim().isNotEmpty;
+
+  Future<void> _moveSearchedWindow(
+    DateTime start, {
+    required bool livePosition,
+    DateTime? programAnchor,
+  }) async {
+    final focus = FocusManager.instance.primaryFocus;
+    final selection = _selection;
+    final program = _rowStates.values.any((row) => row.hasPrimaryFocus)
+        ? selection
+        : null;
+    final focusedRow = _channelFocusNodes.entries
+        .where((entry) => entry.value == focus)
+        .firstOrNull
+        ?.key;
+    final channelId =
+        program?.channelId ??
+        (focusedRow == null
+            ? null
+            : _pendingChannelRebindId ??
+                _vm.filteredChannels.elementAtOrNull(focusedRow)?.id);
+    if (channelId == null ||
+        start == _vm.windowStart ||
+        _pickerOpen ||
+        !_mayTakeFocus) {
+      await _vm.setWindowStart(start, livePosition: livePosition);
+      return;
+    }
+
+    final intent = (_vm.filterChoice, _channelSearch.text, _navigationRevision);
+    // A searched reload replaces the grid. Keep its old row from rebinding
+    // focus before the replacement row and the viewer's intent are known.
+    _selection = null;
+    focus?.unfocus(disposition: UnfocusDisposition.scope);
+    await _vm.setWindowStart(start, livePosition: livePosition);
+
+    bool canRestore() =>
+        _mayTakeFocus &&
+        !_pickerOpen &&
+        intent == (_vm.filterChoice, _channelSearch.text, _navigationRevision) &&
+        _vm.windowStart == start &&
+        _vm.atLivePosition == livePosition &&
+        _vm.state == GuideState.ready &&
+        _focusUnchangedOrUnset(focus);
+
+    if (!canRestore()) return;
+    if (_vm.filteredChannels.isEmpty) {
+      _channelSearchFocus.requestFocus();
+      return;
+    }
+    final restored = await _restoreChannelFocus(
+      channelId,
+      canRestore,
+      fallbackToFirst: true,
+      programSelection: programAnchor == null
+          ? program
+          : program?.copyWith(anchorTime: programAnchor, clearProgramId: true),
+    );
+    if (restored != null && program == null) _selection ??= selection;
   }
 
   void _focusSelectedCell(GuideSelection selection, List<GuideCell> cells) {
@@ -3512,19 +3698,28 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     if (clamped == oldStart) return;
     if (!focusGrid) _onNavigationKey();
 
+    final restoresSearchedFocus = focusGrid && _hasProgrammeSearch;
+    final edgeAnchor = amount.isNegative
+        ? oldStart.subtract(const Duration(microseconds: 1))
+        : oldEnd;
     try {
-      await _vm.setWindowStart(clamped, livePosition: clamped == liveStart);
+      if (restoresSearchedFocus) {
+        await _moveSearchedWindow(
+          clamped,
+          livePosition: clamped == liveStart,
+          programAnchor: edgeAnchor,
+        );
+      } else {
+        await _vm.setWindowStart(clamped, livePosition: clamped == liveStart);
+      }
     } catch (_) {
       return;
     }
-    if (!mounted) return;
+    if (!mounted || restoresSearchedFocus) return;
     final selection = _selection;
     if (selection == null) return;
     final cells = _cellsForChannel(selection.channelId);
     if (cells.isEmpty) return;
-    final edgeAnchor = amount.isNegative
-        ? oldStart.subtract(const Duration(microseconds: 1))
-        : oldEnd;
     final index = resolveCellIndexAt(cells, edgeAnchor);
     final cell = cells[index];
     final updated = selection.copyWith(
@@ -3583,8 +3778,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   Future<void> _goToNow() async {
     _onNavigationKey();
+    final navigation = _navigationRevision;
+    final filter = _vm.filterChoice;
+    final hasGroupOrSearch = filter.$2 != null || _channelSearch.text.trim().isNotEmpty;
     await _vm.goToNow(windowStart: guideLeftEdge(widget.now()));
-    if (!mounted) return;
+    if (!mounted || (hasGroupOrSearch && !_canRestoreFocus(navigation, filter))) return;
     _anchorInWindow(focusGrid: !_channelSearchFocus.hasFocus);
   }
 
@@ -3606,7 +3804,15 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   bool _isExploringAwayFromEntry() {
     final homeId = _homeChannelId;
     if (homeId != null) {
-      return !_vm.atLivePosition || _focusedChannel.value?.id != homeId;
+      final searchedListRow =
+          _nowNextScrollController.hasClients &&
+              _channelSearch.text.trim().isNotEmpty
+          ? _focusedChannelRow
+          : null;
+      final focusedId = searchedListRow == null
+          ? _focusedChannel.value?.id
+          : _vm.filteredChannels.elementAtOrNull(searchedListRow)?.id;
+      return !_vm.atLivePosition || focusedId != homeId;
     }
     if (_vm.filteredChannels.isEmpty) return false;
     return !_vm.atLivePosition || !_channelFocusNodeFor(0).hasFocus;
@@ -3625,6 +3831,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// [_scheduleInitialChannelFocus].
   Future<void> _resetToEntryState() async {
     _resettingToEntryState = true;
+    // Reloading can detach the compact list until the next layout.
+    final compactSearch = PlatformDetection.isTV &&
+        _nowNextScrollController.hasClients &&
+        MediaQuery.viewInsetsOf(context).bottom > 0;
     final navigation = _navigationRevision;
     final choice = _vm.filterChoice;
     bool canRestore() =>
@@ -3658,6 +3868,15 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         return;
       }
       index = 0;
+    }
+    if (compactSearch || _channelSearch.text.trim().isNotEmpty) {
+      final restored = await _restoreChannelFocus(
+        channels[index].id,
+        () => canRestore() && _gridHasFocus,
+      );
+      if (restored != null && canRestore()) _trackChannelFocus(restored);
+      _resettingToEntryState = false;
+      return;
     }
     // Set the tracked focus target directly instead of waiting on the
     // channel row's own focus-change callback: the row can be scrolled many
