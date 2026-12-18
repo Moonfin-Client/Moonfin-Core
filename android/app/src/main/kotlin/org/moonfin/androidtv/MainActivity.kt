@@ -323,6 +323,14 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             runCatching { window.colorMode = ActivityInfo.COLOR_MODE_HDR }
+            // A key or pad press leaves touch mode, and Android then outlines
+            // the focused FlutterView in green around the whole screen. The
+            // theme's defaultFocusHighlightEnabled doesn't reach the
+            // FlutterView on Android 17, so it's switched off on whichever
+            // view takes focus, platform views included (#2682, #2877).
+            window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
+                focused?.defaultFocusHighlightEnabled = false
+            }
         }
         // Android 14 and older keep a fullscreen landscape window clear of the
         // camera cutout, which leaves a black strip beside the video. Android
