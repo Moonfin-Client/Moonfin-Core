@@ -30,6 +30,7 @@ import 'package:moonfin/ui/screens/livetv/live_tv_player_screen.dart';
 import 'package:moonfin/ui/screens/playback/appletv_livetv_player_host_screen.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel.dart';
+import 'package:moonfin/ui/widgets/live_tv/channel_carousel_card.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel_overlay.dart';
 import 'package:moonfin/ui/widgets/local_search_field.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -585,14 +586,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  ChannelCarousel expectCarousel(WidgetTester tester, List<String> lineup, {String? selected}) {
+  ChannelCarousel expectCarousel(WidgetTester tester, List<String> lineup, {GuideChannel? selected}) {
     final strip = tester.widget<ChannelCarousel>(find.byType(ChannelCarousel));
     expect(strip.channels.map((card) => card.channelId), lineup);
-    if (selected != null) expect(strip.channels[strip.initialIndex].channelId, selected);
+    if (selected != null) {
+      expect(strip.channels[strip.initialIndex].channelId, selected.id);
+      final card = find.byWidgetPredicate((w) => w is ChannelCarouselCard && w.centered);
+      expect(tester.widget<ChannelCarouselCard>(card).channelName, selected.name);
+      expect(tester.getCenter(card).dx, closeTo(tester.getCenter(find.byType(ChannelCarousel)).dx, 2));
+    }
     return strip;
   }
 
-  Future<ChannelCarousel> openCarousel(WidgetTester tester, List<String> lineup, {String? selected}) async {
+  Future<ChannelCarousel> openCarousel(WidgetTester tester, List<String> lineup, {GuideChannel? selected}) async {
     await pressAndSettle(tester, LogicalKeyboardKey.arrowUp);
     return expectCarousel(tester, lineup, selected: selected);
   }
@@ -622,7 +628,7 @@ void main() {
     expect(find.byType(ChannelCarouselOverlay), findsNothing);
 
     await releaseAndSettle(tester, ready);
-    final strip = await openCarousel(tester, ['zdf', 'news24'], selected: 'news24');
+    final strip = await openCarousel(tester, ['zdf', 'news24'], selected: news24);
     expect(find.descendant(
       of: find.byKey(const ValueKey('carousel-program-header')),
       matching: find.text('News 24'),
@@ -752,12 +758,12 @@ void main() {
 
     await releaseAndSettle(tester, ready);
     expect(find.byType(ChannelCarousel), findsOneWidget);
-    expectCarousel(tester, ['zdf', 'news24'], selected: 'news24');
+    expectCarousel(tester, ['zdf', 'news24'], selected: news24);
     await pressAndSettle(tester, LogicalKeyboardKey.arrowLeft);
-    expectCarousel(tester, ['zdf', 'news24'], selected: 'zdf');
+    expectCarousel(tester, ['zdf', 'news24'], selected: zdf);
 
     await releaseAndSettle(tester, oldListings);
-    expectCarousel(tester, ['zdf', 'news24'], selected: 'zdf');
+    expectCarousel(tester, ['zdf', 'news24'], selected: zdf);
   });
 
   Future<void> failZdfTune(WidgetTester tester, {bool fromSports = true, bool native = false}) async {
@@ -779,7 +785,7 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowRight);
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'LiveTvChannels');
     await pressAndSettle(tester, LogicalKeyboardKey.select);
-    expectCarousel(tester, ['ard', 'news24'], selected: 'news24');
+    expectCarousel(tester, ['ard', 'news24'], selected: news24);
 
     manager.failedChannel = 'news24';
     await pressAndSettle(tester, LogicalKeyboardKey.select);
@@ -847,11 +853,13 @@ void main() {
     );
     final resumedProgramme = Completer<void>();
     var holdRestoredProgramme = false;
-    var requestedFailedProgramme = false;
+    var requestedRestoredProgramme = false;
     guideRequest(api, overview: true).thenAnswer((call) async {
       final id = (call.namedArguments[#channelIds] as List<String>).single;
-      if (id == 'zdf') requestedFailedProgramme = true;
-      if (id == 'ard' && holdRestoredProgramme) await resumedProgramme.future;
+      if (id == 'ard' && holdRestoredProgramme) {
+        requestedRestoredProgramme = true;
+        await resumedProgramme.future;
+      }
       return airingProgramme('programme-$id', id, 'programme for $id', DateTime.now(),
           minutesAgo: 1, minutesLeft: 60);
     });
@@ -863,7 +871,8 @@ void main() {
     expect(manager.playedChannelIds, ['ard', 'zdf']);
     await tester.pump(const Duration(minutes: 1, seconds: 1));
     await tester.pumpAndSettle();
-    expect(requestedFailedProgramme, isTrue);
+    await pressAndSettle(tester, LogicalKeyboardKey.arrowDown);
+    expect(find.text('programme for zdf'), findsWidgets);
 
     manager.failedChannel = 'news24';
     holdRestoredProgramme = true;
@@ -878,8 +887,11 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown);
     await tester.pump();
     expect(find.text('Das Erste'), findsWidgets);
+    expect(requestedRestoredProgramme, isTrue);
     expect(find.text('programme for zdf'), findsNothing);
+    expect(find.text('programme for ard'), findsNothing);
     await releaseAndSettle(tester, resumedProgramme);
+    expect(find.text('programme for ard'), findsWidgets);
   });
 
   for (final (attempt, keptSports) in [
@@ -1202,6 +1214,9 @@ void main() {
         case 'queued failure':
           manager.publishBringup(zdfState(PlaybackBringupPhase.ready, token));
           manager.publishBringup(zdfState(PlaybackBringupPhase.failed, token));
+          await tester.pump();
+          expect(controls.lineup, ['ard']);
+          expect(lastChannel(), 'ard');
           manager.publishBringup(zdfState(PlaybackBringupPhase.ready, token + 1));
         case 'unrelated tune':
           await playReplacement('zdf');
@@ -1568,7 +1583,7 @@ void main() {
     expect(topLocation(router), Destinations.liveTvGuide);
   });
 
-  testWidgets('a failed exit leaves the embedded Guide open', (tester) async {
+  testWidgets('a failed exit leaves the embedded Guide open and lets Recordings retry', (tester) async {
     final returned = <String?>[];
     final router = await pumpRoutedPlayer(tester, Destinations.liveTvGuide, onReturn: returned.add);
     final guide = await openGuide(tester);
@@ -1580,6 +1595,12 @@ void main() {
     expect(topLocation(router), Destinations.liveTvPlayer);
     expect(find.byType(LiveTvGuideScreen), findsOneWidget);
     expect(returned, isEmpty);
+    expect(guide.canOpenFilterPicker!(), isTrue);
+
+    unawaited(guide.onOpenRecordings!());
+    await tester.pumpAndSettle();
+    expect(manager.stops, 2);
+    expect(topLocation(router), Destinations.liveTvRecordings);
   });
 
   testWidgets('Stop leaves even with the channel list open', (tester) async {

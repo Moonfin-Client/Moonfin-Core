@@ -635,7 +635,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   bool get _hasCurrentFavoritesRestore => _favoritesRestoreScope ==
       (_programGeneration, _listingRevision, _categoryRequest);
 
-  Future<void> _restoreFavoriteListings() async {
+  Future<void> _restoreFavoriteListings({bool reportError = true}) async {
     final load = _loadGeneration;
     final scope = (_programGeneration, _listingRevision, _categoryRequest);
     _favoritesRestoreScope = scope;
@@ -650,17 +650,22 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         if (!_programsLoadedWindows.containsKey(channel.id)) channel.id,
     ];
     try {
-      await ensureProgramsForChannels(missingFavorites(), isCurrent: ownsRestore);
-      if (!ownsRestore()) return;
       // The previous search can finish a shared request without loading it.
-      final missing = missingFavorites();
-      if (missing.isEmpty) return;
-      await ensureProgramsForChannels(missing, isCurrent: ownsRestore);
-      if (ownsRestore() && missingFavorites().isNotEmpty) {
+      var missing = missingFavorites();
+      for (var i = 0; i < 2 && missing.isNotEmpty; i++) {
+        await ensureProgramsForChannels(missing, isCurrent: ownsRestore);
+        if (!ownsRestore()) return;
+        missing = missingFavorites();
+      }
+      if (missing.isNotEmpty) {
         throw StateError('Favorite listings did not finish loading');
       }
+      if (_listingLoadError != null) {
+        _listingLoadError = null;
+        _notifyListeners();
+      }
     } catch (error) {
-      if (!ownsRestore()) return;
+      if (!ownsRestore() || !reportError) return;
       _listingLoadError = error;
       _notifyListeners();
     } finally {
@@ -668,7 +673,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         _favoritesRestoreScope = null;
         // Refreshes can retire a batch without replacing the Favorites selection.
         if (sameSelection() && scope.$1 != _programGeneration) {
-          unawaited(_restoreFavoriteListings());
+          unawaited(_restoreFavoriteListings(reportError: reportError));
         }
       }
     }
@@ -806,15 +811,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     }
     _notifyListeners();
     if (_filter == GuideFilter.favorites && !_searchingFavorites) {
-      unawaited(
-        ensureProgramsForChannels([
-          for (final c in _channels)
-            if (c.isFavorite) c.id,
-        ]).catchError((Object _) {
-          // The row stays unloaded, so reselecting the filter or the next
-          // favorite change asks again.
-        }),
-      );
+      unawaited(_restoreFavoriteListings(reportError: false));
     }
     if ((_sortReadsFavorite || _searchingFavorites) &&
         _state == GuideState.ready) {
@@ -1466,7 +1463,11 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       await _reloadPrograms();
       return;
     }
-    if (_categoryLoadedFor != null) _categorySearchNeedsRefresh = true;
+    if (_categoryLoadedFor != null) {
+      // Search may have checked stations beyond the current page in the old window.
+      _categoryReadsByChannel.clear();
+      _categorySearchNeedsRefresh = true;
+    }
     final ids = _programsLoadedWindows.keys.toList();
     final end = _windowEnd;
     final restoreFavorites = _hasCurrentFavoritesRestore;

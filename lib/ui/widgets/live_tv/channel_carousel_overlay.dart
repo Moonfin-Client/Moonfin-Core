@@ -69,6 +69,7 @@ class ChannelCarouselPrewarm {
   DateTime? _hourlyDueAt;
   Future<void>? _inFlight;
   bool _warmPending = false;
+  bool _canRetryWarm = false;
   bool _hourlyPending = false;
   bool _disposed = false;
 
@@ -108,8 +109,10 @@ class ChannelCarouselPrewarm {
     if (_disposed || channels.isEmpty) return;
     _channels = List<GuideChannel>.of(channels);
     viewModel.setCarouselLineup(_channels);
+    _warmPending = false;
+    _canRetryWarm = true;
     _timer?.cancel();
-    _timer = Timer(settleDelay, () => _requestWarm());
+    _timer = Timer(settleDelay, _requestWarm);
   }
 
   List<GuideChannel> _channels = const [];
@@ -140,7 +143,16 @@ class ChannelCarouselPrewarm {
 
   Future<void> _warmPrograms(List<String> ids) async {
     if (isWarm) {
-      await viewModel.ensureProgramsForChannels(ids, fromPlaybackLineup: true);
+      final lineup = _channels;
+      try {
+        await viewModel.ensureProgramsForChannels(ids, fromPlaybackLineup: true);
+      } catch (_) {
+        // Hourly refresh only covers cached rows. Retry missing rows once per tune.
+        if (!_disposed && identical(lineup, _channels) && _canRetryWarm) {
+          _canRetryWarm = false;
+          _timer = Timer(settleDelay, _requestWarm);
+        }
+      }
       return;
     }
     await viewModel.load(

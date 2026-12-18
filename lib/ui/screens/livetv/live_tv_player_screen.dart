@@ -2006,7 +2006,12 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         ? _currentChannel.id
         : null;
     _isStopping = true;
-    await _manager.stop(userInitiated: false);
+    try {
+      await _manager.stop(userInitiated: false);
+    } catch (_) {
+      _isStopping = false;
+      rethrow;
+    }
     await _releasePlayerDisplayMode();
     if (!mounted) return;
 

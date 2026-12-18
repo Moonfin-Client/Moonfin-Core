@@ -1063,6 +1063,45 @@ void main() {
     }
   }
 
+  for (final outcome in ['recovers', 'later batch', 'fails again', 'switches group', 'disposed']) {
+    testWidgets('carousel retries missing listings once after a group change ($outcome)', (tester) async {
+      final rows = _numberedChannels(52);
+      _stubChannels(liveTv, rows);
+      final channels = rows.map(GuideChannel.fromRawItem).toList();
+      var attempts = 0;
+      final requests = stubListings((ids, start) {
+        if (ids.contains('c51') && (++attempts == 1 || outcome == 'fails again')) {
+          throw TimeoutException('group listings');
+        }
+        return _listings(ids, start: start);
+      });
+      final warm = ChannelCarouselPrewarm(client);
+      final first = [channels.first];
+      try {
+        warm.tuned(first, 'c0');
+        await tester.pump(ChannelCarouselPrewarm.settleDelay);
+        warm.tuned(outcome == 'later batch' ? channels.skip(1).toList() : [channels.last], 'c51');
+        await tester.pump(ChannelCarouselPrewarm.settleDelay);
+        expect(attempts, 1);
+        expect(warm.viewModel.hasProgramsFor('c51'), isFalse);
+        requests.clear();
+        if (outcome == 'switches group') warm.tuned(first, 'c0');
+        if (outcome == 'disposed') return;
+
+        await tester.pump(ChannelCarouselPrewarm.settleDelay);
+        await tester.pump(const Duration(minutes: 1));
+        if (outcome == 'switches group') {
+          expect(requests, isEmpty);
+        } else {
+          expect(requests, [['c51']]);
+          expect(warm.viewModel.hasProgramsFor('c51'), outcome != 'fails again');
+        }
+      } finally {
+        warm.dispose();
+      }
+    });
+  }
+
   testWidgets('carousel refresh skips the previous group after a tune', (tester) async {
     final rows = _numberedChannels(52);
     _stubChannels(liveTv, rows);
@@ -1111,6 +1150,25 @@ void main() {
 
     expectGuide(vm, local, ids: ['new']);
     expect(requests.skip(1), [['c50'], ['new']]);
+  });
+
+  test('a synced favorite clears Retry only after all Favorites have listings', () async {
+    stubGroups(_numberedChannels(3, favorites: {1}), groups: {'c0': {'Local'}});
+    var attempts = 0;
+    stubPages((ids, _) {
+      if (ids.contains('c1') && ++attempts < 3) throw TimeoutException('favorite listings');
+    });
+    final vm = await loadGuide(filter: local, sortBy: ChannelSortBy.number);
+    await selectFilter(vm, GuideFilter.favorites);
+    expect(vm.state, GuideState.error);
+    syncFavorite(vm, 'c2', true);
+    await pumpEventQueue();
+    expect(vm.hasProgramsFor('c1'), isFalse);
+    expect(vm.state, GuideState.error);
+    syncFavorite(vm, 'c2', false);
+    await pumpEventQueue();
+    expect(vm.hasProgramsFor('c1'), isTrue);
+    expectGuide(vm, favoritesFilter, ids: ['c1']);
   });
 
   for (final previous in [local, sportsFilter]) {
@@ -3008,6 +3066,23 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(vm.state, GuideState.ready);
       expect(vm.filteredChannels.length, 10);
+    });
+
+    test('cleared category Search cannot skip a later page in a new window', () async {
+      _stubChannels(liveTv, _numberedChannels(201));
+      stubListings((ids, start) {
+        final matches = ids.where((id) => id != 'c200' || start == nextWindow);
+        return _listings(matches, sports: true, start: start);
+      }, category: GuideFilter.sports);
+      final vm = await loadGuide(filter: sportsFilter, windowStart: firstWindow);
+      expect(vm.hasMorePrograms, isTrue);
+      await searchFor(vm, 'Ch c200');
+      expect(vm.filteredChannels, isEmpty);
+      await searchFor(vm, '');
+      await vm.setWindowStart(nextWindow);
+      await vm.loadMorePrograms();
+      expect(vm.filteredChannels.last.id, 'c200');
+      expect(vm.programsForChannel('c200').single.startDate.toUtc(), nextWindow);
     });
 
     for (final searchBeforeMove in [true, false]) {
