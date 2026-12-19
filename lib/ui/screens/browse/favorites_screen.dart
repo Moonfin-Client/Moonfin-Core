@@ -13,6 +13,7 @@ import '../../../data/viewmodels/favorites_view_model.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/device_hinge.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../navigation/destinations.dart';
@@ -27,6 +28,7 @@ import '../../widgets/rating_display.dart';
 import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import '../../widgets/vertical_bar_column.dart';
 import '../detail/playlist_sort_filter_bar.dart';
 import 'browse_backdrop.dart';
 import '../../../l10n/app_localizations.dart';
@@ -404,6 +406,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         _vm.viewStyle == FavoritesViewStyle.home ? _tabsFocusNode : null,
     child: QuickReturnWrapper(
       scrollController: _scrollController,
+      inVerticalBar: true,
       // cleanupGridFocusNodes disposes node 0 once the list empties, and the
       // wrapper would keep holding it, so pass nothing instead.
       topFocusNode: _focusTrackedItems.isNotEmpty
@@ -416,6 +419,29 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
+    final barSlot = isMobile && !PlatformDetection.isTV
+        ? DeviceHinge.verticalBarSlot(context)
+        : null;
+    final header = _FavoritesHeader(
+      buttonsInVerticalBar: barSlot != null,
+      totalCount: _vm.totalCount,
+      hud: ValueListenableBuilder(
+        valueListenable: _vm.focused,
+        builder: (context, focused, _) => _FocusedItemHud(
+          item: focused.item,
+          ratings: focused.ratings,
+          enableAdditionalRatings: _prefs.get(
+            UserPreferences.enableAdditionalRatings,
+          ),
+          enabledRatings: _prefs.get(UserPreferences.enabledRatings),
+          showLabels: _prefs.get(UserPreferences.showRatingLabels),
+          showBadges: _prefs.get(UserPreferences.showRatingBadges),
+        ),
+      ),
+      onHome: () => context.go(Destinations.home),
+      onSort: () => _showSortDialog(context),
+      onSettings: () => _showSettingsDialog(context),
+    );
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
@@ -426,30 +452,16 @@ class _FavoritesScreenState extends State<FavoritesScreen>
               enabled: !isMobile && !hideBackdrops,
             ),
           ),
-          Column(
-            children: [
-              _FavoritesHeader(
-                totalCount: _vm.totalCount,
-                hud: ValueListenableBuilder(
-                  valueListenable: _vm.focused,
-                  builder: (context, focused, _) => _FocusedItemHud(
-                    item: focused.item,
-                    ratings: focused.ratings,
-                    enableAdditionalRatings: _prefs.get(
-                      UserPreferences.enableAdditionalRatings,
-                    ),
-                    enabledRatings: _prefs.get(UserPreferences.enabledRatings),
-                    showLabels: _prefs.get(UserPreferences.showRatingLabels),
-                    showBadges: _prefs.get(UserPreferences.showRatingBadges),
-                  ),
-                ),
-                onHome: () => context.go(Destinations.home),
-                onSort: () => _showSortDialog(context),
-                onSettings: () => _showSettingsDialog(context),
+          Column(children: [header, Expanded(child: _buildBody())]),
+          if (barSlot != null)
+            VerticalBarColumn(
+              slot: barSlot,
+              children: header.buttons(
+                context,
+                size: 40,
+                unfocusedIconAlpha: 230,
               ),
-              Expanded(child: _buildBody()),
-            ],
-          ),
+            ),
         ],
       ),
     );
@@ -902,13 +914,47 @@ class _FavoritesHeader extends StatelessWidget {
   final VoidCallback onSort;
   final VoidCallback onSettings;
 
+  /// Leaves the buttons out, for the page to put in the status bar column.
+  final bool buttonsInVerticalBar;
+
   const _FavoritesHeader({
+    this.buttonsInVerticalBar = false,
     required this.totalCount,
     required this.hud,
     required this.onHome,
     required this.onSort,
     required this.onSettings,
   });
+
+  /// Home, sort and, off phones, display settings.
+  List<Widget> buttons(
+    BuildContext context, {
+    double size = 34,
+    int unfocusedIconAlpha = 128,
+  }) => [
+    FocusableToolbarButton(
+      icon: Icons.home,
+      size: size,
+      iconSize: 22,
+      unfocusedIconAlpha: unfocusedIconAlpha,
+      onTap: onHome,
+    ),
+    FocusableToolbarButton(
+      icon: Icons.sort,
+      size: size,
+      iconSize: 22,
+      unfocusedIconAlpha: unfocusedIconAlpha,
+      onTap: onSort,
+    ),
+    if (!_isCompact(context))
+      FocusableToolbarButton(
+        icon: Icons.settings,
+        size: size,
+        iconSize: 22,
+        unfocusedIconAlpha: unfocusedIconAlpha,
+        onTap: onSettings,
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -946,39 +992,16 @@ class _FavoritesHeader extends StatelessWidget {
             ],
           ),
           if (!isMobile) ...[const SizedBox(height: 6), hud],
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: isMobile
-                ? MainAxisAlignment.center
-                : MainAxisAlignment.start,
-            children: [
-              FocusableToolbarButton(
-                icon: Icons.home,
-                size: 34,
-                iconSize: 22,
-                unfocusedIconAlpha: 128,
-                onTap: onHome,
-              ),
-              const SizedBox(width: 4),
-              FocusableToolbarButton(
-                icon: Icons.sort,
-                size: 34,
-                iconSize: 22,
-                unfocusedIconAlpha: 128,
-                onTap: onSort,
-              ),
-              if (!isMobile) ...[
-                const SizedBox(width: 4),
-                FocusableToolbarButton(
-                  icon: Icons.settings,
-                  size: 34,
-                  iconSize: 22,
-                  unfocusedIconAlpha: 128,
-                  onTap: onSettings,
-                ),
-              ],
-            ],
-          ),
+          if (!buttonsInVerticalBar) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: isMobile
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
+              spacing: 4,
+              children: buttons(context),
+            ),
+          ],
         ],
       ),
     );

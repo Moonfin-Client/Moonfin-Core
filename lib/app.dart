@@ -68,6 +68,7 @@ import 'ui/screensaver/screensaver_host.dart';
 import 'util/achievement_icons.dart';
 import 'util/app_exit.dart';
 import 'util/apple_tv_menu_handoff.dart';
+import 'util/device_hinge.dart';
 import 'util/focus/dpad_keys.dart';
 import 'util/focus/siri_remote_glide.dart';
 import 'util/fullscreen_helper.dart';
@@ -462,7 +463,9 @@ class _MoonfinAppState extends State<MoonfinApp> {
                     );
                   },
                 );
-                return kIsWeb ? PlaybackTabTitle(child: app) : app;
+                return DeviceHingeScope(
+                  child: kIsWeb ? PlaybackTabTitle(child: app) : app,
+                );
               },
             );
           },

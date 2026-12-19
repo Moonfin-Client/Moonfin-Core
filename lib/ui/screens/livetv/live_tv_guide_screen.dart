@@ -15,6 +15,7 @@ import '../../../data/services/user_data_sync.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/emby_premiere_dialog.dart';
 import '../../util/error_message.dart';
+import '../../../util/device_hinge.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tv_ui_scale.dart';
 import '../../../util/idiom/app_ui_idiom.dart';
@@ -29,6 +30,7 @@ import '../../widgets/live_tv/recording_owner_line.dart';
 import '../../widgets/live_tv/series_recording_dialog.dart';
 import '../../widgets/live_tv/shared_recording_warning.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/vertical_bar_column.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/key_event_utils.dart';
@@ -1035,14 +1037,35 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        left: !PlatformDetection.isAppleTV,
-        top: !PlatformDetection.isAppleTV,
-        right: !PlatformDetection.isAppleTV,
-        bottom: !PlatformDetection.isAppleTV,
-        child: body,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: SafeArea(
+              left: !PlatformDetection.isAppleTV,
+              top: !PlatformDetection.isAppleTV,
+              right: !PlatformDetection.isAppleTV,
+              bottom: !PlatformDetection.isAppleTV,
+              child: body,
+            ),
+          ),
+          if (_barSlot(context) case final slot?)
+            VerticalBarColumn(
+              slot: slot,
+              children: _isLandscapeSize(MediaQuery.sizeOf(context))
+                  ? [_backButton()]
+                  : _headerButtons(),
+            ),
+        ],
       ),
     );
+  }
+
+  /// The status bar column the header's buttons move into.
+  Rect? _barSlot(BuildContext context) {
+    if (widget.embedded || widget.miniPlayerMode || PlatformDetection.isTV) {
+      return null;
+    }
+    return DeviceHinge.verticalBarSlot(context);
   }
 
   bool _isLandscapeSize(Size size) =>
@@ -1326,44 +1349,59 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   Widget _buildMobileHeader() {
     final l10n = AppLocalizations.of(context);
+    final inBar = _barSlot(context) != null;
+    final [back, ...actions] = _headerButtons();
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-      child: Row(
-        children: [
-          _GuidePillButton(
-            icon: Icons.arrow_back,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.guideTimeline,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: AppTypography.fontSizeLg,
-                fontWeight: FontWeight.w700,
+      child: SizedBox(
+        // Keeps the row's height when its pills move to the column.
+        height: inBar ? _pillHeight : null,
+        child: Row(
+          children: [
+            if (!inBar) back,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.guideTimeline,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: AppTypography.fontSizeLg,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          _GuidePillButton(icon: Icons.sort, onPressed: _openSortDialog),
-          const SizedBox(width: 6),
-          _GuidePillButton(
-            icon: Icons.calendar_today,
-            onPressed: _openDatePicker,
-          ),
-          const SizedBox(width: 6),
-          _GuidePillButton(
-            icon: _mobileView == EpgMobileView.grid
-                ? Icons.view_agenda
-                : Icons.grid_view,
-            onPressed: _toggleMobileView,
-          ),
-        ],
+            if (!inBar)
+              for (final (i, button) in actions.indexed) ...[
+                if (i > 0) const SizedBox(width: 6),
+                button,
+              ],
+          ],
+        ),
       ),
     );
   }
+
+  static const _pillHeight = 32.0;
+
+  Widget _backButton() => _GuidePillButton(
+    icon: Icons.arrow_back,
+    onPressed: () => Navigator.of(context).pop(),
+  );
+
+  /// Back, then sort, date and the list or grid switch.
+  List<Widget> _headerButtons() => [
+    _backButton(),
+    _GuidePillButton(icon: Icons.sort, onPressed: _openSortDialog),
+    _GuidePillButton(icon: Icons.calendar_today, onPressed: _openDatePicker),
+    _GuidePillButton(
+      icon: _mobileView == EpgMobileView.grid
+          ? Icons.view_agenda
+          : Icons.grid_view,
+      onPressed: _toggleMobileView,
+    ),
+  ];
 
   void _toggleMobileView() {
     final next = _mobileView == EpgMobileView.list
@@ -1643,11 +1681,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
       child: Row(
         children: [
-          if (!PlatformDetection.isTV) ...[
-            _GuidePillButton(
-              icon: Icons.arrow_back,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+          if (!PlatformDetection.isTV && _barSlot(context) == null) ...[
+            _backButton(),
             const SizedBox(width: 8),
           ],
           Expanded(

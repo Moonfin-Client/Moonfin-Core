@@ -132,6 +132,7 @@ void usePhoneView(WidgetTester tester, {Size size = const Size(390, 844)}) {
 
 Widget bottomNavApp({
   bool chrome = true,
+  bool showBackButton = false,
   String? activeRoute = '/home',
   Widget child = const SizedBox.expand(),
 }) =>
@@ -142,6 +143,7 @@ Widget bottomNavApp({
         body: NavigationLayout(
           activeRoute: activeRoute,
           showNavigationChrome: chrome,
+          showBackButton: showBackButton,
           child: child,
         ),
       ),
