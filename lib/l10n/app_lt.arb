@@ -8667,7 +8667,7 @@
     "audiobookTimeline": "Laiko juosta",
     "audiobookTimelineEmpty": "Laiko juosta tuščia",
     "audiobookFocusedTimeline": "Sutelkta laiko juosta",
-    "audiobookExportBookmarks": "Eksportuoti žymes",
+    "audiobookExportBookmarks": "Eksportuoti žymeles",
     "audiobookExportNotes": "Eksportuoti pastabas",
     "audiobookExportAll": "Eksportuoti viską",
     "audiobookExportSuccess": "Eksportuota į {path}",
