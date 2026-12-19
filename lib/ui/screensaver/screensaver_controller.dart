@@ -57,6 +57,7 @@ class ScreensaverController {
   ScreensaverTimeout _timeoutCache = ScreensaverTimeout.m5;
   bool _activityPaused = false;
   bool _playbackActive = false;
+  bool _gameActive = false;
   bool _streamPlaying = false;
   bool _trailerActive = false;
   bool _homePreviewActive = false;
@@ -85,6 +86,13 @@ class ScreensaverController {
     _playbackActive = value;
     _refreshWakeLock();
     _onStateChanged();
+  }
+
+  /// A game counts as playback. It also holds off sleep, since its pad input
+  /// is handled natively and never restarts the sleep timer.
+  void setGameActive(bool value) {
+    _gameActive = value;
+    setPlaybackActive(value);
   }
 
   /// Apple TV presents its player over the Flutter view, so our screensaver
@@ -228,6 +236,7 @@ class ScreensaverController {
       sleepAfterIdleSupported &&
       _sleepAfterCache > 0 &&
       !_activityPaused &&
+      !_gameActive &&
       !_streamPlaying;
 
   void _restartSleepTimer() {
