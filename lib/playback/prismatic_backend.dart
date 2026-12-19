@@ -9,7 +9,9 @@ import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:prismatic_texture/prismatic_texture.dart';
 import 'package:server_core/server_core.dart';
 
+import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
+import '../util/platform_detection.dart';
 import 'hdr_composition.dart';
 import 'hdr_output_controller.dart';
 import 'secondary_subtitle_position.dart';
@@ -279,6 +281,16 @@ class PrismaticBackend
       throw StateError('Prismatic Engine library unavailable: $error');
     }
   }
+
+  /// Whether this build of the app carries the engine.
+  static bool get offered =>
+      PlatformDetection.offersPrismaticEngine || PlatformDetection.isAndroid;
+
+  /// Whether the viewer picked the engine in a build that carries it.
+  static bool pickedIn(UserPreferences prefs) =>
+      offered &&
+      prefs.get(UserPreferences.playbackEnginePreference) ==
+          PlaybackEnginePreference.prismatic;
 
   /// Whether [resolution] is a video file the engine can direct play.
   static bool canPlay(StreamResolutionResult resolution) =>

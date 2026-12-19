@@ -422,17 +422,6 @@ void registerPlaybackModule() {
       media3Backend = Media3PlayerBackend(prefs);
       _getIt.registerSingleton<Media3PlayerBackend>(media3Backend);
     }
-    // The constructor loads no engine library, that happens on the first play.
-    if (PlatformDetection.offersPrismaticEngine ||
-        PlatformDetection.isAndroid) {
-      _getIt.registerSingleton<PrismaticBackend>(
-        PrismaticBackend(
-          prefs,
-          backend.getDeviceProfile,
-          nativeWindow: PlatformDetection.isWindows ? backend.hdrOutput : null,
-        ),
-      );
-    }
   }
 
   HtmlVideoBackend? htmlBackend;
@@ -453,6 +442,16 @@ void registerPlaybackModule() {
       ? (htmlBackend ?? backend!)
       : (useMedia3ByDefault ? media3Backend! : backend!);
   _getIt.registerSingleton<PlayerBackend>(initialBackend);
+  // The constructor loads no engine library, that happens on the first play.
+  if (PrismaticBackend.offered) {
+    _getIt.registerSingleton<PrismaticBackend>(
+      PrismaticBackend(
+        prefs,
+        (backend ?? initialBackend).getDeviceProfile,
+        nativeWindow: PlatformDetection.isWindows ? backend?.hdrOutput : null,
+      ),
+    );
+  }
 
   final manager = PlaybackManager()
     // Apple plays a live server playlist through AVPlayer, which shows
@@ -586,6 +585,15 @@ void registerPlaybackModule() {
 
   manager.setBackend(initialBackend);
   manager.setBackendSelector((resolution, currentBackend) {
+    // Beta: only opted-in video that plays directly goes to the engine. A
+    // route already showing the native player keeps its own backend.
+    if (PrismaticBackend.pickedIn(prefs) &&
+        !useNativeApplePlayer() &&
+        PrismaticBackend.canPlay(resolution)) {
+      if (currentBackend is PrismaticBackend) return currentBackend;
+      return _getIt<PrismaticBackend>();
+    }
+
     if (PlatformDetection.isAppleTV) {
       // Music and audiobooks keep the native player whichever video player
       // is picked.
@@ -631,16 +639,6 @@ void registerPlaybackModule() {
         if (currentBackend is Media3PlayerBackend) return currentBackend;
         return _getIt<Media3PlayerBackend>();
       }
-    }
-
-    // Beta: only opted-in video that plays directly goes to the engine.
-    if ((PlatformDetection.offersPrismaticEngine ||
-            PlatformDetection.isAndroid) &&
-        prefs.get(UserPreferences.playbackEnginePreference) ==
-            PlaybackEnginePreference.prismatic &&
-        PrismaticBackend.canPlay(resolution)) {
-      if (currentBackend is PrismaticBackend) return currentBackend;
-      return _getIt<PrismaticBackend>();
     }
 
     if (currentBackend is MediaKitPlayerBackend) return currentBackend;

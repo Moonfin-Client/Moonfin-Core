@@ -12,6 +12,8 @@ PODS:
     - FlutterMacOS
     - libretro_host
   - OrderedSet (6.0.3)
+  - prismatic_texture (0.1.0):
+    - FlutterMacOS
   - rar (0.2.1):
     - FlutterMacOS
     - UnrarKit (~> 2.9)
@@ -25,6 +27,7 @@ DEPENDENCIES:
   - FlutterMacOS (from `Flutter/ephemeral`)
   - libretro_host (from `../native/libretro_host`)
   - moonfin_game_host (from `game_host`)
+  - prismatic_texture (from `Flutter/ephemeral/.symlinks/plugins/prismatic_texture/darwin`)
   - rar (from `Flutter/ephemeral/.symlinks/plugins/rar/macos`)
 
 SPEC REPOS:
@@ -44,6 +47,8 @@ EXTERNAL SOURCES:
     :path: "../native/libretro_host"
   moonfin_game_host:
     :path: game_host
+  prismatic_texture:
+    :path: Flutter/ephemeral/.symlinks/plugins/prismatic_texture/darwin
   rar:
     :path: Flutter/ephemeral/.symlinks/plugins/rar/macos
 
@@ -55,6 +60,7 @@ SPEC CHECKSUMS:
   LzmaSDK-ObjC: 6c68c37743a658fc9a4c7b70f7d6045b587aa42b
   moonfin_game_host: 07f43f7e194bb2cec1d7a077f549d9acf916a803
   OrderedSet: e539b66b644ff081c73a262d24ad552a69be3a94
+  prismatic_texture: 39f7076bbf00cec885fa09d140d22d45c09f5289
   rar: bea203a640a83e62c47f6e110dd6af83a7e56ac3
   UnrarKit: 62f535c7a34ec52d2514b9b148f33dcfa9a9dc39
 

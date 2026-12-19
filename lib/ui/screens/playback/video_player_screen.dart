@@ -4748,7 +4748,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   Widget _buildVideoSurface() {
-    if (PlatformDetection.isApple || PlatformDetection.isAppleTV) {
+    if (_activePrismaticBackend == null &&
+        (PlatformDetection.isApple || PlatformDetection.isAppleTV)) {
       return Positioned.fill(
         bottom: _pictureBottomInset,
         child: AetherVideoView(

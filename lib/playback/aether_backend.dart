@@ -23,6 +23,7 @@ import 'known_defects.dart';
 import 'letterbox_croppers.dart';
 import 'lossless_audio_bridge.dart';
 import 'playback_network_stats.dart';
+import 'prismatic_backend.dart';
 import 'server_transcode_capabilities.dart';
 import 'subtitle_fonts.dart';
 
@@ -545,6 +546,9 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
         PlatformDetection.offersAv1SoftwareUhd &&
         _prefs.get(UserPreferences.av1SoftwareUhdDirectPlay);
     final audioCapabilityProfile = _prefs.detectedAudioCapabilities;
+    // The Prismatic Engine shows HDR on a display without it, so with the
+    // engine picked the server is asked for those files as they are.
+    final engineHdr = PrismaticBackend.pickedIn(_prefs);
 
     return DeviceProfileBuilder.build(
       maxBitrateMbps: maxBitrate,
@@ -579,15 +583,18 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
       hevcDirectPlayOnly: softwareHevc,
       hlsAudioForAvFoundation: true,
       hevcMainLevel: PlatformDetection.hevcMainLevel,
-      supportsHevcDolbyVision: PlatformDetection.supportsHevcDolbyVision,
+      supportsHevcDolbyVision:
+          PlatformDetection.supportsHevcDolbyVision || engineHdr,
       supportsHevcDolbyVisionEl: PlatformDetection.supportsHevcDolbyVisionEl,
-      supportsHevcHdr10: PlatformDetection.supportsHevcHdr10,
-      supportsHevcHdr10Plus: PlatformDetection.supportsHevcHdr10Plus,
+      supportsHevcHdr10: PlatformDetection.supportsHevcHdr10 || engineHdr,
+      supportsHevcHdr10Plus:
+          PlatformDetection.supportsHevcHdr10Plus || engineHdr,
       supportsAv1: PlatformDetection.supportsAv1,
       supportsAv1Main10: PlatformDetection.supportsAv1Main10,
       supportsAv1DolbyVision: PlatformDetection.supportsAv1DolbyVision,
       supportsAv1Hdr10:
           PlatformDetection.supportsAv1Hdr10 ||
+          engineHdr ||
           (softwareAv1Uhd && PlatformDetection.supportsHevcHdr10),
       supportsAv1Hdr10Plus: PlatformDetection.supportsAv1Hdr10Plus,
       rendersAv1DoviViaHdr10BaseLayer: true,
@@ -608,7 +615,7 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
           : PlatformDetection.maxResolutionAv1Height,
       maxResolutionVc1Width: PlatformDetection.maxResolutionVc1Width,
       maxResolutionVc1Height: PlatformDetection.maxResolutionVc1Height,
-      supportsDvProfile5: PlatformDetection.supportsDoViProfile5,
+      supportsDvProfile5: PlatformDetection.supportsDoViProfile5 || engineHdr,
       // AetherEngine converts P7 (dual-layer) to P8.1 per-packet via libdovi.
       supportsDvProfile7: PlatformDetection.supportsDoViProfile7,
       supportsDvProfile8: PlatformDetection.supportsDoViProfile8,
