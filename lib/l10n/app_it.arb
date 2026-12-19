@@ -18842,5 +18842,17 @@
     "favoriteSongsRow": "Brani Preferiti",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "arrangeRows": "Riordina Righe",
+    "@arrangeRows": {
+        "description": "Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page"
+    },
+    "arrangeRowsSubtitle": "Attiva o disattiva righe e muovile con Sinistra e Destra",
+    "@arrangeRowsSubtitle": {
+        "description": "Subtitle for the Arrange Rows switch"
+    },
+    "homeRowsAllRows": "Tutte le righe",
+    "@homeRowsAllRows": {
+        "description": "Rows settings: heading of the section that sets the type, details and image type for every row that follows it"
     }
 }
