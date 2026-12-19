@@ -157,6 +157,9 @@ class AppDelegate: FlutterAppDelegate {
 /// here instead of at the app delegate, so they're passed on to its handlers.
 class SceneDelegate: FlutterSceneDelegate {
     private var appDelegate: AppDelegate? { UIApplication.shared.delegate as? AppDelegate }
+    private var backgroundStopTaskId: UIBackgroundTaskIdentifier = .invalid
+    private var backgroundStopTaskTimer: DispatchWorkItem?
+    private static let backgroundStopGraceSeconds: TimeInterval = 5
 
     override func scene(
         _ scene: UIScene,
@@ -178,6 +181,59 @@ class SceneDelegate: FlutterSceneDelegate {
     override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         _ = appDelegate?.application(
             UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+    }
+
+    override func sceneDidEnterBackground(_ scene: UIScene) {
+        beginBackgroundStopGrace()
+        super.sceneDidEnterBackground(scene)
+    }
+
+    override func sceneWillEnterForeground(_ scene: UIScene) {
+        endBackgroundStopGrace()
+        super.sceneWillEnterForeground(scene)
+    }
+
+    /// Holds a brief background task when the scene enters the background so
+    /// Flutter's playback stop report can finish before tvOS suspends the app.
+    private func beginBackgroundStopGrace() {
+        endBackgroundStopGrace()
+        let app = UIApplication.shared
+        var taskId: UIBackgroundTaskIdentifier = .invalid
+        taskId = app.beginBackgroundTask(withName: "moonfin.background.stop") { [weak self] in
+            if taskId != .invalid {
+                app.endBackgroundTask(taskId)
+            }
+            DispatchQueue.main.async {
+                self?.clearBackgroundStopGrace(matching: taskId)
+            }
+        }
+        guard taskId != .invalid else { return }
+        backgroundStopTaskId = taskId
+        let work = DispatchWorkItem { [weak self] in
+            self?.endBackgroundStopGrace(matching: taskId)
+        }
+        backgroundStopTaskTimer = work
+        DispatchQueue.main.asyncAfter(
+            deadline: .now() + Self.backgroundStopGraceSeconds,
+            execute: work
+        )
+    }
+
+    private func clearBackgroundStopGrace(matching taskId: UIBackgroundTaskIdentifier) {
+        guard backgroundStopTaskId == taskId else { return }
+        backgroundStopTaskTimer?.cancel()
+        backgroundStopTaskTimer = nil
+        backgroundStopTaskId = .invalid
+    }
+
+    private func endBackgroundStopGrace(matching taskId: UIBackgroundTaskIdentifier? = nil) {
+        if let taskId, backgroundStopTaskId != taskId { return }
+        backgroundStopTaskTimer?.cancel()
+        backgroundStopTaskTimer = nil
+        guard backgroundStopTaskId != .invalid else { return }
+        let currentId = backgroundStopTaskId
+        backgroundStopTaskId = .invalid
+        UIApplication.shared.endBackgroundTask(currentId)
     }
 }
 

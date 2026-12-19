@@ -434,4 +434,26 @@ void main() {
     expect(events, isEmpty);
     await manager.stop();
   });
+
+  testWidgets('a Stop while Next stops the current item plays nothing next', (
+    tester,
+  ) async {
+    managerWith(StateError('offline'));
+    await manager.playItems(<dynamic>[
+      <String, dynamic>{'Id': 'a', 'Type': 'Episode'},
+      <String, dynamic>{'Id': 'b', 'Type': 'Episode'},
+    ]);
+    final gate = backend.stopGate = Completer<void>();
+    final next = manager.nextInQueue();
+    await tester.pump();
+    // The app went to the background while Next waited on its stop.
+    final stop = manager.stop(userInitiated: false);
+    backend.stopGate = null;
+    gate.complete();
+    await next;
+    await stop;
+
+    expect(backend.playing, isFalse);
+    expect(manager.queueService.currentItem, isNull);
+  });
 }

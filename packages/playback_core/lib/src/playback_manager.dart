@@ -4619,8 +4619,13 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
+  /// Counts stops asked for from outside, so a queue advance waiting on its
+  /// own stop doesn't start the next item after one.
+  int _stopRequests = 0;
+
   Future<void> stop({bool userInitiated = true}) async {
     if (userInitiated && await _maybeIntercept(TransportAction.stop)) return;
+    _stopRequests++;
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
     await _stopAndReportCurrent();
@@ -4631,6 +4636,7 @@ class PlaybackManager implements AudioOwnable {
   /// For a viewer who skipped what was left, its credits: the server then
   /// counts the item played and keeps no resume point.
   Future<void> stopAsFinished() async {
+    _stopRequests++;
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
     await _stopAndReportCurrent(finished: true);
@@ -4778,8 +4784,16 @@ class PlaybackManager implements AudioOwnable {
     _requestReplacement(_queuedNextItem);
     _isManualNexting = true;
     _forgetMediaSource();
+    final stops = _stopRequests;
     try {
       await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
+      // Stopped meanwhile (the app sent to the background, say): nothing
+      // plays next, and the queue is let go as that Stop would have, since
+      // it joined this stop, which keeps the queue.
+      if (stops != _stopRequests) {
+        _releaseQueue();
+        return;
+      }
       _resetBackendSelectionLock();
       final hadNext = queueService.next();
       if (hadNext) {
