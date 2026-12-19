@@ -1,3 +1,4 @@
+import AVFoundation
 import MediaPlayer
 import UIKit
 import QuartzCore
@@ -887,5 +888,195 @@ final class SubtitleFallbackFontTests: XCTestCase {
             // Missing glyphs all draw the same box, so only real ones change when reversed.
             XCTAssertNotEqual(fallback, render(String(text.reversed())), family)
         }
+    }
+}
+
+@MainActor
+final class AirPlayControllerTests: XCTestCase {
+    // Spins the main run loop until the condition holds or the timeout passes.
+    // CI simulators are slow, so callers give generous timeouts.
+    @discardableResult
+    private func waitUntil(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() && Date() < deadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return condition()
+    }
+
+    // The app uses UIScene, so a window must belong to the connected scene to be
+    // shown; otherwise the player's presentation never completes.
+    private func makeHostWindow() throws -> (UIWindow, UIViewController) {
+        let scene = try XCTUnwrap(
+            UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first,
+            "No connected window scene"
+        )
+        let window = UIWindow(windowScene: scene)
+        let hostVC = UIViewController()
+        window.rootViewController = hostVC
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        return (window, hostVC)
+    }
+
+    private func waitForPresentation(of controller: AirPlayController, in hostVC: UIViewController) {
+        XCTAssertTrue(
+            waitUntil(timeout: 30) {
+                guard let shown = hostVC.presentedViewController else { return false }
+                return !shown.isBeingPresented && controller.avPlayer != nil
+            },
+            "Player was never presented"
+        )
+    }
+
+    private func makeTestVideoURL(durationSeconds: Int = 10) throws -> URL {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("airplay-resume-\(UUID().uuidString).mp4")
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+        let settings: [String: Any] = [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: 64,
+            AVVideoHeightKey: 64,
+            // Every frame a keyframe, so default-tolerance seeks land where asked.
+            AVVideoCompressionPropertiesKey: [AVVideoMaxKeyFrameIntervalKey: 1],
+        ]
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(
+            assetWriterInput: input,
+            sourcePixelBufferAttributes: [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32ARGB,
+                kCVPixelBufferWidthKey as String: 64,
+                kCVPixelBufferHeightKey as String: 64,
+            ]
+        )
+        writer.add(input)
+        XCTAssertTrue(writer.startWriting())
+        writer.startSession(atSourceTime: .zero)
+
+        let totalFrames = durationSeconds * 2
+        for frame in 0..<totalFrames {
+            waitUntil(timeout: 30) { input.isReadyForMoreMediaData || writer.status != .writing }
+            guard writer.status == .writing else { break }
+            var pixelBuffer: CVPixelBuffer?
+            CVPixelBufferCreate(
+                kCFAllocatorDefault, 64, 64, kCVPixelFormatType_32ARGB, nil, &pixelBuffer
+            )
+            let pts = CMTime(value: CMTimeValue(frame), timescale: 2)
+            adaptor.append(pixelBuffer!, withPresentationTime: pts)
+        }
+        input.markAsFinished()
+        var finished = false
+        writer.finishWriting { DispatchQueue.main.async { finished = true } }
+        XCTAssertTrue(waitUntil(timeout: 60) { finished }, "Asset writer never finished")
+        XCTAssertEqual(writer.status, .completed, "\(String(describing: writer.error))")
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        return url
+    }
+
+    func testPresentPlayerForAirPlaySeeksToResumePositionWithoutDoubleCounting() throws {
+        let videoURL = try makeTestVideoURL(durationSeconds: 10)
+        let (_, hostVC) = try makeHostWindow()
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        controller.presentPlayerForAirPlay(
+            urlString: videoURL.absoluteString,
+            title: "Resume Test",
+            positionSeconds: 5.0,
+            from: hostVC
+        )
+
+        // Wait until playback advances past 6.0s so the 1s periodic time observer
+        // has fired at least once after the initial seek to 5.0s.
+        waitUntil(timeout: 30) {
+            let current = controller.avPlayer?.currentTime().seconds ?? 0
+            return current >= 6.0 && controller.latestPositionTicks >= 60_000_000
+        }
+
+        let currentSeconds = controller.avPlayer?.currentTime().seconds ?? -1
+        XCTAssertGreaterThanOrEqual(currentSeconds, 6.0, "Expected AVPlayer to seek to ~5s and play past 6s, got \(currentSeconds)")
+        XCTAssertLessThan(currentSeconds, 10.0, "Expected AVPlayer near 6s, got \(currentSeconds)")
+
+        let reportedSeconds = Double(controller.latestPositionTicks) / 10_000_000.0
+        XCTAssertGreaterThanOrEqual(reportedSeconds, 5.0)
+        XCTAssertLessThan(reportedSeconds, 10.0, "Reported position must not double-count start offset, got \(reportedSeconds)")
+
+        // Subsequent seek should land accurately with no stale offset.
+        controller.pause()
+        controller.seek(positionTicks: Int64(2.0 * 10_000_000))
+        waitUntil(timeout: 30) {
+            let current = controller.avPlayer?.currentTime().seconds ?? 99
+            return current >= 1.5 && current <= 3.5
+        }
+
+        let afterSeek = controller.avPlayer?.currentTime().seconds ?? -1
+        XCTAssertGreaterThanOrEqual(afterSeek, 1.5)
+        XCTAssertLessThanOrEqual(afterSeek, 3.5)
+    }
+
+    // A seek that replaces the pending resume seek still starts playback.
+    func testSeekDuringResumeSeekStillPlays() throws {
+        let (_, hostVC) = try makeHostWindow()
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        // A stream that never gets ready, so the resume seek stays pending.
+        controller.presentPlayerForAirPlay(
+            urlString: "http://10.255.255.1/never/master.m3u8",
+            title: "Seek During Resume",
+            positionSeconds: 600.0,
+            timelineOffsetSeconds: 0,
+            from: hostVC
+        )
+
+        waitForPresentation(of: controller, in: hostVC)
+        // Held for the resume seek.
+        XCTAssertEqual(controller.avPlayer?.rate ?? -1, 0)
+
+        controller.seek(positionTicks: Int64(120.0 * 10_000_000))
+        XCTAssertGreaterThan(controller.avPlayer?.rate ?? 0, 0)
+    }
+
+    func testPresentPlayerForAirPlayWithTimelineOffsetReportsMediaTimelineAndSeeksRelative() throws {
+        let videoURL = try makeTestVideoURL(durationSeconds: 10)
+        let (_, hostVC) = try makeHostWindow()
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        // Simulates Silo server_remux_hls cut at 600s: native stream starts at 0.
+        controller.presentPlayerForAirPlay(
+            urlString: videoURL.absoluteString,
+            title: "Remux Resume Test",
+            positionSeconds: 0,
+            timelineOffsetSeconds: 600.0,
+            from: hostVC
+        )
+
+        waitUntil(timeout: 30) {
+            let current = controller.avPlayer?.currentTime().seconds ?? 0
+            return current >= 1.2 && controller.latestPositionTicks >= 6_005_000_000
+        }
+
+        let reportedSeconds = Double(controller.latestPositionTicks) / 10_000_000.0
+        XCTAssertGreaterThanOrEqual(reportedSeconds, 600.5)
+        XCTAssertLessThan(reportedSeconds, 610.0)
+
+        // Seeking to 604s on the media timeline should seek the 600s-offset stream to 4s.
+        controller.pause()
+        controller.seek(positionTicks: Int64(604.0 * 10_000_000))
+        waitUntil(timeout: 30) {
+            let current = controller.avPlayer?.currentTime().seconds ?? 99
+            return current >= 3.5 && current <= 5.5
+        }
+
+        let afterSeek = controller.avPlayer?.currentTime().seconds ?? -1
+        XCTAssertGreaterThanOrEqual(afterSeek, 3.5)
+        XCTAssertLessThanOrEqual(afterSeek, 5.5)
     }
 }

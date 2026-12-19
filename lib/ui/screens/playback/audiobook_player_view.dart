@@ -32,6 +32,7 @@ import '../../widgets/audiobook/audiobook_sheets.dart';
 import '../../widgets/audiobook/audiobook_time.dart';
 import '../../widgets/audiobook/audiobook_transport_row.dart';
 import '../../widgets/audiobook/chapter.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../widgets/remote_play_to_session_dialog.dart';
 
 enum _AudiobookFocusArea {
@@ -1228,8 +1229,10 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
   Future<void> _castToDevice(AggregatedItem item) async {
     await showRemotePlayToSessionDialog(
       context,
-      item: item,
-      startPositionTicks: _state.position.inMicroseconds * 10,
+      PlaybackSelection.serverDefaults(
+        item: item,
+        startPositionTicks: _state.position.inMicroseconds * 10,
+      ),
     );
     await pauseLocalPlaybackForCastHandoff();
   }

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:playback_core/playback_core.dart';
@@ -15,16 +18,10 @@ import '../media_server_client_factory.dart';
 import 'cast_provider.dart';
 import 'cast_session_reporter.dart';
 import 'cast_target.dart';
+import 'playback_selection.dart';
 import 'cast_transport_controls.dart';
 import 'native_cast_channel.dart';
 import 'receiver_device_profiles.dart';
-
-/// Subtitles off arrives as -1, which is the absence of a pick rather than a
-/// pick. Counting it as one forced every cast onto the no-direct-play path
-/// for nothing. The -1 itself still goes to the server, where it keeps the
-/// transcode from burning in whatever subtitle the server would default to.
-bool isExplicitSubtitlePick(int? subtitleStreamIndex) =>
-    subtitleStreamIndex != null && subtitleStreamIndex >= 0;
 
 class GoogleCastProvider
     implements CastProvider, CastTransportControls, CastServerPlaybackSource {
@@ -33,10 +30,59 @@ class GoogleCastProvider
 
   static final Logger _logger = Logger();
 
-  GoogleCastProvider(this._native, this._clientFactory);
+  GoogleCastProvider(
+    this._native,
+    this._clientFactory, {
+    @visibleForTesting this.resolverBuilder,
+    @visibleForTesting this.sessionService,
+  });
+
+  final MediaStreamResolver Function(MediaServerClient)? resolverBuilder;
+  final PlayerService Function(MediaServerClient)? sessionService;
+
+  PlayerService _sessionServiceFor(MediaServerClient client) =>
+      sessionService?.call(client) ??
+      siloPluginFor(client).createPlaySessionService();
 
   /// The last cast's Silo session, for the cast service to report.
   CastServerPlayback? _serverPlayback;
+
+  /// The cast on the receiver, for a seek its stream can't do itself.
+  _GoogleCast? _cast;
+
+  StreamSubscription<Map<String, dynamic>>? _events;
+
+  /// Follows the receiver: whether it's paused (from the app, the TV's
+  /// remote or anywhere else), and a session that ended, after which a seek
+  /// still being served must not load anything.
+  void _followReceiver() {
+    _events ??= _native.googleCastEventStream().listen(
+      (event) {
+        if (event['kind'] != 'googleCast') return;
+        final state = event['state'];
+        final cast = _cast;
+        if (cast == null) return;
+        if (state == 'disconnected') {
+          cast.loaded();
+          _cast = null;
+          return;
+        }
+        if (state == 'playing' || state == 'buffering') {
+          cast.paused = false;
+        } else if (state == 'paused') {
+          cast.paused = true;
+        }
+        // A new stream goes idle or buffers before it plays; the old one's
+        // last status, sent as the load goes out, doesn't.
+        if (state == 'idle' || state == 'buffering') {
+          cast.newStreamSeen = true;
+        } else if (cast.newStreamSeen) {
+          cast.loaded();
+        }
+      },
+      onError: (Object e) => castDiag('cast events failed', error: e),
+    );
+  }
 
   @override
   CastServerPlayback? takeServerPlayback() {
@@ -56,6 +102,8 @@ class GoogleCastProvider
   }
 
   MediaStreamResolver _resolverForClient(MediaServerClient client) {
+    final customBuilder = resolverBuilder;
+    if (customBuilder != null) return customBuilder(client);
     return switch (client.serverType) {
       ServerType.jellyfin => JellyfinPlugin(client).createStreamResolver(),
       ServerType.emby => EmbyPlugin(client).createStreamResolver(),
@@ -69,19 +117,17 @@ class GoogleCastProvider
     };
   }
 
-  Future<StreamResolutionResult> _resolveForItem(
+  /// The stream for [selection], and whether the server was free to send
+  /// the file as it is.
+  Future<(StreamResolutionResult, bool)> _resolveForItem(
+    MediaStreamResolver resolver,
     MediaServerClient client,
-    AggregatedItem item, {
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+    PlaybackSelection selection,
+  ) async {
+    final item = selection.item;
     // An explicit track pick forces a transcode so the server applies it,
     // since the receiver has no track selection of its own.
-    final hasExplicitIndices =
-        audioStreamIndex != null || isExplicitSubtitlePick(subtitleStreamIndex);
-    final resolver = _resolverForClient(client);
+    final hasExplicitIndices = selection.hasTrackPick;
 
     Future<StreamResolutionResult> attempt({required bool open}) =>
         resolver.resolve(
@@ -89,10 +135,16 @@ class GoogleCastProvider
           deviceProfile: chromecastDeviceProfile(
             maxBitrateMbps: _maxBitrateMbps,
           ),
-          mediaSourceId: mediaSourceId,
-          pinMediaSource: pinMediaSource,
-          audioStreamIndex: audioStreamIndex,
-          subtitleStreamIndex: subtitleStreamIndex,
+          mediaSourceId: selection.mediaSourceId,
+          pinMediaSource: selection.pinMediaSource,
+          audioStreamIndex: selection.audioStreamIndex,
+          subtitleStreamIndex: selection.subtitleStreamIndex,
+          // Silo may answer with a remux that grows from where it starts and
+          // can't be seeked past what it has made, so it starts at the resume
+          // point. The other servers' streams are seeked on the receiver.
+          startTimeTicks: client.serverType == ServerType.silo
+              ? selection.startPositionTicks
+              : null,
           enableDirectPlay: open || !hasExplicitIndices,
           enableDirectStream: open || !hasExplicitIndices,
         );
@@ -104,7 +156,7 @@ class GoogleCastProvider
         'container=${resolution.container ?? '?'}, '
         'explicitTracks=$hasExplicitIndices',
       );
-      return resolution;
+      return (resolution, !hasExplicitIndices);
     } catch (e) {
       // A pick is worth less than the cast itself. Whatever refused the
       // constrained request gets one open retry, where the server is free to
@@ -122,8 +174,15 @@ class GoogleCastProvider
         'open retry for ${item.id}: ${retry.playMethod.name}, '
         'container=${retry.container ?? '?'}',
       );
-      return retry;
+      return (retry, true);
     }
+  }
+
+  /// Where [ticks] on the item is in [resolution]'s stream: a stream the
+  /// server started at the resume point counts from there.
+  static int _inStream(int ticks, StreamResolutionResult resolution) {
+    final inStream = ticks - resolution.timelineOffset.inMicroseconds * 10;
+    return inStream > 0 ? inStream : 0;
   }
 
   // The receiver picks its player from the MIME type, since the stream URL
@@ -166,30 +225,34 @@ class GoogleCastProvider
   }
 
   @override
-  Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+    final item = selection.item;
+    _followReceiver();
+    // A seek still served for the cast before mustn't load its item over
+    // this one; it's back if this cast fails.
+    final previous = _cast;
+    _cast = null;
+    void restorePrevious() => _cast ??= previous;
     final client =
         _clientFactory.getClientIfExists(item.serverId) ?? GetIt.instance<MediaServerClient>();
-    final resolution = await _resolveForItem(
-      client,
-      item,
-      mediaSourceId: mediaSourceId,
-      pinMediaSource: pinMediaSource,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
-    );
+    final resolver = _resolverForClient(client);
+    final StreamResolutionResult resolution;
+    final bool directAllowed;
+    try {
+      (resolution, directAllowed) = await _resolveForItem(
+        resolver,
+        client,
+        selection,
+      );
+    } catch (_) {
+      restorePrevious();
+      rethrow;
+    }
     final streamUrl = resolution.streamUrl;
     // Every queued item is resolved up front, and on Silo each resolve opens
     // a session that ends after 45 s without reports, so only the item itself
     // is cast there.
+    final queueItems = selection.queueItems;
     final effectiveQueueItems =
         (queueItems == null ||
             queueItems.isEmpty ||
@@ -198,8 +261,23 @@ class GoogleCastProvider
         : queueItems;
     final queuePayload = <Map<String, dynamic>>[];
     for (final entry in effectiveQueueItems) {
-      final entryResolution =
-          entry.id == item.id ? resolution : await _resolveForItem(client, entry);
+      final StreamResolutionResult entryResolution;
+      try {
+        entryResolution = entry.id == item.id
+            ? resolution
+            : (await _resolveForItem(
+                resolver,
+                client,
+                PlaybackSelection.serverDefaults(
+                  item: entry,
+                  startPositionTicks: null,
+                ),
+              )).$1;
+      } catch (_) {
+        // Queues are cast only where there's no session to stop (not Silo).
+        restorePrevious();
+        rethrow;
+      }
       final posterUrl = _posterUrlFor(client, entry);
       queuePayload.add(
         <String, dynamic>{
@@ -215,7 +293,7 @@ class GoogleCastProvider
     final contentType = _contentTypeFor(resolution);
     castDiag(
       'loading on ${target.id}: $contentType, '
-      'queue=${queuePayload.length}, url=$streamUrl',
+      'queue=${queuePayload.length}, ${resolution.playMethod.name}',
     );
     try {
       await _native.startGoogleCastSession(
@@ -226,19 +304,165 @@ class GoogleCastProvider
         subtitle: item.overview,
         posterUrl: _posterUrlFor(client, item),
         queueItems: queuePayload.length > 1 ? queuePayload : null,
-        startPositionTicks: startPositionTicks,
+        startPositionTicks: _receiverStartTick(selection, resolution),
       );
     } catch (e) {
       castDiag('native cast load failed', error: e);
+      restorePrevious();
+      // The Silo session the resolve opened would otherwise wait out its
+      // timeout.
+      if (castNeedsSessionReports(client)) {
+        unawaited(
+          _sessionServiceFor(client)
+              .onPlaybackStop(item, resolution, Duration.zero)
+              .catchError((Object _) {}),
+        );
+      }
       rethrow;
     }
+    final cast = _GoogleCast(
+      target: target,
+      client: client,
+      resolver: resolver,
+      selection: selection,
+      resolution: resolution,
+      directAllowed: directAllowed,
+    );
+    _cast = cast;
     _serverPlayback = castNeedsSessionReports(client)
         ? CastServerPlayback(
-            service: siloPluginFor(client).createPlaySessionService(),
+            service: _sessionServiceFor(client),
             item: item,
             resolution: resolution,
+            // A server seek replaces the stream in the same session.
+            currentResolution: () => cast.resolution,
+            replacing: () => cast.seekRunning || cast.loading != null,
           )
         : null;
+  }
+
+  static int? _receiverStartTick(
+    PlaybackSelection selection,
+    StreamResolutionResult resolution,
+  ) {
+    final start = selection.startPositionTicks;
+    if (start == null) return null;
+    final inStream = _inStream(start, resolution);
+    return inStream > 0 ? inStream : null;
+  }
+
+  /// The cast's stream replaced by one Silo starts at [positionTicks], for a
+  /// stream the receiver can't seek in (a remux Silo makes as it plays).
+  /// False when it can. Seeks made while one is being served only move its
+  /// target; the latest is served next. A paused cast stays paused.
+  Future<bool> _replanAt(_GoogleCast cast, int positionTicks) async {
+    if (cast.seekRunning) {
+      cast.seekTarget = positionTicks;
+      return true;
+    }
+    // A stream the receiver can seek is seeked there, unless the point is
+    // before the stream starts.
+    final before =
+        positionTicks < cast.resolution.timelineOffset.inMicroseconds * 10;
+    if (!cast.resolution.seeksThroughServer && !before) return false;
+    final resolver = cast.resolver;
+    if (resolver is! StreamReplanner) return false;
+    final replanner = resolver as StreamReplanner;
+    if (!replanner.canReplan(cast.resolution)) return false;
+    cast
+      ..seekTarget = positionTicks
+      ..seekRunning = true
+      ..pauseWanted = cast.paused
+      ..playWanted = false;
+    try {
+      int? served;
+      while (identical(_cast, cast) && cast.seekTarget != served) {
+        final target = cast.seekTarget!;
+        try {
+          final selection = cast.selection;
+          final next = await replanner.replan(
+            selection.item,
+            cast.resolution,
+            ReplanRequest(
+              reason: ReplanReason.seek,
+              position: Duration(microseconds: target ~/ 10),
+              deviceProfile: chromecastDeviceProfile(
+                maxBitrateMbps: _maxBitrateMbps,
+              ),
+              audioStreamIndex: selection.audioStreamIndex,
+              subtitleStreamIndex: selection.subtitleStreamIndex,
+              mediaSourceId: cast.resolution.mediaSourceId,
+              enableDirectPlay: cast.directAllowed,
+              enableDirectStream: cast.directAllowed,
+            ),
+          );
+          served = target;
+          // Stopped, ended, or another cast started, while Silo answered.
+          if (!identical(_cast, cast)) return true;
+          castDiag('server seek to $target: ${next.playMethod.name}');
+          final inStream = _inStream(target, next);
+          // A paused cast loads the new stream paused.
+          final autoplay = !cast.pauseWanted;
+          // Until the new stream plays, its idle is the load. Set first: its
+          // statuses can come in before the load call returns.
+          cast.loadingNewStream();
+          try {
+            await _native.startGoogleCastSession(
+              targetId: cast.target.id,
+              streamUrl: next.streamUrl,
+              contentType: _contentTypeFor(next),
+              title: selection.item.name,
+              subtitle: selection.item.overview,
+              posterUrl: _posterUrlFor(cast.client, selection.item),
+              startPositionTicks: inStream > 0 ? inStream : null,
+              autoplay: autoplay,
+            );
+          } catch (_) {
+            cast.loaded();
+            rethrow;
+          }
+          // The receiver has the new stream; its positions count from where
+          // that one starts.
+          cast.resolution = next;
+          cast.playWanted = false;
+          // Paused or played while the new stream loaded, or while the
+          // command that corrects it was on its way.
+          // A newer seek queued meanwhile loads with the latest choice.
+          var playing = autoplay;
+          while (identical(_cast, cast) &&
+              cast.seekTarget == served &&
+              cast.pauseWanted == playing) {
+            playing = !playing;
+            try {
+              playing
+                  ? await _native.playGoogleCast()
+                  : await _native.pauseGoogleCast();
+              cast.paused = !playing;
+            } catch (e) {
+              castDiag('play/pause after server seek failed', error: e);
+              break;
+            }
+          }
+          cast.playWanted = false;
+        } catch (_) {
+          // A newer seek is queued: serve it rather than drop it with this
+          // one's error.
+          if (identical(_cast, cast) && cast.seekTarget != target) continue;
+          // The old stream is still on the receiver, so a Play pressed
+          // meanwhile goes to it.
+          if (cast.playWanted && identical(_cast, cast)) {
+            cast.playWanted = false;
+            try {
+              await _native.playGoogleCast();
+            } catch (_) {}
+          }
+          rethrow;
+        }
+      }
+    } finally {
+      cast.seekRunning = false;
+    }
+    return true;
   }
 
   @override
@@ -246,6 +470,15 @@ class GoogleCastProvider
     if (kind != CastTargetKind.googleCast) {
       throw UnsupportedError('Unsupported cast kind for GoogleCastProvider.');
     }
+    final cast = _cast;
+    if (cast != null && cast.seekRunning) {
+      cast
+        ..pauseWanted = true
+        ..playWanted = false;
+    }
+    // Set first, for a seek made while the Pause is on its way; the
+    // receiver's statuses correct it.
+    cast?.paused = true;
     await _native.pauseGoogleCast();
   }
 
@@ -254,6 +487,16 @@ class GoogleCastProvider
     if (kind != CastTargetKind.googleCast) {
       throw UnsupportedError('Unsupported cast kind for GoogleCastProvider.');
     }
+    final cast = _cast;
+    // A seek being served starts its stream playing.
+    if (cast != null && cast.seekRunning) {
+      cast
+        ..pauseWanted = false
+        ..playWanted = true
+        ..paused = false;
+      return;
+    }
+    cast?.paused = false;
     await _native.playGoogleCast();
   }
 
@@ -262,7 +505,16 @@ class GoogleCastProvider
     if (kind != CastTargetKind.googleCast) {
       throw UnsupportedError('Unsupported cast kind for GoogleCastProvider.');
     }
-    await _native.seekGoogleCast(positionTicks: positionTicks);
+    // [positionTicks] is on the item's timeline.
+    final cast = _cast;
+    if (cast == null) {
+      await _native.seekGoogleCast(positionTicks: positionTicks);
+      return;
+    }
+    if (await _replanAt(cast, positionTicks)) return;
+    await _native.seekGoogleCast(
+      positionTicks: _inStream(positionTicks, cast.resolution),
+    );
   }
 
   @override
@@ -270,6 +522,7 @@ class GoogleCastProvider
     if (kind != CastTargetKind.googleCast) {
       throw UnsupportedError('Unsupported cast kind for GoogleCastProvider.');
     }
+    _cast = null;
     await _native.stopGoogleCastSession();
   }
 
@@ -288,4 +541,50 @@ class GoogleCastProvider
     }
     await _native.setGoogleCastVolume(volume: volume);
   }
+}
+
+/// A cast on the receiver: what it was asked to play and the stream it plays.
+class _GoogleCast {
+  _GoogleCast({
+    required this.target,
+    required this.client,
+    required this.resolver,
+    required this.selection,
+    required this.resolution,
+    required this.directAllowed,
+  });
+
+  final CastTarget target;
+  final MediaServerClient client;
+  final MediaStreamResolver resolver;
+  final PlaybackSelection selection;
+  StreamResolutionResult resolution;
+
+  /// Whether the server may send the file as it is (no track pick, or the
+  /// open retry).
+  final bool directAllowed;
+
+  /// Paused, as the receiver last said or the app last asked.
+  bool paused = false;
+
+  bool seekRunning = false;
+  int? seekTarget;
+
+  /// Set while the receiver loads a stream a seek replaced, so its idle
+  /// isn't taken as the cast ending; lapses if the stream never plays.
+  Timer? loading;
+  bool newStreamSeen = false;
+
+  void loadingNewStream() {
+    loading?.cancel();
+    newStreamSeen = false;
+    loading = Timer(const Duration(seconds: 30), loaded);
+  }
+
+  void loaded() {
+    loading?.cancel();
+    loading = null;
+  }
+  bool pauseWanted = false;
+  bool playWanted = false;
 }

@@ -240,7 +240,8 @@ bool _isPickedVersion(ItemDetailViewModel viewModel, String? mediaSourceId) =>
     mediaSourceId != null && mediaSourceId == viewModel.pickedMediaSourceId;
 
 /// Plays [item] from a chapter's [startPosition] with the same Dolby Vision
-/// checks and version pinning as Play.
+/// checks, version pinning and track picks as Play. A second tap while one
+/// launches is dropped by [launchPlayerWhilePreparing].
 Future<void> playDetailFromChapter(
   BuildContext context,
   ItemDetailViewModel viewModel,
@@ -248,6 +249,11 @@ Future<void> playDetailFromChapter(
   Duration startPosition,
   String? mediaSourceId,
 ) async {
+  // The picks on the view model are for the item it shows, not for another
+  // episode a layout lists with it.
+  final picks = viewModel.item?.id == item.id;
+  final audioStreamIndex = picks ? viewModel.selectedAudioIndex : null;
+  final subtitleStreamIndex = picks ? viewModel.selectedSubtitleIndex : null;
   final manager = GetIt.instance<PlaybackManager>();
   await launchPlayerWhilePreparing(
     context,
@@ -270,6 +276,10 @@ Future<void> playDetailFromChapter(
             startPosition: startPosition,
             mediaSourceId: mediaSourceId,
             pinMediaSource: _isPickedVersion(viewModel, mediaSourceId),
+            audioStreamIndex: audioStreamIndex,
+            subtitleStreamIndex: subtitleStreamIndex,
+            audioSelectionExplicit: audioStreamIndex != null,
+            subtitleSelectionExplicit: subtitleStreamIndex != null,
             enableDirectPlay: !forceTranscode,
             enableDirectStream: !forceTranscode,
           ),
