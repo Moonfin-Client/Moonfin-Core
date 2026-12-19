@@ -269,7 +269,7 @@ void main() {
     expect(api.audioTrackNumber, 1);
   });
 
-  test('canPlay takes direct-play video, HDR included, and leaves HLG', () {
+  test('canPlay takes direct-play video, HDR and HLG included', () {
     StreamResolutionResult resolution({
       String url = '/media/pulse.mp4',
       StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
@@ -314,6 +314,7 @@ void main() {
     for (final range in [
       'HDR10',
       'HDR10Plus',
+      'HLG',
       'DOVI',
       'DOVIWithHDR10',
       'DOVIWithHLG',
@@ -324,10 +325,6 @@ void main() {
         reason: range,
       );
     }
-    expect(
-      PrismaticBackend.refusal(resolution(videoRangeType: 'HLG')),
-      'HLG video',
-    );
     expect(
       PrismaticBackend.canPlay(resolution(playMethod: StreamPlayMethod.transcode)),
       isFalse,
