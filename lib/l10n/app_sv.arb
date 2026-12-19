@@ -20881,5 +20881,14 @@
     "favoriteSongsRow": "Favoritlåtar",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "detailScreenStyleTreeDescription": "Används för musik, böcker och spellistor när temat {themeName} är aktiverat",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
     }
 }
