@@ -17,6 +17,7 @@ import '../models/aggregated_item.dart';
 import '../models/lyrics.dart';
 import '../models/tmdb_item_ref.dart';
 import '../services/blocked_content_gate.dart';
+import '../services/leaving_soon.dart';
 import '../services/row_data_source.dart';
 import '../services/series_track_sync.dart';
 import '../repositories/item_mutation_repository.dart';
@@ -827,6 +828,111 @@ class ItemDetailViewModel extends ChangeNotifier {
   UpcomingEpisodeInfo? _upcomingEpisode;
   UpcomingEpisodeInfo? get upcomingEpisode => _upcomingEpisode;
 
+  /// Whether this title's Leaving Soon countdown is running and whether this
+  /// user may keep it, null until Moonbase answers.
+  LeavingSoonStatus? _leavingSoon;
+
+  /// Null while Leaving Soon isn't allowed: in Kids Mode, or while the server
+  /// says the feature is off. Home leaves the row out then, so the label and
+  /// the Keep button go with it. The page redraws when either changes; turning
+  /// it back on shows again once the page is reopened.
+  LeavingSoonStatus? get leavingSoon {
+    final status = _leavingSoon;
+    if (status == null) return null;
+    return _leavingSoonAllowed ? status : null;
+  }
+
+  bool get _kidsModeOn =>
+      GetIt.instance.isRegistered<UserPreferences>() &&
+      GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled);
+
+  bool get _leavingSoonAllowed =>
+      !_kidsModeOn &&
+      GetIt.instance.isRegistered<PluginSyncService>() &&
+      GetIt.instance<PluginSyncService>().leavingSoonSupported;
+
+  bool _leavingSoonActionInFlight = false;
+
+  /// Counts Keeps, so a status read that started before one can't land after
+  /// it and bring the label and button back.
+  int _leavingSoonGeneration = 0;
+
+  /// Moonbase counts down movies and whole series only.
+  static const _leavingSoonTypes = {'Movie', 'Series'};
+
+  Future<void> _loadLeavingSoon() async {
+    final item = _item;
+    if (item == null || !_leavingSoonTypes.contains(item.type)) return;
+    try {
+      // Home leaves the row out in Kids Mode, so the details page says
+      // nothing about it either.
+      if (_kidsModeOn) return;
+      final sync = GetIt.instance<PluginSyncService>();
+      if (!sync.leavingSoonSupported) return;
+      final generation = _leavingSoonGeneration;
+      // The flag came from the active server's ping, so only ask that one.
+      if (GetIt.instance.isRegistered<MediaServerClient>() &&
+          GetIt.instance<MediaServerClient>().baseUrl != _client.baseUrl) {
+        return;
+      }
+      final status = await sync.fetchLeavingSoonItem(_client, item.id);
+      if (_isDisposed ||
+          status == null ||
+          _item?.id != item.id ||
+          generation != _leavingSoonGeneration ||
+          // Kids Mode may have come on, or the server turned the feature off,
+          // while the status was in flight.
+          !_leavingSoonAllowed) {
+        return;
+      }
+      _leavingSoon = status;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// Keeps this title, which starts its countdown over. Null when there's
+  /// nothing to keep or a Keep is already out. When the server says the title
+  /// isn't this user's to keep or isn't leaving any more, the button goes and
+  /// the status is asked for again.
+  Future<LeavingSoonKeepResult?> keepLeavingSoon() async {
+    final item = _item;
+    final status = leavingSoon;
+    if (item == null ||
+        status == null ||
+        !status.canKeep ||
+        _leavingSoonActionInFlight) {
+      return null;
+    }
+    _leavingSoonActionInFlight = true;
+    _leavingSoonGeneration++;
+    try {
+      final result = await GetIt.instance<PluginSyncService>()
+          .keepLeavingSoonItem(_client, item.id);
+      _leavingSoonGeneration++;
+      if (_isDisposed) return result;
+      if (result.success) {
+        _leavingSoon = const LeavingSoonStatus();
+        notifyListeners();
+      } else if (result.statusCode == 404) {
+        // Not leaving any more, so there is no countdown left to show, even
+        // if asking again fails.
+        _leavingSoon = const LeavingSoonStatus();
+        notifyListeners();
+      } else if (result.staleStatus) {
+        // 403: still leaving, but not this user's to keep.
+        _leavingSoon = LeavingSoonStatus(
+          leaving: status.leaving,
+          leavingAt: status.leavingAt,
+        );
+        notifyListeners();
+        unawaited(_loadLeavingSoon());
+      }
+      return result;
+    } finally {
+      _leavingSoonActionInFlight = false;
+    }
+  }
+
   /// Only used to resolve an IMDb-keyed id by searching for it.
   String? _seerrOnlyTitle;
   set seerrOnlyTitle(String? value) => _seerrOnlyTitle = value;
@@ -1549,6 +1655,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     // holds up library content that is already here.
     unawaited(forActions(_loadSeerrOverlay()));
     unawaited(forActions(_loadSiloIssueStatus()));
+    unawaited(forActions(_loadLeavingSoon()));
     if (type == 'Person') {
       futures.add(_loadFilmography());
       futures.add(forActions(_loadPersonAccounts()));

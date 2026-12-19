@@ -95,6 +95,11 @@ class DetailActionButtons extends StatefulWidget {
   /// take a lighter platter when focused, with the label floating above.
   final bool frosted;
 
+  /// Whether "Leaving in N days" goes under the row. Frost's wide layout
+  /// shows it with the year and runtime instead, as here it would make the
+  /// toolbar taller and cover the credits.
+  final bool showLeavingSoonLabel;
+
   /// Marquee's strip: Play is a ticket with [marqueeStub] on its stub and the
   /// rest are square icon buttons. Needs [modernStyle].
   final bool marqueeStyle;
@@ -134,6 +139,7 @@ class DetailActionButtons extends StatefulWidget {
     this.labelsUnderCircles = false,
     this.centerRow = false,
     this.frosted = false,
+    this.showLeavingSoonLabel = true,
     this.marqueeStyle = false,
     this.marqueeStub,
   });
@@ -1482,6 +1488,58 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
+  /// Keeps the title and answers with a snackbar, in the server's own words
+  /// when it gave a reason for saying no.
+  Future<void> _keepLeavingSoon(AppLocalizations l10n) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final pressed = FocusManager.instance.primaryFocus;
+    final result = await viewModel.keepLeavingSoon();
+    if (result == null || !mounted) return;
+    // Kept, or no longer this user's to keep: either way the button is gone.
+    if (result.success || result.staleStatus) _returnFocusToPlay(pressed);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.success
+              ? l10n.leavingSoonKept
+              : result.error ?? l10n.leavingSoonActionFailed,
+        ),
+      ),
+    );
+  }
+
+  /// A button that has done its job leaves the row, which would take the
+  /// remote's focus with it.
+  void _returnFocusToPlay(FocusNode? pressed) {
+    if (PlatformDetection.useMobileUi) return;
+    if (!identical(FocusManager.instance.primaryFocus, pressed)) return;
+    _tvPlayFocusNode.requestFocus();
+  }
+
+  /// [row] with "Leaving in N days" under it while the title is leaving, and
+  /// untouched otherwise.
+  Widget _withLeavingSoonLabel(
+    Widget row,
+    AppLocalizations l10n, {
+    required bool alignStart,
+  }) {
+    final label = widget.showLeavingSoonLabel
+        ? leavingSoonLabel(viewModel.leavingSoon, l10n)
+        : null;
+    if (label == null) return row;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: alignStart
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        row,
+        const SizedBox(height: 12),
+        label,
+      ],
+    );
+  }
+
   @override
   void didUpdateWidget(covariant DetailActionButtons oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -2248,6 +2306,13 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           onPressed: () =>
               showSeerrManageRequestsSheet(context: context, vm: seerr),
         ),
+      if (viewModel.leavingSoon?.canKeep == true &&
+          shows(DetailButton.leavingSoonKeep))
+        DetailButton.leavingSoonKeep: _DetailActionButton(
+          label: l10n.keep,
+          icon: DetailButton.leavingSoonKeep.icon,
+          onPressed: () => _keepLeavingSoon(l10n),
+        ),
       if (incompleteRecordingFor(item.id) != null &&
           shows(DetailButton.keepAsComplete))
         DetailButton.keepAsComplete: _DetailActionButton(
@@ -2566,7 +2631,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       return Focus(
         canRequestFocus: false,
         skipTraversal: true,
-        child: withDownloads,
+        child: _withLeavingSoonLabel(withDownloads, l10n, alignStart: true),
       );
     }
 
@@ -3179,7 +3244,14 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           );
         });
       },
-      child: withDownloads,
+      child: _withLeavingSoonLabel(
+        withDownloads,
+        l10n,
+        alignStart:
+            widget.modernStyle &&
+            !widget.centerRow &&
+            !(widget.marqueeStyle && compact),
+      ),
     );
   }
 
@@ -6310,4 +6382,25 @@ class _AdvancedPlaybackOption {
     required this.icon,
     required this.onTap,
   });
+}
+
+/// "Leaving in N days" while [status] has a date, in red once it is close.
+/// Null when the title isn't leaving.
+Widget? leavingSoonLabel(
+  LeavingSoonStatus? status,
+  AppLocalizations l10n, {
+  TextStyle? style,
+}) {
+  final leavingAt = status?.leavingAt;
+  if (leavingAt == null) return null;
+  final days = leavingSoonDaysLeft(leavingAt);
+  final color = days <= leavingSoonUrgentDays
+      ? AppColorScheme.statusError
+      : AppColorScheme.onSurface.withValues(alpha: 0.75);
+  return Text(
+    l10n.leavingSoonIn(days),
+    style: (style ?? const TextStyle(fontWeight: FontWeight.w600)).copyWith(
+      color: color,
+    ),
+  );
 }
