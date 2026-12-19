@@ -6,6 +6,7 @@ import 'package:window_manager/window_manager.dart';
 import '../data/database/offline_database.dart';
 import '../data/services/background_download_coordinator.dart';
 import '../playback/mpv_player_registry.dart';
+import '../playback/prismatic_backend.dart';
 import 'platform_detection.dart';
 
 class AppExit {
@@ -27,6 +28,9 @@ class AppExit {
   static Future<void> prepareForExit() => _teardown ??= _tearDown();
 
   static Future<void> _tearDown() async {
+    if (GetIt.instance.isRegistered<PrismaticBackend>()) {
+      GetIt.instance<PrismaticBackend>().closeForExit();
+    }
     await Future.wait([
       MpvPlayerRegistry.instance.disposeAll(),
       if (GetIt.instance.isRegistered<BackgroundDownloadCoordinator>())

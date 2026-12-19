@@ -158,6 +158,48 @@ class _FakeEngineApi implements EngineApi {
     return 12;
   }
 
+  ({int display, int surface, int redraw, int redrawArg})? lastWindow;
+  ({int x, int y, int width, int height, int scale, VideoFit fit})? lastPlace;
+
+  @override
+  ({int output, int surface}) createSurfaceVideoOutput(
+    int display,
+    int surface,
+    int redrawFn,
+    int redrawArg,
+  ) {
+    lastWindow = (
+      display: display,
+      surface: surface,
+      redraw: redrawFn,
+      redrawArg: redrawArg,
+    );
+    return (output: 14, surface: 15);
+  }
+
+  @override
+  void placeSurface(
+    int surface, {
+    required int x,
+    required int y,
+    required int width,
+    required int height,
+    required int scale,
+    required VideoFit fit,
+  }) {
+    lastPlace = (
+      x: x,
+      y: y,
+      width: width,
+      height: height,
+      scale: scale,
+      fit: fit,
+    );
+  }
+
+  @override
+  void releaseSurface(int surface) {}
+
   @override
   int createAudioOutput() => 13;
 
@@ -358,6 +400,79 @@ void main() {
     expect(api.lastPush, 222);
     expect(backend.texture.value?.id, 7);
     expect(backend.isPlaying, isTrue);
+  });
+
+  group('on a window the engine can show video under', () {
+    setUp(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_textureChannel, (call) async {
+            return switch (call.method) {
+              'surface' => {
+                'display': 31,
+                'surface': 32,
+                'redraw': 33,
+                'redrawArg': 34,
+              },
+              'viewOffset' => [26, 50],
+              'seeThrough' => null,
+              _ => {'id': 7, 'texture': 111, 'push': 222},
+            };
+          });
+    });
+
+    test('play opens a surface there and places it under the view', () async {
+      final backend = await makeBackend(controller);
+      addTearDown(backend.dispose);
+      await backend.play({'url': '/media/pulse.mp4'});
+      expect(api.lastWindow?.surface, 32);
+      expect(api.lastTexture, isNull);
+      expect(backend.underlay.value, isTrue);
+      expect(backend.texture.value, isNull);
+
+      backend.underFit = BoxFit.cover;
+      backend.placeUnder(
+        const Rect.fromLTWH(0, 100, 2560, 1440),
+        pixelRatio: 2,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(api.lastPlace, (
+        x: 26,
+        y: 100,
+        width: 1280,
+        height: 720,
+        scale: 2,
+        fit: VideoFit.cover,
+      ));
+
+      // The next video opens a surface of its own, put where the last was.
+      api.lastPlace = null;
+      await backend.play({'url': '/media/next.mp4'});
+      await Future<void>.delayed(Duration.zero);
+      expect(api.lastPlace?.width, 1280);
+
+      backend.placeUnder(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(api.lastPlace?.width, 0);
+      await backend.stop();
+      expect(backend.underlay.value, isFalse);
+    });
+
+    test('a surface that fails to open falls back to the texture', () async {
+      final backend = await makeBackend(controller);
+      addTearDown(backend.dispose);
+      final errors = <Map<String, dynamic>>[];
+      backend.errorStream!.listen(errors.add);
+      await backend.play(
+        {'url': '/media/pulse.mp4'},
+        startPosition: const Duration(seconds: 9),
+      );
+      api.queue(EngineEventKind.failed, code: MediaFailure.output.wireValue);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(errors, isEmpty);
+      expect(backend.underlay.value, isFalse);
+      expect(api.lastTexture, 111);
+      expect(backend.position, const Duration(seconds: 9));
+    });
   });
 
   test('a source opened with autoPlay off stays paused', () async {

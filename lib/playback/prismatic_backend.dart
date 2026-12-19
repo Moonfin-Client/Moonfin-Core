@@ -82,6 +82,76 @@ class PrismaticBackend
   /// reuses the same texture id, so the size is what tells them apart.
   final ValueNotifier<({int id, Size size})?> texture = ValueNotifier(null);
 
+  /// True while the picture is on a surface of the engine's own under the
+  /// Flutter view, which the player then leaves see-through and places with
+  /// [placeUnder] instead of building a view.
+  final ValueNotifier<bool> underlay = ValueNotifier(false);
+
+  /// True while the player has that surface on screen, which is when the
+  /// app's backdrop has to clear for it.
+  final ValueNotifier<bool> underShown = ValueNotifier(false);
+
+  /// Set once the engine couldn't open that surface, so every video after it
+  /// goes to the texture.
+  bool _underlayRefused = false;
+
+  /// Where the player last put the surface, kept because every video opens a
+  /// new one.
+  ({Rect rect, double pixelRatio})? _under;
+  BoxFit _underFit = BoxFit.contain;
+
+  /// What the last video was opened with, to open it again on the texture
+  /// when the surface is refused.
+  ({dynamic item, Duration start})? _opened;
+
+  /// Put the surface at [rect], in physical pixels from the top left of the
+  /// Flutter view, or take it off the screen with null.
+  void placeUnder(Rect? rect, {double pixelRatio = 1}) {
+    _under = rect == null ? null : (rect: rect, pixelRatio: pixelRatio);
+    underShown.value = underlay.value && rect != null;
+    unawaited(_placeUnder());
+  }
+
+  /// How the picture fills the place it's given.
+  set underFit(BoxFit fit) {
+    if (fit == _underFit) return;
+    _underFit = fit;
+    unawaited(_placeUnder());
+  }
+
+  Future<void> _placeUnder() async {
+    if (!underlay.value) return;
+    final view = await PrismaticUnderlay.viewOffset();
+    final engine = _controller;
+    final under = _under;
+    if (engine == null || !engine.isOpen) return;
+    if (under == null) {
+      engine.placeVideo(x: 0, y: 0, width: 0, height: 0);
+      return;
+    }
+    // The engine places the video in the window's own points.
+    int points(double pixels) => (pixels / under.pixelRatio).round();
+    engine.placeVideo(
+      x: view.x + points(under.rect.left),
+      y: view.y + points(under.rect.top),
+      width: points(under.rect.width),
+      height: points(under.rect.height),
+      scale: under.pixelRatio.ceil(),
+      fit: switch (_underFit) {
+        BoxFit.cover => VideoFit.cover,
+        BoxFit.fill => VideoFit.fill,
+        _ => VideoFit.contain,
+      },
+    );
+  }
+
+  void _leaveUnderlay() {
+    if (!underlay.value) return;
+    underlay.value = false;
+    underShown.value = false;
+    unawaited(PrismaticUnderlay.setSeeThrough(false));
+  }
+
   /// The picture. A texture has no size of its own, and one laid out without
   /// limits throws on every mouse move, which leaves the app deaf to clicks.
   Widget buildView({required BoxFit fit}) => ValueListenableBuilder(
@@ -153,15 +223,26 @@ class PrismaticBackend
     _rejectUnsupportedPayload(payload);
     final engine = _engine;
     _resetSession();
-    final handle = await PrismaticTexture.register();
+    _opened = (item: mediaItem, start: startPosition);
+    final window = _underlayRefused ? null : await PrismaticUnderlay.surface();
+    final handle = window == null ? await PrismaticTexture.register() : null;
     final width = payload['videoWidth'];
     final height = payload['videoHeight'];
-    texture.value = (
-      id: handle.id,
-      size: width is int && height is int && width > 0 && height > 0
-          ? Size(width.toDouble(), height.toDouble())
-          : const Size(16, 9),
-    );
+    texture.value = handle == null
+        ? null
+        : (
+            id: handle.id,
+            size: width is int && height is int && width > 0 && height > 0
+                ? Size(width.toDouble(), height.toDouble())
+                : const Size(16, 9),
+          );
+    if (window == null) {
+      _leaveUnderlay();
+    } else {
+      underlay.value = true;
+      underShown.value = _under != null;
+      unawaited(PrismaticUnderlay.setSeeThrough(true));
+    }
     final headers = payload['headers'];
     final track = payload['audioStreamIndex'];
     _streamHost = _isRemote(url) ? Uri.tryParse(url)?.host ?? '' : '';
@@ -170,10 +251,14 @@ class PrismaticBackend
         : const {};
     engine.open(
       _source(url, _streamHeaders),
-      videoSink: (texture: handle.texture, push: handle.push),
+      videoSink: handle == null
+          ? null
+          : (texture: handle.texture, push: handle.push),
+      videoUnder: window,
       start: startPosition,
       audioTrack: track is int ? track : -1,
     );
+    unawaited(_placeUnder());
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
     _secondDelay = ((payload['secondarySubtitleDelayMs'] as num?) ?? 0) / 1000;
     _secondOffset =
@@ -284,8 +369,18 @@ class PrismaticBackend
         _playing.add(false);
         _completed.add(true);
       case EngineEventKind.failed:
-        _playing.add(false);
         final failure = MediaFailure.fromWire(event.code);
+        final opened = _opened;
+        if (failure == MediaFailure.output &&
+            underlay.value &&
+            !_firstPresented &&
+            opened != null) {
+          // The surface didn't open, so the video starts over on the texture.
+          _underlayRefused = true;
+          unawaited(play(opened.item, startPosition: opened.start));
+          return;
+        }
+        _playing.add(false);
         _errors.add({
           'event': 'playerError',
           'message': failure == MediaFailure.untrusted
@@ -353,6 +448,7 @@ class PrismaticBackend
 
   @override
   Future<void> stop() async {
+    _leaveUnderlay();
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     engine.stop();
@@ -819,11 +915,22 @@ class PrismaticBackend
   @override
   bool get supportsLetterboxCrop => letterboxCropper.isSupported;
 
-  @override
-  void dispose() {
+  /// Ends the engine's session before the app closes. Its threads draw into
+  /// the window's display and decode on the GPU, and neither survives the
+  /// process shutting down around them.
+  void closeForExit() {
     _pump?.cancel();
     _events?.cancel();
     _controller?.dispose();
+    _controller = null;
+  }
+
+  @override
+  void dispose() {
+    closeForExit();
+    _leaveUnderlay();
+    underlay.dispose();
+    underShown.dispose();
     texture.dispose();
     for (final stream in [
       _position,

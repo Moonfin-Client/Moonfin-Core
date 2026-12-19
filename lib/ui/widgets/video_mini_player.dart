@@ -24,6 +24,7 @@ import '../../playback/hdr_composition.dart';
 import '../../playback/apple_player_ui.dart';
 import '../../playback/media_kit_player_backend.dart';
 import '../../playback/native_apple_player_backend.dart';
+import '../../playback/prismatic_backend.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/auto_hdr_switcher.dart';
@@ -1076,14 +1077,22 @@ class _HoleClipper extends CustomClipper<Path> {
   final GlobalKey? originKey;
   final ValueListenable<Object?>? windowOwner;
 
-  _HoleClipper({required this.hole, this.originKey, this.windowOwner})
-    : super(reclip: Listenable.merge([hole, windowOwner]));
+  /// Whether the full player has the Prismatic engine's video under the view.
+  final ValueListenable<bool>? underShown;
+
+  _HoleClipper({
+    required this.hole,
+    this.originKey,
+    this.windowOwner,
+    this.underShown,
+  }) : super(reclip: Listenable.merge([hole, windowOwner, underShown]));
 
   @override
   Path getClip(Size size) {
     final owner = windowOwner?.value;
-    if (owner != null &&
-        !identical(owner, VideoMiniPlayerController.instance)) {
+    if ((owner != null &&
+            !identical(owner, VideoMiniPlayerController.instance)) ||
+        (underShown?.value ?? false)) {
       return Path();
     }
     final path = Path()..addRect(Offset.zero & size);
@@ -1104,7 +1113,8 @@ class _HoleClipper extends CustomClipper<Path> {
   bool shouldReclip(_HoleClipper oldClipper) =>
       oldClipper.hole != hole ||
       oldClipper.originKey != originKey ||
-      oldClipper.windowOwner != windowOwner;
+      oldClipper.windowOwner != windowOwner ||
+      oldClipper.underShown != underShown;
 }
 
 /// A [ClipPath] that clips painting only. A plain one also drops hits outside
@@ -1148,6 +1158,9 @@ class VideoMiniPlayerHoleClip extends StatelessWidget {
       clipper: _HoleClipper(
         hole: controller.hdrHole,
         windowOwner: controller.hdrBackend?.hdrOutput.window.claimedBy,
+        underShown: GetIt.instance.isRegistered<PrismaticBackend>()
+            ? GetIt.instance<PrismaticBackend>().underShown
+            : null,
       ),
       child: child,
     );

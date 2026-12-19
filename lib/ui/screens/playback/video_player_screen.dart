@@ -277,12 +277,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (mounted) setState(() {});
   }
 
-  /// Whether the video area must be left transparent for the native window
-  /// to show through. False while the renderer is being recreated for a
+  /// Whether the video area must be left transparent for the native window,
+  /// or the Prismatic engine's surface under the view, to show through.
+  /// False for the native window while the renderer is being recreated for a
   /// monitor crossing: the runner is see-through then and mpv has no frame
   /// to put behind it, so the screen paints black rather than the desktop.
   bool get _videoShowsThrough =>
-      _nativeHdrEngaged && !(_hdrRendererCycling?.value ?? false);
+      (_nativeHdrEngaged && !(_hdrRendererCycling?.value ?? false)) ||
+      (_activePrismaticBackend?.underlay.value ?? false);
 
   /// Null unless this display gets an HDR title as SDR.
   String? _hdrOutputRange({bool hdrTonemapped = false}) {
@@ -322,6 +324,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final backend = _activeBackend;
     return backend is PrismaticBackend ? backend : null;
   }
+
+  /// Says when the engine's picture moves between the texture and its own
+  /// surface under this screen, which swaps what this screen builds for it.
+  final ValueNotifier<bool>? _prismaticUnderlay =
+      GetIt.instance.isRegistered<PrismaticBackend>()
+      ? GetIt.instance<PrismaticBackend>().underlay
+      : null;
 
   /// The web backend lasts as long as the app, so this is only null off web.
   HtmlVideoBackend? get _webVideoBackend =>
@@ -924,6 +933,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // Back from the mini player: take the HDR session it held, before the
     // presenter claim below, so the window is never torn down in between.
     VideoMiniPlayerController.instance.playerScreenOpened(this);
+    _prismaticUnderlay?.addListener(_onHdrStatusChanged);
     final hdrBackend = _hdrBackend;
     if (hdrBackend != null) {
       // Engagement finishes at the tail of play(), after the last build, and
@@ -1197,6 +1207,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _trickplayLoadGeneration++;
     _hdrStatus?.removeListener(_onHdrStatusChanged);
     _hdrRendererCycling?.removeListener(_onHdrStatusChanged);
+    _prismaticUnderlay?.removeListener(_onHdrStatusChanged);
     final hdrBackend = _hdrBackend;
     if (hdrBackend != null) {
       // Hands the whole native path back: mpv returns to the texture output,
@@ -4787,6 +4798,20 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
 
     final prismaticBackend = _activePrismaticBackend;
+    if (prismaticBackend != null && prismaticBackend.underlay.value) {
+      // The engine draws in a surface of its own under this screen, so
+      // nothing is painted here and the surface is told where this is.
+      prismaticBackend.underFit = _zoomToFit(_effectiveZoomMode);
+      final pixelRatio = View.of(context).devicePixelRatio;
+      return Positioned.fill(
+        child: HdrVideoGeometry(
+          key: _videoSurfaceKey,
+          onGeometry: (rect) =>
+              prismaticBackend.placeUnder(rect, pixelRatio: pixelRatio),
+          onDetached: () => prismaticBackend.placeUnder(null),
+        ),
+      );
+    }
     if (prismaticBackend != null) {
       return Positioned.fill(
         child: ColoredBox(
