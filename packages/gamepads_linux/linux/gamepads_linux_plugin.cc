@@ -150,6 +150,11 @@ void event_loop_start() {
       &keep_reading_events,
       [](const connection_listener::ConnectionEvent& event) {
         std::string key = event.device_id;
+        if (event.type == connection_listener::ConnectionEventType::CONNECTED &&
+            !gamepad::is_gamepad(key)) {
+          std::cout << "Not a gamepad; skipping " << key << std::endl;
+          return;
+        }
         std::optional<gamepad::GamepadInfo> existingGamepad = gamepads[key];
         if (event.type == connection_listener::ConnectionEventType::CONNECTED) {
           if (existingGamepad && existingGamepad->alive) {

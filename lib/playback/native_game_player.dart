@@ -106,7 +106,7 @@ abstract class NativeGamePlayer {
   Future<Uint8List?> saveState();
   Future<bool> loadState(Uint8List data);
   Future<void> setFastForward(int factor);
-  Future<void> pulseButton(int index, {int durationMs = 150});
+  Future<void> pulseButton(int index, {int durationMs = 150, int port = 0});
 
   /// Sends the current RetroPad button mask for a port. Used by the desktop
   /// keyboard path, where input comes from Flutter rather than a native source.
@@ -260,9 +260,14 @@ class MethodChannelGamePlayer implements NativeGamePlayer {
 
   // Briefly holds a RetroPad button (index) so the overlay can send Start/Select.
   @override
-  Future<void> pulseButton(int index, {int durationMs = 150}) async {
+  Future<void> pulseButton(
+    int index, {
+    int durationMs = 150,
+    int port = 0,
+  }) async {
     try {
       await _control.invokeMethod<void>('pulseButton', {
+        'port': port,
         'index': index,
         'durationMs': durationMs,
       });

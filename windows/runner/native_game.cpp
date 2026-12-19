@@ -4,6 +4,7 @@
 #include <flutter/standard_method_codec.h>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <string>
@@ -15,26 +16,30 @@
 
 namespace {
 
-// A pulse bit is held briefly so the overlay can send Start or Select.
-std::atomic<uint16_t> g_pulse_mask{0};
+// A pulse bit is held briefly so the overlay can send Start or Select. One
+// per player port, like the Dart masks below.
+std::array<std::atomic<uint16_t>, LH_MAX_PORTS> g_pulse_masks{};
 
 // Mirrors NativeGame::mask_ and host_ at namespace scope so pulseButton's
 // detached timer thread (below) can push a combined mask into the host's
 // input latch without capturing `this` - the thread can outlive the
 // NativeGame instance across a stop/reload, and this was already the reason
-// g_pulse_mask itself lives here rather than on the instance.
-std::atomic<uint16_t> g_dart_mask{0};
+// g_pulse_masks itself lives here rather than on the instance. Indexed by
+// player port, so each controller Dart routes to a port drives that player.
+std::array<std::atomic<uint16_t>, LH_MAX_PORTS> g_dart_masks{};
 std::atomic<lh_host*> g_input_host{nullptr};
 
-// Pushes the combined Dart + pulse mask into the host's input latch. Called
-// on every write to either half, not once per frame: the host OR-latches
-// whatever it's told between polls, so it needs every edge, not a level
-// sampled only when the core happens to poll (see lh_set_input's comment).
-void PushInput() {
+// Pushes [port]'s combined Dart + pulse mask into the host's input latch.
+// Called on every write to either half, not once per frame: the host
+// OR-latches whatever it's told between polls, so it needs every edge, not a
+// level sampled only when the core happens to poll (see lh_set_input's
+// comment).
+void PushInput(int port) {
   lh_host* host = g_input_host.load();
   if (host) {
-    lh_set_input(host, 0,
-                static_cast<uint16_t>(g_dart_mask.load() | g_pulse_mask.load()));
+    lh_set_input(host, port,
+                 static_cast<uint16_t>(g_dart_masks[port].load() |
+                                       g_pulse_masks[port].load()));
   }
 }
 
@@ -134,14 +139,18 @@ void NativeGame::HandleMethod(
     if (host_) lh_set_fast_forward(host_, method_call_args::GetInt(map, "factor", 1));
     result->Success();
   } else if (method == "setInput") {
-    g_dart_mask = static_cast<uint16_t>(method_call_args::GetInt(map, "mask", 0));
-    PushInput();
+    const int port = method_call_args::GetInt(map, "port", 0);
+    if (port >= 0 && port < LH_MAX_PORTS) {
+      g_dart_masks[port] =
+          static_cast<uint16_t>(method_call_args::GetInt(map, "mask", 0));
+      PushInput(port);
+    }
     result->Success();
   } else if (method == "setPadState") {
     // Dart sends analog separately from the digital mask. Preserve held keys
     // and Start/Select pulses when publishing the complete state to the host.
     const int port = method_call_args::GetInt(map, "port", 0);
-    if (host_ && port == 0) {
+    if (host_ && port >= 0 && port < LH_MAX_PORTS) {
       auto axis = [&](const char* key) {
         return static_cast<int16_t>(std::clamp(
             method_call_args::GetInt(map, key, 0), -32767, 32767));
@@ -151,8 +160,8 @@ void NativeGame::HandleMethod(
             method_call_args::GetInt(map, key, 0), 0, 32767));
       };
       lh_set_pad_state(host_, port,
-                      static_cast<uint16_t>(g_dart_mask.load() |
-                                            g_pulse_mask.load()),
+                      static_cast<uint16_t>(g_dart_masks[port].load() |
+                                            g_pulse_masks[port].load()),
                       axis("lx"), axis("ly"), axis("rx"), axis("ry"),
                       trigger("l2"), trigger("r2"));
     }
@@ -181,16 +190,17 @@ void NativeGame::HandleMethod(
     }
     result->Success(flutter::EncodableValue(descriptors));
   } else if (method == "pulseButton") {
+    int port = method_call_args::GetInt(map, "port", 0);
     int index = method_call_args::GetInt(map, "index", -1);
     int duration = method_call_args::GetInt(map, "durationMs", 150);
-    if (index >= 0 && index < 16) {
+    if (port >= 0 && port < LH_MAX_PORTS && index >= 0 && index < 16) {
       uint16_t bit = static_cast<uint16_t>(1 << index);
-      g_pulse_mask |= bit;
-      PushInput();
-      std::thread([bit, duration]() {
+      g_pulse_masks[port] |= bit;
+      PushInput(port);
+      std::thread([port, bit, duration]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(duration));
-        g_pulse_mask &= static_cast<uint16_t>(~bit);
-        PushInput();
+        g_pulse_masks[port] &= static_cast<uint16_t>(~bit);
+        PushInput(port);
       }).detach();
     }
     result->Success();
@@ -351,8 +361,10 @@ void NativeGame::Stop() {
     texture_id_ = -1;
     texture_.reset();
   }
-  g_dart_mask = 0;
-  g_pulse_mask = 0;
+  for (int port = 0; port < LH_MAX_PORTS; port++) {
+    g_dart_masks[port] = 0;
+    g_pulse_masks[port] = 0;
+  }
 }
 
 const FlutterDesktopPixelBuffer* NativeGame::CopyPixelBuffer(size_t width,
