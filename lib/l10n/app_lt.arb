@@ -8744,7 +8744,7 @@
         }
     },
     "audiobookNoChapters": "Skyrių nėra",
-    "audiobookNoBookmarks": "Žymių dar nėra",
+    "audiobookNoBookmarks": "Žymelių dar nėra",
     "audiobookNoNotes": "Pastabų dar nėra",
     "audiobookBookmarkAdded": "Žymė pridėta ties {position}",
     "@audiobookBookmarkAdded": {
