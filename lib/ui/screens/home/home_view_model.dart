@@ -21,6 +21,7 @@ import '../../../data/utils/latest_media_row_normalizer.dart';
 import '../../../data/services/connectivity_service.dart';
 import '../../../data/services/home_row_cache_store.dart';
 import '../../../data/services/ios_widget_service.dart';
+import '../../../data/services/leaving_soon.dart';
 import '../../../data/services/row_data_source.dart';
 import '../../../data/services/topshelf_service.dart';
 import '../../../data/services/tv_channels_service.dart';
@@ -278,7 +279,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
       HomeSectionType.audioPlaylists ||
       HomeSectionType.radarrCalendar ||
       HomeSectionType.sonarrCalendar ||
-      HomeSectionType.seasonal =>
+      HomeSectionType.seasonal ||
+      HomeSectionType.leavingSoon =>
         false,
       final t
           when _isSeerrSectionType(t) ||
@@ -429,7 +431,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
 
       final activeConfigs = _prefs.activeHomeSectionConfigs;
       final fallbackUsed = activeConfigs.isEmpty;
-      final configs = fallbackUsed
+      final baseConfigs = fallbackUsed
           ? const [
               HomeSectionConfig(
                 type: HomeSectionType.resume,
@@ -448,6 +450,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
               ),
             ]
           : activeConfigs;
+      final configs = _withoutLeavingSoonWhenOff(baseConfigs);
       _otherServerRows = await _findOtherServerRows(configs);
       _otherSavedServers = otherSavedServerAddresses(_serverId);
       final showFavoritesRows = _prefs.get(
@@ -639,7 +642,9 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
             sectionRows = const <HomeRow>[];
           }
         }
-        final currentConfigs = _prefs.activeHomeSectionConfigs;
+        final currentConfigs = _withoutLeavingSoonWhenOff(
+          _prefs.activeHomeSectionConfigs,
+        );
         final isStillActive = currentConfigs.any((c) => c.stableId == cfg.stableId);
         if (!isStillActive) return;
         // Cleanup runs even when the load failed, so the section's loading
@@ -820,7 +825,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         // from rows too short lived to keep. A deferred section may never
         // have loaded, and hiding it would keep Home from scrolling near it.
         if (hydratedFromCache &&
-            !HomeRowCacheStore.isTimeBound(placeholder.rowType) &&
+            !HomeRowCacheStore.isNeverCached(placeholder) &&
             !_deferredSections.containsKey(cfg.stableId)) {
           _emptySectionIds.add(placeholder.id);
         }
@@ -1030,6 +1035,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return row.id == 'sonarr_calendar';
       case HomeSectionType.seasonal:
         return row.id == 'seasonal';
+      case HomeSectionType.leavingSoon:
+        return row.id == leavingSoonRowId;
       case HomeSectionType.recentlyReleased:
         return row.rowType == HomeRowType.recentlyReleased;
       case HomeSectionType.sinceYouWatched1:
@@ -1073,10 +1080,10 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
   }
 
   /// Lightweight refresh for returning to home from a pushed route. Viewing or
-  /// playing an item changes the resume and next-up rows, and time spent away
-  /// moves On Now along, so this refetches just those and updates them in
-  /// place, leaving every other row (and its pagination, scroll, and focus
-  /// state) untouched. A full [refresh] still runs on the Home button,
+  /// playing an item changes the resume and next-up rows, time spent away
+  /// moves On Now along, and a Keep elsewhere changes Leaving Soon, so this
+  /// refetches just those and updates them in place, leaving every other row
+  /// (and its pagination, scroll, and focus state) untouched. A full [refresh] still runs on the Home button,
   /// pull-to-refresh, cold start, and periodic refresh.
   Future<void> refreshResumeAndNextUp() async {
     // A full load can start before the server has the playback stop and fetch
@@ -1084,7 +1091,95 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     while (_isLoading) {
       await _loadDone;
     }
-    await Future.wait([_refreshResumeRows(), _refreshOnNowRows()]);
+    await Future.wait([
+      _refreshResumeRows(),
+      _refreshOnNowRows(),
+      _refreshLeavingSoonRow(),
+    ]);
+  }
+
+  static bool _isLeavingSoon(HomeSectionConfig c) =>
+      c.isBuiltin && c.type == HomeSectionType.leavingSoon;
+
+  /// Whether the server's admin turned Leaving Soon on.
+  bool get _leavingSoonSupported =>
+      GetIt.instance.isRegistered<PluginSyncService>() &&
+      GetIt.instance<PluginSyncService>().externalRowAvailable(
+            HomeSectionType.leavingSoon,
+          ) ==
+          true;
+
+  /// Whether Home shows Leaving Soon: the server's admin turned it on and the
+  /// user's Home sections have it on. Kids Mode leaves it out of those, like
+  /// every row outside its allow list.
+  bool get _leavingSoonOn =>
+      _leavingSoonSupported &&
+      _prefs.activeHomeSectionConfigs.any(_isLeavingSoon);
+
+  /// [configs] without the Leaving Soon section while the server has the
+  /// feature off. It is a normal section otherwise, on by default, that users
+  /// can move or hide.
+  List<HomeSectionConfig> _withoutLeavingSoonWhenOff(
+    List<HomeSectionConfig> configs,
+  ) => _leavingSoonSupported
+      ? configs
+      : configs.where((c) => !_isLeavingSoon(c)).toList();
+
+  /// Counts Leaving Soon refreshes, so an older read that lands after a newer
+  /// one can't put a kept title back on the row.
+  int _leavingSoonRefreshes = 0;
+
+  /// Reloads the Leaving Soon row, since a title leaves or is kept from other
+  /// devices and the web page too. A failed read keeps the row as it was. A row
+  /// Home may no longer show, because Kids Mode came on or the server turned
+  /// the feature off, is taken off instead.
+  Future<void> _refreshLeavingSoonRow() async {
+    final refresh = ++_leavingSoonRefreshes;
+    if (!_leavingSoonOn) {
+      _dropLeavingSoonRow();
+      return;
+    }
+    if (_rows.any((r) => r.id == leavingSoonRowId)) {
+      await _refreshRowInPlace(
+        leavingSoonRowId,
+        () async {
+          final fresh = await _fetchLeavingSoonRow(currentAppLocalizations());
+          // Throwing keeps the row, the same as a failed read does.
+          if (refresh != _leavingSoonRefreshes || !_leavingSoonOn) {
+            throw StateError('A newer Leaving Soon refresh took over');
+          }
+          return fresh;
+        },
+        (items) => items,
+      );
+      return;
+    }
+    await _restoreMissingLeavingSoon(refresh);
+  }
+
+  void _dropLeavingSoonRow() {
+    _emptySectionIds.remove(leavingSoonRowId);
+    _rowOffsets.remove(leavingSoonRowId);
+    if (!_rows.any((r) => r.id == leavingSoonRowId)) return;
+    _rows = _rows.where((r) => r.id != leavingSoonRowId).toList();
+    notifyListeners();
+  }
+
+  /// Brings Leaving Soon back when the row is missing: it was left out for
+  /// having nothing leaving, or the first read failed, or the server only
+  /// turned the feature on after Home loaded. Like On Now, it checks the row on
+  /// its own first, so a row that stays empty costs one small request per
+  /// return rather than a reload of every empty section.
+  Future<void> _restoreMissingLeavingSoon(int refresh) async {
+    final HomeRow fresh;
+    try {
+      fresh = await _fetchLeavingSoonRow(currentAppLocalizations());
+    } catch (_) {
+      return;
+    }
+    if (refresh != _leavingSoonRefreshes || !_leavingSoonOn) return;
+    if (filterEmptyElements(fresh.items).isEmpty) return;
+    await load(preserveExisting: true, newSectionsOnly: true);
   }
 
   /// Refetches the programs airing now for the On Now rows: the standalone
@@ -1552,6 +1647,8 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return const {'sonarrCalendar'};
       case HomeSectionType.seasonal:
         return const {'seasonal'};
+      case HomeSectionType.leavingSoon:
+        return const {'leavingSoon'};
       case HomeSectionType.sinceYouWatched1:
         return const {'sinceYouWatched1'};
       case HomeSectionType.sinceYouWatched2:
@@ -1936,6 +2033,13 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return _loadRecentlyReleasedRow();
       case HomeSectionType.seasonal:
         return _loadSeasonalRow(l10n, forceRefresh: forceRefresh);
+      case HomeSectionType.leavingSoon:
+        return _fetchLeavingSoonRow(l10n).then((row) {
+          // A return refresh still out started before this answer, so its
+          // reply must not replace what this load is about to apply.
+          _leavingSoonRefreshes++;
+          return [row];
+        });
       case HomeSectionType.sinceYouWatched1:
       case HomeSectionType.sinceYouWatched2:
       case HomeSectionType.sinceYouWatched3:
@@ -2506,6 +2610,13 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return HomeRow(
           id: 'seasonal',
           title: l10n.seasonalRow,
+          rowType: HomeRowType.pluginDynamic,
+          isLoading: true,
+        );
+      case HomeSectionType.leavingSoon:
+        return HomeRow(
+          id: leavingSoonRowId,
+          title: l10n.leavingSoon,
           rowType: HomeRowType.pluginDynamic,
           isLoading: true,
         );
@@ -3150,6 +3261,24 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
 
     if (owned.isEmpty && suggestions.isEmpty) return null;
     return SeasonalRowData(holiday: holiday, owned: owned, suggestions: suggestions);
+  }
+
+  /// The row, empty when no title is leaving. Throws when Moonbase can't be
+  /// read, which isn't the same as nothing leaving.
+  Future<HomeRow> _fetchLeavingSoonRow(AppLocalizations l10n) async {
+    final body = await GetIt.instance<PluginSyncService>().fetchLeavingSoonRow(
+      _client,
+    );
+    if (body == null) throw StateError('Moonbase did not answer');
+    // A 200 that says it failed isn't an empty answer, and reading it as one
+    // would wipe the row that is showing.
+    if (body['success'] == false) throw StateError('Moonbase reported failure');
+    return HomeRow(
+      id: leavingSoonRowId,
+      title: l10n.leavingSoon,
+      rowType: HomeRowType.pluginDynamic,
+      items: withoutBlockedItems(mapLeavingSoonRow(body, serverId: _serverId)),
+    );
   }
 
   List<AggregatedItem> _filterAndFormatRadarrItems(List<AggregatedItem> rawItems) {

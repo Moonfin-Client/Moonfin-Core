@@ -6,11 +6,24 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/services/incomplete_recordings_service.dart';
+import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/detail_buttons.dart';
 import 'package:moonfin/util/download_utils.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _LeavingSoonSync extends Fake implements PluginSyncService {
+  _LeavingSoonSync({this.requests = false});
+
+  final bool requests;
+
+  @override
+  bool get leavingSoonRequestsSupported => requests;
+
+  @override
+  bool get leavingSoonSupported => false;
+}
 
 class _IncompleteRecordings extends Mock
     implements IncompleteRecordingsService {}
@@ -108,6 +121,53 @@ void main() {
 
     test('watchWithGroup is hidden from offered buttons when SyncPlay is not enabled', () {
       expect(DetailButton.watchWithGroup.isOffered, isFalse);
+    });
+
+    test('Request deletion needs the ping flag, and no flag means no button', () {
+      expect(DetailButton.requestDeletion.isOffered, isFalse);
+
+      GetIt.instance.registerSingleton<PluginSyncService>(_LeavingSoonSync());
+      addTearDown(GetIt.instance.reset);
+      expect(DetailButton.requestDeletion.isOffered, isFalse);
+
+      GetIt.instance
+        ..unregister<PluginSyncService>()
+        ..registerSingleton<PluginSyncService>(
+          _LeavingSoonSync(requests: true),
+        );
+      expect(DetailButton.requestDeletion.isOffered, isTrue);
+    });
+
+    test('Request deletion is not Keep, and rides its own flag', () {
+      GetIt.instance.registerSingleton<PluginSyncService>(
+        _LeavingSoonSync(requests: true),
+      );
+      addTearDown(GetIt.instance.reset);
+
+      expect(DetailButton.requestDeletion.isOffered, isTrue);
+      expect(DetailButton.leavingSoonKeep.isOffered, isFalse);
+    });
+
+    test('Request deletion is out of Kids Mode even when requests are on',
+        () async {
+      final prefs = await _prefs();
+      await prefs.set(UserPreferences.kidsModeEnabled, true);
+      GetIt.instance
+        ..registerSingleton<UserPreferences>(prefs)
+        ..registerSingleton<PluginSyncService>(
+          _LeavingSoonSync(requests: true),
+        );
+      addTearDown(GetIt.instance.reset);
+
+      expect(DetailButton.requestDeletion.isOffered, isFalse);
+    });
+
+    test('Request deletion can be hidden like any other button', () async {
+      final prefs = await _prefs(hidden: 'requestDeletion');
+      expect(
+        detailButtonLayout.hidden(prefs),
+        contains(DetailButton.requestDeletion.id),
+      );
     });
 
     test('Keep as Complete is only offered to someone who can manage Live TV', () {
