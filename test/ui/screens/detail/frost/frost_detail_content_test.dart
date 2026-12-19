@@ -619,6 +619,34 @@ void main() {
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
   });
 
+  testWidgets('the German phone tab uses the cast members label', (
+    tester,
+  ) async {
+    final dispatcher = tester.platformDispatcher;
+    dispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(dispatcher.clearLocalesTestValue);
+    final data = {
+      ...movieWithTracks(),
+      'People': const [
+        {'Id': 'person-1', 'Name': 'Lead', 'Type': 'Actor', 'Role': 'Hero'},
+      ],
+    };
+    await pumpContent(
+      tester,
+      viewModel('Movie', data: data),
+      size: const Size(390, 844),
+    );
+    await tester.pump();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(FrostDetailContent)),
+    );
+    expect(l10n.castMembers, isNot(l10n.cast));
+    await tester.tap(find.widgetWithText(FittedBox, l10n.castMembers));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Hero'), findsOneWidget);
+  });
+
   testWidgets('a Seerr title on the Similar tab shows its TMDb poster and '
       'request status, and opens its Seerr page', (tester) async {
     await prefs.set(
