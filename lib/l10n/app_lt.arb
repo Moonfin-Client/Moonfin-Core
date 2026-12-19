@@ -473,7 +473,7 @@
     "@bookmarks": {
         "description": "Bookmarks dialog title and navigation label"
     },
-    "noSavedBookmarks": "Dar nėra išsaugotų šio pavadinimo žymelių.",
+    "noSavedBookmarks": "Dar nėra išsaugotų šio leidinio žymelių.",
     "@noSavedBookmarks": {
         "description": "Empty state in book bookmarks dialog"
     },
@@ -489,7 +489,7 @@
     "@page": {
         "description": "Bookmark mode label for pdf/comic format"
     },
-    "bookmark": "Žymė",
+    "bookmark": "Žymelė",
     "@bookmark": {
         "description": "Generic bookmark mode label"
     },
@@ -683,7 +683,7 @@
     "@listeningRoom": {
         "description": "Panel header for audiobook section"
     },
-    "bookmarksAndProgress": "Žymės ir pažanga",
+    "bookmarksAndProgress": "Žymelės ir pažanga",
     "@bookmarksAndProgress": {
         "description": "Panel header for bookmarks section"
     },
@@ -1901,7 +1901,7 @@
             }
         }
     },
-    "bookmarkAlreadySaved": "Žymė ties {label} jau išsaugota.",
+    "bookmarkAlreadySaved": "Žymelė ties {label} jau išsaugota.",
     "@bookmarkAlreadySaved": {
         "description": "Snackbar when bookmark already exists",
         "placeholders": {
@@ -1910,7 +1910,7 @@
             }
         }
     },
-    "bookmarkAdded": "Žymė pridėta: {label}",
+    "bookmarkAdded": "Žymelė pridėta: {label}",
     "@bookmarkAdded": {
         "description": "Snackbar confirming bookmark was added",
         "placeholders": {
@@ -1919,7 +1919,7 @@
             }
         }
     },
-    "noBookmarksYet": "Žymių dar nėra.\nSkaitydami bakstelėkite žymės piktogramą, kad išsaugotumėte savo poziciją.",
+    "noBookmarksYet": "Žymelių dar nėra.\nSkaitydami bakstelėkite žymelės piktogramą, kad išsaugotumėte savo poziciją.",
     "@noBookmarksYet": {
         "description": "Empty state for bookmarks sheet"
     },
@@ -2003,11 +2003,11 @@
     "@twoPageSpread": {
         "description": "Tooltip for two-page spread mode"
     },
-    "addBookmark": "Pridėti žymę",
+    "addBookmark": "Pridėti žymelę",
     "@addBookmark": {
         "description": "Tooltip for add bookmark button"
     },
-    "bookmarksEllipsis": "Žymės...",
+    "bookmarksEllipsis": "Žymelės...",
     "@bookmarksEllipsis": {
         "description": "Menu item to view bookmarks"
     },
@@ -8687,7 +8687,7 @@
         }
     },
     "audiobookLyrics": "Dainų tekstai",
-    "audiobookAddBookmark": "Pridėti žymę",
+    "audiobookAddBookmark": "Pridėti žymelę",
     "audiobookAddNote": "Pridėti pastabą",
     "audiobookEditNote": "Redaguoti pastabą",
     "audiobookNoteHint": "Parašykite pastabą šiai akimirkai",
