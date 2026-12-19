@@ -102,6 +102,24 @@ void main() {
     expect(m.dotsBottom, closeTo(900 * 0.635, 0.01));
   });
 
+  testWidgets('the slide in keeps its art mounted when the blur ends', (
+    tester,
+  ) async {
+    var mounts = 0;
+    await tester.pumpWidget(
+      MakdSlideIn(blur: true, child: _MountCounter(() => mounts++)),
+    );
+    expect(mounts, 1);
+    expect(tester.widget<ImageFiltered>(find.byType(ImageFiltered)).enabled,
+        isTrue);
+
+    await tester.pump(const Duration(milliseconds: 1300));
+
+    expect(mounts, 1);
+    expect(tester.widget<ImageFiltered>(find.byType(ImageFiltered)).enabled,
+        isFalse);
+  });
+
   testWidgets('a bright overlay color only tints the dark wash', (
     tester,
   ) async {
@@ -389,4 +407,24 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     });
   });
+}
+
+class _MountCounter extends StatefulWidget {
+  final VoidCallback onMount;
+
+  const _MountCounter(this.onMount);
+
+  @override
+  State<_MountCounter> createState() => _MountCounterState();
+}
+
+class _MountCounterState extends State<_MountCounter> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onMount();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }
