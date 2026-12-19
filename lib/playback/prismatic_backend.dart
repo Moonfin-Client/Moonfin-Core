@@ -461,6 +461,8 @@ class PrismaticBackend
   @override
   Duration get position => _controller?.position ?? Duration.zero;
 
+  bool get hardwareDecoding => _controller?.hardwareDecoding ?? false;
+
   @override
   Duration get duration => _controller?.duration ?? Duration.zero;
 

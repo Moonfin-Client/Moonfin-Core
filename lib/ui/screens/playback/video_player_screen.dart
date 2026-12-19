@@ -1945,6 +1945,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         final Media3PlayerBackend media3 => media3.playbackStatus,
         _ => null,
       },
+      hardwareDecoding: _activePrismaticBackend?.hardwareDecoding,
     );
   }
 

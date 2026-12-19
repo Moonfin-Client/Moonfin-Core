@@ -26,6 +26,7 @@ class _FakeEngineApi implements EngineApi {
   final List<EngineEvent> _queued = [];
 
   MediaSource? lastSource;
+  bool hardwareDecodes = false;
   int trackSwitches = 0;
   int? audioTrackNumber;
   final List<HttpMediaSource?> renewed = [];
@@ -147,6 +148,9 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   int audioTrack(int media) => _selectedTrack;
+
+  @override
+  bool hardwareDecoding(int media) => hardwareDecodes;
 
   @override
   int createVideoOutput(String title) => 11;
@@ -397,6 +401,15 @@ void main() {
     expect(api.lastPush, 222);
     expect(backend.texture.value?.id, 7);
     expect(backend.isPlaying, isTrue);
+  });
+
+  test('hardware decoding is what the engine says of the open video', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    api.hardwareDecodes = true;
+    expect(backend.hardwareDecoding, isFalse);
+    await backend.play({'url': 'file:///media/pulse.mp4', 'autoPlay': true});
+    expect(backend.hardwareDecoding, isTrue);
   });
 
   group('on a window the engine can show video under', () {

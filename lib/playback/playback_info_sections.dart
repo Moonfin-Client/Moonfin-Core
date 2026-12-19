@@ -46,6 +46,7 @@ List<Map<String, dynamic>> buildPlaybackInfoSections({
   String? audioRoute,
   String? hdrOutput,
   Media3PlaybackStatus? nativeStatus,
+  bool? hardwareDecoding,
 }) {
   final download = offline || (resolution?.isLocalMedia ?? false);
   final query = _lowerQuery(resolution?.streamUrl);
@@ -345,6 +346,8 @@ List<Map<String, dynamic>> buildPlaybackInfoSections({
             ? l10n.playbackInfoConvertedFrom(outRange, sourceRange)
             : sourceRange,
       ),
+      if (hardwareDecoding != null)
+        _row(l10n.hardwareDecoding, hardwareDecoding ? l10n.yes : l10n.no),
     ]);
   }
 

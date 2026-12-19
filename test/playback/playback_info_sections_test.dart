@@ -653,6 +653,25 @@ void main() {
     expect(userQualityLimitMbps(8, '120'), 8);
   });
 
+  test('the video section says whether the engine decodes on the GPU', () {
+    List<String> video(bool? hardwareDecoding) {
+      final lines = _lines(
+        buildPlaybackInfoSections(
+          l10n: _l10n,
+          resolution: _resolution(StreamPlayMethod.directPlay),
+          mediaStreams: _streams,
+          mediaSource: _source,
+          hardwareDecoding: hardwareDecoding,
+        ),
+      );
+      return lines.where((line) => line.startsWith('Hardware Decoding')).toList();
+    }
+
+    expect(video(true), ['Hardware Decoding: Yes']);
+    expect(video(false), ['Hardware Decoding: No']);
+    expect(video(null), isEmpty);
+  });
+
   test('4K HEVC HDR10 TrueHD Atmos direct play', () {
     final sections = buildPlaybackInfoSections(
       l10n: _l10n,
