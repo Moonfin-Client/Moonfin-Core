@@ -5,6 +5,7 @@ import 'package:playback_core/playback_core.dart';
 
 class _TestBackend extends Fake implements PlayerBackend {
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
+  final positions = StreamController<Duration>.broadcast();
   Completer<void>? playGate;
   Completer<void>? pauseGate;
   Completer<void>? pauseStarted;
@@ -64,7 +65,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get isBuffering => false;
 
   @override
-  Stream<Duration> get positionStream => const Stream<Duration>.empty();
+  Stream<Duration> get positionStream => positions.stream;
 
   @override
   Stream<Duration> get durationStream => const Stream<Duration>.empty();
@@ -157,7 +158,10 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> setRepeatMode(RepeatMode mode) async {}
 
   @override
-  void dispose() => _errors.close();
+  void dispose() {
+    _errors.close();
+    positions.close();
+  }
 }
 
 class _TestResolver extends MediaStreamResolver {
@@ -1267,6 +1271,116 @@ void main() {
       expect(service.stoppedPositions, <Duration>[resumeAt]);
     } finally {
       if (!resolveGate.isCompleted) resolveGate.complete();
+      manager.dispose();
+    }
+  });
+
+  test(
+    'a restart overtaken while resolving stops at the saved resume point',
+    () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver();
+      final service = _TestService();
+      final manager = _manager(backend, resolver, service);
+      final resolveGate = Completer<void>();
+      const savedAt = Duration(minutes: 47, seconds: 12);
+
+      try {
+        resolver.resolveGate = resolveGate;
+        final starting = manager.playItems(<dynamic>[
+          <String, dynamic>{
+            'Id': 'part-watched',
+            'Type': 'Movie',
+            'UserData': <String, dynamic>{
+              'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
+            },
+          },
+        ], startPosition: Duration.zero);
+        await pumpEventQueue(times: 4);
+        expect(resolver.calls, 1);
+
+        await manager.stop();
+        resolveGate.complete();
+        await starting;
+        await pumpEventQueue(times: 10);
+
+        expect(backend.playedUrls, isEmpty);
+        expect(service.events, <String>['stop:session-1']);
+        expect(service.stoppedPositions, <Duration>[savedAt]);
+      } finally {
+        if (!resolveGate.isCompleted) resolveGate.complete();
+        manager.dispose();
+      }
+    },
+  );
+
+  test(
+    'a restart stopped while waiting for media stops at the saved resume point',
+    () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver();
+      final service = _TestService();
+      final manager = _manager(backend, resolver, service);
+      final playGate = Completer<void>();
+      const savedAt = Duration(minutes: 47, seconds: 12);
+
+      try {
+        backend.playGate = playGate;
+        final starting = manager.playItems(<dynamic>[
+          <String, dynamic>{
+            'Id': 'part-watched',
+            'Type': 'Movie',
+            'UserData': <String, dynamic>{
+              'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
+            },
+          },
+        ], startPosition: Duration.zero);
+        await pumpEventQueue(times: 10);
+        expect(backend.playedUrls, hasLength(1));
+
+        await manager.stop();
+        playGate.complete();
+        await starting;
+        await pumpEventQueue(times: 10);
+
+        // The stop and the overtaken start each report one.
+        expect(service.stoppedPositions, isNotEmpty);
+        expect(service.stoppedPositions, everyElement(savedAt));
+      } finally {
+        if (!playGate.isCompleted) playGate.complete();
+        manager.dispose();
+      }
+    },
+  );
+
+  test('a restart that has played stops where it got to', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver();
+    final service = _TestService();
+    final manager = _manager(backend, resolver, service);
+    const savedAt = Duration(minutes: 47, seconds: 12);
+    const playedTo = Duration(minutes: 3);
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{
+          'Id': 'part-watched',
+          'Type': 'Movie',
+          'UserData': <String, dynamic>{
+            'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
+          },
+        },
+      ], startPosition: Duration.zero);
+      await pumpEventQueue(times: 10);
+      backend.currentPosition = playedTo;
+      backend.positions.add(playedTo);
+      await pumpEventQueue(times: 4);
+
+      await manager.stop();
+      await pumpEventQueue(times: 10);
+
+      expect(service.stoppedPositions, <Duration>[playedTo]);
+    } finally {
       manager.dispose();
     }
   });
