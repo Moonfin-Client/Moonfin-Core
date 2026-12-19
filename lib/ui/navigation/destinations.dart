@@ -275,6 +275,8 @@ class Destinations {
     bool startFresh = false,
     bool forceEmulatorJs = false,
     bool hardwareRenderingEnabled = true,
+    String? transferPakLibraryId,
+    String? transferPakGameId,
   }) {
     final base =
         '/game-player/${Uri.encodeComponent(libraryId)}/${Uri.encodeComponent(gameId)}';
@@ -289,6 +291,13 @@ class Destinations {
       if (startFresh) 'fresh=1',
       if (forceEmulatorJs) 'backend=emulatorjs',
       if (!hardwareRenderingEnabled) 'hw=0',
+      if (transferPakLibraryId != null &&
+          transferPakLibraryId.isNotEmpty &&
+          transferPakGameId != null &&
+          transferPakGameId.isNotEmpty) ...[
+        'tpLib=${Uri.encodeQueryComponent(transferPakLibraryId)}',
+        'tpGame=${Uri.encodeQueryComponent(transferPakGameId)}',
+      ],
     ];
     return '$base?${params.join('&')}';
   }

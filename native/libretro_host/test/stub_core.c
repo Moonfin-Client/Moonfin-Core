@@ -301,6 +301,17 @@ void retro_set_environment(retro_environment_t cb) {
   strcpy(controller_label_keyboard, "Stub Keyboard");
   strcpy(controller_label_extra, "Stub Extra");
   env_cb(RETRO_ENVIRONMENT_SET_CONTROLLER_INFO, controller_info);
+  static const struct retro_subsystem_rom_info tp_roms[] = {
+      {"Gameboy RAM", "ram|sav", true, false, true, NULL, 0},
+      {"Gameboy ROM", "rom|gb|gbc", true, false, true, NULL, 0},
+      {"Cartridge", "z64|n64|v64|stub", true, false, true, NULL, 0},
+      {NULL, NULL, false, false, false, NULL, 0},
+  };
+  static const struct retro_subsystem_info subsystems[] = {
+      {"N64 Transferpak", "gb", tp_roms, 3, 2},
+      {NULL, NULL, NULL, 0, 0},
+  };
+  env_cb(RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO, (void *)subsystems);
   strcpy(controller_label_classic, "changed");
   strcpy(controller_label_modern, "changed");
   strcpy(controller_label_lightgun, "changed");
@@ -969,10 +980,15 @@ void retro_set_controller_port_device(unsigned port, unsigned device) {
 }
 bool retro_load_game_special(unsigned type, const struct retro_game_info *info,
                              size_t num) {
-  (void)type;
-  (void)info;
-  (void)num;
-  return false;
+  if (type != 2 || num != 3 || !info || !info[0].path || !info[1].path ||
+      !info[2].path) {
+    return false;
+  }
+  char text[256];
+  snprintf(text, sizeof(text), "stub subsystem type=%u n=%zu", type, num);
+  struct retro_message msg = {text, 60};
+  env_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
+  return retro_load_game(&info[2]);
 }
 unsigned retro_get_region(void) { return RETRO_REGION_NTSC; }
 void retro_cheat_reset(void) {}
