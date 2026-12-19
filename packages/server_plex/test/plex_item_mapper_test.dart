@@ -427,4 +427,76 @@ void main() {
       },
     ]);
   });
+
+  test(
+    'synthesizes summary video streams when list responses omit Part.Stream '
+    'without fabricating audio stream indices',
+    () {
+      final episode = plexItemToJellyfin({
+        'ratingKey': '3953',
+        'type': 'episode',
+        'title': 'The Magic Xylophone',
+        'Media': [
+          {
+            'id': 9382,
+            'width': 1920,
+            'height': 1080,
+            'videoCodec': 'hevc',
+            'videoProfile': 'main 10',
+            'audioCodec': 'eac3',
+            'audioChannels': 6,
+            'container': 'mkv',
+            'Part': [
+              {
+                'id': 9382,
+                'key': '/library/parts/9382/1759423584/file.mkv',
+                'size': 96651501,
+              },
+            ],
+          },
+          {
+            'id': 26968,
+            'width': 1280,
+            'height': 720,
+            'videoCodec': 'hevc',
+            'videoProfile': 'main',
+            'audioCodec': 'aac',
+            'audioProfile': 'lc',
+            'audioChannels': 2,
+            'container': 'mp4',
+            'Part': [
+              {
+                'id': 26968,
+                'key': '/library/parts/26968/1793542019/file.mp4',
+                'size': 43402842,
+              },
+            ],
+          },
+        ],
+      });
+
+      final sources = (episode['MediaSources'] as List).cast<Map>();
+      expect(sources, hasLength(2));
+      expect(sources[0]['MediaStreams'], [
+        {
+          'Index': 0,
+          'Type': 'Video',
+          'Codec': 'hevc',
+          'Profile': 'main 10',
+          'Width': 1920,
+          'Height': 1080,
+        },
+      ]);
+      expect(sources[1]['MediaStreams'], [
+        {
+          'Index': 0,
+          'Type': 'Video',
+          'Codec': 'hevc',
+          'Profile': 'main',
+          'Width': 1280,
+          'Height': 720,
+        },
+      ]);
+    },
+  );
 }

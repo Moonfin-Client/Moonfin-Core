@@ -412,57 +412,79 @@ Map<String, dynamic> _mediaSource(
     'Path': ?part?['file'],
     // The part's own address, which serves the original file.
     'DirectStreamUrl': ?part?['key'],
-    'MediaStreams': _streams(part),
+    'MediaStreams': _streams(media, part),
   };
 }
 
 /// Closed captions ride inside the video stream and share its index, so
-/// they're left out.
-List<Map<String, dynamic>> _streams(Map? part) {
+/// they're left out. List endpoints such as `/children` and `/allLeaves` omit
+/// `Part.Stream` and report summary video/audio attributes on `Media` instead.
+List<Map<String, dynamic>> _streams(Map media, Map? part) {
+  final rawStreams = part?['Stream'] as List?;
+  if (rawStreams != null && rawStreams.isNotEmpty) {
+    return [
+      for (final stream in rawStreams)
+        if (stream is Map &&
+            _streamTypes[stream['streamType']] != null &&
+            stream['embeddedInVideo'] == null)
+          {
+            'Index': stream['index'] ?? stream['id'],
+            'Type': _streamTypes[stream['streamType']],
+            if (stream['codec'] != null) 'Codec': stream['codec'],
+            if (stream['languageCode'] != null)
+              'Language': stream['languageCode'],
+            if (stream['displayTitle'] != null)
+              'DisplayTitle': stream['displayTitle'],
+            if (stream['title'] != null) 'Title': stream['title'],
+            'IsDefault': stream['default'] == true,
+            'IsForced': stream['forced'] == true,
+            'IsHearingImpaired': stream['hearingImpaired'] == true,
+            'IsExternal': stream['key'] != null,
+            if (stream['key'] case final String key) ...{
+              'DeliveryUrl': key,
+              'DeliveryMethod': 'External',
+              'SupportsExternalStream': true,
+            },
+            if (stream['width'] != null) 'Width': stream['width'],
+            if (stream['height'] != null) 'Height': stream['height'],
+            if (stream['channels'] != null) 'Channels': stream['channels'],
+            if (stream['bitrate'] case final int bitrate)
+              'BitRate': bitrate * 1000,
+            if (stream['profile'] != null) 'Profile': stream['profile'],
+            if (stream['frameRate'] case final num rate) ...{
+              'RealFrameRate': rate.toDouble(),
+              'AverageFrameRate': rate.toDouble(),
+            },
+            'BitDepth': ?stream['bitDepth'],
+            'Level': ?stream['level'],
+            'SampleRate': ?stream['samplingRate'],
+            'ChannelLayout': ?stream['audioChannelLayout'],
+            'DvProfile': ?stream['DOVIProfile'],
+            'DvBlSignalCompatibilityId': ?stream['DOVIBLCompatID'],
+            if (stream['streamType'] == 1) ...{
+              'IsInterlaced': stream['scanType'] == 'interlaced',
+              ..._videoRange(stream),
+            },
+          },
+    ];
+  }
+
+  final width = media['width'];
+  final height = media['height'];
+  final videoCodec = media['videoCodec'];
+  // Only video traits are synthesized here: a placeholder Audio entry without
+  // language or real Plex stream ID would mislead audio-track selection into
+  // sending a fabricated audioStreamID on season playback.
   return [
-    for (final stream in part?['Stream'] as List? ?? const [])
-      if (stream is Map &&
-          _streamTypes[stream['streamType']] != null &&
-          stream['embeddedInVideo'] == null)
-        {
-          'Index': stream['index'] ?? stream['id'],
-          'Type': _streamTypes[stream['streamType']],
-          if (stream['codec'] != null) 'Codec': stream['codec'],
-          if (stream['languageCode'] != null)
-            'Language': stream['languageCode'],
-          if (stream['displayTitle'] != null)
-            'DisplayTitle': stream['displayTitle'],
-          if (stream['title'] != null) 'Title': stream['title'],
-          'IsDefault': stream['default'] == true,
-          'IsForced': stream['forced'] == true,
-          'IsHearingImpaired': stream['hearingImpaired'] == true,
-          'IsExternal': stream['key'] != null,
-          if (stream['key'] case final String key) ...{
-            'DeliveryUrl': key,
-            'DeliveryMethod': 'External',
-            'SupportsExternalStream': true,
-          },
-          if (stream['width'] != null) 'Width': stream['width'],
-          if (stream['height'] != null) 'Height': stream['height'],
-          if (stream['channels'] != null) 'Channels': stream['channels'],
-          if (stream['bitrate'] case final int bitrate)
-            'BitRate': bitrate * 1000,
-          if (stream['profile'] != null) 'Profile': stream['profile'],
-          if (stream['frameRate'] case final num rate) ...{
-            'RealFrameRate': rate.toDouble(),
-            'AverageFrameRate': rate.toDouble(),
-          },
-          'BitDepth': ?stream['bitDepth'],
-          'Level': ?stream['level'],
-          'SampleRate': ?stream['samplingRate'],
-          'ChannelLayout': ?stream['audioChannelLayout'],
-          'DvProfile': ?stream['DOVIProfile'],
-          'DvBlSignalCompatibilityId': ?stream['DOVIBLCompatID'],
-          if (stream['streamType'] == 1) ...{
-            'IsInterlaced': stream['scanType'] == 'interlaced',
-            ..._videoRange(stream),
-          },
-        },
+    if (videoCodec != null || (width != null && height != null))
+      {
+        'Index': 0,
+        'Type': 'Video',
+        if (videoCodec != null) 'Codec': videoCodec,
+        if (media['videoProfile'] != null) 'Profile': media['videoProfile'],
+        if (width != null) 'Width': width,
+        if (height != null) 'Height': height,
+      },
   ];
 }
 
