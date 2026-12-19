@@ -52,6 +52,7 @@ import '../../../util/app_distribution.dart';
 import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/pin_entry_dialog.dart';
 import '../../widgets/kids_ask_dialog.dart';
 import '../../widgets/app_update_dialog.dart';
@@ -1021,13 +1022,17 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     final twoPane =
         PlatformDetection.hasTabletSizedScreen(size) &&
         size.width > size.height;
+    // An opened folding phone keeps the clock in a screen corner, over the
+    // end of the search field.
+    Widget sideSafe(EdgeInsets padding, Widget child) => SafeArea(
+      top: false,
+      bottom: false,
+      child: Padding(padding: padding, child: child),
+    );
     final head = [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: search),
+      sideSafe(const EdgeInsets.fromLTRB(16, 4, 16, 8), search),
       if (_categories.length > 1)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: pill,
-        ),
+        sideSafe(const EdgeInsets.symmetric(horizontal: 12), pill),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -1038,67 +1043,61 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
         automaticallyImplyLeading: false,
         title: Text(l10n.settings),
       ),
-      // An opened folding phone keeps the clock in a screen corner, over the
-      // end of the search field.
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        // Half open like a laptop, the preview stands on the upper half and
-        // the settings lie on the lower one.
-        child: DeviceHinge.isLaptopPosture(context)
-            ? DeviceHinge.splitAtFold(
-                context,
-                topOffset: MediaQuery.paddingOf(context).top + kToolbarHeight,
-                upper: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: _buildPreviewPane(context, sideBySide: true),
-                ),
-                lower: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ...head,
-                    Expanded(child: list),
-                  ],
-                ),
-              )
-            : Column(
+      // Half open like a laptop, the preview stands on the upper half and
+      // the settings lie on the lower one.
+      body: DeviceHinge.isLaptopPosture(context)
+          ? DeviceHinge.splitAtFold(
+              context,
+              topOffset: MediaQuery.paddingOf(context).top + kToolbarHeight,
+              upper: sideSafe(
+                const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                _buildPreviewPane(context, sideBySide: true),
+              ),
+              lower: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ...head,
-                  if (twoPane)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(child: list),
-                            const SizedBox(width: 16),
-                            Expanded(child: _buildPreviewPane(context)),
-                          ],
-                        ),
-                      ),
-                    )
-                  else ...[
-                    if (!searching && category.preview)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        child: _PhoneLivePreview(
-                          hidden: previewHidden,
-                          onToggle: () async {
-                            await prefs.set(
-                              UserPreferences.settingsPreviewHidden,
-                              !previewHidden,
-                            );
-                            if (mounted) setState(() {});
-                          },
-                        ),
-                      ),
-                    Expanded(child: list),
-                  ],
+                  Expanded(child: ScrollGutter.safeArea(context, child: list)),
                 ],
               ),
-      ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...head,
+                if (twoPane)
+                  Expanded(
+                    child: sideSafe(
+                      const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: list),
+                          const SizedBox(width: 16),
+                          Expanded(child: _buildPreviewPane(context)),
+                        ],
+                      ),
+                    ),
+                  )
+                else ...[
+                  if (!searching && category.preview)
+                    sideSafe(
+                      const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                      _PhoneLivePreview(
+                        hidden: previewHidden,
+                        onToggle: () async {
+                          await prefs.set(
+                            UserPreferences.settingsPreviewHidden,
+                            !previewHidden,
+                          );
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    ),
+                  Expanded(child: ScrollGutter.safeArea(context, child: list)),
+                ],
+              ],
+            ),
     );
   }
 
