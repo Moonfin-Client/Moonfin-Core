@@ -36,6 +36,23 @@ class _Capture extends Interceptor {
 }
 
 void main() {
+  test('channels asked for with UserData also ask for the last played date', () async {
+    final cap = _Capture();
+    final api = EmbyLiveTvApi(Dio()..interceptors.add(cap));
+
+    await api.getChannels(fields: 'ImageTags,UserData');
+    expect(
+      cap.last!.queryParameters['Fields'],
+      'ImageTags,UserData,UserDataLastPlayedDate',
+    );
+
+    await api.getChannels(fields: 'ImageTags');
+    expect(cap.last!.queryParameters['Fields'], 'ImageTags');
+
+    await api.getChannels();
+    expect(cap.last!.queryParameters.containsKey('Fields'), isFalse);
+  });
+
   group('EmbyLiveTvApi.getGuide /LiveTv/Programs transport', () {
     test('small channel list → GET with comma-joined ChannelIds string', () async {
       final cap = _Capture();
