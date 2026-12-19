@@ -10,6 +10,8 @@ import 'package:prismatic_texture/prismatic_texture.dart';
 import 'package:server_core/server_core.dart';
 
 import '../preference/user_preferences.dart';
+import 'hdr_composition.dart';
+import 'hdr_output_controller.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
@@ -30,8 +32,14 @@ class PrismaticBackend
     this._otherProfile, {
     PrismaticController? controller,
     bool? inSurfaceView,
+    HdrOutputController? nativeWindow,
   }) : _injectedController = controller,
-       _inSurfaceView = inSurfaceView ?? Platform.isAndroid;
+       _inSurfaceView = inSurfaceView ?? Platform.isAndroid,
+       _runnerWindow = nativeWindow;
+
+  /// Windows only: the runner's window behind the app's own, where the picture
+  /// goes. It's shared with mpv and borrowed for as long as [underlay] is set.
+  final HdrOutputController? _runnerWindow;
 
   final UserPreferences _prefs;
 
@@ -130,14 +138,20 @@ class PrismaticBackend
 
   Future<void> _placeUnder() async {
     if (!underlay.value) return;
-    final view = await PrismaticUnderlay.viewOffset();
+    final window = _runnerWindow?.window;
+    final view = window == null
+        ? await PrismaticUnderlay.viewOffset()
+        : (x: 0, y: 0);
     final engine = _controller;
     final under = _under;
     if (engine == null || !engine.isOpen) return;
     if (under == null) {
+      if (window != null) await window.release(this);
       engine.placeVideo(x: 0, y: 0, width: 0, height: 0);
       return;
     }
+    // The runner moves its window, and the engine fills it once it's there.
+    if (window != null) await window.claim(this, under.rect);
     // The engine places the video in the window's own points.
     int points(double pixels) => (pixels / under.pixelRatio).round();
     engine.placeVideo(
@@ -202,7 +216,36 @@ class PrismaticBackend
     if (!underlay.value) return;
     underlay.value = false;
     underShown.value = false;
-    unawaited(PrismaticUnderlay.setSeeThrough(false));
+    final native = _runnerWindow;
+    if (native == null) {
+      unawaited(PrismaticUnderlay.setSeeThrough(false));
+      return;
+    }
+    // Destroyed first, so nothing that runs before the release lands is
+    // handed a window that's about to go.
+    native.lentTo = null;
+    unawaited(native.window.destroy());
+    unawaited(native.window.release(this));
+  }
+
+  /// What the engine shows the video in under the Flutter view, or null to
+  /// keep it on the texture. On Windows that's the runner's window, for the
+  /// videos the renderer setting sends there and while mpv isn't in it.
+  Future<PrismaticWindowSurface?> _underSurface(Map payload) async {
+    if (_underlayRefused) return null;
+    final native = _runnerWindow;
+    if (native == null) return PrismaticUnderlay.surface();
+    final hdr = isHdrRangeType(payload['videoRangeType']?.toString());
+    final wanted = _prefs
+        .get(UserPreferences.videoRenderer)
+        .usesNativeWindow(isHdr: hdr);
+    if (!wanted || !HdrComposition.videoBehindFlutter || native.isEngaged) {
+      return null;
+    }
+    final handle = await native.window.create();
+    if (handle == null) return null;
+    native.lentTo = this;
+    return (display: 0, surface: handle, redraw: 0, redrawArg: 0);
   }
 
   /// The picture. A texture has no size of its own, and one laid out without
@@ -279,9 +322,7 @@ class PrismaticBackend
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
     final windows = _inSurfaceView ? await _windows() : null;
-    final window = windows != null || _underlayRefused
-        ? null
-        : await PrismaticUnderlay.surface();
+    final window = windows == null ? await _underSurface(payload) : null;
     final handle = windows == null && window == null
         ? await PrismaticTexture.register()
         : null;
@@ -300,7 +341,10 @@ class PrismaticBackend
     } else {
       underlay.value = true;
       underShown.value = _under != null;
-      unawaited(PrismaticUnderlay.setSeeThrough(true));
+      // The runner's window clears the app's own when it's claimed.
+      if (_runnerWindow == null) {
+        unawaited(PrismaticUnderlay.setSeeThrough(true));
+      }
     }
     final headers = payload['headers'];
     final track = payload['audioStreamIndex'];

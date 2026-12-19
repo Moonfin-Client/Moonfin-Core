@@ -85,6 +85,10 @@ class HdrOutputController {
 
   bool get presenterActive => presenter != null;
 
+  /// Whoever else draws in the window, or null. mpv stays off it meanwhile
+  /// and leaves it standing when its own presenter goes.
+  Object? lentTo;
+
   /// The decision in flight, or null. One at a time: the sticky flags are
   /// only written after several awaits, so without this two overlapping
   /// `play()` calls could both pass the gates and run the mpv handover
@@ -144,6 +148,7 @@ class HdrOutputController {
       return window.handle;
     }
     if (hasFailed ||
+        lentTo != null ||
         _decision != null ||
         (!beforePresenter && !presenterActive)) {
       return null;

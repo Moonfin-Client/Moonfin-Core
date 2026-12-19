@@ -426,7 +426,11 @@ void registerPlaybackModule() {
     if (PlatformDetection.offersPrismaticEngine ||
         PlatformDetection.isAndroid) {
       _getIt.registerSingleton<PrismaticBackend>(
-        PrismaticBackend(prefs, backend.getDeviceProfile),
+        PrismaticBackend(
+          prefs,
+          backend.getDeviceProfile,
+          nativeWindow: PlatformDetection.isWindows ? backend.hdrOutput : null,
+        ),
       );
     }
   }

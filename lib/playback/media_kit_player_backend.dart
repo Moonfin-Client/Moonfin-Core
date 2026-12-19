@@ -1584,10 +1584,11 @@ class MediaKitPlayerBackend extends PlayerBackend
         await _restoreTexturePath(native, sid: sid);
       }
     }
-    // Unconditional, and outside the engaged branch: a failed renegotiation
-    // leaves the window up with status=failed, and skipping this would leave
-    // the runner composited transparent for the rest of the process.
-    await hdrOutput.window.destroy();
+    // Outside the engaged branch: a failed renegotiation leaves the window up
+    // with status=failed, and skipping this would leave the runner composited
+    // transparent for the rest of the process. A window that's lent out is
+    // the borrower's to destroy.
+    if (hdrOutput.lentTo == null) await hdrOutput.window.destroy();
   }
 
   /// What this display is actually receiving right now, as opposed to what
