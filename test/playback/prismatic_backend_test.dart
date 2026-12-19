@@ -162,6 +162,9 @@ class _FakeEngineApi implements EngineApi {
     return 12;
   }
 
+  @override
+  int createWindowVideoOutput(int window) => 15;
+
   ({int display, int surface, int redraw, int redrawArg})? lastWindow;
   ({int x, int y, int width, int height, int scale, VideoFit fit})? lastPlace;
 
