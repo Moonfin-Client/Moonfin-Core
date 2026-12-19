@@ -12603,7 +12603,7 @@
     "settingsPlaybackEngineMpvLegacy": "mpv (legacy)",
     "settingsPlaybackEngineLinux": "Playback Engine",
     "settingsPlaybackEnginePrismaticBeta": "Prismatic Engine (Beta)",
-    "settingsPlaybackEnginePrismaticDescription": "Let the Prismatic Engine play SDR video files, on this device or straight from a server. Everything else keeps using the current player. Changes apply to the next playback session.",
+    "settingsPlaybackEnginePrismaticDescription": "Let the Prismatic Engine play video files, on this device or straight from a server. HDR and Dolby Vision are shown as SDR for now. Everything else keeps using the current player. Changes apply to the next playback session.",
     "settingsRedetectDisplay": "Re-detect display",
     "settingsRedetectDisplayDescription": "Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.",
     "settingsDisplayIsSdr": "My TV is not HDR",

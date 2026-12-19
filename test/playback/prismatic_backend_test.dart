@@ -227,7 +227,7 @@ void main() {
     expect(api.audioTrackNumber, 1);
   });
 
-  test('canPlay takes SDR direct-play video only', () {
+  test('canPlay takes direct-play video, HDR included, and leaves HLG', () {
     StreamResolutionResult resolution({
       String url = '/media/pulse.mp4',
       StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
@@ -269,11 +269,20 @@ void main() {
       PrismaticBackend.canPlay(resolution(url: 'https://locked.test/x.mp4')),
       isFalse,
     );
-    expect(PrismaticBackend.canPlay(resolution(videoRangeType: 'HDR')), isFalse);
-    expect(
-      PrismaticBackend.canPlay(resolution(videoRangeType: 'DoVi')),
-      isFalse,
-    );
+    for (final range in ['HDR10', 'HDR10Plus', 'DOVI', 'DOVIWithHDR10']) {
+      expect(
+        PrismaticBackend.canPlay(resolution(videoRangeType: range)),
+        isTrue,
+        reason: range,
+      );
+    }
+    for (final range in ['HLG', 'DOVIWithHLG']) {
+      expect(
+        PrismaticBackend.refusal(resolution(videoRangeType: range)),
+        'HLG video',
+        reason: range,
+      );
+    }
     expect(
       PrismaticBackend.canPlay(resolution(playMethod: StreamPlayMethod.transcode)),
       isFalse,
@@ -303,10 +312,6 @@ void main() {
       isTrue,
     );
     expect(PrismaticBackend.refusal(resolution()), isNull);
-    expect(
-      PrismaticBackend.refusal(resolution(videoRangeType: 'HDR')),
-      'HDR video',
-    );
     expect(
       PrismaticBackend.refusal(resolution(url: 'https://host/x/main.m3u8')),
       'HLS stream',

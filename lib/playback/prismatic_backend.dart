@@ -11,9 +11,8 @@ import '../preference/user_preferences.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
-/// The Prismatic Engine backend, scoped to Linux SDR video that plays
-/// directly, from a local file or a server, with its subtitles drawn onto the
-/// picture.
+/// The Prismatic Engine backend, scoped to Linux video that plays directly,
+/// from a local file or a server, with its subtitles drawn onto the picture.
 class PrismaticBackend
     with SubtitleDelayState
     implements
@@ -111,7 +110,7 @@ class PrismaticBackend
     }
   }
 
-  /// Whether [resolution] is an SDR video file the engine can direct play.
+  /// Whether [resolution] is a video file the engine can direct play.
   static bool canPlay(StreamResolutionResult resolution) =>
       refusal(resolution) == null;
 
@@ -123,8 +122,9 @@ class PrismaticBackend
       return 'not direct play';
     }
     if (resolution.liveStreamId != null) return 'live stream';
-    final range = resolution.videoRangeType?.toUpperCase();
-    if (range != null && range != 'SDR') return 'HDR video';
+    // The engine has no HLG curve and would show the picture washed out.
+    final range = resolution.videoRangeType?.toUpperCase() ?? '';
+    if (range.contains('HLG')) return 'HLG video';
     final url = resolution.streamUrl;
     if (!_isRemote(url)) return null;
     final uri = Uri.tryParse(url);

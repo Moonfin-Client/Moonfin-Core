@@ -630,8 +630,7 @@ void registerPlaybackModule() {
       return _getIt<MediaKitPlayerBackend>();
     }
 
-    // Beta: only opted-in Linux SDR video that plays directly goes to the
-    // engine.
+    // Beta: only opted-in Linux video that plays directly goes to the engine.
     if (PlatformDetection.isLinux &&
         prefs.get(UserPreferences.playbackEnginePreference) ==
             PlaybackEnginePreference.prismatic &&

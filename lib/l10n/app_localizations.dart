@@ -22531,7 +22531,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPlaybackEnginePrismaticDescription.
   ///
   /// In en, this message translates to:
-  /// **'Let the Prismatic Engine play SDR video files, on this device or straight from a server. Everything else keeps using the current player. Changes apply to the next playback session.'**
+  /// **'Let the Prismatic Engine play video files, on this device or straight from a server. HDR and Dolby Vision are shown as SDR for now. Everything else keeps using the current player. Changes apply to the next playback session.'**
   String get settingsPlaybackEnginePrismaticDescription;
 
   /// No description provided for @settingsRedetectDisplay.
