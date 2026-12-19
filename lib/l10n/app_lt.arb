@@ -683,7 +683,7 @@
     "@listeningRoom": {
         "description": "Panel header for audiobook section"
     },
-    "bookmarksAndProgress": "Žymelės ir pažanga",
+    "bookmarksAndProgress": "Žymelės ir eiga",
     "@bookmarksAndProgress": {
         "description": "Panel header for bookmarks section"
     },
@@ -6594,7 +6594,7 @@
     "settingsLiveTvDirect": "Tiesioginės TV atkūrimas be perkodavimo",
     "settingsLiveTvDirectSubtitle": "Įjungti betarpišką atkūrimą tiesioginei TV",
     "settingsOpenGroups": "Atidaryti bendrą žiūrėjimą",
-    "settingsOpenGroupsSubtitle": "Pradėkite arba prisijunkite prie vykstančio žiūrėjimo",
+    "settingsOpenGroupsSubtitle": "Pradėkite naują arba prisijunkite prie jau vykstančio",
     "settingsSyncplayEnabled": "Bendri žiūrėjimai",
     "settingsSyncplayEnabledSubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
     "settingsSyncplayButton": "Rodyti „Bendri žiūrėjimai“ mygtuką",
@@ -12203,7 +12203,7 @@
             }
         }
     },
-    "bookInProgressCount": "Vykdoma: {count}",
+    "bookInProgressCount": "{count} eigoje",
     "@bookInProgressCount": {
         "description": "How many books or audiobooks are started but not finished",
         "placeholders": {
@@ -13291,5 +13291,82 @@
     "settingsHideControlsAfterDescription": "Kiek laiko leistuvo valdikliai lieka ekrane po paskutinio mygtuko paspaudimo, palietimo ar pelės judesio.",
     "@settingsHideControlsAfterDescription": {
         "description": "Description under the Hide Controls After playback setting"
+    },
+    "achievementsScoreLabel": "Rezultatas",
+    "@achievementsScoreLabel": {
+        "description": "Leaderboard category: overall score"
+    },
+    "adminLabelYear": "Metai",
+    "@adminLabelYear": {
+        "description": "Label for the release year field in the Identify dialog"
+    },
+    "achievementsPeriodYear": "Metai",
+    "@achievementsPeriodYear": {
+        "description": "Recap period: the last year"
+    },
+    "musicSortYear": "Metai",
+    "@musicSortYear": {
+        "description": "Albums screen sort: by release year, newest first"
+    },
+    "adminPagesLabel": "Puslapiai",
+    "shufflePickInProgress": "Eigoje",
+    "@shufflePickInProgress": {
+        "description": "Help me pick shuffle: badge on a pick the user started"
+    },
+    "filterInProgress": "Eigoje",
+    "@filterInProgress": {
+        "description": "Library filter for items the viewer has started but not finished."
+    },
+    "achievementsProgressLabel": "Eiga",
+    "@achievementsProgressLabel": {
+        "description": "Label above a badge's current progress figure"
+    },
+    "adminRestoreInProgress": "Vyksta atkūrimas",
+    "hideHomeWatchProgress": "Slėpti žiūrėjimo eigą",
+    "@hideHomeWatchProgress": {
+        "description": "Setting title to hide the playback progress bar on home screen and library posters"
+    },
+    "downloadNotificationProgress": "{name} — {percent}%",
+    "@downloadNotificationProgress": {
+        "description": "System notification body with the item label (for example Series S1:E1) and its percentage",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadNotificationTransfer": "{name} — {progress} · {timeRemaining}",
+    "@downloadNotificationTransfer": {
+        "description": "System notification body for a transfer the native engine reports on. The engine fills in progress (a percentage such as 42%) and timeRemaining (mm:ss) itself.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "progress": {
+                "type": "String"
+            },
+            "timeRemaining": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickProgressShort": "{current} iš {total}",
+    "@shufflePickProgressShort": {
+        "description": "Help me pick shuffle: short question counter on phones",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "playbackInfoProgressive": "Progresyvus",
+    "@playbackInfoProgressive": {
+        "description": "Playback information scan type"
     }
 }
