@@ -72,8 +72,7 @@ class PlatformDetection {
   static bool get systemDecidesPassthrough => isApple || isAppleTV;
 
   /// The platforms the app ships the Prismatic Engine on.
-  static bool get offersPrismaticEngine =>
-      isLinux || isWindows || isMacOS;
+  static bool get offersPrismaticEngine => isLinux || isWindows || isApple;
 
   static bool get isTV {
     if (isAppleTV || isForcedTv) {
@@ -467,9 +466,9 @@ class PlatformDetection {
   static bool get supportsNativeHdrWindow => isWindows || isLinuxWayland;
 
   /// Whether video can sit under the Flutter view, which then has to stay
-  /// clear over it: the native HDR window, or on macOS the Prismatic
+  /// clear over it: the native HDR window, or on macOS and iOS the Prismatic
   /// engine's layer.
-  static bool get videoUnderView => supportsNativeHdrWindow || isMacOS;
+  static bool get videoUnderView => supportsNativeHdrWindow || isApple;
 
   /// Apple platforms use the shared AVPlayer-based preview/theme channels
   /// (`moonfin/appletv_preview`, `moonfin/appletv_theme_music`) instead of a

@@ -276,7 +276,12 @@ class PrismaticBackend
 
   PrismaticController _loadNative() {
     try {
-      return PrismaticController.native();
+      // An iOS app carries its libraries as frameworks.
+      return PrismaticController.native(
+        libraryPath: PlatformDetection.isIOS
+            ? 'PrismaticEngine.framework/PrismaticEngine'
+            : null,
+      );
     } on Object catch (error) {
       throw StateError('Prismatic Engine library unavailable: $error');
     }

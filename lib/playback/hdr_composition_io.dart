@@ -7,9 +7,9 @@ import 'dart:io';
 /// 1..4 picks a specific transparency technique.
 int readDwmMode() {
   const fallback = 2;
-  // Linux and macOS have a single arrangement, the behind one: the video is
-  // a subsurface or a layer below a see-through Flutter view.
-  if (Platform.isLinux || Platform.isMacOS) return fallback;
+  // Linux, macOS and iOS have a single arrangement, the behind one: the video
+  // is a subsurface or a layer below a see-through Flutter view.
+  if (Platform.isLinux || Platform.isMacOS || Platform.isIOS) return fallback;
   if (!Platform.isWindows) return 0;
   final raw = Platform.environment['MOONFIN_HDR_DWM']?.trim();
   if (raw == null || raw.isEmpty) return fallback;

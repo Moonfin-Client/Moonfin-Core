@@ -372,6 +372,7 @@
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				C1CF9190255FFF657BC5FA23 /* [CP] Embed Pods Frameworks */,
 				0CB58F63F4A190A467A15797 /* [CP] Copy Pods Resources */,
+				7A1C5E0F2F15D3A400B1E7C2 /* Embed Prismatic Engine */,
 			);
 			buildRules = (
 			);
@@ -588,6 +589,25 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		7A1C5E0F2F15D3A400B1E7C2 /* Embed Prismatic Engine */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Embed Prismatic Engine";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/scripts/embed_prismatic.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

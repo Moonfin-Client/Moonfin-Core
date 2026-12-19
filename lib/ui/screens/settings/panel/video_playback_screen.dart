@@ -50,9 +50,10 @@ class _VideoPlaybackScreen extends StatelessWidget {
                   labelOf: (v) => switch (v) {
                     PlaybackEnginePreference.media3 =>
                       l10n.settingsPlaybackEngineMedia3Recommended,
-                    // On a Mac this value means the player it already has.
+                    // On a Mac, an iPhone or an iPad this value means the
+                    // player it already has.
                     PlaybackEnginePreference.mpv =>
-                      PlatformDetection.isMacOS
+                      PlatformDetection.isApple
                           ? l10n.defaultLabel
                           : l10n.settingsPlaybackEngineMpvLegacy,
                     PlaybackEnginePreference.prismatic =>

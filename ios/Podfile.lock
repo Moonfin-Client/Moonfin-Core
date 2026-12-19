@@ -18,6 +18,9 @@ PODS:
     - Flutter
     - libretro_host
   - OrderedSet (6.0.3)
+  - prismatic_texture (0.1.0):
+    - Flutter
+    - FlutterMacOS
   - Protobuf (3.29.6)
   - rar (0.2.1):
     - Flutter
@@ -33,6 +36,7 @@ DEPENDENCIES:
   - google-cast-sdk-no-bluetooth-xcframework (~> 4.8.0)
   - libretro_host (from `../native/libretro_host`)
   - moonfin_game_host (from `game_host`)
+  - prismatic_texture (from `.symlinks/plugins/prismatic_texture/darwin`)
   - rar (from `.symlinks/plugins/rar/ios`)
 
 SPEC REPOS:
@@ -54,6 +58,8 @@ EXTERNAL SOURCES:
     :path: "../native/libretro_host"
   moonfin_game_host:
     :path: game_host
+  prismatic_texture:
+    :path: ".symlinks/plugins/prismatic_texture/darwin"
   rar:
     :path: ".symlinks/plugins/rar/ios"
 
@@ -66,6 +72,7 @@ SPEC CHECKSUMS:
   LzmaSDK-ObjC: 6c68c37743a658fc9a4c7b70f7d6045b587aa42b
   moonfin_game_host: b1f6881f376ad16a22e33410409c314b89cf882c
   OrderedSet: e539b66b644ff081c73a262d24ad552a69be3a94
+  prismatic_texture: 8d50c9b3677622064958d1dae3bbcd4747edf110
   Protobuf: 8d5596f7468be5400861a6bbfb2dfe9d0d1cde34
   rar: 00d3f5fc4c0fc99c36a86c59147fa0d66381adc0
   UnrarKit: 62f535c7a34ec52d2514b9b148f33dcfa9a9dc39

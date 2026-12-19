@@ -56,28 +56,21 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  test('a Mac without an HDR display asks for HDR files as they are only '
-      'with the engine picked', () async {
-    await start(TargetPlatform.macOS);
-    final before = backend.getDeviceProfile();
-    expect(_refusesHdr10(before, 'hevc'), isTrue);
-    expect(_refusesHdr10(before, 'av1'), isTrue);
+  for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+    test('${platform.name} without an HDR display asks for HDR files as they '
+        'are only with the engine picked', () async {
+      await start(platform);
+      final before = backend.getDeviceProfile();
+      expect(_refusesHdr10(before, 'hevc'), isTrue);
+      expect(_refusesHdr10(before, 'av1'), isTrue);
 
-    await prefs.set(
-      UserPreferences.playbackEnginePreference,
-      PlaybackEnginePreference.prismatic,
-    );
-    final picked = backend.getDeviceProfile();
-    expect(_refusesHdr10(picked, 'hevc'), isFalse);
-    expect(_refusesHdr10(picked, 'av1'), isFalse);
-  });
-
-  test('an iPhone keeps refusing HDR with the engine value saved', () async {
-    await start(TargetPlatform.iOS);
-    await prefs.set(
-      UserPreferences.playbackEnginePreference,
-      PlaybackEnginePreference.prismatic,
-    );
-    expect(_refusesHdr10(backend.getDeviceProfile(), 'hevc'), isTrue);
-  });
+      await prefs.set(
+        UserPreferences.playbackEnginePreference,
+        PlaybackEnginePreference.prismatic,
+      );
+      final picked = backend.getDeviceProfile();
+      expect(_refusesHdr10(picked, 'hevc'), isFalse);
+      expect(_refusesHdr10(picked, 'av1'), isFalse);
+    });
+  }
 }
