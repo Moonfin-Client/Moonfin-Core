@@ -269,20 +269,23 @@ void main() {
       PrismaticBackend.canPlay(resolution(url: 'https://locked.test/x.mp4')),
       isFalse,
     );
-    for (final range in ['HDR10', 'HDR10Plus', 'DOVI', 'DOVIWithHDR10']) {
+    for (final range in [
+      'HDR10',
+      'HDR10Plus',
+      'DOVI',
+      'DOVIWithHDR10',
+      'DOVIWithHLG',
+    ]) {
       expect(
         PrismaticBackend.canPlay(resolution(videoRangeType: range)),
         isTrue,
         reason: range,
       );
     }
-    for (final range in ['HLG', 'DOVIWithHLG']) {
-      expect(
-        PrismaticBackend.refusal(resolution(videoRangeType: range)),
-        'HLG video',
-        reason: range,
-      );
-    }
+    expect(
+      PrismaticBackend.refusal(resolution(videoRangeType: 'HLG')),
+      'HLG video',
+    );
     expect(
       PrismaticBackend.canPlay(resolution(playMethod: StreamPlayMethod.transcode)),
       isFalse,

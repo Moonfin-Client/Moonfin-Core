@@ -123,8 +123,8 @@ class PrismaticBackend
     }
     if (resolution.liveStreamId != null) return 'live stream';
     // The engine has no HLG curve and would show the picture washed out.
-    final range = resolution.videoRangeType?.toUpperCase() ?? '';
-    if (range.contains('HLG')) return 'HLG video';
+    // Dolby Vision over an HLG picture is drawn from its own data instead.
+    if (resolution.videoRangeType?.toUpperCase() == 'HLG') return 'HLG video';
     final url = resolution.streamUrl;
     if (!_isRemote(url)) return null;
     final uri = Uri.tryParse(url);
