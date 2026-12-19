@@ -192,6 +192,7 @@ class _ChannelCarouselState extends State<ChannelCarousel> {
   Timer? _pageRepeatTimer;
   Timer? _watchdogTimer;
   int _holdDirection = 0;
+  final _keysAwaitingPress = <LogicalKeyboardKey>{};
   final ValueNotifier<int> _rawIndexListenable = ValueNotifier(0);
 
   int get _channelCount => widget.channels.length;
@@ -218,15 +219,27 @@ class _ChannelCarouselState extends State<ChannelCarousel> {
       _ownsFocusNode = widget.focusNode == null;
       _requestInitialFocus();
     }
-    if (oldWidget.channels.length != widget.channels.length) {
+    final selectionChanged =
+        oldWidget.selectionRevision != widget.selectionRevision;
+    final countChanged = oldWidget.channels.length != widget.channels.length;
+    if (countChanged ||
+        selectionChanged ||
+        (oldWidget.initialIndex != widget.initialIndex &&
+            widget.initialIndex != _centredChannelIndex)) {
+      _keysAwaitingPress.addAll(const [
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowRight,
+      ]);
       _endHold();
-      _seedFromChannels(preferredChannelIndex: _centredChannelIndex);
-      _reportEmptyIfNeeded();
-    } else if ((oldWidget.initialIndex != widget.initialIndex ||
-            oldWidget.selectionRevision != widget.selectionRevision) &&
-        widget.initialIndex != _centredChannelIndex) {
-      _endHold();
-      _resetToInitialIndex();
+      if (countChanged) {
+        _seedFromChannels(
+          preferredChannelIndex: selectionChanged ? null : _centredChannelIndex,
+        );
+        if (selectionChanged) _resetToInitialIndex();
+        _reportEmptyIfNeeded();
+      } else if (widget.initialIndex != _centredChannelIndex) {
+        _resetToInitialIndex();
+      }
     }
   }
 
@@ -319,6 +332,12 @@ class _ChannelCarouselState extends State<ChannelCarousel> {
     final key = event.logicalKey;
     if (!key.isLeftKey && !key.isRightKey) return KeyEventResult.ignored;
 
+    if (_keysAwaitingPress.contains(key)) {
+      if (event is! KeyDownEvent || event.synthesized) {
+        return KeyEventResult.handled;
+      }
+      _keysAwaitingPress.remove(key);
+    }
     if (event is KeyUpEvent) {
       _endHold();
       return KeyEventResult.handled;

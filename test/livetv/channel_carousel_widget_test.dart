@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,8 @@ import 'package:server_core/server_core.dart';
 
 class _CarouselClient extends Mock implements MediaServerClient {}
 
+class _CarouselImages extends Mock implements ImageApi {}
+
 class _CarouselGuide extends LiveTvGuideViewModel {
   final List<GuideChannel> lineup;
   final List<List<String>> requests = [];
@@ -22,9 +26,12 @@ class _CarouselGuide extends LiveTvGuideViewModel {
   int schedules = 0;
   int refreshCalls = 0;
   int programLookups = 0;
+  Future<void> Function(List<String>)? onEnsurePrograms;
+  bool usedPlaybackLineup = false;
   bool ready = false;
   bool get listening => hasListeners;
   String titleSuffix = '';
+  bool showPrograms = true;
 
   void changeProgram() {
     titleSuffix = ' updated';
@@ -46,6 +53,7 @@ class _CarouselGuide extends LiveTvGuideViewModel {
   @override
   List<GuideProgram> unfilteredProgramsForChannel(String channelId) {
     programLookups++;
+    if (!showPrograms) return const [];
     final now = DateTime.now();
     return [
       GuideProgram(
@@ -75,8 +83,14 @@ class _CarouselGuide extends LiveTvGuideViewModel {
   }
 
   @override
-  Future<void> ensureProgramsForChannels(List<String> channelIds) async {
+  Future<void> ensureProgramsForChannels(
+    List<String> channelIds, {
+    bool fromPlaybackLineup = false,
+    bool Function()? isCurrent,
+  }) async {
     requests.add(channelIds);
+    usedPlaybackLineup = fromPlaybackLineup;
+    await onEnsurePrograms?.call(channelIds);
   }
 
   @override
@@ -206,6 +220,8 @@ void main() {
     VoidCallback? onDismiss,
     VoidCallback? onShowControls,
     Duration inactivity = const Duration(seconds: 5),
+    bool centerCached = true,
+    VoidCallback? duringLoad,
   }) async {
     await tester.binding.setSurfaceSize(const Size(1000, 600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -219,7 +235,10 @@ void main() {
         rawData: const {},
       ),
     );
-    final vm = _CarouselGuide(client, channels);
+    final vm = _CarouselGuide(client, [
+      for (final channel in channels)
+        if (centerCached || channel.id != 'ch10') channel,
+    ])..duringLoad = duringLoad;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.buildTheme(ThemeRegistry.active),
@@ -242,6 +261,41 @@ void main() {
     return vm;
   }
 
+  testWidgets('group carousel uses the adopted lineup metadata and order', (tester) async {
+    final client = _CarouselClient();
+    final images = _CarouselImages();
+    when(() => client.imageApi).thenReturn(images);
+    when(() => images.getPrimaryImageUrl('b', maxHeight: 80, tag: 'new-logo'))
+        .thenReturn('');
+    const cached = GuideChannel(id: 'b', name: 'Cached B', rawData: {});
+    final vm = _CarouselGuide(client, [cached])..showPrograms = false;
+    const lineup = [
+      GuideChannel(id: 'b', name: 'Guide B', imageTag: 'new-logo', rawData: {}),
+      GuideChannel(id: 'outside', name: 'Uncached', rawData: {}),
+      GuideChannel(id: 'a', name: 'Guide A', rawData: {}),
+    ];
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.buildTheme(ThemeRegistry.active),
+      home: ChannelCarouselOverlay(
+        client: client,
+        channels: lineup,
+        currentChannelId: 'b',
+        preservePlaybackOrder: true,
+        onChannelSelected: (_) {},
+        onDismiss: () {},
+        onShowControls: () {},
+        viewModelFactory: (_) => vm,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final header = find.byKey(const ValueKey('carousel-program-header'));
+    expect(find.descendant(of: header, matching: find.text('Guide B')), findsOneWidget);
+    final carousel = tester.widget<ChannelCarousel>(find.byType(ChannelCarousel));
+    expect(carousel.channels.map((channel) => channel.channelId), ['b', 'outside', 'a']);
+    expect(carousel.channels.first.logoUrl, '');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('open carousel cards follow favorite changes', (tester) async {
     userDataSync.reset();
     addTearDown(userDataSync.reset);
@@ -256,6 +310,61 @@ void main() {
     userDataSync.publish('ch10', {'IsFavorite': false});
     await tester.pump();
     expect(tester.widget<ChannelCarouselCard>(card).isFavorite, isFalse);
+  });
+
+  testWidgets('an uncached carousel station retains a favorite update during loading', (tester) async {
+    userDataSync.reset();
+    addTearDown(userDataSync.reset);
+    await pumpOverlay(
+      tester,
+      centerCached: false,
+      duringLoad: () => userDataSync.publish('ch10', {'IsFavorite': true}),
+    );
+    final card = find.byWidgetPredicate(
+      (widget) => widget is ChannelCarouselCard && widget.channelName == 'Channel 10',
+    );
+    expect(tester.widget<ChannelCarouselCard>(card).isFavorite, isTrue);
+  });
+
+  testWidgets('the next carousel move shows recovered listings after a timeout', (tester) async {
+    final vm = await pumpOverlay(tester);
+    vm.requests.clear();
+    vm.onEnsurePrograms = (_) async {
+      if (vm.requests.length == 1) throw TimeoutException('listings');
+      vm.changeProgram();
+    };
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(vm.requests, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(vm.requests, hasLength(1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(vm.requests, hasLength(2));
+    expect(vm.requests.last, contains('ch10'));
+    final centered = find.byWidgetPredicate((w) => w is ChannelCarouselCard && w.centered);
+    expect(tester.widget<ChannelCarouselCard>(centered).programTitle, 'Show ch10 updated');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('an earlier carousel failure leaves a wider scheduled load in place', (tester) async {
+    final vm = await pumpOverlay(tester);
+    final pending = Completer<void>();
+    vm.requests.clear();
+    vm.onEnsurePrograms = (_) => pending.isCompleted ? Future<void>.value() : pending.future;
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(vm.requests, hasLength(1));
+
+    await tester.binding.setSurfaceSize(const Size(1600, 600));
+    await tester.pump();
+    pending.completeError(TimeoutException('original neighborhood'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(vm.requests, hasLength(2));
+    expect(vm.requests.last.length, greaterThan(vm.requests.first.length));
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   test('the television canvas shows three whole cards and two half ones', () {
@@ -398,6 +507,11 @@ void main() {
     expect(vm.requests.single, channels.map((channel) => channel.id));
     expect(vm.schedules, greaterThanOrEqualTo(1));
     expect(prewarm.hourlyDueAt, now.add(const Duration(seconds: 2)));
+    const newStation = GuideChannel(id: 'new', name: 'New', rawData: {});
+    prewarm.tuned([newStation], newStation.id);
+    await tester.pump(ChannelCarouselPrewarm.settleDelay);
+    expect(vm.requests.last, ['new']);
+    expect(vm.usedPlaybackLineup, isTrue);
     prewarm.dispose();
   });
 
@@ -429,6 +543,35 @@ void main() {
     expect(vm.refreshCalls, 0);
     expect(vm.recordingCatchUps, 1);
     prewarm.dispose();
+  });
+
+  testWidgets('a visible lineup request survives an earlier carousel failure', (
+    tester,
+  ) async {
+    final client = _CarouselClient();
+    final vm = _CarouselGuide(client, []);
+    final prewarm = ChannelCarouselPrewarm(client, viewModelFactory: (_) => vm);
+    addTearDown(prewarm.dispose);
+    final failing = Completer<void>();
+    vm.onEnsurePrograms = (ids) => ids.single == 'old' ? failing.future : Future<void>.value();
+    final preceding = prewarm.ensureVisibleChannels(['old']);
+    await tester.pump();
+    var current = true;
+    final queued = Future.wait([
+      preceding,
+      prewarm.ensureVisibleChannels(['new']),
+      prewarm.ensureVisibleChannels(['reopened']),
+      prewarm.ensureVisibleChannels(['closed'], isCurrent: () => current),
+      prewarm.ensureVisibleChannels(['scrolled-away'], isVisible: () => current),
+    ]);
+    current = false;
+    failing.completeError(TimeoutException('the previous station failed'));
+    await queued;
+    final requests = vm.requests.map((ids) => ids.single);
+    expect(requests, ['old', 'new', 'reopened']);
+
+    await Future.wait([for (final id in ['left', 'right']) prewarm.ensureVisibleChannels([id])]);
+    expect(requests.skip(3), ['left', 'right']);
   });
 
   testWidgets('prewarm refreshes hourly and catches a missed resume', (
@@ -665,6 +808,54 @@ void main() {
     );
   });
 
+  testWidgets('a smaller lineup restores the header after scrolling stops', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1000, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final client = _CarouselClient();
+    final channels = List.generate(
+      20,
+      (i) => GuideChannel(id: 'ch$i', name: 'Channel $i', number: '${i + 1}', rawData: const {}),
+    );
+    final vm = _CarouselGuide(client, channels);
+    late StateSetter update;
+    var lineup = channels;
+    var revision = 0;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.buildTheme(ThemeRegistry.active),
+      home: StatefulBuilder(builder: (_, setState) {
+        update = setState;
+        return ChannelCarouselOverlay(
+          client: client,
+          channels: lineup,
+          currentChannelId: 'ch0',
+          selectionRevision: revision,
+          onChannelSelected: (_) {},
+          onDismiss: () {},
+          onShowControls: () {},
+          viewModelFactory: (_) => vm,
+        );
+      }),
+    ));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 24));
+    const expanded = Size(1920, 600);
+    expect(ChannelCarouselCard.layoutFor(1000 - 66).count, lessThan(6));
+    expect(ChannelCarouselCard.layoutFor(expanded.width - 66).count, greaterThanOrEqualTo(6));
+    update(() {
+      lineup = channels.take(6).toList();
+      revision++;
+    });
+    await tester.binding.setSurfaceSize(expanded);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Show ch1 (S6:E19)'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('overlay inactivity resets on key down, repeat and key up', (
     tester,
   ) async {
@@ -777,6 +968,7 @@ void main() {
     WidgetTester tester,
     int channelCount, {
     int initialIndex = 0,
+    int selectionRevision = 0,
     double width = _stripWidth,
   }) async {
     await tester.binding.setSurfaceSize(const Size(_surfaceWidth, 600));
@@ -792,6 +984,7 @@ void main() {
               child: ChannelCarousel(
                 channels: _lineup(channelCount),
                 initialIndex: initialIndex,
+                selectionRevision: selectionRevision,
                 onChannelCentered: centred.add,
               ),
             ),
@@ -834,6 +1027,72 @@ void main() {
       tester.widget<ChannelCarouselCard>(selected()).channelName,
       'Channel 3',
     );
+  });
+
+  testWidgets('a new scrolling lineup centers the playing station on screen', (tester) async {
+    final selected = find.byWidgetPredicate((widget) => widget is ChannelCarouselCard && widget.centered);
+    String selectedName() => tester.widget<ChannelCarouselCard>(selected).channelName;
+    await pumpCarousel(tester, 20, initialIndex: 7);
+    expect(selectedName(), 'Channel 7');
+
+    await pumpCarousel(tester, 24, initialIndex: 17, selectionRevision: 1);
+    await tester.pumpAndSettle();
+    expect(selected, findsOneWidget);
+    expect(selectedName(), 'Channel 17');
+    expect(tester.getCenter(selected).dx, closeTo(tester.getCenter(find.byType(ChannelCarousel)).dx, 2));
+  });
+
+  for (final expired in [false, true]) {
+    testWidgets('a selection revision blocks repeats (watchdog expired: $expired)', (
+      tester,
+    ) async {
+      await pumpCarousel(tester, 20);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      if (expired) await tester.pump(const Duration(milliseconds: 950));
+      final centered = await pumpCarousel(
+        tester,
+        20,
+        initialIndex: 1,
+        selectionRevision: 1,
+      );
+      await tester.pump(const Duration(milliseconds: 550));
+      final focus = FocusManager.instance.primaryFocus!;
+      focus.onKeyEvent!(focus, const KeyDownEvent(
+        physicalKey: PhysicalKeyboardKey.arrowRight,
+        logicalKey: LogicalKeyboardKey.arrowRight,
+        timeStamp: Duration.zero,
+        synthesized: true,
+      ));
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+      expect(centered, isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(centered, [2]);
+    });
+  }
+
+  testWidgets('a fresh Left press after a lineup reset does not unblock old Right repeats', (tester) async {
+    await pumpCarousel(tester, 20);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    final centered = await pumpCarousel(tester, 20, initialIndex: 1, selectionRevision: 1);
+    await tester.pump(const Duration(milliseconds: 550));
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(centered, [0]);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(centered, [0]);
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(centered, [0, 1]);
   });
 
   testWidgets('scrolling carousel has a finite range and wraps left at zero', (

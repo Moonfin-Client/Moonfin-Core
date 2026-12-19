@@ -460,6 +460,9 @@ class _SwitchPreferenceTileState extends State<SwitchPreferenceTile> {
 
 class EnumPreferenceTile<T extends Enum> extends StatefulWidget {
   final EnumPreference<T> preference;
+
+  /// The latest saved value when the parent observes external updates.
+  final T? savedValue;
   final String title;
   final String? description;
   final IconData? icon;
@@ -480,6 +483,7 @@ class EnumPreferenceTile<T extends Enum> extends StatefulWidget {
     required this.labelOf,
     this.dialogLabelOf,
     this.dialogSubtitleOf,
+    this.savedValue,
     this.description,
     this.icon,
     this.onChanged,
@@ -522,6 +526,10 @@ class _EnumPreferenceTileState<T extends Enum>
       widget.preference,
       oldWidget.preference,
     );
+    final savedValue = widget.savedValue;
+    if (savedValue != null && savedValue != _binding.value) {
+      _binding.updateFromStore(savedValue);
+    }
   }
 
   @override
