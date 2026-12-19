@@ -408,14 +408,40 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   SeerrCollection? _seerrCollection;
 
-  /// The collection a Seerr-only collection page stands for.
-  SeerrCollection? get seerrCollection => _seerrCollection;
+  /// What a collection page can still ask Seerr for: the whole TMDB
+  /// collection on a Seerr-only page, and on a library box set the parts the
+  /// library lacks.
+  SeerrCollection? get seerrCollection => _withoutBlocked(_seerrCollection);
 
   SeerrUser? _seerrUser;
 
-  /// Who is signed in to Seerr, which decides whether a Seerr-only
-  /// collection offers its request.
+  /// Who is signed in to Seerr, which decides whether a collection offers
+  /// its request.
   SeerrUser? get seerrUser => _seerrUser;
+
+  bool _seerrHas4kMovies = true;
+
+  /// Whether Seerr has a 4K server for movies. Without one it takes no 4K
+  /// request, whatever the viewer is allowed.
+  bool get seerrHas4kMovies => _seerrHas4kMovies;
+
+  /// The viewer's Seerr account, or null when it can't be read, along with
+  /// what the server lets a collection be requested in.
+  Future<SeerrUser?> _fetchSeerrRequester(SeerrRepository repo) async {
+    final (user, settings) = await (
+      repo.getCurrentUser().then<SeerrUser?>(
+        (u) => u,
+        onError: (Object _) => null,
+      ),
+      repo.getPublicSettings().catchError((_) => const <String, dynamic>{}),
+    ).wait;
+    _seerrHas4kMovies = seerrPublicFlag(
+      settings,
+      'movie4kEnabled',
+      fallback: _seerrHas4kMovies,
+    );
+    return user;
+  }
 
   int? _selectedAudioIndex;
   int? get selectedAudioIndex => _selectedAudioIndex;
@@ -930,7 +956,120 @@ class ItemDetailViewModel extends ChangeNotifier {
         );
       }
     }
+    _syncMovieSeerrCollection();
     notifyListeners();
+  }
+
+  SeerrCollection? _movieSeerrCollection;
+
+  /// The collection asked for or shown, so another Seerr change for the same
+  /// one doesn't fetch it again.
+  int? _movieSeerrCollectionId;
+
+  /// Bumped by every fetch and reset, so an answer that lands after a newer
+  /// one, or after the movie left its collection, is dropped.
+  int _movieSeerrCollectionLoad = 0;
+  int _movieSeerrCollectionFailures = 0;
+
+  /// The collection [_movieSeerrCollectionFailures] counts for. Kept apart
+  /// from the fetched one, which stays null while every fetch fails.
+  int? _movieSeerrCollectionFailuresId;
+
+  /// Where Seerr had the movie itself when the collection was last asked for.
+  (int?, int?)? _movieSeerrCollectionStatus;
+
+  (int?, int?) get _movieSeerrStatus {
+    final info = _seerr?.state.movie?.mediaInfo;
+    return (info?.status, info?.status4k);
+  }
+
+  /// Fetches of one collection that may fail before Seerr changes stop
+  /// retrying it. Coming back to the page tries again.
+  static const _movieSeerrCollectionAttempts = 3;
+
+  /// The TMDB collection a movie belongs to, with every part and where each
+  /// stands in Seerr, less the ones the viewer's Seerr settings hide. Null
+  /// while Seerr is off. Both are read here, since either may change while
+  /// the page is open.
+  SeerrCollection? get movieSeerrCollection {
+    if (_movieSeerrCollection == null ||
+        !GetIt.instance<PluginSyncService>().seerrAvailable) {
+      return null;
+    }
+    return _withoutBlocked(_movieSeerrCollection);
+  }
+
+  /// Keeps [movieSeerrCollection] on the collection Seerr names for this
+  /// movie: fetched once per collection, again when the movie's own status
+  /// changes, and cleared when it names none.
+  void _syncMovieSeerrCollection() {
+    final ref = _seerr?.state.movie?.collection;
+    if (ref == null) {
+      if (_movieSeerrCollectionId != null || _movieSeerrCollection != null) {
+        _clearMovieSeerrCollection();
+      }
+      return;
+    }
+    if (ref.id == _movieSeerrCollectionId &&
+        _movieSeerrStatus == _movieSeerrCollectionStatus) {
+      return;
+    }
+    if (_movieSeerrCollectionFailuresId != ref.id) {
+      _movieSeerrCollectionFailuresId = ref.id;
+      _movieSeerrCollectionFailures = 0;
+    }
+    _fetchMovieSeerrCollection(ref.id);
+  }
+
+  void _clearMovieSeerrCollection() {
+    _movieSeerrCollectionLoad++;
+    _movieSeerrCollectionId = null;
+    _movieSeerrCollection = null;
+    _movieSeerrCollectionFailuresId = null;
+    _movieSeerrCollectionFailures = 0;
+  }
+
+  void _fetchMovieSeerrCollection(int id) {
+    _movieSeerrCollectionId = id;
+    _movieSeerrCollectionStatus = _movieSeerrStatus;
+    if (_movieSeerrCollection?.id != id) _movieSeerrCollection = null;
+    final load = ++_movieSeerrCollectionLoad;
+    unawaited(() async {
+      try {
+        final repo = await GetIt.instance.getAsync<SeerrRepository>();
+        final collection = await repo.getCollectionDetails(id);
+        if (_isDisposed || load != _movieSeerrCollectionLoad) return;
+        _movieSeerrCollection = collection;
+        _movieSeerrCollectionFailures = 0;
+        notifyListeners();
+      } catch (_) {
+        if (_isDisposed || load != _movieSeerrCollectionLoad) return;
+        // Forgotten, so the next Seerr change asks again. A snapshot already
+        // on screen stays until a fetch replaces it.
+        if (++_movieSeerrCollectionFailures < _movieSeerrCollectionAttempts) {
+          _movieSeerrCollectionId = null;
+        }
+      }
+    }());
+  }
+
+  /// Fetches the Seerr collections this page shows again, for when the
+  /// viewer comes back from a page where they may have requested some of it.
+  Future<void> refreshSeerrCollections() async {
+    if (_isDisposed) return;
+    // Also retries one whose fetches gave up.
+    final movieCollection = _seerr?.state.movie?.collection?.id;
+    if (movieCollection != null) {
+      _movieSeerrCollectionFailures = 0;
+      _fetchMovieSeerrCollection(movieCollection);
+      // The movie itself may be one of the titles requested.
+      unawaited(_seerr?.refreshStatus());
+    }
+    // A library box set asks even with nothing to refresh, since its first
+    // lookup may have failed.
+    if (_seerrCollection != null || (_item?.type == 'BoxSet' && !_isSeerrOnly)) {
+      await reloadSeerrCollection();
+    }
   }
 
   // Seerr hands back the media server's own id for a title it knows is there.
@@ -1203,12 +1342,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     // The user decides whether Request Collection shows, so it loads with the
     // collection. A button that turns up later finds focus already moved down
     // the page and the title scrolled away.
-    final user = _seerrUser == null
-        ? repo.getCurrentUser().then<SeerrUser?>(
-            (u) => u,
-            onError: (Object _) => null,
-          )
-        : null;
+    final user = _seerrUser == null ? _fetchSeerrRequester(repo) : null;
     final collection = await repo.getCollectionDetails(id);
     if (_isDisposed) return;
     _seerrCollection = collection;
@@ -1221,9 +1355,13 @@ class ItemDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Fetches a Seerr-only collection again, after a request, so its titles
-  /// show where each one now stands.
+  /// Fetches the collection again, after a request, so its titles show where
+  /// each one now stands.
   Future<void> reloadSeerrCollection() async {
+    if (_item?.type == 'BoxSet' && !_isSeerrOnly) {
+      await _loadBoxSetSeerrItems();
+      return;
+    }
     final ref = TmdbItemRef.tryParse(itemId);
     final id = int.tryParse(ref?.id ?? '');
     if (ref?.kind != TmdbItemKind.collection || id == null) return;
@@ -1279,6 +1417,10 @@ class ItemDetailViewModel extends ChangeNotifier {
     _parentActors = const [];
     _collectionItems = const [];
     _missingCollectionItems = const [];
+    _seerrCollection = null;
+    _boxSetSeerrLoad++;
+    _boxSetSeerrCollectionId = null;
+    _clearMovieSeerrCollection();
     _parentCollectionsRequested = false;
     _parentCollectionsLoad++;
     _parentCollections = const [];
@@ -2266,13 +2408,19 @@ class ItemDetailViewModel extends ChangeNotifier {
       GetIt.instance<PluginSyncService>().seerrAvailable;
 
   /// Fills [missingCollectionItems] with the titles TMDB files under this box
-  /// set's collection that the library lacks. The grid is paged, so the diff
-  /// runs against the whole membership. Every title past the first page would
-  /// otherwise come back as missing.
+  /// set's collection that the library lacks, and [seerrCollection] with what
+  /// can be requested of them. The setting only hides the titles, not the
+  /// request. The grid is paged, so the diff runs against the whole
+  /// membership. Every title past the first page would otherwise come back as
+  /// missing.
   Future<void> _loadBoxSetSeerrItems() async {
     final item = _item;
     if (item == null || item.type != 'BoxSet') return;
-    if (!_showMissingCollectionItems) return;
+    if (!GetIt.instance<PluginSyncService>().seerrAvailable) return;
+    // A later lookup, or a reload, makes this one's answer stale.
+    final load = ++_boxSetSeerrLoad;
+    bool current() =>
+        !_isDisposed && load == _boxSetSeerrLoad && _item?.id == item.id;
     try {
       final repo = await GetIt.instance.getAsync<SeerrRepository>();
       await repo.ensureInitialized();
@@ -2280,23 +2428,64 @@ class ItemDetailViewModel extends ChangeNotifier {
         parentId: itemId,
         fields: 'ProviderIds',
       );
-      final members = _mapItems((data['Items'] as List?) ?? []);
-      final collectionId = await _resolveSeerrCollectionId(
-        repo,
-        boxSetTmdbId: item.tmdbId,
-        members: members,
-      );
-      if (collectionId == null) return;
-      final missing = await _fetchMissingCollectionItems(
+      if (!current()) return;
+      // Membership, not display, so the parental filter stays out of it. A
+      // title it hides is still in the library, and must neither come back as
+      // missing nor be offered for request.
+      final members = [
+        for (final raw in ((data['Items'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>())
+          AggregatedItem(
+            id: raw['Id']?.toString() ?? '',
+            serverId: _serverId ?? _client.baseUrl,
+            rawData: raw,
+          ),
+      ];
+      final collectionId =
+          _boxSetSeerrCollectionId ??
+          await _resolveSeerrCollectionId(
+            repo,
+            boxSetTmdbId: item.tmdbId,
+            members: members,
+          );
+      if (collectionId == null || !current()) return;
+      _boxSetSeerrCollectionId = collectionId;
+      final diff = await _fetchSeerrCollectionDiff(
         repo,
         collectionId,
         members,
       );
-      if (_isDisposed || _item?.id != item.id) return;
-      _missingCollectionItems = missing;
+      if (!current()) return;
+      if (diff == null) {
+        // The box set no longer holds any of it, so what an earlier pass
+        // found is for another collection.
+        _boxSetSeerrCollectionId = null;
+        if (_missingCollectionItems.isEmpty && _seerrCollection == null) return;
+        _missingCollectionItems = const [];
+        _seerrCollection = null;
+        notifyListeners();
+        return;
+      }
+      // The user decides whether Request Collection shows for the parts the
+      // library lacks. A failed lookup leaves it unset, so the next pass, on a
+      // refresh or on coming back to the page, asks again.
+      _seerrUser ??= await _fetchSeerrRequester(repo);
+      if (!current()) return;
+      _missingCollectionItems = _showMissingCollectionItems
+          ? diff.missing
+          : const [];
+      _seerrCollection = diff.lacking;
       notifyListeners();
     } catch (_) {}
   }
+
+  /// Bumped by every box set lookup and by a reload, so only the latest one
+  /// publishes.
+  int _boxSetSeerrLoad = 0;
+
+  /// The TMDB collection the box set resolved to, kept so a refresh doesn't
+  /// probe its members again.
+  int? _boxSetSeerrCollectionId;
 
   /// Seerr's missing-title pass for the parent collections, run after they
   /// are on screen so a slow Seerr server never holds the library rows back.
@@ -2319,11 +2508,13 @@ class ItemDetailViewModel extends ChangeNotifier {
         );
         if (!_isParentCollectionsLoadCurrent(load)) return;
         if (collectionId == null) continue;
-        final missing = await _fetchMissingCollectionItems(
-          repo,
-          collectionId,
-          collection.items,
-        );
+        final missing =
+            (await _fetchSeerrCollectionDiff(
+              repo,
+              collectionId,
+              collection.items,
+            ))?.missing ??
+            const <AggregatedItem>[];
         if (missing.isEmpty) continue;
         if (!_isParentCollectionsLoadCurrent(load)) return;
         _parentCollections = [
@@ -2377,33 +2568,63 @@ class ItemDetailViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// The collection's parts the library lacks, or nothing when the collection
-  /// doesn't actually describe these members. A hand-made box set of
-  /// unrelated films would otherwise adopt whichever franchise its first
+  /// The collection's parts the library lacks, both as cards to show and as
+  /// the collection narrowed to them for a request, or null when the
+  /// collection doesn't actually describe these members. A hand-made box set
+  /// of unrelated films would otherwise adopt whichever franchise its first
   /// member happens to belong to.
-  Future<List<AggregatedItem>> _fetchMissingCollectionItems(
+  Future<({List<AggregatedItem> missing, SeerrCollection lacking})?>
+  _fetchSeerrCollectionDiff(
     SeerrRepository repo,
     int collectionId,
     List<AggregatedItem> members,
   ) async {
     final collection = await repo.getCollectionDetails(collectionId);
+    // Movies only, because a series may share its id with an unrelated part.
     final memberTmdbIds = <String>{
       for (final member in members)
-        if (member.tmdbId case final id?) id,
+        if (member.type == 'Movie')
+          if (member.tmdbId case final id?) id,
     };
     final movieCount = members.where((m) => m.type == 'Movie').length;
     final overlap = collection.parts
         .where((part) => memberTmdbIds.contains(part.id.toString()))
         .length;
     if (!seerrCollectionFits(overlap: overlap, movieCount: movieCount)) {
-      return const [];
+      return null;
     }
-    return seerrMissingCollectionItems(
-      parts: collection.parts,
-      libraryTmdbIds: memberTmdbIds,
-      blockNsfw: GetIt.instance<SeerrPreferences>().blockNsfw,
+    return (
+      missing: seerrMissingCollectionItems(
+        parts: collection.parts,
+        libraryTmdbIds: memberTmdbIds,
+        blockNsfw: GetIt.instance<SeerrPreferences>().blockNsfw,
+      ),
+      lacking: _collectionOf(
+        collection,
+        (part) => !memberTmdbIds.contains(part.id.toString()),
+      ),
     );
   }
+
+  /// [collection] without adult titles while they're blocked. Applied when
+  /// it's read, since the setting may change while the page is open.
+  static SeerrCollection? _withoutBlocked(SeerrCollection? collection) =>
+      collection != null && GetIt.instance<SeerrPreferences>().blockNsfw
+      ? _collectionOf(collection, (part) => !part.isNsfw)
+      : collection;
+
+  /// [collection] with only the parts [keep] lets through.
+  static SeerrCollection _collectionOf(
+    SeerrCollection collection,
+    bool Function(SeerrDiscoverItem part) keep,
+  ) => SeerrCollection(
+    id: collection.id,
+    name: collection.name,
+    overview: collection.overview,
+    posterPath: collection.posterPath,
+    backdropPath: collection.backdropPath,
+    parts: collection.parts.where(keep).toList(),
+  );
 
   /// Puts [_flattenedIds] in place, either from a saved order or by scanning
   /// the collection, then starts the first page.

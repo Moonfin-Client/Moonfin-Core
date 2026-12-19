@@ -16,8 +16,10 @@ import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
+import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/screens/detail/detail_buttons.dart';
 import 'package:moonfin/preference/preference_constants.dart'
     show DesktopUiScale, RecommendationSystemSource;
 import 'package:moonfin/preference/seerr_preferences.dart';
@@ -55,6 +57,31 @@ class _PlaybackManager extends Mock implements PlaybackManager {}
 class _OfflineRepository extends Mock implements OfflineRepository {}
 
 class _QueueService extends Mock implements QueueService {}
+
+class _SeerrViewModel extends Mock implements SeerrMediaDetailViewModel {}
+
+/// A movie Seerr files under a collection, with its lookups handed in directly.
+class _SagaViewModel extends ItemDetailViewModel {
+  _SagaViewModel({
+    required super.itemId,
+    required super.client,
+    required super.mutations,
+    required super.mdbListRepository,
+    required super.tmdbRepository,
+    required this.seerr,
+    required this.movieSeerrCollection,
+    required this.isSeerrOnly,
+  });
+
+  @override
+  final SeerrMediaDetailViewModel seerr;
+
+  @override
+  final SeerrCollection movieSeerrCollection;
+
+  @override
+  final bool isSeerrOnly;
+}
 
 /// Answers every recommendation lookup with [items], the way the TMDb
 /// Similarity source hands back titles from Seerr.
@@ -577,6 +604,102 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('A useful detail overview'), findsNothing);
     expect(find.text('MOVIE TITLE'), findsOneWidget);
+  });
+
+  ItemDetailViewModel sagaMovie({required bool seerrOnly}) {
+    final plugin = GetIt.instance<PluginSyncService>();
+    when(() => plugin.seerrAvailable).thenReturn(true);
+    final seerr = _SeerrViewModel();
+    when(() => seerr.state).thenReturn(
+      const SeerrMediaDetailState(
+        movie: SeerrMovieDetails(id: 1, title: 'Movie title'),
+        currentUser: SeerrUser(id: 1, permissions: SeerrPermission.admin),
+      ),
+    );
+    when(() => seerr.relatedLoadComplete).thenReturn(true);
+    when(() => seerr.canRequest).thenReturn(true);
+    when(() => seerr.canRequest4k).thenReturn(false);
+    when(() => seerr.canRequestAdvanced).thenReturn(false);
+    when(() => seerr.canManageRequests).thenReturn(false);
+    when(() => seerr.canReportIssue).thenReturn(false);
+    viewModel('Movie');
+    return _SagaViewModel(
+      itemId: 'item-1',
+      client: client,
+      mutations: ItemMutationRepository(client),
+      mdbListRepository: MdbListRepository(client, TmdbRepository(client)),
+      tmdbRepository: TmdbRepository(client),
+      seerr: seerr,
+      isSeerrOnly: seerrOnly,
+      movieSeerrCollection: const SeerrCollection(
+        id: 10,
+        name: 'The Saga',
+        parts: [
+          SeerrDiscoverItem(id: 1, mediaType: 'movie', title: 'One'),
+          SeerrDiscoverItem(id: 2, mediaType: 'movie', title: 'Two'),
+        ],
+      ),
+    );
+  }
+
+  group("a movie's Seerr collection on a desktop", () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+
+    testWidgets('the Collection tab leads with the request for all of it', (
+      tester,
+    ) async {
+      final vm = sagaMovie(seerrOnly: true);
+      await pumpContent(tester, vm);
+      await tester.pump();
+
+      // Elsewhere only the movie's own request shows.
+      expect(find.text('Request'), findsOneWidget);
+      expect(find.text('Request Collection'), findsNothing);
+      expect(find.byIcon(Icons.library_add_outlined), findsNothing);
+
+      await tester.tap(find.text('Collection'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Request Collection'), findsOneWidget);
+      expect(find.text('Request'), findsNothing);
+      expect(find.byIcon(Icons.library_add_outlined), findsNothing);
+      // The tab is the collection already, so nothing leads to it.
+      expect(find.text('View Collection'), findsNothing);
+    });
+
+    testWidgets('a library movie asks for its collection from the tab too', (
+      tester,
+    ) async {
+      const size = Size(960, 700);
+      await pumpContent(tester, sagaMovie(seerrOnly: false), size: size);
+      await tester.pump();
+      expect(find.text('Request Collection'), findsNothing);
+
+      await tester.tap(find.text('Collection'));
+      await tester.pump(const Duration(milliseconds: 600));
+      final request = find.text('Request Collection');
+      expect(request, findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect((Offset.zero & size).contains(tester.getCenter(request)), isTrue);
+    });
+
+    testWidgets('hiding Request hides the collection request too', (
+      tester,
+    ) async {
+      await prefs.set(
+        detailButtonLayout.hiddenPreference,
+        DetailButton.seerrRequest.id,
+      );
+      await pumpContent(tester, sagaMovie(seerrOnly: true));
+      await tester.pump();
+
+      await tester.tap(find.text('Collection'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Request Collection'), findsNothing);
+    });
   });
 
   testWidgets('the Details tab names the file', (tester) async {

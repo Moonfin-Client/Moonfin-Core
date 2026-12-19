@@ -565,6 +565,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       maxVisibleButtonsOverride: auto && landscape ? 6 : null,
       actionsExpanded: widget.actionsExpanded,
       onActionsExpandedChanged: widget.onActionsExpandedChanged,
+      linksSeerrCollection: true,
       omitTrackButtons: true,
       omitDownloads: true,
       labelsUnderCircles: landscape,
