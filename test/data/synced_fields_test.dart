@@ -44,6 +44,7 @@ void main() {
     'autoDownloadEnabled',
     'autoDownloadKeepUnwatched',
     'autoplayNextEpisode',
+    'onEpisodeCompletion',
     'browsingBlur',
     'cardFocusExpansion',
     'cinemaModeEnabled',

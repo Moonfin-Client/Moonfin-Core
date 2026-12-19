@@ -9,6 +9,7 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/audio_capability_profile.dart';
 import '../../../playback/device_profile_builder.dart';
+import '../../../playback/episode_completion_navigation.dart';
 import '../../../playback/external_player_policy.dart';
 import '../../../playback/external_player_service.dart';
 import '../../../preference/preference_constants.dart';
@@ -31,6 +32,8 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
   bool _running = false;
   bool _finishing = false;
   bool _handoffToInternalPlayer = false;
+  AggregatedItem? _completionFinishedEpisode;
+  AggregatedItem? _completionNextEpisode;
   String _status = 'Preparing external playback...';
   String _playerLabel = 'External player';
 
@@ -264,6 +267,22 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           break;
         }
 
+        if (currentItem.type == 'Episode' &&
+            !_prefs.get(UserPreferences.autoplayNextEpisode)) {
+          final completionNext = resolveEpisodeCompletionTarget(
+            autoplayNextEpisode: false,
+            behavior: _prefs.get(UserPreferences.onEpisodeCompletion),
+            currentItem: currentItem,
+            nextItem: _manager.queueService.peekNext,
+            completed: launchResult.completed,
+          );
+          _completionFinishedEpisode = completionNext != null
+              ? currentItem
+              : null;
+          _completionNextEpisode = completionNext;
+          break;
+        }
+
         _manager.forgetMediaSource();
         final hasNext = _manager.queueService.next();
         if (!hasNext) {
@@ -339,6 +358,15 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
 
     await _manager.stop(userInitiated: false);
     if (!mounted) return;
+
+    if (_completionNextEpisode != null) {
+      exitPlayerRoute(
+        context,
+        finishedEpisode: _completionFinishedEpisode,
+        nextEpisode: _completionNextEpisode,
+      );
+      return;
+    }
 
     context.popOrHome();
   }
