@@ -136,6 +136,31 @@ if(EXISTS "${PRISMATIC_FFI_LIB}")
   install(FILES "${PRISMATIC_FFI_LIB}"
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
+  # The engine looks for its own FFmpeg next to itself, so ship the libraries
+  # it loads under the names it asks for.
+  if(DEFINED ENV{PRISMATIC_FFMPEG_PREFIX})
+    set(PRISMATIC_FFMPEG_LIB_DIR "$ENV{PRISMATIC_FFMPEG_PREFIX}/lib")
+  else()
+    set(PRISMATIC_FFMPEG_LIB_DIR
+      "${CMAKE_CURRENT_SOURCE_DIR}/../../ffmpeg-prismatic/lib")
+  endif()
+  foreach(ffmpeg_library avutil swresample swscale avcodec avformat)
+    file(GLOB ffmpeg_sonames
+      "${PRISMATIC_FFMPEG_LIB_DIR}/lib${ffmpeg_library}_prismatic.so.*")
+    list(FILTER ffmpeg_sonames INCLUDE REGEX "\\.so\\.[0-9]+$")
+    if(NOT ffmpeg_sonames)
+      message(WARNING
+        "lib${ffmpeg_library}_prismatic not found in ${PRISMATIC_FFMPEG_LIB_DIR}, the Prismatic Engine backend will report unavailable at runtime")
+    endif()
+    foreach(ffmpeg_soname ${ffmpeg_sonames})
+      get_filename_component(ffmpeg_file "${ffmpeg_soname}" REALPATH)
+      get_filename_component(ffmpeg_name "${ffmpeg_soname}" NAME)
+      install(FILES "${ffmpeg_file}"
+        DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+        RENAME "${ffmpeg_name}"
+        COMPONENT Runtime)
+    endforeach()
+  endforeach()
 else()
   message(WARNING
     "libprismatic_ffi.so not found at ${PRISMATIC_FFI_LIB}, the Prismatic Engine backend will report unavailable at runtime")
