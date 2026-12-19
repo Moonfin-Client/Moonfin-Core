@@ -182,9 +182,10 @@ class MakdSlideIn extends StatelessWidget {
     child: child,
     builder: (context, t, child) {
       final faded = Opacity(opacity: 0.7 + 0.3 * t, child: child);
-      if (!blur || t >= 1) return faded;
+      if (!blur) return faded;
       final sigma = 8 * (1 - t);
       return ImageFiltered(
+        enabled: t < 1,
         imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: faded,
       );
