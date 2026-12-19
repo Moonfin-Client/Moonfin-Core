@@ -466,6 +466,11 @@ class PlatformDetection {
   /// no compile-time one.
   static bool get supportsNativeHdrWindow => isWindows || isLinuxWayland;
 
+  /// Whether video can sit under the Flutter view, which then has to stay
+  /// clear over it: the native HDR window, or on macOS the Prismatic
+  /// engine's layer.
+  static bool get videoUnderView => supportsNativeHdrWindow || isMacOS;
+
   /// Apple platforms use the shared AVPlayer-based preview/theme channels
   /// (`moonfin/appletv_preview`, `moonfin/appletv_theme_music`) instead of a
   /// media_kit Player for inline trailers, home-row previews and theme music.
