@@ -109,6 +109,40 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# Put the engine library and the FFmpeg libraries it loads next to the
+# executable, where the Dart binding and Windows look for them by name.
+if(DEFINED ENV{CARGO_TARGET_DIR})
+  file(TO_CMAKE_PATH "$ENV{CARGO_TARGET_DIR}" PRISMATIC_TARGET_DIR)
+else()
+  set(PRISMATIC_TARGET_DIR
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../Prismatic-Engine/target")
+endif()
+if(DEFINED ENV{PRISMATIC_FFMPEG_PREFIX})
+  file(TO_CMAKE_PATH "$ENV{PRISMATIC_FFMPEG_PREFIX}/bin" PRISMATIC_FFMPEG_BIN_DIR)
+else()
+  set(PRISMATIC_FFMPEG_BIN_DIR
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../ffmpeg-prismatic/x64/bin")
+endif()
+set(PRISMATIC_FFI_LIB
+  "${PRISMATIC_TARGET_DIR}/$<IF:$<CONFIG:Debug>,debug,release>/prismatic_ffi.dll")
+install(CODE "
+  if(EXISTS \"${PRISMATIC_FFI_LIB}\")
+    file(INSTALL \"${PRISMATIC_FFI_LIB}\" DESTINATION \"${INSTALL_BUNDLE_LIB_DIR}\")
+    foreach(ffmpeg_library avutil swresample swscale avcodec avformat)
+      file(GLOB ffmpeg_dll
+        \"${PRISMATIC_FFMPEG_BIN_DIR}/\${ffmpeg_library}_prismatic-*.dll\")
+      if(NOT ffmpeg_dll)
+        message(WARNING
+          \"\${ffmpeg_library}_prismatic not found in ${PRISMATIC_FFMPEG_BIN_DIR}, the Prismatic Engine backend will report unavailable at runtime\")
+      endif()
+      file(INSTALL \${ffmpeg_dll} DESTINATION \"${INSTALL_BUNDLE_LIB_DIR}\")
+    endforeach()
+  else()
+    message(WARNING
+      \"prismatic_ffi.dll not found at ${PRISMATIC_FFI_LIB}, the Prismatic Engine backend will report unavailable at runtime\")
+  endif()
+  " COMPONENT Runtime)
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

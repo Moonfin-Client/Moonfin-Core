@@ -71,6 +71,9 @@ class PlatformDetection {
   /// app's passthrough settings don't apply there.
   static bool get systemDecidesPassthrough => isApple || isAppleTV;
 
+  /// The platforms the app ships the Prismatic Engine on.
+  static bool get offersPrismaticEngine => isLinux || isWindows;
+
   static bool get isTV {
     if (isAppleTV || isForcedTv) {
       return true;

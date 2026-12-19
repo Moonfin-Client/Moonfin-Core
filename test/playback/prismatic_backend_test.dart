@@ -407,7 +407,11 @@ void main() {
     addTearDown(backend.dispose);
     await backend.play({'url': 'file:///media/pulse.mp4', 'autoPlay': true});
     expect(api.lastSource, isA<LocalMediaSource>());
-    expect((api.lastSource! as LocalMediaSource).path, '/media/pulse.mp4');
+    // Windows writes the same path with backslashes.
+    expect(
+      (api.lastSource! as LocalMediaSource).path,
+      Uri.file('/media/pulse.mp4').toFilePath(),
+    );
     expect(api.lastTexture, 111);
     expect(api.lastPush, 222);
     expect(backend.texture.value?.id, 7);

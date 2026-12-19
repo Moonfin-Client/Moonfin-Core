@@ -37,7 +37,7 @@ class _VideoPlaybackScreen extends StatelessWidget {
                       l10n.settingsPlaybackEnginePrismaticBeta,
                   },
                 ),
-              if (PlatformDetection.isLinux)
+              if (PlatformDetection.offersPrismaticEngine)
                 EnumPreferenceTile<PlaybackEnginePreference>(
                   preference: UserPreferences.playbackEnginePreference,
                   title: l10n.settingsPlaybackEngineLinux,
