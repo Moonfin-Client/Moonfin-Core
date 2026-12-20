@@ -6,6 +6,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/settings/preference_tiles.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Holding Left or Right on a slider repeats about 20 times a second. Each step
@@ -21,6 +22,7 @@ void main() {
   late int changeEnds;
 
   setUp(() async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
     SharedPreferences.setMockInitialValues(const <String, Object>{});
     store = PreferenceStore();
     await store.init();
@@ -30,7 +32,10 @@ void main() {
     changeEnds = 0;
   });
 
-  tearDown(() => GetIt.instance.reset());
+  tearDown(() {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
+    return GetIt.instance.reset();
+  });
 
   Future<void> pumpTiles(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -102,6 +107,35 @@ void main() {
 
     await simulateKeyDownEvent(LogicalKeyboardKey.arrowRight);
     await simulateKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    final otherTile = tester
+        .widgetList<Focus>(
+          find.ancestor(of: find.text('Other'), matching: find.byType(Focus)),
+        )
+        .map((f) => f.focusNode)
+        .firstWhere((n) => n?.debugLabel == 'SliderPrefTileOuter');
+    expect(otherTile!.hasPrimaryFocus, isTrue);
+    expect(changeEnds, 1);
+
+    await simulateKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    await simulateKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(changeEnds, 1);
+  });
+
+  testWidgets('another key coming up during a hold does not end it', (
+    tester,
+  ) async {
+    await pumpTiles(tester);
+
+    await simulateKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    await simulateKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await simulateKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await simulateKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(changeEnds, 0);
+
+    await simulateKeyUpEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump();
     expect(changeEnds, 1);
   });

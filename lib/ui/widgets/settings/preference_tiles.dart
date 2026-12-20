@@ -902,7 +902,10 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (!widget.enabled) return KeyEventResult.ignored;
     if (event is KeyUpEvent) {
-      _endPendingChange();
+      if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
+          event.logicalKey == LogicalKeyboardKey.arrowRight) {
+        _endPendingChange();
+      }
       return KeyEventResult.ignored;
     }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
