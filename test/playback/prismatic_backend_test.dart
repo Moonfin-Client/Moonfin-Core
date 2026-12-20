@@ -419,18 +419,6 @@ void main() {
         reason: playMethod.name,
       );
     }
-    setClientCertificates([
-      const ClientCertificateMaterial(
-        host: 'locked.test',
-        chainPem: '',
-        keyPem: '',
-      ),
-    ]);
-    addTearDown(() => setClientCertificates(const []));
-    expect(
-      PrismaticBackend.canPlay(resolution(url: 'https://locked.test/x.mp4')),
-      isFalse,
-    );
     for (final range in [
       'HDR10',
       'HDR10Plus',
@@ -889,12 +877,20 @@ void main() {
     expect(backend.isPlaying, isFalse);
   });
 
-  test('play opens a server stream with its headers and trust setting', () async {
+  test('play opens a server stream with its headers, trust setting and certificate', () async {
     gAllowSelfSignedCertificates = true;
     gIsOwnServerHost = (host) => host == 'own.test';
+    setClientCertificates([
+      const ClientCertificateMaterial(
+        host: 'own.test',
+        chainPem: 'chain',
+        keyPem: 'key',
+      ),
+    ]);
     addTearDown(() {
       gAllowSelfSignedCertificates = false;
       gIsOwnServerHost = (_) => false;
+      setClientCertificates(const []);
     });
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
@@ -910,11 +906,14 @@ void main() {
     expect(own.url, 'https://own.test/Videos/1/stream.mkv');
     expect(own.headers, {'Authorization': 'token'});
     expect(own.allowUntrusted, isTrue);
+    expect(own.clientCertificate, (chain: 'chain', key: 'key'));
     expect(backend.position, const Duration(seconds: 600));
     expect(backend.nativelyHandlesStartPosition, isTrue);
 
     await backend.play({'url': 'https://other.test/x.mkv'});
-    expect((api.lastSource! as HttpMediaSource).allowUntrusted, isFalse);
+    final other = api.lastSource! as HttpMediaSource;
+    expect(other.allowUntrusted, isFalse);
+    expect(other.clientCertificate, isNull);
   });
 
   test('a refused stream carries on with renewed credentials', () async {

@@ -373,9 +373,7 @@ class PrismaticBackend
         uri?.path.toLowerCase().endsWith('.m3u8') != true) {
       return 'not direct play';
     }
-    if (!_isRemote(url)) return null;
-    if (uri == null) return 'unreadable address';
-    if (clientCertificateFor(uri.host) != null) return 'client certificate';
+    if (_isRemote(url) && uri == null) return 'unreadable address';
     return null;
   }
 
@@ -534,15 +532,19 @@ class PrismaticBackend
       ? _httpSource(url, headers)
       : LocalMediaSource(_localPath(url));
 
-  HttpMediaSource _httpSource(String url, Map<String, String> headers) =>
-      HttpMediaSource(
-        url,
-        headers: headers,
-        allowUntrusted: acceptsUntrustedCertificate(
-          Uri.tryParse(url)?.host ?? '',
-        ),
-        onExpired: _renewSource,
-      );
+  HttpMediaSource _httpSource(String url, Map<String, String> headers) {
+    final host = Uri.tryParse(url)?.host ?? '';
+    final certificate = clientCertificateFor(host);
+    return HttpMediaSource(
+      url,
+      headers: headers,
+      allowUntrusted: acceptsUntrustedCertificate(host),
+      clientCertificate: certificate == null
+          ? null
+          : (chain: certificate.chainPem, key: certificate.keyPem),
+      onExpired: _renewSource,
+    );
+  }
 
   /// Answers the engine when the server refuses the stream. The app is asked
   /// to renew the credentials unless it already handed over newer ones.
