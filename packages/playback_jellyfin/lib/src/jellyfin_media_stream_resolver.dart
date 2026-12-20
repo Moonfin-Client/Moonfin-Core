@@ -209,11 +209,15 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
             source.defaultAudioStreamIndex,
           )
         : null;
+    final recordingInProgress =
+        MediaStreamResolver.isRecordingInProgress(mediaItem);
 
     return StreamResolutionResult(
       streamUrl: url,
       mediaSourceId: source.id,
       liveStreamId: source.liveStreamId,
+      isLive:
+          MediaStreamResolver.isLiveTvItem(mediaItem) || recordingInProgress,
       playSessionId: info.playSessionId,
       requestHeaders: requestHeaders,
       playMethod: playMethod,
@@ -233,7 +237,7 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
       sourceBitrate: source.bitrate,
       // Jellyfin streams a recording it's still writing as a growing HLS
       // playlist with no length of its own.
-      declaredDuration: MediaStreamResolver.isRecordingInProgress(mediaItem)
+      declaredDuration: recordingInProgress
           ? MediaStreamResolver.recordingLength(mediaItem)
           : null,
     );

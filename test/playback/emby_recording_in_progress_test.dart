@@ -88,6 +88,7 @@ void main() {
         '?api_key=token',
       );
       expect(result.playMethod, StreamPlayMethod.directStream);
+      expect(result.isLive, isTrue);
       expect(
         result.declaredDuration,
         DateTime.utc(2026, 11, 28, 16)
@@ -104,6 +105,7 @@ void main() {
 
       expect(result.streamUrl, contains('/original.mpegts'));
       expect(result.declaredDuration, isNull);
+      expect(result.isLive, isTrue);
     });
   });
 }

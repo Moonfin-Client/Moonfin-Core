@@ -189,6 +189,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       streamUrl: url,
       mediaSourceId: source.id,
       liveStreamId: source.liveStreamId,
+      isLive: liveHls,
       playSessionId: playbackInfo.playSessionId,
       playMethod: playMethod,
       container: source.container,

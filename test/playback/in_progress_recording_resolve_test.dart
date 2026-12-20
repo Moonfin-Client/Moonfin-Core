@@ -106,5 +106,20 @@ void main() {
       result.declaredDuration,
       const Duration(hours: 1, minutes: 50, seconds: 58),
     );
+    expect(result.isLive, isTrue);
+  });
+
+  test('a channel counts as live without a live stream id', () async {
+    final resolver = JellyfinMediaStreamResolver(
+      _FakeClient(_RecordingPlaybackApi()),
+    );
+
+    final result = await resolver.resolve(<String, dynamic>{
+      'Id': 'ch1',
+      'Type': 'TvChannel',
+    });
+
+    expect(result.liveStreamId, isNull);
+    expect(result.isLive, isTrue);
   });
 }

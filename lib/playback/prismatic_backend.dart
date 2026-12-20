@@ -359,10 +359,7 @@ class PrismaticBackend
   /// playback information. Null when it can play it.
   static String? refusal(StreamResolutionResult resolution) {
     if (resolution.mediaType.toLowerCase() != 'video') return 'not video';
-    // A recording that's still being written grows as a channel does.
-    if (resolution.isLive || resolution.declaredDuration != null) {
-      return 'live stream';
-    }
+    if (resolution.isLive) return 'live stream';
     final url = resolution.streamUrl;
     final uri = Uri.tryParse(url);
     // The server makes it as it plays, so only a playlist or the server itself

@@ -386,7 +386,6 @@ void main() {
       String? liveStreamId,
       bool isLive = false,
       bool seeksThroughServer = false,
-      Duration? declaredDuration,
       List<Map<String, dynamic>> mediaStreams = const [],
       List<ExternalSubtitle> externalSubtitles = const [],
     }) => StreamResolutionResult(
@@ -398,7 +397,6 @@ void main() {
       liveStreamId: liveStreamId,
       isLive: isLive,
       seeksThroughServer: seeksThroughServer,
-      declaredDuration: declaredDuration,
       mediaStreams: mediaStreams,
       externalSubtitles: externalSubtitles,
     );
@@ -468,8 +466,6 @@ void main() {
     for (final live in [
       resolution(liveStreamId: 'live1'),
       resolution(url: playlist, isLive: true),
-      // A recording that's still running.
-      resolution(url: playlist, declaredDuration: const Duration(hours: 1)),
     ]) {
       expect(PrismaticBackend.refusal(live), 'live stream');
     }

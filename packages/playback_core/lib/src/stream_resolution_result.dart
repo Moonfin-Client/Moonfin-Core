@@ -35,8 +35,8 @@ class StreamResolutionResult {
   final String mediaSourceId;
   final String? liveStreamId;
 
-  /// Whether this is a live channel. Plex has no live stream id to tell by,
-  /// so its resolver says so itself.
+  /// Whether this is a live channel or a recording that's still being
+  /// written. A live stream id marks one, and resolvers mark the rest.
   final bool isLive;
   final String? playSessionId;
   final Map<String, String> requestHeaders;
