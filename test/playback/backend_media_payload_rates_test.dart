@@ -216,6 +216,23 @@ void main() {
     },
   );
 
+  test('the shape is only sent for stretched video, the rotation always', () async {
+    final stretched = await _payloadFor(<String, dynamic>{
+      'IsAnamorphic': true,
+      'AspectRatio': '16:9',
+      'Rotation': -90,
+    });
+    expect(stretched['videoAspectRatio'], '16:9');
+    expect(stretched['videoRotation'], -90);
+
+    final plain = await _payloadFor(<String, dynamic>{
+      'IsAnamorphic': false,
+      'AspectRatio': '2.40:1',
+    });
+    expect(plain.containsKey('videoAspectRatio'), isFalse);
+    expect(plain.containsKey('videoRotation'), isFalse);
+  });
+
   test('missing interlace metadata stays unknown', () async {
     final payload = await _payloadFor(<String, dynamic>{
       'RealFrameRate': 29.97,

@@ -1203,6 +1203,10 @@ class PlaybackManager implements AudioOwnable {
         'videoWidth': videoStream['Width'],
       if (videoStream != null && videoStream['Height'] is int)
         'videoHeight': videoStream['Height'],
+      if (videoStream != null && videoStream['IsAnamorphic'] == true)
+        'videoAspectRatio': videoStream['AspectRatio'],
+      if (videoStream != null && videoStream['Rotation'] is int)
+        'videoRotation': videoStream['Rotation'],
       if (headers.isNotEmpty) 'headers': headers,
       if (hybridAudioUrl != null && hybridAudioUrl.isNotEmpty)
         'hybridAudioUrl': hybridAudioUrl,

@@ -338,6 +338,26 @@ class PrismaticBackend
   @override
   bool canOpen(StreamResolutionResult resolution) => canPlay(resolution);
 
+  /// The size the engine shows the picture at, which is upright and has
+  /// square pixels. The server gives the size it's stored at.
+  static Size _shownSize(Map payload) {
+    final width = payload['videoWidth'];
+    final height = payload['videoHeight'];
+    if (width is! int || height is! int || width <= 0 || height <= 0) {
+      return const Size(16, 9);
+    }
+    var size = Size(width.toDouble(), height.toDouble());
+    final shape = '${payload['videoAspectRatio']}'.split(':');
+    if (shape.map(double.tryParse).toList() case [
+      final across?,
+      final down?,
+    ] when across > 0 && down > 0) {
+      size = Size(size.height * across / down, size.height);
+    }
+    final rotation = payload['videoRotation'];
+    return rotation is int && rotation.abs() % 180 == 90 ? size.flipped : size;
+  }
+
   static bool _isRemote(String url) =>
       url.startsWith('http://') || url.startsWith('https://');
 
@@ -371,16 +391,9 @@ class PrismaticBackend
     final handle = windowsCame == null && window == null
         ? await PrismaticTexture.register()
         : null;
-    final width = payload['videoWidth'];
-    final height = payload['videoHeight'];
     texture.value = handle == null
         ? null
-        : (
-            id: handle.id,
-            size: width is int && height is int && width > 0 && height > 0
-                ? Size(width.toDouble(), height.toDouble())
-                : const Size(16, 9),
-          );
+        : (id: handle.id, size: _shownSize(payload));
     if (window == null) {
       _leaveUnderlay();
     } else {

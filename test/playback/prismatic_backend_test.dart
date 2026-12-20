@@ -781,6 +781,18 @@ void main() {
     await tester.pump();
     expect(tester.getRect(find.byType(Texture)).size, const Size(800, 450));
 
+    // A widescreen DVD, then a phone clip shown upright.
+    await play({
+      'videoWidth': 720,
+      'videoHeight': 576,
+      'videoAspectRatio': '16:9',
+    });
+    await tester.pump();
+    expect(tester.getRect(find.byType(Texture)).size, const Size(800, 450));
+    await play({'videoWidth': 1600, 'videoHeight': 900, 'videoRotation': -90});
+    await tester.pump();
+    expect(tester.getRect(find.byType(Texture)).size, const Size(253.125, 450));
+
     await tester.pumpWidget(home);
     await tester.tap(find.text('Home'));
     expect(taps, 1);
