@@ -14949,5 +14949,13 @@
     "showLiveTvButton": "Mostrar botón de TV en Directo",
     "@showLiveTvButton": {
         "description": "Setting for showing live TV button"
+    },
+    "showSeerrAvailabilityBadges": "Mostrar insignias de disponibilidad de Seerr",
+    "@showSeerrAvailabilityBadges": {
+        "description": "Setting title for showing Seerr availability badges on posters across the app"
+    },
+    "showSeerrAvailabilityBadgesDescription": "Muestra el estado de Seerr en los carteles y las temporadas en toda la aplicación",
+    "@showSeerrAvailabilityBadgesDescription": {
+        "description": "Setting description for showing Seerr availability badges on posters across the app"
     }
 }
