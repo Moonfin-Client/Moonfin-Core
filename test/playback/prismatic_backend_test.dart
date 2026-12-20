@@ -95,6 +95,7 @@ class _FakeEngineApi implements EngineApi {
     lastSource = source;
     _selectedTrack = audioTrack;
     _paused = false;
+    _rate = 1.0;
     _positionUs = startUs;
     return _nextMedia++;
   }
@@ -1209,6 +1210,17 @@ void main() {
     await backend.setPlaybackSpeed(0);
     expect(backend.playbackSpeed, 1.0);
     expect(api.rate, 1.0);
+  });
+
+  test('playback speed stays for the next file', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.setPlaybackSpeed(5);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.rate, 5);
+    await backend.setPlaybackSpeed(2);
+    await backend.play({'url': '/media/next.mp4'});
+    expect(api.rate, 2);
   });
 
   test('an embedded subtitle track is picked by its place', () async {

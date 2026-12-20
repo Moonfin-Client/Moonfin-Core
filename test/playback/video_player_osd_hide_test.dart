@@ -22,6 +22,7 @@ import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
 import 'package:moonfin/playback/playback_lifecycle_handler.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/osd_buttons.dart';
@@ -400,6 +401,26 @@ void main() {
     expect(find.byType(VideoQueuePanel), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('an Apple device goes past 2x with the Prismatic engine alone', (
+    tester,
+  ) async {
+    manager.state.setPlaybackSpeed(2);
+    await mountPlayer(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.period);
+    await tester.pumpAndSettle();
+    expect(manager.speeds, isEmpty);
+    manager.setBackend(
+      PrismaticBackend(
+        GetIt.instance<UserPreferences>(),
+        ({bool useProgressiveTranscode = false}) => const {},
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.period);
+    await tester.pumpAndSettle();
+    expect(manager.speeds, [2.5]);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('the queue button shows for a playlist and follows its switch', (
     tester,

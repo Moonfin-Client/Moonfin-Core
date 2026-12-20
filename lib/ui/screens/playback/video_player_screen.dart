@@ -7952,7 +7952,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   /// Apple's engine holds video at 2x, since AVPlayer gets unstable past it.
-  late final List<double> _speedSteps = [
+  /// The Prismatic engine plays every step on every platform.
+  List<double> get _speedSteps => [
     0.5,
     0.75,
     1.0,
@@ -7960,7 +7961,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     1.5,
     1.75,
     2.0,
-    if (!PlatformDetection.isApple && !PlatformDetection.isAppleTV) ...[
+    if (_activePrismaticBackend != null ||
+        (!PlatformDetection.isApple && !PlatformDetection.isAppleTV)) ...[
       2.5,
       3.0,
       3.5,
@@ -7972,16 +7974,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// Nudges the playback speed one step along the same ladder the speed
   /// picker offers, from whichever step sits nearest the current speed.
   void _stepPlaybackSpeed(int direction) {
+    final steps = _speedSteps;
     final current = _state.playbackSpeed;
     var nearest = 0;
-    for (var i = 1; i < _speedSteps.length; i++) {
-      if ((current - _speedSteps[i]).abs() <
-          (current - _speedSteps[nearest]).abs()) {
+    for (var i = 1; i < steps.length; i++) {
+      if ((current - steps[i]).abs() < (current - steps[nearest]).abs()) {
         nearest = i;
       }
     }
-    final target = (nearest + direction).clamp(0, _speedSteps.length - 1);
-    final speed = _speedSteps[target];
+    final target = (nearest + direction).clamp(0, steps.length - 1);
+    final speed = steps[target];
     if ((current - speed).abs() < 0.001) return;
     unawaited(() async {
       final changed = await _runSinglePlayerMutation(
@@ -8041,10 +8043,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   void _showSpeedSelector() {
     final l10n = AppLocalizations.of(context);
-    final options = _speedSteps
-        .map((s) => TrackOption(label: '${s}x'))
-        .toList();
-    final currentIdx = _speedSteps.indexWhere(
+    final steps = _speedSteps;
+    final options = steps.map((s) => TrackOption(label: '${s}x')).toList();
+    final currentIdx = steps.indexWhere(
       (s) => (_state.playbackSpeed - s).abs() < 0.001,
     );
     unawaited(() async {
@@ -8055,7 +8056,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         selectedIndex: currentIdx >= 0 ? currentIdx : null,
       );
       if (result == null || !mounted) return;
-      final speed = _speedSteps[result];
+      final speed = steps[result];
       final changed = await _runSinglePlayerMutation(
         'speed_$speed',
         () async => _manager.setPlaybackSpeed(speed),

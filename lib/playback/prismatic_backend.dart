@@ -481,6 +481,7 @@ class PrismaticBackend
     _passingThrough = false;
     _writeAudioDelay(engine);
     _writeVolume(engine);
+    engine.setRate(_rate);
     // A stereo mix wins over the channel limit, and a limit of 0 means none.
     engine.setAudioChannels(
       _prefs.get(UserPreferences.downmixToStereo)
@@ -576,7 +577,6 @@ class PrismaticBackend
     _freshSource = null;
     _renewal = null;
     _lastPlaying = false;
-    _rate = 1.0;
     _hasCaptions = false;
   }
 
@@ -809,10 +809,10 @@ class PrismaticBackend
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {
+    _rate = speed <= 0 ? 1.0 : speed;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
-    engine.setRate(speed);
-    _rate = speed <= 0 ? 1.0 : speed;
+    engine.setRate(_rate);
   }
 
   @override
