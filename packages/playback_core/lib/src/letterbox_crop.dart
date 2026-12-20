@@ -4,8 +4,9 @@
 /// baked into a 16:9 file stay. A [LetterboxCropper] finds those bars and
 /// removes them; the player can then fill the cropped picture.
 ///
-/// Shipping implementations: desktop libmpv (`cropdetect` → `vf crop`) and
-/// Android Media3 (PixelCopy scan → layout zoom into the crop).
+/// Shipping implementations: desktop libmpv (`cropdetect` feeding `vf crop`),
+/// Android Media3 (a PixelCopy scan, then a layout zoom into the crop) and the
+/// Prismatic Engine on Windows, which finds the bars and crops them itself.
 /// Other engines return [UnsupportedLetterboxCropper] until they grow a
 /// detector and a crop path.
 library;

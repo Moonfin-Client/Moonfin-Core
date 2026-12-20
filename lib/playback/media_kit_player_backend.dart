@@ -1265,10 +1265,7 @@ class MediaKitPlayerBackend extends PlayerBackend
         ));
       }
     }
-    unawaited(() async {
-      await _configureLetterboxCropper();
-      await _letterboxCropper.onSourceOpened(media.uri);
-    }());
+    unawaited(startLetterboxCropper(_letterboxCropper, _prefs, media.uri));
   }
 
   /// Gives mpv its own D3D11 window for every video: HDR reaches the screen
@@ -2355,20 +2352,12 @@ class MediaKitPlayerBackend extends PlayerBackend
     return ((width * scale).round(), (height * scale).round());
   }
 
-  Future<void> _configureLetterboxCropper() async {
-    final seconds = _prefs.get(UserPreferences.cropBlackBarsIntervalSeconds);
-    await _letterboxCropper.setRecropInterval(Duration(seconds: seconds));
-    await _letterboxCropper.setEnabled(
-      _prefs.get(UserPreferences.cropBlackBars),
-    );
-  }
-
   void _onPreferencesChanged() {
     if (_isDisposed) {
       return;
     }
 
-    unawaited(_configureLetterboxCropper());
+    unawaited(configureLetterboxCropper(_letterboxCropper, _prefs));
     // The player shows a changed saved delay right away, so apply it now too.
     if (audioDelayBaseSeconds != _appliedAudioDelayBaseSeconds) {
       unawaited(_applyAudioDelay());

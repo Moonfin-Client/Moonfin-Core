@@ -79,7 +79,8 @@ class Media3LetterboxCrop {
   }
 }
 
-/// Native detect/apply surface the Android TV cropper needs.
+/// What the cropper needs from a player that can look for bars in one picture
+/// and show only a part of it.
 abstract class Media3LetterboxHost {
   Future<Map<String, int>?> detectLetterbox();
   Future<void> setLetterboxCrop(LetterboxCropRect? rect);
@@ -102,9 +103,14 @@ class Media3LetterboxCropper extends LetterboxCropper {
     this.sampleCount = Media3LetterboxCrop.sampleCount,
     this.sampleGap = Media3LetterboxCrop.sampleGap,
     this.windowboxGap = LetterboxCrop.windowboxGap,
+    this.pacesReads = true,
     LetterboxCropStabilizer? stabilizer,
   }) : _supported = supported,
        _stabilizer = stabilizer ?? LetterboxCropStabilizer();
+
+  /// Whether a slow detect puts the next one off. Not for a player that
+  /// answers late without working any longer.
+  final bool pacesReads;
 
   final Media3LetterboxHost _host;
   final bool _supported;
@@ -371,7 +377,7 @@ class Media3LetterboxCropper extends LetterboxCropper {
       final paced = Duration(
         milliseconds: (watch.elapsedMilliseconds * 20).clamp(0, 10000),
       );
-      gap = paced > _recropInterval ? paced : _recropInterval;
+      gap = pacesReads && paced > _recropInterval ? paced : _recropInterval;
 
       final decision = _stabilizer.observe(
         width: sample?['w'],

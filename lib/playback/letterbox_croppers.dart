@@ -1,9 +1,31 @@
 import 'package:playback_core/playback_core.dart';
 
+import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 
+/// Hands the user's crop settings to [cropper].
+Future<void> configureLetterboxCropper(
+  LetterboxCropper cropper,
+  UserPreferences prefs,
+) async {
+  final seconds = prefs.get(UserPreferences.cropBlackBarsIntervalSeconds);
+  await cropper.setRecropInterval(Duration(seconds: seconds));
+  await cropper.setEnabled(prefs.get(UserPreferences.cropBlackBars));
+}
+
+/// Has [cropper] look for bars in the video that was just opened at [url].
+Future<void> startLetterboxCropper(
+  LetterboxCropper cropper,
+  UserPreferences prefs,
+  String url,
+) async {
+  await configureLetterboxCropper(cropper, prefs);
+  await cropper.onSourceOpened(url);
+}
+
 /// True where a cropper actually runs: Linux/Windows libmpv, Android Media3
-/// (and libmpv if that engine is selected).
+/// (and libmpv if that engine is selected), and the Prismatic Engine on
+/// Windows.
 ///
 /// Hidden on iOS, macOS, web, and tvOS.
 bool letterboxCropAvailable() =>

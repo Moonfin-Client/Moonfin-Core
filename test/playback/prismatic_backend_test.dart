@@ -61,6 +61,12 @@ class _FakeEngineApi implements EngineApi {
   int audioChannels = -1;
   Set<CodedSound> passthrough = const {};
   bool passesThrough = false;
+  PictureArea? crop;
+  CheckedPicture checked = (
+    width: 1920,
+    height: 1080,
+    inside: (x: 0, y: 138, width: 1920, height: 804),
+  );
   double volume = 1;
   SubtitleStyle? subtitleStyle;
   final List<MediaSource> subtitleFiles = [];
@@ -153,6 +159,15 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   bool passingThrough(int media) => passesThrough;
+
+  @override
+  void checkBars(int media) => queue(EngineEventKind.barsChecked);
+
+  @override
+  CheckedPicture checkedPicture(int media) => checked;
+
+  @override
+  void setCrop(int media, PictureArea? crop) => this.crop = crop;
 
   @override
   void setSubtitleDelay(int media, int delayUs, {bool second = false}) =>
@@ -295,6 +310,7 @@ void main() {
     PrismaticController controller, {
     UserPreferences? prefs,
     bool? inSurfaceView,
+    bool? cropsBars,
     HdrOutputController? nativeWindow,
   }) async {
     return PrismaticBackend(
@@ -302,6 +318,7 @@ void main() {
       ({bool useProgressiveTranscode = false}) => const {'Name': 'other'},
       controller: controller,
       inSurfaceView: inSurfaceView,
+      cropsBars: cropsBars,
       nativeWindow: nativeWindow,
     );
   }
@@ -531,6 +548,80 @@ void main() {
     expect(backend.texture.value, isNull);
   });
 
+  test('black bars are cropped as the picture changes shape', () async {
+    final prefs = await testPrefs();
+    await prefs.set(UserPreferences.cropBlackBars, true);
+    await prefs.set(UserPreferences.cropBlackBarsIntervalSeconds, 1);
+    final backend = await makeBackend(
+      controller,
+      prefs: prefs,
+      cropsBars: true,
+    );
+    final film = {
+      'url': '/media/film.mkv',
+      'videoWidth': 1920,
+      'videoHeight': 1080,
+    };
+    fakeAsync((async) {
+      void watch(int seconds) => async.elapse(Duration(seconds: seconds));
+      backend.play(film);
+      async.flushMicrotasks();
+      expect(api.crop, isNull);
+      api.queue(EngineEventKind.firstPresented);
+      async.elapse(const Duration(milliseconds: 100));
+      expect(backend.texture.value?.size, const Size(1920, 1080));
+
+      watch(10);
+      expect(api.crop, (x: 0, y: 138, width: 1920, height: 804));
+      expect(backend.texture.value?.size, const Size(1920, 804));
+      expect(backend.letterboxCropper.isApplied, isTrue);
+      expect(backend.cropFillsWindow(width: 1920, height: 1080), isTrue);
+      expect(backend.cropFillsWindow(width: 5120, height: 1440), isFalse);
+
+      // A black picture says nothing about the bars.
+      const none = (x: 0, y: 0, width: 0, height: 0);
+      api.checked = (width: 1920, height: 1080, inside: none);
+      watch(5);
+      expect(api.crop, isNotNull);
+
+      // The same video opened again is a new session, which is told at once.
+      api.crop = null;
+      backend.play(film);
+      async.flushMicrotasks();
+      expect(api.crop, isNotNull);
+      api.queue(EngineEventKind.firstPresented);
+      async.elapse(const Duration(milliseconds: 100));
+      expect(backend.texture.value?.size, const Size(1920, 804));
+
+      const all = (x: 0, y: 0, width: 1920, height: 1080);
+      api.checked = (width: 1920, height: 1080, inside: all);
+      watch(5);
+      expect(api.crop, isNull);
+      expect(backend.texture.value?.size, const Size(1920, 1080));
+      expect(backend.letterboxCropper.isApplied, isFalse);
+
+      backend.stop();
+      backend.dispose();
+      watch(60);
+    });
+  });
+
+  test('a crop before the first picture sizes the texture', () async {
+    final backend = await makeBackend(controller, cropsBars: false);
+    addTearDown(backend.dispose);
+    await backend.play({
+      'url': '/media/film.mkv',
+      'videoWidth': 1920,
+      'videoHeight': 1080,
+    });
+    await backend.setLetterboxCrop(
+      const LetterboxCropRect(w: 1920, h: 804, x: 0, y: 138),
+    );
+    api.queue(EngineEventKind.firstPresented);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.texture.value?.size, const Size(1920, 804));
+  });
+
   test('hardware decoding is what the engine says of the open video', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
@@ -610,6 +701,24 @@ void main() {
       api.queue(EngineEventKind.firstPresented);
       await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(seeThrough, [true]);
+    });
+
+    test('a crop leaves out the sides that the surface cuts off', () async {
+      final backend = await makeBackend(controller, cropsBars: false);
+      addTearDown(backend.dispose);
+      await backend.play({'url': '/media/film.mkv'});
+      backend.placeUnder(const Rect.fromLTWH(0, 0, 1280, 720));
+      await backend.setLetterboxCrop(
+        const LetterboxCropRect(w: 1920, h: 804, x: 0, y: 138),
+      );
+      expect(api.crop, (x: 0, y: 138, width: 1920, height: 804));
+
+      backend.underFit = BoxFit.cover;
+      await Future<void>.delayed(Duration.zero);
+      expect(api.crop, (x: 245, y: 138, width: 1429, height: 804));
+
+      await backend.setLetterboxCrop(null);
+      expect(api.crop, isNull);
     });
 
     test('a surface that fails to open falls back to the texture', () async {

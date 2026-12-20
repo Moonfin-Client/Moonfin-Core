@@ -1468,6 +1468,27 @@ void main() {
       );
     });
 
+    test('a detect that only answers late does not put the next one off', () async {
+      Future<int> reads({required bool paced}) async {
+        final host = _Media3RecordingHost()
+          ..detectTime = const Duration(milliseconds: 30);
+        final cropper = Media3LetterboxCropper(
+          host,
+          supported: true,
+          autoDelay: Duration.zero,
+          pacesReads: paced,
+        );
+        await cropper.setRecropInterval(const Duration(milliseconds: 10));
+        await cropper.setEnabled(true);
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        cropper.cancel();
+        return host.detectCalls;
+      }
+
+      expect(await reads(paced: true), 1);
+      expect(await reads(paced: false), greaterThan(2));
+    });
+
     test('a dark frame does not apply a crop', () {
       fakeAsync((async) {
         final host = _Media3RecordingHost()
@@ -1530,6 +1551,7 @@ class _Media3RecordingHost implements Media3LetterboxHost {
   };
   final applied = <LetterboxCropRect?>[];
   int detectCalls = 0;
+  Duration detectTime = Duration.zero;
 
   @override
   bool isDisposed = false;
@@ -1557,6 +1579,7 @@ class _Media3RecordingHost implements Media3LetterboxHost {
   @override
   Future<Map<String, int>?> detectLetterbox() async {
     detectCalls++;
+    if (detectTime > Duration.zero) await Future<void>.delayed(detectTime);
     return detectResult;
   }
 

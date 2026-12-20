@@ -15,6 +15,7 @@ import '../util/trace.dart';
 import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
 import 'known_defects.dart';
+import 'letterbox_croppers.dart';
 import 'media3_letterbox_crop.dart';
 import 'media3_playback_status.dart';
 import 'playback_network_stats.dart';
@@ -1557,10 +1558,7 @@ class Media3PlayerBackend extends PlayerBackend
     if (isPreview || mediaType == 'audio') {
       unawaited(_letterboxCropper.reset());
     } else {
-      unawaited(() async {
-        await _configureLetterboxCropper();
-        await _letterboxCropper.onSourceOpened(url);
-      }());
+      unawaited(startLetterboxCropper(_letterboxCropper, _prefs, url));
     }
   }
 
@@ -2049,17 +2047,9 @@ class Media3PlayerBackend extends PlayerBackend
   @override
   bool get canRenderBitmapSubtitles => true;
 
-  Future<void> _configureLetterboxCropper() async {
-    final seconds = _prefs.get(UserPreferences.cropBlackBarsIntervalSeconds);
-    await _letterboxCropper.setRecropInterval(Duration(seconds: seconds));
-    await _letterboxCropper.setEnabled(
-      _prefs.get(UserPreferences.cropBlackBars),
-    );
-  }
-
   void _onPreferencesChanged() {
     if (_disposed) return;
-    unawaited(_configureLetterboxCropper());
+    unawaited(configureLetterboxCropper(_letterboxCropper, _prefs));
   }
 
   @override

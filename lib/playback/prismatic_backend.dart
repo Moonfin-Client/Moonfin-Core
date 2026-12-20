@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +18,10 @@ import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'hdr_composition.dart';
 import 'hdr_output_controller.dart';
+import 'letterbox_croppers.dart';
+import 'media3_letterbox_crop.dart';
 import 'media_kit_player_backend.dart';
+import 'mpv_letterbox_crop.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
@@ -32,16 +36,20 @@ class PrismaticBackend
         CoordinatedBackend,
         SavedAudioDelay,
         SecondarySubtitleBackend,
-        SecondarySubtitleAppearanceBackend {
+        SecondarySubtitleAppearanceBackend,
+        Media3LetterboxHost {
   PrismaticBackend(
     this._prefs,
     this._otherProfile, {
     PrismaticController? controller,
     bool? inSurfaceView,
+    bool? cropsBars,
     HdrOutputController? nativeWindow,
   }) : _injectedController = controller,
        _inSurfaceView = inSurfaceView ?? Platform.isAndroid,
+       _cropsBars = cropsBars ?? Platform.isWindows,
        _runnerWindow = nativeWindow {
+    _prefs.addListener(_onPreferencesChanged);
     if (Platform.isAndroid && _androidSdk == null) {
       DeviceInfoPlugin().androidInfo
           .then((info) => _androidSdk = info.version.sdkInt)
@@ -71,6 +79,10 @@ class PrismaticBackend
   /// True on Android, where the picture is in surfaces of the engine's own
   /// that the view from [buildView] holds under the app.
   final bool _inSurfaceView;
+
+  /// Windows only for now, where the engine's window crops the picture as it
+  /// draws it.
+  final bool _cropsBars;
 
   PrismaticController? _controller;
   StreamSubscription<EngineEvent>? _events;
@@ -118,6 +130,10 @@ class PrismaticBackend
   /// The video texture and the picture size to lay it out at. Every video
   /// reuses the same texture id, so the size is what tells them apart.
   final ValueNotifier<({int id, Size size})?> texture = ValueNotifier(null);
+  Size _fullSize = Size.zero;
+
+  /// The part of the picture inside its black bars, while they're cropped.
+  final ValueNotifier<LetterboxCropRect?> crop = ValueNotifier(null);
 
   /// What [texture] becomes once the open video's first picture is in it.
   /// Until then the texture still holds the last video's.
@@ -190,6 +206,7 @@ class PrismaticBackend
         _ => VideoFit.contain,
       },
     );
+    _writeCrop(engine);
   }
 
   /// Asks the view from [buildView] for its windows on Android. Set each
@@ -381,6 +398,13 @@ class PrismaticBackend
     return rotation is int && rotation.abs() % 180 == 90 ? size.flipped : size;
   }
 
+  Size get _pictureSize {
+    final part = crop.value;
+    return part == null
+        ? _fullSize
+        : Size(part.w.toDouble(), part.h.toDouble());
+  }
+
   static bool _isRemote(String url) =>
       url.startsWith('http://') || url.startsWith('https://');
 
@@ -398,6 +422,10 @@ class PrismaticBackend
     final engine = _engine;
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
+    // The same video opened again keeps its crop.
+    if (url != currentUrl) crop.value = null;
+    currentUrl = url;
+    _fullSize = _shownSize(payload);
     // On Android the engine reads the start of the file while the player's
     // view comes up. An open that fails first leaves nothing waiting for the
     // view, so its timeout isn't reported as uncaught.
@@ -416,7 +444,7 @@ class PrismaticBackend
         : null;
     _nextTexture = handle == null
         ? null
-        : (id: handle.id, size: _shownSize(payload));
+        : (id: handle.id, size: _pictureSize);
     if (window == null) {
       _leaveUnderlay();
     } else {
@@ -438,7 +466,10 @@ class PrismaticBackend
       start: startPosition,
       audioTrack: track is int ? track : -1,
     );
+    _shownCrop = null;
+    _writeCrop(engine);
     unawaited(_placeUnder());
+    unawaited(startLetterboxCropper(letterboxCropper, _prefs, url));
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
     _secondDelay = ((payload['secondarySubtitleDelayMs'] as num?) ?? 0) / 1000;
     _secondOffset =
@@ -616,6 +647,7 @@ class PrismaticBackend
           EngineEventKind.seekSettled ||
           EngineEventKind.expired ||
           EngineEventKind.subtitleLoaded ||
+          EngineEventKind.barsChecked ||
           null:
         break;
     }
@@ -656,6 +688,7 @@ class PrismaticBackend
 
   @override
   Future<void> stop() async {
+    _cropper?.cancel();
     _leaveUnderlay();
     texture.value = null;
     _shown = null;
@@ -1186,11 +1219,86 @@ class PrismaticBackend
     if (_pump?.isActive ?? false) _startPump();
   }
 
+  late final _cropper = _cropsBars
+      ? Media3LetterboxCropper(this, supported: true, pacesReads: false)
+      : null;
+
   @override
-  LetterboxCropper get letterboxCropper => const UnsupportedLetterboxCropper();
+  LetterboxCropper get letterboxCropper =>
+      _cropper ?? const UnsupportedLetterboxCropper();
 
   @override
   bool get supportsLetterboxCrop => letterboxCropper.isSupported;
+
+  void _onPreferencesChanged() =>
+      unawaited(configureLetterboxCropper(letterboxCropper, _prefs));
+
+  @override
+  String? currentUrl;
+
+  @override
+  bool isDisposed = false;
+
+  @override
+  Future<Map<String, int>?> detectLetterbox() async {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return null;
+    final checked = await engine.checkBars();
+    if (checked == null || checked.inside.width == 0) return null;
+    return {
+      'w': checked.inside.width,
+      'h': checked.inside.height,
+      'x': checked.inside.x,
+      'y': checked.inside.y,
+      'sourceWidth': checked.width,
+      'sourceHeight': checked.height,
+    };
+  }
+
+  @override
+  Future<void> setLetterboxCrop(LetterboxCropRect? rect) async {
+    if (rect == crop.value) return;
+    crop.value = rect;
+    final next = _nextTexture;
+    if (next != null) _nextTexture = (id: next.id, size: _pictureSize);
+    if (texture.value != null) texture.value = _nextTexture;
+    final engine = _controller;
+    if (engine != null && engine.isOpen) _writeCrop(engine);
+  }
+
+  /// The crop the open video has.
+  PictureArea? _shownCrop;
+
+  void _writeCrop(PrismaticController engine) {
+    final shown = _cropToShow();
+    if (shown == _shownCrop) return;
+    _shownCrop = shown;
+    engine.setCrop(shown);
+  }
+
+  /// The crop without the sides that a surface covered by it cuts off, since
+  /// the engine lays subtitles out on all it's told to show.
+  // shortcut: the texture keeps its sides, so a long line can lose its ends
+  // there. Hand this the size of the view if that ever shows.
+  PictureArea? _cropToShow() {
+    final part = crop.value;
+    if (part == null) return null;
+    final rect = _under?.rect ?? Rect.zero;
+    final covers =
+        underlay.value && _underFit == BoxFit.cover && !rect.isEmpty;
+    final width = covers
+        ? math.min(part.w, (part.h * rect.size.aspectRatio).round())
+        : part.w;
+    return (
+      x: part.x + (part.w - width) ~/ 2,
+      y: part.y,
+      width: width,
+      height: part.h,
+    );
+  }
+
+  bool cropFillsWindow({required double width, required double height}) =>
+      MpvLetterboxCrop.fillsWindow(crop.value, width: width, height: height);
 
   /// Ends the engine's session before the app closes. Its threads draw into
   /// the window's display and decode on the GPU, and neither survives the
@@ -1204,11 +1312,14 @@ class PrismaticBackend
 
   @override
   void dispose() {
+    isDisposed = true;
+    _prefs.removeListener(_onPreferencesChanged);
     closeForExit();
     _leaveUnderlay();
     underlay.dispose();
     underShown.dispose();
     texture.dispose();
+    crop.dispose();
     for (final stream in [
       _position,
       _duration,

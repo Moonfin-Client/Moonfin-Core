@@ -326,10 +326,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   /// Says when the engine's picture moves between the texture and its own
-  /// surface under this screen, which swaps what this screen builds for it.
-  final ValueNotifier<bool>? _prismaticUnderlay =
+  /// surface under this screen, or gets another crop. Both change what this
+  /// screen builds for it.
+  final Listenable? _prismaticPicture =
       GetIt.instance.isRegistered<PrismaticBackend>()
-      ? GetIt.instance<PrismaticBackend>().underlay
+      ? Listenable.merge([
+          GetIt.instance<PrismaticBackend>().underlay,
+          GetIt.instance<PrismaticBackend>().crop,
+        ])
       : null;
 
   /// The web backend lasts as long as the app, so this is only null off web.
@@ -933,7 +937,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // Back from the mini player: take the HDR session it held, before the
     // presenter claim below, so the window is never torn down in between.
     VideoMiniPlayerController.instance.playerScreenOpened(this);
-    _prismaticUnderlay?.addListener(_onHdrStatusChanged);
+    _prismaticPicture?.addListener(_onHdrStatusChanged);
     final hdrBackend = _hdrBackend;
     if (hdrBackend != null) {
       // Engagement finishes at the tail of play(), after the last build, and
@@ -1207,7 +1211,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _trickplayLoadGeneration++;
     _hdrStatus?.removeListener(_onHdrStatusChanged);
     _hdrRendererCycling?.removeListener(_onHdrStatusChanged);
-    _prismaticUnderlay?.removeListener(_onHdrStatusChanged);
+    _prismaticPicture?.removeListener(_onHdrStatusChanged);
     final hdrBackend = _hdrBackend;
     if (hdrBackend != null) {
       // Hands the whole native path back: mpv returns to the texture output,
@@ -8168,18 +8172,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   /// Nothing cropped: the user's zoom mode. A fullscreen display covers an
-  /// mpv crop that is wider than the screen, since fit would show bars again.
-  /// A window and a narrower crop keep the whole picture. Media3 zooms into
-  /// its crop.
+  /// mpv or Prismatic crop that is wider than the screen, since fit would show
+  /// bars again. A window and a narrower crop keep the whole picture. Media3
+  /// zooms into its crop.
   ZoomMode get _effectiveZoomMode {
     if (!_letterboxCropApplied) return _zoomMode;
     final fullscreen =
         !PlatformDetection.useDesktopUi || _isDesktopFullscreen;
     final cropper = _activeMediaKitBackend?.letterboxCropper;
-    if (cropper is MpvLetterboxCropper) {
+    final fillsWindow = cropper is MpvLetterboxCropper
+        ? cropper.fillsWindow
+        : _activePrismaticBackend?.cropFillsWindow;
+    if (fillsWindow != null) {
       final screen = MediaQuery.sizeOf(context);
       return fullscreen &&
-              cropper.fillsWindow(width: screen.width, height: screen.height)
+              fillsWindow(width: screen.width, height: screen.height)
           ? ZoomMode.autoCrop
           : ZoomMode.fit;
     }

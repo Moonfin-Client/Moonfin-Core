@@ -96,6 +96,24 @@ class MpvLetterboxCrop {
     return cropAspect / windowAspect;
   }
 
+  /// Whether a crop to [rect] is wider than the window, so fit would show bars
+  /// again and the picture has to be zoomed to fill it. An ultrawide window
+  /// already fits the crop's height, so zooming there would cut off the top
+  /// and bottom instead.
+  static bool fillsWindow(
+    LetterboxCropRect? rect, {
+    required double width,
+    required double height,
+  }) =>
+      rect != null &&
+      fillScale(
+            cropWidth: rect.w,
+            cropHeight: rect.h,
+            windowWidth: width,
+            windowHeight: height,
+          ) >
+          1;
+
   /// Non-copy hwdec cannot feed cropdetect. Same exceptions as autocrop.lua.
   static bool mustDisableHwdec(String? hwdecCurrent) {
     if (hwdecCurrent == null || hwdecCurrent.isEmpty) return false;
@@ -300,21 +318,13 @@ class MpvLetterboxCropper extends LetterboxCropper {
   /// press made on an earlier item.
   Stream<LetterboxScanResult> get scanResults => _scanResultController.stream;
 
-  /// The applied crop is wider than the window, so fit would show bars
-  /// again and the picture has to be zoomed to fill it. An ultrawide window
-  /// already fits the crop's height, so zooming there would cut off the top
-  /// and bottom instead.
-  bool fillsWindow({required double width, required double height}) {
-    final geometry = _geometry;
-    if (!_applied || geometry == null) return false;
-    return MpvLetterboxCrop.fillScale(
-          cropWidth: geometry.rect.w,
-          cropHeight: geometry.rect.h,
-          windowWidth: width,
-          windowHeight: height,
-        ) >
-        1;
-  }
+  bool fillsWindow({required double width, required double height}) =>
+      _applied &&
+      MpvLetterboxCrop.fillsWindow(
+        _geometry?.rect,
+        width: width,
+        height: height,
+      );
 
   @override
   bool get isSupported => _supported;
