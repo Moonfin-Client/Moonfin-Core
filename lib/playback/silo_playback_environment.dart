@@ -124,7 +124,7 @@ SiloPlayerTraits siloAndroidTraits(
     Media3DoviCompatMode.off => SiloPlayerTraits.media3,
   },
   PlaybackEnginePreference.mpv => SiloPlayerTraits.mpvAndroid,
-  // Prismatic never runs on Android, this case only keeps the switch whole.
+  // mpv plays whatever the Prismatic Engine leaves alone.
   PlaybackEnginePreference.prismatic => SiloPlayerTraits.mpvAndroid,
 };
 

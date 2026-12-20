@@ -4818,6 +4818,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         child: ColoredBox(
           color: Colors.black,
           child: prismaticBackend.buildView(
+            key: _videoSurfaceKey,
             fit: _zoomToFit(_effectiveZoomMode),
           ),
         ),

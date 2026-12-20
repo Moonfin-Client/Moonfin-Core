@@ -423,7 +423,7 @@ void registerPlaybackModule() {
       _getIt.registerSingleton<Media3PlayerBackend>(media3Backend);
     }
     // The constructor loads no engine library, that happens on the first play.
-    if (PlatformDetection.isLinux) {
+    if (PlatformDetection.isLinux || PlatformDetection.isAndroid) {
       _getIt.registerSingleton<PrismaticBackend>(
         PrismaticBackend(prefs, backend.getDeviceProfile),
       );
@@ -626,12 +626,10 @@ void registerPlaybackModule() {
         if (currentBackend is Media3PlayerBackend) return currentBackend;
         return _getIt<Media3PlayerBackend>();
       }
-      if (currentBackend is MediaKitPlayerBackend) return currentBackend;
-      return _getIt<MediaKitPlayerBackend>();
     }
 
-    // Beta: only opted-in Linux video that plays directly goes to the engine.
-    if (PlatformDetection.isLinux &&
+    // Beta: only opted-in video that plays directly goes to the engine.
+    if ((PlatformDetection.isLinux || PlatformDetection.isAndroid) &&
         prefs.get(UserPreferences.playbackEnginePreference) ==
             PlaybackEnginePreference.prismatic &&
         PrismaticBackend.canPlay(resolution)) {

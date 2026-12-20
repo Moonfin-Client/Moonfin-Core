@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
+import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:prismatic_texture/prismatic_texture.dart';
 import 'package:server_core/server_core.dart';
 
@@ -11,8 +13,9 @@ import '../preference/user_preferences.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
-/// The Prismatic Engine backend, scoped to Linux video that plays directly,
-/// from a local file or a server, with its subtitles drawn onto the picture.
+/// The Prismatic Engine backend, scoped to Linux and Android video that plays
+/// directly, from a local file or a server, with its subtitles drawn onto the
+/// picture.
 class PrismaticBackend
     with SubtitleDelayState
     implements
@@ -26,7 +29,9 @@ class PrismaticBackend
     this._prefs,
     this._otherProfile, {
     PrismaticController? controller,
-  }) : _injectedController = controller;
+    bool? inSurfaceView,
+  }) : _injectedController = controller,
+       _inSurfaceView = inSurfaceView ?? Platform.isAndroid;
 
   final UserPreferences _prefs;
 
@@ -34,6 +39,10 @@ class PrismaticBackend
   final Map<String, dynamic> Function({bool useProgressiveTranscode})
   _otherProfile;
   final PrismaticController? _injectedController;
+
+  /// True on Android, where the picture is in surfaces of the engine's own
+  /// that the view from [buildView] holds under the app.
+  final bool _inSurfaceView;
 
   PrismaticController? _controller;
   StreamSubscription<EngineEvent>? _events;
@@ -145,6 +154,50 @@ class PrismaticBackend
     );
   }
 
+  /// Asks the view from [buildView] for its windows on Android. Set each
+  /// time that view's surfaces can be drawn on.
+  Future<PrismaticWindows> Function()? _surface;
+  Completer<void>? _surfaceCame;
+
+  Future<void> _onSurface(Future<PrismaticWindows> Function() windows) async {
+    _surface = windows;
+    final waited = _surfaceCame;
+    _surfaceCame = null;
+    if (waited != null) return waited.complete();
+    // The system takes the surfaces while the app is behind, and a video
+    // that's still open goes on in the ones that come back.
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    final fresh = await windows();
+    if (engine.isOpen) {
+      engine.showOnWindow(fresh.window, decoderWindow: fresh.decoder);
+    }
+  }
+
+  /// The windows to open a video on, waited for while the player's view
+  /// isn't up.
+  Future<PrismaticWindows> _windows() async {
+    while (true) {
+      final asked = _surface;
+      try {
+        final windows = await asked?.call();
+        if (windows != null && windows.window != 0 && windows.decoder != 0) {
+          return windows;
+        }
+      } on PlatformException {
+        // A view that's gone answers with an error.
+      } on MissingPluginException {
+        // And one that was taken down doesn't answer at all.
+      }
+      // Surfaces that came in the meantime are asked without a wait.
+      if (identical(asked, _surface)) {
+        await (_surfaceCame ??= Completer()).future.timeout(
+          const Duration(seconds: 10),
+        );
+      }
+    }
+  }
+
   void _leaveUnderlay() {
     if (!underlay.value) return;
     underlay.value = false;
@@ -154,18 +207,22 @@ class PrismaticBackend
 
   /// The picture. A texture has no size of its own, and one laid out without
   /// limits throws on every mouse move, which leaves the app deaf to clicks.
-  Widget buildView({required BoxFit fit}) => ValueListenableBuilder(
-    valueListenable: texture,
-    builder: (context, texture, _) => texture == null
-        ? const SizedBox.shrink()
-        : FittedBox(
-            fit: fit,
-            child: SizedBox.fromSize(
-              size: texture.size,
-              child: Texture(textureId: texture.id),
-            ),
-          ),
-  );
+  /// On Android a video only opens once the player shows this.
+  Widget buildView({Key? key, required BoxFit fit}) => _inSurfaceView
+      ? PrismaticSurfaceView(key: key, fit: fit, onReady: _onSurface)
+      : ValueListenableBuilder(
+          key: key,
+          valueListenable: texture,
+          builder: (context, texture, _) => texture == null
+              ? const SizedBox.shrink()
+              : FittedBox(
+                  fit: fit,
+                  child: SizedBox.fromSize(
+                    size: texture.size,
+                    child: Texture(textureId: texture.id),
+                  ),
+                ),
+        );
 
   PrismaticController get _engine {
     final controller = _controller ??= _injectedController ?? _loadNative();
@@ -221,8 +278,13 @@ class PrismaticBackend
     final engine = _engine;
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
-    final window = _underlayRefused ? null : await PrismaticUnderlay.surface();
-    final handle = window == null ? await PrismaticTexture.register() : null;
+    final windows = _inSurfaceView ? await _windows() : null;
+    final window = windows != null || _underlayRefused
+        ? null
+        : await PrismaticUnderlay.surface();
+    final handle = windows == null && window == null
+        ? await PrismaticTexture.register()
+        : null;
     final width = payload['videoWidth'];
     final height = payload['videoHeight'];
     texture.value = handle == null
@@ -252,6 +314,8 @@ class PrismaticBackend
           ? null
           : (texture: handle.texture, push: handle.push),
       videoUnder: window,
+      videoWindow: windows?.window,
+      decoderWindow: windows?.decoder,
       start: startPosition,
       audioTrack: track is int ? track : -1,
     );
@@ -392,6 +456,8 @@ class PrismaticBackend
           'recoverable': false,
         });
       case EngineEventKind.outputLost:
+        // Android takes the surfaces whenever the app goes behind.
+        if (_inSurfaceView) break;
         _errors.add({
           'event': 'playerError',
           'message':

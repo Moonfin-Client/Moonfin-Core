@@ -10,6 +10,7 @@ import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
+import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:server_core/server_core.dart';
 
 import '../util/media_segment_fakes.dart';
@@ -163,7 +164,12 @@ class _FakeEngineApi implements EngineApi {
   }
 
   @override
-  int createWindowVideoOutput(int window) => 15;
+  int createWindowVideoOutput(int window, {int? decoderWindow}) {
+    windows.add((window: window, decoder: decoderWindow));
+    return 15;
+  }
+
+  final windows = <({int window, int? decoder})>[];
 
   ({int display, int surface, int redraw, int redrawArg})? lastWindow;
   ({int x, int y, int width, int height, int scale, VideoFit fit})? lastPlace;
@@ -254,11 +260,13 @@ void main() {
   Future<PrismaticBackend> makeBackend(
     PrismaticController controller, {
     UserPreferences? prefs,
+    bool? inSurfaceView,
   }) async {
     return PrismaticBackend(
       prefs ?? await testPrefs(),
       ({bool useProgressiveTranscode = false}) => const {'Name': 'other'},
       controller: controller,
+      inSurfaceView: inSurfaceView,
     );
   }
 
@@ -486,6 +494,32 @@ void main() {
       expect(api.lastTexture, 111);
       expect(backend.position, const Duration(seconds: 9));
     });
+  });
+
+  test('on Android a video opens on the windows of the view the player shows', () async {
+    final backend = await makeBackend(controller, inSurfaceView: true);
+    addTearDown(backend.dispose);
+    final errors = <Map<String, dynamic>>[];
+    backend.errorStream!.listen(errors.add);
+    final view =
+        backend.buildView(fit: BoxFit.contain) as PrismaticSurfaceView;
+    var asked = 0;
+    Future<PrismaticWindows> windows() async =>
+        (window: 70 + asked++, decoder: 90);
+
+    final played = backend.play({'url': '/media/pulse.mp4'});
+    view.onReady(windows);
+    await played;
+    expect(api.windows, [(window: 70, decoder: 90)]);
+    expect(api.lastTexture, isNull);
+
+    // The surfaces go while the app is behind and the video takes the ones
+    // that come back.
+    api.queue(EngineEventKind.outputLost);
+    view.onReady(windows);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(api.windows.last, (window: 71, decoder: 90));
+    expect(errors, isEmpty);
   });
 
   test('a source opened with autoPlay off stays paused', () async {
