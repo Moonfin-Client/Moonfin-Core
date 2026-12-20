@@ -141,7 +141,20 @@ class RowDataSource {
     _scoredRecommendationsCache.clear();
   }
 
-  static void _cacheRecommendations(String key, List<Map<String, dynamic>> items) {
+  /// Drops the scored rows only, which hold items in the language they were
+  /// read in. Candidates are cached per Metadata language already.
+  static void clearScoredRecommendations() {
+    _scoredRecommendationsCache.clear();
+  }
+
+  static void _cacheRecommendations(
+    String key,
+    List<Map<String, dynamic>> items, {
+    required String language,
+  }) {
+    // The answer was translated when it arrived: a language changed since
+    // the key was made would store it under the wrong one.
+    if ((MetadataLanguage.textLanguage ?? '') != language) return;
     _recommendationCache.remove(key);
     _recommendationCache[key] = items;
     while (_recommendationCache.length > _recommendationCacheMaxEntries) {
@@ -3348,8 +3361,8 @@ class RowDataSource {
       // library would keep answering from the cache. Candidates come
       // translated, so the Metadata language is part of it too.
       final parentIds = await _visibleLibraryIds(types);
-      final scope =
-          '${parentIds?.join(',') ?? ''}|${MetadataLanguage.textLanguage ?? ''}';
+      final language = MetadataLanguage.textLanguage ?? '';
+      final scope = '${parentIds?.join(',') ?? ''}|$language';
 
       final candidatesMap = <String, Map<String, dynamic>>{};
       final futures = <Future<void>>[];
@@ -3382,7 +3395,7 @@ class RowDataSource {
             final items = [
               for (final response in responses) ..._rawItems(response),
             ];
-            _cacheRecommendations(cacheKey, items);
+            _cacheRecommendations(cacheKey, items, language: language);
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3419,7 +3432,7 @@ class RowDataSource {
             final items = [
               for (final response in responses) ..._rawItems(response),
             ];
-            _cacheRecommendations(cacheKey, items);
+            _cacheRecommendations(cacheKey, items, language: language);
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3461,7 +3474,7 @@ class RowDataSource {
             final items = [
               for (final response in responses) ..._rawItems(response),
             ];
-            _cacheRecommendations(cacheKey, items);
+            _cacheRecommendations(cacheKey, items, language: language);
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3541,7 +3554,7 @@ class RowDataSource {
             items = [
               for (final res in responses) ..._rawItems(res),
             ];
-            _cacheRecommendations(fallbackCacheKey, items);
+            _cacheRecommendations(fallbackCacheKey, items, language: language);
           }
           for (final item in items) {
             final id = item['Id']?.toString() ?? '';
