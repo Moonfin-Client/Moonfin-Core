@@ -7083,7 +7083,7 @@
     },
     "webDiagnosticsCurrentRuntimeContext": "Aktuell körtidskontext",
     "webDiagnosticsOrigin": "Ursprung",
-    "webDiagnosticsScheme": "URL-schema",
+    "webDiagnosticsScheme": "Schema",
     "webDiagnosticsPluginMode": "Tilläggsläge",
     "webDiagnosticsWebRtcScan": "WebRTC-genomsökning",
     "webDiagnosticsForcedServerUrl": "Framtvingad server-URL",
@@ -12651,7 +12651,7 @@
     "adminDatabaseOptimizeHelp": "Vanligtvis händer ingenting, men då och då körs en analys som underlättar serverns sökningar. Avstängningen kan ta längre tid.",
     "adminDatabaseAnalysisLimit": "Högsta antal rader att analysera",
     "adminDatabaseAnalysisLimitHelp": "Ungefär hur många rader av varje index som optimeringssteget läser in. Fler rader ger bättre resultat men kan göra avstängningarna långsammare.",
-    "adminDatabaseVacuum": "Kör VACUUM på databasen vid nästa start",
+    "adminDatabaseVacuum": "Utför vakuumering av databasen vid nästa start",
     "adminDatabaseVacuumHelp": "Återuppbygger databasfilen så att den tar upp så lite utrymme som möjligt, vilket kan förbättra prestandan. Servern kan inte användas medan processen pågår och ingen förloppsindikator visas, så stäng inte ner den med våld. Den stängs av automatiskt efter den här uppstarten.",
     "adminDrawerCinemaIntros": "Filmintroduktioner",
     "adminPageDescCinemaIntros": "Trailers och introklipp före uppspelning",
@@ -12711,7 +12711,7 @@
     "embyPremiereSaveAnyway": "Spara ändå",
     "embyPremiereEnterKey": "Ange nyckeln",
     "adminPremiereNote": "Kräver Emby Premiere. Servern sparar denna inställning men använder den inte förrän Premiere är aktivt.",
-    "adminExternalIdLabel": "ID för {name}",
+    "adminExternalIdLabel": "{name} Id",
     "@adminExternalIdLabel": {
         "placeholders": {
             "name": {
@@ -21445,5 +21445,45 @@
     "subtitleSyncOriginalTiming": "Ursprunglig tidssättning",
     "@subtitleSyncOriginalTiming": {
         "description": "Silo subtitle sync: the subtitle's timing was never moved"
+    },
+    "subtitleSyncHint": "Servern lyssnar på ljudet och synkroniserar undertexterna. För en lång video kan detta ta några minuter.",
+    "@subtitleSyncHint": {
+        "description": "Silo subtitle sync: explanation under the panel title"
+    },
+    "subtitleSyncQueued": "Väntar på servern",
+    "@subtitleSyncQueued": {
+        "description": "Silo subtitle sync: job is queued"
+    },
+    "subtitleSyncAnalyzing": "Lyssnar på ljudet",
+    "@subtitleSyncAnalyzing": {
+        "description": "Silo subtitle sync: job is reading the audio"
+    },
+    "subtitleSyncMatching": "Matchar undertexterna",
+    "@subtitleSyncMatching": {
+        "description": "Silo subtitle sync: job is aligning the cues"
+    },
+    "subtitleSyncAlreadySynced": "Undertexterna matchar redan ljudet.",
+    "@subtitleSyncAlreadySynced": {
+        "description": "Silo subtitle sync: job found nothing to change"
+    },
+    "subtitleSyncNoMatch": "De här undertexterna stämmer inte överens med ljudet. De är förmodligen till en annan version.",
+    "@subtitleSyncNoMatch": {
+        "description": "Silo subtitle sync: job found no alignment"
+    },
+    "subtitleSyncNoAudio": "Servern kan inte läsa upp videons ljud.",
+    "@subtitleSyncNoAudio": {
+        "description": "Silo subtitle sync: job failed, no readable audio"
+    },
+    "subtitleSyncUnavailable": "Servern kan inte synkronisera undertexterna just nu. Försök igen senare.",
+    "@subtitleSyncUnavailable": {
+        "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+    },
+    "subtitleSyncChanged": "Undertexterna ändrades medan de synkades. Försök igen.",
+    "@subtitleSyncChanged": {
+        "description": "Silo subtitle sync: job failed because the subtitle changed"
+    },
+    "subtitleSyncFailed": "Undertexterna kunde inte synkroniseras.",
+    "@subtitleSyncFailed": {
+        "description": "Silo subtitle sync: job failed for another reason"
     }
 }
