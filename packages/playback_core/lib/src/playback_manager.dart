@@ -3439,6 +3439,41 @@ class PlaybackManager implements AudioOwnable {
     // The stream a replan moves from: the one asked for, then each one a
     // replan here returns, since the server's session now plays that.
     var replanBase = replanFrom;
+    // Silo plans a start, and a replan other than a quality change, the same
+    // with or without direct play. So a stream that must stay off it (a
+    // reconnect or recovery of a stream the player couldn't direct play) can
+    // come back as that same file. A failure replan rules it out, as it did
+    // the first time.
+    Future<StreamResolutionResult> keepOffDirectPlay(
+      StreamResolutionResult result,
+      int? cap,
+      bool originalFile,
+    ) async {
+      final replanner = _replannerFor(result);
+      if (enableDirectPlay ||
+          result.playMethod != StreamPlayMethod.directPlay ||
+          replanner == null) {
+        return result;
+      }
+      final moved = await replanner.replan(
+        item,
+        result,
+        ReplanRequest(
+          reason: ReplanReason.failure,
+          position: startPosition,
+          deviceProfile: profile,
+          maxStreamingBitrate: cap,
+          audioStreamIndex: _audioStreamIndex,
+          subtitleStreamIndex: _subtitleStreamIndex,
+          mediaSourceId: _mediaSourceId,
+          enableDirectPlay: false,
+          enableDirectStream: enableDirectStream && !originalFile,
+          enableTranscoding: enableTranscoding && !originalFile,
+        ),
+      );
+      replanBase = moved;
+      return moved;
+    }
     Future<StreamResolutionResult> resolve(
       int? cap, {
       bool originalFile = false,
@@ -3465,7 +3500,7 @@ class PlaybackManager implements AudioOwnable {
             ),
           );
           replanBase = replanned;
-          return replanned;
+          return await keepOffDirectPlay(replanned, cap, originalFile);
         } on PlaybackRefusedException catch (refusal) {
           // The server answered, and its answer is no: starting again
           // wouldn't change it. A session it ended on purpose stops here and
@@ -3511,34 +3546,7 @@ class PlaybackManager implements AudioOwnable {
           enableDirectStream: enableDirectStream && !originalFile,
           enableTranscoding: enableTranscoding && !originalFile,
         );
-        // Silo plans a start the same with or without direct play, so a
-        // start that must stay off it (a reconnect or recovery whose replan
-        // failed) can come back as the file the player already couldn't
-        // play. A failure replan rules it out, as it did the first time.
-        final freshReplanner = _replannerFor(fresh);
-        if (!enableDirectPlay &&
-            fresh.playMethod == StreamPlayMethod.directPlay &&
-            freshReplanner != null) {
-          final moved = await freshReplanner.replan(
-            item,
-            fresh,
-            ReplanRequest(
-              reason: ReplanReason.failure,
-              position: startPosition,
-              deviceProfile: profile,
-              maxStreamingBitrate: cap,
-              audioStreamIndex: _audioStreamIndex,
-              subtitleStreamIndex: _subtitleStreamIndex,
-              mediaSourceId: _mediaSourceId,
-              enableDirectPlay: false,
-              enableDirectStream: enableDirectStream && !originalFile,
-              enableTranscoding: enableTranscoding && !originalFile,
-            ),
-          );
-          replanBase = moved;
-          return moved;
-        }
-        return fresh;
+        return await keepOffDirectPlay(fresh, cap, originalFile);
       } catch (e) {
         // A server can turn a play down outright, and its reason is all the
         // player has to show before it closes. Other errors carry text meant

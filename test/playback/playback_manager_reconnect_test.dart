@@ -158,6 +158,9 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   /// How many of the next replans fail, as a lost connection would.
   int failingReplans = 0;
 
+  /// How the next replans play, in order, before [playMethod] again.
+  final List<StreamPlayMethod> nextReplanMethods = <StreamPlayMethod>[];
+
   /// Holds the next replan until completed, to keep an attempt in flight.
   Completer<void>? replanGate;
   int resolves = 0;
@@ -226,7 +229,11 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
     }
     final error = replanError;
     if (error != null) throw error;
-    return _stream(current.playSessionId!, requests.length + 1);
+    return _stream(
+      current.playSessionId!,
+      requests.length + 1,
+      nextReplanMethods.isEmpty ? null : nextReplanMethods.removeAt(0),
+    );
   }
 }
 
@@ -555,6 +562,29 @@ void main() {
         expect(followUp.reason, ReplanReason.failure);
         expect(followUp.enableDirectPlay, isFalse);
         expect(followUp.position, const Duration(minutes: 20));
+      });
+    });
+
+    test('moves a replan that came back as direct play off it', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        resolver.nextReplanMethods.add(StreamPlayMethod.directPlay);
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'network',
+          'recoverable': true,
+        });
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.requests.map((r) => r.reason), [
+          ReplanReason.trackChange,
+          ReplanReason.failure,
+        ]);
+        expect(
+          manager.currentResolution?.playMethod,
+          StreamPlayMethod.directStream,
+        );
       });
     });
 
