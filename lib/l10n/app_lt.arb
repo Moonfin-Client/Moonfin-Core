@@ -13396,5 +13396,10 @@
     "shufflePickProgressSub": "Pradėkite žiūrėti naują serialą arba tęskite anksčiau pradėtą.",
     "@shufflePickProgressSub": {
         "description": "Help me pick shuffle: hint under the show progress question"
+    },
+    "adminDatabaseVacuumHelp": "Perkuria duomenų bazės failą, kad jis užimtų kuo mažiau vietos, o tai gali pagerinti našumą. Kol tai vyksta, serverio naudoti negalima, o eiga nerodoma, todėl jo neuždarykite jėga. Po šio paleidimo ši parinktis pati vėl išsijungia.",
+    "minimalistEpisodeDetailsSubtitle": "Rodyti kiekvieno epizodo aprašą, trukmę ir eigą Minimalist stiliaus epizodų kortelėse.",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
     }
 }
