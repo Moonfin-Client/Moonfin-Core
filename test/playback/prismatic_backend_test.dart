@@ -1061,6 +1061,24 @@ void main() {
         .timeout(const Duration(seconds: 1));
   });
 
+  test('tracks are waited for however long an open takes, and through a restart', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    fakeAsync((async) {
+      var ready = false;
+      backend.play({'url': 'https://host/slow.mkv'});
+      backend.waitForTracksReady().then((_) => ready = true);
+      async.elapse(const Duration(minutes: 1));
+      backend.play({'url': 'https://host/slow.mkv'});
+      async.elapse(const Duration(minutes: 1));
+      expect(ready, isFalse);
+      api.queue(EngineEventKind.opened);
+      async.elapse(const Duration(seconds: 1));
+      expect(ready, isTrue);
+      backend.closeForExit();
+    });
+  });
+
   test('firstPresented clears buffering and ended completes the session', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
@@ -1320,6 +1338,35 @@ void main() {
     await backend.setSubtitleTrack(3, isExternalSubtitle: true);
     expect(api.subtitleFiles, hasLength(3));
     expect(api.subtitleTrack, -1);
+  });
+
+  test('a chosen subtitle file counts as loading until the engine has it', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'https://host/x.mkv'});
+    Future<void> pick() => backend.setSubtitleTrack(
+      3,
+      isExternalSubtitle: true,
+      externalSubtitleUrl: 'https://host/x.srt',
+    );
+    Future<void> report(EngineEventKind kind, int code) async {
+      api.queue(kind, code: code);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+
+    final seen = <bool>[];
+    backend.subtitleLoadingStream.listen(seen.add);
+    await pick();
+    await report(EngineEventKind.subtitleLoaded, 3);
+    expect(backend.isSubtitleLoading, isTrue, reason: "the second track's");
+    await report(EngineEventKind.subtitleLoaded, 1);
+    await pick();
+    await report(EngineEventKind.subtitleLoaded, 0);
+    await pick();
+    await backend.setSubtitleTrack(1);
+    await pick();
+    await report(EngineEventKind.failed, 3);
+    expect(seen, [for (var i = 0; i < 4; i++) ...[true, false]]);
   });
 
   test('the subtitle delay and style carry into the next stream', () async {

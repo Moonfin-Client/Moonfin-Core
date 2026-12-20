@@ -37,6 +37,7 @@ class PrismaticBackend
         SavedAudioDelay,
         SecondarySubtitleBackend,
         SecondarySubtitleAppearanceBackend,
+        SubtitleLoadingBackend,
         Media3LetterboxHost {
   PrismaticBackend(
     this._prefs,
@@ -126,6 +127,8 @@ class PrismaticBackend
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
   final _tracksChanged = StreamController<void>.broadcast();
   bool _hasCaptions = false;
+  final _subtitleLoading = StreamController<bool>.broadcast();
+  bool _isSubtitleLoading = false;
 
   /// The video texture and the picture size to lay it out at. Every video
   /// reuses the same texture id, so the size is what tells them apart.
@@ -431,11 +434,7 @@ class PrismaticBackend
     // view, so its timeout isn't reported as uncaught.
     final windowsCame = _inSurfaceView ? (_windows()..ignore()) : null;
     if (windowsCame != null) {
-      _engineLog ??= PrismaticSurfaceView.logs.listen((line) {
-        if (GetIt.instance.isRegistered<LogService>()) {
-          GetIt.instance<LogService>().media('Prismatic: $line');
-        }
-      });
+      _engineLog ??= PrismaticSurfaceView.logs.listen(_log);
       await PrismaticSurfaceView.warmUp();
     }
     final window = windowsCame == null ? await _underSurface(payload) : null;
@@ -565,11 +564,19 @@ class PrismaticBackend
     );
   }
 
+  static void _log(String line, {LogLevel level = LogLevel.debug}) {
+    if (GetIt.instance.isRegistered<LogService>()) {
+      GetIt.instance<LogService>().media('Prismatic: $line', level: level);
+    }
+  }
+
   void _resetSession() {
     _events?.cancel();
     _events = null;
     _shown = null;
-    _tracksReady = Completer<void>();
+    // Whoever still waits for the last open is told by the next one.
+    if (_tracksReady?.isCompleted ?? true) _tracksReady = Completer<void>();
+    _setSubtitleLoading(false);
     _firstPresented = false;
     texture.value = null;
     _stalled = false;
@@ -613,6 +620,7 @@ class PrismaticBackend
           unawaited(play(opened.item, startPosition: opened.start));
           return;
         }
+        _setSubtitleLoading(false);
         _playing.add(false);
         _errors.add({
           'event': 'playerError',
@@ -642,11 +650,16 @@ class PrismaticBackend
       case EngineEventKind.captionsFound:
         _hasCaptions = true;
         _tracksChanged.add(null);
+      case EngineEventKind.subtitleLoaded:
+        // The second track's codes are 2 and 3, and the even ones are failures.
+        if (event.code < 2) _setSubtitleLoading(false);
+        if (event.code.isEven) {
+          _log("a subtitle file couldn't be read", level: LogLevel.warning);
+        }
       case EngineEventKind.created ||
           EngineEventKind.cancelled ||
           EngineEventKind.seekSettled ||
           EngineEventKind.expired ||
-          EngineEventKind.subtitleLoaded ||
           EngineEventKind.barsChecked ||
           null:
         break;
@@ -692,6 +705,7 @@ class PrismaticBackend
     _leaveUnderlay();
     texture.value = null;
     _shown = null;
+    _setSubtitleLoading(false);
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     engine.stop();
@@ -833,6 +847,7 @@ class PrismaticBackend
   }) async {
     final engine = _controller;
     if (engine == null || !engine.isOpen || index < 1) return;
+    _setSubtitleLoading(isExternalSubtitle && externalSubtitleUrl != null);
     if (!isExternalSubtitle) {
       // The engine counts the stream's own subtitle tracks from 0.
       engine.selectSubtitleTrack(index - 1);
@@ -841,6 +856,18 @@ class PrismaticBackend
     } else {
       engine.openSubtitle(_subtitleSource(externalSubtitleUrl));
     }
+  }
+
+  @override
+  bool get isSubtitleLoading => _isSubtitleLoading;
+
+  @override
+  Stream<bool> get subtitleLoadingStream => _subtitleLoading.stream;
+
+  void _setSubtitleLoading(bool loading) {
+    if (isDisposed || _isSubtitleLoading == loading) return;
+    _isSubtitleLoading = loading;
+    _subtitleLoading.add(loading);
   }
 
   /// A subtitle file on the stream's own server is asked for as the stream
@@ -854,6 +881,7 @@ class PrismaticBackend
   Future<void> disableSubtitleTrack() async {
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
+    _setSubtitleLoading(false);
     engine.selectSubtitleTrack(-1);
   }
 
@@ -945,11 +973,7 @@ class PrismaticBackend
   Future<int?> getActiveSubtitleTrackIndexAsync() async => null;
 
   @override
-  Future<void> waitForTracksReady() async {
-    final ready = _tracksReady;
-    if (ready == null) return;
-    await ready.future.timeout(const Duration(seconds: 20));
-  }
+  Future<void> waitForTracksReady() async => _tracksReady?.future;
 
   @override
   Future<void> waitForEmbeddedSubtitleCount(int count) async {
@@ -1329,6 +1353,7 @@ class PrismaticBackend
       _completed,
       _errors,
       _tracksChanged,
+      _subtitleLoading,
     ]) {
       stream.close();
     }
