@@ -169,7 +169,7 @@ class MediaServerClientFactory {
                   handler.next(error);
                 },
               ),
-            MetadataLanguage.interceptor(() => jellyfin),
+            MetadataLanguage.interceptor(serverId, () => jellyfin),
           ],
         );
       case ServerType.emby:

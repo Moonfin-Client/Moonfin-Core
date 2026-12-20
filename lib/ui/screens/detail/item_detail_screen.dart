@@ -32,6 +32,7 @@ import '../../../data/services/background_service.dart';
 import '../../../data/services/auto_download_service.dart';
 import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/services/download_service.dart';
+import '../../../data/services/metadata_language.dart';
 import '../../../data/utils/video_range_label.dart';
 import '../../../data/utils/merged_copies.dart';
 import '../../widgets/merged_copy_picker.dart';
@@ -384,6 +385,7 @@ class ItemDetailScreen extends StatefulWidget {
 class _ItemDetailScreenState extends State<ItemDetailScreen>
     with WidgetsBindingObserver, RouteAware {
   late final ItemDetailViewModel _viewModel;
+  String _metadataLanguage = '';
   final _backgroundService = GetIt.instance<BackgroundService>();
   final _themeMusicService = GetIt.instance<ThemeMusicService>();
   final _prefs = GetIt.instance<UserPreferences>();
@@ -436,6 +438,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     _viewModel.seerrOnlyTitle = widget.seerrTitle;
     _viewModel.addListener(_onChanged);
     _sectionVisibility = DetailSectionVisibility.of(_prefs);
+    _metadataLanguage = MetadataLanguage.wanted;
     _prefs.addListener(_onPrefsChanged);
     GetIt.instance<PluginSyncService>().addListener(_onPrefsChanged);
     if (GetIt.instance.isRegistered<IncompleteRecordingsService>()) {
@@ -735,6 +738,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   void _onPrefsChanged() {
     if (!mounted) return;
+    // The item was read in another language: read it again in the new one.
+    final language = MetadataLanguage.wanted;
+    if (language != _metadataLanguage) {
+      _metadataLanguage = language;
+      _viewModel.load();
+    }
     final sections = DetailSectionVisibility.of(_prefs);
     final sectionsChanged = sections != _sectionVisibility;
     _sectionVisibility = sections;

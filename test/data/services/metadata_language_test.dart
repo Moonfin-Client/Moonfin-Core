@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/services/metadata_language.dart';
 
@@ -60,6 +63,26 @@ void main() {
       expect(episode['SeasonName'], 'Season 1');
     });
 
+    test('keeps the server name for sorting', () {
+      final movie = <String, dynamic>{
+        'Id': 'm',
+        'Type': 'Movie',
+        'Name': 'Le Parrain',
+      };
+      final sorted = <String, dynamic>{
+        'Id': 'n',
+        'Type': 'Movie',
+        'Name': 'Les Affranchis',
+        'SortName': 'affranchis',
+      };
+      applyTranslations([movie, sorted], {
+        'm': (name: 'The Godfather', overview: null, tagline: null),
+        'n': (name: 'Goodfellas', overview: null, tagline: null),
+      });
+      expect(movie['SortName'], 'Le Parrain');
+      expect(sorted['SortName'], 'affranchis');
+    });
+
     test('keeps the server text where there is no translation', () {
       final movie = <String, dynamic>{'Id': 'm', 'Type': 'Movie', 'Name': 'Hibernatus'};
       applyTranslations([movie], {'m': null});
@@ -92,8 +115,64 @@ void main() {
     });
 
     test('app follows the interface language', () {
-      expect(resolveMetadataLanguage('app', appLanguage: 'pt-BR'), 'pt');
-      expect(resolveMetadataLanguage('app', appLanguage: 'zh_Hant'), 'zh');
+      expect(resolveMetadataLanguage('app', appLanguage: 'pt-BR'), 'pt-BR');
+      expect(resolveMetadataLanguage('app', appLanguage: 'zh_Hant'), 'zh-Hant');
     });
   });
+
+  group('interceptor', () {
+    Future<List<Map<String, dynamic>>> extrasOf(
+      Future<void> Function(Dio dio) send,
+    ) async {
+      final extras = <Map<String, dynamic>>[];
+      final dio = Dio()..httpClientAdapter = _EmptyListAdapter();
+      dio.interceptors
+        ..add(
+          MetadataLanguage.interceptor(
+            'server',
+            () => throw UnimplementedError('not asked'),
+          ),
+        )
+        ..add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              extras.add(Map.of(options.extra));
+              handler.next(options);
+            },
+          ),
+        );
+      await send(dio);
+      return extras;
+    }
+
+    test('marks requests made inside serverText', () async {
+      final extras = await extrasOf((dio) async {
+        await dio.get<Object>('http://server/Items/1');
+        await MetadataLanguage.serverText(
+          () => dio.get<Object>('http://server/Items/1'),
+        );
+      });
+      expect(extras, hasLength(2));
+      expect(extras[0], isEmpty);
+      expect(extras[1].values, contains(true));
+    });
+  });
+}
+
+class _EmptyListAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    '[]',
+    200,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
 }

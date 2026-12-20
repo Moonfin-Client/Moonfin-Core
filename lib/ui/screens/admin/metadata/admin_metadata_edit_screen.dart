@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../../data/services/metadata_language.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../util/error_message.dart';
 import '../../../../util/image_mime.dart';
@@ -121,6 +122,12 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
     super.dispose();
   }
 
+  /// The item as the server stores it: with Metadata language on, a plain
+  /// read comes back translated, and saving that would overwrite the
+  /// server's title and summary for everyone.
+  Future<Map<String, dynamic>> _serverItem() =>
+      MetadataLanguage.serverText(() => _itemsApi.getItem(widget.itemId));
+
   /// Emby lists tags only as TagItems. Its items API writes Tags back there.
   static Map<String, dynamic> _withTags(Map<String, dynamic> item) {
     final tagItems = item['TagItems'];
@@ -141,7 +148,7 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
 
     try {
       final result = await Future.wait<dynamic>([
-        _itemsApi.getItem(widget.itemId).then(_withTags),
+        _serverItem().then(_withTags),
         _api.getMetadataEditor(widget.itemId),
       ]);
       final item = result[0] as Map<String, dynamic>;
@@ -158,7 +165,7 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
       hostDraft(
         AdminDraft.single(
           working: item,
-          reload: () => _itemsApi.getItem(widget.itemId).then(_withTags),
+          reload: () => _serverItem().then(_withTags),
           post: (merged) => _api.updateItem(widget.itemId, {
             for (final key in _itemFields)
               if (merged.containsKey(key)) key: merged[key],
@@ -340,7 +347,7 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
     setState(() => _busyImageType = type);
     try {
       await action();
-      final fresh = await _itemsApi.getItem(widget.itemId);
+      final fresh = await _serverItem();
       if (mounted) setState(() => _stored = fresh);
     } finally {
       if (mounted) {

@@ -559,12 +559,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'locale',
       'translation',
     ]),
-    general.leaf(
-      'pref_metadata_language',
-      l10n.metadataLanguage,
-      subtitle: l10n.metadataLanguageDescription,
-      keywords: ['translation', 'summary', 'overview', 'moonbase'],
-    ),
+    if (metadataLanguageSettingShown())
+      general.leaf(
+        'pref_metadata_language',
+        l10n.metadataLanguage,
+        subtitle: l10n.metadataLanguageDescription,
+        keywords: ['translation', 'summary', 'overview', 'moonbase'],
+      ),
     general.leaf('pref_clock_behavior', l10n.clockDisplay, keywords: ['time']),
     general.leaf(
       'pref_use_24_hour_clock',
