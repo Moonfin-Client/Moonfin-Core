@@ -21313,5 +21313,137 @@
     "kidsPlayerAlmostDone": "Nästan klar!",
     "@kidsPlayerAlmostDone": {
         "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+    },
+    "contextMenuGoToSeason": "Gå till säsong",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "themeLayoutScreens": "Layout för informationssida",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeLayoutMediaBar": "Mediefältets layout",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "Använd temats layout",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeMediaBarLayoutSubtitle": "{themeName} placerar ut mediefältet på sitt eget sätt, i stället för läget ovan",
+    "@themeMediaBarLayoutSubtitle": {
+        "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeScreenLayoutsSubtitle": "{themeName} formger den här sidan på sitt eget sätt, i stället för stilen ovan",
+    "@themeScreenLayoutsSubtitle": {
+        "description": "Subtitle of the switch that lays the details page out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "transcodeServerBitrateExceededWithValues": "Filens bithastighet ({fileBitrate}) överskrider strömningsgränsen som har angetts på servern ({maxBitrate}).",
+    "@transcodeServerBitrateExceededWithValues": {
+        "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+        "placeholders": {
+            "fileBitrate": {
+                "type": "String"
+            },
+            "maxBitrate": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistSortPill": "Sortera: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filter: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "minimalistEpisodeDetails": "Minimalistiska avsnittsdetaljer",
+    "@minimalistEpisodeDetails": {
+        "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+    },
+    "minimalistEpisodeDetailsSubtitle": "Visa varje avsnitts beskrivning, speltid och förlopp på Minimalists avsnittskort.",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "marqueeEpisodeRange": "E{first}-{last}",
+    "@marqueeEpisodeRange": {
+        "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Öppna i extern spelare",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Transkodningsström: Hög kvalitet (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Omkodningsström: Medium kvalitet (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Transkodningsström: Låg kvalitet (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
+    },
+    "playbackInfoNoteTranscodeVideoBitrate": "Servern konverterar videon för att hålla sig inom strömningsgränsen.",
+    "@playbackInfoNoteTranscodeVideoBitrate": {
+        "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeAudioBitrate": "Servern konverterar ljudet för att hålla sig inom strömningsgränsen.",
+    "@playbackInfoNoteTranscodeAudioBitrate": {
+        "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeBothBitrate": "Servern konverterar videon och ljudet för att hålla sig inom strömningsgränsen.",
+    "@playbackInfoNoteTranscodeBothBitrate": {
+        "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeUnknownBitrate": "Servern konverterar den här filen för att hålla sig under strömningsgränsen.",
+    "@playbackInfoNoteTranscodeUnknownBitrate": {
+        "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
+    },
+    "subtitleSyncTitle": "Synka till ljud",
+    "@subtitleSyncTitle": {
+        "description": "Silo subtitle sync: track picker row and panel title"
+    },
+    "subtitleSyncAction": "Synka",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "subtitleSyncReset": "Återställ tidsinställning",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncOriginalTiming": "Ursprunglig tidssättning",
+    "@subtitleSyncOriginalTiming": {
+        "description": "Silo subtitle sync: the subtitle's timing was never moved"
     }
 }
