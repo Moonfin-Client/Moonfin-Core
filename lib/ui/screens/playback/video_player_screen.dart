@@ -4812,9 +4812,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return Positioned.fill(
         child: HdrVideoGeometry(
           key: _videoSurfaceKey,
-          onGeometry: (rect) =>
-              prismaticBackend.placeUnder(rect, pixelRatio: pixelRatio),
-          onDetached: () => prismaticBackend.placeUnder(null),
+          onGeometry: (rect) => prismaticBackend.placeUnder(
+            rect,
+            by: this,
+            pixelRatio: pixelRatio,
+          ),
+          onDetached: () => prismaticBackend.placeUnder(null, by: this),
         ),
       );
     }

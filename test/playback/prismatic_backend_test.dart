@@ -21,6 +21,8 @@ import '../util/media_segment_fakes.dart';
 
 class _FakeMpvBackend extends Fake implements MediaKitPlayerBackend {}
 
+final _player = Object();
+
 /// Stands in for the runner's window behind the app's own.
 class _FakeWindow extends Fake implements HdrVideoWindow {
   final List<String> log = [];
@@ -664,6 +666,7 @@ void main() {
       backend.underFit = BoxFit.cover;
       backend.placeUnder(
         const Rect.fromLTWH(0, 100, 2560, 1440),
+        by: _player,
         pixelRatio: 2,
       );
       await Future<void>.delayed(Duration.zero);
@@ -682,11 +685,31 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(api.lastPlace?.width, 1280);
 
-      backend.placeUnder(null);
+      backend.placeUnder(null, by: _player);
       await Future<void>.delayed(Duration.zero);
       expect(api.lastPlace?.width, 0);
       await backend.stop();
       expect(backend.underlay.value, isFalse);
+    });
+
+    test('a place given up late leaves the surface where the next put it', () async {
+      final backend = await makeBackend(controller);
+      addTearDown(backend.dispose);
+      await backend.play({'url': '/media/pulse.mp4'});
+      final mini = Object();
+      backend.placeUnder(const Rect.fromLTWH(0, 0, 1920, 1080), by: _player);
+      expect(backend.underShownBy.value, same(_player));
+
+      backend.placeUnder(const Rect.fromLTWH(20, 900, 192, 108), by: mini);
+      backend.placeUnder(null, by: _player);
+      await Future<void>.delayed(Duration.zero);
+      expect(api.lastPlace?.width, 192);
+      expect(backend.underShownBy.value, same(mini));
+
+      backend.placeUnder(null, by: mini);
+      await Future<void>.delayed(Duration.zero);
+      expect(api.lastPlace?.width, 0);
+      expect(backend.underShownBy.value, isNull);
     });
 
     test('the view turns see-through once the surface has a picture', () async {
@@ -704,7 +727,7 @@ void main() {
       final backend = await makeBackend(controller, cropsBars: false);
       addTearDown(backend.dispose);
       await backend.play({'url': '/media/film.mkv'});
-      backend.placeUnder(const Rect.fromLTWH(0, 0, 1280, 720));
+      backend.placeUnder(const Rect.fromLTWH(0, 0, 1280, 720), by: _player);
       await backend.setLetterboxCrop(
         const LetterboxCropRect(w: 1920, h: 804, x: 0, y: 138),
       );
@@ -823,7 +846,7 @@ void main() {
     expect(api.lastTexture, isNull);
     expect(backend.underlay.value, isTrue);
 
-    backend.placeUnder(const Rect.fromLTWH(0, 0, 1920, 1080));
+    backend.placeUnder(const Rect.fromLTWH(0, 0, 1920, 1080), by: _player);
     await Future<void>.delayed(Duration.zero);
     expect(window.log, ['release', 'claim 1920']);
     expect(api.lastPlace?.width, 1920);

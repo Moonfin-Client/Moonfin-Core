@@ -147,28 +147,32 @@ class PrismaticBackend
   /// [placeUnder] instead of building a view.
   final ValueNotifier<bool> underlay = ValueNotifier(false);
 
-  /// True while the player has that surface on screen, which is when the
-  /// app's backdrop has to clear for it.
-  final ValueNotifier<bool> underShown = ValueNotifier(false);
+  /// Who has that surface on screen, the player or the mini player, or null
+  /// while nobody does. The app's backdrop clears for whoever has it.
+  final ValueNotifier<Object?> underShownBy = ValueNotifier(null);
 
   /// Set once the engine couldn't open that surface, so every video after it
   /// goes to the texture.
   bool _underlayRefused = false;
 
-  /// Where the player last put the surface, kept because every video opens a
-  /// new one.
-  ({Rect rect, double pixelRatio})? _under;
+  /// Where the surface was last put and by whom, kept because every video
+  /// opens a new one.
+  ({Rect rect, double pixelRatio, Object by})? _under;
   BoxFit _underFit = BoxFit.contain;
 
   /// What the last video was opened with, to open it again on the texture
   /// when the surface is refused.
   ({dynamic item, Duration start})? _opened;
 
-  /// Put the surface at [rect], in physical pixels from the top left of the
-  /// Flutter view, or take it off the screen with null.
-  void placeUnder(Rect? rect, {double pixelRatio = 1}) {
-    _under = rect == null ? null : (rect: rect, pixelRatio: pixelRatio);
-    underShown.value = underlay.value && rect != null;
+  /// Put the surface at [rect] for [by], in physical pixels from the top left
+  /// of the Flutter view, or take it off the screen with null. Taking it off
+  /// is ignored once someone else has put it somewhere, since the player and
+  /// the mini player hand it over in either order.
+  void placeUnder(Rect? rect, {required Object by, double pixelRatio = 1}) {
+    final under = _under;
+    if (rect == null && under != null && !identical(under.by, by)) return;
+    _under = rect == null ? null : (rect: rect, pixelRatio: pixelRatio, by: by);
+    underShownBy.value = underlay.value && rect != null ? by : null;
     unawaited(_placeUnder());
   }
 
@@ -271,7 +275,7 @@ class PrismaticBackend
   void _leaveUnderlay() {
     if (!underlay.value) return;
     underlay.value = false;
-    underShown.value = false;
+    underShownBy.value = null;
     final native = _runnerWindow;
     if (native == null) {
       unawaited(PrismaticUnderlay.setSeeThrough(false));
@@ -445,7 +449,7 @@ class PrismaticBackend
       _leaveUnderlay();
     } else {
       underlay.value = true;
-      underShown.value = _under != null;
+      underShownBy.value = _under?.by;
     }
     final headers = payload['headers'];
     final track = payload['audioStreamIndex'];
@@ -1338,7 +1342,7 @@ class PrismaticBackend
     closeForExit();
     _leaveUnderlay();
     underlay.dispose();
-    underShown.dispose();
+    underShownBy.dispose();
     texture.dispose();
     crop.dispose();
     for (final stream in [

@@ -897,12 +897,14 @@ class _VideoThumbnail extends StatelessWidget {
           child: SizedBox(
             height: height,
             width: height * 16 / 9,
-            child: !PlatformDetection.isMacOS
-                ? const _MpvVideoSurface()
-                : const ColoredBox(
-                    color: Colors.black,
-                    child: _AetherVideoSurface(),
-                  ),
+            child: switch (GetIt.instance<PlaybackManager>().backend) {
+              final PrismaticBackend backend => _PrismaticVideoSurface(backend),
+              _ when PlatformDetection.isMacOS => const ColoredBox(
+                color: Colors.black,
+                child: _AetherVideoSurface(),
+              ),
+              _ => const _MpvVideoSurface(),
+            },
           ),
         ),
       ),
@@ -1010,8 +1012,42 @@ class _MpvVideoSurface extends StatelessWidget {
   }
 }
 
-/// Paints nothing, and tells the native HDR window where to sit and the rest
-/// of the app where to stay transparent.
+/// The Prismatic engine's picture, from its texture, or through a hole in the
+/// thumbnail while the engine draws on a surface of its own under the view.
+class _PrismaticVideoSurface extends StatelessWidget {
+  final PrismaticBackend backend;
+
+  const _PrismaticVideoSurface(this.backend);
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: backend.underlay,
+      builder: (context, under, _) {
+        if (!under) {
+          return ColoredBox(
+            color: Colors.black,
+            child: backend.buildView(fit: BoxFit.contain),
+          );
+        }
+        backend.underFit = BoxFit.contain;
+        final controller = VideoMiniPlayerController.instance;
+        final pixelRatio = View.of(context).devicePixelRatio;
+        return _HdrHole(
+          onGeometry: (rect) => backend.placeUnder(
+            rect,
+            by: controller,
+            pixelRatio: pixelRatio,
+          ),
+          onDetached: () => backend.placeUnder(null, by: controller),
+        );
+      },
+    );
+  }
+}
+
+/// Paints nothing, and tells the window under the view where to sit and the
+/// rest of the app where to stay transparent.
 class _HdrHole extends StatefulWidget {
   final void Function(Rect rect) onGeometry;
   final VoidCallback onDetached;
@@ -1070,29 +1106,31 @@ class _HdrHoleState extends State<_HdrHole> {
 /// Clips [hole] out of whatever it wraps. The hole is in global logical
 /// pixels and is mapped into the clipped widget's own space through
 /// [originKey], or used as is when there is no key (a widget at the origin).
-/// While anyone but the mini player holds [windowOwner], the video shows
-/// through the whole screen and everything is clipped away.
+/// While anyone but the mini player holds [windowOwner], or has the Prismatic
+/// engine's surface on screen, the video shows through the whole screen and
+/// everything is clipped away.
 class _HoleClipper extends CustomClipper<Path> {
   final ValueListenable<Rect?> hole;
   final GlobalKey? originKey;
   final ValueListenable<Object?>? windowOwner;
 
-  /// Whether the full player has the Prismatic engine's video under the view.
-  final ValueListenable<bool>? underShown;
+  /// Who has the Prismatic engine's video under the view on screen.
+  final ValueListenable<Object?>? underShownBy;
 
   _HoleClipper({
     required this.hole,
     this.originKey,
     this.windowOwner,
-    this.underShown,
-  }) : super(reclip: Listenable.merge([hole, windowOwner, underShown]));
+    this.underShownBy,
+  }) : super(reclip: Listenable.merge([hole, windowOwner, underShownBy]));
 
   @override
   Path getClip(Size size) {
-    final owner = windowOwner?.value;
-    if ((owner != null &&
-            !identical(owner, VideoMiniPlayerController.instance)) ||
-        (underShown?.value ?? false)) {
+    // The engine takes the runner's window in its own name, so whoever shows
+    // its surface counts first.
+    final owner = underShownBy?.value ?? windowOwner?.value;
+    if (owner != null &&
+        !identical(owner, VideoMiniPlayerController.instance)) {
       return Path();
     }
     final path = Path()..addRect(Offset.zero & size);
@@ -1114,7 +1152,7 @@ class _HoleClipper extends CustomClipper<Path> {
       oldClipper.hole != hole ||
       oldClipper.originKey != originKey ||
       oldClipper.windowOwner != windowOwner ||
-      oldClipper.underShown != underShown;
+      oldClipper.underShownBy != underShownBy;
 }
 
 /// A [ClipPath] that clips painting only. A plain one also drops hits outside
@@ -1158,8 +1196,8 @@ class VideoMiniPlayerHoleClip extends StatelessWidget {
       clipper: _HoleClipper(
         hole: controller.hdrHole,
         windowOwner: controller.hdrBackend?.hdrOutput.window.claimedBy,
-        underShown: GetIt.instance.isRegistered<PrismaticBackend>()
-            ? GetIt.instance<PrismaticBackend>().underShown
+        underShownBy: GetIt.instance.isRegistered<PrismaticBackend>()
+            ? GetIt.instance<PrismaticBackend>().underShownBy
             : null,
       ),
       child: child,
