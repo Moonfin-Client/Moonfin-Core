@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/focus/row_focus_coordinator.dart';
 import '../../../util/playback_time_label.dart';
 import '../../navigation/destinations.dart';
+import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/music/music_navigation.dart';
 import '../../widgets/music/music_widgets.dart';
 import 'music_category_screen.dart';
@@ -173,6 +174,11 @@ class _MusicPlaylistsScreenState
               if (i != _shown) _show(i);
               node('detail:play').requestFocus();
             },
+            onLongPress: () => showContextMenu(
+              context,
+              playlist,
+              onChanged: _load,
+            ),
             edges: MusicGridEdges(
               up: i == 0 ? () => move(stop, true) : null,
               down: i == _playlists.length - 1 ? () {} : null,

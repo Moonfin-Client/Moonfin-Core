@@ -1542,7 +1542,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
       final isPhoto = item.type == 'Photo';
       final ws = watchStateOf(item);
-      _play(context, item, resume: !fromStart && !isPhoto && ws.hasProgress);
+      _play(
+        context,
+        item,
+        resume: !fromStart && !isPhoto && (ws.hasProgress || item.type == 'Playlist'),
+      );
     });
   }
 
@@ -1969,7 +1973,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             item,
             resume: isBoxSet
                 ? !boxSetAllUnwatched
-                : (!isPhoto && (hasProgress || (isSeries && isFullyWatched))),
+                : (!isPhoto &&
+                      (hasProgress ||
+                          item.type == 'Playlist' ||
+                          (isSeries && isFullyWatched))),
           );
         }
       },
@@ -5249,10 +5256,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             ensureLaunchStillWanted(launchSession);
 
             // Start at the first unwatched item, or resume the one left partway
-            // through, instead of always restarting from the top.
-            final (startIndex, startPosition) = _resolveQueueResumeStart(
-              tracks,
-            );
+            // through, unless Restart explicitly asked for the top.
+            final (startIndex, startPosition) = resume
+                ? _resolveQueueResumeStart(tracks)
+                : (0, Duration.zero);
 
             // Playlists can contain video, so honor the Dolby Vision
             // force-transcode check before allowing direct play/stream.

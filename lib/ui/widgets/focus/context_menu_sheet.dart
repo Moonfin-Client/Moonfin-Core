@@ -17,6 +17,7 @@ Future<void> showContextMenu(
   BuildContext context,
   AggregatedItem item, {
   VoidCallback? onChanged,
+  VoidCallback? onStructuralChange,
   CollectionRemovalContext? collectionRemoval,
   bool isContinueWatchingOrNextUp = false,
 }) {
@@ -27,6 +28,7 @@ Future<void> showContextMenu(
     context,
     item,
     onChanged: onChanged,
+    onStructuralChange: onStructuralChange,
     collectionRemoval: collectionRemoval,
     isContinueWatchingOrNextUp: isContinueWatchingOrNextUp,
     playlistMemberships: playlists,
@@ -44,6 +46,7 @@ Future<void> showContextMenu(
       parentContext: context,
       item: item,
       onChanged: onChanged,
+      onStructuralChange: onStructuralChange,
       collectionRemoval: collectionRemoval,
       isContinueWatchingOrNextUp: isContinueWatchingOrNextUp,
       initialPlaylists: playlists,
@@ -56,6 +59,7 @@ class _ContextMenu extends StatefulWidget {
   final BuildContext parentContext;
   final AggregatedItem item;
   final VoidCallback? onChanged;
+  final VoidCallback? onStructuralChange;
   final CollectionRemovalContext? collectionRemoval;
   final bool isContinueWatchingOrNextUp;
   final List<ItemPlaylistMembership> initialPlaylists;
@@ -65,6 +69,7 @@ class _ContextMenu extends StatefulWidget {
     required this.parentContext,
     required this.item,
     this.onChanged,
+    this.onStructuralChange,
     this.collectionRemoval,
     this.isContinueWatchingOrNextUp = false,
     required this.initialPlaylists,
@@ -144,6 +149,7 @@ class _ContextMenuState extends State<_ContextMenu> {
         widget.parentContext,
         _item,
         onChanged: widget.onChanged,
+        onStructuralChange: widget.onStructuralChange,
         collectionRemoval: widget.collectionRemoval,
         isContinueWatchingOrNextUp: widget.isContinueWatchingOrNextUp,
         playlistMemberships: _playlists,
