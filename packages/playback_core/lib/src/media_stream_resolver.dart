@@ -2,6 +2,53 @@ import 'stream_resolution_result.dart';
 import 'web_platform.dart';
 
 abstract class MediaStreamResolver {
+  /// Server item types that are containers or metadata entities without media
+  /// sources and must never be sent directly to `/Items/{id}/PlaybackInfo`.
+  static const nonPlayableContainerTypes = <String>{
+    'Playlist',
+    'BoxSet',
+    'Series',
+    'Season',
+    'Folder',
+    'CollectionFolder',
+    'UserView',
+    'MusicAlbum',
+    'MusicArtist',
+    'AlbumArtist',
+    'PhotoAlbum',
+    'BookSeries',
+    'Person',
+    'Genre',
+    'MusicGenre',
+    'Studio',
+  };
+
+  static bool isNonPlayableContainerType(String? itemType) =>
+      itemType != null && nonPlayableContainerTypes.contains(itemType);
+
+  /// Whether [mediaItem] is a container or metadata entity without media
+  /// sources (such as a `Playlist`, `BoxSet`, `Series`, `Season`, `Folder`,
+  /// `Book`, or multi-file folder `AudioBook` with `IsFolder: true`).
+  static bool isNonPlayableContainer(dynamic mediaItem) {
+    final raw = _rawItem(mediaItem);
+    if (raw == null) return false;
+    if (raw['IsFolder'] == true) return true;
+    final type = raw['Type']?.toString();
+    return type == 'Book' || isNonPlayableContainerType(type);
+  }
+
+  /// Throws [ArgumentError] when [mediaItem] is a non-playable container or
+  /// folder so resolvers never hit `/Items/{id}/PlaybackInfo` for it.
+  static void assertPlayable(dynamic mediaItem) {
+    if (isNonPlayableContainer(mediaItem)) {
+      throw ArgumentError.value(
+        mediaItem,
+        'mediaItem',
+        'Container items have no media sources and cannot be resolved directly',
+      );
+    }
+  }
+
   static String extractItemId(dynamic mediaItem) {
     if (mediaItem is Map) return mediaItem['Id'] as String;
     return mediaItem.id as String;

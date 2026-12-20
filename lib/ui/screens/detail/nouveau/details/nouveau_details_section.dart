@@ -154,13 +154,10 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
   bool get _hasTechnicalDetails {
     final targetItem = _getRelevantEpisode(widget.item) ?? widget.item;
 
-    final isPlayable =
-        targetItem.type != 'Series' &&
-        targetItem.type != 'Season' &&
-        targetItem.type != 'Person';
+    final isPlayable = canFetchDetailPlaybackInfo(targetItem.type);
 
-    return isPlayable &&
-        (_mediaSourceFor(targetItem) != null || _showsBookFile(targetItem));
+    return (isPlayable && _mediaSourceFor(targetItem) != null) ||
+        _showsBookFile(targetItem);
   }
 
   GlobalKey? get bottomRevealKey {
@@ -936,6 +933,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
         mediaSourceId: requestedMediaSourceId,
         audioStreamIndex: effectiveAudio,
         subtitleStreamIndex: requestedSubtitleIndex,
+        itemType: item.type,
         hasOtherVersions: item.mediaSources.length > 1,
       );
 
@@ -1031,10 +1029,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
   Widget build(BuildContext context) {
     final targetItem = _getRelevantEpisode(widget.item) ?? widget.item;
 
-    final isPlayable =
-        targetItem.type != 'Series' &&
-        targetItem.type != 'Season' &&
-        targetItem.type != 'Person';
+    final isPlayable = canFetchDetailPlaybackInfo(targetItem.type);
 
     final studios = _studioNames(widget.item);
 

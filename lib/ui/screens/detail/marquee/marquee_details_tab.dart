@@ -430,6 +430,7 @@ class _DirectPlayChipState extends State<_DirectPlayChip> {
         mediaSourceId: widget.source['Id']?.toString(),
         audioStreamIndex: audioIndex,
         subtitleStreamIndex: subtitleIndex,
+        itemType: widget.item.type,
         hasOtherVersions: widget.item.mediaSources.length > 1,
       );
       if (!mounted || asked != _asked) return;

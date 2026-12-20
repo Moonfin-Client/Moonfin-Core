@@ -341,6 +341,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   Widget? _upNextCard;
 
   Future<void> _loadPlaybackInfo(AggregatedItem item) async {
+    if (!canFetchDetailPlaybackInfo(item.type)) return;
     if (_loadingPlaybackInfo) return;
     if ((_playbackInfo != null || _playbackInfoFailed) &&
         _loadedPlaybackInfoItemId == item.id &&
@@ -398,6 +399,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         mediaSourceId: mediaSource?['Id']?.toString(),
         audioStreamIndex: _vm.selectedAudioIndex ?? effectiveAudio,
         subtitleStreamIndex: _vm.selectedSubtitleIndex ?? effectiveSubtitle,
+        itemType: item.type,
         hasOtherVersions: item.mediaSources.length > 1,
       );
       if (mounted) {
@@ -1033,6 +1035,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         ];
       case 'MusicAlbum':
       case 'Playlist':
+        return [
+          if (_vm.tracks.isNotEmpty) _ModernTab('tracks', l10n.trackList, _tracksTab),
+          if (hasSimilar) similar,
+        ];
       case 'AudioBook':
         return [
           if (_vm.tracks.isNotEmpty) _ModernTab('tracks', l10n.trackList, _tracksTab),
@@ -2920,9 +2926,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   Widget _detailsTab(BuildContext context, AggregatedItem item) {
     final targetItem = _getRelevantEpisode(item) ?? item;
     final mediaSource = selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId);
-    final isPlayable = targetItem.type != 'Series' && targetItem.type != 'Season' && targetItem.type != 'Person';
+    final isPlayable = canFetchDetailPlaybackInfo(targetItem.type);
 
-    if (isPlayable && (mediaSource != null || targetItem.type == 'Book')) {
+    if ((isPlayable && mediaSource != null) || targetItem.type == 'Book') {
       final List<Map<String, dynamic>> rawStreams = (mediaSource?['MediaStreams'] as List?)
               ?.whereType<Map>()
               .map((e) => e.cast<String, dynamic>())
@@ -5134,10 +5140,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     if (tabs.isNotEmpty && _selectedTab >= 0 && _selectedTab < tabs.length && tabs[_selectedTab].id == 'details') {
       final targetItem = _getRelevantEpisode(item) ?? item;
-      final isPlayable = targetItem.type != 'Series' && targetItem.type != 'Season' && targetItem.type != 'Person';
+      final canFetch =
+          canFetchDetailPlaybackInfo(targetItem.type) &&
+          selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId) !=
+              null;
       // The card's copy is thrown away when the full item lands, and the
       // request with it.
-      if (isPlayable && !_builtForCardCopy) {
+      if (canFetch && !_builtForCardCopy) {
         _loadPlaybackInfo(targetItem);
       }
     }

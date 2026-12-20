@@ -4,6 +4,14 @@ import 'package:server_core/server_core.dart';
 
 import '../data/services/media_server_client_factory.dart';
 
+/// Whether [itemType] can be queried via `/Items/{id}/PlaybackInfo` from a
+/// detail screen. Container types (e.g. `Playlist`, `BoxSet`, `Series`,
+/// `Season`, `Folder`, `CollectionFolder`, `MusicAlbum`) and `Book` items have
+/// no playable media sources on the server and would fail with HTTP 500.
+bool canFetchDetailPlaybackInfo(String? itemType) =>
+    !MediaStreamResolver.isNonPlayableContainerType(itemType) &&
+    itemType != 'Book';
+
 /// Asks the server how it would play [itemId] with the tracks the detail
 /// screen currently has selected, which is what the direct play indicator
 /// reads. Deciding when to call this, and what to do when it throws, is left
@@ -17,8 +25,12 @@ Future<PlaybackInfoResult> fetchDetailPlaybackInfo({
   required String? mediaSourceId,
   required int? audioStreamIndex,
   required int? subtitleStreamIndex,
+  String? itemType,
   bool hasOtherVersions = false,
 }) async {
+  if (!canFetchDetailPlaybackInfo(itemType)) {
+    return const PlaybackInfoResult(mediaSources: []);
+  }
   final client = GetIt.instance<MediaServerClientFactory>()
       .clientForServerOrActive(serverId);
   final profile =

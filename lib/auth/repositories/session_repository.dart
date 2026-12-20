@@ -1525,17 +1525,37 @@ class SessionRepository {
       message.itemIds.map((itemId) async {
         try {
           final itemData = await client.itemsApi.getItem(itemId);
-          return AggregatedItem(
+          final item = AggregatedItem(
             id: itemId,
             serverId: serverId,
             rawData: itemData,
           );
+          if (item.type == 'Playlist') {
+            final playlistData = await client.itemsApi.getPlaylistItems(itemId);
+            final rawChildren = (playlistData['Items'] as List?) ?? const [];
+            return rawChildren
+                .whereType<Map>()
+                .map((raw) => raw.cast<String, dynamic>())
+                .where((raw) => (raw['Id']?.toString() ?? '').isNotEmpty)
+                .map(
+                  (raw) => AggregatedItem(
+                    id: raw['Id'].toString(),
+                    serverId: serverId,
+                    rawData: raw,
+                  ),
+                )
+                .toList(growable: false);
+          }
+          return <AggregatedItem>[item];
         } catch (_) {
-          return null;
+          return const <AggregatedItem>[];
         }
       }),
     );
-    final items = loaded.whereType<AggregatedItem>().toList(growable: false);
+    final items = loaded
+        .expand((e) => e)
+        .where((i) => !MediaStreamResolver.isNonPlayableContainer(i))
+        .toList(growable: false);
 
     if (items.isEmpty) {
       return;

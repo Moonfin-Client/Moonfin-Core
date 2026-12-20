@@ -95,6 +95,7 @@ void main() {
     String? mediaSourceId, {
     bool hasOtherVersions = false,
     String serverId = '',
+    String? itemType,
   }) =>
       fetchDetailPlaybackInfo(
         itemId: '620157',
@@ -103,6 +104,7 @@ void main() {
         audioStreamIndex: null,
         subtitleStreamIndex: null,
         hasOtherVersions: hasOtherVersions,
+        itemType: itemType,
       );
 
   test('keeps the picked version when the item has other versions', () async {
@@ -175,5 +177,100 @@ void main() {
     await fetch(null, serverId: '');
 
     expect(api.requestedSourceIds, isNotEmpty);
+  });
+
+  group('canFetchDetailPlaybackInfo', () {
+    const blockedTypes = <String>[
+      'Playlist',
+      'BoxSet',
+      'Series',
+      'Season',
+      'Folder',
+      'CollectionFolder',
+      'UserView',
+      'MusicAlbum',
+      'MusicArtist',
+      'AlbumArtist',
+      'PhotoAlbum',
+      'BookSeries',
+      'Person',
+      'Genre',
+      'MusicGenre',
+      'Studio',
+      'Book',
+    ];
+
+    const allowedTypes = <String?>[
+      'Movie',
+      'Episode',
+      'Audio',
+      'AudioBook',
+      'Video',
+      'MusicVideo',
+      null,
+    ];
+
+    test('returns false for non-playable containers and Book', () {
+      for (final type in blockedTypes) {
+        expect(
+          canFetchDetailPlaybackInfo(type),
+          isFalse,
+          reason: '$type should not fetch detail playback info',
+        );
+      }
+    });
+
+    test('returns true for playable types and null', () {
+      for (final type in allowedTypes) {
+        expect(
+          canFetchDetailPlaybackInfo(type),
+          isTrue,
+          reason: '$type should be allowed to fetch detail playback info',
+        );
+      }
+    });
+  });
+
+  group('fetchDetailPlaybackInfo itemType guard', () {
+    const guardedTypes = <String>[
+      'Playlist',
+      'BoxSet',
+      'Series',
+      'Season',
+      'Folder',
+      'CollectionFolder',
+      'MusicAlbum',
+      'Book',
+    ];
+
+    for (final itemType in guardedTypes) {
+      test('skips getPlaybackInfo for $itemType and returns empty result',
+          () async {
+        register();
+
+        final result = await fetch(null, itemType: itemType);
+
+        expect(result.mediaSources, isEmpty);
+        expect(api.requestedSourceIds, isEmpty);
+      });
+    }
+
+    test('calls getPlaybackInfo normally for Movie', () async {
+      register();
+
+      final result = await fetch(null, itemType: 'Movie');
+
+      expect(api.requestedSourceIds, [null]);
+      expect(result.mediaSources, isNotEmpty);
+    });
+
+    test('calls getPlaybackInfo normally for Audio', () async {
+      register();
+
+      final result = await fetch(null, itemType: 'Audio');
+
+      expect(api.requestedSourceIds, [null]);
+      expect(result.mediaSources, isNotEmpty);
+    });
   });
 }
