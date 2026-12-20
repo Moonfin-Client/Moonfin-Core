@@ -130,6 +130,11 @@ class _FocusableWrapperState extends State<FocusableWrapper>
 
   void _handleFocusChange(bool hasFocus) {
     if (_focused == hasFocus) return;
+    if (!hasFocus) {
+      _longPressTimer?.cancel();
+      _longPressTimer = null;
+      _longPressFired = false;
+    }
     setState(() => _focused = hasFocus);
     if (hasFocus && !widget.disableScale) {
       _scaleController.forward();

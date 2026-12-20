@@ -2262,7 +2262,9 @@ class _DetailContentState extends State<_DetailContent> {
               displayedTracks,
               startIndex,
               fromStart: fromStart,
-              startPosition: startPosition,
+              startPosition: item.type == 'MusicAlbum'
+                  ? Duration.zero
+                  : startPosition,
             ),
           );
         });
