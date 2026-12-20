@@ -3498,7 +3498,7 @@ class PlaybackManager implements AudioOwnable {
         }
       }
       try {
-        return await _resolver!.resolve(
+        final fresh = await _resolver!.resolve(
           item,
           deviceProfile: profile,
           maxStreamingBitrate: cap,
@@ -3511,6 +3511,34 @@ class PlaybackManager implements AudioOwnable {
           enableDirectStream: enableDirectStream && !originalFile,
           enableTranscoding: enableTranscoding && !originalFile,
         );
+        // Silo plans a start the same with or without direct play, so a
+        // start that must stay off it (a reconnect or recovery whose replan
+        // failed) can come back as the file the player already couldn't
+        // play. A failure replan rules it out, as it did the first time.
+        final freshReplanner = _replannerFor(fresh);
+        if (!enableDirectPlay &&
+            fresh.playMethod == StreamPlayMethod.directPlay &&
+            freshReplanner != null) {
+          final moved = await freshReplanner.replan(
+            item,
+            fresh,
+            ReplanRequest(
+              reason: ReplanReason.failure,
+              position: startPosition,
+              deviceProfile: profile,
+              maxStreamingBitrate: cap,
+              audioStreamIndex: _audioStreamIndex,
+              subtitleStreamIndex: _subtitleStreamIndex,
+              mediaSourceId: _mediaSourceId,
+              enableDirectPlay: false,
+              enableDirectStream: enableDirectStream && !originalFile,
+              enableTranscoding: enableTranscoding && !originalFile,
+            ),
+          );
+          replanBase = moved;
+          return moved;
+        }
+        return fresh;
       } catch (e) {
         // A server can turn a play down outright, and its reason is all the
         // player has to show before it closes. Other errors carry text meant
