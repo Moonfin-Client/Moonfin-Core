@@ -513,9 +513,7 @@ class _HomeShellState extends State<_HomeShell>
       _lastContentLanguage = currentContentLanguage;
 
       // The media bar keeps its slides until asked, so a new language
-      // reloads it with the rows. Recommendations are cached already
-      // translated, so they are read again too.
-      if (languageChanged) RowDataSource.clearRecommendationCache();
+      // reloads it with the rows.
       _viewModel.refresh(newMediaBar: languageChanged);
     }
     _maybeRegisterThemeMusic();

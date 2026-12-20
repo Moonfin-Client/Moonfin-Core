@@ -751,7 +751,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     final language = MetadataLanguage.textLanguage ?? '';
     if (language != _metadataLanguage) {
       _metadataLanguage = language;
-      _viewModel.load();
+      _viewModel.reloadInNewLanguage();
     }
     final sections = DetailSectionVisibility.of(_prefs);
     final sectionsChanged = sections != _sectionVisibility;

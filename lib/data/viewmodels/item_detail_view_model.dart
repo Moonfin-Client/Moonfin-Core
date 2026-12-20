@@ -1777,6 +1777,16 @@ class ItemDetailViewModel extends ChangeNotifier {
     }
   }
 
+  /// Loads the page again after the Metadata language changed. The show's
+  /// episodes and the seasons' extras are kept across loads, so they are
+  /// read again too.
+  Future<void> reloadInNewLanguage() {
+    _seasonExtras.clear();
+    _seriesEpisodesRequested = false;
+    _seriesEpisodesLoaded = false;
+    return load();
+  }
+
   Future<void> refreshSeriesEpisodes() {
     _seriesEpisodesRequested = false;
     _seriesEpisodesLoaded = false;

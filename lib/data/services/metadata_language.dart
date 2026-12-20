@@ -317,31 +317,60 @@ void applyTranslations(
   Map<String, MetadataTranslation?> cache,
 ) {
   for (final item in items) {
+    // The server's value of each field changed, for [withServerText].
+    void swap(String field, Object value) {
+      final kept = item.putIfAbsent(serverTextField, () => <String, dynamic>{});
+      if (kept is Map<String, dynamic>) {
+        kept.putIfAbsent(field, () => item[field]);
+      }
+      item[field] = value;
+    }
+
     final own = cache[item['Id']];
     if (own?.name case final String name) {
       if (item['SortName'] == null && item['Name'] is String) {
-        item['SortName'] = item['Name'];
+        swap('SortName', item['Name'] as String);
       }
-      item['Name'] = name;
+      swap('Name', name);
     }
     if (own?.overview case final String overview
         when item.containsKey('Overview')) {
-      item['Overview'] = overview;
+      swap('Overview', overview);
     }
     if (own?.tagline case final String tagline
         when item['Taglines'] is List &&
             (item['Taglines'] as List).isNotEmpty) {
-      item['Taglines'] = [tagline];
+      swap('Taglines', [tagline]);
     }
     if (cache[item['SeriesId']]?.name case final String series
         when item.containsKey('SeriesName')) {
-      item['SeriesName'] = series;
+      swap('SeriesName', series);
     }
     if (cache[item['SeasonId']]?.name case final String season
         when item.containsKey('SeasonName')) {
-      item['SeasonName'] = season;
+      swap('SeasonName', season);
     }
   }
+}
+
+/// Where [applyTranslations] keeps the server's own value of each field it
+/// changed.
+const serverTextField = 'MoonfinServerText';
+
+/// [data] as the server sent it: the fields [applyTranslations] changed
+/// get the server's values back. [data] itself when nothing was changed.
+Map<String, dynamic> withServerText(Map<String, dynamic> data) {
+  final kept = data[serverTextField];
+  if (kept is! Map) return data;
+  final restored = {...data}..remove(serverTextField);
+  for (final MapEntry(:key, :value) in kept.entries) {
+    if (value == null) {
+      restored.remove(key);
+    } else {
+      restored[key as String] = value;
+    }
+  }
+  return restored;
 }
 
 /// Whether settings show Metadata language: only when the active server's

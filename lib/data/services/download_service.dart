@@ -2332,11 +2332,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
         rawData: data,
       );
     } catch (_) {
-      // A shown item may carry the Metadata language's titles, which must
-      // not name the files.
-      if (item.mediaSources.isNotEmpty && MetadataLanguage.textLanguage == null) {
-        return item;
-      }
+      if (item.mediaSources.isNotEmpty) return item;
       rethrow;
     }
   }
@@ -2432,6 +2428,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     String? mediaSourceId,
     int? audioStreamIndex,
   }) async {
+    // The server's titles name the files and the offline rows, whatever
+    // Metadata language the screen that asked shows.
+    item = _serverTextItem(item);
     // Plex items don't name their server, and a row without one never syncs
     // its offline progress back.
     if (item.serverId.isEmpty) {
@@ -3393,6 +3392,8 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
   }
 
   Future<bool> _deleteDownloadedFiles(AggregatedItem item) async {
+    // Files were named with the server's titles.
+    item = _serverTextItem(item);
     // Drop any finished (complete or errored) active entry so a fresh
     // downloadItem call isn't blocked by stale in-memory state.
     final active = _activeDownloads[item.id];
@@ -3401,14 +3402,10 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     }
     try {
       final downloadsDir = await _storagePath.getOfflineRoot();
-      final ownRow = await _ownRow(item.id);
-      // Folders are named from the metadata saved with the download. The
-      // item passed in can carry other names since (a server rename, or a
-      // title in the viewer's Metadata language).
-      final stored = _withStoredNames(item, ownRow);
-      final subFolder = _buildSubFolder(stored);
+      final subFolder = _buildSubFolder(item);
       final targetDir = Directory('${downloadsDir.path}/$subFolder');
       final imageDir = await _storagePath.getImageCacheDir();
+      final ownRow = await _ownRow(item.id);
       if (item.type != 'Season' && item.type != 'Series') {
         await _deleteStoredFile(ownRow);
       }
@@ -3423,9 +3420,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
             await targetDir.delete(recursive: true);
           }
           // Older builds added the year to these names a second time.
-          if (_nameEndsWithYear(stored)) {
+          if (_nameEndsWithYear(item)) {
             final doubledYearDir = Directory(
-              '${targetDir.path} (${stored.productionYear})',
+              '${targetDir.path} (${item.productionYear})',
             );
             if (await doubledYearDir.exists() &&
                 !await _holdsOtherDownloads(doubledYearDir, item.id)) {
@@ -3467,7 +3464,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
 
         case 'Series':
           final seriesImageIds = await _relatedImageIds(item);
-          final seriesName = _sanitizePath(stored.seriesName ?? stored.name);
+          final seriesName = _sanitizePath(item.seriesName ?? item.name);
           final seriesDir = Directory('${downloadsDir.path}/TV/$seriesName');
           if (await seriesDir.exists()) await seriesDir.delete(recursive: true);
           await _deleteImagesForIds(seriesImageIds, imageDir);
@@ -3476,7 +3473,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
 
         default:
           final defaultDir = Directory(
-            '${downloadsDir.path}/Other/${_sanitizePath(stored.name)}',
+            '${downloadsDir.path}/Other/${_sanitizePath(item.name)}',
           );
           if (await defaultDir.exists())
             await defaultDir.delete(recursive: true);
@@ -3492,27 +3489,12 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     }
   }
 
-  /// [item] with the names saved in [row]'s metadata, or [item] itself when
-  /// there is no row or its metadata can't be read.
-  static AggregatedItem _withStoredNames(
-    AggregatedItem item,
-    DownloadedItem? row,
-  ) {
-    final json = row?.metadataJson;
-    if (json == null || json.isEmpty) return item;
-    try {
-      final data = jsonDecode(json);
-      if (data is! Map<String, dynamic> || data['Name'] is! String) {
-        return item;
-      }
-      return AggregatedItem(
-        id: item.id,
-        serverId: item.serverId,
-        rawData: {...item.rawData, ...data},
-      );
-    } catch (_) {
-      return item;
-    }
+  /// [item] with the server's titles, if a Metadata language changed them.
+  static AggregatedItem _serverTextItem(AggregatedItem item) {
+    final data = withServerText(item.rawData);
+    return identical(data, item.rawData)
+        ? item
+        : AggregatedItem(id: item.id, serverId: item.serverId, rawData: data);
   }
 
   /// This server's row for [itemId]. Emby ids are plain numbers, so another

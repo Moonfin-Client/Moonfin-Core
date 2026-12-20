@@ -108,6 +108,39 @@ void main() {
     });
   });
 
+  group('withServerText', () {
+    test('gives back what the server sent', () {
+      final episode = <String, dynamic>{
+        'Id': 'e',
+        'Type': 'Episode',
+        'Name': 'Épisode 1',
+        'Overview': 'Résumé',
+        'SeriesId': 's',
+        'SeriesName': 'Projet Haute Couture',
+      };
+      final sent = {...episode};
+      applyTranslations([episode], {
+        'e': (name: 'Episode 1', overview: 'Summary', tagline: null),
+        's': (name: 'Project Runway', overview: null, tagline: null),
+      });
+      expect(episode['Name'], 'Episode 1');
+      expect(withServerText(episode), sent);
+    });
+
+    test('keeps the first server text when translated twice', () {
+      final movie = <String, dynamic>{'Id': 'm', 'Type': 'Movie', 'Name': 'Le Parrain'};
+      applyTranslations([movie], {'m': (name: 'The Godfather', overview: null, tagline: null)});
+      applyTranslations([movie], {'m': (name: 'Der Pate', overview: null, tagline: null)});
+      expect(withServerText(movie), {'Id': 'm', 'Type': 'Movie', 'Name': 'Le Parrain'});
+    });
+
+    test('leaves an untranslated item alone', () {
+      final movie = <String, dynamic>{'Id': 'm', 'Name': 'Hibernatus'};
+      applyTranslations([movie], {'m': null});
+      expect(identical(withServerText(movie), movie), isTrue);
+    });
+  });
+
   group('resolveMetadataLanguage', () {
     test('keeps codes and empty', () {
       expect(resolveMetadataLanguage(' en '), 'en');

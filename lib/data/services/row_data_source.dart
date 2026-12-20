@@ -29,6 +29,7 @@ import 'package:flutter/foundation.dart';
 import '../repositories/seerr_repository.dart';
 import '../repositories/user_views_repository.dart';
 import 'library_scope_service.dart';
+import 'metadata_language.dart';
 import '../../preference/seerr_preferences.dart';
 import '../viewmodels/live_tv_guide_view_model.dart';
 import 'custom_external_lists_service.dart';
@@ -3344,9 +3345,11 @@ class RowDataSource {
 
       // A pool gathered from a narrowed set of libraries is not the pool a
       // server wide sweep gives, so the scope belongs in the key or a toggled
-      // library would keep answering from the cache.
+      // library would keep answering from the cache. Candidates come
+      // translated, so the Metadata language is part of it too.
       final parentIds = await _visibleLibraryIds(types);
-      final scope = parentIds?.join(',') ?? '';
+      final scope =
+          '${parentIds?.join(',') ?? ''}|${MetadataLanguage.textLanguage ?? ''}';
 
       final candidatesMap = <String, Map<String, dynamic>>{};
       final futures = <Future<void>>[];
