@@ -246,11 +246,13 @@ private const val BITMAP_INFO_COMPRESSION_END = 20
 
 /**
  * MPEG-4 Part 2 FourCCs, compared upper-cased: media3's AVI extractor list
- * plus the other tags FFmpeg reads as MPEG-4.
+ * plus the other tags FFmpeg reads as MPEG-4. 3VID and DIV1 are left out:
+ * VLC reads them as Microsoft MPEG-4 v3 and v1, which an MPEG-4 Part 2
+ * decoder can't play, so those tracks stay with the server.
  */
 private val MPEG4_PART2_FOURCCS = setOf(
-    "3VID", "DIVX", "DX50", "FMP4", "XVID",
-    "XVIX", "MP4V", "MP4S", "M4S2", "3IV2", "UMP4", "DIV1",
+    "DIVX", "DX50", "FMP4", "XVID",
+    "XVIX", "MP4V", "MP4S", "M4S2", "3IV2", "UMP4",
 )
 
 /**

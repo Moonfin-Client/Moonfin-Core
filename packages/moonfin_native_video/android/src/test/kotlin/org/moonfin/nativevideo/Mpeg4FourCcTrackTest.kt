@@ -50,7 +50,7 @@ class Mpeg4FourCcTrackTest {
 
     @Test
     fun `the other MPEG-4 Part 2 FourCCs are retagged too`() {
-        for (fourCc in listOf("XVID", "xvid", "DX50", "dx50", "divx", "FMP4", "fmp4", "3VID", "XVIX", "MP4V", "M4S2")) {
+        for (fourCc in listOf("XVID", "xvid", "DX50", "dx50", "divx", "FMP4", "fmp4", "XVIX", "MP4V", "M4S2")) {
             val format = mpeg4FourCcFormat(unknownVideo, codecPrivate(fourCc))
             assertEquals(fourCc, MimeTypes.VIDEO_MP4V, format?.sampleMimeType)
         }
@@ -99,6 +99,8 @@ class Mpeg4FourCcTrackTest {
     fun `other FourCCs and short CodecPrivate are left alone`() {
         assertNull(mpeg4FourCcFormat(unknownVideo, codecPrivate("WVC1", vol)))
         assertNull(mpeg4FourCcFormat(unknownVideo, codecPrivate("MP43")))
+        assertNull(mpeg4FourCcFormat(unknownVideo, codecPrivate("3VID", vol)))
+        assertNull(mpeg4FourCcFormat(unknownVideo, codecPrivate("DIV1", vol)))
         assertNull(mpeg4FourCcFormat(unknownVideo, codecPrivate("DIVX").copyOf(19)))
         assertNull(mpeg4FourCcFormat(unknownVideo, null))
     }
