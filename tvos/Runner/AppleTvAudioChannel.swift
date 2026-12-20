@@ -9,8 +9,11 @@ import UIKit
 /// tvOS does expose: the output channel count and the route. That drives
 /// multichannel-PCM vs stereo-downmix through the shared device-profile builder.
 ///
-/// Method channel `moonfin/appletv_audio` (method `audioCapabilities`) +
+/// Method channel `moonfin/appletv_audio` (methods `audioCapabilities` and
+/// `activateSession`) +
 /// event channel `moonfin/appletv_audio_events` (pushes on route changes).
+/// The method channel also tells Dart when the system takes the sound and when
+/// it gives it back.
 final class AppleTvAudioChannel: NSObject {
     private let methodChannel: FlutterMethodChannel
     private let eventChannel: FlutterEventChannel
@@ -26,12 +29,33 @@ final class AppleTvAudioChannel: NSObject {
             self?.handle(call, result: result)
         }
         eventChannel.setStreamHandler(self)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(interrupted(_:)),
+            name: AVAudioSession.interruptionNotification,
+            object: nil)
+    }
+
+    @objc private func interrupted(_ notification: Notification) {
+        guard let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+            let type = AVAudioSession.InterruptionType(rawValue: raw)
+        else { return }
+        let options = AVAudioSession.InterruptionOptions(
+            rawValue: notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+        DispatchQueue.main.async { [methodChannel] in
+            methodChannel.invokeMethod(
+                type == .began ? "interruptionBegan" : "interruptionEnded",
+                arguments: options.contains(.shouldResume))
+        }
     }
 
     private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "audioCapabilities":
             result(AppleTvAudioChannel.currentCapabilities())
+        case "activateSession":
+            try? AVAudioSession.sharedInstance().setActive(true)
+            result(nil)
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -68,12 +92,15 @@ final class AppleTvAudioChannel: NSObject {
     }
 
     private static func resolvedMaxOutputChannels(_ session: AVAudioSession) -> Int {
+        // The Prismatic Engine leaves the session to the app, so every route needs this.
+        if session.category != .playback {
+            try? session.setCategory(.playback, mode: .moviePlayback, policy: .longFormAudio)
+        }
         let current = session.maximumOutputNumberOfChannels
         if current > 2 {
             return current
         }
         do {
-            try session.setCategory(.playback, mode: .moviePlayback, policy: .longFormAudio)
             try session.setActive(true)
             let negotiated = session.maximumOutputNumberOfChannels
             if negotiated > 2 {

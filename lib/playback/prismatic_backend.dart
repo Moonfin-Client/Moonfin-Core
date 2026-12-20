@@ -294,9 +294,9 @@ class PrismaticBackend
 
   PrismaticController _loadNative() {
     try {
-      // An iOS app carries its libraries as frameworks.
+      // iOS and tvOS apps carry their libraries as frameworks.
       return PrismaticController.native(
-        libraryPath: PlatformDetection.isIOS
+        libraryPath: PlatformDetection.isIOS || PlatformDetection.isAppleTV
             ? 'PrismaticEngine.framework/PrismaticEngine'
             : null,
       );

@@ -4,11 +4,13 @@
 # shortcut: the simulator frameworks are Apple silicon only, add an Intel slice before the engine has to run in a simulator on an Intel Mac.
 set -eu
 
-XCFRAMEWORKS="${PRISMATIC_XCFRAMEWORKS:-$SRCROOT/../../ffmpeg-prismatic-apple/xcframeworks/ios}"
 case "$PLATFORM_NAME" in
+  appletvsimulator) SLICE=tvos-arm64-simulator ;;
+  appletvos) SLICE=tvos-arm64 ;;
   iphonesimulator) SLICE=ios-arm64-simulator ;;
   *) SLICE=ios-arm64 ;;
 esac
+XCFRAMEWORKS="${PRISMATIC_XCFRAMEWORKS:-$SRCROOT/../../ffmpeg-prismatic-apple/xcframeworks/${SLICE%%-*}}"
 if [ ! -d "$XCFRAMEWORKS/PrismaticEngine.xcframework/$SLICE" ]; then
   echo "warning: PrismaticEngine.xcframework not found in $XCFRAMEWORKS, the Prismatic Engine backend will report unavailable at runtime"
   exit 0

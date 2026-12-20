@@ -1,18 +1,23 @@
 PODS:
+  - prismatic_texture (0.1.0)
   - sqflite_tvos (0.0.1)
   - wakelock_plus_tvos (0.0.2)
 
 DEPENDENCIES:
+  - prismatic_texture (from `.symlinks/plugins/prismatic_texture/tvos`)
   - sqflite_tvos (from `.symlinks/plugins/sqflite_tvos/tvos`)
   - wakelock_plus_tvos (from `.symlinks/plugins/wakelock_plus_tvos/tvos`)
 
 EXTERNAL SOURCES:
+  prismatic_texture:
+    :path: ".symlinks/plugins/prismatic_texture/tvos"
   sqflite_tvos:
     :path: ".symlinks/plugins/sqflite_tvos/tvos"
   wakelock_plus_tvos:
     :path: ".symlinks/plugins/wakelock_plus_tvos/tvos"
 
 SPEC CHECKSUMS:
+  prismatic_texture: 9148e0c04ac69f44ee9b1f5b765fc95b034c427a
   sqflite_tvos: c473ff0295bc0c18f416393eed404091eb1598a5
   wakelock_plus_tvos: fcf1e9b11e26471f418eaf27769580161bcc13c2
 

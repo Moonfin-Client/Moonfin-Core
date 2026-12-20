@@ -8,7 +8,8 @@ import 'dart:io';
 int readDwmMode() {
   const fallback = 2;
   // Linux, macOS and iOS have a single arrangement, the behind one: the video
-  // is a subsurface or a layer below a see-through Flutter view.
+  // is a subsurface or a layer below a see-through Flutter view. Apple TV
+  // counts as iOS here.
   if (Platform.isLinux || Platform.isMacOS || Platform.isIOS) return fallback;
   if (!Platform.isWindows) return 0;
   final raw = Platform.environment['MOONFIN_HDR_DWM']?.trim();

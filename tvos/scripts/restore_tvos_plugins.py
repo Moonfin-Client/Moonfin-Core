@@ -24,9 +24,11 @@ with open(resolved) as f:
 
 entries = []
 for package in sorted(packages, key=lambda p: p['name']):
-    if not package['name'].endswith('_tvos'):
+    path = os.path.normpath(os.path.join(
+        os.path.dirname(resolved), unquote(urlparse(package['rootUri']).path)))
+    podspec = os.path.join(path, 'tvos', package['name'] + '.podspec')
+    if not package['name'].endswith('_tvos') and not os.path.isfile(podspec):
         continue
-    path = unquote(urlparse(package['rootUri']).path)
     if not os.path.isdir(path):
         sys.exit(f'error: {path} not found. Run flutter-tvos pub get first.')
     entries.append({

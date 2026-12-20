@@ -42,6 +42,7 @@ import 'util/webview_environment.dart';
 import 'data/services/theme_store_service.dart';
 import 'di/injection.dart';
 import 'playback/appletv_audio_now_playing_feeder.dart';
+import 'playback/appletv_interruptions.dart';
 import 'playback/native_apple_player_backend.dart';
 import 'playback/audio_capability_probe.dart';
 import 'playback/audio_handler.dart';
@@ -1090,6 +1091,7 @@ void main() async {
       )..start();
       GetIt.instance.registerSingleton<AppleTvAudioNowPlayingFeeder>(feeder);
     } catch (_) {}
+    AppleTvInterruptions(GetIt.instance<PlaybackManager>()).start();
   }
 
   if (!GetIt.instance.isRegistered<PlaybackLifecycleHandler>()) {
