@@ -154,7 +154,10 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
   bool get _hasTechnicalDetails {
     final targetItem = _getRelevantEpisode(widget.item) ?? widget.item;
 
-    final isPlayable = canFetchDetailPlaybackInfo(targetItem.type);
+    final isPlayable = canFetchDetailPlaybackInfo(
+      targetItem.type,
+      mediaType: targetItem.rawData['MediaType']?.toString(),
+    );
 
     return (isPlayable && _mediaSourceFor(targetItem) != null) ||
         _showsBookFile(targetItem);
@@ -934,6 +937,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
         audioStreamIndex: effectiveAudio,
         subtitleStreamIndex: requestedSubtitleIndex,
         itemType: item.type,
+        mediaType: item.rawData['MediaType']?.toString(),
         hasOtherVersions: item.mediaSources.length > 1,
       );
 
@@ -1029,7 +1033,10 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
   Widget build(BuildContext context) {
     final targetItem = _getRelevantEpisode(widget.item) ?? widget.item;
 
-    final isPlayable = canFetchDetailPlaybackInfo(targetItem.type);
+    final isPlayable = canFetchDetailPlaybackInfo(
+      targetItem.type,
+      mediaType: targetItem.rawData['MediaType']?.toString(),
+    );
 
     final studios = _studioNames(widget.item);
 

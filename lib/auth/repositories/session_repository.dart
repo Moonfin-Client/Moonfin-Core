@@ -1521,7 +1521,8 @@ class SessionRepository {
         ? _remoteNavigationGeneration
         : ++_remoteNavigationGeneration;
 
-    final loaded = await Future.wait(
+    const playlistPageSize = 200;
+    final loadedSlots = await Future.wait(
       message.itemIds.map((itemId) async {
         try {
           final itemData = await client.itemsApi.getItem(itemId);
@@ -1531,37 +1532,71 @@ class SessionRepository {
             rawData: itemData,
           );
           if (item.type == 'Playlist') {
-            final playlistData = await client.itemsApi.getPlaylistItems(itemId);
-            final rawChildren = (playlistData['Items'] as List?) ?? const [];
-            return rawChildren
-                .whereType<Map>()
-                .map((raw) => raw.cast<String, dynamic>())
-                .where((raw) => (raw['Id']?.toString() ?? '').isNotEmpty)
-                .map(
-                  (raw) => AggregatedItem(
-                    id: raw['Id'].toString(),
-                    serverId: serverId,
-                    rawData: raw,
-                  ),
-                )
-                .toList(growable: false);
+            final collected = <AggregatedItem>[];
+            var pageStart = 0;
+            while (true) {
+              final playlistData = await client.itemsApi.getPlaylistItems(
+                itemId,
+                startIndex: pageStart,
+                limit: playlistPageSize,
+              );
+              final rawChildren = (playlistData['Items'] as List?) ?? const [];
+              final totalCount =
+                  (playlistData['TotalRecordCount'] as num?)?.toInt();
+              for (final raw in rawChildren.whereType<Map>()) {
+                final map = raw.cast<String, dynamic>();
+                final childId = map['Id']?.toString() ?? '';
+                if (childId.isEmpty) continue;
+                final child = AggregatedItem(
+                  id: childId,
+                  serverId: serverId,
+                  rawData: map,
+                );
+                if (!MediaStreamResolver.isNonPlayableContainer(child)) {
+                  collected.add(child);
+                }
+              }
+              pageStart += rawChildren.length;
+              if (rawChildren.isEmpty ||
+                  rawChildren.length < playlistPageSize ||
+                  (totalCount != null && pageStart >= totalCount)) {
+                break;
+              }
+            }
+            return collected;
+          }
+          if (MediaStreamResolver.isNonPlayableContainer(item)) {
+            return const <AggregatedItem>[];
           }
           return <AggregatedItem>[item];
-        } catch (_) {
+        } catch (e, st) {
+          _logger.w(
+            'Failed to load remote play item $itemId',
+            error: e,
+            stackTrace: st,
+          );
           return const <AggregatedItem>[];
         }
       }),
     );
-    final items = loaded
-        .expand((e) => e)
-        .where((i) => !MediaStreamResolver.isNonPlayableContainer(i))
-        .toList(growable: false);
+
+    final items = <AggregatedItem>[];
+    int? translatedStartIndex;
+    final requestedStart = message.startIndex.clamp(0, loadedSlots.length - 1);
+    for (var i = 0; i < loadedSlots.length; i++) {
+      final slot = loadedSlots[i];
+      if (translatedStartIndex == null && i >= requestedStart && slot.isNotEmpty) {
+        translatedStartIndex = items.length;
+      }
+      items.addAll(slot);
+    }
 
     if (items.isEmpty) {
       return;
     }
 
-    final startIndex = message.startIndex.clamp(0, items.length - 1).toInt();
+    final startIndex =
+        (translatedStartIndex ?? 0).clamp(0, items.length - 1).toInt();
     final manager = GetIt.instance<PlaybackManager>();
 
     switch (command) {

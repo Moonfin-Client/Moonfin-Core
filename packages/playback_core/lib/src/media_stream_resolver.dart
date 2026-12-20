@@ -26,15 +26,28 @@ abstract class MediaStreamResolver {
   static bool isNonPlayableContainerType(String? itemType) =>
       itemType != null && nonPlayableContainerTypes.contains(itemType);
 
+  static int? _parseInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
   /// Whether [mediaItem] is a container or metadata entity without media
   /// sources (such as a `Playlist`, `BoxSet`, `Series`, `Season`, `Folder`,
-  /// `Book`, or multi-file folder `AudioBook` with `IsFolder: true`).
+  /// readable `Book`, or multi-file folder `AudioBook` with `IsFolder: true`
+  /// or positive `ChildCount`). Playable audiobooks with `Type: 'Book'` and
+  /// `MediaType: 'Audio'` are allowed.
   static bool isNonPlayableContainer(dynamic mediaItem) {
     final raw = _rawItem(mediaItem);
     if (raw == null) return false;
-    if (raw['IsFolder'] == true) return true;
+    if (raw['IsFolder'] == true || (_parseInt(raw['ChildCount']) ?? 0) > 0) {
+      return true;
+    }
     final type = raw['Type']?.toString();
-    return type == 'Book' || isNonPlayableContainerType(type);
+    final mediaType = raw['MediaType']?.toString().toLowerCase();
+    if (type == 'Book' && mediaType != 'audio') return true;
+    return isNonPlayableContainerType(type);
   }
 
   /// Throws [ArgumentError] when [mediaItem] is a non-playable container or

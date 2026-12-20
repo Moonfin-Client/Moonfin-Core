@@ -149,12 +149,29 @@ void main() {
       expect(MediaStreamResolver.isNonPlayableContainer(movie), isFalse);
     });
 
-    test('blocks folder AudioBook and Book but allows leaf AudioBook', () {
+    test('blocks folder AudioBook and readable Book, allows leaf/audio books',
+        () {
       expect(
         MediaStreamResolver.isNonPlayableContainer(<String, dynamic>{
           'Id': 'ab-folder',
           'Type': 'AudioBook',
           'IsFolder': true,
+        }),
+        isTrue,
+      );
+      expect(
+        MediaStreamResolver.isNonPlayableContainer(<String, dynamic>{
+          'Id': 'ab-count-int',
+          'Type': 'AudioBook',
+          'ChildCount': 5,
+        }),
+        isTrue,
+      );
+      expect(
+        MediaStreamResolver.isNonPlayableContainer(<String, dynamic>{
+          'Id': 'ab-count-str',
+          'Type': 'AudioBook',
+          'ChildCount': '5',
         }),
         isTrue,
       );
@@ -168,10 +185,18 @@ void main() {
       );
       expect(
         MediaStreamResolver.isNonPlayableContainer(<String, dynamic>{
-          'Id': 'book-1',
+          'Id': 'book-readable',
           'Type': 'Book',
         }),
         isTrue,
+      );
+      expect(
+        MediaStreamResolver.isNonPlayableContainer(<String, dynamic>{
+          'Id': 'book-audio',
+          'Type': 'Book',
+          'MediaType': 'Audio',
+        }),
+        isFalse,
       );
     });
   });

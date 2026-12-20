@@ -341,7 +341,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   Widget? _upNextCard;
 
   Future<void> _loadPlaybackInfo(AggregatedItem item) async {
-    if (!canFetchDetailPlaybackInfo(item.type)) return;
+    if (!canFetchDetailPlaybackInfo(
+      item.type,
+      mediaType: item.rawData['MediaType']?.toString(),
+    )) {
+      return;
+    }
     if (_loadingPlaybackInfo) return;
     if ((_playbackInfo != null || _playbackInfoFailed) &&
         _loadedPlaybackInfoItemId == item.id &&
@@ -400,6 +405,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         audioStreamIndex: _vm.selectedAudioIndex ?? effectiveAudio,
         subtitleStreamIndex: _vm.selectedSubtitleIndex ?? effectiveSubtitle,
         itemType: item.type,
+        mediaType: item.rawData['MediaType']?.toString(),
         hasOtherVersions: item.mediaSources.length > 1,
       );
       if (mounted) {
@@ -2926,7 +2932,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   Widget _detailsTab(BuildContext context, AggregatedItem item) {
     final targetItem = _getRelevantEpisode(item) ?? item;
     final mediaSource = selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId);
-    final isPlayable = canFetchDetailPlaybackInfo(targetItem.type);
+    final isPlayable = canFetchDetailPlaybackInfo(
+      targetItem.type,
+      mediaType: targetItem.rawData['MediaType']?.toString(),
+    );
 
     if ((isPlayable && mediaSource != null) || targetItem.type == 'Book') {
       final List<Map<String, dynamic>> rawStreams = (mediaSource?['MediaStreams'] as List?)
@@ -5141,7 +5150,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     if (tabs.isNotEmpty && _selectedTab >= 0 && _selectedTab < tabs.length && tabs[_selectedTab].id == 'details') {
       final targetItem = _getRelevantEpisode(item) ?? item;
       final canFetch =
-          canFetchDetailPlaybackInfo(targetItem.type) &&
+          canFetchDetailPlaybackInfo(
+            targetItem.type,
+            mediaType: targetItem.rawData['MediaType']?.toString(),
+          ) &&
           selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId) !=
               null;
       // The card's copy is thrown away when the full item lands, and the

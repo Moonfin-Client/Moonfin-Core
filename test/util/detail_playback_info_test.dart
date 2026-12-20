@@ -229,6 +229,10 @@ void main() {
         );
       }
     });
+    test('allows Book items with MediaType Audio', () {
+      expect(canFetchDetailPlaybackInfo('Book', mediaType: 'Audio'), isTrue);
+      expect(canFetchDetailPlaybackInfo('Book', mediaType: 'Book'), isFalse);
+    });
   });
 
   group('fetchDetailPlaybackInfo itemType guard', () {
@@ -268,6 +272,23 @@ void main() {
       register();
 
       final result = await fetch(null, itemType: 'Audio');
+
+      expect(api.requestedSourceIds, [null]);
+      expect(result.mediaSources, isNotEmpty);
+    });
+
+    test('calls getPlaybackInfo for Book with MediaType Audio', () async {
+      register();
+
+      final result = await fetchDetailPlaybackInfo(
+        itemId: '620157',
+        serverId: '',
+        mediaSourceId: null,
+        audioStreamIndex: null,
+        subtitleStreamIndex: null,
+        itemType: 'Book',
+        mediaType: 'Audio',
+      );
 
       expect(api.requestedSourceIds, [null]);
       expect(result.mediaSources, isNotEmpty);
