@@ -139,8 +139,9 @@ class PluginSyncService extends ChangeNotifier {
   bool _tmdbReviewsSupported = false;
   bool _metadataLanguageSupported = false;
 
-  /// Whether Moonbase can give titles, overviews and artwork in another
-  /// language (`Moonfin/Metadata/*`). Older plugins leave the flag out.
+  /// Whether Moonbase can give titles, overviews and taglines in another
+  /// language (`Moonfin/Metadata/Translations`). Older plugins leave the flag
+  /// out.
   bool get metadataLanguageAvailable =>
       _pluginAvailable && _metadataLanguageSupported;
   bool get tmdbReviewsAvailable => _pluginAvailable && _tmdbReviewsSupported;
