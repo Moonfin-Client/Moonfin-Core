@@ -64,15 +64,18 @@ class _GeneralScreenState extends State<_GeneralScreen> {
                   icon: Icons.language,
                   options: langOptions,
                 ),
-                StringPickerPreferenceTile(
-                  key: const ValueKey('pref_metadata_language'),
-                  preference: UserPreferences.metadataLanguage,
-                  title: l10n.metadataLanguage,
-                  description: l10n.metadataLanguageDescription,
-                  icon: Icons.translate,
-                  options: metadataLanguageOptions(l10n),
-                  onChanged: _pushPersonalizationSync,
-                ),
+                // Only where Moonbase can translate: Jellyfin with a
+                // Moonbase that reports it in its ping.
+                if (metadataLanguageSettingShown())
+                  StringPickerPreferenceTile(
+                    key: const ValueKey('pref_metadata_language'),
+                    preference: UserPreferences.metadataLanguage,
+                    title: l10n.metadataLanguage,
+                    description: l10n.metadataLanguageDescription,
+                    icon: Icons.translate,
+                    options: metadataLanguageOptions(l10n),
+                    onChanged: _pushPersonalizationSync,
+                  ),
               ],
             ),
             _SectionHeader(l10n.clock),

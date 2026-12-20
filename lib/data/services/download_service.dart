@@ -43,6 +43,7 @@ import 'legacy_download_engine.dart';
 import 'media3_transmux_downloader.dart';
 import 'media_server_client_factory.dart';
 import 'media_store_service.dart';
+import 'metadata_language.dart';
 import 'storage_path_service.dart';
 import 'web_download_helper.dart';
 
@@ -2320,9 +2321,10 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     // names trickplay because once the item is offline there's no route left
     // to ask for it.
     try {
-      final data = await _client.itemsApi.getItem(
-        item.id,
-        fields: kOfflineItemFields,
+      // The server's own titles: folder names and the offline copy must not
+      // change with the Metadata language setting.
+      final data = await MetadataLanguage.serverText(
+        () => _client.itemsApi.getItem(item.id, fields: kOfflineItemFields),
       );
       return AggregatedItem(
         id: item.id,
@@ -3395,10 +3397,14 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     }
     try {
       final downloadsDir = await _storagePath.getOfflineRoot();
-      final subFolder = _buildSubFolder(item);
+      final ownRow = await _ownRow(item.id);
+      // Folders are named from the metadata saved with the download. The
+      // item passed in can carry other names since (a server rename, or a
+      // title in the viewer's Metadata language).
+      final stored = _withStoredNames(item, ownRow);
+      final subFolder = _buildSubFolder(stored);
       final targetDir = Directory('${downloadsDir.path}/$subFolder');
       final imageDir = await _storagePath.getImageCacheDir();
-      final ownRow = await _ownRow(item.id);
       if (item.type != 'Season' && item.type != 'Series') {
         await _deleteStoredFile(ownRow);
       }
@@ -3413,9 +3419,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
             await targetDir.delete(recursive: true);
           }
           // Older builds added the year to these names a second time.
-          if (_nameEndsWithYear(item)) {
+          if (_nameEndsWithYear(stored)) {
             final doubledYearDir = Directory(
-              '${targetDir.path} (${item.productionYear})',
+              '${targetDir.path} (${stored.productionYear})',
             );
             if (await doubledYearDir.exists() &&
                 !await _holdsOtherDownloads(doubledYearDir, item.id)) {
@@ -3457,7 +3463,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
 
         case 'Series':
           final seriesImageIds = await _relatedImageIds(item);
-          final seriesName = _sanitizePath(item.seriesName ?? item.name);
+          final seriesName = _sanitizePath(stored.seriesName ?? stored.name);
           final seriesDir = Directory('${downloadsDir.path}/TV/$seriesName');
           if (await seriesDir.exists()) await seriesDir.delete(recursive: true);
           await _deleteImagesForIds(seriesImageIds, imageDir);
@@ -3466,7 +3472,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
 
         default:
           final defaultDir = Directory(
-            '${downloadsDir.path}/Other/${_sanitizePath(item.name)}',
+            '${downloadsDir.path}/Other/${_sanitizePath(stored.name)}',
           );
           if (await defaultDir.exists())
             await defaultDir.delete(recursive: true);
@@ -3479,6 +3485,29 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     } finally {
       // Download buttons only re-check their offline state on a notify.
       notifyListeners();
+    }
+  }
+
+  /// [item] with the names saved in [row]'s metadata, or [item] itself when
+  /// there is no row or its metadata can't be read.
+  static AggregatedItem _withStoredNames(
+    AggregatedItem item,
+    DownloadedItem? row,
+  ) {
+    final json = row?.metadataJson;
+    if (json == null || json.isEmpty) return item;
+    try {
+      final data = jsonDecode(json);
+      if (data is! Map<String, dynamic> || data['Name'] is! String) {
+        return item;
+      }
+      return AggregatedItem(
+        id: item.id,
+        serverId: item.serverId,
+        rawData: {...item.rawData, ...data},
+      );
+    } catch (_) {
+      return item;
     }
   }
 
@@ -3773,7 +3802,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       final existing = await _offlineRepo.getItem(episode.seriesId!);
       if (existing == null) {
         try {
-          final seriesData = await _client.itemsApi.getItem(episode.seriesId!);
+          final seriesData = await MetadataLanguage.serverText(
+            () => _client.itemsApi.getItem(episode.seriesId!),
+          );
           final seriesItem = AggregatedItem(
             id: episode.seriesId!,
             serverId: episode.serverId,
@@ -3799,7 +3830,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       final existing = await _offlineRepo.getItem(episode.seasonId!);
       if (existing == null) {
         try {
-          final seasonData = await _client.itemsApi.getItem(episode.seasonId!);
+          final seasonData = await MetadataLanguage.serverText(
+            () => _client.itemsApi.getItem(episode.seasonId!),
+          );
           final seasonItem = AggregatedItem(
             id: episode.seasonId!,
             serverId: episode.serverId,

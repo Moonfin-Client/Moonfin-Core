@@ -32,6 +32,7 @@ import '../../widgets/seerr/seerr_shortcuts.dart';
 import '../../widgets/modern_row.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
+import '../../../data/services/metadata_language.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/row_data_source.dart';
 import '../../../data/services/user_data_sync.dart';
@@ -423,13 +424,17 @@ class _HomeShellState extends State<_HomeShell>
     _viewModel.refresh(preserveExisting: true);
   }
 
-  /// The settings that decide which language titles and summaries come in,
-  /// so rows already loaded in another one are fetched again. The
-  /// interface language counts while Metadata language follows it.
-  String _contentLanguage() => [
-    _userPrefs.get(UserPreferences.metadataLanguage),
-    _userPrefs.get(UserPreferences.languageOverride),
-  ].join('|');
+  /// The language titles and summaries come in, so rows already loaded in
+  /// another one are fetched again. It follows the interface language when
+  /// Metadata language is "Same as app language".
+  String _contentLanguage() => MetadataLanguage.wanted;
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    // The device language can change while Home stays open, and Metadata
+    // language may follow it.
+    _onPrefsChanged();
+  }
 
   void _onPrefsChanged() {
     if (!mounted) return;

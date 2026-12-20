@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../auth/repositories/session_repository.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../../preference/user_preferences.dart';
 import 'moonbase_endpoint.dart';
 import 'plugin_sync_service.dart';
@@ -24,8 +26,9 @@ typedef MetadataTranslation = ({
 /// Moonbase from the library's own metadata providers.
 ///
 /// Titles, overviews and taglines are swapped into item answers as they come
-/// in from Jellyfin ([interceptor]), so every screen shows them without
-/// knowing about it. Search, sort orders and artwork stay the server's.
+/// in from the active Jellyfin server ([interceptor]), so every screen shows
+/// them without knowing about it. Search, sort orders and artwork stay the
+/// server's, and so does anything read inside [serverText].
 class MetadataLanguage {
   MetadataLanguage._();
 
@@ -33,12 +36,26 @@ class MetadataLanguage {
   static const _batch = 200;
   static const _timeout = Duration(seconds: 4);
 
-  /// Translations by language, then item id. A null value means Moonbase had
-  /// nothing for that item, so it isn't asked again.
-  static final Map<String, Map<String, MetadataTranslation?>> _cache = {};
+  /// How long a translation, or Moonbase having none, is kept before it is
+  /// asked again, so a metadata refresh on the server shows up.
+  static const _keepFound = Duration(hours: 1);
+  static const _keepMissing = Duration(minutes: 10);
+
+  /// Translations by server and language, then item id. A null value means
+  /// Moonbase had nothing for that item.
+  static final Map<String, Map<String, _Cached>> _cache = {};
   static final Dio _dio = Dio();
   static final Map<String, Future<void>> _inflight = {};
   static const _requestTimeout = Duration(seconds: 60);
+
+  static const _serverTextZone = #moonfinMetadataServerText;
+  static const _serverTextExtra = 'moonfinMetadataServerText';
+
+  /// Runs [action] with the server's own titles and summaries in every item
+  /// it reads: for code that saves an item back or keeps it, like the
+  /// metadata editor and downloads.
+  static Future<T> serverText<T>(Future<T> Function() action) =>
+      runZoned(action, zoneValues: {_serverTextZone: true});
 
   /// The language titles are shown in, or null when the server's are kept.
   static String? get textLanguage {
@@ -57,6 +74,16 @@ class MetadataLanguage {
   }
 
   static bool _warnedUnsupported = false;
+
+  /// The language the setting asks for, Moonbase or not, so a screen can
+  /// tell when it changed. Empty for the server's.
+  static String get wanted {
+    final getIt = GetIt.instance;
+    if (!getIt.isRegistered<UserPreferences>()) return '';
+    return resolveMetadataLanguage(
+      getIt<UserPreferences>().get(UserPreferences.metadataLanguage),
+    );
+  }
 
   /// Says once why a chosen language isn't applied: the server's Moonbase is
   /// missing, or too old to report metadataLanguageSupported in its ping.
@@ -77,40 +104,74 @@ class MetadataLanguage {
         getIt<PluginSyncService>().metadataLanguageAvailable;
   }
 
-  /// A Dio interceptor for a Jellyfin client that puts titles and overviews in
-  /// the viewer's language into item answers. [client] is read lazily since
-  /// the interceptor is built before the client.
-  static Interceptor interceptor(MediaServerClient Function() client) =>
-      InterceptorsWrapper(
-        onResponse: (response, handler) async {
-          try {
-            await _translate(client(), response.data);
-          } catch (e) {
-            debugPrint('[Moonfin] metadata language skipped: $e');
-          }
-          handler.next(response);
-        },
-      );
+  /// A Dio interceptor for the Jellyfin client of [serverId] that puts titles
+  /// and overviews in the viewer's language into item answers. [client] is
+  /// read lazily since the interceptor is built before the client.
+  ///
+  /// Only the active server's answers change: the setting, and the ping that
+  /// says Moonbase can translate, are the active server's. Search answers
+  /// keep the server's text, since a search matches the server's titles.
+  static Interceptor interceptor(
+    String serverId,
+    MediaServerClient Function() client,
+  ) => InterceptorsWrapper(
+    onRequest: (options, handler) {
+      if (Zone.current[_serverTextZone] == true) {
+        options.extra[_serverTextExtra] = true;
+      }
+      handler.next(options);
+    },
+    onResponse: (response, handler) async {
+      try {
+        if (_translates(serverId, response.requestOptions)) {
+          await _translate(serverId, client(), response.data);
+        }
+      } catch (e) {
+        debugPrint('[Moonfin] metadata language skipped: $e');
+      }
+      handler.next(response);
+    },
+  );
 
-  static Future<void> _translate(MediaServerClient client, Object? data) async {
+  static bool _translates(String serverId, RequestOptions request) {
+    if (request.extra[_serverTextExtra] == true) return false;
+    if (request.queryParameters.keys.any(
+      (key) => key.toLowerCase() == 'searchterm',
+    )) {
+      return false;
+    }
+    final getIt = GetIt.instance;
+    return !getIt.isRegistered<SessionRepository>() ||
+        getIt<SessionRepository>().activeServerId == serverId;
+  }
+
+  static Future<void> _translate(
+    String serverId,
+    MediaServerClient client,
+    Object? data,
+  ) async {
     final items = itemMapsIn(data);
     if (items.isEmpty) return;
-    await _translateText(client, items);
+    await _translateText(serverId, client, items);
   }
 
   static Future<void> _translateText(
+    String serverId,
     MediaServerClient client,
     List<Map<String, dynamic>> items,
   ) async {
     final language = textLanguage;
     if (language == null) return;
-    final cache = _cache.putIfAbsent(language, () => {});
-    final missing = idsToTranslate(items)
-        .where((id) => !cache.containsKey(id))
-        .toList();
+    final scope = '$serverId|$language';
+    final cache = _cache.putIfAbsent(scope, () => {});
+    final now = DateTime.now();
+    cache.removeWhere((_, entry) => !entry.freshAt(now));
+    final missing = idsToTranslate(
+      items,
+    ).where((id) => !cache.containsKey(id)).toList();
     // Ids already asked by another answer wait on that request instead.
     final ask = missing
-        .where((id) => !_inflight.containsKey('$language|$id'))
+        .where((id) => !_inflight.containsKey('$scope|$id'))
         .toList();
     for (var i = 0; i < ask.length; i += _batch) {
       final chunk = ask.sublist(i, (i + _batch).clamp(0, ask.length));
@@ -118,29 +179,35 @@ class MetadataLanguage {
         // Unreachable: keep the server's text, ask again later.
         if (answer == null) return;
         if (cache.length + chunk.length > _maxCached) cache.clear();
+        final at = DateTime.now();
         for (final id in chunk) {
-          cache[id] = answer[id];
+          cache[id] = _Cached(answer[id], at);
         }
       });
       for (final id in chunk) {
-        _inflight['$language|$id'] = request;
+        _inflight['$scope|$id'] = request;
       }
       unawaited(
         request.whenComplete(() {
           for (final id in chunk) {
-            _inflight.remove('$language|$id');
+            _inflight.remove('$scope|$id');
           }
         }),
       );
     }
-    final waits = {for (final id in missing) ?_inflight['$language|$id']};
+    final waits = {for (final id in missing) ?_inflight['$scope|$id']};
     // A cold server can take longer than a screen should wait. Past [_timeout]
     // the screen shows the server's text and the request goes on filling the
     // cache for the next answers.
     if (waits.isNotEmpty) {
       await Future.wait(waits).timeout(_timeout, onTimeout: () => const []);
     }
-    applyTranslations(items, cache);
+    // The setting changed while this answer waited: the screen that asked is
+    // reloading in the new language, so this one keeps the server's text.
+    if (textLanguage != language) return;
+    applyTranslations(items, {
+      for (final MapEntry(:key, :value) in cache.entries) key: value.value,
+    });
   }
 
   static Future<Map<String, MetadataTranslation>?> _fetch(
@@ -156,6 +223,7 @@ class MetadataLanguage {
         queryParameters: {'ids': ids.join(','), 'language': language},
         options: Options(
           headers: ep.headers,
+          connectTimeout: _timeout,
           sendTimeout: _timeout,
           receiveTimeout: _requestTimeout,
         ),
@@ -173,6 +241,19 @@ class MetadataLanguage {
   static void reset() {
     _cache.clear();
   }
+}
+
+class _Cached {
+  _Cached(this.value, this.at);
+
+  final MetadataTranslation? value;
+  final DateTime at;
+
+  bool freshAt(DateTime now) =>
+      now.difference(at) <
+      (value == null
+          ? MetadataLanguage._keepMissing
+          : MetadataLanguage._keepFound);
 }
 
 /// The item maps in a Jellyfin answer that Moonbase can translate: a query
@@ -226,7 +307,9 @@ String? _text(Object? value) =>
 
 /// Puts the cached translations into the item maps. Overview and taglines are
 /// only replaced where the answer has them, so a list query that didn't ask
-/// for them stays as small as it was.
+/// for them stays as small as it was. A translated item keeps its server name
+/// as `SortName` when it had none, so sorting in the app matches the
+/// server's.
 @visibleForTesting
 void applyTranslations(
   List<Map<String, dynamic>> items,
@@ -234,7 +317,12 @@ void applyTranslations(
 ) {
   for (final item in items) {
     final own = cache[item['Id']];
-    if (own?.name case final String name) item['Name'] = name;
+    if (own?.name case final String name) {
+      if (item['SortName'] == null && item['Name'] is String) {
+        item['SortName'] = item['Name'];
+      }
+      item['Name'] = name;
+    }
     if (own?.overview case final String overview
         when item.containsKey('Overview')) {
       item['Overview'] = overview;
@@ -255,21 +343,24 @@ void applyTranslations(
   }
 }
 
+/// Whether settings show Metadata language: only when the active server's
+/// Moonbase can translate, which also leaves out Emby, Plex and Silo.
+bool metadataLanguageSettingShown() {
+  final getIt = GetIt.instance;
+  return getIt.isRegistered<PluginSyncService>() &&
+      getIt<PluginSyncService>().metadataLanguageAvailable;
+}
+
 /// The Metadata language setting's value for "Same as app language".
 const metadataLanguageApp = 'app';
 
 /// The Metadata language setting as a language code: [metadataLanguageApp]
-/// becomes the app's interface language ([appLanguage], else the device's),
-/// and empty stays empty (the server's).
+/// becomes the language the app's interface is shown in ([appLanguage], else
+/// the app's resolved locale), region and script included ("pt-BR"), and
+/// empty stays empty (the server's).
 String resolveMetadataLanguage(String stored, {String? appLanguage}) {
   final code = stored.trim();
   if (code != metadataLanguageApp) return code;
-  final String tag =
-      appLanguage ??
-      GetIt.instance<UserPreferences>().get(UserPreferences.languageOverride) ??
-      'system';
-  final locale = tag == 'system' || tag.isEmpty
-      ? PlatformDispatcher.instance.locale.languageCode
-      : tag;
-  return locale.split(RegExp('[-_]'))[0].toLowerCase();
+  final tag = appLanguage ?? currentAppLocale().toLanguageTag();
+  return tag.replaceAll('_', '-');
 }
