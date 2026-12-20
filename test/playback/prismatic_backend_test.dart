@@ -197,6 +197,9 @@ class _FakeEngineApi implements EngineApi {
   int durationUs(int media) => 12000000;
 
   @override
+  int bufferedUs(int media) => (_positionUs + 5000000).clamp(0, 12000000);
+
+  @override
   bool isPaused(int media) => _paused;
 
   @override
@@ -1478,6 +1481,21 @@ void main() {
     expect(backend.position, const Duration(seconds: 7));
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(positions, contains(const Duration(seconds: 7)));
+  });
+
+  test('the buffered position is how far the engine has read', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final buffered = <Duration>[];
+    backend.bufferStream.listen(buffered.add);
+    await backend.play({'url': '/media/pulse.mp4'});
+    await backend.seekTo(const Duration(seconds: 3));
+    expect(backend.buffer, const Duration(seconds: 8));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(buffered, contains(const Duration(seconds: 8)));
+
+    await backend.seekTo(const Duration(seconds: 10));
+    expect(backend.buffer, const Duration(seconds: 12));
   });
 
   test('positions come more often while a coordinator follows', () async {

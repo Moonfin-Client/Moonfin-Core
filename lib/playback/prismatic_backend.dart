@@ -676,6 +676,7 @@ class PrismaticBackend
       final engine = _controller;
       if (engine == null || !engine.isOpen) return;
       _position.add(engine.position);
+      _buffer.add(engine.buffered);
       if (engine.passingThrough != _passingThrough) {
         _passingThrough = !_passingThrough;
         _writeAudioDelay(engine);
@@ -730,7 +731,7 @@ class PrismaticBackend
   Duration get duration => _controller?.duration ?? Duration.zero;
 
   @override
-  Duration get buffer => Duration.zero;
+  Duration get buffer => _controller?.buffered ?? Duration.zero;
 
   @override
   bool get isPlaying {
