@@ -13,18 +13,23 @@ void main() {
   });
 
   const items = {
-    'a': 'Latin',
-    'b': 'Cyrillic',
-    'c': 'Greek',
-    'd': 'Arabic',
-    'e': 'Hebrew',
-    'f': 'Chinese',
+    'a': 'Arabic',
+    'b': 'Danish',
+    'c': 'German',
+    'd': 'English',
+    'e': 'Finnish',
+    'f': 'French',
     'g': 'Japanese',
     'h': 'Korean',
   };
+  const settingsNavigator = Key('settings');
 
-  Future<void> pumpPhoneSettings(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(412, 915);
+  Future<void> pumpSettings(
+    WidgetTester tester, {
+    Size screen = const Size(412, 915),
+    double preview = 560,
+  }) async {
+    tester.view.physicalSize = screen;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -35,9 +40,10 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              const SizedBox(height: 560, child: Placeholder()),
+              SizedBox(height: preview, child: const Placeholder()),
               Expanded(
                 child: Navigator(
+                  key: settingsNavigator,
                   onGenerateRoute: (_) => MaterialPageRoute<void>(
                     builder: (context) => Center(
                       child: TextButton(
@@ -67,7 +73,7 @@ void main() {
     tester,
   ) async {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
-    await pumpPhoneSettings(tester);
+    await pumpSettings(tester);
 
     final rows = find.byType(CheckboxListTile);
     expect(rows, findsNWidgets(items.length));
@@ -80,14 +86,32 @@ void main() {
       greaterThan(4 * tester.getSize(rows.first).height),
     );
 
-    await tester.tap(find.text('Cyrillic'));
+    expect(
+      find.ancestor(of: rows.first, matching: find.byKey(settingsNavigator)),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Danish'));
     await tester.pump();
     final tile = tester.widget<CheckboxListTile>(
       find.ancestor(
-        of: find.text('Cyrillic'),
+        of: find.text('Danish'),
         matching: find.byType(CheckboxListTile),
       ),
     );
     expect(tile.value, isTrue);
+  });
+
+  testWidgets('a tablet checklist stays in the settings list', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    // Beside the preview, the list has the screen's height.
+    await pumpSettings(tester, screen: const Size(1280, 800), preview: 0);
+
+    final rows = find.byType(CheckboxListTile);
+    expect(rows, findsWidgets);
+    expect(
+      find.ancestor(of: rows.first, matching: find.byKey(settingsNavigator)),
+      findsOneWidget,
+    );
   });
 }

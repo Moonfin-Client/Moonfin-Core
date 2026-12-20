@@ -39,8 +39,11 @@ Future<Set<String>?> showMultiSelectDialog({
     context: context,
     // A phone's settings list sits in its own navigator under the live
     // preview, too short for the buttons and the rows together. The checklist
-    // has nothing to preview, so it opens over the whole screen there.
-    useRootNavigator: PlatformDetection.useMobileUi,
+    // has nothing to preview, so it opens over the whole screen there. A
+    // tablet has room for it in the list, beside or under the preview.
+    useRootNavigator:
+        PlatformDetection.useMobileUi &&
+        !PlatformDetection.hasTabletSizedScreen(MediaQuery.sizeOf(context)),
     builder: (dialogContext) {
       var popped = false;
       final closeOnce = createDialogBackCloseHandler(dialogContext);
