@@ -169,9 +169,6 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   /// How the streams play.
   StreamPlayMethod playMethod = StreamPlayMethod.directStream;
 
-  /// `enableDirectPlay` of each fresh resolve, in order.
-  final List<bool> resolveDirectPlay = <bool>[];
-
   /// How a fresh start plays, when not [playMethod] (Silo plans a start
   /// the same whatever `enableDirectPlay` says).
   StreamPlayMethod? freshPlayMethod;
@@ -205,7 +202,6 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   }) async {
     if (unreachable) throw StateError('server unreachable');
     resolves++;
-    resolveDirectPlay.add(enableDirectPlay);
     return _stream('session-$resolves', 1, freshPlayMethod);
   }
 
@@ -527,60 +523,44 @@ void main() {
       });
     });
 
-    test('keeps a stream off direct play when it has to start afresh', () {
-      final resolver = _Resolver();
-      _withPlayback(resolver, (async, manager, backend, service) {
-        resolver.replanError = StateError('connection reset');
-        backend.errors.add({
-          'event': 'playerError',
-          'kind': 'network',
-          'recoverable': true,
-        });
-        async.flushMicrotasks();
-        async.elapse(const Duration(seconds: 1));
-
-        expect(resolver.requests.single.enableDirectPlay, isFalse);
-        expect(resolver.resolveDirectPlay.last, isFalse);
+    // An item the player couldn't direct play, then lost its connection.
+    void failDirectPlayThenDrop(
+      _Resolver resolver,
+      FakeAsync async,
+      _TestBackend backend,
+    ) {
+      resolver.nextReplanMethods.add(StreamPlayMethod.directStream);
+      backend.errors.add({
+        'event': 'playerError',
+        'kind': 'video_decoder_failure',
+        'recoverable': true,
       });
-    });
-
-    test('moves a fresh start that came back as direct play off it', () {
-      final resolver = _Resolver();
-      _withPlayback(resolver, (async, manager, backend, service) {
-        resolver
-          ..freshPlayMethod = StreamPlayMethod.directPlay
-          ..failingReplans = 1;
-        backend.errors.add({
-          'event': 'playerError',
-          'kind': 'network',
-          'recoverable': true,
-        });
-        async.flushMicrotasks();
-        async.elapse(const Duration(seconds: 1));
-
-        final followUp = resolver.requests.last;
-        expect(followUp.reason, ReplanReason.failure);
-        expect(followUp.enableDirectPlay, isFalse);
-        expect(followUp.position, const Duration(minutes: 20));
+      async.elapse(const Duration(seconds: 1));
+      backend.errors.add({
+        'event': 'playerError',
+        'kind': 'network',
+        'recoverable': true,
       });
-    });
+      async.flushMicrotasks();
+    }
 
-    test('moves a replan that came back as direct play off it', () {
-      final resolver = _Resolver();
+    test('a replan that hands back the file direct play failed on is moved '
+        'off it', () {
+      final resolver = _Resolver()..playMethod = StreamPlayMethod.directPlay;
       _withPlayback(resolver, (async, manager, backend, service) {
-        resolver.nextReplanMethods.add(StreamPlayMethod.directPlay);
-        backend.errors.add({
-          'event': 'playerError',
-          'kind': 'network',
-          'recoverable': true,
-        });
-        async.flushMicrotasks();
+        failDirectPlayThenDrop(resolver, async, backend);
+        resolver.nextReplanMethods.addAll([
+          StreamPlayMethod.directPlay,
+          StreamPlayMethod.directStream,
+        ]);
         async.elapse(const Duration(seconds: 1));
 
         expect(resolver.requests.map((r) => r.reason), [
+          ReplanReason.failure,
           ReplanReason.trackChange,
           ReplanReason.failure,
         ]);
+        expect(resolver.requests.last.enableDirectPlay, isFalse);
         expect(
           manager.currentResolution?.playMethod,
           StreamPlayMethod.directStream,
@@ -588,7 +568,26 @@ void main() {
       });
     });
 
-    test('lets a direct played stream reconnect to direct play', () {
+    test('so is a fresh start after a failed replan', () {
+      final resolver = _Resolver()..playMethod = StreamPlayMethod.directPlay;
+      _withPlayback(resolver, (async, manager, backend, service) {
+        failDirectPlayThenDrop(resolver, async, backend);
+        resolver
+          ..failingReplans = 1
+          ..nextReplanMethods.add(StreamPlayMethod.directStream);
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.resolves, 2);
+        expect(resolver.requests.last.reason, ReplanReason.failure);
+        expect(resolver.requests.last.position, const Duration(minutes: 20));
+        expect(
+          manager.currentResolution?.playMethod,
+          StreamPlayMethod.directStream,
+        );
+      });
+    });
+
+    test('a direct played item reconnects to direct play', () {
       final resolver = _Resolver()..playMethod = StreamPlayMethod.directPlay;
       _withPlayback(resolver, (async, manager, backend, service) {
         backend.errors.add({
@@ -599,7 +598,11 @@ void main() {
         async.flushMicrotasks();
         async.elapse(const Duration(seconds: 1));
 
-        expect(resolver.requests.single.enableDirectPlay, isTrue);
+        expect(resolver.requests.single.reason, ReplanReason.trackChange);
+        expect(
+          manager.currentResolution?.playMethod,
+          StreamPlayMethod.directPlay,
+        );
       });
     });
 

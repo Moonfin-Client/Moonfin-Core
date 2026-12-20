@@ -270,6 +270,10 @@ class PlaybackManager implements AudioOwnable {
   bool deinterlaceLiveTvOnServer = false;
   bool _isOfflinePlayback = false;
   bool _forceTranscodeForQueue = false;
+
+  /// The queue item the player couldn't direct play, once a recovery took it
+  /// off direct play. Its later streams stay off it (see `keepOffDirectPlay`).
+  dynamic _directPlayFailedQueueItem;
   // What playItems was asked to allow for this queue. A recovery re-resolve
   // defaults enableDirectPlay to true, and without this it would silently
   // switch a viewer who had direct play off back on.
@@ -2526,17 +2530,10 @@ class PlaybackManager implements AudioOwnable {
     // A failed attempt can emit a failed bringup state on its way out; the
     // budget, not one attempt, decides whether the viewer sees a failure.
     final hold = _holdFailedBringup();
-    // A stream off direct play may be there because direct play failed. A
-    // replan the connection loss also breaks falls back to a fresh start,
-    // which would offer direct play again, so the reconnect keeps it off.
-    final offDirectPlay =
-        _currentResolution != null &&
-        _currentResolution!.playMethod != StreamPlayMethod.directPlay;
     try {
       // An unchanged track change, not a failure: the route was fine, and a
       // failure replan would rule it out.
       await _reResolveAtCurrentPosition(
-        disableDirectPlay: offDirectPlay,
         isErrorRecovery: true,
         replanReason: ReplanReason.trackChange,
         reason: 'connection-lost',
@@ -2856,6 +2853,9 @@ class PlaybackManager implements AudioOwnable {
       bool disableDirectPlay = false,
       bool allowStartupRecovery = true,
     }) async {
+      if (resolution?.playMethod == StreamPlayMethod.directPlay) {
+        _directPlayFailedQueueItem = queueService.currentItem;
+      }
       _streamRecoveryInFlight = true;
       // The stop below lets a startup still inside play() return, and the
       // next token is only taken after that stop. Retire the startup here or
@@ -3440,39 +3440,48 @@ class PlaybackManager implements AudioOwnable {
     // replan here returns, since the server's session now plays that.
     var replanBase = replanFrom;
     // Silo plans a start, and a replan other than a quality change, the same
-    // with or without direct play. So a stream that must stay off it (a
-    // reconnect or recovery of a stream the player couldn't direct play) can
-    // come back as that same file. A failure replan rules it out, as it did
-    // the first time.
+    // whether or not direct play is wanted. So once the player has failed to
+    // direct play an item, a later stream for it (a reconnect, a seek, a
+    // start after a failed replan) can come back as that same file. A
+    // failure replan rules it out, as it did the first time. If that replan
+    // fails too, the stream plays as is and the player's own recovery
+    // takes it off direct play again.
     Future<StreamResolutionResult> keepOffDirectPlay(
       StreamResolutionResult result,
       int? cap,
       bool originalFile,
     ) async {
       final replanner = _replannerFor(result);
-      if (enableDirectPlay ||
+      if (!identical(item, _directPlayFailedQueueItem) ||
           result.playMethod != StreamPlayMethod.directPlay ||
           replanner == null) {
         return result;
       }
-      final moved = await replanner.replan(
-        item,
-        result,
-        ReplanRequest(
-          reason: ReplanReason.failure,
-          position: startPosition,
-          deviceProfile: profile,
-          maxStreamingBitrate: cap,
-          audioStreamIndex: _audioStreamIndex,
-          subtitleStreamIndex: _subtitleStreamIndex,
-          mediaSourceId: _mediaSourceId,
-          enableDirectPlay: false,
-          enableDirectStream: enableDirectStream && !originalFile,
-          enableTranscoding: enableTranscoding && !originalFile,
-        ),
-      );
-      replanBase = moved;
-      return moved;
+      try {
+        final moved = await replanner.replan(
+          item,
+          result,
+          ReplanRequest(
+            reason: ReplanReason.failure,
+            position: startPosition,
+            deviceProfile: profile,
+            maxStreamingBitrate: cap,
+            audioStreamIndex: _audioStreamIndex,
+            subtitleStreamIndex: _subtitleStreamIndex,
+            mediaSourceId: _mediaSourceId,
+            enableDirectPlay: false,
+            enableDirectStream: enableDirectStream && !originalFile,
+            enableTranscoding: enableTranscoding && !originalFile,
+          ),
+        );
+        replanBase = moved;
+        return moved;
+      } catch (error) {
+        _diagnosticLogger?.call(
+          'Replan off direct play failed: $error; playing it as planned',
+        );
+        return result;
+      }
     }
     Future<StreamResolutionResult> resolve(
       int? cap, {
