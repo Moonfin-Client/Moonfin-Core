@@ -20935,5 +20935,21 @@
     "favoriteSongsRow": "Favorite Songs",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "metadataLanguage": "Metadata language",
+    "@metadataLanguage": {
+        "description": "Setting choosing the language of titles and summaries"
+    },
+    "metadataLanguageDescription": "Titles and summaries of movies and shows in this language, from your server's metadata providers. Needs Moonbase",
+    "@metadataLanguageDescription": {
+        "description": "Description of the Metadata language setting"
+    },
+    "metadataLanguageServer": "Server's language",
+    "@metadataLanguageServer": {
+        "description": "Metadata language option that keeps the server's metadata"
+    },
+    "metadataLanguageApp": "Same as app language",
+    "@metadataLanguageApp": {
+        "description": "Metadata language option that follows the app's interface language"
     }
 }

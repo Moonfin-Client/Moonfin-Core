@@ -15,6 +15,7 @@ import '../../util/server_url.dart';
 import '../offline/connectivity_aware_media_server_client.dart';
 import '../offline/offline_catalog.dart';
 import '../repositories/offline_repository.dart';
+import 'metadata_language.dart';
 import 'pending_rating_store.dart';
 import 'plex_games_api.dart';
 import 'storage_path_service.dart';
@@ -155,7 +156,8 @@ class MediaServerClientFactory {
   }) {
     switch (serverType) {
       case ServerType.jellyfin:
-        return JellyfinMediaServerClient(
+        late final JellyfinMediaServerClient jellyfin;
+        return jellyfin = JellyfinMediaServerClient(
           baseUrl: baseUrl,
           deviceInfo: deviceInfo,
           acceptLanguage: () => currentAppLocale().toLanguageTag(),
@@ -167,6 +169,7 @@ class MediaServerClientFactory {
                   handler.next(error);
                 },
               ),
+            MetadataLanguage.interceptor(() => jellyfin),
           ],
         );
       case ServerType.emby:

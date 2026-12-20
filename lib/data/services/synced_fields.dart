@@ -141,6 +141,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('detailScreenStyle', UserPreferences.detailScreenStyle, SyncCodec.enumName, enumValues: prefs.DetailScreenStyle.values),
   SyncedField('detailOriginalTitleMode', UserPreferences.detailOriginalTitleMode, SyncCodec.enumName, enumValues: UserPreferences.detailOriginalTitleMode.values),
   SyncedField('libraryOriginalTitleMode', UserPreferences.libraryOriginalTitleMode, SyncCodec.enumName, enumValues: UserPreferences.libraryOriginalTitleMode.values),
+  SyncedField('metadataLanguage', UserPreferences.metadataLanguage, SyncCodec.text),
   SyncedField('personalRatingStyle', UserPreferences.personalRatingStyle, SyncCodec.enumName, enumValues: prefs.PersonalRatingStyle.values),
   SyncedField('personalRatingIntervals', UserPreferences.personalRatingIntervals, SyncCodec.integer),
   SyncedField('detailExpandedTabs', UserPreferences.detailExpandedTabs, SyncCodec.boolean),
