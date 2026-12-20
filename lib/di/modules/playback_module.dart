@@ -6,6 +6,7 @@ import 'package:playback_core/playback_core.dart';
 import 'package:playback_jellyfin/playback_jellyfin.dart';
 import 'package:playback_emby/playback_emby.dart';
 import 'package:playback_plex/playback_plex.dart';
+import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../data/models/aggregated_item.dart';
@@ -444,7 +445,8 @@ void registerPlaybackModule() {
       ? (htmlBackend ?? backend!)
       : (media3Plays() ? media3Backend! : backend!);
   _getIt.registerSingleton<PlayerBackend>(initialBackend);
-  // The constructor loads no engine library, that happens on the first play.
+  // The constructor loads no engine library, that happens on the first play
+  // unless Android loads it ahead for a viewer who picked the engine.
   if (PrismaticBackend.offered) {
     _getIt.registerSingleton<PrismaticBackend>(
       PrismaticBackend(
@@ -454,6 +456,9 @@ void registerPlaybackModule() {
         nativeWindow: PlatformDetection.isWindows ? backend?.hdrOutput : null,
       ),
     );
+    if (PlatformDetection.isAndroid && PrismaticBackend.pickedIn(prefs)) {
+      PrismaticSurfaceView.warmUp().ignore();
+    }
   }
 
   final manager = PlaybackManager()

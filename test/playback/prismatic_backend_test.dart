@@ -522,7 +522,12 @@ void main() {
     });
   });
 
-  test('on Android a video opens on the windows of the view the player shows', () async {
+  test('on Android a video opens while the player\'s view comes up and shows on its windows', () async {
+    const engineLoad = MethodChannel('dev.prismaticengine/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(engineLoad, (call) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(engineLoad, null));
     final backend = await makeBackend(controller, inSurfaceView: true);
     addTearDown(backend.dispose);
     final errors = <Map<String, dynamic>>[];
@@ -534,6 +539,9 @@ void main() {
         (window: 70 + asked++, decoder: 90);
 
     final played = backend.play({'url': '/media/pulse.mp4'});
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(api.lastSource, isNotNull);
+    expect(api.windows, isEmpty);
     view.onReady(windows);
     await played;
     expect(api.windows, [(window: 70, decoder: 90)]);

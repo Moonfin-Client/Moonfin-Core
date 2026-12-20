@@ -252,7 +252,7 @@ class PrismaticBackend
 
   /// The picture. A texture has no size of its own, and one laid out without
   /// limits throws on every mouse move, which leaves the app deaf to clicks.
-  /// On Android a video only opens once the player shows this.
+  /// On Android a video only shows once the player shows this.
   Widget buildView({Key? key, required BoxFit fit}) => _inSurfaceView
       ? PrismaticSurfaceView(key: key, fit: fit, onReady: _onSurface)
       : ValueListenableBuilder(
@@ -338,9 +338,13 @@ class PrismaticBackend
     final engine = _engine;
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
-    final windows = _inSurfaceView ? await _windows() : null;
-    final window = windows == null ? await _underSurface(payload) : null;
-    final handle = windows == null && window == null
+    // On Android the engine reads the start of the file while the player's
+    // view comes up. An open that fails first leaves nothing waiting for the
+    // view, so its timeout isn't reported as uncaught.
+    final windowsCame = _inSurfaceView ? (_windows()..ignore()) : null;
+    if (windowsCame != null) await PrismaticSurfaceView.warmUp();
+    final window = windowsCame == null ? await _underSurface(payload) : null;
+    final handle = windowsCame == null && window == null
         ? await PrismaticTexture.register()
         : null;
     final width = payload['videoWidth'];
@@ -375,8 +379,6 @@ class PrismaticBackend
           ? null
           : (texture: handle.texture, push: handle.push),
       videoUnder: window,
-      videoWindow: windows?.window,
-      decoderWindow: windows?.decoder,
       start: startPosition,
       audioTrack: track is int ? track : -1,
     );
@@ -402,9 +404,20 @@ class PrismaticBackend
       embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
       url: payload['secondarySubtitleUrl'] as String?,
     );
-    _events = engine.events.listen(_onEvent);
+    final events = _events = engine.events.listen(_onEvent);
     _startPump();
     _buffering.add(true);
+    if (windowsCame != null) {
+      engine.pause();
+      final windows = await windowsCame;
+      // Another play took over while the view came up.
+      if (!identical(_events, events)) return;
+      engine.showOnWindow(
+        windows.window,
+        decoderWindow: windows.decoder,
+        seek: false,
+      );
+    }
     // The engine plays from the moment it opens unless it is told to hold.
     if (payload['autoPlay'] == false) {
       engine.pause();
