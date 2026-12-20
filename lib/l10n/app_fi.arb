@@ -18512,7 +18512,7 @@
     "@siloPinRemember": {
         "description": "Checkbox in the Silo profile PIN dialog. Ticked, the PIN isn't asked for again on this device; unticked, it is asked for each time the app starts or this profile is switched to"
     },
-    "watchPartyReplyNoWay": "No way",
+    "watchPartyReplyNoWay": "Ei toivoakaan",
     "@watchPartyReplyNoWay": {
         "description": "TV quick reply in a watch party chat"
     },
