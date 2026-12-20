@@ -34,6 +34,10 @@ class StreamResolutionResult {
   final String streamUrl;
   final String mediaSourceId;
   final String? liveStreamId;
+
+  /// Whether this is a live channel. Plex has no live stream id to tell by,
+  /// so its resolver says so itself.
+  final bool isLive;
   final String? playSessionId;
   final Map<String, String> requestHeaders;
   final StreamPlayMethod playMethod;
@@ -101,6 +105,7 @@ class StreamResolutionResult {
     required this.streamUrl,
     required this.mediaSourceId,
     this.liveStreamId,
+    bool isLive = false,
     this.playSessionId,
     this.requestHeaders = const {},
     required this.playMethod,
@@ -123,7 +128,7 @@ class StreamResolutionResult {
     this.seeksThroughServer = false,
     this.reopenAfterPause,
     this.declaredDuration,
-  });
+  }) : isLive = isLive || liveStreamId != null;
 
   /// What the server said it would send, read off the transcode URL.
   ///

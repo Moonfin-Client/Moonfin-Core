@@ -49,6 +49,7 @@ class PlexMediaStreamResolver implements MediaStreamResolver {
         path.startsWith('http') ? path : '${_client.baseUrl}$path',
       ),
       mediaSourceId: source.id,
+      isLive: MediaStreamResolver.isLiveTvItem(mediaItem),
       playSessionId: info.playSessionId,
       playMethod: directPlay
           ? StreamPlayMethod.directPlay

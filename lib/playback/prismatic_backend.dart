@@ -331,7 +331,7 @@ class PrismaticBackend
       prefs.get(UserPreferences.playbackEnginePreference) ==
           PlaybackEnginePreference.prismatic;
 
-  /// Whether [resolution] is a video file the engine can direct play.
+  /// Whether [resolution] is video the engine can play.
   static bool canPlay(StreamResolutionResult resolution) =>
       refusal(resolution) == null;
 
@@ -339,15 +339,21 @@ class PrismaticBackend
   /// playback information. Null when it can play it.
   static String? refusal(StreamResolutionResult resolution) {
     if (resolution.mediaType.toLowerCase() != 'video') return 'not video';
-    if (resolution.playMethod != StreamPlayMethod.directPlay) {
+    // A recording that's still being written grows as a channel does.
+    if (resolution.isLive || resolution.declaredDuration != null) {
+      return 'live stream';
+    }
+    final url = resolution.streamUrl;
+    final uri = Uri.tryParse(url);
+    // The server makes it as it plays, so only a playlist or the server itself
+    // can seek in it.
+    if (resolution.playMethod != StreamPlayMethod.directPlay &&
+        !resolution.seeksThroughServer &&
+        uri?.path.toLowerCase().endsWith('.m3u8') != true) {
       return 'not direct play';
     }
-    if (resolution.liveStreamId != null) return 'live stream';
-    final url = resolution.streamUrl;
     if (!_isRemote(url)) return null;
-    final uri = Uri.tryParse(url);
     if (uri == null) return 'unreadable address';
-    if (uri.path.toLowerCase().endsWith('.m3u8')) return 'HLS stream';
     if (clientCertificateFor(uri.host) != null) return 'client certificate';
     return null;
   }

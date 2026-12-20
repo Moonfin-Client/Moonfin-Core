@@ -121,6 +121,18 @@ void main() {
     expect(result.externalSubtitles.single.deliveryUrl,
         'http://plex:32400/library/streams/9001?X-Plex-Token=tok');
     expect(result.liveStreamId, isNull);
+    expect(result.isLive, isFalse);
+  });
+
+  test('a channel is live without a live stream id', () async {
+    final api = _FakePlaybackApi(_info(directPlay: false));
+
+    final result = await PlexMediaStreamResolver(
+      _FakeClient(api),
+    ).resolve({'Id': '1715', 'Type': 'TvChannel'});
+
+    expect(result.liveStreamId, isNull);
+    expect(result.isLive, isTrue);
   });
 
   test('a transcode streams the HLS start URL with the token added', () async {

@@ -359,13 +359,16 @@ void main() {
     expect(api.audioTrackNumber, 1);
   });
 
-  test('canPlay takes direct-play video, HDR and HLG included', () {
+  test('canPlay takes video that is sent as it is or as a playlist', () {
     StreamResolutionResult resolution({
       String url = '/media/pulse.mp4',
       StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
       String? videoRangeType,
       String mediaType = 'video',
       String? liveStreamId,
+      bool isLive = false,
+      bool seeksThroughServer = false,
+      Duration? declaredDuration,
       List<Map<String, dynamic>> mediaStreams = const [],
       List<ExternalSubtitle> externalSubtitles = const [],
     }) => StreamResolutionResult(
@@ -375,6 +378,9 @@ void main() {
       videoRangeType: videoRangeType,
       mediaType: mediaType,
       liveStreamId: liveStreamId,
+      isLive: isLive,
+      seeksThroughServer: seeksThroughServer,
+      declaredDuration: declaredDuration,
       mediaStreams: mediaStreams,
       externalSubtitles: externalSubtitles,
     );
@@ -385,10 +391,16 @@ void main() {
       PrismaticBackend.canPlay(resolution(url: 'http://host/x.mp4')),
       isTrue,
     );
-    expect(
-      PrismaticBackend.canPlay(resolution(url: 'https://host/x/main.m3u8')),
-      isFalse,
-    );
+    const playlist = 'https://host/x/main.m3u8?a=1';
+    for (final playMethod in StreamPlayMethod.values) {
+      expect(
+        PrismaticBackend.canPlay(
+          resolution(url: playlist, playMethod: playMethod),
+        ),
+        isTrue,
+        reason: playMethod.name,
+      );
+    }
     setClientCertificates([
       const ClientCertificateMaterial(
         host: 'locked.test',
@@ -415,15 +427,34 @@ void main() {
         reason: range,
       );
     }
+    for (final url in ['/media/pulse.mp4', 'http://host/stream.mp4']) {
+      expect(
+        PrismaticBackend.refusal(
+          resolution(url: url, playMethod: StreamPlayMethod.transcode),
+        ),
+        'not direct play',
+        reason: url,
+      );
+    }
     expect(
-      PrismaticBackend.canPlay(resolution(playMethod: StreamPlayMethod.transcode)),
-      isFalse,
+      PrismaticBackend.canPlay(
+        resolution(
+          url: 'http://host/stream.mp4',
+          playMethod: StreamPlayMethod.directStream,
+          seeksThroughServer: true,
+        ),
+      ),
+      isTrue,
     );
     expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isFalse);
-    expect(
-      PrismaticBackend.canPlay(resolution(liveStreamId: 'live1')),
-      isFalse,
-    );
+    for (final live in [
+      resolution(liveStreamId: 'live1'),
+      resolution(url: playlist, isLive: true),
+      // A recording that's still running.
+      resolution(url: playlist, declaredDuration: const Duration(hours: 1)),
+    ]) {
+      expect(PrismaticBackend.refusal(live), 'live stream');
+    }
     expect(
       PrismaticBackend.canPlay(
         resolution(mediaStreams: [
@@ -444,10 +475,6 @@ void main() {
       isTrue,
     );
     expect(PrismaticBackend.refusal(resolution()), isNull);
-    expect(
-      PrismaticBackend.refusal(resolution(url: 'https://host/x/main.m3u8')),
-      'HLS stream',
-    );
   });
 
   test('the player row says why the chosen engine stood aside', () async {
