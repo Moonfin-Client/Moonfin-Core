@@ -1522,6 +1522,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
     final item = widget.viewModel.item;
     if (item == null) return;
+    if (item.type == 'Playlist' &&
+        widget.playlistTracksOverride != null &&
+        !widget.viewModel.tracksLoaded) {
+      return;
+    }
 
     _autoPlayTriggered = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
