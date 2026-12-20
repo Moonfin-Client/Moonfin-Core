@@ -1940,6 +1940,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// read again too.
   Future<void> reloadInNewLanguage() {
     _seasonExtras.clear();
+    _seriesEpisodes = const [];
     _seriesEpisodesRequested = false;
     _seriesEpisodesLoaded = false;
     return load();
