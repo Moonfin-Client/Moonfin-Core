@@ -1078,7 +1078,7 @@
     "@version": {
         "description": "Action button label for version/media source selection"
     },
-    "cast": "שידור",
+    "cast": "שחקנים",
     "@cast": {
         "description": "Action button label for casting to a device"
     },
@@ -1677,11 +1677,11 @@
     "@castingToGoogleCast": {
         "description": "Cast mini bar label for Google Cast"
     },
-    "castingViaAirPlay": "ליהוק באמצעות AirPlay",
+    "castingViaAirPlay": "שידור באמצעות AirPlay",
     "@castingViaAirPlay": {
         "description": "Cast mini bar label for AirPlay"
     },
-    "castingViaDlna": "ליהוק באמצעות DLNA",
+    "castingViaDlna": "שידור באמצעות DLNA",
     "@castingViaDlna": {
         "description": "Cast mini bar label for DLNA"
     },
@@ -6414,7 +6414,7 @@
     "@playerTooltipPlaybackSpeed": {
         "description": "Tooltip label for playback speed control in player"
     },
-    "playerTooltipCastControls": "בקרות שחקנים",
+    "playerTooltipCastControls": "בקרות שידור",
     "@playerTooltipCastControls": {
         "description": "Tooltip label for active cast controls button in player"
     },
@@ -8960,7 +8960,7 @@
     "imdbLowestRatedMovies": "הסרטים בעלי הדירוג הנמוך ביותר ב-IMDb",
     "imdbTopEnglishMovies": "הסרטים באנגלית עם הדירוג הגבוה ביותר ב-IMDb",
     "emulatorCoreDownloading": "מוריד",
-    "castMembers": "שידור",
+    "castMembers": "שחקנים",
     "@castMembers": {
         "description": "Section title for the list of actors and performers in movie and TV metadata. Not the casting-to-a-device action"
     },
@@ -9169,7 +9169,7 @@
     "@detailSectionLyrics": {
         "description": "Details screen section: the lyrics panel for songs"
     },
-    "detailSectionCast": "שידור",
+    "detailSectionCast": "שחקנים",
     "@detailSectionCast": {
         "description": "Details screen section: the cast row, tab or card"
     },
