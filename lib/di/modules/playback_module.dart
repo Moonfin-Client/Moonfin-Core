@@ -431,19 +431,13 @@ void registerPlaybackModule() {
     _getIt.registerSingleton<HtmlVideoBackend>(htmlBackend);
   }
 
-  // On Android Media3 plays unless mpv is picked, and takes what the Prismatic
-  // Engine leaves alone.
-  bool media3Plays() =>
-      PlatformDetection.isAndroid &&
-      prefs.get(UserPreferences.playbackEnginePreference) !=
-          PlaybackEnginePreference.mpv;
   final PlayerBackend initialBackend = PlatformDetection.isAppleTV
       ? nativeApplePlayerBackend!
       : (PlatformDetection.isIOS || PlatformDetection.isMacOS)
       ? iosBackend!
       : PlatformDetection.isWeb
       ? (htmlBackend ?? backend!)
-      : (media3Plays() ? media3Backend! : backend!);
+      : (Media3PlayerBackend.plays(prefs) ? media3Backend! : backend!);
   _getIt.registerSingleton<PlayerBackend>(initialBackend);
   // The constructor loads no engine library, that happens on the first play
   // unless Android loads it ahead for a viewer who picked the engine.
@@ -591,12 +585,16 @@ void registerPlaybackModule() {
     );
   };
 
-  manager.setBackend(initialBackend);
+  bool engineOnAndroid() =>
+      PlatformDetection.isAndroid && PrismaticBackend.pickedIn(prefs);
+  // Starting on the engine keeps the first play from mounting Media3's view,
+  // which builds a whole player the engine then replaces.
+  manager.setBackend(
+    engineOnAndroid() ? _getIt<PrismaticBackend>() : initialBackend,
+  );
   // Only the engine's profile carries Dolby Vision profile 5 on Android.
   manager.profileBackend = () =>
-      PlatformDetection.isAndroid && PrismaticBackend.pickedIn(prefs)
-      ? _getIt<PrismaticBackend>()
-      : null;
+      engineOnAndroid() ? _getIt<PrismaticBackend>() : null;
   manager.setBackendSelector((resolution, currentBackend) {
     // Beta: only opted-in video that plays directly goes to the engine. A
     // route already showing the native player keeps its own backend.
@@ -644,7 +642,7 @@ void registerPlaybackModule() {
       return _getIt<MediaKitPlayerBackend>();
     }
 
-    if (media3Plays()) {
+    if (Media3PlayerBackend.plays(prefs)) {
       if (currentBackend is Media3PlayerBackend) return currentBackend;
       return _getIt<Media3PlayerBackend>();
     }

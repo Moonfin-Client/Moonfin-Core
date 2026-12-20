@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -106,8 +108,11 @@ class _FakeEngineApi implements EngineApi {
   @override
   int seek(int media, int targetUs) {
     _positionUs = targetUs;
+    seeks.add(targetUs);
     return 0;
   }
+
+  final seeks = <int>[];
 
   @override
   void stop(int media) => _paused = true;
@@ -299,6 +304,20 @@ void main() {
       inSurfaceView: inSurfaceView,
       nativeWindow: nativeWindow,
     );
+  }
+
+  /// A backend that shows video in Android's surface view, with the engine
+  /// taken as loaded, and that view.
+  Future<(PrismaticBackend, PrismaticSurfaceView)> surfaceBackend() async {
+    const engineLoad = MethodChannel('dev.prismaticengine/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(engineLoad, (call) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(engineLoad, null));
+    final backend = await makeBackend(controller, inSurfaceView: true);
+    addTearDown(backend.dispose);
+    final view = backend.buildView(fit: BoxFit.contain);
+    return (backend, view as PrismaticSurfaceView);
   }
 
   test('the server is told what the other player plays', () async {
@@ -585,17 +604,9 @@ void main() {
   });
 
   test('on Android a video opens while the player\'s view comes up and shows on its windows', () async {
-    const engineLoad = MethodChannel('dev.prismaticengine/window');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(engineLoad, (call) async => null);
-    addTearDown(() => messenger.setMockMethodCallHandler(engineLoad, null));
-    final backend = await makeBackend(controller, inSurfaceView: true);
-    addTearDown(backend.dispose);
+    final (backend, view) = await surfaceBackend();
     final errors = <Map<String, dynamic>>[];
     backend.errorStream!.listen(errors.add);
-    final view =
-        backend.buildView(fit: BoxFit.contain) as PrismaticSurfaceView;
     var asked = 0;
     Future<PrismaticWindows> windows() async =>
         (window: 70 + asked++, decoder: 90);
@@ -617,6 +628,57 @@ void main() {
     expect(api.windows.last, (window: 71, decoder: 90));
     expect(errors, isEmpty);
   });
+
+  for (final lastAnswers in [false, true]) {
+    test(
+      'a view that comes up while a play asks the last one is shown on '
+      'once${lastAnswers ? ', even when the last one answers' : ''}',
+      () async {
+        final (backend, view) = await surfaceBackend();
+        final last = Completer<PrismaticWindows>();
+        view.onReady(() => last.future);
+        var asked = 0;
+        Future<PrismaticWindows> windows() async =>
+            (window: 70 + asked++, decoder: 90);
+
+        final played = backend.play({'url': '/media/pulse.mp4'});
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        view.onReady(windows);
+        if (lastAnswers) {
+          last.complete((window: 50, decoder: 60));
+        } else {
+          last.completeError(MissingPluginException());
+        }
+        await played;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        expect(api.windows, [(window: 70, decoder: 90)]);
+      },
+    );
+  }
+
+  for (final stopped in [true, false]) {
+    test('a view that comes up just before a play is that play\'s'
+        '${stopped ? ' after the last one stopped' : ''}', () async {
+      final (backend, view) = await surfaceBackend();
+      final first = backend.play({'url': '/media/pulse.mp4'});
+      view.onReady(() async => (window: 70, decoder: 90));
+      await first;
+      if (stopped) await backend.stop();
+
+      // The next view's answers come slowly while the app's busy opening.
+      final answers = <Completer<PrismaticWindows>>[];
+      view.onReady(() => (answers..add(Completer())).last.future);
+      final played = backend.play({'url': '/media/pulse.mp4'});
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      for (final (i, answer) in answers.indexed) {
+        answer.complete((window: 80 + i, decoder: 90));
+      }
+      await played;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(api.windows, hasLength(2));
+      expect(api.seeks, isEmpty);
+    });
+  }
 
   test('the runner\'s window is borrowed for the picture and given back', () async {
     final window = _FakeWindow();

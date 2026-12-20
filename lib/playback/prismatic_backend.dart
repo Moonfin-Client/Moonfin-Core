@@ -197,17 +197,23 @@ class PrismaticBackend
   Future<PrismaticWindows> Function()? _surface;
   Completer<void>? _surfaceCame;
 
+  /// The session a play put on the view's windows, until it's stopped or
+  /// another play starts. Without one, a view that comes up waits for a play
+  /// to ask for its windows.
+  StreamSubscription<EngineEvent>? _shown;
+
   Future<void> _onSurface(Future<PrismaticWindows> Function() windows) async {
     _surface = windows;
     final waited = _surfaceCame;
     _surfaceCame = null;
     if (waited != null) return waited.complete();
     // The system takes the surfaces while the app is behind, and a video
-    // that's still open goes on in the ones that come back.
+    // that's still shown goes on in the ones that come back.
+    final shown = _shown;
     final engine = _controller;
-    if (engine == null || !engine.isOpen) return;
+    if (shown == null || engine == null) return;
     final fresh = await windows();
-    if (engine.isOpen) {
+    if (identical(_shown, shown) && engine.isOpen) {
       engine.showOnWindow(fresh.window, decoderWindow: fresh.decoder);
     }
   }
@@ -219,7 +225,13 @@ class PrismaticBackend
       final asked = _surface;
       try {
         final windows = await asked?.call();
-        if (windows != null && windows.window != 0 && windows.decoder != 0) {
+        // A view replaced while it answered isn't shown on.
+        // shortcut: its windows aren't let go of, add a way to release
+        // them if views get replaced mid answer more than rarely.
+        if (windows != null &&
+            windows.window != 0 &&
+            windows.decoder != 0 &&
+            identical(asked, _surface)) {
           return windows;
         }
       } on PlatformException {
@@ -457,6 +469,7 @@ class PrismaticBackend
         decoderWindow: windows.decoder,
         seek: false,
       );
+      _shown = events;
     }
     // The engine plays from the moment it opens unless it is told to hold.
     if (payload['autoPlay'] == false) {
@@ -517,6 +530,7 @@ class PrismaticBackend
   void _resetSession() {
     _events?.cancel();
     _events = null;
+    _shown = null;
     _tracksReady = Completer<void>();
     _firstPresented = false;
     texture.value = null;
@@ -638,6 +652,7 @@ class PrismaticBackend
   Future<void> stop() async {
     _leaveUnderlay();
     texture.value = null;
+    _shown = null;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     engine.stop();

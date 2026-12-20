@@ -110,6 +110,13 @@ class Media3PlayerBackend extends PlayerBackend
     };
   }
 
+  /// Whether Media3 plays here: on Android unless mpv is picked. With the
+  /// Prismatic Engine picked it takes what the engine leaves alone.
+  static bool plays(UserPreferences prefs) =>
+      PlatformDetection.isAndroid &&
+      prefs.get(UserPreferences.playbackEnginePreference) !=
+          PlaybackEnginePreference.mpv;
+
   /// How the native side should treat a Dolby Vision profile 7 stream. A
   /// Silo start tells Silo the same (`siloMedia3DoviMode`), except a strip
   /// the viewer turned down for a transcode.
