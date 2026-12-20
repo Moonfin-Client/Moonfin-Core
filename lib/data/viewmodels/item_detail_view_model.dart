@@ -528,6 +528,11 @@ class ItemDetailViewModel extends ChangeNotifier {
   List<AggregatedItem> _tracks = const [];
   List<AggregatedItem> get tracks => _tracks;
 
+  bool _tracksLoaded = false;
+
+  /// Whether the tracks fetch has finished, however it went.
+  bool get tracksLoaded => _tracksLoaded;
+
   List<AggregatedItem> _collectionItems = const [];
   List<AggregatedItem> get collectionItems => _collectionItems;
 
@@ -1898,8 +1903,11 @@ class ItemDetailViewModel extends ChangeNotifier {
             );
       final items = (data['Items'] as List?) ?? [];
       _tracks = _mapItems(items);
+    } catch (_) {
+    } finally {
+      _tracksLoaded = true;
       notifyListeners();
-    } catch (_) {}
+    }
   }
 
   Future<void> _loadLyrics() async {

@@ -846,6 +846,7 @@ Future<void> _renamePlaylist(
   try {
     await _itemsApiFor(item.serverId).renamePlaylist(item.id, trimmed);
     refreshHomeRows();
+    if (!context.mounted) return;
     onChanged?.call();
   } catch (e) {
     if (!context.mounted) return;
@@ -898,8 +899,8 @@ Future<void> _confirmAndDeletePlaylist(
   try {
     await _itemsApiFor(item.serverId).deletePlaylist(item.id);
     refreshHomeRows();
-    onChanged?.call();
     if (!context.mounted) return;
+    onChanged?.call();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.itemDeleted)),
     );

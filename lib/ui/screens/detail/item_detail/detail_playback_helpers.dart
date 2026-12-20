@@ -285,6 +285,7 @@ Future<void> playDetailTracks(
   List<AggregatedItem> items,
   int index, {
   bool fromStart = false,
+  Duration? startPosition,
 }) async {
   if (items.isEmpty) return;
   final start = index.clamp(0, items.length - 1);
@@ -303,7 +304,7 @@ Future<void> playDetailTracks(
           startIndex: start,
           startPosition: fromStart
               ? Duration.zero
-              : trackResumeStart(items[start]),
+              : (startPosition ?? trackResumeStart(items[start])),
         ),
       );
       return true;

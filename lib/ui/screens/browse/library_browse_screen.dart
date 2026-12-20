@@ -1972,7 +1972,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           context,
           item,
           onChanged: () => setState(() {}),
-          onStructuralChange: _vm.refresh,
+          onStructuralChange: () {
+            if (mounted) _vm.refresh();
+          },
         ),
         onTap: () => _onItemTap(item),
       );
@@ -2195,7 +2197,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                           context,
                           item,
                           onChanged: () => setState(() {}),
-                          onStructuralChange: _vm.refresh,
+                          onStructuralChange: () {
+                            if (mounted) _vm.refresh();
+                          },
                         ),
                         onTap: () => _onItemTap(item),
                       );

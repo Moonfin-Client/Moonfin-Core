@@ -428,6 +428,7 @@ class _MusicTrackTileState extends State<MusicTrackTile> {
         if (focused) widget.onFocus?.call();
       },
       onSelect: widget.onTap,
+      enableLongPress: widget.onLongPress != null,
       onLongPress: widget.onLongPress,
       onNavigateUp: widget.edges.up,
       onNavigateDown: widget.edges.down,

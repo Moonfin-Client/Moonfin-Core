@@ -3693,7 +3693,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }
 
   void _watchWithGroup(BuildContext context, AggregatedItem item) {
-    _play(context, item);
+    _play(context, item, resume: item.type == 'Playlist');
     final syncPlay = GetIt.instance<SyncPlayManager>();
     final l10n = AppLocalizations.of(context);
     final groupName =
@@ -3721,7 +3721,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
     final l10n = AppLocalizations.of(context);
     final resume =
-        !forceStartOver && (item.playbackPosition?.inMilliseconds ?? 0) > 0;
+        !forceStartOver &&
+        ((item.playbackPosition?.inMilliseconds ?? 0) > 0 ||
+            item.type == 'Playlist');
 
     final canChangeArtwork =
         GetIt.instance<UserRepository>().currentUser?.isAdministrator ?? false;

@@ -2233,10 +2233,10 @@ class _DetailContentState extends State<_DetailContent> {
     if (widget.autoPlay && !_albumAutoPlayTriggered) {
       if (displayedTracks.isNotEmpty) {
         _albumAutoPlayTriggered = true;
-        final fromStart =
-            GoRouter.maybeOf(context)?.state.uri.queryParameters['fromStart'] ==
-            'true';
-        final (startIndex, _) = fromStart
+        final routeParams = GoRouter.maybeOf(context)?.state.uri.queryParameters;
+        final fromStart = routeParams?['fromStart'] == 'true';
+        final routeServerId = routeParams?['serverId'];
+        final (startIndex, startPosition) = fromStart
             ? (0, Duration.zero)
             : DetailActionButtonsState._resolveQueueResumeStart(
                 displayedTracks,
@@ -2247,7 +2247,7 @@ class _DetailContentState extends State<_DetailContent> {
             context.replace(
               Destinations.item(
                 item.id,
-                serverId: item.serverId,
+                serverId: routeServerId,
                 seasonContext: viewModel.contextSeasonId,
               ),
             );
@@ -2258,18 +2258,21 @@ class _DetailContentState extends State<_DetailContent> {
               displayedTracks,
               startIndex,
               fromStart: fromStart,
+              startPosition: startPosition,
             ),
           );
         });
-      } else if (!viewModel.playlistLoadingMore) {
+      } else if (viewModel.tracksLoaded) {
         _albumAutoPlayTriggered = true;
+        final routeServerId =
+            GoRouter.maybeOf(context)?.state.uri.queryParameters['serverId'];
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           if (GoRouter.maybeOf(context) != null) {
             context.replace(
               Destinations.item(
                 item.id,
-                serverId: item.serverId,
+                serverId: routeServerId,
                 seasonContext: viewModel.contextSeasonId,
               ),
             );
