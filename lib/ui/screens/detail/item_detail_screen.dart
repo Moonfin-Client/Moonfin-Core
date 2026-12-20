@@ -436,7 +436,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     _viewModel.seerrOnlyTitle = widget.seerrTitle;
     _viewModel.addListener(_onChanged);
     _sectionVisibility = DetailSectionVisibility.of(_prefs);
-    _metadataLanguage = MetadataLanguage.wanted;
+    _metadataLanguage = MetadataLanguage.textLanguage ?? '';
     _prefs.addListener(_onPrefsChanged);
     GetIt.instance<PluginSyncService>().addListener(_onPrefsChanged);
     if (GetIt.instance.isRegistered<IncompleteRecordingsService>()) {
@@ -738,10 +738,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     });
   }
 
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    // "Same as app language" follows the device language.
+    _onPrefsChanged();
+  }
+
   void _onPrefsChanged() {
     if (!mounted) return;
     // The item was read in another language: read it again in the new one.
-    final language = MetadataLanguage.wanted;
+    // Also when Moonbase's ping turns the setting on after the first read.
+    final language = MetadataLanguage.textLanguage ?? '';
     if (language != _metadataLanguage) {
       _metadataLanguage = language;
       _viewModel.load();

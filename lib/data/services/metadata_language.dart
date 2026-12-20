@@ -45,7 +45,8 @@ class MetadataLanguage {
   /// Moonbase had nothing for that item.
   static final Map<String, Map<String, _Cached>> _cache = {};
   static final Dio _dio = Dio();
-  static final Map<String, Future<void>> _inflight = {};
+  static final Map<String, Future<Map<String, MetadataTranslation>?>>
+  _inflight = {};
   static const _requestTimeout = Duration(seconds: 60);
 
   static const _serverTextZone = #moonfinMetadataServerText;
@@ -74,16 +75,6 @@ class MetadataLanguage {
   }
 
   static bool _warnedUnsupported = false;
-
-  /// The language the setting asks for, Moonbase or not, so a screen can
-  /// tell when it changed. Empty for the server's.
-  static String get wanted {
-    final getIt = GetIt.instance;
-    if (!getIt.isRegistered<UserPreferences>()) return '';
-    return resolveMetadataLanguage(
-      getIt<UserPreferences>().get(UserPreferences.metadataLanguage),
-    );
-  }
 
   /// Says once why a chosen language isn't applied: the server's Moonbase is
   /// missing, or too old to report metadataLanguageSupported in its ping.
@@ -166,9 +157,14 @@ class MetadataLanguage {
     final cache = _cache.putIfAbsent(scope, () => {});
     final now = DateTime.now();
     cache.removeWhere((_, entry) => !entry.freshAt(now));
-    final missing = idsToTranslate(
-      items,
-    ).where((id) => !cache.containsKey(id)).toList();
+    final ids = idsToTranslate(items);
+    // This answer's own translations: a later request may clear the cache
+    // while this one waits, and that must not drop the ones it already has.
+    final found = <String, MetadataTranslation?>{
+      for (final id in ids)
+        if (cache[id] case final cached?) id: cached.value,
+    };
+    final missing = ids.where((id) => !found.containsKey(id)).toList();
     // Ids already asked by another answer wait on that request instead.
     final ask = missing
         .where((id) => !_inflight.containsKey('$scope|$id'))
@@ -177,12 +173,13 @@ class MetadataLanguage {
       final chunk = ask.sublist(i, (i + _batch).clamp(0, ask.length));
       final request = _fetch(client, language, chunk).then((answer) {
         // Unreachable: keep the server's text, ask again later.
-        if (answer == null) return;
+        if (answer == null) return null;
         if (cache.length + chunk.length > _maxCached) cache.clear();
         final at = DateTime.now();
         for (final id in chunk) {
           cache[id] = _Cached(answer[id], at);
         }
+        return answer;
       });
       for (final id in chunk) {
         _inflight['$scope|$id'] = request;
@@ -200,14 +197,18 @@ class MetadataLanguage {
     // the screen shows the server's text and the request goes on filling the
     // cache for the next answers.
     if (waits.isNotEmpty) {
-      await Future.wait(waits).timeout(_timeout, onTimeout: () => const []);
+      await Future.wait(
+        waits.map(
+          (request) => request.then((answer) {
+            if (answer != null) found.addAll(answer);
+          }),
+        ),
+      ).timeout(_timeout, onTimeout: () => const []);
     }
     // The setting changed while this answer waited: the screen that asked is
     // reloading in the new language, so this one keeps the server's text.
     if (textLanguage != language) return;
-    applyTranslations(items, {
-      for (final MapEntry(:key, :value) in cache.entries) key: value.value,
-    });
+    applyTranslations(items, found);
   }
 
   static Future<Map<String, MetadataTranslation>?> _fetch(

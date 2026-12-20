@@ -2332,7 +2332,11 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
         rawData: data,
       );
     } catch (_) {
-      if (item.mediaSources.isNotEmpty) return item;
+      // A shown item may carry the Metadata language's titles, which must
+      // not name the files.
+      if (item.mediaSources.isNotEmpty && MetadataLanguage.textLanguage == null) {
+        return item;
+      }
       rethrow;
     }
   }

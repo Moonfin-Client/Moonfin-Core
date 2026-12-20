@@ -1272,7 +1272,12 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> load({String? mediaSourceId}) =>
       traceAsync('mf.detail.load', () => _load(mediaSourceId: mediaSourceId));
 
+  /// Counts loads, so an older one that ends late doesn't publish its item
+  /// over a newer one's (a reload in another Metadata language).
+  int _loadGeneration = 0;
+
   Future<void> _load({String? mediaSourceId}) async {
+    final generation = ++_loadGeneration;
     _similarInitialLoadComplete = false;
     _state = ItemDetailState.loading;
     _castLoadGeneration++;
@@ -1404,6 +1409,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         // rather than after it. The check below then answers from its cache.
         if (card != null && gate != null) unawaited(gate.isBlocked(card));
         final data = await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
+        if (generation != _loadGeneration) return;
         final candidate = AggregatedItem(
           id: itemId,
           serverId: _serverId ?? _client.baseUrl,
@@ -1414,7 +1420,9 @@ class ItemDetailViewModel extends ChangeNotifier {
         // off fetching episodes for a page that will never be shown. No gate
         // registered means a boot ordering this knows nothing about, and
         // refusing the screen outright would be worse than the gap.
-        if (gate != null && await gate.isBlocked(candidate)) {
+        final blocked = gate != null && await gate.isBlocked(candidate);
+        if (generation != _loadGeneration) return;
+        if (blocked) {
           _item = null;
           _state = ItemDetailState.blocked;
           notifyListeners();
@@ -1435,6 +1443,7 @@ class ItemDetailViewModel extends ChangeNotifier {
 
       traceAsync('mf.detail.loadSecondary', _loadSecondary);
     } catch (e) {
+      if (generation != _loadGeneration) return;
       _error = e;
       // The card was only standing in for the item, so a failed load drops it.
       if (_isCardCopy) _item = null;
