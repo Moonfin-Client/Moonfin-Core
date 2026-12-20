@@ -2234,7 +2234,6 @@ class _DetailContentState extends State<_DetailContent> {
         !_albumAutoPlayTriggered &&
         (ModalRoute.of(context)?.isCurrent ?? true)) {
       if (displayedTracks.isNotEmpty) {
-        _albumAutoPlayTriggered = true;
         final routeParams = GoRouter.maybeOf(context) != null
             ? GoRouterState.of(context).uri.queryParameters
             : null;
@@ -2246,7 +2245,12 @@ class _DetailContentState extends State<_DetailContent> {
                 displayedTracks,
               );
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+          if (!mounted ||
+              _albumAutoPlayTriggered ||
+              ModalRoute.of(context)?.isCurrent != true) {
+            return;
+          }
+          _albumAutoPlayTriggered = true;
           if (GoRouter.maybeOf(context) != null) {
             context.replace(
               Destinations.item(
@@ -2262,19 +2266,23 @@ class _DetailContentState extends State<_DetailContent> {
               displayedTracks,
               startIndex,
               fromStart: fromStart,
-              startPosition: item.type == 'MusicAlbum'
+              startPosition: item.type == 'MusicAlbum' && !isAudiobook
                   ? Duration.zero
                   : startPosition,
             ),
           );
         });
       } else if (viewModel.tracksLoaded) {
-        _albumAutoPlayTriggered = true;
         final routeServerId = GoRouter.maybeOf(context) != null
             ? GoRouterState.of(context).uri.queryParameters['serverId']
             : null;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+          if (!mounted ||
+              _albumAutoPlayTriggered ||
+              ModalRoute.of(context)?.isCurrent != true) {
+            return;
+          }
+          _albumAutoPlayTriggered = true;
           if (GoRouter.maybeOf(context) != null) {
             context.replace(
               Destinations.item(

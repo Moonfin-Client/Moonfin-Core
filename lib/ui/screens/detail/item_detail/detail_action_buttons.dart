@@ -1526,8 +1526,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _autoPlayTriggered = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final fromStart =
-          GoRouterState.of(context).uri.queryParameters['fromStart'] == 'true';
+      final queryParams = GoRouterState.of(context).uri.queryParameters;
+      final fromStart = queryParams['fromStart'] == 'true';
+      final routeServerId = queryParams['serverId'];
 
       // Consume autoPlay from the current detail route so back navigation
       // doesn't re-trigger playback. The browsed season has to survive the
@@ -1535,7 +1536,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       context.replace(
         Destinations.item(
           item.id,
-          serverId: item.serverId,
+          serverId: routeServerId,
           seasonContext: viewModel.contextSeasonId,
         ),
       );
