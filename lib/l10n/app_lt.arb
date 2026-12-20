@@ -13368,5 +13368,33 @@
     "playbackInfoProgressive": "Progresyvus",
     "@playbackInfoProgressive": {
         "description": "Playback information scan type"
+    },
+    "shufflePickRelaxProgress": "naujas arba pradėtas",
+    "@shufflePickRelaxProgress": {
+        "description": "Help me pick shuffle: names the show progress answer inside the note about ignored answers"
+    },
+    "shufflePickNewOrStarted": "Naujas arba pradėtas",
+    "@shufflePickNewOrStarted": {
+        "description": "Help me pick shuffle: answer chip when show progress doesn't matter"
+    },
+    "shufflePickProgress": "Klausimas {current} iš {total}",
+    "@shufflePickProgress": {
+        "description": "Help me pick shuffle: which question is showing",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickProgressTitle": "Kažkas naujo ar žiūrėti toliau?",
+    "@shufflePickProgressTitle": {
+        "description": "Help me pick shuffle: question for shows about whether they were started"
+    },
+    "shufflePickProgressSub": "Pradėkite žiūrėti naują serialą arba tęskite anksčiau pradėtą.",
+    "@shufflePickProgressSub": {
+        "description": "Help me pick shuffle: hint under the show progress question"
     }
 }
