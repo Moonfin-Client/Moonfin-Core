@@ -294,6 +294,7 @@ class SessionRepository {
     required bool validateToken,
   }) async {
     if (serverId != _activeServerId || userId != _activeUserId) {
+      _remoteQueueGeneration++;
       await _stopPlaybackForSessionChange();
     }
     _setState(SessionState.switching);
@@ -1050,6 +1051,7 @@ class SessionRepository {
 
   Future<void> _destroyCurrentSession({required bool tokenKnownInvalid}) async {
     _forgetUnrememberedPinOfActive();
+    _remoteQueueGeneration++;
     await _stopPlaybackForSessionChange();
     _remoteVolumeGeneration++;
     _remoteNavigationGeneration++;
@@ -1245,6 +1247,7 @@ class SessionRepository {
         if (!GetIt.instance.isRegistered<PlaybackManager>()) return;
         // Like a remote Stop, it outdates any PlayNow still on its way.
         _remoteNavigationGeneration++;
+        _remoteQueueGeneration++;
         await GetIt.instance<PlaybackManager>().endSessionByServer(
           sessionId,
           reason == null
@@ -1443,6 +1446,7 @@ class SessionRepository {
 
   final _remoteKeys = GamepadKeySynthesizer.remote();
   int _remoteNavigationGeneration = 0;
+  int _remoteQueueGeneration = 0;
 
   Future<void> _navigateRemote(String command, GamepadNavKey key) async {
     final backend = GetIt.instance<PlaybackManager>().backend;
@@ -1520,7 +1524,7 @@ class SessionRepository {
     final generation = queuesOnly
         ? _remoteNavigationGeneration
         : ++_remoteNavigationGeneration;
-    final accountGeneration = _accountSelectionGeneration;
+    final queueGeneration = _remoteQueueGeneration;
 
     const playlistPageSize = 200;
     final loadedSlots = await Future.wait(
@@ -1592,7 +1596,7 @@ class SessionRepository {
     );
 
     if (_activeServerId != serverId ||
-        accountGeneration != _accountSelectionGeneration ||
+        queueGeneration != _remoteQueueGeneration ||
         (!queuesOnly && generation != _remoteNavigationGeneration)) {
       return;
     }
@@ -1809,6 +1813,7 @@ class SessionRepository {
     // Stop outdates any PlayNow still on its way, even one that left Live TV
     // for the page under it and has not opened its player yet.
     final generation = ++_remoteNavigationGeneration;
+    _remoteQueueGeneration++;
     if (!_remoteStopPlayerRoutes.contains(_remoteRoutePath)) {
       await manager.stop(userInitiated: false);
       return;

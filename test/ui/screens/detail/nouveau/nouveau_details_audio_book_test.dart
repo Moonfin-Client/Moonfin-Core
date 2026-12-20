@@ -37,9 +37,10 @@ class _RecordingPlaybackApi extends Fake implements PlaybackApi {
         <String, dynamic>{
           'Id': 'src-1',
           'Container': 'm4b',
-          'SupportsDirectPlay': true,
-          'SupportsDirectStream': true,
+          'SupportsDirectPlay': false,
+          'SupportsDirectStream': false,
           'SupportsTranscoding': true,
+          'TranscodingReasons': <String>['AudioCodecNotSupported'],
           'MediaStreams': <Map<String, dynamic>>[
             <String, dynamic>{
               'Type': 'Audio',
@@ -164,7 +165,7 @@ void main() {
 
       expect(playbackApi.requestedItemIds, ['book-audio-1']);
       expect(find.textContaining('AAC Stereo'), findsOneWidget);
-      expect(find.text('Direct Play'), findsOneWidget);
+      expect(find.text('Audio codec is not supported.'), findsOneWidget);
     },
   );
 
