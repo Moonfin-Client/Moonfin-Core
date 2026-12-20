@@ -25,6 +25,7 @@ import 'car_artwork.dart';
 import 'headless_session_bootstrap.dart';
 import 'last_playback_session_store.dart';
 import 'media_browse_service.dart';
+import 'prismatic_backend.dart';
 import 'remote_media_notification_service.dart';
 
 class MoonfinAudioHandler extends BaseAudioHandler
@@ -82,7 +83,7 @@ class MoonfinAudioHandler extends BaseAudioHandler
     this.holdsForegroundWhilePaused = false,
   }) {
     _bindStreams();
-    unawaited(_attachAndroidInterruptions());
+    unawaited(_attachInterruptions());
     _attachEngineNowPlaying();
     _remoteService?.activeSessionNotifier.addListener(_onRemoteSessionChanged);
     _remoteService?.pausedGraceRenewals.addListener(_onRemotePausedGraceRenewed);
@@ -256,6 +257,11 @@ class MoonfinAudioHandler extends BaseAudioHandler
     if (!PlatformDetection.isIOS && !PlatformDetection.isAndroid) return;
     final s = _manager.state;
     final q = _manager.queueService;
+    // Coming back to the app can start playback before an interruption ends,
+    // and the end must not start it again after a later pause.
+    if (PlatformDetection.isIOS && s.isPlaying) {
+      _resumeAfterInterruption = false;
+    }
     final wantActive = s.isPlaying &&
         (PlatformDetection.isIOS
             ? _drivesSession(q.currentItem)
@@ -311,24 +317,42 @@ class MoonfinAudioHandler extends BaseAudioHandler
     } catch (_) {}
   }
 
-  // Focus-loss handling for backends that do not manage focus themselves
-  // (libmpv): pause when another app takes focus and resume when it returns, if
-  // we were the one who paused. This listener lives for the handler's lifetime,
-  // so it stays attached across stop() unlike the _subs subscriptions.
-  Future<void> _attachAndroidInterruptions() async {
-    if (!PlatformDetection.isAndroid) return;
+  // Whether the active backend pauses and resumes by itself when a call or
+  // another app takes the sound. On iOS every backend does but the Prismatic
+  // Engine, which leaves the session to the app.
+  bool get _backendHandlesInterruptions => PlatformDetection.isIOS
+      ? _manager.backend is! PrismaticBackend
+      : _backendManagesFocus;
+
+  // Interruption handling for backends that leave it to the app: pause when
+  // something else takes the sound and resume when it returns, if we were the
+  // one who paused.
+  @visibleForTesting
+  Future<void> onInterruption(AudioInterruptionEvent event) async {
+    if (_backendHandlesInterruptions || _remoteMode) return;
+    if (event.begin) {
+      _resumeAfterInterruption = _manager.state.isPlaying;
+      if (_resumeAfterInterruption) _manager.pause();
+      // iOS took the session with the sound, so the next play claims it again.
+      if (PlatformDetection.isIOS) _sessionActive = false;
+    } else if (_resumeAfterInterruption) {
+      _resumeAfterInterruption = false;
+      if (PlatformDetection.isIOS) {
+        // iOS says whether the sound may start again without being asked.
+        if (event.type != AudioInterruptionType.pause) return;
+        await _activateSession();
+      }
+      _manager.resume();
+    }
+  }
+
+  // This listener lives for the handler's lifetime, so it stays attached
+  // across stop() unlike the _subs subscriptions.
+  Future<void> _attachInterruptions() async {
+    if (!PlatformDetection.isAndroid && !PlatformDetection.isIOS) return;
     try {
       final session = await AudioSession.instance;
-      session.interruptionEventStream.listen((event) {
-        if (_backendManagesFocus || _remoteMode) return;
-        if (event.begin) {
-          _resumeAfterInterruption = _manager.state.isPlaying;
-          if (_resumeAfterInterruption) _manager.pause();
-        } else if (_resumeAfterInterruption) {
-          _resumeAfterInterruption = false;
-          _manager.resume();
-        }
-      });
+      session.interruptionEventStream.listen(onInterruption);
     } catch (_) {}
   }
 
