@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:prismatic_texture/prismatic_texture.dart';
 import 'package:server_core/server_core.dart';
 
+import '../data/services/log_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
@@ -37,7 +40,21 @@ class PrismaticBackend
     HdrOutputController? nativeWindow,
   }) : _injectedController = controller,
        _inSurfaceView = inSurfaceView ?? Platform.isAndroid,
-       _runnerWindow = nativeWindow;
+       _runnerWindow = nativeWindow {
+    if (Platform.isAndroid && _androidSdk == null) {
+      DeviceInfoPlugin().androidInfo
+          .then((info) => _androidSdk = info.version.sdkInt)
+          .ignore();
+    }
+  }
+
+  /// The Android version, once known. From Android 13 on, the engine plays
+  /// Dolby Vision profile 5 through the device's plain decoder.
+  static int? _androidSdk;
+
+  /// Writes what the engine says about how playback is going into the
+  /// diagnostic log, from the first session on.
+  static StreamSubscription<String>? _engineLog;
 
   /// Windows only: the runner's window behind the app's own, where the picture
   /// goes. It's shared with mpv and borrowed for as long as [underlay] is set.
@@ -342,7 +359,14 @@ class PrismaticBackend
     // view comes up. An open that fails first leaves nothing waiting for the
     // view, so its timeout isn't reported as uncaught.
     final windowsCame = _inSurfaceView ? (_windows()..ignore()) : null;
-    if (windowsCame != null) await PrismaticSurfaceView.warmUp();
+    if (windowsCame != null) {
+      _engineLog ??= PrismaticSurfaceView.logs.listen((line) {
+        if (GetIt.instance.isRegistered<LogService>()) {
+          GetIt.instance<LogService>().media('Prismatic: $line');
+        }
+      });
+      await PrismaticSurfaceView.warmUp();
+    }
     final window = windowsCame == null ? await _underSurface(payload) : null;
     final handle = windowsCame == null && window == null
         ? await PrismaticTexture.register()
@@ -653,11 +677,53 @@ class PrismaticBackend
 
   /// The server is told what the other player plays, since a shorter list of
   /// the engine's own would have it convert streams that player plays as they
-  /// are.
+  /// are. Dolby Vision profile 5 is added where the engine plays it.
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) => _otherProfile(useProgressiveTranscode: useProgressiveTranscode);
+  }) {
+    final profile = _otherProfile(
+      useProgressiveTranscode: useProgressiveTranscode,
+    );
+    return (_androidSdk ?? 0) >= 33 ? withDolbyVisionProfile5(profile) : profile;
+  }
+
+  /// [profile] with HEVC that's Dolby Vision and nothing else, which is
+  /// profile 5, played as it is.
+  @visibleForTesting
+  static Map<String, dynamic> withDolbyVisionProfile5(
+    Map<String, dynamic> profile,
+  ) {
+    final codecProfiles = <Map<String, dynamic>>[];
+    for (final codecProfile
+        in (profile['CodecProfiles'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+      if (codecProfile['Codec'] != 'hevc') {
+        codecProfiles.add(codecProfile);
+        continue;
+      }
+      var emptied = false;
+      List<Map<String, dynamic>>? lifted(Object? conditions) =>
+          (conditions as List?)?.cast<Map<String, dynamic>>().map((condition) {
+            if (condition['Property'] != 'VideoRangeType') return condition;
+            final kept = (condition['Value'] as String)
+                .split('|')
+                .where((range) => range != 'DOVI')
+                .join('|');
+            emptied |= kept.isEmpty;
+            return {...condition, 'Value': kept};
+          }).toList();
+      final conditions = lifted(codecProfile['Conditions']);
+      final applyConditions = lifted(codecProfile['ApplyConditions']);
+      // A profile that only held Dolby Vision back holds nothing back now.
+      if (emptied) continue;
+      codecProfiles.add({
+        ...codecProfile,
+        'Conditions': ?conditions,
+        'ApplyConditions': ?applyConditions,
+      });
+    }
+    return {...profile, 'CodecProfiles': codecProfiles};
+  }
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {

@@ -298,6 +298,31 @@ void main() {
     expect(backend.getDeviceProfile(), {'Name': 'other'});
   });
 
+  test('Dolby Vision profile 5 is lifted from the HEVC range types alone', () {
+    Map<String, dynamic> ranges(String value) => {
+      'Type': 'Video',
+      'Codec': 'hevc',
+      'Conditions': [
+        {'Condition': 'NotEquals', 'Property': 'VideoRangeType', 'Value': value, 'IsRequired': false},
+      ],
+      'ApplyConditions': [
+        {'Condition': 'EqualsAny', 'Property': 'VideoRangeType', 'Value': value, 'IsRequired': false},
+      ],
+    };
+    final av1 = {...ranges('DOVI|HDR10'), 'Codec': 'av1'};
+    final lifted = PrismaticBackend.withDolbyVisionProfile5({
+      'Name': 'Moonfin',
+      'CodecProfiles': [av1, ranges('DOVI|DOVI_WITH_EL'), ranges('DOVI')],
+    });
+    final profiles = lifted['CodecProfiles'] as List;
+    expect(lifted['Name'], 'Moonfin');
+    expect(profiles, hasLength(2));
+    expect(profiles.first, av1);
+    final hevc = profiles.last as Map<String, dynamic>;
+    expect((hevc['Conditions'] as List).single['Value'], 'DOVI_WITH_EL');
+    expect((hevc['ApplyConditions'] as List).single['Value'], 'DOVI_WITH_EL');
+  });
+
   test('an audio track is switched by its place among the audio tracks', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
