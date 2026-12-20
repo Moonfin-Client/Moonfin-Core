@@ -1172,6 +1172,7 @@ class Media3VideoView(
     private var currentContainer: String? = null
     private var currentIsLive = false
     private var currentIsGrowingRecording = false
+    private var currentReopensOnConnectionLoss = false
     // Where a growing recording should play from, held until its playlist has
     // loaded. The playlist has no start tag, and Media3 reads a start of 0 as no
     // start at all, so it would open at the newest part.
@@ -3949,6 +3950,7 @@ class Media3VideoView(
             ?.takeIf { it.isNotEmpty() }
         currentIsLive = args["isLive"] as? Boolean ?: false
         currentIsGrowingRecording = args["declaredDurationMs"] is Number
+        currentReopensOnConnectionLoss = args["reopenOnConnectionLoss"] as? Boolean ?: false
         stripDolbyVision = args["stripDolbyVision"] as? Boolean ?: false
         currentIsPreview = isPreview
         audioOffloadRetryAttemptedForCurrentSource = false
@@ -5830,10 +5832,15 @@ class Media3VideoView(
         val bufferAhead = bufferAheadFactory(mediaItem)
         if (!usesObservedHlsSource(mediaItem)) {
             val upstream = bufferAhead ?: bootDataSourceFactory
-            return DefaultMediaSourceFactory(
+            val factory = DefaultMediaSourceFactory(
                 mediaItem.localConfiguration?.uri?.let { StartupPrefetch.wrap(it, upstream) } ?: upstream,
                 CadenceObservingExtractorsFactory(bootVideoExtractorsFactory) { observations },
-            ).setSubtitleParserFactory(assParserFactory).createMediaSource(mediaItem)
+            ).setSubtitleParserFactory(assParserFactory)
+            val uri = mediaItem.localConfiguration?.uri
+            if (currentReopensOnConnectionLoss && uri != null) {
+                factory.setLoadErrorHandlingPolicy(ReopenOnConnectionLossPolicy(uri))
+            }
+            return factory.createMediaSource(mediaItem)
         }
         val content = HlsMediaSource.Factory(bootDataSourceFactory)
             .setExtractorFactory(CadenceObservingHlsExtractorFactory(DefaultHlsExtractorFactory()) { observations })
