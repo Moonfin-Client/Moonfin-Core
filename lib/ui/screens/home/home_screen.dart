@@ -241,6 +241,7 @@ class _HomeShellState extends State<_HomeShell>
   bool _lastSonarrCalendarHideDownloaded = true;
   DateFormatSetting? _lastDateFormat;
   bool _lastKidsMode = false;
+  String _lastContentLanguage = '';
 
   // After a short time away only the resume, next up and On Now rows are
   // likely to have changed. A longer one can add items to every row.
@@ -286,6 +287,7 @@ class _HomeShellState extends State<_HomeShell>
     _lastSonarrCalendarHideDownloaded = _userPrefs.get(UserPreferences.sonarrCalendarHideDownloaded);
     _lastDateFormat = _userPrefs.get(UserPreferences.dateFormat);
     _lastKidsMode = _userPrefs.get(UserPreferences.kidsModeEnabled);
+    _lastContentLanguage = _contentLanguage();
 
     _pluginSyncService.addListener(_onPluginSyncChanged);
     _userPrefs.addListener(_onPrefsChanged);
@@ -421,6 +423,14 @@ class _HomeShellState extends State<_HomeShell>
     _viewModel.refresh(preserveExisting: true);
   }
 
+  /// The settings that decide which language titles and summaries come in,
+  /// so rows already loaded in another one are fetched again. The
+  /// interface language counts while Metadata language follows it.
+  String _contentLanguage() => [
+    _userPrefs.get(UserPreferences.metadataLanguage),
+    _userPrefs.get(UserPreferences.languageOverride),
+  ].join('|');
+
   void _onPrefsChanged() {
     if (!mounted) return;
     final currentJson = _userPrefs.get(UserPreferences.homeSectionsJson);
@@ -447,6 +457,8 @@ class _HomeShellState extends State<_HomeShell>
     final currentSonarrHideDownloaded = _userPrefs.get(UserPreferences.sonarrCalendarHideDownloaded);
     final currentDateFormat = _userPrefs.get(UserPreferences.dateFormat);
     final currentKidsMode = _userPrefs.get(UserPreferences.kidsModeEnabled);
+    final currentContentLanguage = _contentLanguage();
+    final languageChanged = currentContentLanguage != _lastContentLanguage;
 
     if (currentJson != _lastSectionsJson ||
         currentMultiServer != _lastMultiServer ||
@@ -465,7 +477,8 @@ class _HomeShellState extends State<_HomeShell>
         currentRadarrHideDownloaded != _lastRadarrCalendarHideDownloaded ||
         currentSonarrHideDownloaded != _lastSonarrCalendarHideDownloaded ||
         currentDateFormat != _lastDateFormat ||
-        currentKidsMode != _lastKidsMode) {
+        currentKidsMode != _lastKidsMode ||
+        languageChanged) {
       _lastSectionsJson = currentJson;
       _lastMultiServer = currentMultiServer;
       _lastMergeLibraries = currentMergeLibraries;
@@ -484,8 +497,11 @@ class _HomeShellState extends State<_HomeShell>
       _lastSonarrCalendarHideDownloaded = currentSonarrHideDownloaded;
       _lastDateFormat = currentDateFormat;
       _lastKidsMode = currentKidsMode;
+      _lastContentLanguage = currentContentLanguage;
 
-      _viewModel.refresh();
+      // The media bar keeps its slides until asked, so a new language
+      // reloads it with the rows.
+      _viewModel.refresh(newMediaBar: languageChanged);
     }
     _maybeRegisterThemeMusic();
     SettingsPanel.rebuildWhenVisible(context);
