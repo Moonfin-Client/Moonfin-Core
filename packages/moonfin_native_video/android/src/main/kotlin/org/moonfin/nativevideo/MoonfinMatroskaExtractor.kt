@@ -141,9 +141,30 @@ class MoonfinMatroskaExtractor(
                 assHandler.setVideoSize(track.width, track.height)
                 super.endMasterElement(id)
             }
+            ID_TRACK_ENTRY -> {
+                val track = getCurrentTrack(id)
+                super.endMasterElement(id)
+                addDivxInitializationData(track)
+            }
             ID_ATTACHED_FILE -> clearAttachment()
             else -> super.endMasterElement(id)
         }
+    }
+
+    /**
+     * The stock extractor gives a DIVX FourCC track no initialization data,
+     * so a file whose VOL header sits only in the BITMAPINFOHEADER's extra
+     * bytes reaches the MPEG-4 decoder without one and fails to decode. The
+     * track's format is only output after the track list, so it can still
+     * take those bytes here.
+     */
+    private fun addDivxInitializationData(track: Track) {
+        val format = track.format ?: return
+        if (format.sampleMimeType != MimeTypes.VIDEO_DIVX || format.initializationData.isNotEmpty()) {
+            return
+        }
+        val volHeader = bitmapInfoHeaderExtraData(track.codecPrivate) ?: return
+        track.format = format.buildUpon().setInitializationData(listOf(volHeader)).build()
     }
 
     override fun stringElement(id: Int, value: String) {
@@ -186,6 +207,7 @@ class MoonfinMatroskaExtractor(
 
         const val ID_EBML = 0x1A45DFA3
         const val ID_VIDEO = 0xE0
+        const val ID_TRACK_ENTRY = 0xAE
         const val ID_ATTACHMENTS = 0x1941A469
         const val ID_ATTACHED_FILE = 0x61A7
         const val ID_FILE_NAME = 0x466E
@@ -214,6 +236,20 @@ class MoonfinMatroskaExtractor(
                 isAccessible = true
             }
     }
+}
+
+private const val BITMAP_INFO_HEADER_SIZE = 40
+
+/**
+ * The bytes after a V_MS/VFW/FOURCC CodecPrivate's BITMAPINFOHEADER, where
+ * MPEG-4 Part 2 keeps its VOL header, or null when there are none. The
+ * header's first field is its own size.
+ */
+internal fun bitmapInfoHeaderExtraData(codecPrivate: ByteArray?): ByteArray? {
+    if (codecPrivate == null || codecPrivate.size < BITMAP_INFO_HEADER_SIZE) return null
+    val headerSize = ParsableByteArray(codecPrivate).readLittleEndianInt()
+    if (headerSize < BITMAP_INFO_HEADER_SIZE || headerSize >= codecPrivate.size) return null
+    return codecPrivate.copyOfRange(headerSize, codecPrivate.size)
 }
 
 /** Swaps media3's Matroska extractor for [MoonfinMatroskaExtractor]. */
