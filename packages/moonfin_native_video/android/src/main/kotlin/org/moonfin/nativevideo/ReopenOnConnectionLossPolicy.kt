@@ -18,9 +18,9 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo
  * player's error handling instead, which reports it as a network error, and
  * the app opens a new stream at the position.
  *
- * Only a connection lost after the stream started counts. A load that hasn't
- * read anything yet, other errors, and other loads (sidecar subtitles) keep
- * the default retries.
+ * Only a connection lost after the load read something counts. One that
+ * hasn't, other errors, and other loads (sidecar subtitles) keep the default
+ * retries.
  */
 @UnstableApi
 internal class ReopenOnConnectionLossPolicy(

@@ -270,10 +270,6 @@ class PlaybackManager implements AudioOwnable {
   bool deinterlaceLiveTvOnServer = false;
   bool _isOfflinePlayback = false;
   bool _forceTranscodeForQueue = false;
-
-  /// The queue item the player couldn't direct play, once a recovery took it
-  /// off direct play. Its later streams stay off it (see `keepOffDirectPlay`).
-  dynamic _directPlayFailedQueueItem;
   // What playItems was asked to allow for this queue. A recovery re-resolve
   // defaults enableDirectPlay to true, and without this it would silently
   // switch a viewer who had direct play off back on.
@@ -2853,9 +2849,6 @@ class PlaybackManager implements AudioOwnable {
       bool disableDirectPlay = false,
       bool allowStartupRecovery = true,
     }) async {
-      if (resolution?.playMethod == StreamPlayMethod.directPlay) {
-        _directPlayFailedQueueItem = queueService.currentItem;
-      }
       _streamRecoveryInFlight = true;
       // The stop below lets a startup still inside play() return, and the
       // next token is only taken after that stop. Retire the startup here or
@@ -3439,50 +3432,6 @@ class PlaybackManager implements AudioOwnable {
     // The stream a replan moves from: the one asked for, then each one a
     // replan here returns, since the server's session now plays that.
     var replanBase = replanFrom;
-    // Silo plans a start, and a replan other than a quality change, the same
-    // whether or not direct play is wanted. So once the player has failed to
-    // direct play an item, a later stream for it (a reconnect, a seek, a
-    // start after a failed replan) can come back as that same file. A
-    // failure replan rules it out, as it did the first time. If that replan
-    // fails too, the stream plays as is and the player's own recovery
-    // takes it off direct play again.
-    Future<StreamResolutionResult> keepOffDirectPlay(
-      StreamResolutionResult result,
-      int? cap,
-      bool originalFile,
-    ) async {
-      final replanner = _replannerFor(result);
-      if (!identical(item, _directPlayFailedQueueItem) ||
-          result.playMethod != StreamPlayMethod.directPlay ||
-          replanner == null) {
-        return result;
-      }
-      try {
-        final moved = await replanner.replan(
-          item,
-          result,
-          ReplanRequest(
-            reason: ReplanReason.failure,
-            position: startPosition,
-            deviceProfile: profile,
-            maxStreamingBitrate: cap,
-            audioStreamIndex: _audioStreamIndex,
-            subtitleStreamIndex: _subtitleStreamIndex,
-            mediaSourceId: _mediaSourceId,
-            enableDirectPlay: false,
-            enableDirectStream: enableDirectStream && !originalFile,
-            enableTranscoding: enableTranscoding && !originalFile,
-          ),
-        );
-        replanBase = moved;
-        return moved;
-      } catch (error) {
-        _diagnosticLogger?.call(
-          'Replan off direct play failed: $error; playing it as planned',
-        );
-        return result;
-      }
-    }
     Future<StreamResolutionResult> resolve(
       int? cap, {
       bool originalFile = false,
@@ -3509,7 +3458,7 @@ class PlaybackManager implements AudioOwnable {
             ),
           );
           replanBase = replanned;
-          return await keepOffDirectPlay(replanned, cap, originalFile);
+          return replanned;
         } on PlaybackRefusedException catch (refusal) {
           // The server answered, and its answer is no: starting again
           // wouldn't change it. A session it ended on purpose stops here and
@@ -3542,7 +3491,7 @@ class PlaybackManager implements AudioOwnable {
         }
       }
       try {
-        final fresh = await _resolver!.resolve(
+        return await _resolver!.resolve(
           item,
           deviceProfile: profile,
           maxStreamingBitrate: cap,
@@ -3555,7 +3504,6 @@ class PlaybackManager implements AudioOwnable {
           enableDirectStream: enableDirectStream && !originalFile,
           enableTranscoding: enableTranscoding && !originalFile,
         );
-        return await keepOffDirectPlay(fresh, cap, originalFile);
       } catch (e) {
         // A server can turn a play down outright, and its reason is all the
         // player has to show before it closes. Other errors carry text meant

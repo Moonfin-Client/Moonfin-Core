@@ -155,36 +155,20 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   /// Thrown by every replan when set (the server refused it).
   Object? replanError;
 
-  /// How many of the next replans fail, as a lost connection would.
-  int failingReplans = 0;
-
-  /// How the next replans play, in order, before [playMethod] again.
-  final List<StreamPlayMethod> nextReplanMethods = <StreamPlayMethod>[];
-
   /// Holds the next replan until completed, to keep an attempt in flight.
   Completer<void>? replanGate;
   int resolves = 0;
   final List<ReplanRequest> requests = <ReplanRequest>[];
 
-  /// How the streams play.
-  StreamPlayMethod playMethod = StreamPlayMethod.directStream;
-
-  /// How a fresh start plays, when not [playMethod] (Silo plans a start
-  /// the same whatever `enableDirectPlay` says).
-  StreamPlayMethod? freshPlayMethod;
-
-  StreamResolutionResult _stream(
-    String session,
-    int plan, [
-    StreamPlayMethod? method,
-  ]) => StreamResolutionResult(
-    streamUrl: 'https://example.test/$session/plan-$plan?token=$token',
-    mediaSourceId: 'source',
-    playSessionId: session,
-    playMethod: method ?? playMethod,
-    container: container,
-    requestHeaders: {'Authorization': 'Bearer $token'},
-  );
+  StreamResolutionResult _stream(String session, int plan) =>
+      StreamResolutionResult(
+        streamUrl: 'https://example.test/$session/plan-$plan?token=$token',
+        mediaSourceId: 'source',
+        playSessionId: session,
+        playMethod: StreamPlayMethod.directStream,
+        container: container,
+        requestHeaders: {'Authorization': 'Bearer $token'},
+      );
 
   @override
   Future<StreamResolutionResult> resolve(
@@ -202,7 +186,7 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   }) async {
     if (unreachable) throw StateError('server unreachable');
     resolves++;
-    return _stream('session-$resolves', 1, freshPlayMethod);
+    return _stream('session-$resolves', 1);
   }
 
   @override
@@ -219,17 +203,9 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
     replanGate = null;
     if (gate != null) await gate.future;
     if (unreachable) throw StateError('server unreachable');
-    if (failingReplans > 0) {
-      failingReplans--;
-      throw StateError('connection reset');
-    }
     final error = replanError;
     if (error != null) throw error;
-    return _stream(
-      current.playSessionId!,
-      requests.length + 1,
-      nextReplanMethods.isEmpty ? null : nextReplanMethods.removeAt(0),
-    );
+    return _stream(current.playSessionId!, requests.length + 1);
   }
 }
 
@@ -520,89 +496,6 @@ void main() {
         expect(manager.isReconnecting, isFalse);
         expect(states, [true, false]);
         expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
-      });
-    });
-
-    // An item the player couldn't direct play, then lost its connection.
-    void failDirectPlayThenDrop(
-      _Resolver resolver,
-      FakeAsync async,
-      _TestBackend backend,
-    ) {
-      resolver.nextReplanMethods.add(StreamPlayMethod.directStream);
-      backend.errors.add({
-        'event': 'playerError',
-        'kind': 'video_decoder_failure',
-        'recoverable': true,
-      });
-      async.elapse(const Duration(seconds: 1));
-      backend.errors.add({
-        'event': 'playerError',
-        'kind': 'network',
-        'recoverable': true,
-      });
-      async.flushMicrotasks();
-    }
-
-    test('a replan that hands back the file direct play failed on is moved '
-        'off it', () {
-      final resolver = _Resolver()..playMethod = StreamPlayMethod.directPlay;
-      _withPlayback(resolver, (async, manager, backend, service) {
-        failDirectPlayThenDrop(resolver, async, backend);
-        resolver.nextReplanMethods.addAll([
-          StreamPlayMethod.directPlay,
-          StreamPlayMethod.directStream,
-        ]);
-        async.elapse(const Duration(seconds: 1));
-
-        expect(resolver.requests.map((r) => r.reason), [
-          ReplanReason.failure,
-          ReplanReason.trackChange,
-          ReplanReason.failure,
-        ]);
-        expect(resolver.requests.last.enableDirectPlay, isFalse);
-        expect(
-          manager.currentResolution?.playMethod,
-          StreamPlayMethod.directStream,
-        );
-      });
-    });
-
-    test('so is a fresh start after a failed replan', () {
-      final resolver = _Resolver()..playMethod = StreamPlayMethod.directPlay;
-      _withPlayback(resolver, (async, manager, backend, service) {
-        failDirectPlayThenDrop(resolver, async, backend);
-        resolver
-          ..failingReplans = 1
-          ..nextReplanMethods.add(StreamPlayMethod.directStream);
-        async.elapse(const Duration(seconds: 1));
-
-        expect(resolver.resolves, 2);
-        expect(resolver.requests.last.reason, ReplanReason.failure);
-        expect(resolver.requests.last.position, const Duration(minutes: 20));
-        expect(
-          manager.currentResolution?.playMethod,
-          StreamPlayMethod.directStream,
-        );
-      });
-    });
-
-    test('a direct played item reconnects to direct play', () {
-      final resolver = _Resolver()..playMethod = StreamPlayMethod.directPlay;
-      _withPlayback(resolver, (async, manager, backend, service) {
-        backend.errors.add({
-          'event': 'playerError',
-          'kind': 'network',
-          'recoverable': true,
-        });
-        async.flushMicrotasks();
-        async.elapse(const Duration(seconds: 1));
-
-        expect(resolver.requests.single.reason, ReplanReason.trackChange);
-        expect(
-          manager.currentResolution?.playMethod,
-          StreamPlayMethod.directPlay,
-        );
       });
     });
 
