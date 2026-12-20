@@ -2230,10 +2230,14 @@ class _DetailContentState extends State<_DetailContent> {
         !_playlistFavoriteFilter &&
         (_playlistMediaTypeFilter == null || _playlistMediaTypeFilter == 'all');
 
-    if (widget.autoPlay && !_albumAutoPlayTriggered) {
+    if (widget.autoPlay &&
+        !_albumAutoPlayTriggered &&
+        (ModalRoute.of(context)?.isCurrent ?? true)) {
       if (displayedTracks.isNotEmpty) {
         _albumAutoPlayTriggered = true;
-        final routeParams = GoRouter.maybeOf(context)?.state.uri.queryParameters;
+        final routeParams = GoRouter.maybeOf(context) != null
+            ? GoRouterState.of(context).uri.queryParameters
+            : null;
         final fromStart = routeParams?['fromStart'] == 'true';
         final routeServerId = routeParams?['serverId'];
         final (startIndex, startPosition) = fromStart
@@ -2242,7 +2246,7 @@ class _DetailContentState extends State<_DetailContent> {
                 displayedTracks,
               );
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
+          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
           if (GoRouter.maybeOf(context) != null) {
             context.replace(
               Destinations.item(
@@ -2264,10 +2268,11 @@ class _DetailContentState extends State<_DetailContent> {
         });
       } else if (viewModel.tracksLoaded) {
         _albumAutoPlayTriggered = true;
-        final routeServerId =
-            GoRouter.maybeOf(context)?.state.uri.queryParameters['serverId'];
+        final routeServerId = GoRouter.maybeOf(context) != null
+            ? GoRouterState.of(context).uri.queryParameters['serverId']
+            : null;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
+          if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
           if (GoRouter.maybeOf(context) != null) {
             context.replace(
               Destinations.item(
