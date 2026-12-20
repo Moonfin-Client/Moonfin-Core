@@ -592,6 +592,11 @@ void registerPlaybackModule() {
   };
 
   manager.setBackend(initialBackend);
+  // Only the engine's profile carries Dolby Vision profile 5 on Android.
+  manager.profileBackend = () =>
+      PlatformDetection.isAndroid && PrismaticBackend.pickedIn(prefs)
+      ? _getIt<PrismaticBackend>()
+      : null;
   manager.setBackendSelector((resolution, currentBackend) {
     // Beta: only opted-in video that plays directly goes to the engine. A
     // route already showing the native player keeps its own backend.

@@ -260,6 +260,10 @@ class PlaybackManager implements AudioOwnable {
   /// ceiling before the first. It never runs a test, so any start can use it
   /// without waiting.
   Future<int?> Function()? savedAutoBitrateProvider;
+
+  /// The backend whose device profile goes with a stream request when it
+  /// isn't the current one, since the server's answer picks who plays.
+  PlayerBackend? Function()? profileBackend;
   DateTime? _playbackStartTime;
   bool _waitingForMedia = false;
   SubtitleRendererMode _subtitleRendererMode = SubtitleRendererMode.native;
@@ -723,6 +727,12 @@ class PlaybackManager implements AudioOwnable {
   }
 
   PlayerBackend? get backend => _backend;
+
+  /// The device profile a stream request carries.
+  Map<String, dynamic>? deviceProfile({bool useProgressiveTranscode = false}) =>
+      (profileBackend?.call() ?? _backend)?.getDeviceProfile(
+        useProgressiveTranscode: useProgressiveTranscode,
+      );
 
   double get volume => _volume;
   bool get isMuted => _isMuted;
@@ -3398,9 +3408,7 @@ class PlaybackManager implements AudioOwnable {
         : null;
 
     final forceTranscode = !enableDirectPlay && !enableDirectStream;
-    final profile = _backend!.getDeviceProfile(
-      useProgressiveTranscode: forceTranscode,
-    );
+    final profile = deviceProfile(useProgressiveTranscode: forceTranscode)!;
     stripVetoedAudioCodecs(profile, _vetoedAudioCodecs);
     if (withholdExternalPgs) {
       withholdExternalPgsSubtitles(profile);

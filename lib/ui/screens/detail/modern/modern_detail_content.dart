@@ -3375,7 +3375,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final manager = GetIt.instance.isRegistered<PlaybackManager>()
         ? GetIt.instance<PlaybackManager>()
         : null;
-    final profile = manager?.backend?.getDeviceProfile() ?? <String, dynamic>{};
+    final profile = manager?.deviceProfile() ?? <String, dynamic>{};
     // Cast receiver profiles can carry this as a double, so read it as a
     // number rather than an int.
     final bitrate = (profile['MaxStreamingBitrate'] as num?)?.toInt();

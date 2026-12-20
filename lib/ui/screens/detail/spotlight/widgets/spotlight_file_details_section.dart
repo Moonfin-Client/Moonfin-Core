@@ -566,7 +566,7 @@ class _SpotlightFileDetailsSectionState
         GetIt.instance.isRegistered<PlaybackManager>()
             ? GetIt.instance<PlaybackManager>()
             : null;
-    final profile = manager?.backend?.getDeviceProfile() ?? <String, dynamic>{};
+    final profile = manager?.deviceProfile() ?? <String, dynamic>{};
     final bitrate = (profile['MaxStreamingBitrate'] as num?)?.toInt();
 
     final mediaStreams =

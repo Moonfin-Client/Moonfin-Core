@@ -450,7 +450,7 @@ class _DirectPlayChipState extends State<_DirectPlayChip> {
       String? reason;
       if (!direct) {
         final profile = GetIt.instance.isRegistered<PlaybackManager>()
-            ? GetIt.instance<PlaybackManager>().backend?.getDeviceProfile()
+            ? GetIt.instance<PlaybackManager>().deviceProfile()
             : null;
         reason = buildDirectPlayReasonItems(
           serverReasons: result.transcodingReasons,

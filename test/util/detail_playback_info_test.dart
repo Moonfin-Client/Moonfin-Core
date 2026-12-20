@@ -66,7 +66,8 @@ class _FakeClient extends Fake implements MediaServerClient {
 
 class _FakePlaybackManager extends Fake implements PlaybackManager {
   @override
-  PlayerBackend? get backend => null;
+  Map<String, dynamic>? deviceProfile({bool useProgressiveTranscode = false}) =>
+      null;
 }
 
 void main() {

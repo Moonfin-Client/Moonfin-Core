@@ -22,7 +22,7 @@ Future<PlaybackInfoResult> fetchDetailPlaybackInfo({
   final client = GetIt.instance<MediaServerClientFactory>()
       .clientForServerOrActive(serverId);
   final profile =
-      GetIt.instance<PlaybackManager>().backend?.getDeviceProfile() ??
+      GetIt.instance<PlaybackManager>().deviceProfile() ??
       <String, dynamic>{};
 
   Future<PlaybackInfoResult> fetch(String? sourceId) async {
