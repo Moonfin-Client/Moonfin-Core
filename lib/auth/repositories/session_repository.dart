@@ -1591,7 +1591,7 @@ class SessionRepository {
     );
 
     if (_activeServerId != serverId ||
-        generation != _remoteNavigationGeneration) {
+        (!queuesOnly && generation != _remoteNavigationGeneration)) {
       return;
     }
 

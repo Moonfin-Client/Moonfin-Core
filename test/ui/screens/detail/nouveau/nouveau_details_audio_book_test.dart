@@ -168,6 +168,19 @@ void main() {
   );
 
   testWidgets('skips PlaybackInfo for readable Book items', (tester) async {
+    const source = <String, dynamic>{
+      'Id': 'src-book-1',
+      'Container': 'epub',
+      'Path': '/books/dune.epub',
+      'MediaStreams': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'Type': 'Audio',
+          'Codec': 'aac',
+          'DisplayTitle': 'AAC Stereo',
+          'Index': 0,
+        },
+      ],
+    };
     const readableBook = AggregatedItem(
       id: 'book-epub-1',
       serverId: '',
@@ -176,10 +189,11 @@ void main() {
         'Name': 'Dune',
         'Type': 'Book',
         'Path': '/books/dune.epub',
+        'MediaSources': <Map<String, dynamic>>[source],
       },
     );
 
-    await pumpSection(tester, readableBook);
+    await pumpSection(tester, readableBook, selectedMediaSource: source);
 
     expect(playbackApi.requestedItemIds, isEmpty);
   });
