@@ -1078,7 +1078,7 @@
     "@version": {
         "description": "Action button label for version/media source selection"
     },
-    "cast": "שחקנים",
+    "cast": "שדר",
     "@cast": {
         "description": "Action button label for casting to a device"
     },
