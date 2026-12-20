@@ -21485,5 +21485,30 @@
     "subtitleSyncFailed": "Undertexterna kunde inte synkroniseras.",
     "@subtitleSyncFailed": {
         "description": "Silo subtitle sync: job failed for another reason"
+    },
+    "subtitleSyncResetDone": "Ursprunglig tidsinställning återställd.",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
+    },
+    "subtitleSyncError": "Det gick inte att nå serverns synkronisering av undertexter.",
+    "@subtitleSyncError": {
+        "description": "Silo subtitle sync: a request failed"
+    },
+    "subtitleSyncForbidden": "Det här kontot kan inte synka undertexter.",
+    "@subtitleSyncForbidden": {
+        "description": "Silo subtitle sync: the server refused (demo account)"
+    },
+    "subtitleSyncSynced": "Synkroniserad ({offset})",
+    "@subtitleSyncSynced": {
+        "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+        "placeholders": {
+            "offset": {
+                "type": "String"
+            }
+        }
+    },
+    "subtitleSyncStillRunning": "Servern synkroniserar fortfarande. Den nya tidsinställningen visar nästa gång undertexterna laddas in.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
     }
 }
