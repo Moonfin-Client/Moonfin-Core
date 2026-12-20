@@ -470,8 +470,19 @@ void main() {
     );
     expect(api.lastTexture, 111);
     expect(api.lastPush, 222);
-    expect(backend.texture.value?.id, 7);
     expect(backend.isPlaying, isTrue);
+  });
+
+  test("the texture shows only once a video's first picture is in it", () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(backend.texture.value, isNull);
+    api.queue(EngineEventKind.firstPresented);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.texture.value?.id, 7);
+    await backend.stop();
+    expect(backend.texture.value, isNull);
   });
 
   test('hardware decoding is what the engine says of the open video', () async {
@@ -484,9 +495,15 @@ void main() {
   });
 
   group('on a window the engine can show video under', () {
+    final seeThrough = <bool>[];
+
     setUp(() {
+      seeThrough.clear();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(_textureChannel, (call) async {
+            if (call.method == 'seeThrough') {
+              seeThrough.add(call.arguments as bool);
+            }
             return switch (call.method) {
               'surface' => {
                 'display': 31,
@@ -536,6 +553,17 @@ void main() {
       expect(api.lastPlace?.width, 0);
       await backend.stop();
       expect(backend.underlay.value, isFalse);
+    });
+
+    test('the view turns see-through once the surface has a picture', () async {
+      final backend = await makeBackend(controller);
+      addTearDown(backend.dispose);
+      await backend.play({'url': '/media/pulse.mp4'});
+      await Future<void>.delayed(Duration.zero);
+      expect(seeThrough, isEmpty);
+      api.queue(EngineEventKind.firstPresented);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(seeThrough, [true]);
     });
 
     test('a surface that fails to open falls back to the texture', () async {
@@ -755,9 +783,11 @@ void main() {
   ) async {
     final backend = (await tester.runAsync(() => makeBackend(controller)))!;
     addTearDown(backend.dispose);
-    Future<void> play(Map<String, dynamic> size) => tester.runAsync(
-      () => backend.play({'url': '/media/pulse.mp4', ...size}),
-    );
+    Future<void> play(Map<String, dynamic> size) => tester.runAsync(() async {
+      await backend.play({'url': '/media/pulse.mp4', ...size});
+      api.queue(EngineEventKind.firstPresented);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
     await play({'videoWidth': 640, 'videoHeight': 480});
 
     var taps = 0;

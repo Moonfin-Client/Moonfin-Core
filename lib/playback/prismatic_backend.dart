@@ -119,6 +119,10 @@ class PrismaticBackend
   /// reuses the same texture id, so the size is what tells them apart.
   final ValueNotifier<({int id, Size size})?> texture = ValueNotifier(null);
 
+  /// What [texture] becomes once the open video's first picture is in it.
+  /// Until then the texture still holds the last video's.
+  ({int id, Size size})? _nextTexture;
+
   /// True while the picture is on a surface of the engine's own under the
   /// Flutter view, which the player then leaves see-through and places with
   /// [placeUnder] instead of building a view.
@@ -392,7 +396,7 @@ class PrismaticBackend
     final handle = windowsCame == null && window == null
         ? await PrismaticTexture.register()
         : null;
-    texture.value = handle == null
+    _nextTexture = handle == null
         ? null
         : (id: handle.id, size: _shownSize(payload));
     if (window == null) {
@@ -400,10 +404,6 @@ class PrismaticBackend
     } else {
       underlay.value = true;
       underShown.value = _under != null;
-      // The runner's window clears the app's own when it's claimed.
-      if (_runnerWindow == null) {
-        unawaited(PrismaticUnderlay.setSeeThrough(true));
-      }
     }
     final headers = payload['headers'];
     final track = payload['audioStreamIndex'];
@@ -519,6 +519,7 @@ class PrismaticBackend
     _events = null;
     _tracksReady = Completer<void>();
     _firstPresented = false;
+    texture.value = null;
     _stalled = false;
     _ended = false;
     _freshSource = null;
@@ -538,6 +539,12 @@ class PrismaticBackend
         if (ready != null && !ready.isCompleted) ready.complete();
       case EngineEventKind.firstPresented:
         _firstPresented = true;
+        texture.value = _nextTexture;
+        // The view stays opaque until the surface under it has a picture.
+        // The runner's window clears the app's own when it's claimed.
+        if (underlay.value && _runnerWindow == null) {
+          unawaited(PrismaticUnderlay.setSeeThrough(true));
+        }
         _buffering.add(false);
       case EngineEventKind.ended:
         _ended = true;
@@ -630,6 +637,7 @@ class PrismaticBackend
   @override
   Future<void> stop() async {
     _leaveUnderlay();
+    texture.value = null;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     engine.stop();
