@@ -370,6 +370,14 @@ class _HomeShellState extends State<_HomeShell>
 
   void _onPluginSyncChanged() {
     if (!mounted) return;
+    // Moonbase's answer can turn the Metadata language on: that reloads
+    // every row, not just new sections.
+    if (_contentLanguage() != _lastContentLanguage) {
+      _lastSeerrAvailable = _pluginSyncService.seerrAvailable;
+      _lastPluginAvailable = _pluginSyncService.pluginAvailable;
+      _onPrefsChanged();
+      return;
+    }
     final seerrAvailable = _pluginSyncService.seerrAvailable;
     final pluginAvailable = _pluginSyncService.pluginAvailable;
     if (seerrAvailable == _lastSeerrAvailable &&
@@ -430,7 +438,7 @@ class _HomeShellState extends State<_HomeShell>
   /// The language titles and summaries come in, so rows already loaded in
   /// another one are fetched again. It follows the interface language when
   /// Metadata language is "Same as app language".
-  String _contentLanguage() => MetadataLanguage.wanted;
+  String _contentLanguage() => MetadataLanguage.textLanguage ?? '';
 
   @override
   void didChangeLocales(List<Locale>? locales) {
@@ -508,7 +516,9 @@ class _HomeShellState extends State<_HomeShell>
       _lastContentLanguage = currentContentLanguage;
 
       // The media bar keeps its slides until asked, so a new language
-      // reloads it with the rows.
+      // reloads it with the rows. Recommendations are cached already
+      // translated, so they are read again too.
+      if (languageChanged) RowDataSource.clearRecommendationCache();
       _viewModel.refresh(newMediaBar: languageChanged);
     }
     _maybeRegisterThemeMusic();

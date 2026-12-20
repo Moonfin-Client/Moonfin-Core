@@ -74,7 +74,6 @@ class _GeneralScreenState extends State<_GeneralScreen> {
                     description: l10n.metadataLanguageDescription,
                     icon: Icons.translate,
                     options: metadataLanguageOptions(l10n),
-                    onChanged: _pushPersonalizationSync,
                   ),
               ],
             ),

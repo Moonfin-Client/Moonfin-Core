@@ -12,6 +12,7 @@ import '../database/offline_database.dart';
 import '../models/aggregated_item.dart';
 import '../offline/offline_media_segments.dart';
 import '../repositories/offline_repository.dart';
+import 'metadata_language.dart';
 import 'pending_rating_store.dart';
 
 enum SyncState { idle, syncing, done, error }
@@ -301,7 +302,10 @@ class SyncService extends ChangeNotifier {
         final fresh = await withMediaSegments(
           client.itemsApi,
           item.itemId,
-          await client.itemsApi.getItem(item.itemId),
+          // The server's own titles, like the download kept.
+          await MetadataLanguage.serverText(
+            () => client.itemsApi.getItem(item.itemId),
+          ),
           fallback: () => storedMediaSegmentsJson(item.metadataJson),
         );
         final userData = fresh['UserData'] as Map<String, dynamic>?;
