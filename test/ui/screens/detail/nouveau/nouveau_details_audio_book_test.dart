@@ -164,6 +164,7 @@ void main() {
 
       expect(playbackApi.requestedItemIds, ['book-audio-1']);
       expect(find.textContaining('AAC Stereo'), findsOneWidget);
+      expect(find.text('Direct Play'), findsOneWidget);
     },
   );
 

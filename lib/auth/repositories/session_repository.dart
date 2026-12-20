@@ -1520,6 +1520,7 @@ class SessionRepository {
     final generation = queuesOnly
         ? _remoteNavigationGeneration
         : ++_remoteNavigationGeneration;
+    final accountGeneration = _accountSelectionGeneration;
 
     const playlistPageSize = 200;
     final loadedSlots = await Future.wait(
@@ -1591,6 +1592,7 @@ class SessionRepository {
     );
 
     if (_activeServerId != serverId ||
+        accountGeneration != _accountSelectionGeneration ||
         (!queuesOnly && generation != _remoteNavigationGeneration)) {
       return;
     }
