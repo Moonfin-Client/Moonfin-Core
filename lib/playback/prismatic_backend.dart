@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -535,14 +536,35 @@ class PrismaticBackend
   HttpMediaSource _httpSource(String url, Map<String, String> headers) {
     final host = Uri.tryParse(url)?.host ?? '';
     final certificate = clientCertificateFor(host);
+    final (plain, sent) = _loginAsHeader(url, headers);
     return HttpMediaSource(
-      url,
-      headers: headers,
+      plain,
+      headers: sent,
       allowUntrusted: acceptsUntrustedCertificate(host),
       clientCertificate: certificate == null
           ? null
           : (chain: certificate.chainPem, key: certificate.keyPem),
       onExpired: _renewSource,
+    );
+  }
+
+  /// The engine refuses a login in an address, as some .strm files have, so it
+  /// goes in a header instead, which the engine only sends to that host. A
+  /// server's own login header is kept, since it carries the server's token.
+  static (String, Map<String, String>) _loginAsHeader(
+    String url,
+    Map<String, String> headers,
+  ) {
+    final login = Uri.tryParse(url)?.userInfo ?? '';
+    if (login.isEmpty ||
+        headers.keys.any((key) => key.toLowerCase() == 'authorization')) {
+      return (url, headers);
+    }
+    final start = url.indexOf('//') + 2;
+    final credentials = utf8.encode(Uri.decodeComponent(login));
+    return (
+      url.replaceRange(start, url.indexOf('@', start) + 1, ''),
+      {...headers, 'Authorization': 'Basic ${base64.encode(credentials)}'},
     );
   }
 

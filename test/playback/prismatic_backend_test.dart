@@ -919,6 +919,32 @@ void main() {
     expect(other.clientCertificate, isNull);
   });
 
+  test('a login in the address goes to the engine as a header unless the server has its own', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+
+    await backend.play({
+      'url': 'https://user:p%40ss@strm.test/films/a@b.mkv?sig=a%2Fb',
+    });
+    final strm = api.lastSource! as HttpMediaSource;
+    expect(strm.url, 'https://strm.test/films/a@b.mkv?sig=a%2Fb');
+    expect(strm.headers, {'Authorization': 'Basic dXNlcjpwQHNz'});
+
+    await backend.play({'url': 'https://us%zz:pw@strm.test/x.mkv'});
+    expect(
+      (api.lastSource! as HttpMediaSource).headers,
+      {'Authorization': 'Basic dXMleno6cHc='},
+    );
+
+    await backend.play({
+      'url': 'http://user:p%40ss@own.test/Videos/1/stream?ApiKey=token',
+      'headers': {'Authorization': 'MediaBrowser Token="token"'},
+    });
+    final own = api.lastSource! as HttpMediaSource;
+    expect(own.url, 'http://user:p%40ss@own.test/Videos/1/stream?ApiKey=token');
+    expect(own.headers, {'Authorization': 'MediaBrowser Token="token"'});
+  });
+
   test('a refused stream carries on with renewed credentials', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
