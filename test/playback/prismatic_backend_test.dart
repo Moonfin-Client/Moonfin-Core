@@ -57,6 +57,8 @@ class _FakeEngineApi implements EngineApi {
   int subtitleDelayUs = 0;
   int audioDelayUs = 0;
   int audioChannels = -1;
+  Set<CodedSound> passthrough = const {};
+  bool passesThrough = false;
   double volume = 1;
   SubtitleStyle? subtitleStyle;
   final List<MediaSource> subtitleFiles = [];
@@ -139,6 +141,13 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   void setAudioChannels(int media, int max) => audioChannels = max;
+
+  @override
+  void setPassthrough(int media, Set<CodedSound> codecs) =>
+      passthrough = codecs;
+
+  @override
+  bool passingThrough(int media) => passesThrough;
 
   @override
   void setSubtitleDelay(int media, int delayUs, {bool second = false}) =>
@@ -901,6 +910,51 @@ void main() {
     await backend.setAudioDelay(0.5);
     expect(api.audioDelayUs, 580000);
     expect(backend.audioDelayBaseSeconds, 0.08);
+  });
+
+  test('the codecs left to a receiver follow the passthrough settings', () async {
+    final prefs = await testPrefs();
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.passthrough, isEmpty);
+
+    await prefs.set(
+      UserPreferences.audioPassthroughMode,
+      AudioPassthroughMode.manual,
+    );
+    for (final toggle in UserPreferences.passthroughTogglePreferences) {
+      await prefs.set(toggle, false);
+    }
+    await prefs.set(UserPreferences.ac3PassthroughEnabled, true);
+    await prefs.set(UserPreferences.dtsCorePassthroughEnabled, true);
+    await prefs.set(UserPreferences.dtsHdPassthroughEnabled, true);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.passthrough, {
+      CodedSound.ac3,
+      CodedSound.dts,
+      CodedSound.dtsHd,
+    });
+
+    await prefs.set(UserPreferences.downmixToStereo, true);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.passthrough, isEmpty);
+  });
+
+  test('a receiver decoding the sound brings its own saved delay', () async {
+    final prefs = await testPrefs();
+    await prefs.set(UserPreferences.audioDelayDecoded, 80);
+    await prefs.set(UserPreferences.audioDelayPassthrough, -40);
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.audioDelayUs, 80000);
+    api.passesThrough = true;
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(api.audioDelayUs, -40000);
+    api.passesThrough = false;
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(api.audioDelayUs, 80000);
   });
 
   test('the stereo mix setting wins over the channel limit', () async {

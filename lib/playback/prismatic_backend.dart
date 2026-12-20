@@ -17,6 +17,7 @@ import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'hdr_composition.dart';
 import 'hdr_output_controller.dart';
+import 'media_kit_player_backend.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
@@ -428,6 +429,7 @@ class PrismaticBackend
         ?.toDouble();
     _secondColor = payload['secondarySubtitleTextColor'] as int?;
     _writeSubtitleDelay(engine);
+    _passingThrough = false;
     _writeAudioDelay(engine);
     _writeVolume(engine);
     // A stereo mix wins over the channel limit, and a limit of 0 means none.
@@ -436,6 +438,7 @@ class PrismaticBackend
           ? 2
           : _prefs.get(UserPreferences.maxAudioChannels),
     );
+    engine.setPassthrough(_passthrough);
     _writeSubtitleStyles(engine);
     await setSecondarySubtitle(
       embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
@@ -598,6 +601,10 @@ class PrismaticBackend
       final engine = _controller;
       if (engine == null || !engine.isOpen) return;
       _position.add(engine.position);
+      if (engine.passingThrough != _passingThrough) {
+        _passingThrough = !_passingThrough;
+        _writeAudioDelay(engine);
+      }
       final playing = !engine.isPaused;
       if (playing != _lastPlaying) {
         _lastPlaying = playing;
@@ -902,11 +909,34 @@ class PrismaticBackend
     engine.setVolume(level * level * level);
   }
 
-  /// The engine decodes every track it plays, so the passthrough delay never
-  /// applies.
+  /// The codecs a receiver is left to decode. A stereo mix needs them decoded
+  /// here.
+  Set<CodedSound> get _passthrough {
+    if (_prefs.get(UserPreferences.downmixToStereo)) return const {};
+    return {
+      for (final codec in MediaKitPlayerBackend.passthroughCodecsFor(_prefs))
+        switch (codec) {
+          PassthroughCodec.ac3 => CodedSound.ac3,
+          PassthroughCodec.eac3 => CodedSound.eac3,
+          PassthroughCodec.dtsCore => CodedSound.dts,
+          PassthroughCodec.dtsHd => CodedSound.dtsHd,
+          PassthroughCodec.trueHd => CodedSound.trueHd,
+        },
+    };
+  }
+
+  /// Whether a receiver decodes the current track, which picks the passthrough
+  /// saved delay over the decoded one.
+  bool _passingThrough = false;
+
   @override
   double get audioDelayBaseSeconds =>
-      _prefs.get(UserPreferences.audioDelayDecoded) / 1000.0;
+      _prefs.get(
+        _passingThrough
+            ? UserPreferences.audioDelayPassthrough
+            : UserPreferences.audioDelayDecoded,
+      ) /
+      1000.0;
 
   @override
   Future<void> setAudioDelay(double seconds) async {
