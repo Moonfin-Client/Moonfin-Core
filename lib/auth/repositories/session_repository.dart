@@ -1535,11 +1535,21 @@ class SessionRepository {
             final collected = <AggregatedItem>[];
             var pageStart = 0;
             while (true) {
-              final playlistData = await client.itemsApi.getPlaylistItems(
-                itemId,
-                startIndex: pageStart,
-                limit: playlistPageSize,
-              );
+              Map<String, dynamic> playlistData;
+              try {
+                playlistData = await client.itemsApi.getPlaylistItems(
+                  itemId,
+                  startIndex: pageStart,
+                  limit: playlistPageSize,
+                );
+              } catch (e, st) {
+                _logger.w(
+                  'Failed to load playlist $itemId page at offset $pageStart',
+                  error: e,
+                  stackTrace: st,
+                );
+                break;
+              }
               final rawChildren = (playlistData['Items'] as List?) ?? const [];
               final totalCount =
                   (playlistData['TotalRecordCount'] as num?)?.toInt();
@@ -1580,9 +1590,15 @@ class SessionRepository {
       }),
     );
 
+    if (_activeServerId != serverId ||
+        generation != _remoteNavigationGeneration) {
+      return;
+    }
+
     final items = <AggregatedItem>[];
     int? translatedStartIndex;
     final requestedStart = message.startIndex.clamp(0, loadedSlots.length - 1);
+    final selectedSlotMatched = loadedSlots[requestedStart].isNotEmpty;
     for (var i = 0; i < loadedSlots.length; i++) {
       final slot = loadedSlots[i];
       if (translatedStartIndex == null && i >= requestedStart && slot.isNotEmpty) {
@@ -1601,7 +1617,14 @@ class SessionRepository {
 
     switch (command) {
       case 'playnow':
-        await _playRemoteItems(manager, items, startIndex, message, generation);
+        await _playRemoteItems(
+          manager,
+          items,
+          startIndex,
+          message,
+          generation,
+          applyItemOptions: selectedSlotMatched,
+        );
         break;
       case 'playnext':
         for (final item in items.reversed) {
@@ -1613,7 +1636,14 @@ class SessionRepository {
         manager.queueService.addItems(items);
         break;
       default:
-        await _playRemoteItems(manager, items, startIndex, message, generation);
+        await _playRemoteItems(
+          manager,
+          items,
+          startIndex,
+          message,
+          generation,
+          applyItemOptions: selectedSlotMatched,
+        );
         break;
     }
   }
@@ -1625,8 +1655,9 @@ class SessionRepository {
     List<AggregatedItem> items,
     int startIndex,
     PlayMessage message,
-    int generation,
-  ) async {
+    int generation, {
+    bool applyItemOptions = true,
+  }) async {
     if (generation != _remoteNavigationGeneration) return;
     _remoteSearch?.close();
     final item = items[startIndex];
@@ -1641,11 +1672,13 @@ class SessionRepository {
     await manager.playItems(
       items,
       startIndex: startIndex,
-      startPosition:
-          _durationFromTicks(message.startPositionTicks) ?? Duration.zero,
-      audioStreamIndex: message.audioStreamIndex,
-      subtitleStreamIndex: message.subtitleStreamIndex,
-      mediaSourceId: message.mediaSourceId,
+      startPosition: applyItemOptions
+          ? (_durationFromTicks(message.startPositionTicks) ?? Duration.zero)
+          : Duration.zero,
+      audioStreamIndex: applyItemOptions ? message.audioStreamIndex : null,
+      subtitleStreamIndex:
+          applyItemOptions ? message.subtitleStreamIndex : null,
+      mediaSourceId: applyItemOptions ? message.mediaSourceId : null,
       enableDirectPlay: allowDirect,
       enableDirectStream: allowDirect,
       enableTranscoding: !isLiveTv || !allowDirect,
