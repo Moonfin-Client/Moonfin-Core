@@ -848,6 +848,9 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   late final FocusNode _outerFocusNode;
   late final FocusNode _sliderInternalNode;
   bool _outerFocused = false;
+  // A held Left or Right repeats about 20 times a second. onChangeEnd
+  // usually pushes the settings sync, so it waits for the key to come up.
+  bool _changeEndPending = false;
 
   int get _step {
     if (widget.divisions != null && widget.divisions! > 0) {
@@ -890,8 +893,18 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
     super.dispose();
   }
 
+  void _endPendingChange() {
+    if (!_changeEndPending) return;
+    _changeEndPending = false;
+    widget.onChangeEnd?.call();
+  }
+
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (!widget.enabled) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) {
+      _endPendingChange();
+      return KeyEventResult.ignored;
+    }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -914,7 +927,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
       );
       if (next != current) {
         _binding.value = next;
-        widget.onChangeEnd?.call();
+        _changeEndPending = true;
       }
       return KeyEventResult.handled;
     }
@@ -947,6 +960,8 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
       onFocusChange: (focused) {
         if (focused) {
           ensureSettingsTileVisible(context);
+        } else {
+          _endPendingChange();
         }
         if (_outerFocused != focused && mounted) {
           setState(() => _outerFocused = focused);
