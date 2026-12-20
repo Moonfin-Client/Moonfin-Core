@@ -142,6 +142,76 @@ class _ServerLikeResolver extends MediaStreamResolver {
   }
 }
 
+/// Burns in the picked track only when the request names the source, and goes
+/// by its own choice otherwise, the way Jellyfin does.
+class _NamedSourceResolver extends MediaStreamResolver {
+  _NamedSourceResolver({this.liveStreamId});
+
+  final String? liveStreamId;
+  final List<String?> namedSources = <String?>[];
+
+  @override
+  Future<StreamResolutionResult> resolve(
+    dynamic mediaItem, {
+    Map<String, dynamic>? deviceProfile,
+    int? maxStreamingBitrate,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    int? startTimeTicks,
+    String? mediaSourceId,
+    bool pinMediaSource = false,
+    bool enableDirectPlay = true,
+    bool enableDirectStream = true,
+    bool enableTranscoding = true,
+  }) async {
+    namedSources.add(mediaSourceId);
+    return StreamResolutionResult(
+      streamUrl: 'https://example.test/master.m3u8',
+      mediaSourceId: 'source-1',
+      liveStreamId: liveStreamId,
+      playSessionId: 'session-1',
+      playMethod: StreamPlayMethod.transcode,
+      mediaStreams: const <Map<String, dynamic>>[
+        {'Type': 'Video', 'Index': 0, 'Codec': 'h264'},
+        {
+          'Type': 'Subtitle',
+          'Index': 1,
+          'Codec': 'DVDSUB',
+          'DeliveryMethod': 'Encode',
+        },
+        {
+          'Type': 'Subtitle',
+          'Index': 2,
+          'Codec': 'subrip',
+          'DeliveryMethod': 'External',
+        },
+      ],
+      selectedSubtitleStreamIndex: mediaSourceId == null
+          ? null
+          : subtitleStreamIndex,
+    );
+  }
+}
+
+Future<List<String?>> _sourcesNamedWhenPicking(
+  int subtitleStreamIndex, {
+  String? liveStreamId,
+}) async {
+  final resolver = _NamedSourceResolver(liveStreamId: liveStreamId);
+  final manager = PlaybackManager()
+    ..setBackend(_Backend())
+    ..setResolver(resolver);
+  await manager.playItems(
+    <dynamic>[
+      <String, dynamic>{'Id': 'episode', 'Type': 'Episode'},
+    ],
+    subtitleStreamIndex: subtitleStreamIndex,
+    subtitleSelectionExplicit: true,
+  );
+  manager.dispose();
+  return resolver.namedSources;
+}
+
 Future<List<bool>> _offersWhenPicking(
   int subtitleStreamIndex,
   StreamPlayMethod playMethod,
@@ -310,6 +380,20 @@ void main() {
       );
 
       expect(subs.map((s) => s.codec), ['vtt', 'mov_text']);
+    });
+  });
+
+  group('picking a track with no source named', () {
+    test('asks again with the source when it has to be burned in', () async {
+      expect(await _sourcesNamedWhenPicking(1), [null, 'source-1']);
+    });
+
+    test('asks once when it comes as a file', () async {
+      expect(await _sourcesNamedWhenPicking(2), [null]);
+    });
+
+    test('asks once for a live stream', () async {
+      expect(await _sourcesNamedWhenPicking(1, liveStreamId: 'live-1'), [null]);
     });
   });
 

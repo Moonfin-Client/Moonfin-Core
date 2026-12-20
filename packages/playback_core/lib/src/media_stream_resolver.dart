@@ -375,6 +375,27 @@ abstract class MediaStreamResolver {
     }
   }
 
+  /// The subtitle index to put in a stream's URL.
+  ///
+  /// A server that converts the video and hands the picked subtitle out as a
+  /// file leaves the index off the URL, so the player draws the sub itself.
+  /// Adding it back makes the server burn it in, and Emby first pulls it out
+  /// of the whole file, which keeps the stream from starting.
+  static int? subtitleIndexForUrl(
+    StreamPlayMethod playMethod,
+    List<Map<String, dynamic>> mediaStreams,
+    int? subtitleStreamIndex,
+  ) {
+    final separateFile = playMethod == StreamPlayMethod.transcode &&
+        mediaStreams.any(
+          (s) =>
+              s['Type'] == 'Subtitle' &&
+              s['Index'] == subtitleStreamIndex &&
+              s['DeliveryMethod']?.toString().toLowerCase() == 'external',
+        );
+    return separateFile ? null : subtitleStreamIndex;
+  }
+
   static const _pgsCodecs = {'pgs', 'pgssub', 'hdmv_pgs_subtitle'};
 
   static const _subtitleFileExtensions = {'srt', 'vtt'};

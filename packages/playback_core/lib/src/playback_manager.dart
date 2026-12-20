@@ -3815,8 +3815,19 @@ class PlaybackManager implements AudioOwnable {
         pickedSubtitle['DeliveryMethod'] == 'External') {
       needsReResolve = true;
     }
+    // With no source named, Jellyfin goes by its own subtitle choice, so a
+    // picked track that has to be burned in is missing from the picture.
+    if (_mediaSourceId == null &&
+        resolution.liveStreamId == null &&
+        pickedSubtitle['DeliveryMethod'] == 'Encode' &&
+        pickedSubtitleIndex != resolution.selectedSubtitleStreamIndex) {
+      needsReResolve = true;
+    }
 
     if (needsReResolve && !_reResolvingForTrackMatch) {
+      if (resolution.liveStreamId == null) {
+        _mediaSourceId ??= resolution.mediaSourceId;
+      }
       _reResolvingForTrackMatch = true;
       try {
         await _playCurrentItem(

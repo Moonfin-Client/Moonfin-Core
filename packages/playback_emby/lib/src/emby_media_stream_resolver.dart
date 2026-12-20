@@ -124,7 +124,15 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     );
 
     if (playMethod == StreamPlayMethod.transcode || playMethod == StreamPlayMethod.directStream) {
-      url = MediaStreamResolver.applyStreamIndices(url, audioStreamIndex, subtitleStreamIndex);
+      url = MediaStreamResolver.applyStreamIndices(
+        url,
+        audioStreamIndex,
+        MediaStreamResolver.subtitleIndexForUrl(
+          playMethod,
+          source.mediaStreams,
+          subtitleStreamIndex,
+        ),
+      );
       url = url
           .replaceFirst(RegExp(r'\?StartTimeTicks=\d+&', caseSensitive: false), '?')
           .replaceFirst(RegExp(r'[&?]StartTimeTicks=\d+', caseSensitive: false), '');
