@@ -137,6 +137,12 @@ class PluginSyncService extends ChangeNotifier {
   bool get tmdbPersonLinksAvailable =>
       _pluginAvailable && _tmdbPersonLinksSupported;
   bool _tmdbReviewsSupported = false;
+  bool _metadataLanguageSupported = false;
+
+  /// Whether Moonbase can give titles, overviews and artwork in another
+  /// language (`Moonfin/Metadata/*`). Older plugins leave the flag out.
+  bool get metadataLanguageAvailable =>
+      _pluginAvailable && _metadataLanguageSupported;
   bool get tmdbReviewsAvailable => _pluginAvailable && _tmdbReviewsSupported;
 
   /// Whether the plugin can fill in a title the server doesn't have with its
@@ -370,6 +376,7 @@ class PluginSyncService extends ChangeNotifier {
     _tmdbThumbsSupported = false;
     _tmdbPersonLinksSupported = false;
     _tmdbReviewsSupported = false;
+    _metadataLanguageSupported = false;
     _tmdbDetailsSupported = false;
     _discoverChartsSupported = false;
     _recommendationsSupported = false;
@@ -491,6 +498,8 @@ class PluginSyncService extends ChangeNotifier {
           _readBool(pingResult, 'tmdbPersonLinksSupported') ?? false;
       _tmdbReviewsSupported =
           _readBool(pingResult, 'tmdbReviewsSupported') ?? false;
+      _metadataLanguageSupported =
+          _readBool(pingResult, 'metadataLanguageSupported') ?? false;
       _tmdbDetailsSupported =
           _readBool(pingResult, 'tmdbDetailsSupported') ?? false;
       _discoverChartsSupported =
