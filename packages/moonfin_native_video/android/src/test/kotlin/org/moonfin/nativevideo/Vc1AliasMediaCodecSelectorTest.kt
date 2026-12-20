@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-class VideoAliasMediaCodecSelectorTest {
+class Vc1AliasMediaCodecSelectorTest {
 
     private fun decoder(name: String, mimeType: String, codecMimeType: String) =
         MediaCodecInfo.newInstance(
@@ -23,7 +23,7 @@ class VideoAliasMediaCodecSelectorTest {
         )
 
     private fun selector(byMime: Map<String, List<MediaCodecInfo>>) =
-        VideoAliasMediaCodecSelector(
+        Vc1AliasMediaCodecSelector(
             MediaCodecSelector { mimeType, _, _ -> byMime[mimeType].orEmpty() },
         )
 
@@ -49,18 +49,6 @@ class VideoAliasMediaCodecSelectorTest {
         ).getDecoderInfos(MimeTypes.VIDEO_VC1, false, false)
 
         assertSame(standardList, infos)
-    }
-
-    @Test
-    fun `an MPEG-4 decoder is offered for DivX FourCC tracks`() {
-        val mpeg4 = decoder("c2.android.mpeg4.decoder", MimeTypes.VIDEO_MP4V, MimeTypes.VIDEO_MP4V)
-        val infos = selector(mapOf(MimeTypes.VIDEO_MP4V to listOf(mpeg4)))
-            .getDecoderInfos(MimeTypes.VIDEO_DIVX, false, false)
-
-        assertEquals(1, infos.size)
-        assertEquals("c2.android.mpeg4.decoder", infos[0].name)
-        assertEquals(MimeTypes.VIDEO_DIVX, infos[0].mimeType)
-        assertEquals(MimeTypes.VIDEO_MP4V, infos[0].codecMimeType)
     }
 
     @Test

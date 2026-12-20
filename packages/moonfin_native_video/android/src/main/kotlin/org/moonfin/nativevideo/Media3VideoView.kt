@@ -199,7 +199,7 @@ private class MoonfinRenderersFactory(
                         codecAdapterFactory, primaryDisplay(context), onPacedReleaseForAdapter,
                     ),
                 )
-                .setMediaCodecSelector(VideoAliasMediaCodecSelector(mediaCodecSelector))
+                .setMediaCodecSelector(Vc1AliasMediaCodecSelector(mediaCodecSelector))
                 .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
                 .setEnableDecoderFallback(enableDecoderFallback)
                 .setEventHandler(eventHandler)

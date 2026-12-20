@@ -144,7 +144,7 @@ class MoonfinMatroskaExtractor(
             ID_TRACK_ENTRY -> {
                 val track = getCurrentTrack(id)
                 super.endMasterElement(id)
-                addDivxInitializationData(track)
+                retagMpeg4FourCcTrack(track)
             }
             ID_ATTACHED_FILE -> clearAttachment()
             else -> super.endMasterElement(id)
@@ -152,19 +152,16 @@ class MoonfinMatroskaExtractor(
     }
 
     /**
-     * The stock extractor gives a DIVX FourCC track no initialization data,
-     * so a file whose VOL header sits only in the BITMAPINFOHEADER's extra
-     * bytes reaches the MPEG-4 decoder without one and fails to decode. The
-     * track's format is only output after the track list, so it can still
-     * take those bytes here.
+     * The stock extractor tags only the DIVX FourCC as MPEG-4 Part 2, and as
+     * video/divx, which no Android decoder declares; XVID, DX50 and the other
+     * tags become video/x-unknown. Either way the track had no renderer. The
+     * track's format is only output after the track list, so it can still be
+     * retagged here, the way media3's AVI extractor tags the same FourCCs.
      */
-    private fun addDivxInitializationData(track: Track) {
+    private fun retagMpeg4FourCcTrack(track: Track) {
+        if (track.codecId != CODEC_ID_FOURCC) return
         val format = track.format ?: return
-        if (format.sampleMimeType != MimeTypes.VIDEO_DIVX || format.initializationData.isNotEmpty()) {
-            return
-        }
-        val volHeader = bitmapInfoHeaderExtraData(track.codecPrivate) ?: return
-        track.format = format.buildUpon().setInitializationData(listOf(volHeader)).build()
+        track.format = mpeg4FourCcFormat(format, track.codecPrivate) ?: return
     }
 
     override fun stringElement(id: Int, value: String) {
@@ -208,6 +205,7 @@ class MoonfinMatroskaExtractor(
         const val ID_EBML = 0x1A45DFA3
         const val ID_VIDEO = 0xE0
         const val ID_TRACK_ENTRY = 0xAE
+        const val CODEC_ID_FOURCC = "V_MS/VFW/FOURCC"
         const val ID_ATTACHMENTS = 0x1941A469
         const val ID_ATTACHED_FILE = 0x61A7
         const val ID_FILE_NAME = 0x466E
@@ -239,17 +237,48 @@ class MoonfinMatroskaExtractor(
 }
 
 private const val BITMAP_INFO_HEADER_SIZE = 40
+private const val BITMAP_INFO_COMPRESSION_OFFSET = 16
+
+/** The MPEG-4 Part 2 FourCCs media3's AVI extractor maps to video/mp4v-es. */
+private val MPEG4_PART2_FOURCCS = setOf(
+    0x44495633, // 3VID
+    0x78766964, // divx
+    0x58564944, // DIVX
+    0x30355844, // DX50
+    0x34504d46, // FMP4
+    0x64697678, // xvid
+    0x44495658, // XVID
+)
 
 /**
- * The bytes after a V_MS/VFW/FOURCC CodecPrivate's BITMAPINFOHEADER, where
- * MPEG-4 Part 2 keeps its VOL header, or null when there are none. The
- * header's first field is its own size.
+ * [format] retagged video/mp4v-es when a V_MS/VFW/FOURCC [codecPrivate] names
+ * an MPEG-4 Part 2 FourCC, or null for any other track. The bytes after the
+ * 40-byte BITMAPINFOHEADER become the initialization data when they hold an
+ * MPEG-4 header (VOS, VO or VOL), since a file that keeps its VOL header only
+ * there won't decode without it. Like FFmpeg, this reads them from byte 40
+ * and ignores biSize, which some muxers set to include them.
  */
-internal fun bitmapInfoHeaderExtraData(codecPrivate: ByteArray?): ByteArray? {
+internal fun mpeg4FourCcFormat(format: Format, codecPrivate: ByteArray?): Format? {
     if (codecPrivate == null || codecPrivate.size < BITMAP_INFO_HEADER_SIZE) return null
-    val headerSize = ParsableByteArray(codecPrivate).readLittleEndianInt()
-    if (headerSize < BITMAP_INFO_HEADER_SIZE || headerSize >= codecPrivate.size) return null
-    return codecPrivate.copyOfRange(headerSize, codecPrivate.size)
+    val compression = ParsableByteArray(codecPrivate).run {
+        skipBytes(BITMAP_INFO_COMPRESSION_OFFSET)
+        readLittleEndianInt()
+    }
+    if (compression !in MPEG4_PART2_FOURCCS) return null
+    val extraData = codecPrivate.copyOfRange(BITMAP_INFO_HEADER_SIZE, codecPrivate.size)
+    val builder = format.buildUpon().setSampleMimeType(MimeTypes.VIDEO_MP4V)
+    if (hasMpeg4HeaderStartCode(extraData)) builder.setInitializationData(listOf(extraData))
+    return builder.build()
+}
+
+/** Whether [data] has a VOS (B0), VO (00-1F) or VOL (20-2F) start code. */
+private fun hasMpeg4HeaderStartCode(data: ByteArray): Boolean {
+    for (i in 0..data.size - 4) {
+        if (data[i] != 0.toByte() || data[i + 1] != 0.toByte() || data[i + 2] != 1.toByte()) continue
+        val code = data[i + 3].toInt() and 0xFF
+        if (code == 0xB0 || code <= 0x2F) return true
+    }
+    return false
 }
 
 /** Swaps media3's Matroska extractor for [MoonfinMatroskaExtractor]. */
