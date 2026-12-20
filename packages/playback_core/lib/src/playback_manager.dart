@@ -2526,10 +2526,17 @@ class PlaybackManager implements AudioOwnable {
     // A failed attempt can emit a failed bringup state on its way out; the
     // budget, not one attempt, decides whether the viewer sees a failure.
     final hold = _holdFailedBringup();
+    // A stream off direct play may be there because direct play failed. A
+    // replan the connection loss also breaks falls back to a fresh start,
+    // which would offer direct play again, so the reconnect keeps it off.
+    final offDirectPlay =
+        _currentResolution != null &&
+        _currentResolution!.playMethod != StreamPlayMethod.directPlay;
     try {
       // An unchanged track change, not a failure: the route was fine, and a
       // failure replan would rule it out.
       await _reResolveAtCurrentPosition(
+        disableDirectPlay: offDirectPlay,
         isErrorRecovery: true,
         replanReason: ReplanReason.trackChange,
         reason: 'connection-lost',

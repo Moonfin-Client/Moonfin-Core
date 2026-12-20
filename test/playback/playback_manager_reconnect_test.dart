@@ -160,12 +160,18 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   int resolves = 0;
   final List<ReplanRequest> requests = <ReplanRequest>[];
 
+  /// How the streams play.
+  StreamPlayMethod playMethod = StreamPlayMethod.directStream;
+
+  /// `enableDirectPlay` of each fresh resolve, in order.
+  final List<bool> resolveDirectPlay = <bool>[];
+
   StreamResolutionResult _stream(String session, int plan) =>
       StreamResolutionResult(
         streamUrl: 'https://example.test/$session/plan-$plan?token=$token',
         mediaSourceId: 'source',
         playSessionId: session,
-        playMethod: StreamPlayMethod.directStream,
+        playMethod: playMethod,
         container: container,
         requestHeaders: {'Authorization': 'Bearer $token'},
       );
@@ -186,6 +192,7 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   }) async {
     if (unreachable) throw StateError('server unreachable');
     resolves++;
+    resolveDirectPlay.add(enableDirectPlay);
     return _stream('session-$resolves', 1);
   }
 
@@ -496,6 +503,38 @@ void main() {
         expect(manager.isReconnecting, isFalse);
         expect(states, [true, false]);
         expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+      });
+    });
+
+    test('keeps a stream off direct play when it has to start afresh', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        resolver.replanError = StateError('connection reset');
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'network',
+          'recoverable': true,
+        });
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.requests.single.enableDirectPlay, isFalse);
+        expect(resolver.resolveDirectPlay.last, isFalse);
+      });
+    });
+
+    test('lets a direct played stream reconnect to direct play', () {
+      final resolver = _Resolver()..playMethod = StreamPlayMethod.directPlay;
+      _withPlayback(resolver, (async, manager, backend, service) {
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'network',
+          'recoverable': true,
+        });
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.requests.single.enableDirectPlay, isTrue);
       });
     });
 
