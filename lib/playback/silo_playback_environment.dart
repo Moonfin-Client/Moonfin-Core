@@ -124,8 +124,8 @@ SiloPlayerTraits siloAndroidTraits(
     Media3DoviCompatMode.off => SiloPlayerTraits.media3,
   },
   PlaybackEnginePreference.mpv => SiloPlayerTraits.mpvAndroid,
-  // mpv plays whatever the Prismatic Engine leaves alone.
-  PlaybackEnginePreference.prismatic => SiloPlayerTraits.mpvAndroid,
+  // Media3 plays whatever the Prismatic Engine leaves alone.
+  PlaybackEnginePreference.prismatic => SiloPlayerTraits.media3,
 };
 
 /// What Media3 does to a profile 7 file, as far as Silo should be told. An

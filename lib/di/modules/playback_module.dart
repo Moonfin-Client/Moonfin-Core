@@ -430,24 +430,27 @@ void registerPlaybackModule() {
     _getIt.registerSingleton<HtmlVideoBackend>(htmlBackend);
   }
 
-  final useMedia3ByDefault =
+  // On Android Media3 plays unless mpv is picked, and takes what the Prismatic
+  // Engine leaves alone.
+  bool media3Plays() =>
       PlatformDetection.isAndroid &&
-      prefs.get(UserPreferences.playbackEnginePreference) ==
-          PlaybackEnginePreference.media3;
+      prefs.get(UserPreferences.playbackEnginePreference) !=
+          PlaybackEnginePreference.mpv;
   final PlayerBackend initialBackend = PlatformDetection.isAppleTV
       ? nativeApplePlayerBackend!
       : (PlatformDetection.isIOS || PlatformDetection.isMacOS)
       ? iosBackend!
       : PlatformDetection.isWeb
       ? (htmlBackend ?? backend!)
-      : (useMedia3ByDefault ? media3Backend! : backend!);
+      : (media3Plays() ? media3Backend! : backend!);
   _getIt.registerSingleton<PlayerBackend>(initialBackend);
   // The constructor loads no engine library, that happens on the first play.
   if (PrismaticBackend.offered) {
     _getIt.registerSingleton<PrismaticBackend>(
       PrismaticBackend(
         prefs,
-        (backend ?? initialBackend).getDeviceProfile,
+        media3Backend?.getDeviceProfile ??
+            (backend ?? initialBackend).getDeviceProfile,
         nativeWindow: PlatformDetection.isWindows ? backend?.hdrOutput : null,
       ),
     );
@@ -631,14 +634,9 @@ void registerPlaybackModule() {
       return _getIt<MediaKitPlayerBackend>();
     }
 
-    if (PlatformDetection.isAndroid) {
-      final preferMedia3 =
-          prefs.get(UserPreferences.playbackEnginePreference) ==
-          PlaybackEnginePreference.media3;
-      if (preferMedia3) {
-        if (currentBackend is Media3PlayerBackend) return currentBackend;
-        return _getIt<Media3PlayerBackend>();
-      }
+    if (media3Plays()) {
+      if (currentBackend is Media3PlayerBackend) return currentBackend;
+      return _getIt<Media3PlayerBackend>();
     }
 
     if (currentBackend is MediaKitPlayerBackend) return currentBackend;

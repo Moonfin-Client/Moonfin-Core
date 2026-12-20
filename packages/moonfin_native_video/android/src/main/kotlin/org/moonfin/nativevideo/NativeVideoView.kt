@@ -7,6 +7,7 @@ import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
+import android.view.ViewTreeObserver
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -27,6 +28,13 @@ class NativeVideoView(
     internal var leaveCensus: (() -> Unit)? = null
     private var pendingReleaseRef: Long = 0L
     private var releaseRunnable: Runnable? = null
+
+    // Until its first picture the video surface shows what's under it, and Flutter can park its own surface there a
+    // few frames after this one comes up, so it's cleared again before each draw.
+    private val clearParked = ViewTreeObserver.OnPreDrawListener {
+        ParkedFlutterSurface.clear(surfaceView)
+        true
+    }
 
     companion object {
         private var methodNewGlobalObjectRef: Method? = null
@@ -62,6 +70,12 @@ class NativeVideoView(
         // screensaver cannot interrupt playback if the wakelock lapses.
         surfaceView.keepScreenOn = true
         surfaceView.holder.addCallback(this)
+        surfaceView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) = view.viewTreeObserver.addOnPreDrawListener(clearParked)
+
+            override fun onViewDetachedFromWindow(view: View) =
+                view.viewTreeObserver.removeOnPreDrawListener(clearParked)
+        })
         channel.setMethodCallHandler(this)
     }
 
