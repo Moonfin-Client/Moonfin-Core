@@ -1528,9 +1528,13 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       return;
     }
 
-    _autoPlayTriggered = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted ||
+          _autoPlayTriggered ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      _autoPlayTriggered = true;
       final fromStart =
           GoRouterState.of(context).uri.queryParameters['fromStart'] == 'true';
 
