@@ -1756,11 +1756,13 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_seriesEpisodesRequested) return;
     _seriesEpisodesRequested = true;
     _seriesEpisodesFailed = false;
+    final generation = _seriesEpisodesLoad;
     try {
       final data = await _client.itemsApi.getEpisodes(
         seriesId,
         fields: _episodeOverviewFields,
       );
+      if (generation != _seriesEpisodesLoad) return;
       final items = (data['Items'] as List?) ?? [];
       _seriesEpisodes = _mapItems(
         items,
@@ -1769,6 +1771,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seriesEpisodesLoaded = true;
       notifyListeners();
     } catch (_) {
+      if (generation != _seriesEpisodesLoad) return;
       // Left unloaded and silent on purpose. The Modern layout calls this from
       // build, so the next rebuild gets another go, and notifying here would
       // turn that into a loop against a server that is down.
@@ -1779,14 +1782,21 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Loads the page again after the Metadata language changed. The show's
   /// episodes and the seasons' extras are kept across loads, so they are
-  /// read again too.
-  Future<void> reloadInNewLanguage() {
+  /// read again too; the episodes on screen stay until the new ones arrive.
+  Future<void> reloadInNewLanguage() async {
     _seasonExtras.clear();
-    _seriesEpisodes = const [];
+    _seriesEpisodesLoad++;
+    final hadEpisodes = _seriesEpisodesRequested || _seriesEpisodesLoaded;
     _seriesEpisodesRequested = false;
     _seriesEpisodesLoaded = false;
-    return load();
+    _seriesEpisodesFailed = false;
+    await load();
+    if (hadEpisodes) await loadAllSeriesEpisodes();
   }
+
+  /// Counts episode list reads, so one from before a language reload
+  /// doesn't replace the new one.
+  int _seriesEpisodesLoad = 0;
 
   Future<void> refreshSeriesEpisodes() {
     _seriesEpisodesRequested = false;
