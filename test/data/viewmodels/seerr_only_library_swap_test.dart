@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,17 +79,28 @@ void main() {
 
   tearDown(() => GetIt.instance.reset());
 
+  ItemDetailViewModel open() {
+    final tmdb = TmdbRepository(client);
+    return ItemDetailViewModel(
+      itemId: 'tmdb:movie:299534',
+      client: client,
+      mutations: ItemMutationRepository(client),
+      mdbListRepository: MdbListRepository(client, tmdb),
+      tmdbRepository: tmdb,
+    )..load();
+  }
+
+  DioException httpError(int status) {
+    final options = RequestOptions(path: '/Items/gone');
+    return DioException(
+      requestOptions: options,
+      response: Response(requestOptions: options, statusCode: status),
+    );
+  }
+
   test('a title that lands while its page is open swaps it out', () {
     fakeAsync((async) {
-      final tmdb = TmdbRepository(client);
-      final vm = ItemDetailViewModel(
-        itemId: 'tmdb:movie:299534',
-        client: client,
-        mutations: ItemMutationRepository(client),
-        mdbListRepository: MdbListRepository(client, tmdb),
-        tmdbRepository: tmdb,
-      );
-      vm.load();
+      final vm = open();
       async.flushMicrotasks();
       expect(vm.isSeerrOnly, isTrue);
       expect(vm.seerrResolvedLibraryId, isNull);
@@ -103,36 +116,95 @@ void main() {
     });
   });
 
-  test('a title Seerr still has an old id for stays on its Seerr page', () {
+  for (final (server, error) in [
+    ('a 404', httpError(404)),
+    ("Plex's missing item", StateError('No Plex item gone')),
+  ]) {
+    test('a title gone from the library stays on its Seerr page, on $server',
+        () {
+      fakeAsync((async) {
+        when(() => items.getItem('gone')).thenThrow(error);
+        seerr.mediaInfo = const SeerrMediaInfo(
+          status: 7,
+          jellyfinMediaId: 'gone',
+        );
+        final vm = open();
+        async.flushMicrotasks();
+
+        expect(vm.seerrResolvedLibraryId, isNull);
+        expect(vm.state, ItemDetailState.ready);
+        expect(vm.item?.name, 'Avengers: Endgame');
+        verify(() => items.getItem('gone')).called(1);
+
+        vm.dispose();
+      });
+    });
+  }
+
+  test('any other failure is left to the library page', () {
     fakeAsync((async) {
-      final options = RequestOptions(path: '/Items/gone');
-      when(() => items.getItem('gone')).thenThrow(
-        DioException(
-          requestOptions: options,
-          response: Response(requestOptions: options, statusCode: 404),
-        ),
+      when(() => items.getItem('there')).thenThrow(httpError(500));
+      seerr.mediaInfo = const SeerrMediaInfo(
+        status: 5,
+        jellyfinMediaId: 'there',
       );
+      final vm = open();
+      async.flushMicrotasks();
+      expect(vm.seerrResolvedLibraryId, 'there');
+      vm.dispose();
+    });
+  });
+
+  test('a 4K copy is opened when the HD one is gone', () {
+    fakeAsync((async) {
+      when(() => items.getItem('gone')).thenThrow(httpError(404));
+      seerr.mediaInfo = const SeerrMediaInfo(
+        status: 7,
+        status4k: 5,
+        jellyfinMediaId: 'gone',
+        jellyfinMediaId4k: 'uhd',
+      );
+      final vm = open();
+      async.flushMicrotasks();
+      expect(vm.seerrResolvedLibraryId, 'uhd');
+      vm.dispose();
+    });
+  });
+
+  test('an id Seerr dropped while it was looked up is not opened', () {
+    fakeAsync((async) {
+      final vm = open();
+      async.flushMicrotasks();
+
+      final lookup = Completer<Map<String, dynamic>>();
+      when(() => items.getItem('old')).thenAnswer((_) => lookup.future);
+      seerr.mediaInfo = const SeerrMediaInfo(status: 3, jellyfinMediaId: 'old');
+      async.elapse(const Duration(seconds: 30));
+      seerr.mediaInfo = const SeerrMediaInfo(status: 3);
+      async.elapse(const Duration(seconds: 30));
+
+      lookup.complete(const {});
+      async.flushMicrotasks();
+      expect(vm.seerrResolvedLibraryId, isNull);
+      vm.dispose();
+    });
+  });
+
+  test('a page closed during the lookup loads nothing more', () {
+    fakeAsync((async) {
+      final lookup = Completer<Map<String, dynamic>>();
+      when(() => items.getItem('gone')).thenAnswer((_) => lookup.future);
       seerr.mediaInfo = const SeerrMediaInfo(
         status: 7,
         jellyfinMediaId: 'gone',
       );
-      final tmdb = TmdbRepository(client);
-      final vm = ItemDetailViewModel(
-        itemId: 'tmdb:movie:299534',
-        client: client,
-        mutations: ItemMutationRepository(client),
-        mdbListRepository: MdbListRepository(client, tmdb),
-        tmdbRepository: tmdb,
-      );
-      vm.load();
+      final vm = open();
       async.flushMicrotasks();
-
-      expect(vm.seerrResolvedLibraryId, isNull);
-      expect(vm.state, ItemDetailState.ready);
-      expect(vm.item?.name, 'Avengers: Endgame');
-      verify(() => items.getItem('gone')).called(1);
-
       vm.dispose();
+      lookup.completeError(httpError(404));
+      async.flushMicrotasks();
+      expect(vm.item, isNull);
+      expect(vm.state, ItemDetailState.loading);
     });
   });
 }

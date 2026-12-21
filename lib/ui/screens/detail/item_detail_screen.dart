@@ -555,6 +555,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
           context.pushReplacement(Destinations.item(resolvedLibraryId));
         }
       });
+      // The id can arrive while the page is idle, with no frame coming to run
+      // the callback above.
+      WidgetsBinding.instance.ensureVisualUpdate();
       return;
     }
     setState(() {});

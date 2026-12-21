@@ -953,47 +953,64 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   // Seerr hands back the media server's own id for a title it knows is there.
-  static String? _libraryIdFromSeerr(SeerrMediaDetailState state) {
-    final id =
-        state.mediaInfo?.jellyfinMediaId ?? state.mediaInfo?.jellyfinMediaId4k;
-    return id == null || id.isEmpty ? null : id;
-  }
+  // There can be one for each quality.
+  static List<String> _libraryIdsFromSeerr(SeerrMediaDetailState state) => [
+    for (final id in {
+      state.mediaInfo?.jellyfinMediaId,
+      state.mediaInfo?.jellyfinMediaId4k,
+    })
+      if (id != null && id.isNotEmpty) id,
+  ];
 
   void _swapOnceInLibrary(SeerrMediaDetailState state) {
-    final id = _libraryIdFromSeerr(state);
-    if (id == null) return;
     unawaited(() async {
-      if (!await _isInLibrary(id, state)) return;
-      if (_isDisposed || _seerrResolvedLibraryId != null) return;
+      final id = await _findInLibrary(state);
+      if (id == null || _isDisposed || _seerrResolvedLibraryId != null) return;
+      // Seerr may have moved on while the server was asked.
+      final latest = _seerr?.state;
+      if (latest == null || !_libraryIdsFromSeerr(latest).contains(id)) return;
       _seerrResolvedLibraryId = id;
       notifyListeners();
     }());
   }
 
-  /// Whether the media server still has the item Seerr names. Seerr can keep
-  /// the id of a title that was removed since, and swapping to it would trade
-  /// a page the title can be requested from for a "Not Found".
+  /// The first id Seerr names that the media server still has, if any. Seerr
+  /// can keep the id of a title that was removed since, and swapping to it
+  /// would trade a page the title can be requested from for a "Not Found".
   ///
-  /// Asked once per id and status, since a title that comes back can get its
-  /// old id again. Only a 404 counts as gone. The item's own page is the one to
-  /// report any other failure.
-  Future<bool> _isInLibrary(String id, SeerrMediaDetailState state) {
+  /// Asked once for as long as Seerr reports the same ids and status. A title
+  /// that comes back can get its old id again, but its status moves too.
+  Future<String?> _findInLibrary(SeerrMediaDetailState state) {
     final info = state.mediaInfo;
-    final key = (id, info?.status, info?.status4k);
-    if (_libraryCheckKey == key) return _libraryCheck!;
-    _libraryCheckKey = key;
-    return _libraryCheck = () async {
-      try {
-        await _client.itemsApi.getItem(id);
-      } on DioException catch (e) {
-        return e.response?.statusCode != 404;
-      } catch (_) {}
-      return true;
+    final ids = _libraryIdsFromSeerr(state);
+    final key = (ids.join(','), info?.status, info?.status4k);
+    final asked = _libraryLookup;
+    if (asked != null && _libraryLookupKey == key) return asked;
+    _libraryLookupKey = key;
+    return _libraryLookup = () async {
+      for (final id in ids) {
+        if (await _isInLibrary(id)) return id;
+      }
+      return null;
     }();
   }
 
-  (String, int?, int?)? _libraryCheckKey;
-  Future<bool>? _libraryCheck;
+  (String, int?, int?)? _libraryLookupKey;
+  Future<String?>? _libraryLookup;
+
+  /// Only the server saying it has no such item counts as gone, which is a 404
+  /// or, on Plex, a [StateError]. The item's own page is the one to report any
+  /// other failure.
+  Future<bool> _isInLibrary(String id) async {
+    try {
+      await _client.itemsApi.getItem(id);
+    } on DioException catch (e) {
+      return e.response?.statusCode != 404;
+    } on StateError {
+      return false;
+    } catch (_) {}
+    return true;
+  }
 
   ItemDetailViewModel({
     required this.itemId,
@@ -1149,9 +1166,9 @@ class ItemDetailViewModel extends ChangeNotifier {
 
     // Nothing else is set for a title already in the library, so the screen
     // stays on its loading state until it has swapped itself out.
-    final libraryId = _libraryIdFromSeerr(state);
-    if (libraryId != null && await _isInLibrary(libraryId, state)) {
-      if (_isDisposed) return;
+    final libraryId = await _findInLibrary(state);
+    if (_isDisposed) return;
+    if (libraryId != null) {
       _seerrResolvedLibraryId = libraryId;
       notifyListeners();
       return;
