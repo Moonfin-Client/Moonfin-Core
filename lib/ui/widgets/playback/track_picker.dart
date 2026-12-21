@@ -148,25 +148,6 @@ abstract final class TrackPicker {
       return l10n.streamTypeFallback('Subtitle', trackNumber + 1);
     }
 
-    final options = <TrackOption>[
-      if (showSlots) ...[
-        TrackOption(
-          label: l10n.primarySubtitleSlot,
-          subtitle: trackLabel(manager.subtitleStreamIndex),
-        ),
-        TrackOption(
-          label: l10n.secondarySubtitleSlot,
-          subtitle: trackLabel(manager.secondarySubtitleStreamIndex),
-        ),
-      ] else ...[
-        ...choices.options,
-        if (canDownloadRemote)
-          TrackOption(
-            label: l10n.downloadSubtitlesLabel,
-            subtitle: l10n.searchOpenSubtitlesPlugin,
-          ),
-      ],
-    ];
     if (!context.mounted) return;
 
     final backend = manager.backend;
@@ -214,25 +195,47 @@ abstract final class TrackPicker {
     String formatDelay(double seconds) => seconds == 0
         ? l10n.none
         : '${seconds >= 0 ? '+' : ''}${(seconds * 1000).round()} ms';
-    final syncRow = syncTarget == null ? null : options.length;
-    if (syncTarget != null) {
-      options.add(
-        TrackOption(
-          label: l10n.subtitleSyncTitle,
-          subtitle: trackLabel(syncTarget.streamIndex),
-          icon: Icons.graphic_eq,
-        ),
-      );
-    }
-    if (delayLimits != null) {
-      options.add(
-        TrackOption(
-          label: delayLabel,
-          subtitle: formatDelay(delay),
-          icon: Icons.av_timer,
-        ),
-      );
-    }
+    final delayOption = delayLimits == null
+        ? null
+        : TrackOption(
+            label: delayLabel,
+            subtitle: formatDelay(delay),
+            icon: Icons.av_timer,
+          );
+    final downloadOption = canDownloadRemote && !showSlots
+        ? TrackOption(
+            label: l10n.downloadSubtitlesLabel,
+            subtitle: l10n.searchOpenSubtitlesPlugin,
+            icon: Icons.download_rounded,
+          )
+        : null;
+    final syncOption = syncTarget == null
+        ? null
+        : TrackOption(
+            label: l10n.subtitleSyncTitle,
+            subtitle: trackLabel(syncTarget.streamIndex),
+            icon: Icons.graphic_eq,
+          );
+    final tracks = showSlots
+        ? <TrackOption>[
+            TrackOption(
+              label: l10n.primarySubtitleSlot,
+              subtitle: trackLabel(manager.subtitleStreamIndex),
+            ),
+            TrackOption(
+              label: l10n.secondarySubtitleSlot,
+              subtitle: trackLabel(manager.secondarySubtitleStreamIndex),
+            ),
+          ]
+        : choices.options;
+    final actionsFirst = !audio && !secondary && !showSlots;
+    final actions = actionsFirst
+        ? <TrackOption>[?delayOption, ?downloadOption, ?syncOption]
+        : <TrackOption>[?syncOption, ?delayOption];
+    final options = actionsFirst
+        ? [...actions, ...tracks.skip(1), tracks.first]
+        : [...tracks, ...actions];
+    final selected = showSlots ? null : choices.selectedIndex;
     Widget? footer;
     if (!audio &&
         showControls &&
@@ -328,16 +331,23 @@ abstract final class TrackPicker {
             ? l10n.secondarySubtitleTrack
             : l10n.subtitleTrack,
         options: options,
-        selectedIndex: showSlots ? null : choices.selectedIndex,
-        dividerBefore:
-            syncRow ?? (delayLimits == null ? null : options.length - 1),
+        selectedIndex: selected == null
+            ? null
+            : options.indexOf(choices.options[selected]),
+        focusFirst: actionsFirst && actions.isNotEmpty,
+        dividerBefore: actions.isEmpty
+            ? null
+            : actionsFirst
+            ? actions.length
+            : tracks.length,
         useRootNavigator: useRootNavigator,
         footer: footer,
         closeKeys: closeKeys,
       ),
     );
     if (result == null || !context.mounted) return;
-    if (syncTarget != null && result == syncRow) {
+    final chosen = options[result];
+    if (syncTarget != null && chosen == syncOption) {
       await _syncSubtitle(
         context,
         manager: manager,
@@ -350,7 +360,7 @@ abstract final class TrackPicker {
       );
       return;
     }
-    if (delayLimits != null && result == options.length - 1) {
+    if (delayLimits != null && chosen == delayOption) {
       final label = secondary ? l10n.secondaryDelayAdjustment : delayLabel;
       void onDelayChanged(double d) => secondary
           ? unawaited(manager.setSecondarySubtitleDelay(d))
@@ -415,7 +425,25 @@ abstract final class TrackPicker {
       );
       return;
     }
-    final streamIndex = choices.streamIndexFor(result);
+    if (canDownloadRemote && chosen == downloadOption) {
+      await _downloadRemoteSubtitles(
+        context,
+        manager: manager,
+        item: item,
+        client: clientFor(item),
+        subtitleStreams: streams,
+        audioStreams: choices.allStreams
+            .where((s) => s['Type'] == 'Audio')
+            .toList(),
+        mutate: mutate,
+        onSubtitlesChanged: onSubtitlesChanged,
+        onDialogOpenChanged: onDialogOpenChanged,
+      );
+      return;
+    }
+    final trackIndex = choices.options.indexOf(chosen);
+    if (trackIndex < 0) return;
+    final streamIndex = choices.streamIndexFor(trackIndex);
     if (secondary) {
       if (streamIndex == null) return;
       final target = streamIndex == -1 ? null : streamIndex;
@@ -439,22 +467,6 @@ abstract final class TrackPicker {
       if (streamIndex == -1) {
         await mutate('subtitles_off', manager.disableSubtitles);
         onSubtitlesChanged?.call();
-        return;
-      }
-      if (canDownloadRemote && result - 1 == streams.length) {
-        await _downloadRemoteSubtitles(
-          context,
-          manager: manager,
-          item: item,
-          client: clientFor(item),
-          subtitleStreams: streams,
-          audioStreams: choices.allStreams
-              .where((s) => s['Type'] == 'Audio')
-              .toList(),
-          mutate: mutate,
-          onSubtitlesChanged: onSubtitlesChanged,
-          onDialogOpenChanged: onDialogOpenChanged,
-        );
         return;
       }
       if (streamIndex != null) {
