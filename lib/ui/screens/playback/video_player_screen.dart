@@ -45,6 +45,7 @@ import '../../../playback/aether_backend.dart';
 import '../../../playback/media_kit_player_backend.dart';
 import '../../../playback/mpv_letterbox_crop.dart';
 import '../../widgets/aether_video_view.dart';
+import '../../widgets/prismatic_video_view.dart';
 import '../../../playback/playback_lifecycle_handler.dart';
 import '../../../playback/playback_info_sections.dart';
 import '../../../playback/playback_network_stats.dart';
@@ -4804,31 +4805,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
 
     final prismaticBackend = _activePrismaticBackend;
-    if (prismaticBackend != null && prismaticBackend.underlay.value) {
-      // The engine draws in a surface of its own under this screen, so
-      // nothing is painted here and the surface is told where this is.
-      prismaticBackend.underFit = _zoomToFit(_effectiveZoomMode);
-      final pixelRatio = View.of(context).devicePixelRatio;
-      return Positioned.fill(
-        child: HdrVideoGeometry(
-          key: _videoSurfaceKey,
-          onGeometry: (rect) => prismaticBackend.placeUnder(
-            rect,
-            by: this,
-            pixelRatio: pixelRatio,
-          ),
-          onDetached: () => prismaticBackend.placeUnder(null, by: this),
-        ),
-      );
-    }
     if (prismaticBackend != null) {
       return Positioned.fill(
-        child: ColoredBox(
-          color: Colors.black,
-          child: prismaticBackend.buildView(
-            key: _videoSurfaceKey,
-            fit: _zoomToFit(_effectiveZoomMode),
-          ),
+        child: PrismaticVideoView(
+          prismaticBackend,
+          key: _videoSurfaceKey,
+          owner: this,
+          fit: _zoomToFit(_effectiveZoomMode),
         ),
       );
     }

@@ -323,13 +323,11 @@ class PrismaticBackend
   /// The picture. A texture has no size of its own, and one laid out without
   /// limits throws on every mouse move, which leaves the app deaf to clicks.
   /// On Android a video only shows once the player shows this.
-  Widget buildView({Key? key, required BoxFit fit}) => _inSurfaceView
+  Widget buildView({required BoxFit fit}) => _inSurfaceView
       ? UnscaledPlatformView(
-          key: key,
           child: PrismaticSurfaceView(fit: fit, onReady: _onSurface),
         )
       : ValueListenableBuilder(
-          key: key,
           valueListenable: texture,
           builder: (context, texture, _) => texture == null
               ? const SizedBox.shrink()

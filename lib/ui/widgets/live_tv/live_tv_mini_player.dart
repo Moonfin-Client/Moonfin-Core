@@ -12,8 +12,8 @@ import 'package:playback_core/playback_core.dart';
 import '../../../playback/media_kit_player_backend.dart';
 import '../../../playback/media3_player_backend.dart';
 import '../../../playback/prismatic_backend.dart';
-import '../../screens/playback/hdr_overlay_capture.dart';
 import '../aether_video_view.dart';
+import '../prismatic_video_view.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
 import '../offline_aware_image.dart';
@@ -265,7 +265,13 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
         valueListenable: listenable,
         builder: (context, textureId, _) {
           if (textureId == null) {
-            return _buildEngineUnder(listenable) ?? _buildImageFallback();
+            final engine = _engineUnder;
+            if (engine == null) return _buildImageFallback();
+            return PrismaticVideoView(
+              engine,
+              owner: listenable,
+              followsPosition: true,
+            );
           }
           return FittedBox(
             fit: BoxFit.cover,
@@ -325,26 +331,6 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
   PrismaticBackend? get _engineUnder {
     final engine = _manager.backend;
     return engine is PrismaticBackend && engine.underlay.value ? engine : null;
-  }
-
-  /// Puts that engine under this box, in [owner]'s name so the guide can tell,
-  /// and lets it go once the guide closes.
-  Widget? _buildEngineUnder(Object owner) {
-    final engine = _engineUnder;
-    if (engine == null) return null;
-    final pixelRatio = View.of(context).devicePixelRatio;
-    final route = ModalRoute.of(context);
-    return HdrVideoGeometry(
-      followsPosition: true,
-      // The player takes the picture back as the guide closes, while this box
-      // can still move for a few frames.
-      onGeometry: (rect) {
-        if (route?.isActive ?? true) {
-          engine.placeUnder(rect, by: owner, pixelRatio: pixelRatio);
-        }
-      },
-      onDetached: () => engine.placeUnder(null, by: owner),
-    );
   }
 
   Widget _buildImageFallback() {

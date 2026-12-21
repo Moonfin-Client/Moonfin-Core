@@ -44,6 +44,7 @@ import 'playback/seek_icons.dart';
 import 'playback/track_picker.dart';
 import 'playback/trickplay.dart';
 import 'playback/trickplay_tile_image.dart';
+import 'prismatic_video_view.dart';
 import 'syncplay/syncplay_player_button.dart';
 
 /// Whether the video player has been shrunk into the bar along the bottom of
@@ -982,13 +983,16 @@ class _MpvVideoSurface extends StatelessWidget {
           return const ColoredBox(color: Colors.black);
         }
         return _HdrHole(
-          onGeometry: (rect) {
-            // The bar outlives a restore by a frame or two, and a claim then
-            // would take the window back from the player screen.
-            if (!identical(hdr.presenter, controller)) return;
-            unawaited(hdr.window.claim(controller, rect));
-          },
-          onDetached: () => unawaited(hdr.window.release(controller)),
+          child: HdrVideoGeometry(
+            onGeometry: (rect) {
+              // The bar outlives a restore by a frame or two, and a claim then
+              // would take the window back from the player screen.
+              if (!identical(hdr.presenter, controller)) return;
+              unawaited(hdr.window.claim(controller, rect));
+            },
+            onDetached: () => unawaited(hdr.window.release(controller)),
+            followsPosition: true,
+          ),
         );
       },
     );
@@ -1024,36 +1028,24 @@ class _PrismaticVideoSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: backend.underlay,
-      builder: (context, under, _) {
-        if (!under) {
-          return ColoredBox(
-            color: Colors.black,
-            child: backend.buildView(fit: BoxFit.contain),
-          );
-        }
-        backend.underFit = BoxFit.contain;
-        final controller = VideoMiniPlayerController.instance;
-        final pixelRatio = View.of(context).devicePixelRatio;
-        return _HdrHole(
-          onGeometry: (rect) => backend.placeUnder(
-            rect,
-            by: controller,
-            pixelRatio: pixelRatio,
-          ),
-          onDetached: () => backend.placeUnder(null, by: controller),
-        );
-      },
+      builder: (context, under, video) =>
+          under ? _HdrHole(child: video!) : video!,
+      child: PrismaticVideoView(
+        backend,
+        owner: VideoMiniPlayerController.instance,
+        fit: BoxFit.contain,
+        followsPosition: true,
+      ),
     );
   }
 }
 
-/// Paints nothing, and tells the window under the view where to sit and the
-/// rest of the app where to stay transparent.
+/// Tells the rest of the app to stay transparent where [child] is, for the
+/// video under the view to show through.
 class _HdrHole extends StatefulWidget {
-  final void Function(Rect rect) onGeometry;
-  final VoidCallback onDetached;
+  final Widget child;
 
-  const _HdrHole({required this.onGeometry, required this.onDetached});
+  const _HdrHole({required this.child});
 
   @override
   State<_HdrHole> createState() => _HdrHoleState();
@@ -1095,13 +1087,7 @@ class _HdrHoleState extends State<_HdrHole> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return HdrVideoGeometry(
-      onGeometry: widget.onGeometry,
-      onDetached: widget.onDetached,
-      followsPosition: true,
-    );
-  }
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Clips [hole] out of whatever it wraps. The hole is in global logical

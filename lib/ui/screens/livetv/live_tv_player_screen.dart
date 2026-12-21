@@ -45,6 +45,7 @@ import '../../../util/system_ui.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/aether_video_view.dart';
+import '../../widgets/prismatic_video_view.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
 import '../../widgets/player_volume_control.dart';
 import '../../widgets/track_selector_dialog.dart';
@@ -52,7 +53,6 @@ import '../../widgets/live_tv/channel_carousel_overlay.dart';
 import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/live_tv_recording_dialog.dart';
 import '../../widgets/live_tv/live_tv_recording_icon.dart';
-import '../playback/hdr_overlay_capture.dart';
 import 'channel_tune_observer.dart';
 import 'live_tv_guide_screen.dart';
 import '../../screensaver/screensaver_controller.dart';
@@ -2282,7 +2282,13 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Widget _buildVideoChild() {
     final prismaticBackend = _activePrismaticBackend;
     if (prismaticBackend != null) {
-      return _buildPrismaticVideo(prismaticBackend);
+      // The guide moves the video, so a surface under the view follows it.
+      return PrismaticVideoView(
+        prismaticBackend,
+        owner: this,
+        fit: BoxFit.contain,
+        followsPosition: true,
+      );
     }
     if (PlatformDetection.isApple || PlatformDetection.isAppleTV) {
       return const AetherVideoView();
@@ -2325,25 +2331,6 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       fill: Colors.black,
       pauseUponEnteringBackgroundMode: false,
       subtitleViewConfiguration: _buildSubtitleConfig(),
-    );
-  }
-
-  /// The guide moves the video, so a surface under the view follows it every
-  /// frame.
-  Widget _buildPrismaticVideo(PrismaticBackend backend) {
-    if (!backend.underlay.value) {
-      return ColoredBox(
-        color: Colors.black,
-        child: backend.buildView(fit: BoxFit.contain),
-      );
-    }
-    backend.underFit = BoxFit.contain;
-    final pixelRatio = View.of(context).devicePixelRatio;
-    return HdrVideoGeometry(
-      onGeometry: (rect) =>
-          backend.placeUnder(rect, by: this, pixelRatio: pixelRatio),
-      onDetached: () => backend.placeUnder(null, by: this),
-      followsPosition: true,
     );
   }
 
