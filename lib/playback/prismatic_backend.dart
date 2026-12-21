@@ -18,6 +18,7 @@ import '../data/services/log_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
+import 'buffer_ahead.dart';
 import 'hdr_composition.dart';
 import 'hdr_output_controller.dart';
 import 'letterbox_croppers.dart';
@@ -535,6 +536,7 @@ class PrismaticBackend
       url: payload['secondarySubtitleUrl'] as String?,
     );
     final events = _events = engine.events.listen(_onEvent);
+    unawaited(_writeBufferAhead(engine, payload, url));
     _startPump();
     _buffering.add(true);
     if (windowsCame != null) {
@@ -555,6 +557,31 @@ class PrismaticBackend
     } else {
       engine.play();
     }
+  }
+
+  /// Has the engine load the open video as far ahead as the viewer picked. Live
+  /// TV, music and what the server converts keep the engine's own amount.
+  Future<void> _writeBufferAhead(
+    PrismaticController engine,
+    Map payload,
+    String url,
+  ) async {
+    final seconds = bufferAheadSeconds(_prefs.get(UserPreferences.bufferAhead));
+    if (seconds == 0 ||
+        _soundOnly ||
+        payload['isLive'] == true ||
+        !_isRemote(url) ||
+        _isPlaylist(url)) {
+      return;
+    }
+    final events = _events;
+    final storage = await bufferAheadStorage('prismatic-buffer-ahead');
+    if (!identical(_events, events) || !engine.isOpen) return;
+    engine.setReadAhead(
+      seconds == bufferAheadWhole ? null : Duration(seconds: seconds),
+      folder: storage?.path ?? '',
+      maxBytes: (storage?.freeBytes ?? 0) ~/ 4,
+    );
   }
 
   String _localPath(String url) {

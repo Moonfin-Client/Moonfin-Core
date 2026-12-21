@@ -13,7 +13,6 @@ import 'package:playback_core/playback_core.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/auto_hdr_switcher.dart';
-import '../util/disk_free_space.dart';
 import '../util/platform_detection.dart';
 import '../util/trace.dart';
 import 'buffer_ahead.dart';
@@ -668,24 +667,15 @@ class MediaKitPlayerBackend extends PlayerBackend
       for (final key in _bufferAheadKeys)
         key: await _tryNativeGetProperty(native, key) ?? '',
     };
-    String? cacheDir;
-    int? freeBytes;
-    if (seconds != 0) {
-      try {
-        final cache = await getApplicationCacheDirectory();
-        cacheDir = '${cache.path}${Platform.pathSeparator}mpv-buffer-ahead';
-        await Directory(cacheDir).create(recursive: true);
-        freeBytes = await availableDiskSpaceBytes(cacheDir);
-      } catch (_) {
-        cacheDir = null;
-      }
-    }
+    final storage = seconds == 0
+        ? null
+        : await bufferAheadStorage('mpv-buffer-ahead');
     final options = mpvBufferAheadOptions(
       seconds: seconds,
       defaults: defaults,
       bitrate: (payload['sourceBitrate'] as num?)?.toInt(),
-      freeBytes: freeBytes,
-      cacheDir: cacheDir,
+      freeBytes: storage?.freeBytes,
+      cacheDir: storage?.path,
     );
     for (final option in options.entries) {
       await _nativeSetProperty(native, option.key, option.value);

@@ -53,6 +53,7 @@ class _FakeEngineApi implements EngineApi {
   MediaSource? lastSource;
   bool hardwareDecodes = false;
   bool hardwareAllowed = true;
+  final List<int?> readAhead = [];
   int liveAtUs = 0;
   int trackSwitches = 0;
   int? audioTrackNumber;
@@ -160,6 +161,10 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   void setHardwareDecoding(int media, bool on) => hardwareAllowed = on;
+
+  @override
+  void setReadAhead(int media, int? aheadUs, String folder, int maxBytes) =>
+      readAhead.add(aheadUs);
 
   @override
   void setPassthrough(int media, Set<CodedSound> codecs) =>
@@ -710,6 +715,33 @@ void main() {
     await prefs.set(UserPreferences.hardwareDecoding, false);
     await backend.play({'url': '/media/pulse.mp4'});
     expect(api.hardwareAllowed, isFalse);
+  });
+
+  test('a streamed video loads as far ahead as the viewer picked', () async {
+    final prefs = await testPrefs();
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    Future<void> play(Map<String, Object> payload) async {
+      await backend.play(payload);
+      await pumpEventQueue();
+    }
+
+    const film = 'https://media.example/film.mkv';
+    await play({'url': film});
+    expect(api.readAhead, isEmpty);
+
+    await prefs.set(UserPreferences.bufferAhead, '300');
+    await play({'url': film});
+    await prefs.set(UserPreferences.bufferAhead, 'whole');
+    await play({'url': film});
+    expect(api.readAhead, [300000000, null]);
+
+    api.readAhead.clear();
+    await play({'url': '/media/film.mkv'});
+    await play({'url': 'https://media.example/film.m3u8'});
+    await play({'url': film, 'isLive': true});
+    await play({'url': film, 'mediaType': 'audio'});
+    expect(api.readAhead, isEmpty);
   });
 
   group('on a window the engine can show video under', () {
