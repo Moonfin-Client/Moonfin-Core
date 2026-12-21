@@ -7,6 +7,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
+import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 import 'package:prismatic_texture/prismatic_surface_view.dart';
@@ -323,7 +324,10 @@ class PrismaticBackend
   /// limits throws on every mouse move, which leaves the app deaf to clicks.
   /// On Android a video only shows once the player shows this.
   Widget buildView({Key? key, required BoxFit fit}) => _inSurfaceView
-      ? PrismaticSurfaceView(key: key, fit: fit, onReady: _onSurface)
+      ? UnscaledPlatformView(
+          key: key,
+          child: PrismaticSurfaceView(fit: fit, onReady: _onSurface),
+        )
       : ValueListenableBuilder(
           key: key,
           valueListenable: texture,
