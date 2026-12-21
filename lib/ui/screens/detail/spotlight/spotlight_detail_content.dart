@@ -1318,6 +1318,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         return QuickReturnWrapper(
           scrollController: _scrollController,
           topFocusNode: widget.initialFocusNode,
+          hideNavbar: true,
           child: layout,
         );
       },

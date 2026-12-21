@@ -14,6 +14,7 @@ import '../../../../util/seerr_credits.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/navigation_layout.dart';
+import '../../../widgets/quick_return_wrapper.dart';
 import '../detail_backdrop.dart';
 import '../detail_layout_metrics.dart';
 import '../item_detail_screen.dart';
@@ -944,58 +945,63 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
         ? _buildPersonSections()
         : _buildMediaSections(context, item, sectionInsets);
 
-    if (usePortraitLayout) {
-      final heroMinHeight = nouveauHeroMinHeight(size);
-
-      return NouveauPortraitLayout(
-        backdrop: backdrop,
-        hero: hero,
-        sections: sections,
-        scrollController: _scrollController,
-        heroPadding: portraitHeroInsets,
-        firstSectionPadding: isPerson
-            ? EdgeInsets.fromLTRB(sectionInsets.left, 0, sectionInsets.right, 0)
-            : EdgeInsets.zero,
-        remainingSectionsPadding: isPerson
-            ? EdgeInsets.fromLTRB(sectionInsets.left, 0, sectionInsets.right, 0)
-            : EdgeInsets.zero,
-        heroMinHeight: heroMinHeight,
-        heroToSectionSpacing: isPhonePortrait
-            ? NouveauSpacing.mobileHeroToSection
-            : 48,
-      );
-    }
-
+    final heroMinHeight = nouveauHeroMinHeight(size);
     final heroLayoutScale = nouveauHeroScale(size);
 
-    return NouveauLandscapeLayout(
-      backdrop: backdrop,
-      hero: hero,
-      sections: sections,
+    final layout = usePortraitLayout
+        ? NouveauPortraitLayout(
+            backdrop: backdrop,
+            hero: hero,
+            sections: sections,
+            scrollController: _scrollController,
+            heroPadding: portraitHeroInsets,
+            firstSectionPadding: isPerson
+            ? EdgeInsets.fromLTRB(sectionInsets.left, 0, sectionInsets.right, 0)
+            : EdgeInsets.zero,
+            remainingSectionsPadding: isPerson
+            ? EdgeInsets.fromLTRB(sectionInsets.left, 0, sectionInsets.right, 0)
+            : EdgeInsets.zero,
+            heroMinHeight: heroMinHeight,
+            heroToSectionSpacing: isPhonePortrait
+            ? NouveauSpacing.mobileHeroToSection
+            : 48,
+          )
+        : NouveauLandscapeLayout(
+            backdrop: backdrop,
+            hero: hero,
+            sections: sections,
+            scrollController: _scrollController,
+            heroPadding: landscapeContentInsets,
+            compactFirstFold: isPerson,
+            compactHeroHeight: isPerson
+                ? (380.0 * heroLayoutScale).clamp(340.0, 410.0)
+                : (395.0 * heroLayoutScale).clamp(355.0, 425.0),
+            compactHeroToSectionSpacing: isPerson ? 0 : NouveauSpacing.heroToSection,
+            firstSectionPadding: isPerson
+                ? EdgeInsets.fromLTRB(
+                    landscapeContentInsets.left,
+                    0,
+                    landscapeContentInsets.right,
+                    0,
+                  )
+                : EdgeInsets.zero,
+            remainingSectionsPadding: isPerson
+                ? EdgeInsets.fromLTRB(
+                    landscapeContentInsets.left,
+                    0,
+                    landscapeContentInsets.right,
+                    0,
+                  )
+                : EdgeInsets.zero,
+          );
+
+    return QuickReturnWrapper(
       scrollController: _scrollController,
-      heroPadding: landscapeContentInsets,
-      compactFirstFold: isPerson,
-      compactHeroHeight: isPerson
-          ? (380.0 * heroLayoutScale).clamp(340.0, 410.0)
-          : (395.0 * heroLayoutScale).clamp(355.0, 425.0),
-      compactHeroToSectionSpacing: isPerson ? 0 : NouveauSpacing.heroToSection,
-      firstSectionPadding: isPerson
-          ? EdgeInsets.fromLTRB(
-              landscapeContentInsets.left,
-              0,
-              landscapeContentInsets.right,
-              0,
-            )
-          : EdgeInsets.zero,
-      remainingSectionsPadding: isPerson
-          ? EdgeInsets.fromLTRB(
-              landscapeContentInsets.left,
-              0,
-              landscapeContentInsets.right,
-              0,
-            )
-          : EdgeInsets.zero,
+      topFocusNode: widget.initialFocusNode,
+      hideNavbar: true,
+      child: layout,
     );
+
   }
 
   List<Widget> _buildPersonSections() {
