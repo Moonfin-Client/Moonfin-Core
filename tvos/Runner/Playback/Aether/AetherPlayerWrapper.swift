@@ -1324,9 +1324,12 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 kind: "startup_timeout", recoverable: false,
                 message: "The stream did not start in time")
         }
-        prepareSourceRate(
-            sourceRate, revision: sourceRateRevision, generation: generation,
-            waitForReady: audioOnly || !sourceConfiguration.autoPlay)
+        let rateAfterLoad = audioOnly || !sourceConfiguration.autoPlay
+        if !rateAfterLoad {
+            prepareSourceRate(
+                sourceRate, revision: sourceRateRevision, generation: generation,
+                waitForReady: false)
+        }
         defer { watchdog.cancel() }
 
         do {
@@ -1338,6 +1341,11 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             // A load that outlived its watchdog or was superseded finished
             // against an engine that has already been stopped or reloaded.
             guard loadGeneration == generation, !didEmitLoadError else { return }
+            if rateAfterLoad {
+                prepareSourceRate(
+                    sourceRate, revision: sourceRateRevision, generation: generation,
+                    waitForReady: true)
+            }
             // A growing recording's playlist opens at its newest part, and the
             // start the load placed before the playlist arrived doesn't hold.
             if sourceConfiguration.declaredDuration != nil {
@@ -1582,21 +1590,24 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             let speed = self.rateRevision == revision ? sourceRate : self.rate
             if speed != 1 || self.rate != 1 { self.setRate(speed) }
         }
-        let states = engine.$state.dropFirst()
         if waitForReady {
-            // Paused loads must only change the resume rate. Audio needs its
-            // own host for the 3× limit. @Published emits before state changes.
-            startingRate = states
-                .drop(while: { $0 != .loading })
+            // A play command can publish .playing before the audio host exists.
+            // Read the current state after load and observe its later changes.
+            startingRate = engine.$state
                 .receive(on: DispatchQueue.main)
-                .first(where: { [weak engine] phase in
-                    (phase == .paused || phase == .playing) && engine?.state == phase
+                .first(where: { [weak engine, weak self] phase in
+                    guard let engine, let self, engine.state == phase,
+                        phase == .paused || phase == .playing
+                    else { return false }
+                    return !self.isAudioOnlySession || sourceRate <= 2 || engine.maxSupportedRate > 2
                 })
                 .sink { _ in apply() }
         } else {
             // Aether clears the old rate before .loading. Seed the new video
             // synchronously, before the HDR readiness gate can start playback.
-            startingRate = states.first(where: { $0 == .loading }).sink { _ in apply() }
+            startingRate = engine.$state.dropFirst()
+                .first(where: { $0 == .loading })
+                .sink { _ in apply() }
         }
     }
 

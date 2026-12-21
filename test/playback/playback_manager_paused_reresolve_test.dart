@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -17,6 +19,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final openedSpeeds = <double>[];
   final speedChanges = <double>[];
   double _speed = 1.0;
+  Future<void> Function()? supersededOpen;
   int resumeCalls = 0;
   bool playing = false;
   Duration currentPosition = Duration.zero;
@@ -92,6 +95,12 @@ class _TestBackend extends Fake implements PlayerBackend {
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
   }) async {
+    final pending = supersededOpen;
+    if (pending != null) {
+      supersededOpen = null;
+      await pending();
+      return;
+    }
     final payload = mediaItem as Map<String, dynamic>;
     final autoPlay = payload['autoPlay'] != false;
     _speed = payload['initialPlaybackSpeed'] as double? ?? _speed;
@@ -302,6 +311,29 @@ void main() {
     manager.setAudioArbiter(_OnAcquire(() => manager.setPlaybackSpeed(1.5)));
     await manager.changeAudioTrack(3);
     expect(backend.openedSpeeds, [2.0, 1.5]);
+  });
+
+  test('a superseded audio open keeps the original rate for SyncPlay', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    backend.supersededOpen = () {
+      entered.complete();
+      return release.future;
+    };
+    final audio = manager.playItems([
+      {'Id': 'music', 'Type': 'Audio'},
+    ]);
+    await entered.future;
+    await startPlayback();
+    release.complete();
+    await audio;
+    manager.setTransportInterceptor(
+      (action, {position}) async => false,
+      sharedPlayback: true,
+    );
+    expect(backend.playbackSpeed, 1.0);
   });
 
   test('a group taking over a paused movie clears its solo rate', () async {
