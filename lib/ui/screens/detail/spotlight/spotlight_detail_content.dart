@@ -1265,6 +1265,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       onFocusChange: (focused) {
         if (mounted && _navbarFollowsFocus) {
           widget.onToggleNavbar?.call(!focused);
+          _showNavbarState = !focused;
         }
       },
       child: content,
