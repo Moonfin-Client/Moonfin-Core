@@ -128,7 +128,7 @@ set(PRISMATIC_FFI_LIB
 install(CODE "
   if(EXISTS \"${PRISMATIC_FFI_LIB}\")
     file(INSTALL \"${PRISMATIC_FFI_LIB}\" DESTINATION \"${INSTALL_BUNDLE_LIB_DIR}\")
-    foreach(ffmpeg_library avutil swresample swscale avcodec avformat)
+    foreach(ffmpeg_library avutil swresample swscale avcodec avformat avfilter)
       file(GLOB ffmpeg_dll
         \"${PRISMATIC_FFMPEG_BIN_DIR}/\${ffmpeg_library}_prismatic-*.dll\")
       if(NOT ffmpeg_dll)

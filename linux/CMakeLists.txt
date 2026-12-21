@@ -144,7 +144,7 @@ if(EXISTS "${PRISMATIC_FFI_LIB}")
     set(PRISMATIC_FFMPEG_LIB_DIR
       "${CMAKE_CURRENT_SOURCE_DIR}/../../ffmpeg-prismatic/lib")
   endif()
-  foreach(ffmpeg_library avutil swresample swscale avcodec avformat)
+  foreach(ffmpeg_library avutil swresample swscale avcodec avformat avfilter)
     file(GLOB ffmpeg_sonames
       "${PRISMATIC_FFMPEG_LIB_DIR}/lib${ffmpeg_library}_prismatic.so.*")
     list(FILTER ffmpeg_sonames INCLUDE REGEX "\\.so\\.[0-9]+$")
