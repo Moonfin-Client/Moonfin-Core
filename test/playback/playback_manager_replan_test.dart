@@ -271,6 +271,7 @@ void main() {
       expect(resolver.requests.single.reason, ReplanReason.failure);
       expect(resolver.requests.single.enableDirectPlay, isFalse);
       expect(resolver.requests.single.enableDirectStream, isFalse);
+      expect(resolver.requests.single.sourceVideoDecodeFailed, isTrue);
       await manager.pause();
       gate.complete();
       await pumpEventQueue(times: 10);
@@ -281,6 +282,11 @@ void main() {
       expect(backend.payloads.last['autoPlay'], isFalse);
       expect(backend.playing, isFalse);
       expect(manager.viewerPaused, isTrue);
+
+      // A later track change of the same item still avoids the failed codec.
+      await manager.changeAudioTrack(3);
+      expect(resolver.requests.last.reason, ReplanReason.trackChange);
+      expect(resolver.requests.last.sourceVideoDecodeFailed, isTrue);
     } finally {
       if (!gate.isCompleted) gate.complete();
     }
@@ -354,6 +360,7 @@ void main() {
     expect(resolver.resolves, 1);
     expect(resolver.requests.single.reason, ReplanReason.trackChange);
     expect(resolver.requests.single.audioStreamIndex, 3);
+    expect(resolver.requests.single.sourceVideoDecodeFailed, isFalse);
     expect(resolver.requests.single.position, const Duration(minutes: 20));
     expect(resolver.replannedFrom, ['https://example.test/session-1/plan-1']);
     expect(service.stops, isEmpty);

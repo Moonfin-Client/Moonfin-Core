@@ -2854,6 +2854,15 @@ class PlaybackManager implements AudioOwnable {
       // it finishes as a normal start and reports a start for a session whose
       // stop already went out.
       ++_playbackSessionToken;
+      // That startup, or a re-resolve's startup this recovery queues behind,
+      // returns as preempted. Mark the stream it would stop now, before the
+      // queue, when the recovery is going to replan its session instead.
+      final replanning = _currentResolution ?? _lastPlaybackResolution;
+      if (replanning != null &&
+          !replanning.isLocalMedia &&
+          _replannerFor(replanning) != null) {
+        _replannedResolutions[replanning] = true;
+      }
       try {
         await _reResolveAtCurrentPosition(
           forceTranscode: forceTranscode,
@@ -3454,6 +3463,9 @@ class PlaybackManager implements AudioOwnable {
               enableDirectPlay: enableDirectPlay,
               enableDirectStream: enableDirectStream && !originalFile,
               enableTranscoding: enableTranscoding && !originalFile,
+              sourceVideoDecodeFailed:
+                  _videoDecoderRecoveryAttemptedQueueItem != null &&
+                  identical(item, _videoDecoderRecoveryAttemptedQueueItem),
             ),
           );
           replanBase = replanned;
@@ -4015,10 +4027,11 @@ class PlaybackManager implements AudioOwnable {
       // Reset before the source opens, not after: web (and possibly
       // MediaKit) can emit playing/non-buffering from inside `open`, before
       // it returns, and a reset placed after would erase that first frame.
-      // Clear the re-resolve teardown gate here too so the new source's own
-      // video_decoder_failure events surface while late errors from the old
-      // player during resolve/replan stayed suppressed.
-      _reResolveStoppingOldPlayer = false;
+      // A re-resolve's reopen also lifts its teardown gate here, so the new
+      // source's own video_decoder_failure events surface while the old
+      // player's late errors stayed suppressed through the resolve/replan.
+      // Only the reopen: another startup still running doesn't own the gate.
+      if (reopening) _reResolveStoppingOldPlayer = false;
       _liveFrameSeenSinceOpen = false;
       _liveResumedInPlace = false;
       await _backend!.play(

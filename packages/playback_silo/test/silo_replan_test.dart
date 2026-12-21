@@ -280,8 +280,8 @@ void main() {
   });
 
   test(
-    'a forced-transcode failure replan disables original and progressive and '
-    'drops the failing non-h264 video codec',
+    'a replan after a video decode failure disables original and progressive '
+    'and drops the failing non-h264 video codec',
     () async {
       final s = await _started(_reanchored());
       final current = StreamResolutionResult(
@@ -303,6 +303,7 @@ void main() {
           deviceProfile: _profile,
           enableDirectPlay: false,
           enableDirectStream: false,
+          sourceVideoDecodeFailed: true,
         ),
       );
       final body = s.server.bodies(_replanPath).single;
@@ -357,6 +358,49 @@ void main() {
       expect(siloSchemaErrors('PlaybackReplanBody', body), isEmpty);
       final caps = body['client_capabilities'] as Map;
       expect(caps['codecs_audio'], isNot(contains('eac3')));
+    },
+  );
+
+  test(
+    'a replan with direct stream off but no decode failure keeps progressive '
+    'and the source video codec',
+    () async {
+      // A DLNA cast with a track pick, or audio recovery: the server should
+      // still be free to remux the video.
+      final s = await _started(_reanchored());
+      final current = StreamResolutionResult(
+        streamUrl: s.stream.streamUrl,
+        mediaSourceId: s.stream.mediaSourceId,
+        playSessionId: s.stream.playSessionId,
+        playMethod: StreamPlayMethod.directPlay,
+        mediaStreams: const [
+          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+          {'Type': 'Audio', 'Index': 1, 'Codec': 'aac'},
+        ],
+      );
+      await s.resolver.replan(
+        _item,
+        current,
+        ReplanRequest(
+          reason: ReplanReason.failure,
+          position: Duration.zero,
+          deviceProfile: _profile,
+          enableDirectPlay: false,
+          enableDirectStream: false,
+        ),
+      );
+      final body = s.server.bodies(_replanPath).single;
+      final deliveries =
+          (body['client_playback_context'] as Map)['deliveries'] as Map;
+      expect(
+        (deliveries['progressive'] as Map)['supported_on_device'],
+        isNot(isFalse),
+      );
+      expect((deliveries['hls'] as Map)['video_codecs'], contains('hevc'));
+      expect(
+        (body['client_capabilities'] as Map)['codecs_video'],
+        contains('hevc'),
+      );
     },
   );
 }

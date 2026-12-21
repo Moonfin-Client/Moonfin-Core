@@ -29,6 +29,7 @@ class ReplanRequest {
     this.enableDirectPlay = true,
     this.enableDirectStream = true,
     this.enableTranscoding = true,
+    this.sourceVideoDecodeFailed = false,
   });
 
   final ReplanReason reason;
@@ -46,6 +47,12 @@ class ReplanRequest {
   final bool enableDirectPlay;
   final bool enableDirectStream;
   final bool enableTranscoding;
+
+  /// The device failed to decode this item's video, so the new stream should
+  /// re-encode it: neither the original file nor a copy of the same video
+  /// codec. Holds for every later replan of the item too, so a track change
+  /// doesn't hand the failing codec back.
+  final bool sourceVideoDecodeFailed;
 }
 
 /// A [MediaStreamResolver] that can move a server's playback session to a
