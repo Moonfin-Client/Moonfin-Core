@@ -1336,7 +1336,9 @@ class HomeRowListState extends State<HomeRowList>
         : (previewAudioEnabled ? _previewAudioLevel : 0.0);
 
     if (_previewUsingMedia3) {
-      unawaited(_media3PreviewBackend!.setVolume(previewVolume));
+      if (_media3PreviewBackend!.canPlayPreview) {
+        unawaited(_media3PreviewBackend.setVolume(previewVolume));
+      }
       return;
     }
 
@@ -2010,7 +2012,7 @@ class HomeRowListState extends State<HomeRowList>
       _previewPlayer?.stop();
     }
     if (_previewUsingMedia3) {
-      await _media3PreviewBackend!.stop();
+      await _media3PreviewBackend!.stop(previewOnly: true);
       _previewUsingMedia3 = false;
     }
     if (_previewUsingAppleTv) {
@@ -2071,7 +2073,12 @@ class HomeRowListState extends State<HomeRowList>
         return;
       }
 
-      // Set the key to trigger the video widget once arbiter finishes aquire.
+      if (useMedia3 && !_media3PreviewBackend!.canPlayPreview) {
+        _finishSharedPreview();
+        return;
+      }
+
+      // Mount the preview only after acquiring audio.
       _activePreviewKey = previewKey;
       _pendingPreviewKey = null;
       _previewReady = false;
@@ -2093,7 +2100,7 @@ class HomeRowListState extends State<HomeRowList>
             })
             .timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
-          await _media3PreviewBackend.stop();
+          await _media3PreviewBackend.stop(previewOnly: true);
           return;
         }
       } else if (PlatformDetection.useApplePreviewPlayer) {

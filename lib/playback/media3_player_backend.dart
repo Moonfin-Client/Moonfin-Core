@@ -176,6 +176,11 @@ class Media3PlayerBackend extends PlayerBackend
   bool _isBuffering = false;
   double _playbackSpeed = 1.0;
   int _sourceGeneration = 0;
+  bool _mainSourceActive = false;
+
+  // A paused or opening source still owns the shared Android player.
+  bool get canPlayPreview => !_disposed && !_mainSourceActive;
+
   double _openingSpeed = 1.0;
   Duration? _liveEdge;
   double _volume = 100.0;
@@ -1367,6 +1372,9 @@ class Media3PlayerBackend extends PlayerBackend
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (_disposed || url.isEmpty) return;
+    final isPreview = payload['preview'] == true;
+    if (isPreview && !canPlayPreview) return;
+    _mainSourceActive = !isPreview;
 
     _setSubtitleLoading(false);
     _currentUrl = url;
@@ -1381,7 +1389,6 @@ class Media3PlayerBackend extends PlayerBackend
           )
         : <String, String>{};
 
-    final isPreview = payload['preview'] == true;
     // A state tick during setSource can still report the previous speed.
     final generation = ++_sourceGeneration;
     _openingSpeed =
@@ -1554,6 +1561,7 @@ class Media3PlayerBackend extends PlayerBackend
     await _invoke<void>('setSubtitleRendererMode', {
       'mode': _modeToWire(_requestedSubtitleRendererMode),
     });
+    if (_disposed || generation != _sourceGeneration) return;
     if (autoPlay) {
       await _invoke<void>('play');
     }
@@ -1607,10 +1615,11 @@ class Media3PlayerBackend extends PlayerBackend
   }
 
   @override
-  Future<void> stop() => _teardown('stop');
+  Future<void> stop({bool previewOnly = false}) =>
+      _teardown('stop', previewOnly: previewOnly);
 
   Future<void> release({bool previewOnly = false}) =>
-      _teardown('release', previewOnly ? const {'previewOnly': true} : null);
+      _teardown('release', previewOnly: previewOnly);
 
   Future<void> appPaused() async {
     await _invoke<void>('appPaused');
@@ -1620,8 +1629,10 @@ class Media3PlayerBackend extends PlayerBackend
     await _invoke<void>('appResumed');
   }
 
-  Future<void> _teardown(String command, [Map<String, Object?>? arguments]) async {
-    _sourceGeneration++;
+  Future<void> _teardown(String command, {required bool previewOnly}) async {
+    if (previewOnly && !canPlayPreview) return;
+    _mainSourceActive = false;
+    final generation = ++_sourceGeneration;
     _setSubtitleLoading(false);
     // The watchdogs guard a single item's bring-up, so stopping has to stop
     // the timer too or it keeps warning about a player that was told to stop.
@@ -1630,7 +1641,8 @@ class Media3PlayerBackend extends PlayerBackend
     _loadRequestedAtMs = 0;
     // Ticks between this stop and the next load still carry this position.
     _previousItemPosition = _position;
-    await _invoke<void>(command, arguments);
+    await _invoke<void>(command, previewOnly ? const {'previewOnly': true} : null);
+    if (_disposed || generation != _sourceGeneration) return;
     if (_isPlaying) {
       _isPlaying = false;
       _playingStream.add(false);

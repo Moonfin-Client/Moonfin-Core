@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/aether_backend.dart';
@@ -90,6 +92,66 @@ void main() {
             hasLength(1),
           );
         }
+      },
+    );
+  }
+
+  for (final previewFirst in [false, true]) {
+    test(
+      'Media3 keeps the main load when preview starts ${previewFirst ? "first" : "last"}',
+      () async {
+        final prefs = await testPrefs();
+        final calls = <MethodCall>[];
+        final entered = Completer<void>();
+        final proceed = Completer<void>();
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        const control = MethodChannel('moonfin/media3_video_control');
+        const events = MethodChannel('moonfin/media3_video_events');
+        messenger.setMockMethodCallHandler(control, (call) async {
+          calls.add(call);
+          if (call.method == 'setDecoderPreferences' && !entered.isCompleted) {
+            entered.complete();
+            await proceed.future;
+          }
+          return null;
+        });
+        messenger.setMockMethodCallHandler(events, (_) async => null);
+        final backend = Media3PlayerBackend(prefs);
+        addTearDown(() {
+          if (!proceed.isCompleted) proceed.complete();
+          backend.dispose();
+          prefs.dispose();
+          messenger.setMockMethodCallHandler(control, null);
+          messenger.setMockMethodCallHandler(events, null);
+        });
+
+        const movie = {
+          'url': 'https://server/movie',
+          'initialPlaybackSpeed': 2.0,
+          'autoPlay': false,
+        };
+        const preview = {'url': 'https://server/preview', 'preview': true};
+        final first = backend.play(previewFirst ? preview : movie);
+        await entered.future;
+        await backend.play(previewFirst ? movie : preview);
+        await backend.release(previewOnly: true);
+        await backend.stop(previewOnly: true);
+        proceed.complete();
+        await first;
+
+        final sources = calls.where((call) => call.method == 'setSource');
+        expect(sources, hasLength(1));
+        expect((sources.single.arguments as Map)['url'], movie['url']);
+        expect((sources.single.arguments as Map)['speed'], 2.0);
+        expect(calls.where((call) => call.method == 'play'), isEmpty);
+        expect(calls.where((call) => call.method == 'release'), isEmpty);
+        expect(calls.where((call) => call.method == 'stop'), isEmpty);
+        expect(backend.canPlayPreview, isFalse);
+        await backend.stop();
+        expect(backend.canPlayPreview, isTrue);
+        await backend.play(preview);
+        expect((sources.last.arguments as Map)['speed'], 1.0);
       },
     );
   }
