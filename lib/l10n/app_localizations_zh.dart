@@ -12386,7 +12386,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPlaybackEnginePrismaticDescription =>
-      'Let the Prismatic Engine play video files, on this device or straight from a server. HDR and Dolby Vision are shown as SDR for now. Everything else keeps using the current player. Changes apply to the next playback session.';
+      'Play video with the Prismatic Engine, including HDR and Dolby Vision. Changes apply to the next playback session.';
 
   @override
   String get settingsRedetectDisplay => '重新检测显示设备';
