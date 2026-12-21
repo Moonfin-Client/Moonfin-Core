@@ -8,6 +8,7 @@ import 'package:moonfin/util/game_transfer_pak.dart';
 import 'package:server_core/server_core.dart';
 
 class _FakeGamesApi extends GamesApi {
+  List<GameLibrary> libraries = const [];
   final Map<String, List<GameSystem>> systemsByLibrary = {};
   final Map<(String, String?), List<GameSummary>> gamesBySystem = {};
   final Map<(String, String), List<int>> saves = {};
@@ -15,7 +16,7 @@ class _FakeGamesApi extends GamesApi {
   Completer<void>? putSaveGate;
 
   @override
-  Future<List<GameLibrary>> getLibraries() async => const [];
+  Future<List<GameLibrary>> getLibraries() async => libraries;
 
   @override
   Future<List<GameSystem>> getSystems(String libraryId) async =>
@@ -318,6 +319,40 @@ void main() {
         'mario-land',
         'zelda',
       ]);
+    });
+
+    test('discovers compatible cartridges across separate game libraries and preserves libraryId', () async {
+      final games = _FakeGamesApi();
+      games.libraries = const [
+        GameLibrary(id: 'lib-n64', name: 'N64'),
+        GameLibrary(id: 'lib-gb', name: 'Handhelds'),
+      ];
+      games.systemsByLibrary['lib-n64'] = const [
+        GameSystem(id: 'n64', name: 'Nintendo 64', core: 'n64', gameCount: 1),
+      ];
+      games.systemsByLibrary['lib-gb'] = const [
+        GameSystem(id: 'gb', name: 'Game Boy', core: 'gb', gameCount: 1),
+      ];
+      games.gamesBySystem[('lib-gb', 'gb')] = const [
+        GameSummary(
+          id: 'blue-other-lib',
+          title: 'Pokemon Blue',
+          system: 'Game Boy',
+          core: 'gb',
+          fileName: 'Pokemon Blue.gb',
+        ),
+      ];
+
+      final candidates =
+          await TransferPakStore.listCompatibleCartridgeCandidates(
+            games,
+            'lib-n64',
+            n64Title: 'Pokémon Stadium',
+          );
+
+      expect(candidates, hasLength(1));
+      expect(candidates.single.libraryId, 'lib-gb');
+      expect(candidates.single.game.id, 'blue-other-lib');
     });
   });
 

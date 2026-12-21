@@ -52,8 +52,8 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
   final TextEditingController _searchController = TextEditingController();
   bool _loading = true;
   String? _error;
-  List<GameSummary> _allCartridges = const [];
-  List<GameSummary> _compatibleCartridges = const [];
+  List<TransferPakCartridgeCandidate> _allCartridges = const [];
+  List<TransferPakCartridgeCandidate> _compatibleCartridges = const [];
   bool _showAllCartridges = false;
   String _query = '';
 
@@ -81,7 +81,7 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
       _error = null;
     });
     try {
-      final all = await TransferPakStore.listCompatibleCartridges(
+      final all = await TransferPakStore.listCompatibleCartridgeCandidates(
         widget.gamesApi,
         widget.libraryId,
         n64Title: widget.n64GameTitle,
@@ -91,19 +91,19 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
       if (!mounted) return;
       final compatible = all
           .where(
-            (g) => isCompatibleTransferPakCartridge(
+            (c) => isCompatibleTransferPakCartridge(
               n64Title: widget.n64GameTitle,
               n64FileName: widget.n64FileName,
-              cartridgeTitle: g.title,
-              cartridgeFileName: g.fileName,
+              cartridgeTitle: c.game.title,
+              cartridgeFileName: c.game.fileName,
             ),
           )
           .toList(growable: false);
       final currentId = widget.currentPairing?.gameId;
       final currentHidden =
           currentId != null &&
-          all.any((g) => g.id == currentId) &&
-          !compatible.any((g) => g.id == currentId);
+          all.any((c) => c.game.id == currentId) &&
+          !compatible.any((c) => c.game.id == currentId);
       setState(() {
         _allCartridges = all;
         _compatibleCartridges = compatible;
@@ -115,27 +115,27 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Could not load Game Boy games from this library.';
+        _error = 'Could not load Game Boy games from your libraries.';
       });
     }
   }
 
-  List<GameSummary> get _activeCartridges =>
+  List<TransferPakCartridgeCandidate> get _activeCartridges =>
       _showAllCartridges ? _allCartridges : _compatibleCartridges;
 
   bool get _hasFilteredOutCartridges =>
       _allCartridges.length > _compatibleCartridges.length;
 
-  List<GameSummary> get _filteredCartridges {
+  List<TransferPakCartridgeCandidate> get _filteredCartridges {
     final base = _activeCartridges;
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return base;
     return base
         .where(
-          (g) =>
-              g.title.toLowerCase().contains(q) ||
-              g.fileName.toLowerCase().contains(q) ||
-              g.system.toLowerCase().contains(q),
+          (c) =>
+              c.game.title.toLowerCase().contains(q) ||
+              c.game.fileName.toLowerCase().contains(q) ||
+              c.game.system.toLowerCase().contains(q),
         )
         .toList(growable: false);
   }
@@ -154,11 +154,12 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
         !_saveAvailability.containsKey(currentId)) {
       candidates.add(currentId);
     }
-    for (final game in _filteredCartridges) {
+    for (final candidate in _filteredCartridges) {
       if (candidates.length >= _maxSaveProbes) break;
-      if (!_saveAvailability.containsKey(game.id) &&
-          !candidates.contains(game.id)) {
-        candidates.add(game.id);
+      final gameId = candidate.game.id;
+      if (!_saveAvailability.containsKey(gameId) &&
+          !candidates.contains(gameId)) {
+        candidates.add(gameId);
       }
     }
     for (final gameId in candidates) {
@@ -317,22 +318,24 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
                             ),
                           )
                         else
-                          for (final game in filtered)
+                          for (final candidate in filtered)
                             _TransferPakOptionRow(
-                              key: ValueKey('transferPakCart_${game.id}'),
-                              label: gameHeadlineTitle(
-                                game.title,
-                                game.fileName,
+                              key: ValueKey(
+                                'transferPakCart_${candidate.game.id}',
                               ),
-                              subtitle: game.system,
-                              hasSave: _saveAvailability[game.id],
-                              selected: currentId == game.id,
+                              label: gameHeadlineTitle(
+                                candidate.game.title,
+                                candidate.game.fileName,
+                              ),
+                              subtitle: candidate.game.system,
+                              hasSave: _saveAvailability[candidate.game.id],
+                              selected: currentId == candidate.game.id,
                               onTap: () => Navigator.pop(
                                 context,
                                 TransferPakPickerResult(
                                   TransferPakPairing.fromSummary(
-                                    widget.libraryId,
-                                    game,
+                                    candidate.libraryId,
+                                    candidate.game,
                                   ),
                                 ),
                               ),

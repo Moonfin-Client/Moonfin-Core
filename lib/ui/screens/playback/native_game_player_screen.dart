@@ -1325,16 +1325,22 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
 
     final gbRomFile = File(p.join(gbCacheDir.path, gbFileName));
     if (!await gbRomFile.exists()) {
+      final partFile = File('${gbRomFile.path}.part');
+      if (await partFile.exists()) {
+        await partFile.delete();
+      }
       await games.downloadRom(
         tpLibraryId,
         tpGameId,
-        gbRomFile.path,
+        partFile.path,
         onProgress: (received, total) {
           if (mounted && total > 0) {
             setState(() => _progress = received / total);
           }
         },
       );
+      if (!mounted) return null;
+      await partFile.rename(gbRomFile.path);
     }
     if (!mounted) return null;
 

@@ -396,6 +396,20 @@ String _normalizeTitle(String raw) {
 /// battery save can be inserted into an N64 Transfer Pak.
 bool isTransferPakCartridgeCore(String core) => core == 'gb';
 
+/// A Game Boy / Game Boy Color cartridge discovered in an accessible game
+/// library, preserving the library it lives in so N64 and Game Boy titles in
+/// separate libraries can still be paired.
+@immutable
+class TransferPakCartridgeCandidate {
+  const TransferPakCartridgeCandidate({
+    required this.libraryId,
+    required this.game,
+  });
+
+  final String libraryId;
+  final GameSummary game;
+}
+
 /// A Game Boy / Game Boy Color cartridge paired into Player 1's N64 Transfer
 /// Pak for a specific N64 game and the currently signed-in user.
 @immutable
@@ -510,8 +524,96 @@ class TransferPakStore {
         .timeout(_timeout);
   }
 
-  /// Lists Game Boy / Game Boy Color cartridges in [libraryId] eligible for
-  /// the Transfer Pak.
+  /// Lists Game Boy / Game Boy Color cartridges across accessible game
+  /// libraries (starting with [libraryId]) eligible for the Transfer Pak,
+  /// keeping each cartridge's own `libraryId` so users who split N64 and Game
+  /// Boy titles into separate libraries can pair them seamlessly.
+  static Future<List<TransferPakCartridgeCandidate>>
+  listCompatibleCartridgeCandidates(
+    GamesApi games,
+    String libraryId, {
+    String? n64Title,
+    String? n64FileName,
+    bool includeIncompatible = false,
+  }) async {
+    final libraryIds = <String>[libraryId];
+    try {
+      final libraries = await games.getLibraries().timeout(_timeout);
+      for (final lib in libraries) {
+        if (lib.id.isNotEmpty && !libraryIds.contains(lib.id)) {
+          libraryIds.add(lib.id);
+        }
+      }
+    } catch (_) {
+      // Fall back to the N64 game's own library if listing libraries fails.
+    }
+
+    final spec = _matchTransferPakSpec(n64Title ?? '', n64FileName ?? '');
+    final seenIds = <String>{};
+    final candidates = <TransferPakCartridgeCandidate>[];
+    for (final libId in libraryIds) {
+      final List<GameSystem> systems;
+      try {
+        systems = await games.getSystems(libId).timeout(_timeout);
+      } catch (_) {
+        if (libId == libraryId) rethrow;
+        continue;
+      }
+      final gbSystems = systems
+          .where((s) => isTransferPakCartridgeCore(s.core))
+          .toList(growable: false);
+      for (final system in gbSystems) {
+        final List<GameSummary> gamesInSystem;
+        try {
+          gamesInSystem = await games
+              .getGames(libId, system: system.id)
+              .timeout(_timeout);
+        } catch (_) {
+          if (libId == libraryId) rethrow;
+          continue;
+        }
+        for (final game in gamesInSystem) {
+          if (!isTransferPakCartridgeCore(game.core) || !seenIds.add(game.id)) {
+            continue;
+          }
+          if (!includeIncompatible &&
+              spec != null &&
+              !spec.matchesCartridge(
+                _normalizeTitle(game.title),
+                _normalizeTitle(game.fileName),
+              )) {
+            continue;
+          }
+          candidates.add(
+            TransferPakCartridgeCandidate(libraryId: libId, game: game),
+          );
+        }
+      }
+    }
+
+    candidates.sort((a, b) {
+      if (spec != null) {
+        final aPref = spec.isPreferredCartridge(
+          _normalizeTitle(a.game.title),
+          _normalizeTitle(a.game.fileName),
+        );
+        final bPref = spec.isPreferredCartridge(
+          _normalizeTitle(b.game.title),
+          _normalizeTitle(b.game.fileName),
+        );
+        if (aPref != bPref) return aPref ? -1 : 1;
+      }
+      final aName = (a.game.title.isNotEmpty ? a.game.title : a.game.fileName)
+          .toLowerCase();
+      final bName = (b.game.title.isNotEmpty ? b.game.title : b.game.fileName)
+          .toLowerCase();
+      return aName.compareTo(bName);
+    });
+    return candidates;
+  }
+
+  /// Lists Game Boy / Game Boy Color cartridges in [libraryId] (and any other
+  /// accessible libraries) eligible for the Transfer Pak.
   ///
   /// When [n64Title] or [n64FileName] identifies a Transfer Pak N64 title with
   /// specific companion cartridges (for example Pokémon Stadium accepting Gen 1
@@ -526,52 +628,14 @@ class TransferPakStore {
     String? n64FileName,
     bool includeIncompatible = false,
   }) async {
-    final systems = await games.getSystems(libraryId).timeout(_timeout);
-    final gbSystems = systems
-        .where((s) => isTransferPakCartridgeCore(s.core))
-        .toList(growable: false);
-    if (gbSystems.isEmpty) return const [];
-
-    final spec = _matchTransferPakSpec(n64Title ?? '', n64FileName ?? '');
-    final seenIds = <String>{};
-    final cartridges = <GameSummary>[];
-    for (final system in gbSystems) {
-      final gamesInSystem = await games
-          .getGames(libraryId, system: system.id)
-          .timeout(_timeout);
-      for (final game in gamesInSystem) {
-        if (!isTransferPakCartridgeCore(game.core) || !seenIds.add(game.id)) {
-          continue;
-        }
-        if (!includeIncompatible &&
-            spec != null &&
-            !spec.matchesCartridge(
-              _normalizeTitle(game.title),
-              _normalizeTitle(game.fileName),
-            )) {
-          continue;
-        }
-        cartridges.add(game);
-      }
-    }
-
-    cartridges.sort((a, b) {
-      if (spec != null) {
-        final aPref = spec.isPreferredCartridge(
-          _normalizeTitle(a.title),
-          _normalizeTitle(a.fileName),
-        );
-        final bPref = spec.isPreferredCartridge(
-          _normalizeTitle(b.title),
-          _normalizeTitle(b.fileName),
-        );
-        if (aPref != bPref) return aPref ? -1 : 1;
-      }
-      final aName = (a.title.isNotEmpty ? a.title : a.fileName).toLowerCase();
-      final bName = (b.title.isNotEmpty ? b.title : b.fileName).toLowerCase();
-      return aName.compareTo(bName);
-    });
-    return cartridges;
+    final candidates = await listCompatibleCartridgeCandidates(
+      games,
+      libraryId,
+      n64Title: n64Title,
+      n64FileName: n64FileName,
+      includeIncompatible: includeIncompatible,
+    );
+    return candidates.map((c) => c.game).toList(growable: false);
   }
 
   /// Returns whether the currently authenticated user has a non-empty battery

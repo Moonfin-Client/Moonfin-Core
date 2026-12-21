@@ -94,6 +94,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   int _transferPakCheckGeneration = 0;
   int _transferPakEditGeneration = 0;
   bool _transferPakPairingReady = true;
+  bool _initialTransferPakLoadDone = true;
   Future<void>? _transferPakPairingLoadFuture;
   Future<void> _transferPakSaveQueue = Future<void>.value();
   bool _launching = false;
@@ -319,9 +320,11 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
         fileName: game.fileName,
       )) {
         _transferPakPairingReady = false;
+        _initialTransferPakLoadDone = false;
         _transferPakPairingLoadFuture = _loadTransferPak(games, game);
       } else {
         _transferPakPairingReady = true;
+        _initialTransferPakLoadDone = true;
         _transferPakPairingLoadFuture = null;
       }
       _loadRelated(games, game);
@@ -383,6 +386,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     final editGeneration = _transferPakEditGeneration;
     final pairing = await TransferPakStore.load(games, game.id);
     _transferPakPairingReady = true;
+    _initialTransferPakLoadDone = true;
     // Always record the server's initial pairing as the rollback baseline
     // unless a user edit has already committed, so a failed early edit still
     // reverts to the real server pairing rather than null.
@@ -510,7 +514,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       _hasCommittedTransferPakEdit = true;
     } catch (e) {
       if (!_hasCommittedTransferPakEdit &&
-          !_transferPakPairingReady &&
+          !_initialTransferPakLoadDone &&
           _transferPakPairingLoadFuture != null) {
         await _transferPakPairingLoadFuture;
       }
