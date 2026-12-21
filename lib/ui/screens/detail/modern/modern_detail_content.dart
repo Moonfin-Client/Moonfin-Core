@@ -526,6 +526,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
     _builtForCardCopy = _vm.isCardCopy;
     _vm.addListener(_onViewModelChanged);
+    widget.onToggleNavbar?.call(true);
     _scrollController.addListener(_onScroll);
     // With Expanded Tabs off the tabs start collapsed on every platform and are
     // opened by clicking; Seasons always start expanded.

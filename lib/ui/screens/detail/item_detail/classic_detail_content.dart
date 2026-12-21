@@ -425,6 +425,7 @@ class _DetailContentState extends State<_DetailContent> {
       skipTraversal: true,
     );
     widget.prefs.addListener(_onPrefsChanged);
+    widget.onToggleNavbar?.call(true);
     _scrollController.addListener(_onScroll);
   }
 
