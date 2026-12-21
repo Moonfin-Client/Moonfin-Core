@@ -359,6 +359,9 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
           height: railHeight,
           child: ClipRect(
             clipper: const _HorizontalClip(),
+            clipBehavior: MinimalistRailInsets.spansWidth(context)
+                ? Clip.hardEdge
+                : Clip.none,
             child: ScrollEdgeArrows(
               controller: _railController,
               child: LockedFocusRow<AggregatedItem>(
@@ -516,6 +519,9 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
               height: railHeight,
               child: ClipRect(
                 clipper: const _HorizontalClip(),
+                clipBehavior: MinimalistRailInsets.spansWidth(context)
+                    ? Clip.hardEdge
+                    : Clip.none,
                 child: ScrollEdgeArrows(
                   controller: _railController,
                   child: LockedFocusRow<AggregatedItem>(

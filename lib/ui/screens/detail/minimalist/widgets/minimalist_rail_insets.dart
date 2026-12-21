@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../../util/platform_detection.dart';
+
 /// The room either side of the episode rail: the page's margin plus the side
 /// safe area. The rail spans the full width and keeps its cards inside this.
 class MinimalistRailInsets extends InheritedWidget {
@@ -16,6 +18,11 @@ class MinimalistRailInsets extends InheritedWidget {
           .dependOnInheritedWidgetOfExactType<MinimalistRailInsets>()
           ?.insets ??
       EdgeInsets.zero;
+
+  /// Whether the rail spans the screen's full width, with this room inside it.
+  static bool spansWidth(BuildContext context) =>
+      !PlatformDetection.isTV &&
+      context.getInheritedWidgetOfExactType<MinimalistRailInsets>() != null;
 
   @override
   bool updateShouldNotify(MinimalistRailInsets oldWidget) =>

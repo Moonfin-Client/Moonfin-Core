@@ -469,10 +469,10 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
           EdgeInsets.fromLTRB(hPad, 20, hPad, 32),
         );
         final spacing = 16.0 * desktopScale;
-        final minColumns =
-            _imageType == ImageType.banner && constraints.maxWidth < 600
-            ? 1
-            : 2;
+        final sideInset = padding.horizontal > hPad * 2;
+        final minColumns = _imageType == ImageType.banner
+            ? (constraints.maxWidth < 600 ? 1 : 2)
+            : (isMobile && !sideInset ? 1 : 2);
         final maxColumns = isMobile ? 4 : 8;
         final crossAxisCount =
             ((constraints.maxWidth - padding.horizontal + spacing) /
