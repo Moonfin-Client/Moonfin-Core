@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:server_core/server_core.dart';
 
 import 'game_cores.dart';
+import 'game_sram_sync.dart';
 import 'game_storage.dart';
 
 /// Libretro subsystem identifier exposed by `mupen64plus_next` for the N64
@@ -632,21 +633,10 @@ class TransferPakRamSync {
 
   static const _timeout = Duration(seconds: 10);
 
-  /// Tracks in-flight [finishFromFile] uploads per Game Boy game ID so an
-  /// immediate follow-up launch of the paired Game Boy title (or another
-  /// Transfer Pak session) waits for the upload to settle before reading
-  /// Moonbase `sram`.
-  static final Map<String, Future<void>> _pendingFinishes =
-      <String, Future<void>>{};
-
-  /// Waits for any in-flight Transfer Pak save upload for [gbGameId] to settle.
-  static Future<void> waitForPendingSync(String gbGameId) async {
-    final pending = _pendingFinishes[gbGameId];
-    if (pending == null) return;
-    try {
-      await pending;
-    } catch (_) {}
-  }
+  /// Waits for any in-flight SRAM upload (from either a Transfer Pak exit or a
+  /// direct Game Boy session exit) for [gbGameId] to settle.
+  static Future<void> waitForPendingSync(String gbGameId) =>
+      GameSramSync.waitForPendingSync(gbGameId);
 
   final GamesApi _games;
   final String _gbGameId;
@@ -655,25 +645,48 @@ class TransferPakRamSync {
   final File file;
   final File _synced;
 
+  /// Backup path written if an offline Transfer Pak edit conflicts with a
+  /// newer save already uploaded to the server from another session.
+  File get conflictBackupFile => File('${file.path}.conflict');
+
   /// Prepares [file] before launching the N64 core.
   ///
-  /// Uploads any unsynced local Transfer Pak progress belonging to this user
-  /// first; otherwise pulls the current user's latest Game Boy battery save
-  /// from Moonbase (`kind: 'sram'`). Returns true when a non-empty battery
-  /// save is present on disk at [file].
+  /// Waits for any pending upload for [_gbGameId] (including direct Game Boy
+  /// exits), then pulls the current user's latest Game Boy battery save from
+  /// Moonbase (`kind: 'sram'`). Unsynced local Transfer Pak progress is only
+  /// retried automatically when the server still matches [_synced] (the base
+  /// revision those edits came from); if the server has moved ahead, the
+  /// offline copy is preserved at [conflictBackupFile] and the newer server
+  /// save is loaded so newer progress is never overwritten silently.
   Future<bool> prepare() async {
-    await waitForPendingSync(_gbGameId);
+    await GameSramSync.waitForPendingSync(_gbGameId);
     try {
-      if (await file.exists()) {
-        final local = await file.readAsBytes();
-        if (local.isNotEmpty && !await _matches(_synced, local)) {
-          await _upload(local);
-          return true;
-        }
-      }
+      final hasLocal = await file.exists();
+      final local = hasLocal ? await file.readAsBytes() : const <int>[];
+      final hasUnsyncedLocal =
+          local.isNotEmpty && !await _matches(_synced, local);
+
       final remote = await _games
           .getSave(_gbGameId, kind: 'sram')
           .timeout(_timeout);
+
+      if (hasUnsyncedLocal) {
+        final serverAtBase =
+            remote == null || remote.isEmpty || await _matches(_synced, remote);
+        if (serverAtBase) {
+          await _upload(local);
+          return true;
+        }
+        // Server already advanced (e.g. direct Game Boy session synced newer
+        // progress while this Transfer Pak edit was offline). Keep a backup
+        // of the offline copy and load the newer server save instead of
+        // clobbering it.
+        await conflictBackupFile.writeAsBytes(local, flush: true);
+        await file.writeAsBytes(remote, flush: true);
+        await _synced.writeAsBytes(remote, flush: true);
+        return true;
+      }
+
       if (remote != null && remote.isNotEmpty) {
         await file.writeAsBytes(remote, flush: true);
         await _synced.writeAsBytes(remote, flush: true);
@@ -703,34 +716,36 @@ class TransferPakRamSync {
   /// `.srm` is refreshed too so launching the Game Boy title next on this
   /// device sees the updated save immediately.
   Future<void> finishFromFile({Directory? sharedSaveDir}) {
-    final previous = _pendingFinishes[_gbGameId];
-    late final Future<void> run;
-    run = () async {
-      if (previous != null) {
-        try {
-          await previous;
-        } catch (_) {}
+    try {
+      if (!file.existsSync()) return Future<void>.value();
+      final bytes = file.readAsBytesSync();
+      if (bytes.isEmpty) return Future<void>.value();
+      final previousSynced = _synced.existsSync()
+          ? _synced.readAsBytesSync()
+          : null;
+      if (previousSynced != null && listEquals(previousSynced, bytes)) {
+        return Future<void>.value();
       }
-      await _finishFromFileImpl(sharedSaveDir: sharedSaveDir);
-    }();
-    _pendingFinishes[_gbGameId] = run;
-    run.whenComplete(() {
-      if (identical(_pendingFinishes[_gbGameId], run)) {
-        _pendingFinishes.remove(_gbGameId);
-      }
-    });
-    return run;
+      return GameSramSync.trackPendingSync(
+        _gbGameId,
+        () => _uploadAndMirror(
+          bytes,
+          previousSynced: previousSynced,
+          sharedSaveDir: sharedSaveDir,
+        ),
+      );
+    } catch (e) {
+      debugPrint('[TransferPakRamSync] $_gbGameId finish failed: $e');
+      return Future<void>.value();
+    }
   }
 
-  Future<void> _finishFromFileImpl({Directory? sharedSaveDir}) async {
+  Future<void> _uploadAndMirror(
+    List<int> bytes, {
+    required List<int>? previousSynced,
+    Directory? sharedSaveDir,
+  }) async {
     try {
-      if (!await file.exists()) return;
-      final bytes = await file.readAsBytes();
-      if (bytes.isEmpty) return;
-      final previousSynced = await _synced.exists()
-          ? await _synced.readAsBytes()
-          : null;
-      if (previousSynced != null && listEquals(previousSynced, bytes)) return;
       final uploaded = await _upload(bytes);
       if (uploaded && sharedSaveDir != null && previousSynced != null) {
         await _mirrorIfOwned(sharedSaveDir, previousSynced, bytes);

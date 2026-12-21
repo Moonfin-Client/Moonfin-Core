@@ -89,6 +89,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   bool _hardwareRenderingEnabled = true;
   TransferPakPairing? _transferPakPairing;
   TransferPakPairing? _committedTransferPakPairing;
+  bool _hasCommittedTransferPakEdit = false;
   _TransferPakSaveState _transferPakSaveState = _TransferPakSaveState.idle;
   int _transferPakCheckGeneration = 0;
   int _transferPakEditGeneration = 0;
@@ -382,12 +383,17 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
     final editGeneration = _transferPakEditGeneration;
     final pairing = await TransferPakStore.load(games, game.id);
     _transferPakPairingReady = true;
+    // Always record the server's initial pairing as the rollback baseline
+    // unless a user edit has already committed, so a failed early edit still
+    // reverts to the real server pairing rather than null.
+    if (!_hasCommittedTransferPakEdit) {
+      _committedTransferPakPairing = pairing;
+    }
     if (!mounted ||
         generation != _transferPakCheckGeneration ||
         editGeneration != _transferPakEditGeneration) {
       return;
     }
-    _committedTransferPakPairing = pairing;
     if (pairing == null) {
       setState(() {
         _transferPakPairing = null;
@@ -421,6 +427,7 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
   }
 
   Future<void> _selectTransferPak() async {
+    if (_launching) return;
     final game = _game;
     final games = _client.gamesApi;
     if (game == null ||
@@ -433,8 +440,30 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       return;
     }
     if (!_usesNativeBackend(game)) {
-      if (_canSwitchToNativeBackend(game)) {
+      if (_canSelectCore(game)) {
         await _selectCore();
+      } else if (_canSwitchToNativeBackend(game)) {
+        try {
+          final updated = await games.setGameBackendOverride(
+            widget.libraryId,
+            game.id,
+            backend: null,
+          );
+          if (updated != null && mounted) {
+            setState(() {
+              _game = updated;
+              _saveCheckGeneration++;
+              _saveReadiness = _SaveReadiness.checking;
+            });
+            unawaited(_loadSave(games, updated));
+          }
+        } catch (e) {
+          if (!mounted) return;
+          final detail = describeError(e, AppLocalizations.of(context));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not change player: $detail')),
+          );
+        }
       }
       return;
     }
@@ -478,7 +507,13 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
       await previousWrite;
       await TransferPakStore.save(games, game.id, nextPairing);
       _committedTransferPakPairing = nextPairing;
+      _hasCommittedTransferPakEdit = true;
     } catch (e) {
+      if (!_hasCommittedTransferPakEdit &&
+          !_transferPakPairingReady &&
+          _transferPakPairingLoadFuture != null) {
+        await _transferPakPairingLoadFuture;
+      }
       if (mounted && editGeneration == _transferPakEditGeneration) {
         final fallback = _committedTransferPakPairing;
         final reusePreviousState =
@@ -556,7 +591,11 @@ class _GameDetailScreenState extends State<GameDetailScreen> with RouteAware {
         if (!_transferPakPairingReady && loadFuture != null) {
           await loadFuture;
         }
-        await _transferPakSaveQueue;
+        while (true) {
+          final pendingQueue = _transferPakSaveQueue;
+          await pendingQueue;
+          if (identical(_transferPakSaveQueue, pendingQueue)) break;
+        }
         if (!mounted) return;
       }
       final game = _game;
@@ -2709,14 +2748,15 @@ bool _usesEmulatorJsOverride(GameDetail game) =>
 bool _usesNativeBackend(GameDetail game) =>
     !_usesEmulatorJsOverride(game) && usesNativeGameBackendFor(game.core);
 
-/// Whether the per-game player picker can actually switch [game] back to its
-/// native libretro backend. When the global native-emulator preference is off,
-/// clearing the per-game EmulatorJS override still leaves the game on
-/// EmulatorJS, so Transfer Pak guides the user to Settings instead.
+/// Whether the Transfer Pak card can switch [game] back to its native libretro
+/// backend (either via the player picker or by clearing the per-game
+/// EmulatorJS override directly). When the global native-emulator preference
+/// is off, clearing the override still leaves the game on EmulatorJS, so the
+/// card guides the user to Settings instead.
 bool _canSwitchToNativeBackend(GameDetail game) =>
     _usesEmulatorJsOverride(game) &&
     usesNativeGameBackendFor(game.core) &&
-    _canSelectCore(game);
+    (_canSelectCore(game) || game.supportsBackendOverrides);
 
 /// Hidden when there is only one supported per-game player/core outcome. A
 /// backend choice and an arcade-core choice are separate capabilities: normal

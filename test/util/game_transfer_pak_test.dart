@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/util/game_sram_sync.dart';
 import 'package:moonfin/util/game_transfer_pak.dart';
 import 'package:server_core/server_core.dart';
 
@@ -436,6 +437,73 @@ void main() {
       await Future.wait([finishFuture, waitFuture]);
       expect(waited, isTrue);
       expect(games.saves[('pkmn-blue', 'sram')], updatedBytes);
+    });
+
+    test('prepare waits for a pending direct GameSramSync upload before downloading', () async {
+      final games = _FakeGamesApi();
+      final userDir = await Directory('${tempDir.path}/userCross').create();
+      final sharedSaveDir = await Directory('${tempDir.path}/savesCross').create();
+      final oldBytes = utf8.encode('PKMN-BLUE-V1');
+      final freshBytes = utf8.encode('PKMN-BLUE-V2-DIRECT-GB');
+      games.saves[('pkmn-blue', 'sram')] = oldBytes;
+
+      final gbSync = GameSramSync(games, 'pkmn-blue', sharedSaveDir);
+      await gbSync.file.writeAsBytes(freshBytes);
+
+      final gate = Completer<void>();
+      games.putSaveGate = gate;
+      final gbFinish = gbSync.finishFromFile();
+
+      final tpSync = TransferPakRamSync(games, 'pkmn-blue', userDir);
+      var tpPrepared = false;
+      final tpPrepareFuture = tpSync.prepare().then((ok) {
+        tpPrepared = ok;
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(tpPrepared, isFalse);
+
+      gate.complete();
+      await Future.wait([gbFinish, tpPrepareFuture]);
+      expect(tpPrepared, isTrue);
+      expect(await tpSync.file.readAsBytes(), freshBytes);
+    });
+
+    test('offline retry uploads when server is still at base, but backs up conflict if server moved ahead', () async {
+      final games = _FakeGamesApi();
+      final userDir = await Directory('${tempDir.path}/userConflict').create();
+      final v1 = utf8.encode('PKMN-BLUE-V1');
+      final v2Offline = utf8.encode('PKMN-BLUE-V2-OFFLINE-TP');
+      final v3Server = utf8.encode('PKMN-BLUE-V3-NEWER-DIRECT');
+
+      games.saves[('pkmn-blue', 'sram')] = v1;
+      final sync = TransferPakRamSync(games, 'pkmn-blue', userDir);
+      expect(await sync.prepare(), isTrue);
+
+      // Simulate offline Transfer Pak exit: local .sav has v2Offline, .synced is v1.
+      games.failPutSave = true;
+      await sync.file.writeAsBytes(v2Offline);
+      await sync.finishFromFile();
+      expect(games.saves[('pkmn-blue', 'sram')], v1);
+
+      // Case A: Server moved ahead to v3Server while offline -> do NOT clobber v3Server.
+      games.failPutSave = false;
+      games.saves[('pkmn-blue', 'sram')] = v3Server;
+      expect(await sync.prepare(), isTrue);
+      expect(games.saves[('pkmn-blue', 'sram')], v3Server);
+      expect(await sync.file.readAsBytes(), v3Server);
+      expect(await sync.conflictBackupFile.readAsBytes(), v2Offline);
+
+      // Case B: Server still matches base (v3Server) on next offline edit -> retry uploads cleanly.
+      final v4Offline = utf8.encode('PKMN-BLUE-V4-OFFLINE-TP');
+      games.failPutSave = true;
+      await sync.file.writeAsBytes(v4Offline);
+      await sync.finishFromFile();
+      expect(games.saves[('pkmn-blue', 'sram')], v3Server);
+
+      games.failPutSave = false;
+      expect(await sync.prepare(), isTrue);
+      expect(games.saves[('pkmn-blue', 'sram')], v4Offline);
+      expect(await sync.file.readAsBytes(), v4Offline);
     });
   });
 }

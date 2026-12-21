@@ -273,64 +273,72 @@ class _TransferPakPickerDialogState extends State<TransferPakPickerDialog> {
                 ),
               )
             else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 340),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _TransferPakOptionRow(
-                        key: const ValueKey('transferPakNone'),
-                        label: 'None (Unplugged)',
-                        subtitle: 'Use standard Controller Pak setting',
-                        selected: currentId == null,
-                        onTap: () => Navigator.pop(
-                          context,
-                          const TransferPakPickerResult.unplugged(),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 340),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _TransferPakOptionRow(
+                          key: const ValueKey('transferPakNone'),
+                          label: 'None (Unplugged)',
+                          subtitle: 'Use standard Controller Pak setting',
+                          selected: currentId == null,
+                          onTap: () => Navigator.pop(
+                            context,
+                            const TransferPakPickerResult.unplugged(),
+                          ),
                         ),
-                      ),
-                      if (active.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
-                          child: Text(
-                            _allCartridges.isEmpty
-                                ? 'No Game Boy or Game Boy Color games were found in this library.'
-                                : compatibilityHint != null
-                                ? 'No compatible cartridges ($compatibilityHint) were found in this library.'
-                                : 'No compatible cartridges were found in this library.',
-                            style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 13,
+                        if (active.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+                            child: Text(
+                              _allCartridges.isEmpty
+                                  ? 'No Game Boy or Game Boy Color games were found in this library.'
+                                  : compatibilityHint != null
+                                  ? 'No compatible cartridges ($compatibilityHint) were found in this library.'
+                                  : 'No compatible cartridges were found in this library.',
+                              style: const TextStyle(
+                                color: Colors.white54,
+                                fontSize: 13,
+                              ),
                             ),
-                          ),
-                        )
-                      else if (filtered.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(8, 16, 8, 8),
-                          child: Text(
-                            'No cartridges match your filter.',
-                            style: TextStyle(color: Colors.white54, fontSize: 13),
-                          ),
-                        )
-                      else
-                        for (final game in filtered)
-                          _TransferPakOptionRow(
-                            key: ValueKey('transferPakCart_${game.id}'),
-                            label: gameHeadlineTitle(game.title, game.fileName),
-                            subtitle: game.system,
-                            hasSave: _saveAvailability[game.id],
-                            selected: currentId == game.id,
-                            onTap: () => Navigator.pop(
-                              context,
-                              TransferPakPickerResult(
-                                TransferPakPairing.fromSummary(
-                                  widget.libraryId,
-                                  game,
+                          )
+                        else if (filtered.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(8, 16, 8, 8),
+                            child: Text(
+                              'No cartridges match your filter.',
+                              style: TextStyle(
+                                color: Colors.white54,
+                                fontSize: 13,
+                              ),
+                            ),
+                          )
+                        else
+                          for (final game in filtered)
+                            _TransferPakOptionRow(
+                              key: ValueKey('transferPakCart_${game.id}'),
+                              label: gameHeadlineTitle(
+                                game.title,
+                                game.fileName,
+                              ),
+                              subtitle: game.system,
+                              hasSave: _saveAvailability[game.id],
+                              selected: currentId == game.id,
+                              onTap: () => Navigator.pop(
+                                context,
+                                TransferPakPickerResult(
+                                  TransferPakPairing.fromSummary(
+                                    widget.libraryId,
+                                    game,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

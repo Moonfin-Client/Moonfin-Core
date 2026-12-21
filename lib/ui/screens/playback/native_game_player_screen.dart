@@ -1147,10 +1147,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         return;
       }
 
-      // Wait for any in-flight Transfer Pak write-back for this Game Boy game
-      // before reading Moonbase SRAM, so an immediate relaunch sees the fresh save.
-      await TransferPakRamSync.waitForPendingSync(widget.gameId);
-      // The core reads its battery save file only at load.
+      // The core reads its battery save file only at load. GameSramSync.prepare
+      // awaits any pending Transfer Pak or direct-session upload for widget.gameId.
       _saveDir = saveDir;
       final sram = GameSramSync(games, widget.gameId, saveDir);
       await sram.prepare();
