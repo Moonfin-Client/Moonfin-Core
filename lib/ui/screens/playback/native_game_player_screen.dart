@@ -333,7 +333,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     if (_readsGamepadsInDart) {
       _gamepadEvents = Gamepads.normalizedEvents.listen(_onGamepadEvent);
     }
-    _prepare();
+    _start();
   }
 
   void _acquireGameplayArtworkBlock() {
@@ -485,6 +485,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   void _setFatalError(String message) {
     if (!mounted) return;
     _releaseGameplayArtworkBlock();
+    // Nothing is running any more, so the TV may sleep on the error screen.
+    _releaseScreensaverBlock();
     final hadTexture = _textureId != null && !_sessionStopped;
     setState(() {
       _error = message;
@@ -992,6 +994,12 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
   }
 
+  /// Loads the game. The TV may sleep on the error screen a failure leaves.
+  Future<void> _start() async {
+    await _prepare();
+    if (_error != null) _releaseScreensaverBlock();
+  }
+
   Future<void> _prepare() async {
     // Every failure path releases the block, so a retry has to take it again.
     _acquireGameplayArtworkBlock();
@@ -1313,7 +1321,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _error = null;
       _progress = null;
     });
-    await _prepare();
+    _acquireScreensaverBlock();
+    await _start();
   }
 
   String _startFailureMessage(Object error) {

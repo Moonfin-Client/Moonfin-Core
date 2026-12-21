@@ -176,7 +176,7 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
       _prepare().catchError((Object error, StackTrace stackTrace) {
         _releaseGameplayArtworkBlock();
         if (mounted) {
-          setState(() => _error = 'Could not start this game. ($error)');
+          _setFatalError('Could not start this game. ($error)');
         }
       }),
     );
@@ -261,7 +261,7 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
     final games = _client.gamesApi;
     if (games == null) {
       _releaseGameplayArtworkBlock();
-      setState(() => _error = 'This server does not support games.');
+      _setFatalError('This server does not support games.');
       return;
     }
 
@@ -1306,6 +1306,8 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
   /// resource errors for the same cause, and the first one is the useful one.
   void _setFatalError(String message) {
     if (!mounted || _error != null) return;
+    // Nothing is running any more, so the TV may sleep on the error screen.
+    _releaseScreensaverBlock();
     setState(() => _error = message);
   }
 
