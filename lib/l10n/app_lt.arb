@@ -13499,7 +13499,7 @@
     "@setupMoonbaseHint": {
         "description": "Line under the Moonbase row on the last setup wizard step"
     },
-    "actionButtonsOnScreenAuto": "Auto (Temos numatyta)",
+    "actionButtonsOnScreenAuto": "Auto (temos numatyta)",
     "@actionButtonsOnScreenAuto": {
         "description": "Option showing theme default number of action buttons"
     },
