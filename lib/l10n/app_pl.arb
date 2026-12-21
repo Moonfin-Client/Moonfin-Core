@@ -986,7 +986,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "Nie znaleziono książek tego autora.",
+    "noBooksFound": "Nie znaleziono książek",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -1254,7 +1254,7 @@
     "@downloadSubtitlesLabel": {
         "description": "Label for the download subtitles option"
     },
-    "searchOpenSubtitlesPlugin": "Szukaj z wtyczką OpenSubtitles",
+    "searchOpenSubtitlesPlugin": "Szukaj w OpenSubtitles",
     "@searchOpenSubtitlesPlugin": {
         "description": "Subtitle for the download subtitles option"
     },
@@ -6506,7 +6506,7 @@
     "settingsPluginScreenDescription": "Moonbase obsługuje integrację po stronie serwera, w tym dodatkowe źródła ocen, prośby Seerr i synchronizację preferencji.",
     "settingsOfflineDownloads": "Pobieranie offline",
     "settingsHigh": "Wysoki",
-    "settingsLow": "Niski",
+    "settingsLow": "Niska",
     "settingsCustomPath": "Niestandardowa ścieżka",
     "settingsEnterDownloadFolderPath": "Wprowadź ścieżkę folderu pobierania",
     "settingsConcurrentDownloads": "Równoczesne pobieranie",
@@ -13863,7 +13863,7 @@
     "@playbackInfoDevice": {
         "description": "Playback information row label: this device's model and operating system"
     },
-    "keyboardStyleClassic": "Klasyczny",
+    "keyboardStyleClassic": "Klasyczna",
     "@keyboardStyleClassic": {
         "description": "Keyboard style option: the original in-app keyboard"
     },
@@ -14000,7 +14000,7 @@
     "@seriesRecordingAllEpisodes": {
         "description": "Series recording choice that records every showing, repeats included"
     },
-    "keyboardStyleGlass": "Szklany",
+    "keyboardStyleGlass": "Szklana",
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
@@ -14097,11 +14097,11 @@
     "@recommendationSystemHybrid": {
         "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
     },
-    "downloadQualityMedium": "Średnie",
+    "downloadQualityMedium": "Średnia",
     "@downloadQualityMedium": {
         "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
     },
-    "downloadQualityMobile": "Przenośny",
+    "downloadQualityMobile": "Mobilna",
     "@downloadQualityMobile": {
         "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
     },
@@ -14479,5 +14479,109 @@
                 "type": "String"
             }
         }
+    },
+    "detailScreenStyleStage": "Scena",
+    "@detailScreenStyleStage": {
+        "description": "Detail screen style option: the poster leads, with play under it and the details beside it"
+    },
+    "quickLookOpenFullPage": "Otwórz pełną stronę",
+    "@quickLookOpenFullPage": {
+        "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
+    },
+    "keyboardStyleNative": "Systemowa",
+    "@keyboardStyleNative": {
+        "description": "Keyboard style option: the TV or device's own system keyboard"
+    },
+    "keyboardStyleDocked": "Zadokowana",
+    "@keyboardStyleDocked": {
+        "description": "Keyboard style option: a full-width keyboard docked to the bottom of the screen"
+    },
+    "keyboardSpace": "spacja",
+    "@keyboardSpace": {
+        "description": "Label on the on-screen keyboard's space bar, lowercase like a printed key"
+    },
+    "keyboardClose": "zamknij",
+    "@keyboardClose": {
+        "description": "On-screen keyboard hint next to a Back button cap, lowercase like the hold for accents hint: Back closes the keyboard"
+    },
+    "keyboardStyleDescription": "Systemowa korzysta z wbudowanej klawiatury telewizora. Klasyczna to oryginalna klawiatura Moonfin. Szklana to półprzezroczysty panel z większymi klawiszami. Zadockowana zajmuje dolną część ekranu i wyświetla wpisywany tekst nad klawiszami.",
+    "@keyboardStyleDescription": {
+        "description": "Explanation under the keyboard style setting"
+    },
+    "signInWithPlex": "Zaloguj się przez Plex",
+    "@signInWithPlex": {
+        "description": "Plex sign-in option label and title of the Plex sign-in screen"
+    },
+    "plexLinkInstructions": "Przejdź na stronę plex.tv/link na dowolnym urządzeniu i wpisz ten kod",
+    "@plexLinkInstructions": {
+        "description": "Instructions above the code on the Plex sign-in screen"
+    },
+    "plexOpenLink": "Otwórz plex.tv/link",
+    "@plexOpenLink": {
+        "description": "Button that opens plex.tv/link in the browser with the code filled in"
+    },
+    "plexWaitingForApproval": "Oczekiwanie na zatwierdzenie kodu...",
+    "@plexWaitingForApproval": {
+        "description": "Status shown while the app waits for the Plex code to be approved"
+    },
+    "plexSignInWithPassword": "Zaloguj się za pomocą hasła",
+    "@plexSignInWithPassword": {
+        "description": "Button on the Plex sign-in screen that swaps the code for an email or username and password form"
+    },
+    "plexVerificationCode": "Kod weryfikacyjny",
+    "@plexVerificationCode": {
+        "description": "Field for the account's two-step verification code, shown once Plex asks for it"
+    },
+    "plexNoServers": "Nie znaleziono serwerów Plex na tym koncie",
+    "@plexNoServers": {
+        "description": "Shown when the Plex account has no servers"
+    },
+    "gameOrientation": "Orientacja gry",
+    "@gameOrientation": {
+        "description": "Setting and in-game menu row for how the device is held while playing games"
+    },
+    "gameOrientationSubtitle": "Orientacja ekranu podczas grania",
+    "@gameOrientationSubtitle": {
+        "description": "Subtitle of the game orientation setting"
+    },
+    "landscape": "Pozioma",
+    "@landscape": {
+        "description": "Orientation choice: the device held sideways"
+    },
+    "portrait": "Pionowa",
+    "@portrait": {
+        "description": "Orientation choice: the device held upright"
+    },
+    "gameKeepPlaying": "Graj dalej",
+    "@gameKeepPlaying": {
+        "description": "Exit confirmation choice that returns to the game"
+    },
+    "gameSaveAndExit": "Zapisz i wyjdź",
+    "@gameSaveAndExit": {
+        "description": "Exit confirmation choice that saves the game state and then leaves, staying in the game if the save fails"
+    },
+    "gameExitGame": "Wyjdź z gry",
+    "@gameExitGame": {
+        "description": "Exit confirmation choice that leaves the game"
+    },
+    "gameSavingBeforeExit": "Zapisywanie…",
+    "@gameSavingBeforeExit": {
+        "description": "Shown over the paused game while it saves on the way out"
+    },
+    "goToAlbumOrArtist": "Idź do albumu lub artysty",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "noOtherAudioTracks": "Brak innych ścieżek audio",
+    "@noOtherAudioTracks": {
+        "description": "Shown when the remote's Audio button is pressed and the channel has one audio track or none"
+    },
+    "downloadQualityHigh": "Wysoka",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Niska",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
     }
 }
