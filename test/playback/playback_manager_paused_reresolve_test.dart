@@ -85,6 +85,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   }) async {
     final payload = mediaItem as Map<String, dynamic>;
     final autoPlay = payload['autoPlay'] != false;
+    _speed = payload['initialPlaybackSpeed'] as double? ?? _speed;
     openedSpeeds.add(_speed);
     playedUrls.add(payload['url'] as String);
     autoPlayValues.add(autoPlay);
@@ -230,7 +231,7 @@ void main() {
     await manager.stopForBackground(manager.queueService.currentItem);
     await manager.startQueuedPlayback(freshResolution: true);
     expect(backend.openedSpeeds, [2.0, 1.25, 1.25]);
-    expect(backend.speedChanges, [2.0, 1.25]);
+    expect(backend.speedChanges, [1.25]);
   });
 
   test('a video default restores the previous audio rate', () async {
@@ -241,12 +242,56 @@ void main() {
     expect(backend.openedSpeeds, [2.0, 1.25]);
   });
 
+  test('opening a source does not wait for a separate rate command', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0]);
+    expect(backend.speedChanges, isEmpty);
+  });
+
+  test('reload keeps the manual rate and a new player gets the saved rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    final replacement = _TestBackend();
+    manager.setBackendSelector((resolution, current) => replacement);
+    await manager.changeAudioTrack(3);
+    // Selection is locked to the current player until the next item.
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+    expect(replacement.openedSpeeds, isEmpty);
+    await startPlayback();
+    expect(replacement.openedSpeeds, [2.0]);
+  });
+
+  test('a group taking over a paused movie clears its solo rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.pause();
+    manager.setTransportInterceptor((action, {position}) async => false);
+    await pumpEventQueue();
+    expect(backend.playbackSpeed, 1.0);
+    expect(backend.isPlaying, isFalse);
+    expect(backend.resumeCalls, 0);
+  });
+
+  test('a paused solo load starts at the default when resumed', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await manager.playItems([
+      {'Id': 'movie', 'Type': 'Movie'},
+    ], autoPlay: false);
+    expect(backend.isPlaying, isFalse);
+    await manager.resume();
+    expect(backend.playbackSpeed, 2.0);
+  });
+
   test('a paused group load skips the video default', () async {
+    manager.setTransportInterceptor((action, {position}) async => false);
     manager.initialVideoSpeedProvider = () => 2.0;
     await manager.playItems([
       {'Id': 'movie', 'Type': 'Movie'},
     ], autoPlay: false);
     expect(backend.speedChanges, isEmpty);
+    expect(backend.openedSpeeds, [1.0]);
   });
 
   test('only eligible videos get the default rate', () async {
@@ -268,7 +313,7 @@ void main() {
     await startPlayback();
 
     expect(backend.openedSpeeds, [2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0, 1.0]);
-    expect(backend.speedChanges, [2.0, 1.0, 2.0, 1.0]);
+    expect(backend.speedChanges, [1.0]);
   });
 
   test('a paused session stays paused across a re-resolve', () async {

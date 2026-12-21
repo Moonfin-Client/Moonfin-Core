@@ -1324,7 +1324,22 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 kind: "startup_timeout", recoverable: false,
                 message: "The stream did not start in time")
         }
-        defer { watchdog.cancel() }
+        // Aether clears the previous item's speed before publishing .loading.
+        // Seed the new host synchronously, before the HDR readiness gate plays.
+        let startingRate = engine.$state
+            .dropFirst()
+            .first(where: { $0 == .loading })
+            .sink { [weak self] _ in
+                guard let self, self.ownsEngine, self.loadGeneration == generation,
+                    let sourceRate
+                else { return }
+                let speed = self.rateRevision == sourceRateRevision ? sourceRate : self.rate
+                if speed != 1 || self.rate != 1 { self.setRate(speed) }
+            }
+        defer {
+            startingRate.cancel()
+            watchdog.cancel()
+        }
 
         do {
             _ = try await engine.load(
@@ -1354,11 +1369,6 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 }
                 nowPlaying.setIntervalSkipsEnabled(!audioOnly)
             #endif
-            if let sourceRate, sourceRate != 1.0,
-                loadGeneration == generation, sourceRateRevision == rateRevision
-            {
-                setRate(sourceRate)
-            }
             seatDeclaredSubtitles(engine)
             if forceSubtitlesDisabledOnStart {
                 engine.clearSubtitle()
@@ -1452,11 +1462,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     }
 
     func pause() {
+        sourceConfiguration.autoPlay = false
         pendingPlayGeneration = nil
         Self.sharedEngine()?.pause()
     }
 
     func resume() {
+        sourceConfiguration.autoPlay = true
         guard let engine = Self.sharedEngine() else { return }
         guard foregroundRestore != nil || needsForegroundRestore(engine) else {
             engine.play()

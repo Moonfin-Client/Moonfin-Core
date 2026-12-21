@@ -420,6 +420,7 @@ class MediaKitPlayerBackend extends PlayerBackend
   /// Bumped by every open, stop and dispose, so a play() still awaiting an
   /// earlier step can tell it has been overtaken and leave the player alone.
   int _playbackGeneration = 0;
+  int _speedRevision = 0;
 
   /// MediaKit reports playing=true as soon as it asks mpv to play, before mpv
   /// has loaded anything. On a live video that made the manager treat the
@@ -1082,6 +1083,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
 
     final generation = ++_playbackGeneration;
+    final speedRevision = _speedRevision;
     _liveStartupGate = null;
 
     _resetSubtitleState();
@@ -1204,6 +1206,13 @@ class MediaKitPlayerBackend extends PlayerBackend
     await _prepareNativeWindowForOpen(payload);
     if (!_ownsPlayback(generation)) return;
     await applyMpvClientCertificate(_player, media.uri);
+    if (!_ownsPlayback(generation)) return;
+    final speed = (payload['initialPlaybackSpeed'] as num?)?.toDouble();
+    if (speed != null && speedRevision == _speedRevision) {
+      unawaited(setPlaybackSpeed(speed).catchError((Object error) {
+        debugPrint('[playback] Could not set the starting speed: $error');
+      }));
+    }
     try {
       await _player.open(media, play: !openPaused);
     } catch (_) {
@@ -3080,6 +3089,7 @@ class MediaKitPlayerBackend extends PlayerBackend
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {
+    _speedRevision++;
     if (PlatformDetection.isAndroid && PlatformDetection.isTV) {
       try {
         final native = _player.platform as NativePlayer;

@@ -315,6 +315,8 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (_disposed || url.isEmpty) return;
+    _playbackSpeed =
+        (payload['initialPlaybackSpeed'] as num?)?.toDouble() ?? _playbackSpeed;
     final generation = ++_loadGeneration;
     final videoProcessing = await aetherVideoProcessingArgs(_prefs);
     // A stop or a newer load that came in during the wait wins.

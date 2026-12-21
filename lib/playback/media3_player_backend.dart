@@ -1366,6 +1366,9 @@ class Media3PlayerBackend extends PlayerBackend
         : payload['url']?.toString() ?? '';
     if (_disposed || url.isEmpty) return;
 
+    _playbackSpeed = payload['preview'] == true
+        ? 1.0
+        : (payload['initialPlaybackSpeed'] as num?)?.toDouble() ?? _playbackSpeed;
     _setSubtitleLoading(false);
     _currentUrl = url;
     final mediaType = payload['mediaType']?.toString() ?? 'video';
