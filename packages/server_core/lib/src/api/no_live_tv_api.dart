@@ -21,6 +21,7 @@ class NoLiveTvApi implements LiveTvApi {
     String? fields,
     bool? enableTotalRecordCount,
     String? userId,
+    bool? addCurrentProgram,
   }) async => _empty;
 
   @override

@@ -120,7 +120,9 @@ class TablineTabLabel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 7),
+              // The TV row is short, so the gaps shrink before the underline is
+              // pushed out of it at the larger UI scales.
+              const Flexible(flex: 7, child: SizedBox(height: 7)),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -130,6 +132,7 @@ class TablineTabLabel extends StatelessWidget {
                     style: TextStyle(
                       color: color,
                       fontSize: fontSize,
+                      height: 1.3,
                       fontWeight: focused
                           ? FontWeight.w700
                           : selected
@@ -158,7 +161,7 @@ class TablineTabLabel extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 4),
+              const Flexible(flex: 4, child: SizedBox(height: 4)),
               AnimatedContainer(
                 duration: _duration,
                 height: 3,

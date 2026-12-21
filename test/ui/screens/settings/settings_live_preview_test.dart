@@ -14,6 +14,7 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin_design/moonfin_design.dart'
     show AppColorScheme, ThemeRegistry, ThemeSpec;
@@ -37,6 +38,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/subtitle_fonts.dart';
 import 'package:moonfin/preference/home_section_config.dart';
 import 'package:moonfin/preference/detail_metadata_layout.dart';
+import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/home_rows.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -64,11 +66,15 @@ import 'package:moonfin/ui/screens/settings/live_preview/settings_live_preview.d
 import 'package:moonfin/ui/screens/settings/subtitle_customization_screen.dart';
 import 'package:moonfin/ui/screens/setup/setup_wizard_previews.dart';
 import 'package:moonfin/ui/screensaver/screensaver_gradient_backdrops.dart';
+import 'package:moonfin/ui/theme/oled_mode_tuning.dart';
+import 'package:moonfin/ui/theme/vibrance.dart';
 import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/fullscreen_backdrop_switcher.dart';
 import 'package:moonfin/ui/widgets/info_area.dart';
 import 'package:moonfin/ui/widgets/carousel_panel.dart';
+import 'package:moonfin/ui/widgets/media_badge.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
+import 'package:moonfin/ui/widgets/mediabar/media_bar_new_release_label.dart';
 import 'package:moonfin/ui/widgets/modern_row.dart';
 import 'package:moonfin/ui/widgets/nav_styles/nav_button_style.dart';
 import 'package:moonfin/ui/widgets/nav_styles/reel_nav.dart';
@@ -247,44 +253,51 @@ void main() {
     SettingsPreviewController listen() {
       final controller = SettingsPreviewController();
       redraws = [];
-      controller.addListener(() => redraws.add(controller.focused?.title));
+      controller.addListener(() {
+        redraws.add(controller.focused?.title);
+        controller.markDrawn();
+      });
       return controller;
     }
 
-    void focus(SettingsPreviewController controller, String title) =>
-        controller.focus(SettingsPreviewEntry(title: title));
+    void focus(
+      SettingsPreviewController controller,
+      String title, {
+      String? key,
+    }) => controller.focus(SettingsPreviewEntry(title: title, prefKey: key));
 
-    test('a single move redraws at once and only once', () {
-      fakeAsync((async) {
-        final controller = listen();
-        focus(controller, 'A');
-        expect(redraws, ['A']);
-
-        async.elapse(SettingsPreviewController.focusRest);
-        expect(redraws, ['A']);
-
-        focus(controller, 'B');
-        expect(redraws, ['A', 'B']);
-        controller.dispose();
-      });
-    });
-
-    test('quick moves redraw once at the start and once at rest', () {
+    test('quick moves redraw once, when focus rests', () {
       fakeAsync((async) {
         final controller = listen();
         for (final title in ['A', 'B', 'C', 'D']) {
           focus(controller, title);
           async.elapse(const Duration(milliseconds: 150));
         }
-        expect(redraws, ['A']);
+        expect(redraws, isEmpty);
         expect(controller.focused?.title, 'D');
 
         async.elapse(SettingsPreviewController.focusRest);
-        expect(redraws, ['A', 'D']);
+        expect(redraws, ['D']);
+        controller.dispose();
+      });
+    });
 
-        // Rested, so the next move redraws at once again.
-        focus(controller, 'E');
-        expect(redraws, ['A', 'D', 'E']);
+    test('moving between settings the preview looks the same for leaves it '
+        'alone', () {
+      fakeAsync((async) {
+        final controller = listen();
+        void rest(String title, {String? key}) {
+          focus(controller, title, key: key);
+          async.elapse(SettingsPreviewController.focusRest);
+        }
+
+        rest('Auto Login', key: 'auto_login');
+        rest('Server', key: 'server');
+        expect(redraws, ['Auto Login']);
+
+        rest('Card Size', key: 'poster_size');
+        rest('Clock', key: 'pref_clock_behavior');
+        expect(redraws, ['Auto Login', 'Card Size', 'Clock']);
         controller.dispose();
       });
     });
@@ -294,10 +307,10 @@ void main() {
         final controller = listen();
         focus(controller, 'A');
         focus(controller, 'B');
-        expect(redraws, ['A']);
+        expect(redraws, isEmpty);
 
         controller.tryValue('player_zoom_mode', 'fit');
-        expect(redraws, ['A', 'B']);
+        expect(redraws, ['B']);
         controller.dispose();
       });
     });
@@ -311,7 +324,7 @@ void main() {
 
         expect(async.pendingTimers, isEmpty);
         async.elapse(SettingsPreviewController.focusRest);
-        expect(redraws, ['A']);
+        expect(redraws, isEmpty);
       });
     });
 
@@ -353,7 +366,7 @@ void main() {
         const SettingsPreviewEntry(title: 'Card Size', prefKey: 'poster_size'),
         path: const ['Appearance', 'Cards'],
       );
-      await tester.pump();
+      await tester.pump(SettingsPreviewController.focusRest);
       final afterFirstMove = previewValueBuilds;
 
       for (final (title, key) in [
@@ -413,8 +426,38 @@ void main() {
         detailMetadataLayout.hiddenTv,
         detailMetadataLayout.hiddenMobile,
         detailMetadataLayout.hiddenDesktop,
+        detailSectionLayout.hiddenTv,
+        detailSectionLayout.hiddenMobile,
+        detailSectionLayout.hiddenDesktop,
+        UserPreferences.detailOriginalTitleMode,
       ])
         pref.key: SettingsPreviewScene.details,
+      for (final pref in <Preference<dynamic>>[
+        UserPreferences.oledMode,
+        UserPreferences.browsingBackgroundBlurAmount,
+        UserPreferences.syncPlayEnabled,
+        UserPreferences.mediaBarItemCount,
+        UserPreferences.mediaBarNewReleaseBanner,
+        UserPreferences.mediaBarNewReleaseKinds,
+        UserPreferences.mediaBarNewMovieDetail,
+        UserPreferences.genresRowItemFilter,
+        UserPreferences.nextUpMaxDays,
+        UserPreferences.hideWatchedInRecentRows,
+        UserPreferences.recentlyReleasedSeriesType,
+        UserPreferences.rewatchSortBy,
+        UserPreferences.rewatchIncludeMovies,
+        UserPreferences.rewatchIncludeShows,
+        UserPreferences.rewatchIncludeCollections,
+        UserPreferences.sinceYouWatchedSource,
+        UserPreferences.sinceYouWatchedSourceType,
+        UserPreferences.sinceYouWatchedSourceItem,
+        UserPreferences.sinceYouWatchedNumRows,
+        UserPreferences.sinceYouWatchedIncludeWatched,
+        UserPreferences.seasonalRowCountry,
+        UserPreferences.seasonalRowAllYear,
+        UserPreferences.seasonalRowHiddenHolidays,
+      ])
+        pref.key: SettingsPreviewScene.home,
     };
     expected.forEach(
       (key, scene) => expect(
@@ -1093,6 +1136,69 @@ void main() {
     );
   });
 
+  testWidgets('a tried OLED Mode colors the artwork before it\'s saved', (
+    tester,
+  ) async {
+    SetupPreviewData.debugOverride = ValueNotifier(_fakeItems());
+    final controller = SettingsPreviewController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(host(controller, const SettingsLivePreview()));
+    ColorFilter? look() =>
+        tester.widget<VibranceScope>(find.byType(VibranceScope)).filter;
+    expect(look(), isNull);
+
+    controller.tryValue(UserPreferences.oledMode.key, OledMode.vivid);
+    await tester.pump();
+    expect(look(), Vibrance.filterFor(OledMode.vivid.tuning));
+
+    controller.clearTry(UserPreferences.oledMode.key);
+    await tester.pump();
+    expect(look(), isNull);
+  });
+
+  testWidgets('the new release settings label a title of the kind picked', (
+    tester,
+  ) async {
+    MediaBarSlideItem titled(String id, String type) => MediaBarSlideItem(
+      itemId: id,
+      serverId: 'server',
+      title: id,
+      itemType: type,
+    );
+    SetupPreviewData.debugOverride = ValueNotifier([
+      titled('Show', 'Series'),
+      titled('Film', 'Movie'),
+    ]);
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.mediaBarNewReleaseBanner, true);
+    final controller = SettingsPreviewController()
+      ..focus(
+        SettingsPreviewEntry(
+          title: 'Labels',
+          prefKey: UserPreferences.mediaBarNewReleaseKinds.key,
+        ),
+      );
+    addTearDown(controller.dispose);
+    MediaBarNewRelease? label() => tester
+        .widgetList<MediaBarNewReleaseLine>(find.byType(MediaBarNewReleaseLine))
+        .firstOrNull
+        ?.release
+        .kind;
+    Future<void> pick(String kinds) async {
+      await prefs.set(UserPreferences.mediaBarNewReleaseKinds, kinds);
+      await tester.pumpWidget(host(controller, const SettingsLivePreview()));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+    }
+
+    await pick('newSeries,newMovie');
+    expect(label(), MediaBarNewRelease.newSeries);
+    await pick('newMovie');
+    expect(label(), MediaBarNewRelease.newMovie);
+    await pick('');
+    expect(label(), isNull);
+  });
+
   testWidgets('focusing a tile tells the preview about it', (tester) async {
     final controller = SettingsPreviewController();
     await tester.pumpWidget(
@@ -1370,7 +1476,13 @@ void main() {
         UserPreferences.homeRowsStyle,
         HomeRowsStyle.v1,
       );
-      final title = find.text(_fakeItems().first.title);
+      // The band draws its title much bigger than the cards do.
+      final band = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.data == _fakeItems().first.title &&
+            widget.style!.fontSize! > 20,
+      );
       final controller = SettingsPreviewController()
         ..focus(
           const SettingsPreviewEntry(
@@ -1380,11 +1492,11 @@ void main() {
         )
         ..tryValue('pref_home_row_info_overlay', false);
       await pumpPreview(tester, controller);
-      final without = tester.widgetList(title).length;
+      expect(band, findsNothing);
 
       controller.tryValue('pref_home_row_info_overlay', true);
       await pumpPreview(tester, controller);
-      expect(tester.widgetList(title).length, without + 1);
+      expect(band, findsOneWidget);
       debugDefaultTargetPlatformOverride = null;
     });
 
@@ -1426,7 +1538,7 @@ void main() {
       expect(find.text('3.9/5'), findsOneWidget);
       expect(find.text('87%'), findsNothing);
       // The media bar never shows the viewer's own rating.
-      expect(find.text('8'), findsNothing);
+      expect(find.text('9'), findsNothing);
       expect(
         tester.getTopLeft(find.text(l10n.letterboxd)).dx,
         lessThan(tester.getTopLeft(find.text(l10n.imdb)).dx),
@@ -1452,7 +1564,7 @@ void main() {
         ..tryValue('pref_home_rows_style', HomeRowsStyle.v2);
       await pumpPreview(tester, controller);
       expect(find.byType(RatingsRow), findsOneWidget);
-      expect(find.text('8'), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
 
       controller
         ..focus(
@@ -1607,7 +1719,7 @@ void main() {
       final order = [
         Icons.home_rounded,
         Icons.search_rounded,
-        Icons.shuffle_rounded,
+        Symbols.featured_seasonal_and_gifts_rounded,
         Icons.favorite_rounded,
         Icons.live_tv_rounded,
         Icons.groups_rounded,
@@ -2204,8 +2316,11 @@ void main() {
         ..tryValue('pref_navbar_position', NavbarPosition.left)
         ..tryValue('pref_navbar_always_expanded', true);
       await pumpPreview(tester, controller);
-      expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
-      expect(find.text(l10n.shuffle), findsNothing);
+      expect(
+        find.byIcon(Symbols.featured_seasonal_and_gifts_rounded),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.shufflePickSurprise), findsNothing);
       debugDefaultTargetPlatformOverride = null;
     });
 
@@ -2343,19 +2458,19 @@ void main() {
         ..tryValue('pref_detail_screen_style', DetailScreenStyle.modern);
       await pumpPreview(tester, controller);
       expect(controller.scene, SettingsPreviewScene.details);
-      expect(find.text('8'), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
 
       controller.tryValue(
         'pref_personal_rating_style',
         PersonalRatingStyle.stars,
       );
       await pumpPreview(tester, controller);
-      expect(find.text('4/5'), findsOneWidget);
-      expect(find.text('8'), findsNothing);
+      expect(find.text('4.5/5'), findsOneWidget);
+      expect(find.text('9'), findsNothing);
 
       controller.clearTry('pref_personal_rating_style');
       await pumpPreview(tester, controller);
-      expect(find.text('8'), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
       debugDefaultTargetPlatformOverride = null;
     });
   });
@@ -2825,6 +2940,8 @@ void main() {
           const SizedBox(width: 960, height: 600, child: SettingsLivePreview()),
         ),
       );
+      // The preview waits for focus to rest, then fades to the scene.
+      await tester.pump(SettingsPreviewController.focusRest);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
     }
@@ -3670,8 +3787,8 @@ void main() {
             prefKey: 'pref_calendar_style',
           ),
         );
-        // One frame starts the load and the next draws what it found.
-        await tester.pump();
+        // The load starts once focus rests and the next frame draws it.
+        await tester.pump(SettingsPreviewController.focusRest);
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.byType(CalendarAgendaView), findsOneWidget);
         expect(find.text('Upcoming Show'), findsWidgets);
@@ -3748,7 +3865,7 @@ void main() {
             prefKey: 'pref_calendar_style',
           ),
         );
-        await tester.pump();
+        await tester.pump(SettingsPreviewController.focusRest);
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Upcoming Show'), findsWidgets, reason: '$size');
         expect(named('_Preview'), findsNothing, reason: '$size');
@@ -3759,7 +3876,7 @@ void main() {
             prefKey: 'pref_calendar_week_start',
           ),
         );
-        await tester.pump();
+        await tester.pump(SettingsPreviewController.focusRest);
         await tester.pump(const Duration(milliseconds: 300));
         expect(named('_MobileCell'), findsWidgets, reason: '$size');
         expect(named('_WideCell'), findsNothing, reason: '$size');
@@ -3839,6 +3956,7 @@ void main() {
         ),
       );
       controller.focus(SettingsPreviewEntry(title: prefKey, prefKey: prefKey));
+      await tester.pump(SettingsPreviewController.focusRest);
       await settle(tester);
       expect(controller.scene, SettingsPreviewScene.calendar);
       await body(controller);
@@ -3847,6 +3965,54 @@ void main() {
       FlutterError.onError = onError;
       debugDefaultTargetPlatformOverride = null;
     }
+
+    testWidgets('samples stand in for a calendar that can\'t load', (
+      tester,
+    ) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      when(() => sync.seerrAvailable).thenReturn(true);
+      when(
+        () => calendar.load(
+          start: any(named: 'start'),
+          end: any(named: 'end'),
+          unmonitored: any(named: 'unmonitored'),
+          refresh: any(named: 'refresh'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            const CalendarResult([], problem: CalendarProblem.needsAdminSeerr),
+      );
+      final prefs = GetIt.instance<UserPreferences>();
+      final special = find.textContaining(
+        l10n.seasonEpisodeLabel(0, 2),
+        skipOffstage: false,
+      );
+      final unmonitored = find.textContaining(
+        l10n.seasonEpisodeLabel(1, 5),
+        skipOffstage: false,
+      );
+      await withCalendar(tester, 'pref_calendar_specials', (controller) async {
+        expect(find.text(l10n.retry), findsNothing);
+        expect(special, findsNothing);
+        await prefs.set(UserPreferences.calendarShowSpecials, true);
+        await settle(tester);
+        expect(special, findsWidgets);
+
+        // Only a title nothing is fetching gets the request button, so its
+        // setting brings one in.
+        expect(unmonitored, findsNothing);
+        controller.focus(
+          const SettingsPreviewEntry(
+            title: 'Request',
+            prefKey: 'pref_calendar_request_button',
+          ),
+        );
+        await settle(tester);
+        await settle(tester);
+        expect(unmonitored, findsWidgets);
+        expect(find.text(l10n.request), findsOneWidget);
+      });
+    });
 
     testWidgets('a tried scope filters the list before it\'s saved', (
       tester,
@@ -4126,7 +4292,7 @@ void main() {
           prefKey: 'pref_library_style',
         ),
       );
-      await tester.pump();
+      await tester.pump(SettingsPreviewController.focusRest);
       await tester.pump(const Duration(milliseconds: 300));
       LibraryBrowseScreen screen() =>
           tester.widget<LibraryBrowseScreen>(find.byType(LibraryBrowseScreen));
@@ -4146,6 +4312,54 @@ void main() {
       verifyNever(
         () => backdrops.setBackground(any(), context: any(named: 'context')),
       );
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Original Title and Unwatched Count show on the first card', (
+      tester,
+    ) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      SetupPreviewData.debugOverride = ValueNotifier(_fakeItems());
+      SetupPreviewData.libraries.value = [library('films', 'movies')];
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Show Original Title',
+            prefKey: 'pref_library_original_title_mode',
+          ),
+        );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        host(
+          controller,
+          const SizedBox(width: 480, height: 640, child: SettingsLivePreview()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('First Film (Original)'), findsNothing);
+      controller.tryValue(
+        'pref_library_original_title_mode',
+        OriginalTitleDisplay.parentheses,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('First Film (Original)'), findsWidgets);
+      expect(find.text('Second Film (Original)'), findsNothing);
+
+      controller.focus(
+        const SettingsPreviewEntry(
+          title: 'Hide Unwatched Count',
+          prefKey: 'pref_hide_library_unwatched_count',
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(MediaUnplayedBadge), findsOneWidget);
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.hideLibraryUnwatchedCount,
+        true,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(MediaUnplayedBadge), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -4171,7 +4385,7 @@ void main() {
           const SizedBox(width: 480, height: 640, child: SettingsLivePreview()),
         ),
       );
-      await tester.pump();
+      await tester.pump(SettingsPreviewController.focusRest);
       await tester.pump(const Duration(milliseconds: 300));
       final backdrop = find.byType(FullscreenBackdropSwitcher);
       expect(backdrop, findsOneWidget);
@@ -4783,6 +4997,154 @@ void main() {
       await prefs.set(UserPreferences.hideHomeWatchProgress, true);
       await show(tester, controller);
       expect(card(tester, 'Dune').playedPercentage, isNull);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a row setting brings its row into focus and follows Home '
+        'reloading with it', (tester) async {
+      tv();
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.setHomeRows(_classicRows());
+      await homeRows([HomeSectionType.resume, HomeSectionType.rewatch]);
+      HomeRow rewatch(String name) => HomeRow(
+        id: 'rewatch',
+        title: 'Watch Again',
+        rowType: HomeRowType.latestMedia,
+        items: [item(name, 'Movie')],
+      );
+      final resume = HomeRow(
+        id: 'resume',
+        title: 'Continue Watching',
+        rowType: HomeRowType.resume,
+        items: [item('Dune', 'Movie')],
+      );
+      final viewModel = home([resume, rewatch('Alien')]);
+      final heard = <VoidCallback>[];
+      when(() => viewModel.addListener(any())).thenAnswer(
+        (call) => heard.add(call.positionalArguments.first as VoidCallback),
+      );
+      void homeChanged() {
+        for (final listener in heard) {
+          listener();
+        }
+      }
+
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Include Movies',
+            prefKey: 'pref_rewatch_include_movies',
+          ),
+        );
+      addTearDown(controller.dispose);
+      serve(controller, (_) async => throw StateError('Home has every row'));
+      await show(tester, controller);
+      expect(card(tester, 'Alien').externalIsFocused, isTrue);
+
+      // Saving it reloads Home, and the new rows only draw once it's done. The
+      // preview can draw in between, with Home's old rows still there.
+      await prefs.set(UserPreferences.rewatchIncludeMovies, false);
+      await show(tester, controller);
+      when(() => viewModel.isLoading).thenReturn(true);
+      homeChanged();
+      await show(tester, controller);
+      expect(card(tester, 'Alien').externalIsFocused, isTrue);
+
+      // Home says it's done with a merged Continue Watching still on its way.
+      when(() => viewModel.isLoading).thenReturn(false);
+      when(() => viewModel.rows).thenReturn([
+        const HomeRow(
+          id: 'resume',
+          title: 'Continue Watching',
+          rowType: HomeRowType.resume,
+          isLoading: true,
+        ),
+        rewatch('Lost'),
+      ]);
+      homeChanged();
+      await show(tester, controller);
+      expect(card(tester, 'Alien').externalIsFocused, isTrue);
+
+      when(() => viewModel.rows).thenReturn([resume, rewatch('Lost')]);
+      homeChanged();
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(card(tester, 'Lost').externalIsFocused, isTrue);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('Recently Released Series Type brings up the shows row', (
+      tester,
+    ) async {
+      tv();
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.setHomeRows(_classicRows());
+      await homeRows([HomeSectionType.recentlyReleased]);
+      HomeRow released(String library, AggregatedItem item) => HomeRow(
+        id: 'recently_released_$library',
+        title: 'Recently Released $library',
+        rowType: HomeRowType.recentlyReleased,
+        items: [item],
+      );
+      home([
+        released('movies', item('Dune', 'Movie')),
+        released('shows', item('Lost', 'Series')),
+      ]);
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Series Type',
+            prefKey: 'recently_released_series_type',
+          ),
+        );
+      addTearDown(controller.dispose);
+      serve(controller, (_) async => throw StateError('Home has every row'));
+      await show(tester, controller);
+      expect(card(tester, 'Lost').externalIsFocused, isTrue);
+      await tester.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('Watched Indicators picks a row with a check mark and a count '
+        'on screen', (tester) async {
+      tv();
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.setHomeRows(_classicRows());
+      await homeRows([HomeSectionType.resume, HomeSectionType.nextUp]);
+      home([
+        HomeRow(
+          id: 'resume',
+          title: 'Continue Watching',
+          rowType: HomeRowType.resume,
+          items: [
+            for (var i = 0; i < 12; i++) item('Plain $i', 'Movie'),
+            watched('Far Off', {'Played': true}),
+          ],
+        ),
+        HomeRow(
+          id: 'nextUp',
+          title: 'Next Up',
+          rowType: HomeRowType.nextUp,
+          items: [
+            watched('Seen', {'Played': true}),
+            watched('Started', {'UnplayedItemCount': 3}),
+          ],
+        ),
+      ]);
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Watched Indicators',
+            prefKey: 'pref_watched_indicator_behavior',
+          ),
+        );
+      addTearDown(controller.dispose);
+      serve(controller, (_) async => throw StateError('Home has every row'));
+      await show(tester, controller);
+      expect(card(tester, 'Seen').externalIsFocused, isTrue);
       await tester.pumpWidget(const SizedBox());
       debugDefaultTargetPlatformOverride = null;
     });

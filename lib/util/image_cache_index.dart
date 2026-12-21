@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:path/path.dart' as p;
@@ -334,17 +336,30 @@ class ImageCacheIndex extends CacheInfoRepository {
 
   @override
   Future<List<CacheObject>> getObjectsOverCapacity(int capacity) {
-    if (_byId.length <= capacity) return Future.value(const <CacheObject>[]);
-    final sorted = _byId.values.toList()
-      ..sort((a, b) => _touchedMs(a).compareTo(_touchedMs(b)));
-    return Future.value(sorted.sublist(0, sorted.length - capacity));
+    final excess = _byId.length - capacity;
+    if (excess <= 0) return Future.value(const <CacheObject>[]);
+    // A full cache runs this every few seconds and is only a handful of rows
+    // over, so the oldest are picked out rather than sorting every row.
+    final oldest = HeapPriorityQueue<CacheObject>(
+      (a, b) => _touched(b).compareTo(_touched(a)),
+    );
+    for (final object in _byId.values) {
+      if (oldest.length < excess) {
+        oldest.add(object);
+      } else if (_touched(object).isBefore(_touched(oldest.first))) {
+        oldest
+          ..removeFirst()
+          ..add(object);
+      }
+    }
+    return Future.value(oldest.toList().reversed.toList());
   }
 
   @override
   Future<List<CacheObject>> getOldObjects(Duration maxAge) {
-    final cutoff = clock.now().subtract(maxAge).millisecondsSinceEpoch;
+    final cutoff = clock.now().subtract(maxAge);
     return Future.value(
-      _byId.values.where((o) => _touchedMs(o) < cutoff).toList(),
+      _byId.values.where((o) => _touched(o).isBefore(cutoff)).toList(),
     );
   }
 
@@ -450,33 +465,51 @@ class ImageCacheIndex extends CacheInfoRepository {
     final file = _file;
     final temp = _tempFile;
     if (file == null || temp == null) return;
-    final rows = <List<Object?>>[
-      for (final o in _byId.values)
-        <Object?>[
-          o.id,
-          o.url,
-          o.key == o.url ? null : o.key,
-          o.relativePath,
-          o.eTag,
-          o.validTill.millisecondsSinceEpoch,
-          _touchedMs(o),
-          o.length,
-        ],
-    ];
-    final text = jsonEncode(<String, Object?>{
-      'v': formatVersion,
-      'next': _nextId,
-      'e': rows,
-    });
+    final objects = _byId.values.toList(growable: false);
+    final nextId = _nextId;
+    final path = file.path;
+    final tempPath = temp.path;
     try {
-      // Temp then rename, so a kill mid-write leaves the previous index
-      // whole rather than a truncated file that parses as empty.
-      await temp.writeAsString(text, flush: true);
-      await temp.rename(file.path);
+      // Encoding a full index takes a TV half a second, long enough to freeze
+      // the screen.
+      await Isolate.run(() => _save(objects, nextId, tempPath, path));
     } catch (_) {
       _dirty = true;
     }
-    ArtworkTimings.indexFlushed(entries: rows.length, took: stopwatch.elapsed);
+    ArtworkTimings.indexFlushed(
+      entries: objects.length,
+      took: stopwatch.elapsed,
+    );
+  }
+
+  static void _save(
+    List<CacheObject> objects,
+    int nextId,
+    String tempPath,
+    String path,
+  ) {
+    final bytes = JsonUtf8Encoder().convert(<String, Object?>{
+      'v': formatVersion,
+      'next': nextId,
+      'e': <List<Object?>>[
+        for (final o in objects)
+          <Object?>[
+            o.id,
+            o.url,
+            o.key == o.url ? null : o.key,
+            o.relativePath,
+            o.eTag,
+            o.validTill.millisecondsSinceEpoch,
+            _touched(o).millisecondsSinceEpoch,
+            o.length,
+          ],
+      ],
+    });
+    // Temp then rename, so a kill mid-write leaves the previous index whole
+    // rather than a truncated file that parses as empty.
+    File(tempPath)
+      ..writeAsBytesSync(bytes, flush: true)
+      ..renameSync(path);
   }
 
   Future<void> _unlink(CacheObject object) async {
@@ -490,8 +523,9 @@ class ImageCacheIndex extends CacheInfoRepository {
     }
   }
 
-  static int _touchedMs(CacheObject o) =>
-      o.touched?.millisecondsSinceEpoch ?? 0;
+  static final _never = DateTime.fromMillisecondsSinceEpoch(0);
+
+  static DateTime _touched(CacheObject o) => o.touched ?? _never;
 
   @visibleForTesting
   bool get isDirty => _dirty;

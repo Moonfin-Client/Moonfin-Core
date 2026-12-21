@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../preference/preference_constants.dart';
 
@@ -147,8 +148,31 @@ class _GradientBackdropPainter extends CustomPainter {
   final double progress;
   final ScreensaverBackdrop backdrop;
 
+  static const _shadedWidth = 640;
+
+  /// Shades a small image and stretches it over the screen. Something this
+  /// smooth looks the same that way, and a low-end TV can't shade a whole
+  /// screen every frame.
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final height = math.max(1, (_shadedWidth / size.aspectRatio).round());
+    final small = Size(_shadedWidth.toDouble(), height.toDouble());
+    final recorder = ui.PictureRecorder();
+    _shade(Canvas(recorder), small);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(_shadedWidth, height);
+    canvas.drawImageRect(
+      image,
+      Offset.zero & small,
+      Offset.zero & size,
+      Paint()..filterQuality = FilterQuality.low,
+    );
+    picture.dispose();
+    image.dispose();
+  }
+
+  void _shade(Canvas canvas, Size size) {
     final angle = progress * 2 * math.pi;
     // Smooth sine wave oscillating between 0.0 and 1.0
     final breath = (math.sin(angle) + 1.0) / 2.0;

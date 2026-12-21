@@ -36,6 +36,10 @@ env:
 jobs:
   build-web-bundle:
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v5
 
@@ -135,6 +139,15 @@ jobs:
             ${{ steps.package.outputs.tarball }}.sha256
             build/web/build-manifest.json
           if-no-files-found: error
+
+      - name: Sign the bundle for the release watch
+        if: github.event_name == 'release'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            ${{ steps.package.outputs.tarball }}
+            ${{ steps.package.outputs.tarball }}.sha256
+            build/web/build-manifest.json
 
       - name: Upload assets to release
         if: github.event_name == 'release'

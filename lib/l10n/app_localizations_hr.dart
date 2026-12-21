@@ -210,7 +210,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Osobe';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Sada';
 
   @override
   String get avatarPickerNew => 'New';
@@ -310,6 +310,11 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Klasični je izvorni centrirani Moonfin raspored. Moderni je responzivni filmski raspored.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klasični';
@@ -2398,6 +2403,12 @@ class AppLocalizationsHr extends AppLocalizations {
   String get unknown => 'Nepoznato';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Informacije o reprodukciji';
 
   @override
@@ -3212,7 +3223,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -5133,7 +5144,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar => 'Prikaži biblioteke na alatnoj traci';
+  String get showLibrariesInButton => 'Prikaži biblioteke na alatnoj traci';
 
   @override
   String get showLibrariesIndividually => 'Show Libraries Individually';
@@ -12625,6 +12636,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Ukloni iz Favorita';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Idite na Serije';
 
   @override
@@ -16408,6 +16422,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get playlistSortOptions => 'Opcije sortiranja popisa za reprodukciju';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Poništi sortiranje';
 
   @override
@@ -17012,16 +17036,6 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -17791,6 +17805,21 @@ class AppLocalizationsHr extends AppLocalizations {
       'Player routing, external players, and mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
 
@@ -18350,10 +18379,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsApplePlayerUi => 'Video player';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -18454,7 +18479,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S${season}E$episode)';
+    return 'Same episode (S$season:E$episode)';
   }
 
   @override
@@ -20526,4 +20551,28 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

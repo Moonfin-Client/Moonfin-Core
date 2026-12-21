@@ -97,7 +97,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return '지금은 $name님의 계정을 사용할 수 없습니다.';
   }
 
   @override
@@ -105,8 +105,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: '$minutes분 후 다시 사용 가능',
+      one: '1분 후 다시 사용 가능',
     );
     return '$_temp0';
   }
@@ -183,55 +183,54 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accountActive => '사용 중';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => '사진 변경';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => '사진 제거';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => '프로필 사진 변경';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return '이 이미지는 $server에서 프로필 사진으로 사용할 수 없습니다';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => '프로필 사진을 업데이트하지 못했습니다';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => '아바타 선택';
 
   @override
-  String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+  String get avatarPickerSubtitle => '이 서버에서 사용할 프로필 사진으로 설정됩니다.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => '인물';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => '동물';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => '이 아바타 사용';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => '프로필 사진이 업데이트되었습니다';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => '사진 업로드';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => '지금';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => '신규';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => '현재 사진';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => '현재 사진 유지';
 
   @override
   String get addUser => '사용자 추가';
@@ -306,7 +305,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get detailScreenStyleSubtitle =>
-      '클래식은 기존의 가운데 정렬 Moonfin 레이아웃입니다. 모던은 반응형 시네마틱 레이아웃입니다. Spotlight는 대표 이미지를 앞세우고 팝업 콘텐츠 카드를 사용하는 레이아웃입니다. Nouveau는 섹션이 페이지 아래로 차례로 쌓이는 전체 화면 레이아웃입니다. Minimalist는 아트워크, 재생 버튼 하나, 에피소드로만 구성됩니다.';
+      '영화나 TV 프로그램을 열었을 때 표시되는 화면 스타일을 선택합니다.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => '클래식';
@@ -543,14 +547,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => '전체 페이지 열기';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => '뒤로 버튼으로 닫기';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$total개 중 $played개 시청';
   }
 
   @override
@@ -567,18 +571,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showTechnicalDetailsSubtitle => '배너 요약에 코덱, 해상도, 스트림 정보를 표시합니다';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => '전체 날짜 표시';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      '상세 페이지에 연도만 표시하는 대신 전체 개봉일 또는 방영일을 표시합니다';
 
   @override
   String get recommendationSystem => '추천 시스템';
 
   @override
   String get recommendationSystemSubtitle =>
-      '로컬 라이브러리 기반 Moonfin 추천 알고리즘, Jellyfin 추천 서버 엔진 또는 온라인 TMDb 유사도 지표를 사용합니다. 참고: 온라인 추천에는 Seerr 연동이 필요합니다.';
+      '로컬 라이브러리 기반 Moonfin 추천 알고리즘, 미디어 서버의 추천 기능 또는 온라인 TMDB 유사도 지표를 사용합니다. 참고: 온라인 추천에는 Seerr 연동이 필요합니다.';
 
   @override
   String get recommendationSystemMoonfin => 'Moonfin 추천';
@@ -590,7 +594,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recommendationSystemTmdb => 'TMDb 유사도';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => '하이브리드';
 
   @override
   String get recommendationsApplyParentalRatingCap => '추천에 시청 등급 제한 적용';
@@ -607,7 +611,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '자동은 기기에 맞춰집니다. Apple 또는 Material을 선택하면 해당 스타일로 고정됩니다.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => '앱 아이콘';
 
   @override
   String get appIconClassic => '클래식';
@@ -647,7 +651,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      '아이콘을 변경하기 위해 Moonfin이 종료됩니다. 새 아이콘으로 다시 실행해 주세요.';
 
   @override
   String get interfaceStyleAutomatic => '자동';
@@ -1189,7 +1193,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get listen => '듣기';
 
   @override
-  String get resume => '이어하기';
+  String get resume => '이어보기';
 
   @override
   String get failedToLoadLibrary => '라이브러리를 불러오지 못했습니다';
@@ -1715,7 +1719,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get goToArtist => '아티스트로 이동';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => '앨범 또는 아티스트로 이동';
 
   @override
   String get editMetadata => '메타데이터 편집';
@@ -1802,7 +1806,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get audioTrack => '오디오 트랙';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => '다른 오디오 트랙이 없습니다';
 
   @override
   String get subtitleTrack => '자막 트랙';
@@ -1860,13 +1864,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get downloadQuality => '다운로드 품질';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => '높음';
 
   @override
   String get downloadQualityMedium => '중간';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => '낮음';
 
   @override
   String get downloadQualityMobile => '이동하는';
@@ -1964,27 +1968,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get writers => '각본가';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => '에피소드 감독';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (에피소드 감독)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => '에피소드 각본';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (에피소드 각본)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => '게스트 출연';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (게스트 출연)';
   }
 
   @override
@@ -2074,13 +2078,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get carServerUnreachable => '서버에 연결할 수 없습니다';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => '지금 듣기';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => '최근 재생한 항목';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => '인스턴트 믹스';
 
   @override
   String downloadsCount(int count) {
@@ -2196,13 +2200,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => '재생 대기열';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => '이전 대기열 항목';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => '다음 대기열 항목';
 
   @override
   String get queueIsEmpty => '대기열이 비어 있습니다';
@@ -2276,6 +2280,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unknown => '알 수 없음';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => '재생 정보';
 
   @override
@@ -2285,22 +2295,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hideMpvStats => 'mpv 통계 숨기기(Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => '재생 통계 표시';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => '재생 통계 숨기기';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => '네트워크 활동';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => '버퍼 상태';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => '버퍼 메모리';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => '재버퍼링 횟수';
 
   @override
   String get keyboardShortcutsTitle => '키보드 단축키';
@@ -2865,11 +2875,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get watchChannelLive => '채널 실시간 시청';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => '처음부터 시청';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      '이 프로그램은 현재 녹화 중이므로 처음부터 시청할 수 있습니다.';
 
   @override
   String get close => '닫기';
@@ -2893,7 +2903,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return '디스플레이 주사율을 $fps fps에 맞추는 중…';
   }
 
   @override
@@ -2969,7 +2979,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return '$sources 검색 중';
   }
 
   @override
@@ -3073,7 +3083,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return '에피소드 $first-$last';
   }
 
   @override
@@ -3328,17 +3338,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get focusBorderColor => '포커스 테두리 색상';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => '테마 기본값';
 
   @override
   String get watchedIndicators => '시청 표시';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => '포스터 라벨';
 
   @override
-  String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+  String get showPosterLabelsSubtitle => '포스터에 4K, HDR 등의 라벨을 표시합니다.';
 
   @override
   String get always => '항상';
@@ -3571,11 +3580,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get seasonalRowHolidaysHint => '기념일 체크를 해제하면 해당 행이 숨겨집니다.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => '연중 내내 표시';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      '휴일 기간이 아닐 때도 매일 선택된 휴일 중 하나를 시즌 행으로 표시합니다.';
 
   @override
   String get holidayNewYear => '새해';
@@ -3701,20 +3710,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playerRecroppingBlackBars => '검은 여백을 다시 자르는 중';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => '검은 여백을 잘라냈습니다';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => '검은 여백이 감지되지 않았습니다';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      '검은 여백을 감지하지 못했습니다. 더 밝은 장면에서 다시 시도해 주세요';
 
   @override
   String get stretch => '늘이기';
 
   @override
-  String get refreshRateSwitching => '새로 고침 빈도 전환';
+  String get refreshRateSwitching => '새로고침 빈도 전환';
 
   @override
   String get disabled => '사용 안 함';
@@ -3795,11 +3804,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '플레이어에서 위아래로 밀어 왼쪽은 밝기, 오른쪽은 음량을 조절합니다';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => '스와이프로 탐색';
 
   @override
-  String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+  String get playerSwipeSeekDescription => '컨트롤이 숨겨진 상태에서 화면을 좌우로 밀어 앞뒤로 이동합니다';
 
   @override
   String get invertGestureIndicators => '제스처 표시기 반전';
@@ -3843,7 +3851,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stage는 최대 5개, Quick Look은 6개, Frost는 화면에 따라 5개 또는 6개의 버튼을 표시합니다. 나머지는 \'더 보기\'에 표시됩니다.';
 
   @override
   String get actionButtonsOnScreenAuto => '자동(테마 기본값)';
@@ -4026,7 +4034,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Minimalist 스타일이 Spotlight 스타일로 넘기는 페이지에 표시됩니다';
 
   @override
   String get detailSectionGuestAppearances => '특별 출연';
@@ -4055,76 +4063,74 @@ class AppLocalizationsKo extends AppLocalizations {
   String get upcomingEpisodeTomorrow => '내일';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => '개봉 예정 영화 (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => '방영 예정 TV 프로그램 (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => '공개 예정작';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Radarr 및 Sonarr 캘린더';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Radarr 캘린더';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Sonarr 캘린더';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: '$days일 후',
+      one: '내일',
+      zero: '오늘',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => '극장';
 
   @override
   String get calendarReleaseDigital => '디지털';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => '디스크';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => '공개 예정 캘린더';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Radarr 및 Sonarr 행에 표시할 항목을 선택합니다.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema => '극장 개봉 예정작 표시';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital => '디지털 출시 예정작 표시';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical => '디스크 출시 예정작 표시';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate => '홈 화면에 출시일 표시';
 
   @override
-  String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+  String get radarrCalendarHideDownloaded => '서버에 이미 있는 영화 숨기기';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => '에피소드 정보 표시';
 
   @override
-  String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+  String get sonarrCalendarHideDownloaded => '서버에 이미 있는 에피소드 숨기기';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars => 'Sonarr 및 Radarr 캘린더 병합';
 
   @override
   String get moveUp => '위로 이동';
@@ -4137,7 +4143,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '화살표를 사용하여 순서를 변경하세요. 리모컨에서는 좌우 버튼으로 선택한 버튼을 이동합니다. 버튼을 끄면 나머지 버튼 아래로 이동합니다.';
 
   @override
-  String get buttonShownInSyncPlayGroup => 'SyncPlay 그룹에 참여 중일 때만 표시됩니다';
+  String get buttonShownInSyncPlayGroup => '워치 파티에 참여 중일 때만 표시됩니다';
 
   @override
   String get orientationLock => '화면 방향 잠금';
@@ -4162,7 +4168,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      '언어 일치 확인 전에 파일에 기본으로 지정된 트랙을 우선 선택합니다.';
 
   @override
   String get preferAudioDescription => '화면 해설 트랙 우선';
@@ -4336,18 +4342,18 @@ class AppLocalizationsKo extends AppLocalizations {
       '압축된 서라운드 사운드를 TV 또는 리시버로 전송하는 방식입니다.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => '오디오 지연 (디코딩)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      '이 기기에서 오디오를 디코딩할 때 모든 영상에 적용됩니다. 음수 값을 입력하면 소리가 더 일찍 재생됩니다.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => '오디오 지연 (패스스루)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      '오디오를 TV나 리시버로 패스스루할 때 모든 영상에 적용됩니다. 음수 값을 입력하면 소리가 더 일찍 재생됩니다.';
 
   @override
   String get settingsAudioPassthroughModeDisabled => '사용 안 함(항상 이 기기에서 디코딩)';
@@ -4360,7 +4366,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Apple 기기는 리시버로 원본 그대로 전달할 오디오를 자체적으로 결정합니다. DTS와 TrueHD는 항상 기기에서 먼저 디코딩됩니다.';
 
   @override
   String get settingsAudioPassthroughOutput => '패스스루 출력';
@@ -4380,31 +4386,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsAudioPassthroughOutputIecLabel => '앱(IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+  String get settingsAudioPassthroughOutputIecTrueHd => 'TrueHD 전용 앱 패커';
 
   @override
-  String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+  String get settingsAudioPassthroughOutputIecTrueHdLabel => '앱 (TrueHD 전용)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      '대부분의 TV 및 리시버와 호환됩니다. 먼저 이 옵션으로 시작하세요.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      '자동 설정에서 패스스루 소리가 나지 않거나 끊길 때 시도해 보세요.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      '자동 설정에서 TrueHD가 Atmos 없이 재생되지만, 앱 패커에서는 다른 형식이 시작되지 않을 때 시도해 보세요.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback => '무음 패스스루 디코딩';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      '출력 장치에서 패스스루 트랙을 재생하지 못해 소리가 나지 않으면 이 기기에서 대신 디코딩합니다.';
 
   @override
   String get settingsDownmixToStereoDescription => '디코딩된 모든 오디오를 2채널로 다운믹스합니다.';
@@ -4913,7 +4917,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get leftSidebar => '왼쪽 사이드바';
 
   @override
-  String get showShuffleButton => '셔플 버튼 표시';
+  String get showShuffleButton => '깜짝 추천 버튼 표시';
 
   @override
   String get showGenresButton => '장르 버튼 표시';
@@ -4928,7 +4932,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showDownloadsButton => '다운로드 버튼 표시';
 
   @override
-  String get showLibrariesInToolbar => '툴바에 라이브러리 표시';
+  String get showLibrariesInButton => '툴바에 라이브러리 표시';
 
   @override
   String get showLibrariesIndividually => '라이브러리 개별 표시';
@@ -4950,10 +4954,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navbarColor => '탐색 바 색상';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => '오버레이 색상';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => '오버레이 불투명도';
 
   @override
   String get gray => '회색';
@@ -5013,36 +5017,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showLibrariesFromAllServers => '연결된 모든 서버의 라이브러리 표시';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => '영화 및 TV 프로그램 라이브러리 병합';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      '다중 서버 라이브러리가 켜져 있을 때 모든 서버의 영화를 하나의 영화 라이브러리로, TV 프로그램을 하나의 TV 프로그램 라이브러리로 표시합니다. 여러 서버에 있는 작품은 한 번만 표시됩니다.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: '$count개 서버에 있음',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return '$servers에서 변경되지 않음';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => '최근 추가 및 공개된 항목';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => '시청한 항목 숨기기';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      '최근 추가 및 공개된 항목 홈 행에서 시청한 콘텐츠를 숨깁니다.';
 
   @override
   String get mergeRecentRowsByType => '유형별 최근 행 병합';
@@ -5280,11 +5284,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mediaBarSortOrder => '정렬 순서';
 
   @override
-  String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+  String get mediaBarSortOrderDescription => '선택한 미디어 바 슬라이드가 표시되는 순서를 설정합니다';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => '소스 기본값';
 
   @override
   String get mediaBarSortRandom => '무작위';
@@ -5296,69 +5299,69 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => '추가된 날짜(오래된순)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => '출시일 (최신순)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => '출시일 (오래된순)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => '신작 배너';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      '에피소드 방영 후 신작으로 표시할 기간을 설정합니다.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => '새 시리즈';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => '새 시즌';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => '새 에피소드';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => '새 에피소드';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => '새 영화';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => '신작';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => '신작';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      '새 시리즈, 시즌, 에피소드 및 영화를 표시합니다.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => '라벨';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => '새 에피소드 기준 기간';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => '새 영화 기준 기간';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      '영화 개봉 후 신작으로 유지할 기간입니다. 극장 개봉작은 서버에 늦게 올라오는 경우가 많으므로 에피소드보다 길게 설정하는 것이 좋습니다.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => '태그라인 표시';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      '새 영화 라벨 아래에 영화의 태그라인을 표시합니다. 태그라인이 없으면 라벨만 표시됩니다.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => '시청 중인 시리즈 우선';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      '시청을 시작했거나 즐겨찾기한 시리즈를 미디어 바 앞쪽에 표시합니다.';
 
   @override
   String get moviesAndTvShows => '영화 및 TV 프로그램';
@@ -5530,10 +5533,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeRowsPaddingDescription => '홈 행 사이의 여백을 사용자 지정합니다';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => '클래식 행 여백';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => '모던 행 여백';
 
   @override
   String get homeRowsGenresAndStudios => '장르 및 스튜디오';
@@ -5542,7 +5545,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeRowsExternalLists => '외부 목록';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => '스트리밍 서비스';
 
   @override
   String get perRowSettings => '행별 설정';
@@ -5640,22 +5643,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dimmingLevel => '디밍 레벨';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio => '음악 및 오디오북 재생 중 표시';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      '오디오 재생 중에도 화면 보호기를 시작하여 커버 아트가 화면에 장시간 고정되지 않도록 합니다.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'TV 절전 전환 대기 시간';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      '버튼 입력 없이 이 시간이 지나면 TV 자체 화면 보호기와 절전 타이머가 작동하도록 Moonfin을 종료합니다. 일시정지된 항목은 먼저 정지되어 이어보기 위치가 유지됩니다.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      '버튼 입력 없이 이 시간이 지나면 Apple TV의 화면 보호기와 절전 설정으로 화면을 넘깁니다. Moonfin은 열린 상태로 유지되므로 중단한 위치부터 바로 이어볼 수 있습니다.';
 
   @override
   String get maxAgeRating => '최대 연령 등급';
@@ -5771,16 +5774,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get additionalRatings => '추가 평가';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'MDBList에서 시청 중';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count명 시청 중';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '현재 $users명 시청 중 · 영화 $movies편 · TV 프로그램 $shows편';
   }
 
   @override
@@ -5789,7 +5792,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '오늘 $users명 시청 · 영화 $movies편 · TV 프로그램 $shows편';
   }
 
   @override
@@ -5950,17 +5953,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      '미디어 상세 페이지에 시즌별 이용 가능 배지를 표시합니다';
+      '앱 전체의 포스터와 시즌에 Seerr 상태를 표시합니다';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => '배지 스타일';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      '배지는 포스터 모서리에 Seerr 점을 표시하고, 배너는 포스터 상단에 상태를 가로로 표시합니다.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => '배지';
 
   @override
   String get seerrNotificationsSection => '알림';
@@ -5990,11 +5993,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get seerrNotifyNewMediaSubtitle => '서버 라이브러리에 새로 추가된 모든 항목';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => '테스트 알림 보내기';
 
   @override
-  String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+  String get seerrTestNotificationDesc => '앱 내 알림 및 백그라운드 푸시 전송 확인';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6006,83 +6008,79 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '기기 $countString대로 전송되었습니다.',
+      one: '기기 1대로 전송되었습니다.',
     );
-    return 'Dispatched to $_temp0.';
+    return '$_temp0';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      '앱 내 알림을 전송했습니다. 서버 푸시가 활성화되어 있지 않습니다.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed => '테스트 알림을 보내지 못했습니다';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => '서버 푸시';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => '기기 푸시';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => '등록됨';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => '등록되지 않음';
 
   @override
   String get notificationsTitle => '알림';
 
   @override
-  String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+  String get notificationsSettingsSubtitle => '서버 알림, 방해 금지 시간 및 기록';
 
   @override
-  String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+  String get notificationsSeerrLink => '받을 요청, 오류 및 라이브러리 알림을 선택하세요';
 
   @override
   String get notificationsLibrarySection => '라이브러리';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => '새 에피소드';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      '영화는 항상 알림을 보냅니다. 시청 중인 TV 프로그램은 즐겨찾기했거나 시청을 시작한 항목입니다.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => '모든 TV 프로그램';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => '시청 중인 TV 프로그램만';
 
   @override
   String get notificationsRecordings => '녹화';
 
   @override
-  String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+  String get notificationsRecordingsSubtitle => '예약한 녹화가 완료되거나 실패할 때 알림을 받습니다';
 
   @override
   String get notificationsOtherSection => '다른';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => '방해 금지 시간';
 
   @override
-  String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+  String get quietHoursSubtitle => '휴대폰 알림을 보류했다가 종료 시 한 번에 요약하여 보냅니다';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => '시작';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => '종료';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => '알림 기록';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6094,15 +6092,15 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '읽지 않음 $countString개',
+      one: '읽지 않음 1개',
+      zero: '읽지 않은 알림 없음',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => '아직 알림이 없습니다';
 
   @override
   String testNotificationSent(num count) {
@@ -6114,10 +6112,10 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '기기 $countString대로 전송되었습니다.',
+      one: '기기 1대로 전송되었습니다.',
     );
-    return 'Sent to $_temp0.';
+    return '$_temp0';
   }
 
   @override
@@ -6130,8 +6128,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other: '기기 $countString대의 등록이 만료되어 제거되었습니다.',
+      one: '기기 1대의 등록이 만료되어 제거되었습니다.',
     );
     return '$_temp0';
   }
@@ -6146,39 +6144,39 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '기기 $countString대에 연결할 수 없습니다.',
+      one: '기기 1대에 연결할 수 없습니다.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      '앱 내 알림을 전송했습니다. 푸시 알림에 등록된 기기가 없습니다.';
 
   @override
   String get notificationChannelGeneral => '일반';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => '새 요청';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => '요청 업데이트';
 
   @override
   String get notificationChannelIssues => '문제';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => '새 미디어';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => '리마인더';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => '서버 메시지';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => '워치 파티';
 
   @override
   String get notificationChannelRecordings => '녹화';
@@ -6356,56 +6354,56 @@ class AppLocalizationsKo extends AppLocalizations {
   String get seerrImportingStatus => '가져오는 중';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => '다운로드 완료, 가져오기 대기 중';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => '중단됨';
 
   @override
   String get seerrDownloadFailed => '다운로드 실패';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => '가져오기 차단됨';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => '아직 찾지 못함';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => '인덱서 검색 중';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return '아직 찾지 못함 · $when 검색됨';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => '아직 이용할 수 없음';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return '$date 공개 예정';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return '다음 에피소드 $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => '다른 릴리스 받기';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return '$service가 다운로드 클라이언트에서 $release를 제거하고 다시 받지 않도록 차단한 뒤 다른 릴리스를 검색합니다.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return '제거되었습니다. $service가 다른 릴리스를 검색하고 있습니다.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed => '다운로드를 제거하지 못했습니다';
 
   @override
   String itemsCount(int count) {
@@ -6482,25 +6480,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keep => '유지';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => '요청 제거';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return '\"$title\"에 대한 실패한 요청이 삭제됩니다. 나중에 다시 요청할 수 있습니다.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      '요청이 제거되지 않았습니다. 재시도되었거나 일부 항목이 이미 도착했습니다.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return '$name님의 \"$title\"에 대한 실패한 요청이 삭제됩니다. 해당 사용자는 나중에 다시 요청할 수 있습니다.';
   }
 
   @override
-  String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+  String get removeFailedRequestError => '요청을 제거하지 못했습니다. 다시 시도해 주세요.';
 
   @override
   String get itemNotFoundInLibrary => 'Moonfin 라이브러리에서 항목을 찾을 수 없습니다.';
@@ -6544,15 +6541,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      '이 시리즈를 자동으로 일치시키지 못했습니다. 아래에서 올바른 항목을 선택해 주세요.';
 
   @override
-  String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+  String get seerrSeriesNoMatch => '이 시리즈와 일치하는 항목을 찾지 못해 요청할 수 없습니다.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Sonarr에서 이 시리즈와 일치하는 항목을 찾지 못했거나 연결할 수 없습니다. 다시 시도하거나 Seerr에서 시리즈를 확인해 주세요.';
 
   @override
   String get advancedOptions => '고급 옵션';
@@ -6700,88 +6696,82 @@ class AppLocalizationsKo extends AppLocalizations {
   String get issueTypeAudio => '오디오';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => '상세 정보 또는 아트워크 오류';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => '잘못된 버전 또는 에디션';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => '세부 내용 (선택 사항)';
 
   @override
-  String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+  String get issueDetailsRequiredHint => '\'기타\'로 신고하려면 문제 내용을 입력해 주세요.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return '$max자 이하로 입력해 주세요.';
   }
 
   @override
-  String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+  String get issueReportPrivate => '신고 내용은 본인과 관리자만 볼 수 있습니다.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Silo에서는 본인과 관리자만 신고 내용을 볼 수 있으며, 관리자용 이슈 트래커에도 회원님의 이름과 함께 전송됩니다.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => '문제가 신고되었습니다';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => '기각됨';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '신고 $count건',
+      one: '신고 1건',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return '$name님 외 $count명이 신고함';
   }
 
   @override
-  String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+  String get issueCommentSharedWithTracker => '댓글도 서버 관리자가 사용하는 이슈 트래커로 전송됩니다.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => '신고 철회';
 
   @override
-  String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+  String get withdrawIssueConfirm => '이 문제 신고를 철회하시겠습니까? 신고 내용과 댓글이 삭제됩니다.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      '이 문제를 삭제하시겠습니까? 관련 신고와 타임라인이 모두 삭제됩니다. 이슈 트래커의 사본은 유지됩니다.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled => '이 서버에서는 문제 신고 기능이 꺼져 있습니다.';
 
   @override
-  String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+  String get issueReportUnavailable => '이 작품은 더 이상 이용할 수 없습니다.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      '열려 있는 문제 신고가 너무 많습니다. 일부가 해결된 후 다시 신고할 수 있습니다.';
 
   @override
-  String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+  String get issueReportLater => '지금은 더 이상 문제를 신고할 수 없습니다. 나중에 다시 시도해 주세요.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed => '문제를 신고하지 못했습니다. 다시 시도해 주세요.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed => '문제를 업데이트하지 못했습니다. 다시 시도해 주세요.';
 
   @override
   String get whatsWrong => '어떤 문제인가요?';
@@ -6935,7 +6925,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get provider => '제공자';
 
   @override
-  String get refresh => '새로 고침';
+  String get refresh => '새로고침';
 
   @override
   String get remote => '원격';
@@ -7849,7 +7839,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get adminDeleteLibraryLocations => '다음 미디어 위치가 라이브러리에서 제거됩니다:';
 
   @override
-  String get adminRefreshMode => '새로 고침 방식';
+  String get adminRefreshMode => '새로고침 방식';
 
   @override
   String get adminRefreshModeScan => '새 파일 및 변경된 파일 스캔';
@@ -7915,7 +7905,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get adminLiveTvAddProvider => '제공자 추가';
 
   @override
-  String get adminLiveTvRefreshGuide => '편성표 데이터 새로 고침';
+  String get adminLiveTvRefreshGuide => '편성표 데이터 새로고침';
 
   @override
   String get adminLiveTvMapChannels => '채널 매핑';
@@ -8045,7 +8035,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return '마지막 실행: $time, 소요 시간: $duration';
+    return '마지막 실행: $time, 소요 시간: $duration.';
   }
 
   @override
@@ -8181,7 +8171,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      '서버 URL에 하위 디렉터리를 추가합니다. 예: https://example.com/jellyfin';
+      '서버 URL에 하위 디렉터리를 추가합니다. 예: https://example.com/jellyfin.';
 
   @override
   String get adminNetworkingBindAddress => '로컬 네트워크 주소에 바인딩';
@@ -9921,7 +9911,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get adminRefreshMetadata => '메타데이터 새로 고침';
+  String get adminRefreshMetadata => '메타데이터 새로고침';
 
   @override
   String get recursive => '재귀적';
@@ -11388,13 +11378,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncPlayRepeat => '반복';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle => '한 항목 또는 전체 대기열 반복 재생';
 
   @override
   String get syncPlayRepeatOne => '한 항목';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle => '대기열을 순서대로 또는 무작위로 재생';
 
   @override
   String get syncPlayShuffleModeShuffled => '섞임';
@@ -11411,11 +11401,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => '대기열이 비어 있음';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      '이 그룹이 유지되는 동안 다른 사용자도 SyncPlay 화면에서 참여할 수 있습니다.';
 
   @override
   String get syncPlaySyncCurrentQueue => '현재 재생 대기열 동기화';
@@ -11441,8 +11431,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncPlayCreateNewGroup => '새 그룹 만들기';
 
   @override
-  String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+  String get syncPlayCreateGroupSubtitle => '참여하는 모든 사람과 함께 시청하세요';
 
   @override
   String get syncPlayGroupName => '그룹 이름';
@@ -11458,15 +11447,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return '참여 가능한 그룹 · $count';
   }
 
   @override
   String get syncPlayNoGroupsAvailable => '사용 가능한 그룹이 없습니다.';
 
   @override
-  String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+  String get syncPlayNoGroupsAvailableHint => '이 서버에서 다른 사람이 만든 그룹이 여기에 표시됩니다.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'SyncPlay 그룹에 참여하시겠습니까?';
@@ -11476,8 +11464,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'SyncPlay 그룹에 참여하면 현재 재생 대기열이 대체될 수 있습니다. 계속할까요?';
 
   @override
-  String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+  String get syncPlayJoinReplacesQueueNote => '그룹에 참여하면 현재 재생 대기열이 바뀔 수 있습니다.';
 
   @override
   String get syncPlayJoin => '참여';
@@ -11676,125 +11663,123 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      '이 기기에 설정된 키즈 모드 PIN이 없어 키즈 모드가 유지됩니다. 앱 데이터를 삭제하면 해제됩니다.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => '내 TV 프로그램';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => '말로 찾기';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => '글자로 찾기';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => '아직 볼 수 있는 TV 프로그램이 없어요';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => '글자를 골라 보세요';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return '\"$letters\" 이름이 포함된 작품이 없어요';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother => '다른 글자를 고르거나 아래에서 선택해 보세요';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => '내 영화';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => '아직 볼 수 있는 영화가 없어요';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => '내 게임';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => '아직 할 수 있는 게임이 없어요';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return '안녕, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return '$names에게 물어보기';
   }
 
   @override
-  String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+  String get kidsModeAskSubtitle => '키즈 모드를 꺼 달라고 어른에게 메시지를 보냅니다';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first 또는 $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return '$names의 대답을 기다리는 중이에요';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title님이 허락했어요';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title님이 지금은 안 된대요';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded => '아무도 대답하지 않았어요. 나중에 다시 물어보세요.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => '메시지를 보내지 못했어요. 다시 시도해 보세요.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name님이 키즈 모드를 끄고 싶어합니다';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return '승인하면 $name님이 사용 중인 기기의 키즈 모드가 꺼집니다.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return '$name님의 키즈 모드를 끄는 중입니다';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return '$name님의 키즈 모드를 계속 유지합니다';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title님이 이미 응답했습니다';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => '이 요청은 종료되었습니다';
 
   @override
-  String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+  String get kidsAskInKidsMode => '이 기기는 현재 키즈 모드이므로 어른이 자신의 기기에서 직접 응답해야 합니다.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return '$name님으로 전환하려면 키즈 모드 PIN을 입력하세요';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => '화면 자막';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => '거의 다 끝났어요!';
 
   @override
   String get pinIncorrect => '잘못된 PIN';
@@ -11984,15 +11969,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get addToPlaylist => '재생목록에 추가';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => '재생목록에서 제거';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return '$playlist에서 $item을(를) 제거하시겠습니까?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed => '재생목록에서 제거하지 못했습니다';
 
   @override
   String get lyricsNotAvailable => '사용 가능한 가사가 없습니다.';
@@ -12061,13 +12046,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => '항상 위에 표시 끄기';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => '화면 속 화면(PiP)';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => '화면 속 화면 종료';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture => '화면 속 화면으로 재생 중';
 
   @override
   String get playerTooltipLockLandscape => '가로 모드 고정';
@@ -12101,6 +12086,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => '즐겨찾기에서 제거';
+
+  @override
+  String get contextMenuGoToSeason => '시즌으로 이동';
 
   @override
   String get contextMenuGoToSeries => '시리즈로 이동';
@@ -12257,23 +12245,23 @@ class AppLocalizationsKo extends AppLocalizations {
       '시계가 표시되는 모든 곳에 24시간 형식을 사용합니다';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => '날짜 형식';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      '캘린더와 출시일에 표시할 월-일, 일-월 또는 기기 기본 형식을 선택합니다';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => '언어 기본값';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => '월 / 일 (11월 10일)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => '일 / 월 (10 11월)';
 
   @override
-  String get settingsShowShuffleButtonInNavigation => '탐색 바에 셔플 버튼 표시';
+  String get settingsShowShuffleButtonInNavigation => '탐색 바에 깜짝 추천 버튼 표시';
 
   @override
   String get settingsShowGenresButtonInNavigation => '탐색 바에 장르 버튼 표시';
@@ -12453,7 +12441,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsAutomationAndQueueSubtitle => '자동 재생 및 시퀀싱';
 
   @override
-  String get settingsSyncplaySubtitle => '그룹 세션의 동기화 로직';
+  String get settingsSyncplaySubtitle => '이 서버에서 친구들과 함께 동기화하여 시청합니다';
 
   @override
   String get settingsSkipIntrosAndOutros => '인트로와 아웃트로를 건너뛰시겠습니까?';
@@ -12603,18 +12591,18 @@ class AppLocalizationsKo extends AppLocalizations {
       '빨리감기 버튼을 누른 후 앞으로 이동할 시간(초)입니다.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => '컨트롤 자동 숨김 시간';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      '마지막 버튼 입력, 탭 또는 마우스 이동 후 플레이어 컨트롤이 화면에 유지되는 시간입니다.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'HDR 재생 시 컨트롤 어둡게';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'HDR 영상 옆에서는 흰색이 훨씬 밝게 보이므로, 재생 중 플레이어 컨트롤 밝기를 이만큼 낮춥니다.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder => 'AC3를 외부 디코더로 비트스트림 전송';
@@ -12659,47 +12647,48 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLiveTvDirectSubtitle => '라이브 TV 다이렉트 재생 활성화';
 
   @override
-  String get settingsOpenGroups => '그룹 열기';
+  String get settingsOpenGroups => '워치 파티 열기';
 
   @override
-  String get settingsOpenGroupsSubtitle => 'SyncPlay 그룹 생성, 참여 또는 관리';
+  String get settingsOpenGroupsSubtitle => '새 파티를 시작하거나 진행 중인 파티에 참여하세요';
 
   @override
-  String get settingsSyncplayEnabled => 'SyncPlay 활성화됨';
+  String get settingsSyncplayEnabled => '워치 파티';
 
   @override
-  String get settingsSyncplayEnabledSubtitle => '그룹 시청 기능 활성화';
+  String get settingsSyncplayEnabledSubtitle => '이 서버에서 친구들과 함께 동기화하여 시청합니다';
 
   @override
-  String get settingsSyncplayButton => 'SyncPlay 버튼';
+  String get settingsSyncplayButton => '워치 파티 버튼';
 
   @override
-  String get settingsSyncplayButtonSubtitle => '탐색 바에 SyncPlay 버튼 표시';
+  String get settingsSyncplayButtonSubtitle => '탐색 바에 워치 파티 버튼 표시';
 
   @override
-  String get settingsSyncplayAdvancedCorrection => '고급 교정';
+  String get settingsSyncplayAdvancedCorrection => '고급 보정';
 
   @override
-  String get settingsSyncplayAdvancedCorrectionSubtitle => '세분화된 동기화 로직 활성화';
+  String get settingsSyncplayAdvancedCorrectionSubtitle => '지연 시간 및 추가 오프셋 설정';
 
   @override
   String get settingsSyncplaySyncCorrection => '동기화 보정';
 
   @override
   String get settingsSyncplaySyncCorrectionSubtitle =>
-      '동기화 상태를 유지하도록 자동으로 재생 조정';
+      '이 기기의 재생을 파티와 동기화 상태로 유지합니다';
 
   @override
-  String get settingsSyncplaySpeedToSync => '동기화 속도';
+  String get settingsSyncplaySpeedToSync => '배속으로 동기화';
 
   @override
-  String get settingsSyncplaySpeedToSyncSubtitle => '재생 속도 조정을 사용하여 동기화';
+  String get settingsSyncplaySpeedToSyncSubtitle =>
+      '차이를 따라잡기 위해 약간 빠르거나 느리게 재생합니다';
 
   @override
-  String get settingsSyncplaySkipToSync => '동기화로 건너뛰기';
+  String get settingsSyncplaySkipToSync => '건너뛰기로 동기화';
 
   @override
-  String get settingsSyncplaySkipToSyncSubtitle => '탐색으로 동기화';
+  String get settingsSyncplaySkipToSyncSubtitle => '차이가 너무 크면 해당 위치로 바로 이동합니다';
 
   @override
   String get settingsSyncplayMinimumSpeedDelay => '최소 속도 지연';
@@ -12861,7 +12850,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      '이 테마를 다운로드하지 못했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -12886,7 +12875,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      '서버에 있는 테마와 테마 스토어에서 저장한 테마 목록입니다. 테마 스토어에서 받은 테마만 여기서 삭제할 수 있습니다.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -12906,44 +12895,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themePreviewKeep => '유지';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => '되돌리기';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '$themeName 테마에 전용 레이아웃이 있습니다';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return '이 기기에서도 해당 레이아웃을 사용하시겠습니까? 변경되는 항목: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => '전용 레이아웃 사용';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => '내 설정 유지';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => '이전 레이아웃 복원';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => '상세 페이지 레이아웃';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => '미디어 바 레이아웃';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => '테마 레이아웃 사용';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return '위의 모드 대신 $themeName 테마 고유의 방식으로 미디어 바를 배치합니다';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return '위의 스타일 대신 $themeName 테마 고유의 방식으로 이 페이지를 배치합니다';
   }
 
   @override
@@ -12975,7 +12964,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get rowsTypeDescription =>
-      '클래식은 행별 이미지 유형과 정보 오버레이를 유지합니다. 모던은 세로형에서 가로형으로 이어지는 행을 사용합니다.';
+      '클래식은 행별 이미지 유형과 정보 오버레이를 유지합니다. 모던은 세로형에서 가로형으로 이어지는 행을 사용합니다. Carousel은 각 행 아래에 상세 정보 패널을 추가합니다.';
 
   @override
   String get modernCardsOnMyMediaRow => '내 미디어 행에 모던 카드 사용';
@@ -12985,81 +12974,76 @@ class AppLocalizationsKo extends AppLocalizations {
       '포커스하면 펼쳐지는 사용자 지정 포스터를 표시합니다. 끄면 항상 가로형 썸네일을 표시합니다.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => '모든 행';
 
   @override
-  String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+  String get homeRowsAllRowsTypeDescription => '\'모든 행 따르기\'로 설정된 행에 적용됩니다';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      '\'모든 행 따르기\'로 설정된 행의 카드 이미지 유형입니다';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => '행 아래에 상세 정보 패널 표시';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription => '카드 아래에 간단한 정보 한 줄 표시';
 
   @override
-  String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+  String get homeRowTypeClassicDescription => '이미지 유형을 선택하고 홈 상단에 상세 정보 표시';
 
   @override
-  String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+  String get homeRowTypeClassicPlainDescription => '상세 정보 없이 카드 형태만 유지';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => '모든 행 따르기';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return '현재 $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return '모든 행 따르기 ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => '상세 정보 켜짐';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => '상세 정보 꺼짐';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      '포커스된 항목의 상세 정보를 행 아래 패널에 표시합니다';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      '포커스된 항목의 평점과 줄거리를 카드 아래에 표시합니다';
 
   @override
-  String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+  String get homeRowDetailsClassicDescription => '포커스된 항목의 상세 정보를 홈 상단에 표시합니다';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => '이 행의 카드 이미지 유형입니다';
 
   @override
   String get homeRowOptions => '옵션';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => '홈에 표시';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      '음악 행은 정사각형 커버를 유지하며 상세 정보를 표시하지 않으므로 Carousel, 이미지 유형 및 상세 정보 설정이 제공되지 않습니다.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      '내 미디어는 라이브러리 타일을 유지하며 상세 정보를 표시하지 않으므로 Carousel, 이미지 유형 및 상세 정보 설정이 제공되지 않습니다.';
 
   @override
-  String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+  String get homeRowMergedNextUpNote => '계속 시청하기와 병합되어 해당 행의 스타일을 따릅니다.';
 
   @override
   String get sortOrder => '정렬 순서';
@@ -13140,34 +13124,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get displayStudiosRowsSubtitle => '홈 섹션에 스튜디오 행을 표시합니다.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => '시청 기록 기반 추천';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => '시청하신 작품 기반 추천';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return '\"$title\" 시청 후 추천';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return '시청 기반 추천 행 $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows => '시청 기록 기반 추천 행 표시';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      '홈 섹션에서 시청 기록 기반 추천 행을 표시하고 사용자 지정합니다.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => '추천 소스';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      '추천 소스를 선택합니다 (Moonfin 추천 로컬 알고리즘, 미디어 서버 추천 또는 TMDB 유사도 지표. 참고: 온라인 추천에는 Seerr 연동이 필요합니다).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin 추천';
@@ -13179,35 +13163,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sinceYouWatchedSourceOnline => 'TMDb 유사도';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => '소스 유형';
 
   @override
-  String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+  String get sinceYouWatchedSourceTypeDescription => '추천할 항목 유형을 선택합니다';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => '기준 항목';
 
   @override
-  String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+  String get sinceYouWatchedSourceItemDescription => '추천의 기준이 될 작품을 선택합니다';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => '최근 시청한 항목';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => '추가할 행 수';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      '표시할 시청 기록 기반 추천 행 수(1-5)를 선택합니다';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched => '이미 시청한 항목 포함';
 
   @override
-  String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+  String get sinceYouWatchedIncludeWatchedSubtitle => '추천 목록에 이미 시청한 항목을 포함합니다';
 
   @override
   String get studiosRowSorting => '스튜디오 행 정렬';
@@ -13435,87 +13416,87 @@ class AppLocalizationsKo extends AppLocalizations {
       '서버에 트랜스코딩을 요청하지 않고 HDR10을 포함한 1080p 초과 AV1을 원본 파일 그대로 재생합니다. 이 기기는 AV1을 소프트웨어로 디코딩하므로 4K나 높은 비트레이트의 무거운 파일은 끊길 수 있습니다.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => '60 Hz TV에서 24 fps 부드럽게 재생';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      '프레임 속도 일치가 꺼져 있을 때 24 fps 영상을 0.1% 느리게 재생하여 프레임 드롭 없이 TV 주사율에 맞춥니다. 오디오를 리시버로 패스스루할 때는 사용되지 않습니다.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo => '1080p 미만 영상 업스케일';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'SD 및 720p 영상을 화면 해상도에 맞게 선명하게 보정합니다. iOS, tvOS 또는 macOS 26이 필요하며 전력을 더 많이 사용합니다. HDR 및 Dolby Vision은 기존과 동일하게 재생됩니다.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => '1080p 영상 업스케일';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      '4K TV처럼 1080p보다 큰 화면에서 1080p 영상을 선명하게 보정합니다. iOS, tvOS 또는 macOS 26이 필요하며 전력을 더 많이 사용합니다. Apple TV에서는 Dolby Digital Plus 기반 Dolby Atmos가 일반 서라운드로 재생됩니다.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => '선화 기반 애니메이션 업스케일';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      '최대 1080p의 애니메이션 프로그램 및 Anime 장르 작품에 선화 전용 업스케일러를 사용합니다. iOS, tvOS 또는 macOS 26이 필요하며 전력을 더 많이 사용합니다.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR 톤 매핑';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      '화면의 최대 밝기로 설정하면 이보다 밝게 마스터링된 HDR10 영상은 화면 대신 Moonfin에서 톤 매핑을 처리합니다. tvOS 또는 macOS 26이 필요합니다. Dolby Vision과 HDR10+는 기존과 동일하게 재생되며, Apple TV에서는 Dolby Digital Plus 기반 Dolby Atmos가 일반 서라운드로 재생됩니다.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => '헤드폰용 바이노럴 오디오';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      '5.1 및 7.1 오디오를 3D 스테레오로 재생하여 입체감 있는 서라운드 사운드를 제공합니다. 헤드폰이 연결된 경우에만 사용됩니다.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Atmos 스피커 배치';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'AV1 등 Apple TV가 직접 디코딩하는 영상에서도 Dolby Atmos를 유지합니다. 리시버나 사운드바의 스피커 배치를 선택하거나 Atmos를 지원하지 않으면 끄세요.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => '음량 평준화 기준';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      '소리가 작게 믹싱된 영화나 프로그램의 음량을 일정한 수준으로 높입니다. 소리를 줄이지는 않습니다. 이 기능이 켜져 있으면 Atmos가 일반 서라운드로 재생되며 패스스루가 꺼집니다.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => '표준 (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => '크게 (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => '미리 버퍼링';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      '재생 중 영상을 얼마나 미리 불러올지 설정합니다. 값을 높이면 불안정한 네트워크에서 도움이 되지만 저장 공간을 더 사용합니다. 라이브 TV와 트랜스코딩 영상에는 적용되지 않습니다.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => '전체 영상';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => '프레임 속도 일치 켜기';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      '현재 TV 주사율에서는 이 영상을 부드럽게 재생할 수 없습니다. Apple TV의 설정 > 비디오 및 오디오 > 콘텐츠 일치에서 \'프레임 속도 일치\'를 켜세요.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      '또는 Moonfin의 재생 > 화질 및 디코딩에서 \'60 Hz TV에서 24 fps 부드럽게 재생\'을 켜세요.';
 
   @override
   String get useExternalPlayer => '항상 외부 플레이어 사용';
@@ -13553,44 +13534,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get preferExternalSubtitlesSubtitle => '내장 트랙보다 외부 자막 파일을 우선합니다.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => '짧은 되감기 시 자막 표시';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      '자막이 꺼진 상태에서 30초 이하로 되감으면 원래 재생 지점에 도달할 때까지 자막을 잠시 표시합니다.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => '빠른 자막 전환';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      '컨트롤이 숨겨져 있을 때 위 방향 버튼을 누르거나 리모컨의 CC 버튼을 짧게 눌러 자막을 켜고 끕니다. 길게 누르면 트랙을 선택합니다.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      '자막 버튼을 탭하여 자막을 켜고 끕니다. 길게 누르면 트랙을 선택합니다.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'C 키를 누르거나 자막 버튼을 클릭하여 자막을 켜고 끕니다. 버튼을 길게 누르면 트랙을 선택합니다.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => '자막 전환 알림';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      '자막을 빠르게 전환할 때 짧은 알림을 표시합니다.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => '자막: 끔';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return '자막: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => '사용 가능한 자막이 없습니다';
 
   @override
   String get webDiagnostics => '웹 진단';
@@ -13866,32 +13847,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return '$time부터 이어보기';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => '처음부터 시작';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return '$name님이 중단한 위치이며, 참여자 중 가장 앞선 지점입니다.';
   }
 
   @override
-  String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+  String get watchPartyResumeEarliest => '참여자 중 가장 먼저 도달한 지점입니다.';
 
   @override
-  String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+  String get watchPartyResumeYours => '내가 중단한 위치입니다. 모두가 여기서부터 시작합니다.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count명이 아직 시작하지 않았습니다.',
+      one: '1명이 아직 시작하지 않았습니다.',
     );
     return '$_temp0';
   }
@@ -13903,7 +13882,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get watchPartyGuestsCanPause => '게스트도 재생/일시정지 가능';
 
   @override
-  String get watchPartyEnd => '워치 파티 종료';
+  String get watchPartyEnd => '모두를 위해 종료';
 
   @override
   String get watchPartyEnded => '워치 파티가 종료되었습니다.';
@@ -13917,154 +13896,150 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => '워치 파티';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => '파티 시작 방식';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      '채팅, 리액션, 투표를 지원하며 Moonbase에서 실행됩니다.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Jellyfin 기본 기능으로, 다른 Jellyfin 앱을 쓰는 친구도 참여할 수 있습니다.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      '두 종류의 방 모두 참여할 수 있습니다. 이 설정은 내가 방을 만들 때만 적용됩니다.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => '파티 중';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => '영상 위에 채팅 표시';
 
   @override
-  String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+  String get watchPartyChatOverlaySubtitle => '새 채팅 메시지를 몇 초간 화면에 표시합니다';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => '파티 알림';
 
   @override
-  String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+  String get watchPartyAlertsSubtitle => '이 서버에서 누군가 파티를 시작하면 알려줍니다';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => '코드로 참여';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => '이 서버의 파티';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '이 서버에 $count개';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      '참여하려면 해당 작품에 대한 접근 권한이 필요합니다. 마지막 사람이 나가면 방이 닫힙니다.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      '시청 가능한 파티가 여기에 표시됩니다. 코드를 받으셨다면 \'코드로 참여\'를 선택하세요.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      '초대 링크를 붙여넣어도 됩니다. 휴대폰에서는 링크를 열면 바로 Moonfin 파티로 이동합니다.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count명 시청 중',
+      one: '$count명 시청 중',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return '$name님의 파티';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => '모두 제어 가능';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => '시청할 작품 투표 중';
 
   @override
-  String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+  String get watchPartyNeedsMoonbase => '워치 파티를 사용하려면 이 서버에 Moonbase가 필요합니다';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      '서버 관리자에게 Moonbase 플러그인 설치를 요청하세요. Jellyfin에서는 플러그인 없이도 SyncPlay를 사용할 수 있습니다.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'PIN이 올바르지 않습니다. 다시 시도해 주세요.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => '시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => '이 파티는 정원이 가득 찼습니다.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => '해당 코드와 일치하는 방이 없습니다.';
 
   @override
-  String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+  String get watchPartyNoAccess => '이 파티에서 시청 중인 작품에 접근할 권한이 없습니다.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved => '호스트가 회원님을 파티에서 내보냈습니다.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => '내 워치 파티';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      '채팅방에 붙여넣어 공유하세요. 이 서버의 \'Moonfin에서 열기\' 버튼이 있는 페이지로 연결됩니다.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => '초대 보내기';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      '휴대폰으로 스캔해 초대 링크를 받은 다음 전송하세요. 또는 코드만 공유할 수도 있습니다.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      '재생 시작 시 모든 참여자의 플레이어를 최대 10초간 기다린 후 3, 2, 1 카운트다운을 시작합니다.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => '동기화됨';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => '따라잡는 중';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => '버퍼링 중';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => '시청 중 아님';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => '준비 완료';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => '참여 중';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => '호스트';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return '$name님의 플레이어를 기다리는 중';
   }
 
   @override
@@ -14072,156 +14047,152 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: '플레이어 $count명을 기다리는 중',
+      one: '플레이어 $count명을 기다리는 중',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return '$seconds초 후 그대로 시작';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => '함께 시작하는 중';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return '$name님이 일시정지함';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return '$name님이 다시 재생함';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return '$name님이 $time 위치로 이동함';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return '$name님이 참여함';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return '$name님이 나감';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return '$name님이 $title(으)로 변경함';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => '이제 회원님이 호스트입니다';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return '이제 $name님이 호스트입니다';
   }
 
   @override
-  String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+  String get watchPartyToastEveryoneControls => '이제 모두가 재생을 제어할 수 있습니다';
 
   @override
-  String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+  String get watchPartyToastHostControls => '이제 호스트만 재생을 제어할 수 있습니다';
 
   @override
-  String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+  String get watchPartyOnlyHostControls => '호스트만 재생을 제어할 수 있습니다.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting => '파티에 다시 연결하는 중...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => '파티에 다시 연결되었습니다';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name님이 파티를 종료함';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => '채팅';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => '파티에 메시지 보내기';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => '뒤로 버튼으로 닫기';
 
   @override
   String get watchPartyType => '유형';
 
   @override
-  String get watchPartyReplyHaha => 'Haha';
+  String get watchPartyReplyHaha => 'ㅋㅋㅋ';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => '말도 안 돼';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => '잠깐 멈춰주세요';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => '금방 올게요';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => '다시!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => '좋아요';
 
   @override
-  String get watchPartyReactionHaha => 'Haha';
+  String get watchPartyReactionHaha => '웃겨요';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => '놀라워요';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => '슬퍼요';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => '최고예요';
 
   @override
-  String get watchPartyReactionPopcorn => 'Popcorn';
+  String get watchPartyReactionPopcorn => '팝콘';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => '호스트 지정';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls => '모두가 재생 제어 가능';
 
   @override
-  String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+  String get watchPartyEveryoneControlsHint => '누구나 재생, 일시정지 및 건너뛰기를 할 수 있습니다';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => '방 PIN';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => '참여하기 전에 PIN 입력을 요구합니다';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4~8자리 숫자';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => '나가기';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return '나가기 · $name님이 호스트 승계';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return '$name님이 워치 파티를 시작했습니다';
   }
 
   @override
@@ -14229,18 +14200,18 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · 대기실 $count명',
+      one: '$title · 대기실 $count명',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome => '홈의 워치 파티 첫 번째에 표시됩니다';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return '이 초대는 아직 추가하지 않은 서버($address)용입니다. 참여하려면 서버를 추가하고 로그인하세요.';
   }
 
   @override
@@ -15603,7 +15574,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transcodeContainerBitrateExceedsLimit =>
-      '파일 비트레이트가 플레이어의 스트리밍 한도를 초과합니다.';
+      '파일 비트레이트가 스트리밍 한도를 초과합니다.';
 
   @override
   String get transcodeVideoBitrateExceedsLimit => '비디오 비트레이트가 스트리밍 한도를 초과합니다.';
@@ -15667,12 +15638,12 @@ class AppLocalizationsKo extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return '파일 비트레이트($fileBitrate)가 서버에 설정된 스트리밍 한도($maxBitrate)를 초과합니다.';
   }
 
   @override
   String get transcodeBitrateHint =>
-      '팁: 재생 설정에서 \'최대 비트 전송률\'을 높이면 다이렉트 스트리밍이 가능합니다.';
+      '팁: 재생 설정에서 \'최대 스트리밍 비트레이트\'를 높이면 다이렉트 스트리밍이 가능합니다.';
 
   @override
   String get transcodeResolutionHint =>
@@ -15749,6 +15720,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get playlistSortOptions => '재생목록 정렬 옵션';
+
+  @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
 
   @override
   String get resetSort => '정렬 초기화';
@@ -15996,16 +15977,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get personalRatingNumeric => '10점 만점 점수';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => '평점 단위';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => '정수 (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => '0.5 단위 (0.5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => '0.25 단위 (0.25)';
 
   @override
   String get rate => '평가';
@@ -16103,34 +16084,33 @@ class AppLocalizationsKo extends AppLocalizations {
       'HDR에서는 SDR보다 흰색이 훨씬 밝으므로, 더 어두운 스타일을 사용해 눈부심을 방지합니다';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get subtitleBold => '굵은 텍스트';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get subtitleStrokeWidth => '텍스트 외곽선 두께';
 
   @override
-  String get subtitleFont => 'Font';
+  String get subtitleFont => '글꼴';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
+  String get subtitleFontDescription => '글꼴을 처음 선택할 때 Google Fonts에서 다운로드합니다';
 
   @override
   String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+    return '$font 글꼴을 다운로드하지 못했습니다';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String get subtitleShadow => '텍스트 그림자';
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String get subtitleShadowIntensity => '그림자 진하기';
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String get subtitleShadowOffset => '그림자 거리';
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String get subtitleShadowBlur => '그림자 흐림';
 
   @override
   String get scrollSensitivity => '스크롤 민감도';
@@ -16155,50 +16135,45 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hideDetailsMediaDescriptionSubtitle => '영화 또는 에피소드의 설명 텍스트를 숨깁니다.';
 
   @override
-  String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+  String get toggleMediaDescriptionVisibility => '미디어 설명 표시 설정';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      '여러 상세 페이지에서 미디어 설명을 숨깁니다.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => '미디어 설명 표시';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => '영화 페이지';
 
   @override
-  String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+  String get hideMediaDescriptionMovieSubtitle => '영화 상세 페이지에서 설명 숨기기';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'TV 프로그램 페이지';
 
   @override
-  String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+  String get hideMediaDescriptionShowSubtitle => 'TV 프로그램 상세 페이지에서 설명 숨기기';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => '시즌 페이지';
 
   @override
-  String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+  String get hideMediaDescriptionSeasonSubtitle => '시즌 상세 페이지에서 설명 숨기기';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => '에피소드 페이지';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      '에피소드 상세 페이지, 시즌 에피소드 목록 및 플레이어 서랍에서 설명 숨기기';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => '컬렉션 페이지';
 
   @override
-  String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+  String get hideMediaDescriptionBoxSetSubtitle => '컬렉션 및 박스 세트 페이지에서 설명 숨기기';
 
   @override
   String get detailUseSeriesThumbnails => '상세 페이지에서 시리즈 썸네일 사용';
@@ -16208,11 +16183,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '클래식 상세 페이지의 모든 썸네일을 시리즈 썸네일로 대체합니다';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Minimalist 에피소드 상세 정보';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Minimalist 상세 스타일의 에피소드 카드에 설명, 재생 시간 및 진행률을 표시합니다.';
 
   @override
   String get hideHomeMediaDescription => '홈 화면에서 미디어 설명 숨기기';
@@ -16272,8 +16247,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupRowsModernHint => '제목이 아래에 표시되는 더 큰 카드 레이아웃.';
 
   @override
-  String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+  String get setupRowsCarouselHint => '포스터 아래에 큰 상세 정보 패널을 표시합니다.';
 
   @override
   String get setupDetailClassicHint => '모든 정보가 중앙에 한 번에 정렬된 레이아웃.';
@@ -16304,55 +16278,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupStyleStage => 'Stage';
 
   @override
-  String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+  String get setupDetailStageHint => '포스터가 전면에, 재생 버튼은 아래에, 상세 정보는 옆에 배치됩니다.';
 
   @override
   String get setupStylePremiere => '첫날';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      '전체 화면 배경 위에 제목이 가운데 배치되고 나머지 정보는 아래로 이어집니다.';
 
   @override
   String get setupStyleQuickLook => 'Quick Look';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      '현재 화면 위에 서랍 형태로 열려 재생과 기본 정보를 보여주고, 한 번 누르면 전체 페이지로 이동합니다.';
 
   @override
   String get setupStyleFrost => 'Frost';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      '흐릿한 아트워크 위의 유리 창에 제목을 띄우고 버튼 아래에 탭을 배치합니다.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      '제목 위에 전구 테두리 탭을 두고 티켓 모양 재생 버튼과 함께 각 영역을 탭으로 나눕니다.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => '상영 중';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => '감독 및 작가';
 
   @override
-  String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
+  String get marqueePartOf => '포함된 컬렉션';
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -16365,25 +16328,25 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => '이 기기에서 다이렉트 재생';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => '에피소드 상세 정보';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => '시즌 열기';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => '읽는 중';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, $number권';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return '총 $count장 중 $number장';
   }
 
   @override
@@ -16394,21 +16357,21 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: '$count개 작품 출연',
+      one: '1개 작품 출연',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => '공개 예정';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => '라이브러리에 없음';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return '$date에 요청됨';
   }
 
   @override
@@ -16419,8 +16382,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '항목 $count개',
+      one: '항목 1개',
     );
     return '$_temp0';
   }
@@ -16430,33 +16393,33 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '영화 $count편',
+      one: '영화 1편',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$count편 중 $position번째';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '라이브러리에 $count편 있음';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => '이 기기에서 트랜스코딩';
 
   @override
   String get setupNavbarStyleQuestion => '하단 바를 어떻게 표시할까요?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => '상단 바 스타일을 어떻게 설정할까요?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => '사이드바 스타일을 어떻게 설정할까요?';
 
   @override
   String get setupNavbarStyleDockHint => '모든 탭 아래에 이름이 표시되는 떠 있는 알약 모양 바입니다.';
@@ -16494,59 +16457,57 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupCurrent => '현재';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => '서버에 Moonbase 추가';
 
   @override
-  String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+  String get setupMoonbaseHint => 'Moonfin의 더 많은 기능을 열어주는 무료 서버 플러그인';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Moonbase는 무료이며 서버에서 실행됩니다. 설치하면 Moonfin에서 다음 기능을 사용할 수 있습니다:';
 
   @override
-  String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+  String get setupMoonbaseAskAdmin => '서버 관리자만 설치할 수 있습니다. 관리자에게 이 링크를 보내세요.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      '서버에서 몇 가지 설치 단계가 필요합니다. 아래 링크에서 모든 안내를 확인할 수 있습니다.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Moonbase 설치 중...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Moonbase가 설치되었습니다. 서버를 다시 시작하면 활성화되며, 현재 재생 중인 모든 항목은 중단됩니다.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      '서버를 다시 시작하는 중입니다. 서버가 복구되면 Moonbase가 켜집니다.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync => '기기 간 설정 동기화';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => '추가 평점 및 TMDB 리뷰';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows => '즐겨찾는 목록으로 만든 사용자 지정 행';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames => '저장 데이터가 동기화되는 레트로 게임';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => '공개 예정작 캘린더';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections => '컬렉션별 나만의 정렬 순서';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => '서버 관리자의 공지 메시지';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Moonbase를 설치하지 못했습니다. $error';
   }
 
   @override
@@ -16611,11 +16572,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '도서 및 오디오북 라이브러리에서 Open Library와 LibriVox의 작품을 둘러봅니다';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => '도서 폴더를 시리즈로 처리';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      '개별 도서 메타데이터 대신 폴더 구조를 기준으로 도서 시리즈를 구분합니다';
 
   @override
   String get autoDownloadNewEpisodes => '새 에피소드 자동 다운로드';
@@ -16723,18 +16684,18 @@ class AppLocalizationsKo extends AppLocalizations {
       '직접 다운로드한 에피소드와 영화를 언제 삭제할지 정합니다. 이 설정을 켠 뒤에 시청한 항목만 삭제됩니다';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => '매번 물어보기';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => '이 다운로드를 삭제하시겠습니까?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return '$title 시청을 완료했습니다. 공간을 확보하려면 다운로드를 삭제하거나, 유지하고 다시 묻지 않도록 선택하세요.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => '나중에';
 
   @override
   String get keepDownloaded => '다운로드 유지';
@@ -16763,7 +16724,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Moonfin의 백그라운드 앱 새로 고침이 꺼져 있습니다. iOS 설정에서 켜세요.';
+      'Moonfin의 백그라운드 앱 새로고침이 꺼져 있습니다. iOS 설정에서 켜세요.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
@@ -17066,11 +17027,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeRows => '행';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => '행 배치';
 
   @override
-  String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+  String get arrangeRowsSubtitle => '선택 버튼으로 행을 켜거나 끄고 왼쪽/오른쪽 버튼으로 이동합니다';
 
   @override
   String get homeRowsSubtitle => '행을 켜거나 끄고 순서를 바꿉니다';
@@ -17104,6 +17064,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get advancedPlaybackSubtitle => '플레이어 라우팅, 외부 플레이어 및 mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle => '로그인, PIN 코드, 키즈 모드, 자녀 보호 및 설정 동기화';
 
   @override
@@ -17122,7 +17097,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDetailsPageSubtitle => '레이아웃, 버튼, 섹션, 평가 및 테마 음악';
 
   @override
-  String get settingsPlaybackSubtitle => '플레이어, 품질, 오디오, 자막, 건너뛰기 및 SyncPlay';
+  String get settingsPlaybackSubtitle => '플레이어, 화질, 오디오, 자막, 건너뛰기 및 워치 파티';
 
   @override
   String get settingsStorageSubtitle => '다운로드, 저장 위치 및 이미지 캐시';
@@ -17161,34 +17136,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSkippingAndQueueSection => '건너뛰기 및 대기열';
 
   @override
-  String get settingsWatchTogetherSection => '함께 보기';
+  String get settingsWatchTogetherSection => '워치 파티';
 
   @override
   String get settingsAdvancedSection => '고급';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => '디코딩 및 렌더링';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => '오디오 스트림';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => '오디오 출력';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => '패스스루 설정';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection => 'Seerr 홈 페이지 행';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection => '저장된 사용자 지정 홈 행';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => '다시 보기';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => '보기 전환';
 
   @override
   String get playerSettingsSubtitle => '컨트롤, 탐색, 플레이어 버튼 및 Trickplay';
@@ -17326,14 +17301,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get detailsScreenBackdrop => '상세 화면 배경';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => '배경 이미지 무작위 재생';
 
   @override
-  String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+  String get shuffleBackdropsDescription => '배경 이미지를 서버 순서 또는 무작위 순서로 표시합니다';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => '배경 이미지 전환 간격';
 
   @override
   String get detailsBackdropSize => '배경 크기';
@@ -17357,11 +17331,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playbackInfoWhy => '이유';
 
   @override
-  String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+  String get playbackInfoServerCompatibilityCheck => '서버 호환성 검사';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => '비트레이트 정보 없음';
 
   @override
   String get playbackInfoQualityLimit => '품질 제한';
@@ -17424,8 +17397,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playbackInfoNoteDirectStream => '서버가 파일을 변환하지 않고 다시 패키징하고 있습니다.';
 
   @override
-  String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+  String get playbackInfoNoteLiveRelay => '서버가 채널을 변환하지 않고 그대로 릴레이하고 있습니다.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -17433,31 +17405,31 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => '스트림 헤더';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => '측정값';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => '서버';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => '서버 프레임 속도';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => '스캔 방식';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => '프로그레시브';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => '인터레이스';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => '텔레시네 (반복 필드)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'HDMI 출력';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -17465,19 +17437,19 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => '주사율 보정 횟수';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => '출력';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return '패스스루 ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return '디코딩됨 ($channels)';
   }
 
   @override
@@ -17498,19 +17470,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      '스트리밍 한도를 유지하기 위해 서버에서 비디오를 변환하고 있습니다.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      '스트리밍 한도를 유지하기 위해 서버에서 오디오를 변환하고 있습니다.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      '스트리밍 한도를 유지하기 위해 서버에서 비디오와 오디오를 변환하고 있습니다.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      '스트리밍 한도를 유지하기 위해 서버에서 이 파일을 변환하고 있습니다.';
 
   @override
   String get playbackInfoNoteOffline => '다운로드한 사본을 재생하고 있습니다.';
@@ -17556,7 +17528,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return '서버가 이 스트림의 $codec 프로필을 확인하지 못했습니다.';
   }
 
   @override
@@ -17639,10 +17611,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => '비디오 플레이어';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'Apple 기본 스타일 플레이어에는 전송, 오디오 지연, PiP 버튼이 없으며 화면 회전 잠금은 라이브 TV에서만 사용할 수 있습니다';
 
   @override
   String get settingsApplePlayerUiStandard => '표준';
@@ -17896,8 +17864,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get siloPlaybackEndedOnServer => 'Silo 서버에서 재생이 종료되었습니다.';
 
   @override
-  String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+  String get siloPlaybackStoppedOnServer => 'Silo 서버에서 재생이 중지되었습니다.';
 
   @override
   String siloPinTitle(String name) {
@@ -17911,7 +17878,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get siloPinUnlock => '잠금 해제';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => '이 기기에서 PIN 기억';
 
   @override
   String get siloPinWrong => 'PIN이 올바르지 않습니다.';
@@ -18216,7 +18183,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return '앨범, 아티스트 및 오디오 재생목록이 모두 꺼져 있습니다. 표시하려면 행 설정으로 이동해 $disabled 아래의 $group을(를) 열고 켜세요.';
   }
 
   @override
@@ -18225,7 +18192,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return '홈에서 앨범, 아티스트 또는 오디오 재생목록을 보려면 먼저 $setting을(를) 켜세요. 그런 다음 행 설정으로 이동해 $disabled 아래의 $group을(를) 열고 하나를 켜세요.';
   }
 
   @override
@@ -18233,7 +18200,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return '컬렉션 행이 꺼져 있습니다. 표시하려면 행 설정으로 이동해 $disabled 아래의 $group을(를) 열고 켜세요.';
   }
 
   @override
@@ -18242,300 +18209,290 @@ class AppLocalizationsKo extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return '홈에서 컬렉션 행을 보려면 먼저 $setting을(를) 켜세요. 그런 다음 행 설정으로 이동해 $disabled 아래의 $group을(를) 열고 켜세요.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      '키즈 모드에서는 이 행들을 홈에 표시하지 않으므로 이 설정을 바꿔도 홈이 변경되지 않습니다.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return '행 설정의 $disabled 아래에서 행을 켜세요';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return '$setting을(를) 켠 다음 행 설정에서 행을 켜세요';
   }
 
   @override
-  String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+  String get settingsPreviewKeptOffByKidsMode => '키즈 모드에서 이 항목을 숨깁니다';
 
   @override
-  String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+  String get settingsPreviewAudioRowsEmpty => '표시할 음악이 없어 홈에서 이 행들을 제외합니다.';
 
   @override
-  String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+  String get settingsPreviewRowsEmpty => '이 행들에 표시할 항목이 없어 홈에서 제외합니다.';
 
   @override
-  String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+  String get settingsPreviewCollectionsEmpty => '표시할 컬렉션이 없어 홈에서 이 행을 제외합니다.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      '이 설정은 행 설정에서 추가한 단일 컬렉션 행에만 적용됩니다. 전체 컬렉션 행은 동일하게 표시됩니다.';
 
   @override
   String get settingsPreviewSaved => '저장됨';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => '스마트 검색';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return '$seerr 스마트 검색';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => '캘린더';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => '캘린더 버튼 표시';
 
   @override
-  String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+  String get showCalendarButtonSubtitle => '탐색 바에 공개 예정 에피소드와 영화 캘린더를 표시합니다';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => '전체 캘린더';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => '공개 예정';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => '최근 방영';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => '알림 받기';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => '알림 설정됨';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => '알림을 저장하지 못했습니다';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => '시청 가능';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => '이번 주 공개 예정';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => '공개 예정작이 없습니다';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => '최근 방영된 작품이 없습니다';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => '이 날에는 일정이 없습니다';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => '공개까지';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => '일';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => '시간';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => '분';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => '종일';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => '시리즈 첫 방영';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => '새 시즌';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => '시즌 최종회';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => '전반기 최종회';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => '시리즈 최종회';
 
   @override
   String get calendarBadgeNew => 'NEW';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => '라이브러리에 있음';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => '모니터링 안 함';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => '영화 상세 정보';
 
   @override
-  String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+  String get calendarProblemAdminsOnly => '이 서버에서는 관리자만 캘린더를 볼 수 있습니다.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      '캘린더를 불러오려면 먼저 관리자가 Moonfin에서 Seerr에 로그인해야 합니다.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      '아직 연결된 Sonarr 또는 Radarr 서버가 없습니다.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => '캘린더를 불러오지 못했습니다.';
 
   @override
-  String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+  String get calendarSettingsSubtitle => '캘린더 스타일, 필터 및 동작 설정';
 
   @override
   String get calendarSettingsView => '보기';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => '캘린더 스타일';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      '캘린더 버튼을 눌렀을 때 열리는 화면입니다. 두 스타일 모두 버튼 하나로 전체 월간 보기로 이동할 수 있습니다.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => '일정 목록';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => '카운트다운';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => '한 주의 시작 요일';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => '표시할 항목';
 
   @override
   String get calendarSettingsScope => '표시';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      '\'내 TV 프로그램\'은 즐겨찾기했거나 시청을 시작한 시리즈만 표시합니다';
 
   @override
   String get calendarSettingsScopeEverything => '전체';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => '내 TV 프로그램';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => '모니터링하지 않는 항목 포함';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Sonarr 및 Radarr가 다운로드하도록 설정되지 않은 에피소드와 영화도 목록에 표시합니다';
 
   @override
   String get calendarSettingsSpecials => '스페셜';
 
   @override
-  String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+  String get calendarSettingsSpecialsSubtitle => '부가 영상 및 홀리데이 스페셜 등 시즌 0 에피소드';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => '첫 방영 및 최종회 태그';
 
   @override
-  String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+  String get calendarSettingsBadgesSubtitle => '첫 방영, 최종회 및 새 시즌을 태그로 표시합니다';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => '색상 구분 기준';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      '유형은 에피소드와 영화를 구분하고, 상태는 라이브러리 보유 여부, 공개 예정, 누락 여부를 보여줍니다.';
 
   @override
   String get calendarSettingsColorByType => '유형';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => '카드 이미지';
 
   @override
-  String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+  String get calendarSettingsImageTypeDescription => '카운트다운 행에 표시할 아트워크 유형입니다';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => '스포일러 방지';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      '아직 따라잡지 못한 TV 프로그램의 에피소드 제목과 스틸컷을 숨깁니다';
 
   @override
   String get calendarSettingsActions => '작업';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => '항목 선택 시 동작';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      '이미 라이브러리에 있는 항목을 확인 버튼이나 탭으로 선택했을 때의 동작입니다';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => '상세 정보 열기';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => '라이브러리에 있으면 바로 재생';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => '요청 버튼';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      '없는 영화와 시즌에 Seerr 요청 버튼을 표시합니다';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => '알림 받기';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      '작품이 라이브러리에 추가되면 알림을 보내는 \'알림 받기\' 버튼을 표시합니다';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => '모두 보기 카드';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      '공개 예정 에피소드 및 영화 행 끝에 캘린더를 여는 카드를 추가합니다';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => '종료 시 다음 방영일 표시';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      '다음 에피소드가 아직 라이브러리에 없으면 에피소드 종료 화면에 방영 예정일을 표시합니다';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'After Hours 잠금 해제됨';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: '$count번 더 누르세요',
+      one: '1번 더 누르세요',
     );
     return '$_temp0';
   }
@@ -18545,8 +18502,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: '$count번 더 탭하세요',
+      one: '1번 더 탭하세요',
     );
     return '$_temp0';
   }
@@ -18555,47 +18512,47 @@ class AppLocalizationsKo extends AppLocalizations {
   String get afterHoursPlay => '재생';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => '순위표';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => '상위 3위';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return '$server 서버 기록';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => '이 기기에 저장된 기록';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => '게임 오버';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return '순위표 $rank위 달성!';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => '다시 플레이';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => '아케이드로 돌아가기';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => '아케이드';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote => '플레이하는 동안 가로 화면으로 전환됩니다';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => '터치';
 
   @override
   String get afterHoursNewTag => 'NEW';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => '아직 기록이 없습니다';
 
   @override
   String get afterHoursPerfect => 'PERFECT';
@@ -18607,336 +18564,311 @@ class AppLocalizationsKo extends AppLocalizations {
   String get afterHoursBufferRun => 'Buffer Run';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre => '중력 반전 무한 러너';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      '로딩 화면에서 달리던 캐릭터가 마침내 달릴 곳을 찾았습니다. 더블 점프를 하면 중력이 뒤집혀 천장을 달립니다.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      '확인: 점프, 공중에서 다시 누르면 반전. 아래: 슬라이드. 천장에서는 위/아래가 바뀝니다.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      '탭: 점프, 공중에서 다시 탭하면 반전. 달리는 면 쪽으로 스와이프하면 슬라이드합니다.';
 
   @override
   String get afterHoursFastForward => 'Fast Forward';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => '3레인 러너';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      '영화관 로비 3개 통로를 질주하세요. 낮은 장애물은 뛰어넘고, 팝콘 카트는 비켜주지 않으니 레인을 바꾸세요.';
 
   @override
-  String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+  String get afterHoursFastForwardRemote => '위/아래: 레인 변경. 확인: 점프.';
 
   @override
-  String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+  String get afterHoursFastForwardTouch => '위/아래 스와이프: 레인 변경. 탭: 점프.';
 
   @override
   String get afterHoursCableCrawl => 'Cable Crawl';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => '그리드 크롤러';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'TV 장식장 뒤로 HDMI 케이블을 조종해 신호를 연결하세요. 신호 막대를 먹을 때마다 케이블이 길어집니다.';
 
   @override
-  String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+  String get afterHoursCableCrawlRemote => '방향키로 회전합니다. 케이블은 멈추지 않습니다.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => '스와이프하여 방향을 바꿉니다.';
 
   @override
   String get afterHoursCaseStack => 'Case Stack';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => '원버튼 스태커';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      '라이브러리 속 작품들의 블루레이 케이스를 선반 높이까지 쌓아 올리세요. 삐져나온 부분은 잘려나가니 정확히 맞춰 내려놓아야 합니다.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => '확인 버튼을 눌러 케이스를 내려놓습니다.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => '화면을 탭하여 내려놓습니다.';
 
   @override
   String get afterHoursPixelPurge => 'Pixel Purge';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => '패들 브레이커';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      '인코딩이 망가져 화면이 깨진 블록으로 가득 찼고, 매초 조금씩 아래로 내려옵니다. 탐색 바로 재생 버튼을 튕겨 블록이 닿기 전에 모두 깨세요.';
 
   @override
-  String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+  String get afterHoursPixelPurgeRemote => '좌/우: 탐색 바 이동. 공은 자동으로 발사됩니다.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch => '드래그하여 탐색 바를 움직입니다.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => '게임 방법';
 
   @override
   String get afterHoursStart => '시작';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => '게임으로 돌아가기';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => '적';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => '장애물';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => '파워업';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => '공격을 1회 막아주는 보호막입니다.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '개당 25점을 얻습니다.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => '지연 박쥐';
 
   @override
-  String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+  String get afterHoursCastLagBatLine => '머리 높이로 날아듭니다. 슬라이드로 피하세요.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => '노이즈 그렘린';
 
   @override
-  String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+  String get afterHoursCastGremlinLine => '바닥이나 천장을 따라 통통 튀어옵니다. 점프하세요.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => '꼬인 케이블';
 
   @override
-  String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+  String get afterHoursCastCableLine => '바닥이나 천장에 낮게 놓여 있습니다. 점프하세요.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => '버퍼링 배너';
 
   @override
-  String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+  String get afterHoursCastBannerLine => '표지판 아래로 슬라이드하세요. 기둥 반대쪽은 벽입니다.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => '인트로 건너뛰기';
 
   @override
-  String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+  String get afterHoursCastSkipIntroLine => '3초간 무적 상태로 돌진하며 모든 것을 부숩니다.';
 
   @override
-  String get afterHoursCastPopcorn => 'Popcorn';
+  String get afterHoursCastPopcorn => '팝콘';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => '풀린 필름 릴';
 
   @override
-  String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+  String get afterHoursCastRollingReelLine => '달리는 속도보다 빠르게 굴러옵니다. 점프하세요.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => '안내원';
 
   @override
-  String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+  String get afterHoursCastUsherLine => '마주 걸어오다가 레인을 한 번 바꿉니다.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => '벨벳 차단봉';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine => '낮은 장애물입니다. 점프하거나 레인을 바꾸세요.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => '팝콘 카트';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine => '너무 높아 넘을 수 없습니다. 레인을 바꾸세요.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => '앞줄 패스';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => '자석';
 
   @override
-  String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+  String get afterHoursCastMagnetLine => '8초 동안 모든 레인의 티켓을 끌어당깁니다.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => '티켓';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => '간섭 버그';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => '무작위 방향으로 돌아다닙니다.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => '엉킨 전선';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => '플러그를 천천히 뒤쫓아옵니다.';
 
   @override
   String get afterHoursCastStatic => '고정';
 
   @override
-  String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+  String get afterHoursCastStaticLine => '신호 3개마다 하나씩 생기는 불량 셀입니다.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => '전원 어댑터';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => '신호 5개마다 생기는 2×2 블록입니다.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => '유령';
 
   @override
-  String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+  String get afterHoursCastGhostLine => '5초 동안 테두리를 제외한 모든 것을 통과합니다.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => '가위질';
 
   @override
-  String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+  String get afterHoursCastSnipLine => '케이블을 절반으로 잘라 보너스 점수를 얻습니다.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => '신호';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => '점수와 함께 케이블이 2칸 늘어납니다.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => '선반 고양이';
 
   @override
-  String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+  String get afterHoursCastShelfCatLine => '들어오는 케이스를 쳐서 더 빠르게 미끄러지게 합니다.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => '블루레이 케이스';
 
   @override
-  String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+  String get afterHoursCastBluCaseLine => '라이브러리의 작품입니다. 삐져나온 부분은 잘립니다.';
 
   @override
-  String get afterHoursCastSteelbook => 'Steelbook';
+  String get afterHoursCastSteelbook => '스틸북';
 
   @override
-  String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+  String get afterHoursCastSteelbookLine => '10번째 케이스마다 등장하며 훨씬 빠르게 미끄러집니다.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => '완벽한 착지';
 
   @override
-  String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+  String get afterHoursCastPerfectLine => '정확히 맞춰 놓으면 스택 너비가 조금 넓어집니다.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => '박스 세트';
 
   @override
-  String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+  String get afterHoursCastBoxSetLine => '3연속 완벽하게 놓으면 스택이 훨씬 넓어집니다.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => '불량 화소';
 
   @override
-  String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+  String get afterHoursCastDeadPixelLine => '깨진 블록에서 떨어집니다. 닿으면 탐색 바가 줄어듭니다.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => '매크로블록';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => '한 번 맞추면 사라집니다.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => '키프레임';
 
   @override
-  String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+  String get afterHoursCastKeyframeLine => '세 번 맞추면 사라지며 파워업을 떨어뜨립니다.';
 
   @override
-  String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+  String get afterHoursCastHdrLine => '8초 동안 탐색 바의 너비가 2배가 됩니다.';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => '버퍼';
 
   @override
-  String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+  String get afterHoursCastBufferNetLine => '탐색 바 아래에 놓쳐도 한 번 막아주는 안전망을 칩니다.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      '탭: 점프, 공중에서 다시 탭하면 반전. 달리는 면 쪽으로 스와이프: 슬라이드.';
 
   @override
-  String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+  String get afterHoursPixelPurgeCardRemote => '좌/우 버튼으로 탐색 바를 이동합니다.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => '원격 재생 알림';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      '같은 계정의 다른 기기에서 시청 중일 때 시스템 미디어 컨트롤을 표시합니다';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Moonfin에서 시청 중';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Moonfin에서 감상 중';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => '클릭패드 탐색 허용';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      '좌우 클릭과 터치패드 스와이프로 탐색할 수 있는 시점을 설정합니다. 허용되지 않을 때는 첫 입력 시 컨트롤만 표시됩니다.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => '컨트롤이 표시될 때만';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => '일시정지 상태일 때만';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => '상단 바 스타일';
 
   @override
   String get topNavbarStyleClassic => '클래식';
@@ -18948,18 +18880,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => '기본 상단 바';
 
   @override
-  String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+  String get topNavbarStyleTablineHint => '배경 캡슐 없이 밑줄만 있는 텍스트 탭';
 
   @override
-  String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+  String get topNavbarStyleAtlasHint => '탭을 누르면 바로가기와 아트워크 패널이 열립니다';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => '사이드바 스타일';
 
   @override
   String get sidebarStyleClassic => '클래식';
@@ -18971,265 +18901,260 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sidebarStyleMosaic => 'Mosaic';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => '기본 사이드바';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => '항목들이 고정된 포커스 창을 지나며 회전하는 휠 형태';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => '각 라이브러리의 아트워크가 표시되는 타일 패널';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return '$section에서 이어보기';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return '추천: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => '메뉴 열기';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint => '스와이프해서 돌리고, 가운데를 탭해 이동하세요';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return '좋아하는 $genres 장르 기반 추천';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => '시청하신 작품 기반 추천';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return '$title 시청 기반 추천';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => '회원님을 위한 추천';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => '숨겨진 명작';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary => '라이브러리의 높은 평점 작품';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => '시리즈 다음 작품';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => '시청 기록에서 엄선한 작품';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => '이 서버의 인기작';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed => '취향이 비슷한 프로필이 즐겨 본 작품';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => '무작위 추천';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks => '최근 추가된 오디오북';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => '최근 추가된 전자책';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return '$library에 최근 추가됨';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => '최근 추가된 만화';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => '최근 추가된 영화';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => '최근 추가된 TV 프로그램';
 
   @override
-  String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+  String get siloSectionRecentlyReleasedAudiobooks => '최근 출시된 오디오북';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => '최근 출간된 전자책';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return '$library의 최근 방영 에피소드';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return '$library의 최신 공개작';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => '최근 출간된 만화';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => '최근 개봉한 영화';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => '맞춤 추천';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => '새 시즌으로 돌아온 프로그램';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => '크리스마스 고전';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => '크리스마스 코미디';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => '가족과 함께하는 크리스마스';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => '크리스마스 인기작';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => '홀마크 크리스마스';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms => '크리스마스 로맨틱 코미디';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => '부활절 이야기';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => '부활절 영화';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites => '가족 인기작';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => '가족 영화의 밤';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => '할로윈 애니메이션';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => '가족과 함께하는 할로윈';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => '할로윈 인기작';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => '할로윈 호러';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => '할로윈 TV 프로그램';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => '새해 영화';
 
   @override
-  String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+  String get siloSectionSeasonalSaturdayMorningCartoons => '토요일 아침 만화';
 
   @override
-  String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+  String get siloSectionSeasonalSaturdayMorningModern => '토요일 아침 인기작';
 
   @override
-  String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+  String get siloSectionSeasonalSaturdayMorningNineties => '90년대 토요일 아침 감성';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => '아일랜드 영화';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => '아일랜드 TV 프로그램';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => '여름 블록버스터';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer => '여름 고전 영화';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => '여름의 향수';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites => '추수감사절 영화';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood => '기분 좋아지는 추천작';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites => '밸런타인데이 인기작';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories => '클래식 러브 스토리';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas => '로맨틱 드라마';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms => '밸런타인 로맨틱 코미디';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => '시즌별 추천';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return '인기 $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => '오늘의 추천작';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => '높은 평점';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => '높은 평점 영화';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => '높은 평점 TV 프로그램';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => '서버 내 인기 급상승';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => '이번 주 인기작';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => '내 녹화';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => '모든 사용자';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => '내 녹화 목록';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => '예약한 녹화가 여기에 표시됩니다.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => '내 녹화 목록에 추가';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => '내 녹화 목록에 추가되었습니다';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => '시리즈를 내 녹화 목록에 추가';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name님이 이 프로그램을 녹화 중입니다';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first님과 $second님이 이 프로그램을 녹화 중입니다';
   }
 
   @override
@@ -19237,19 +19162,19 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '다른 사용자 $count명이 이 프로그램을 녹화 중입니다',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name님도 이 항목을 기다리고 있습니다';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first님과 $second님도 이 항목을 기다리고 있습니다';
   }
 
   @override
@@ -19257,19 +19182,19 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '다른 사용자 $count명도 이 항목을 기다리고 있습니다',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return '$name님의 내 녹화 목록에도 포함되어 있습니다. 취소하면 모든 사용자의 녹화가 중지됩니다.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return '$first님과 $second님의 내 녹화 목록에도 포함되어 있습니다. 취소하면 모든 사용자의 녹화가 중지됩니다.';
   }
 
   @override
@@ -19277,20 +19202,19 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+      other: '다른 사용자 $count명의 내 녹화 목록에도 포함되어 있습니다. 취소하면 모든 사용자의 녹화가 중지됩니다.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name님의 내 녹화 목록에도 포함되어 있습니다. 삭제하면 모든 사용자에게서 제거됩니다.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first님과 $second님의 내 녹화 목록에도 포함되어 있습니다. 삭제하면 모든 사용자에게서 제거됩니다.';
   }
 
   @override
@@ -19298,8 +19222,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+      other: '다른 사용자 $count명의 내 녹화 목록에도 포함되어 있습니다. 삭제하면 모든 사용자에게서 제거됩니다.',
     );
     return '$_temp0';
   }
@@ -19308,199 +19231,199 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sharedKeep => '유지';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => '모두를 위해 취소';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => '모두를 위해 삭제';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      '다른 사용자도 이 시리즈를 녹화하고 있습니다. 변경 사항은 모든 사용자에게 적용됩니다.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => '그대로 유지';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => '모두를 위해 변경';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => '원제 표시';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      '원제가 현지화된 제목과 다를 경우 상세 페이지에 원제를 표시합니다';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      '원제가 현지화된 제목과 다를 경우 라이브러리 항목에 원제를 표시합니다';
 
   @override
   String get originalTitleModeOff => '비활성화됨(트랜스코딩 선호)';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => '원제로 대체 표시';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => '부제목으로 표시';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => '괄호 안에 표시';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => '한 페이지';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => '두 페이지';
 
   @override
   String get readerLayoutVertical => '세로';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => '오른쪽에서 왼쪽 (만화)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => '왼쪽에서 오른쪽';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => '미리보기';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => '하이라이트';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => '하이라이트가 저장되었습니다';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => '텍스트 선택됨';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => '문서 내 검색';
 
   @override
   String get readerContents => '콘텐츠';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => '하이라이트';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => '저장된 하이라이트가 없습니다';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => '읽기 설정';
 
   @override
   String get readerThemeOriginal => '원본';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => '종이';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => '다크 그레이';
 
   @override
   String get readerThemeCalm => '차분함';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => '야간';
 
   @override
   String get readerFontSystem => '시스템';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => '세리프';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => '산세리프';
 
   @override
   String get readerFontMono => '모노';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => '양쪽 맞춤';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => '굵게';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => '스크롤';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => '색상 반전';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => '읽음으로 표시';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => '다시 불러오기';
 
   @override
   String get readerFontBook => '도서';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => '이 링크를 열 수 없습니다';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => '페이지에 맞춤';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => '너비에 맞춤';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => '높이에 맞춤';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => '확대/축소';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => '다음 권 읽기';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword => '비밀번호가 올바르지 않아 이 PDF를 열 수 없습니다';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => '작품 고르기 도우미';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return '$total개 중 $current번째 질문';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current / $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => '내 선택';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => '변경';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return '질문 $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => '영화와 TV 프로그램 중 무엇을 볼까요?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => '하나를 고르거나 둘 다 포함할 수 있습니다.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => '영화';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'TV 프로그램';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => '상관없음';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => '무엇이든 좋습니다';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => '영화 또는 TV 프로그램';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -19511,8 +19434,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '영화 $countString편',
+      one: '영화 1편',
     );
     return '$_temp0';
   }
@@ -19526,8 +19449,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: 'TV 프로그램 $countString편',
+      one: 'TV 프로그램 1편',
     );
     return '$_temp0';
   }
@@ -19541,165 +19464,159 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '작품 $countString개',
+      one: '작품 1개',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => '어느 라이브러리에서 찾을까요?';
 
   @override
-  String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+  String get shufflePickLibrarySubMovies => '영화가 있는 라이브러리만 표시됩니다.';
 
   @override
-  String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+  String get shufflePickLibrarySubShows => 'TV 프로그램이 있는 라이브러리만 표시됩니다.';
 
   @override
-  String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+  String get shufflePickLibrarySubBoth => '영화 또는 TV 프로그램이 있는 라이브러리만 표시됩니다.';
 
   @override
   String get shufflePickAllLibraries => '모든 라이브러리';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => '생각해 둔 장르가 있나요?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => '하나를 고르거나 전체로 둘 수 있습니다.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => '모든 장르';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => '시간이 얼마나 있으신가요?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => '시간에 맞는 영화만 골라드립니다.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => '90분 미만';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => '가볍고 짧은 작품';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => '약 2시간';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => '적당한 길이의 영화';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => '장편 대작';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => '긴 영화도 좋습니다';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => '상관없음';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => '길이 무관';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => '이미 본 작품도 괜찮을까요?';
 
   @override
-  String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+  String get shufflePickSeenSub => '새로운 작품을 찾거나, 예전에 좋아했던 작품을 다시 볼 수 있습니다.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => '새로운 작품';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => '아직 보지 않은 작품';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => '다시 보기';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => '이미 시청한 작품';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => '시청 여부 무관';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => '새 작품을 시작할까요, 보던 것을 이어볼까요?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub => '새 TV 프로그램을 시작하거나 보던 작품을 이어볼 수 있습니다.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => '새 작품 시작';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => '아직 시작하지 않은 프로그램';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => '이어보기';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => '보던 곳부터 이어서 시청';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => '새 작품/시청 중 무관';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => '깜짝 추천';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => '추천 작품';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => '가장 비슷한 추천';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
-      one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+      other: '모든 조건을 만족하는 작품이 없어 \'$answers\' 조건들을 제외하고 골랐습니다.',
+      one: '모든 조건을 만족하는 작품이 없어 \'$answers\' 조건을 제외하고 골랐습니다.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => '시청 여부';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => '진행 상태';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => '재생 시간';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => '장르';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => '라이브러리';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first 및 $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => '상세 정보';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => '다른 작품 보기';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => '다시 추천받기';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => '처음부터 다시 고르기';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -19710,88 +19627,107 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: '일치하는 $totalString개 중 $current번째',
+      one: '일치하는 1개 중 $current번째',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => '조건에 맞는 다른 작품';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => '시청 중';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => '추천할 수 있는 작품이 없습니다';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => '서버에서 불러오지 못했습니다.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => '오디오에 싱크 맞추기';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => '싱크 맞추기';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => '타이밍 초기화';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => '원본 타이밍';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      '서버가 오디오를 분석해 자막 타이밍을 자동으로 맞춥니다. 긴 영상의 경우 몇 분 정도 걸릴 수 있습니다.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => '서버 대기 중';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => '오디오 분석 중';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => '자막 정렬 중';
 
   @override
-  String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+  String get subtitleSyncAlreadySynced => '자막이 이미 오디오와 일치합니다.';
 
   @override
-  String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+  String get subtitleSyncNoMatch => '자막이 오디오와 일치하지 않습니다. 다른 릴리스용 자막일 수 있습니다.';
 
   @override
-  String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+  String get subtitleSyncNoAudio => '서버에서 이 영상의 오디오를 읽을 수 없습니다.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      '지금은 서버에서 자막 싱크를 맞출 수 없습니다. 나중에 다시 시도해 주세요.';
 
   @override
-  String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+  String get subtitleSyncChanged => '싱크를 맞추는 동안 자막이 변경되었습니다. 다시 시도해 주세요.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => '자막 싱크를 맞추지 못했습니다.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => '원본 타이밍으로 복원되었습니다.';
 
   @override
-  String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+  String get subtitleSyncError => '서버의 자막 싱크 기능에 연결하지 못했습니다.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden => '이 계정에서는 자막 싱크 기능을 사용할 수 없습니다.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return '싱크 완료 ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      '서버에서 계속 싱크를 맞추고 있습니다. 다음에 자막을 불러올 때 새 타이밍이 적용됩니다.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

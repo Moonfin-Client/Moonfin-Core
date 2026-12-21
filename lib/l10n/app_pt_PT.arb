@@ -3658,8 +3658,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostrar bibliotecas na barra de ferramentas",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostrar bibliotecas na barra de ferramentas",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "showSeerrButton": "Mostrar botão Seerr",
@@ -14086,5 +14086,49 @@
     "mediaBarOverlayOpacity": "Opacidade da sobreposição",
     "@mediaBarOverlayOpacity": {
         "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Pessoas",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Agora",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "unknownCodec": "Codec desconhecido",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Filmes favoritos",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Séries favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episódios favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Pessoas favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Vídeos musicais favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbuns favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Músicas favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }

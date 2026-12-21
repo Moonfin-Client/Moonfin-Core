@@ -409,12 +409,9 @@ void registerPlaybackModule() {
     // though on macOS media_kit itself stays for trailers and theme music.
     iosBackend = AetherBackend(prefs);
     _getIt.registerSingleton<AetherBackend>(iosBackend);
-    if (PlatformDetection.isIOS) {
-      // Backs the native player option, which plays video through the player
-      // the Apple TV app uses. It sits idle until a video picks it.
-      nativeApplePlayerBackend = NativeApplePlayerBackend(prefs);
-      _getIt.registerSingleton<NativeApplePlayerBackend>(nativeApplePlayerBackend);
-    }
+    // Backs the native player. It sits idle until a video picks it.
+    nativeApplePlayerBackend = NativeApplePlayerBackend(prefs);
+    _getIt.registerSingleton<NativeApplePlayerBackend>(nativeApplePlayerBackend);
   } else {
     backend = MediaKitPlayerBackend(prefs);
     _getIt.registerSingleton<MediaKitPlayerBackend>(backend);
@@ -445,7 +442,11 @@ void registerPlaybackModule() {
       : (useMedia3ByDefault ? media3Backend! : backend!);
   _getIt.registerSingleton<PlayerBackend>(initialBackend);
 
-  final manager = PlaybackManager();
+  final manager = PlaybackManager()
+    // Apple plays a live server playlist through AVPlayer, which shows
+    // interlaced video as a black picture.
+    ..deinterlaceLiveTvOnServer =
+        PlatformDetection.isApple || PlatformDetection.isAppleTV;
   // A launch that hangs goes quiet in the network log, since the stall sits
   // between requests. The bringup phases bracket every stage of a start, so
   // the last phase in a report names the stage that never finished.

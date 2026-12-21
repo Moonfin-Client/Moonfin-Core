@@ -189,6 +189,7 @@ void main() {
       await tester.tap(find.text('Use its layout'));
       await tester.pumpAndSettle();
       expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
     });
 
     testWidgets('is skipped when the layout changes nothing here', (
@@ -201,6 +202,157 @@ void main() {
 
       expect(prefs.get(UserPreferences.customThemeId), 'laid_out');
       expect(find.byType(AlertDialog), findsNothing);
+    });
+  });
+
+  group('the layout prompt with a switch already on', () {
+    // Theme A with a details tree, taken so the screens switch is on.
+    Future<void> takeTreeLayout(String id) async {
+      ThemeRegistry.registerCustom(
+        _theme(
+          id,
+          screens: {
+            'details': {
+              'global': {
+                'type': 'column',
+                'children': ['actions', 'overview'],
+              },
+            },
+          },
+        ),
+      );
+      await controller.applyThemeById(prefs, id);
+      await sync.applyThemeLayout({}, screens: true);
+    }
+
+    final otherTree = _theme(
+      'tree_b',
+      screens: {
+        'details': {
+          'global': {'type': 'column', 'children': ['actions', 'facts']},
+        },
+      },
+    );
+
+    testWidgets('asks when the picked theme brings a different tree', (
+      tester,
+    ) async {
+      await takeTreeLayout('tree_a');
+      ThemeRegistry.registerCustom(otherTree);
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+
+      await pumpScreen(tester, (context) => pickTheme(context, 'tree_b'));
+
+      expect(find.text('tree_b has its own layout'), findsOneWidget);
+      expect(
+        find.text(
+          'Use its layout on this device too? It changes: Details Page Layout.',
+        ),
+        findsOneWidget,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      // Restore goes back to before tree_a's layout, not to tree_a's.
+      await sync.restoreThemeLayout();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+    });
+
+    testWidgets('Keep compares the preview to the previously picked tree', (
+      tester,
+    ) async {
+      await takeTreeLayout('tree_a');
+      ThemeRegistry.registerCustom(otherTree);
+      await pumpScreen(
+        tester,
+        (context) => previewTheme(
+          context,
+          otherTree,
+          () => pickTheme(context, otherTree.id),
+        ),
+      );
+      await tester.tap(find.text('Keep'));
+      await tester.pumpAndSettle();
+      expect(find.text('tree_b has its own layout'), findsOneWidget);
+      await tester.tap(find.text('Use its layout'));
+      await tester.pumpAndSettle();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+    });
+
+    testWidgets('stays quiet when the picked theme brings the same tree', (
+      tester,
+    ) async {
+      await takeTreeLayout('tree_a');
+      ThemeRegistry.registerCustom(
+        _theme(
+          'tree_c',
+          screens: {
+            'details': {
+              'mobile': {'type': 'column', 'children': ['actions', 'facts']},
+              'global': {
+                'type': 'column',
+                'children': ['actions', 'overview'],
+              },
+            },
+          },
+        ),
+      );
+
+      await pumpScreen(tester, (context) => pickTheme(context, 'tree_c'));
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(prefs.get(UserPreferences.customThemeId), 'tree_c');
+    });
+
+    testWidgets('Keep mine turns the tree switch off and snapshots it', (
+      tester,
+    ) async {
+      await takeTreeLayout('tree_a');
+      ThemeRegistry.registerCustom(otherTree);
+
+      await pumpScreen(tester, (context) => pickTheme(context, 'tree_b'));
+      await tester.tap(find.text('Keep mine'));
+      await tester.pumpAndSettle();
+
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(sync.hasThemeLayoutSnapshot, isTrue);
+    });
+
+    testWidgets('Keep mine leaves a saved layout for Restore alone', (
+      tester,
+    ) async {
+      ThemeRegistry.registerCustom(
+        _theme(
+          'laid_out',
+          layout: {
+            'global': {'posterSize': 'small'},
+          },
+          screens: {
+            'details': {
+              'global': {
+                'type': 'column',
+                'children': ['actions', 'overview'],
+              },
+            },
+          },
+        ),
+      );
+      ThemeRegistry.registerCustom(otherTree);
+      final before = prefs.get(UserPreferences.posterSize);
+
+      await pumpScreen(tester, (context) => pickTheme(context, 'laid_out'));
+      await tester.tap(find.text('Use its layout'));
+      await tester.pumpAndSettle();
+      expect(prefs.get(UserPreferences.posterSize), isNot(before));
+
+      await pumpScreen(tester, (context) => pickTheme(context, 'tree_b'));
+      await tester.tap(find.text('Keep mine'));
+      await tester.pumpAndSettle();
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+
+      await sync.restoreThemeLayout();
+      expect(prefs.get(UserPreferences.posterSize), before);
+      expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
     });
   });
 
@@ -235,6 +387,17 @@ void main() {
       );
       await tester.pumpAndSettle();
     }
+
+    testWidgets('refreshes the open list without changing the picked theme', (
+      tester,
+    ) async {
+      await pumpThemes(tester);
+      expect(find.text('laid_out'), findsOneWidget);
+      ThemeRegistry.replaceCustomThemes([_theme('just_added')]);
+      await tester.pumpAndSettle();
+      expect(find.text('just_added'), findsOneWidget);
+      expect(find.text('laid_out'), findsNothing);
+    });
 
     Future<void> press(WidgetTester tester, String label) async {
       Focus.of(tester.element(find.text(label))).requestFocus();

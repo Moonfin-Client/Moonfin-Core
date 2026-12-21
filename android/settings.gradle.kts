@@ -14,6 +14,20 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+
+    // AGP 9.1.0 embeds R8 9.1.31, whose class merging makes Media3 Transformer
+    // load an Android 12-only class on Android 11 and older, so every
+    // transcoded download crashes there (androidx/media#2535). R8 9.1.56 has
+    // the fix. Drop this when moving to AGP 9.5.0 or newer, which embeds a
+    // fixed R8; under a newer AGP this pin would downgrade R8.
+    buildscript {
+        repositories {
+            google()
+        }
+        dependencies {
+            classpath("com.android.tools:r8:9.1.57")
+        }
+    }
 }
 
 plugins {

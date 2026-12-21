@@ -175,7 +175,16 @@ final class ChannelCarouselOverlayViewController: UIViewController, RemotePlayer
     }
 
     private func layoutHeader() {
-        let padding = Self.headerPadding
+        var padding = Self.headerPadding
+        #if os(iOS)
+        // A phone on its side has the Dynamic Island right at the heading. The
+        // safe area is in the screen's points, which this canvas is wider than.
+        if let screen = view.superview, screen.bounds.width > 0 {
+            let scale = view.bounds.width / screen.bounds.width
+            padding.left = max(
+                padding.left, screen.safeAreaInsets.left * scale - Self.overlayPadding.left)
+        }
+        #endif
         let width = headerContainer.bounds.width - padding.left - padding.right
         let titleLine = titleLabel.font.lineHeight.rounded(.up)
         let metaLine = metaLabel.font.lineHeight.rounded(.up)

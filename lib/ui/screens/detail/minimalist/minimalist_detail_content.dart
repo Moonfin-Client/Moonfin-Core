@@ -570,7 +570,11 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
   /// there instead, when Seerr lists any.
   bool _hasEpisodes(AggregatedItem item) =>
       const {'Series', 'Season', 'Episode'}.contains(item.type) &&
-      (!_vm.isSeerrOnly || _vm.seasons.isNotEmpty);
+      (!_vm.isSeerrOnly || _vm.seasons.isNotEmpty) &&
+      (item.type != 'Episode' ||
+          DetailSectionVisibility.of(
+            widget.prefs,
+          ).shows(DetailSection.moreEpisodes));
 
   Widget? _buildEpisodes(
     AggregatedItem item,

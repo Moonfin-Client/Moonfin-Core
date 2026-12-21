@@ -246,7 +246,7 @@ void main() {
     await prefs.set(UserPreferences.mediaBarMode, look);
     await prefs.set(UserPreferences.navbarPosition, c.navbar);
     await prefs.set(UserPreferences.topNavbarStyle, c.topStyle);
-    await prefs.set(UserPreferences.themeScreenLayouts, trees != null);
+    await prefs.set(UserPreferences.themeMediaBarLayout, trees != null);
     ThemeRegistry.setActiveSpec(
       trees == null
           ? moonfin

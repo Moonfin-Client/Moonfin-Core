@@ -206,7 +206,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => '演职人员';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -221,7 +221,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => '现在';
 
   @override
   String get avatarPickerNew => 'New';
@@ -306,6 +306,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Moonfin 是经典布局；Modern 是自适应影院风布局。Spotlight 是一种以主视觉区优先、带有弹出式内容卡片的布局。Nouveau 是一种全屏布局，各个版块沿页面自上而下堆叠。Minimalist 是有封面图、一个播放按钮和各集列表。';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Moonfin';
@@ -2265,6 +2270,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unknown => '未知';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => '播放信息';
 
   @override
@@ -3048,7 +3059,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -4878,7 +4889,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showDownloadsButton => '显示下载按钮';
 
   @override
-  String get showLibrariesInToolbar => '在工具栏中显示媒体库';
+  String get showLibrariesInButton => '在工具栏中显示媒体库';
 
   @override
   String get showLibrariesIndividually => '单独显示媒体库';
@@ -11964,6 +11975,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => '从收藏中移除';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => '前往剧集';
 
   @override
@@ -15529,6 +15543,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlistSortOptions => '播放列表排序选项';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => '重置排序';
 
   @override
@@ -16108,16 +16132,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -16851,6 +16865,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advancedPlaybackSubtitle => '播放器路由、外部播放器和 mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle => '登录、PIN 码、儿童模式、家长控制和设置同步';
 
   @override
@@ -17379,10 +17408,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => '视频播放器';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      '原生 Apple 风格播放器没有投屏、音频延迟或画中画按钮，其旋转锁定仅在直播电视中可用';
 
   @override
   String get settingsApplePlayerUiStandard => '标准';
@@ -19481,6 +19506,30 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -19552,6 +19601,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get accountActive => '積極的';
+
+  @override
+  String get avatarPickerPeople => '人們';
+
+  @override
+  String get avatarPickerNow => '現在';
 
   @override
   String get addUser => '新增用戶';
@@ -22462,7 +22517,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get showFavoritesButton => '顯示收藏夾按鈕';
 
   @override
-  String get showLibrariesInToolbar => '在工具列中顯示庫';
+  String get showLibrariesInButton => '在工具列中顯示庫';
 
   @override
   String get navbarAlwaysExpanded => '一律展開導覽列標籤';

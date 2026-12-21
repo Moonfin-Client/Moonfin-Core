@@ -367,6 +367,11 @@ Map<String, dynamic> _imageFields(
     if (seriesId != null && seriesPoster != null) {
       _registerIfMissing(images, seriesId, SiloImageType.primary, seriesPoster);
     }
+    // Silo sends an episode its series' logo.
+    final logo = jsonText(item['logo_url']);
+    if (seriesId != null && logo != null) {
+      _registerIfMissing(images, seriesId, SiloImageType.logo, logo);
+    }
     if (primaryUrl == null && poster != null) {
       if (item['poster_is_episode_still'] != false) {
         primaryUrl = poster;

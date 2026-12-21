@@ -224,9 +224,7 @@ class _ExpandableIconButtonState extends State<ExpandableIconButton> {
                     selected: widget.selected,
                     hovered: hoverActive,
                     badgeCount: widget.badgeCount,
-                    fontSize:
-                        tablineFontSize(isMobile: isMobile, isTV: isTV) *
-                        desktopScale,
+                    fontSize: tablineFontSize(isMobile: isMobile, isTV: isTV),
                   ),
                 )
               : GlassPressScale(

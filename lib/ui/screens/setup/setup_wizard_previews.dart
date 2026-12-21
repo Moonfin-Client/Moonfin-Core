@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart' hide ImageType;
 
@@ -22,6 +25,7 @@ import '../../../data/viewmodels/media_bar_view_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/bottom_nav_tabs.dart';
 import '../../../preference/detail_metadata_layout.dart';
+import '../../../preference/detail_section_layout.dart';
 import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/seerr_preferences.dart';
@@ -31,7 +35,9 @@ import '../../../util/date_format_util.dart';
 import '../../../util/game_library.dart' show libraryIcon;
 import '../../../util/live_tv_library.dart'
     show isLiveTvLibrary, librariesForNav;
+import '../../../util/original_title.dart';
 import '../../../util/overlay_color_palette.dart';
+import '../../../util/personal_rating_intervals.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tv_ui_scale.dart';
 import '../../layout_tree/layout_tree_view.dart';
@@ -67,6 +73,7 @@ import '../../widgets/user_avatar_image.dart';
 import '../detail/detail_buttons.dart';
 import '../detail/detail_layout_metrics.dart';
 import '../detail/frost/frost_detail_content.dart' show frostStageSize;
+import '../detail/item_detail_screen.dart' show PersonalRatingActionIcon;
 import '../detail/layout/detail_layout.dart';
 import '../detail/marquee/marquee_bulbs.dart';
 import '../detail/marquee/marquee_theme.dart';
@@ -124,13 +131,15 @@ abstract final class SetupPreviewData {
   static List<MediaBarSlideItem> _drawn = const [];
 
   /// [drawn] kept in its order, each title swapped for its newer copy when
-  /// [next] still has it, then topped up from [next] or cut to its count.
+  /// [next] still has it, then topped up from [next] or cut to its count. An
+  /// empty [next] is the bar switched off or reloading, so [drawn] stays.
   @visibleForTesting
   static List<MediaBarSlideItem> keepDrawn(
     List<MediaBarSlideItem> drawn,
     List<MediaBarSlideItem> next,
   ) {
-    if (drawn.isEmpty || next.isEmpty) return next;
+    if (drawn.isEmpty) return next;
+    if (next.isEmpty) return drawn;
     final fresh = {
       for (final item in next) (item.serverId, item.itemId): item,
     };
@@ -201,11 +210,12 @@ abstract final class SetupPreviewData {
           ? await GetIt.instance<MultiServerRepository>()
                 .getAggregatedLibraries()
           : await GetIt.instance<UserViewsRepository>().getUserViews();
-      libraries.value = multiServer
+      final shown = multiServer
           ? await GetIt.instance<LibraryScopeService>().withoutHiddenLibraries(
               loaded,
             )
           : loaded;
+      if (!sameLibraries(libraries.value, shown)) libraries.value = shown;
     } catch (_) {
       // The navbar's libraries keep their stand-ins without a server to ask.
     } finally {
@@ -375,11 +385,12 @@ Widget _logoOrTitle(
   required double height,
   required TextStyle fallbackStyle,
   Alignment alignment = Alignment.bottomLeft,
+  String? heading,
 }) {
   return SizedBox(
     width: width,
     height: height,
-    child: item.logoUrl != null
+    child: item.logoUrl != null && heading == null
         ? BoundedNetworkImage(
             imageUrl: item.logoUrl!,
             fit: BoxFit.contain,
@@ -388,7 +399,7 @@ Widget _logoOrTitle(
         : Align(
             alignment: alignment,
             child: Text(
-              item.title,
+              heading ?? item.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: fallbackStyle,
@@ -411,6 +422,10 @@ const _sampleScores = <String, double>{
   'rogerebert': 3.5,
 };
 
+/// The viewer's own score out of ten, picked so whole, half and quarter steps
+/// each round it to something else.
+const _samplePersonalRating = 8.7;
+
 /// The real ratings row for [item] as one surface's rating settings have it,
 /// with sample scores wherever the item has none. [personal] is for the
 /// surfaces that show the viewer's own rating.
@@ -429,7 +444,7 @@ Widget _sampleRatings(
   ratings: _sampleScores,
   communityRating: item.communityRating ?? 7.8,
   criticRating: item.criticRating ?? 87,
-  personalRating: personal ? 8 : null,
+  personalRating: personal ? _samplePersonalRating : null,
   enableAdditionalRatings: previewValue(context, settings.additionalRatings),
   enabledRatings: previewValue(context, settings.sources),
   showLabels: labels ?? previewValue(context, settings.labels),
@@ -512,10 +527,7 @@ Widget _mediaBarModePreview(
     child: _galleryBar(context, items),
   ),
   MediaBarStyle.banner => _bannerBar(context, items),
-  MediaBarStyle.aya => Padding(
-    padding: EdgeInsets.only(bottom: rowPeek),
-    child: _ayaBar(context, items),
-  ),
+  MediaBarStyle.aya => _ayaBar(context, items, rowPeek),
   // The rows carry the whole screen with the bar off, so the preview packs
   // them tighter than the style default to show more than one.
   MediaBarStyle.off => _homeRowsScreen(
@@ -526,34 +538,79 @@ Widget _mediaBarModePreview(
   ),
 };
 
-/// The titles the preview draws, with the new release banner on the first one
-/// while the switch is on and on none while it is off. The bar only finds a
-/// release when one aired lately, so a series stands in with a sample. With no
-/// series there's nothing to flag, as on the bar.
+/// A sample of each new release label, in the order the preview tries them.
+const _sampleReleases = [
+  MediaBarNewReleaseInfo(kind: MediaBarNewRelease.newSeason, season: 2),
+  MediaBarNewReleaseInfo(kind: MediaBarNewRelease.newSeries, season: 1),
+  MediaBarNewReleaseInfo(
+    kind: MediaBarNewRelease.newEpisodes,
+    season: 2,
+    episode: 5,
+  ),
+  MediaBarNewReleaseInfo(kind: MediaBarNewRelease.newMovie),
+];
+
+/// The titles the preview draws, with a new release label on the first one
+/// while the switch is on and on none while it's off. The bar only labels a
+/// title that came out lately, so one stands in with a sample of the first
+/// picked label it can wear. Show Tagline only changes a movie's label, so it
+/// draws that one.
 List<MediaBarSlideItem> _withNewReleasePreview(
   BuildContext context,
   List<MediaBarSlideItem> items,
 ) {
+  final plain = [for (final item in items) item.withNewRelease(null)];
   if (!previewValue(context, UserPreferences.mediaBarNewReleaseBanner)) {
-    return [for (final item in items) item.withNewRelease(null)];
+    return plain;
   }
-  final flagged = items.indexWhere((item) => item.newRelease != null);
-  final series = items.indexWhere((item) => item.itemType == 'Series');
-  if (flagged < 0 && series < 0) return items;
-  final lead = flagged >= 0 ? flagged : series;
-  final first = items[lead].newRelease != null
-      ? items[lead]
-      : items[lead].withNewRelease(
-          const MediaBarNewReleaseInfo(
-            kind: MediaBarNewRelease.newSeason,
-            season: 2,
-          ),
-        );
-  return [
-    first,
-    for (var i = 0; i < items.length; i++)
-      if (i != lead) items[i],
-  ];
+  final picked = mediaBarNewReleaseKindsOf(
+    previewValue(context, UserPreferences.mediaBarNewReleaseKinds),
+  );
+  final tagline = previewValue(context, UserPreferences.mediaBarNewMovieDetail);
+  final movieOnly =
+      _focusedKey(context) == UserPreferences.mediaBarNewMovieDetail.key;
+  for (final sample in _sampleReleases) {
+    final movie = sample.kind == MediaBarNewRelease.newMovie;
+    if (!picked.contains(mediaBarNewReleaseKindName(sample.kind)) ||
+        movieOnly && !movie) {
+      continue;
+    }
+    final lead = items.indexWhere(
+      (item) => item.itemType == (movie ? 'Movie' : 'Series'),
+    );
+    if (lead < 0) continue;
+    final release = movie && tagline
+        ? MediaBarNewReleaseInfo(
+            kind: sample.kind,
+            tagline:
+                items[lead].newRelease?.tagline ??
+                AppLocalizations.of(context).detailSectionTagline,
+          )
+        : sample;
+    return _leadingWith(plain, lead, plain[lead].withNewRelease(release));
+  }
+  return plain;
+}
+
+/// [items] with [lead] at the front in place of the one at [index].
+List<MediaBarSlideItem> _leadingWith(
+  List<MediaBarSlideItem> items,
+  int index,
+  MediaBarSlideItem lead,
+) => [
+  lead,
+  for (final (i, item) in items.indexed)
+    if (i != index) item,
+];
+
+String? _focusedKey(BuildContext context) =>
+    SettingsPreviewScope.maybeOf(context)?.focused?.prefKey;
+
+/// How many titles the bar holds, following an Item Count being tried.
+int _barCount(BuildContext context, List<MediaBarSlideItem> items) {
+  final key = UserPreferences.mediaBarItemCount.key;
+  final tried = SettingsPreviewScope.maybeOf(context)?.tryingValue(key);
+  return int.tryParse('$tried') ?? items.length;
 }
 
 /// [title] with the new release banner under it, the way every mode but
@@ -805,7 +862,12 @@ Widget _moonfinBar(
               color: overlay.withValues(alpha: op * 0.6),
               borderRadius: AppRadius.circular(12),
             ),
-            child: _dots(count: 5, active: 10, inactive: 8, inactiveAlpha: 0.5),
+            child: _dots(
+              count: _barCount(context, items),
+              active: 10,
+              inactive: 8,
+              inactiveAlpha: 0.5,
+            ),
           ),
         ),
       ),
@@ -835,6 +897,7 @@ Widget _makdBar(
   final size = _designSize();
   final m = MakdMetrics(size, rowPeek: rowPeek);
   final ratings = UserPreferences.mediaBarRatings;
+  final count = _barCount(context, items);
   return ClipRect(
     child: Stack(
       fit: StackFit.expand,
@@ -870,8 +933,8 @@ Widget _makdBar(
             right: m.touchPortrait ? 0 : 0.03 * m.w,
             bottom: size.height - m.dotsBottom,
             child: m.touchPortrait
-                ? Center(child: MakdDots(count: items.length, current: 0, m: m))
-                : MakdDots(count: items.length, current: 0, m: m),
+                ? Center(child: MakdDots(count: count, current: 0, m: m))
+                : MakdDots(count: count, current: 0, m: m),
           ),
       ],
     ),
@@ -893,10 +956,16 @@ Widget _bookshelfBar(BuildContext context, List<MediaBarSlideItem> items) {
       final maxSide = (((width - centerWidth) / 2) / (spineWidth + 4))
           .floor()
           .clamp(1, 20);
+      // The shelf is open part way along and holds as many books as Item
+      // Count allows.
+      final count = _barCount(context, items);
+      final before = math.min(maxSide, count ~/ 2);
+      final after = math.min(maxSide, count - before - 1);
       final active = items.first;
 
       Widget spine(int index) {
-        final item = _itemAt(items, index);
+        // The title being shown is the open book, so the spines skip it.
+        final item = _itemAt(items, index < before ? index + 1 : index);
         return Container(
           width: spineWidth,
           height: spineHeight,
@@ -1058,11 +1127,11 @@ Widget _bookshelfBar(BuildContext context, List<MediaBarSlideItem> items) {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    for (var i = maxSide; i >= 1; i--) spine(i),
+                    for (var i = 0; i < before; i++) spine(i),
                     const SizedBox(width: 8),
                     book,
                     const SizedBox(width: 8),
-                    for (var i = maxSide + 1; i <= maxSide * 2; i++) spine(i),
+                    for (var i = 1; i <= after; i++) spine(before + i),
                   ],
                 ),
               ),
@@ -1579,7 +1648,7 @@ Widget _galleryCoverflow(BuildContext context, List<MediaBarSlideItem> items) {
           ),
           const SizedBox(height: 10),
           _dots(
-            count: 5,
+            count: math.min(_barCount(context, items), 7),
             active: 18,
             inactive: 6,
             inactiveAlpha: 0.3,
@@ -1676,7 +1745,7 @@ Widget _bannerBar(BuildContext context, List<MediaBarSlideItem> items) {
               top: 12,
               right: 16,
               child: _dots(
-                count: 5,
+                count: math.min(_barCount(context, items), 7),
                 active: 16,
                 inactive: 6,
                 inactiveAlpha: 0.4,
@@ -1710,9 +1779,14 @@ Widget _bannerBar(BuildContext context, List<MediaBarSlideItem> items) {
 /// Artwork first, with the logo top left and the page marks top right. The
 /// bar takes 65 percent of the screen on every platform, so the rows always
 /// show underneath it.
-Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
+Widget _ayaBar(
+  BuildContext context,
+  List<MediaBarSlideItem> items,
+  double rowPeek,
+) {
   final item = items.first;
   final size = _designSize();
+  final barHeight = rowPeek > 0 ? size.height - rowPeek : size.height * 0.65;
 
   final padding = _phone
       ? const EdgeInsets.fromLTRB(16, 60, 16, 16)
@@ -1728,7 +1802,7 @@ Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
     child: ClipRRect(
       borderRadius: AppRadius.circular(18),
       child: SizedBox(
-        height: size.height * 0.65 - padding.vertical,
+        height: barHeight - padding.vertical,
         width: double.infinity,
         child: Stack(
           fit: StackFit.expand,
@@ -1765,7 +1839,7 @@ Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
               top: 22,
               right: 24,
               child: _dots(
-                count: 5,
+                count: _barCount(context, items),
                 active: 16,
                 inactive: 10,
                 inactiveAlpha: 0.30,
@@ -1784,15 +1858,17 @@ Widget _ayaBar(BuildContext context, List<MediaBarSlideItem> items) {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       bar,
-      Expanded(
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topCenter,
-            maxHeight: double.infinity,
-            child: _homeRowsColumn(context, items, modern: !_phone),
+      // A peeking row is drawn over the foot of the bar instead.
+      if (rowPeek == 0)
+        Expanded(
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: double.infinity,
+              child: _homeRowsColumn(context, items, modern: !_phone),
+            ),
           ),
         ),
-      ),
     ],
   );
 }
@@ -1913,11 +1989,16 @@ Widget settingsNavbarPreviewOver(Widget body) => _screen(
   ),
 );
 
+typedef _IconFace = Widget Function(double size, Color color);
+
+_IconFace _iconFace(IconData icon) =>
+    (size, color) => Icon(icon, size: size, color: color);
+
 /// A panel button drops an Atlas panel.
 enum _NavRole { home, search, panel, settings, other }
 
 typedef _NavButton = ({
-  Widget Function(double size, Color color) icon,
+  _IconFace icon,
   String label,
   _NavRole role,
 });
@@ -1977,7 +2058,7 @@ List<_NavButton> _navButtons(
     String label, [
     _NavRole role = _NavRole.other,
   ]) => (
-    icon: (size, color) => Icon(glyph, size: size, color: color),
+    icon: _iconFace(glyph),
     label: label,
     role: role,
   );
@@ -2009,7 +2090,10 @@ List<_NavButton> _navButtons(
     icon(Icons.home_rounded, l10n.home, _NavRole.home),
     icon(Icons.search_rounded, l10n.search, _NavRole.search),
     if (on(UserPreferences.showShuffleButton))
-      icon(Icons.shuffle_rounded, l10n.shuffle),
+      icon(
+        Symbols.featured_seasonal_and_gifts_rounded,
+        l10n.shufflePickSurprise,
+      ),
     if (on(UserPreferences.showGenresButton))
       asset('assets/icons/genres.png', l10n.genres),
     if (on(UserPreferences.showFavoritesButton))
@@ -2438,6 +2522,126 @@ Widget _topNavbarPreview(
   );
 }
 
+/// The settings that only show on the sidebar while it's open.
+final _openSidebarKeys = {
+  UserPreferences.navbarColor.key,
+  UserPreferences.navbarOpacity.key,
+  UserPreferences.clockBehavior.key,
+  UserPreferences.use24HourClock.key,
+};
+
+/// The rail as it opens under focus: its color behind the labels, the viewer
+/// at its head and the clock at its foot. No button draws focused, so the
+/// color shows.
+Widget _openSidebar(BuildContext context, List<_NavButton> buttons) {
+  const width = 264.0;
+  final backing = AppColorScheme.navFill(
+    _navbarSurface(context),
+    keepsBacking: true,
+  );
+  final clock = _previewClock(context);
+  return Positioned(
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: width + 16,
+    child: Row(
+      children: [
+        Container(
+          width: width,
+          color: backing,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 22, 14, 14),
+                child: Row(
+                  children: [
+                    _navAvatar(),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _userName,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Column(
+                      children: [
+                        for (final (i, button) in buttons.indexed)
+                          Container(
+                            height: _tv ? 40 : 44,
+                            margin: const EdgeInsets.symmetric(vertical: 1),
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: _tv ? 32 : 36,
+                                  child: button.icon(
+                                    _tv ? 24 : 28,
+                                    _navIconColor(i),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    button.label,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: _navIconColor(i),
+                                      fontSize: _tv ? 14 : 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (clock != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 16),
+                  child: Text(
+                    clock,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(height: 16),
+            ],
+          ),
+        ),
+        Container(
+          width: 16,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [backing, backing.withValues(alpha: 0)],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 /// The collapsed rail is a bare 72 wide gutter of icons with no backdrop, so
 /// the preview keeps it transparent too and just moves the rows over. Reel and
 /// Mosaic rest as a single button instead.
@@ -2477,6 +2681,8 @@ Widget _leftNavbarPreview(
         ),
       ),
     ),
+    SidebarStyle.classic when _openSidebarKeys.contains(_focusedKey(context)) =>
+      _openSidebar(context, buttons),
     // The real rail only widens while it has focus, whatever Always Expand
     // Navbar Labels says, and scrolls once its buttons outgrow the screen. It
     // floats over the screen rather than pushing it aside.
@@ -3205,7 +3411,7 @@ Widget _homeRowsColumn(
     );
   }
 
-  Widget row(
+  List<Widget> row(
     String title, {
     required HomeSectionType section,
     int offset = 0,
@@ -3240,35 +3446,32 @@ Widget _homeRowsColumn(
     ];
     final desktopScale = _desktopScale(context);
     final panelItem = _itemAt(items, offset);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        header(title),
-        cardsRow(cards),
-        if (isCarousel) ...[
-          SizedBox(height: carouselPanelGap(desktopScale)),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
-            child: SizedBox(
-              height: carouselPanelHeight(desktopScale),
-              child: CarouselPanel(
-                item: _slideAsItem(panelItem),
-                desktopScale: desktopScale,
-                backdropUrl: panelItem.backdropUrl,
-                ratings: _sampleRatings(
-                  context,
-                  panelItem,
-                  UserPreferences.homeRowsRatings,
-                  personal: true,
-                  singleLine: !_phone,
-                ),
-                showOverview: showOverview,
+    return [
+      header(title),
+      cardsRow(cards),
+      if (isCarousel) ...[
+        SizedBox(height: carouselPanelGap(desktopScale)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
+          child: SizedBox(
+            height: carouselPanelHeight(desktopScale),
+            child: CarouselPanel(
+              item: _slideAsItem(panelItem),
+              desktopScale: desktopScale,
+              backdropUrl: panelItem.backdropUrl,
+              ratings: _sampleRatings(
+                context,
+                panelItem,
+                UserPreferences.homeRowsRatings,
+                personal: true,
+                singleLine: !_phone,
               ),
+              showOverview: showOverview,
             ),
           ),
-        ],
+        ),
       ],
-    );
+    ];
   }
 
   // Classic keeps the info overlay band above the rows while Info Overlay is
@@ -3343,26 +3546,32 @@ Widget _homeRowsColumn(
   // next one starts below it and nothing peeks up.
   final oneRowPerScreen =
       !_phone && previewValue(context, UserPreferences.fullScreenRows);
-  return Padding(
-    padding: EdgeInsets.only(left: _rowLeftInset - 16, top: _phone ? 8 : 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // A list builds only what fits on the screen being previewed.
+  return SizedBox(
+    height: _designSize().height,
+    child: ListView(
+      padding: EdgeInsets.only(left: _rowLeftInset - 16, top: _phone ? 8 : 16),
+      physics: const NeverScrollableScrollPhysics(),
+      primary: false,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(0),
+      clipBehavior: Clip.none,
+      addRepaintBoundaries: false,
       children: [
         ?infoOverlay,
-        row(
+        ...row(
           l10n.continueWatching,
           section: HomeSectionType.resume,
           withFocus: focusFirst,
         ),
         if (!oneRowPerScreen) ...[
           SizedBox(height: rowGap),
-          row(
+          ...row(
             l10n.recentlyAdded,
             section: HomeSectionType.latestMedia,
             offset: 3,
           ),
           SizedBox(height: rowGap),
-          row(l10n.nextUp, section: HomeSectionType.nextUp, offset: 6),
+          ...row(l10n.nextUp, section: HomeSectionType.nextUp, offset: 6),
         ],
       ],
     ),
@@ -3376,48 +3585,22 @@ Widget _homeRowsColumn(
 Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
   live: (context, shown) {
     final prefs = GetIt.instance<UserPreferences>();
-    final legacyHide = previewValue(
-      context,
-      UserPreferences.hideDetailsMediaDescription,
-    );
-    final movieHide =
-        prefs.containsPreference(
-          UserPreferences.hideDetailsMediaDescriptionMovie,
-        )
-        ? previewValue(
-            context,
-            UserPreferences.hideDetailsMediaDescriptionMovie,
-          )
-        : legacyHide;
-    final episodeHide =
-        prefs.containsPreference(
-          UserPreferences.hideDetailsMediaDescriptionEpisode,
-        )
-        ? previewValue(
-            context,
-            UserPreferences.hideDetailsMediaDescriptionEpisode,
-          )
-        : legacyHide;
     // Each sample follows the switch for its own type, as the real page does.
-    bool hides(String type) => switch (type) {
-      'Movie' => movieHide,
-      'Series' => previewValue(
+    // Movies and episodes follow the older shared switch until theirs is set.
+    bool hides(String type) {
+      final own = _descriptionSwitches[type];
+      if (own == null) return false;
+      final shared =
+          (type == 'Movie' || type == 'Episode') &&
+          !prefs.containsPreference(own);
+      return previewValue(
         context,
-        UserPreferences.hideDetailsMediaDescriptionShow,
-      ),
-      'Season' => previewValue(
-        context,
-        UserPreferences.hideDetailsMediaDescriptionSeason,
-      ),
-      'Episode' => episodeHide,
-      'BoxSet' => previewValue(
-        context,
-        UserPreferences.hideDetailsMediaDescriptionBoxSet,
-      ),
-      _ => false,
-    };
+        shared ? UserPreferences.hideDetailsMediaDescription : own,
+      );
+    }
+
     final items = [
-      for (final item in shown)
+      for (final item in _detailSamples(context, shown))
         hides(item.itemType) ? item.withoutOverview() : item,
     ];
     return switch (style) {
@@ -3436,6 +3619,112 @@ Widget detailStylePreview(DetailScreenStyle style) => _liveOrFallback(
   fallback: _fallbackDetail(style),
 );
 
+/// The switch that hides the description on each type of title.
+final _descriptionSwitches = {
+  'Movie': UserPreferences.hideDetailsMediaDescriptionMovie,
+  'Series': UserPreferences.hideDetailsMediaDescriptionShow,
+  'Season': UserPreferences.hideDetailsMediaDescriptionSeason,
+  'Episode': UserPreferences.hideDetailsMediaDescriptionEpisode,
+  'BoxSet': UserPreferences.hideDetailsMediaDescriptionBoxSet,
+};
+
+/// [items] with the title that shows the focused setting in front: one of the
+/// type a description switch is for, or one with another name for Show
+/// Original Title. With none to pick, the first title stands in for it.
+List<MediaBarSlideItem> _detailSamples(
+  BuildContext context,
+  List<MediaBarSlideItem> items,
+) {
+  final key = _focusedKey(context);
+  final type = _descriptionSwitches.entries
+      .where((entry) => entry.value.key == key)
+      .firstOrNull
+      ?.key;
+  final renamed = key == UserPreferences.detailOriginalTitleMode.key;
+  if (type == null && !renamed) return items;
+  final at = items.indexWhere(
+    (item) => type != null
+        ? item.itemType == type && item.overview != null
+        : distinctOriginalTitle(item.title, item.originalTitle) != null,
+  );
+  if (at >= 0) return _leadingWith(items, at, items[at]);
+  return _leadingWith(
+    items,
+    0,
+    items.first.standingIn(
+      itemType: type,
+      originalTitle: renamed ? AppLocalizations.of(context).original : null,
+    ),
+  );
+}
+
+bool _showsSection(BuildContext context, DetailSection section) =>
+    !previewValue(
+      context,
+      detailSectionLayout.hiddenPreference,
+    ).split(',').contains(section.id);
+
+bool _showsLogo(BuildContext context, MediaBarSlideItem item) =>
+    item.logoUrl != null && _showsSection(context, DetailSection.logo);
+
+String _detailHeading(BuildContext context, MediaBarSlideItem item) =>
+    formatInlineTitle(
+      item.title,
+      item.originalTitle,
+      previewValue(context, UserPreferences.detailOriginalTitleMode),
+    );
+
+/// The original title on a line of its own, for the modes that give it one.
+List<Widget> _originalTitleLine(
+  BuildContext context,
+  MediaBarSlideItem item, {
+  bool hasLogo = false,
+  double fontSize = 16,
+}) {
+  final line = detailOriginalTitleSubtitle(
+    item.title,
+    item.originalTitle,
+    previewValue(context, UserPreferences.detailOriginalTitleMode),
+    hasLogo: hasLogo,
+  );
+  return [
+    if (line != null) ...[
+      const SizedBox(height: 4),
+      OriginalTitleSubtitle(text: line, fontSize: fontSize),
+    ],
+  ];
+}
+
+/// [_logoOrTitle] as the details settings have it: without the logo once its
+/// section is off, and with the original title where its setting puts it.
+Widget _detailTitle(
+  BuildContext context,
+  MediaBarSlideItem item, {
+  required double width,
+  required double height,
+  required TextStyle fallbackStyle,
+  Alignment alignment = Alignment.bottomLeft,
+}) {
+  final showLogo = _showsLogo(context, item);
+  final title = _logoOrTitle(
+    item,
+    width: width,
+    height: height,
+    alignment: alignment,
+    fallbackStyle: fallbackStyle,
+    heading: showLogo ? null : _detailHeading(context, item),
+  );
+  final line = _originalTitleLine(context, item, hasLogo: showLogo);
+  if (line.isEmpty) return title;
+  return Column(
+    crossAxisAlignment: alignment.x == 0
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [title, ...line],
+  );
+}
+
 /// The details page as the settings preview shows it: the theme's tree once
 /// the viewer took it, or else the picked style.
 Widget detailPagePreview(BuildContext context) {
@@ -3450,7 +3739,8 @@ Widget detailPagePreview(BuildContext context) {
     );
   }
   return _liveOrFallback(
-    live: (context, items) => _treeDetail(context, items.first, tree),
+    live: (context, items) =>
+        _treeDetail(context, _detailSamples(context, items).first, tree),
     fallback: _fallbackDetail(DetailScreenStyle.stage),
   );
 }
@@ -3520,7 +3810,8 @@ Widget _treeDetail(
         ),
       ),
     ),
-    'title': _logoOrTitle(
+    'title': _detailTitle(
+      context,
       item,
       width: landscape ? 400 : 300,
       height: landscape ? 110 : 72,
@@ -3573,8 +3864,10 @@ Widget _treeDetail(
         ),
       ),
     ),
-    'cast': row(l10n.castAndCrew),
-    'similar': row(l10n.moreLikeThis),
+    if (_showsSection(context, DetailSection.cast))
+      'cast': row(l10n.castAndCrew),
+    if (_showsSection(context, DetailSection.moreLikeThis))
+      'similar': row(l10n.moreLikeThis),
   };
 
   return MediaQuery(
@@ -3623,14 +3916,44 @@ const _sampleDetailButtons = [
   DetailButton.playlist,
 ];
 
+typedef _DetailPreviewButton = (_IconFace icon, String label);
+
+_DetailPreviewButton _ratingButton(BuildContext context, AppLocalizations l10n) {
+  final style = previewValue(context, UserPreferences.personalRatingStyle);
+  final intervals = previewValue(
+    context,
+    UserPreferences.personalRatingIntervals,
+  );
+  return (
+    (size, color) => PersonalRatingActionIcon(
+      style: style,
+      intervals: intervals,
+      rating: _samplePersonalRating,
+      likes: true,
+      size: size,
+      color: color,
+    ),
+    switch (style) {
+      PersonalRatingStyle.thumbs => l10n.like,
+      PersonalRatingStyle.stars => formatPersonalStarActionLabel(
+        _samplePersonalRating,
+        intervals,
+        '',
+      ),
+      PersonalRatingStyle.numeric => l10n.personalRatingRated,
+    },
+  );
+}
+
 /// The buttons after Play as the Detail Buttons settings have them on this
 /// kind of device, in their order, without the hidden ones, and cut to the
 /// number on screen with More holding the rest. [auto] is how many the style
 /// fits when that number is left on Auto, and with [capped] also the most it
 /// ever fits. Styles whose More is a menu fold as soon as the number is
 /// reached, the others keep a last button that would only have been swapped
-/// for More.
-List<(IconData, String)> _detailButtons(
+/// for More. The rating button leads while one of its own settings has focus,
+/// since most styles keep it behind More.
+List<_DetailPreviewButton> _detailButtons(
   BuildContext context, {
   required int auto,
   bool menu = true,
@@ -3651,6 +3974,12 @@ List<(IconData, String)> _detailButtons(
     ))
       if (!hidden.contains(button.id)) button,
   ];
+  final key = _focusedKey(context);
+  if ((key == UserPreferences.personalRatingStyle.key ||
+          key == UserPreferences.personalRatingIntervals.key) &&
+      shown.remove(DetailButton.personalRating)) {
+    shown.insert(0, DetailButton.personalRating);
+  }
   final limit = previewValue(context, UserPreferences.detailButtonsMaxVisible);
   final wanted = switch (limit) {
     -1 => shown.length,
@@ -3660,8 +3989,11 @@ List<(IconData, String)> _detailButtons(
   };
   final visible = capped && wanted > auto ? auto : wanted;
   return [
-    for (final button in shown.take(visible)) (button.icon, button.label(l10n)),
-    if (shown.length > visible) (Icons.more_horiz_rounded, l10n.more),
+    for (final button in shown.take(visible))
+      button == DetailButton.personalRating
+          ? _ratingButton(context, l10n)
+          : (_iconFace(button.icon), button.label(l10n)),
+    if (shown.length > visible) (_iconFace(Icons.more_horiz_rounded), l10n.more),
   ];
 }
 
@@ -3802,7 +4134,7 @@ double _detailBackgroundAmount(BuildContext context) =>
     ).clamp(0, 25) /
     25.0;
 
-Widget _detailCircleButton(IconData icon, double diameter) => Container(
+Widget _detailCircleButton(_IconFace icon, double diameter) => Container(
   width: diameter,
   height: diameter,
   decoration: BoxDecoration(
@@ -3813,7 +4145,7 @@ Widget _detailCircleButton(IconData icon, double diameter) => Container(
       width: 1.5,
     ),
   ),
-  child: Icon(icon, size: 24, color: AppColorScheme.onSurface),
+  child: Center(child: icon(24, AppColorScheme.onSurface)),
 );
 
 Widget _detailPlayPill(BuildContext context, {required bool landscape}) {
@@ -3860,7 +4192,7 @@ Widget _detailPlayPill(BuildContext context, {required bool landscape}) {
 List<Widget> _detailActionRow(
   BuildContext context, {
   required bool landscape,
-  required List<(IconData, String)> buttons,
+  required List<_DetailPreviewButton> buttons,
   double? gap,
 }) {
   final circles = [
@@ -3985,7 +4317,7 @@ Widget _detailPreviewScaffold(
 }
 
 Widget _detailActionTile(
-  IconData icon,
+  _IconFace icon,
   String label, {
   required double cell,
   required double box,
@@ -4004,7 +4336,7 @@ Widget _detailActionTile(
             color: Colors.white.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(radius),
           ),
-          child: Icon(icon, size: iconSize, color: AppColorScheme.onSurface),
+          child: Center(child: icon(iconSize, AppColorScheme.onSurface)),
         ),
         SizedBox(height: box > 50 ? 8 : 6),
         Text(
@@ -4064,6 +4396,7 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
   final item = items.first;
   final l10n = AppLocalizations.of(context);
   final desktopLayout = _detailLandscape;
+  final showPoster = _showsSection(context, DetailSection.poster);
 
   final poster = Container(
     width: desktopLayout ? 165.0 : 120.0,
@@ -4123,7 +4456,8 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
           ),
         );
 
-  final titleBlock = _logoOrTitle(
+  final titleBlock = _detailTitle(
+    context,
     item,
     width: desktopLayout ? 350 : 240,
     height: desktopLayout ? 80 : 56,
@@ -4146,7 +4480,7 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
     runSpacing: desktopLayout ? 12 : 10,
     children: [
       for (final (icon, label) in [
-        (Icons.play_arrow_rounded, l10n.play),
+        (_iconFace(Icons.play_arrow_rounded), l10n.play),
         ..._detailButtons(context, auto: 4, menu: false),
       ])
         _detailActionTile(
@@ -4180,6 +4514,59 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
       const SizedBox(height: 8),
       overview,
     ],
+  );
+
+  final rowTitleStyle = TextStyle(
+    fontSize: desktopLayout ? 20 : 17,
+    fontWeight: FontWeight.bold,
+    color: Colors.white,
+    shadows: _textShadows,
+  );
+  final similarRow = SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    physics: const NeverScrollableScrollPhysics(),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 1; i < 8; i++)
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: desktopLayout ? 150 : 120,
+                  child: AspectRatio(
+                    aspectRatio: 2 / 3,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: _artwork(
+                        _itemAt(items, i).posterUrl,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: desktopLayout ? 150 : 120,
+                  child: Text(
+                    _itemAt(items, i).title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      shadows: _textShadows,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
   );
 
   final blur = previewValue(
@@ -4233,14 +4620,18 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(child: infoColumn),
-                          const SizedBox(width: 32),
-                          poster,
+                          if (showPoster) ...[
+                            const SizedBox(width: 32),
+                            poster,
+                          ],
                         ],
                       )
                     : Column(
                         children: [
-                          poster,
-                          const SizedBox(height: 16),
+                          if (showPoster) ...[
+                            poster,
+                            const SizedBox(height: 16),
+                          ],
                           infoColumn,
                         ],
                       ),
@@ -4254,74 +4645,19 @@ Widget _classicDetail(BuildContext context, List<MediaBarSlideItem> items) {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.cast,
-                      style: TextStyle(
-                        fontSize: desktopLayout ? 20 : 17,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: _textShadows,
+                    if (_showsSection(context, DetailSection.cast)) ...[
+                      Text(l10n.cast, style: rowTitleStyle),
+                      const SizedBox(height: 12),
+                      _castPlaceholderRow(
+                        avatarRadius: desktopLayout ? 45 : 35,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    _castPlaceholderRow(avatarRadius: desktopLayout ? 45 : 35),
-                    const SizedBox(height: 32),
-                    Text(
-                      l10n.moreLikeThis,
-                      style: TextStyle(
-                        fontSize: desktopLayout ? 20 : 17,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: _textShadows,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var i = 1; i < 8; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    width: desktopLayout ? 150 : 120,
-                                    child: AspectRatio(
-                                      aspectRatio: 2 / 3,
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: _artwork(
-                                          _itemAt(items, i).posterUrl,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  SizedBox(
-                                    width: desktopLayout ? 150 : 120,
-                                    child: Text(
-                                      _itemAt(items, i).title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                        shadows: _textShadows,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                      const SizedBox(height: 32),
+                    ],
+                    if (_showsSection(context, DetailSection.moreLikeThis)) ...[
+                      Text(l10n.moreLikeThis, style: rowTitleStyle),
+                      const SizedBox(height: 12),
+                      similarRow,
+                    ],
                   ],
                 ),
               ),
@@ -4341,6 +4677,7 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
     context,
     UserPreferences.detailExpandedTabs,
   );
+  final showCast = _showsSection(context, DetailSection.cast);
 
   Widget pillTab(String label, {bool selected = false}) => Container(
     height: 38,
@@ -4374,11 +4711,15 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          pillTab(l10n.cast, selected: expandedTabs),
-          pillTab(l10n.studios),
-          pillTab(l10n.chapters),
-          pillTab(l10n.details),
-          if (landscape) pillTab(l10n.moreLikeThis),
+          for (final (i, label) in [
+            if (showCast) l10n.cast,
+            if (_showsSection(context, DetailSection.studios)) l10n.studios,
+            if (_showsSection(context, DetailSection.chapters)) l10n.chapters,
+            l10n.details,
+            if (landscape && _showsSection(context, DetailSection.moreLikeThis))
+              l10n.moreLikeThis,
+          ].indexed)
+            pillTab(label, selected: expandedTabs && i == 0),
         ],
       ),
     ),
@@ -4388,7 +4729,8 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 300 : 260,
         height: landscape ? 75 : 64,
@@ -4432,7 +4774,7 @@ Widget _modernDetail(BuildContext context, MediaBarSlideItem item) {
       ),
       SizedBox(height: landscape ? 16 : 24),
       tabBar,
-      if (expandedTabs) ...[
+      if (expandedTabs && showCast) ...[
         SizedBox(height: landscape ? 8 : 12),
         _castPlaceholderRow(avatarRadius: landscape ? 45 : 35),
       ],
@@ -4473,15 +4815,24 @@ Widget _minimalistDetail(BuildContext context, MediaBarSlideItem item) {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Text(
-              item.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+            _detailTitle(
+              context,
+              item,
+              width: landscape ? 220 : 180,
+              height: landscape ? 52 : 44,
+              fallbackStyle: TextStyle(
                 fontSize: landscape ? 26 : 20,
+                height: 1.05,
                 fontWeight: FontWeight.w700,
                 color: AppColorScheme.onSurface,
               ),
+            ),
+            const SizedBox(height: 8),
+            _sampleRatings(
+              context,
+              item,
+              UserPreferences.detailsRatings,
+              personal: true,
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -4507,10 +4858,11 @@ Widget _minimalistDetail(BuildContext context, MediaBarSlideItem item) {
                       color: AppColorScheme.onSurface.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      icon,
-                      size: landscape ? 16 : 14,
-                      color: AppColorScheme.onSurface,
+                    child: Center(
+                      child: icon(
+                        landscape ? 16 : 14,
+                        AppColorScheme.onSurface,
+                      ),
                     ),
                   ),
               ],
@@ -4588,7 +4940,8 @@ Widget _stageDetail(BuildContext context, MediaBarSlideItem item) {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 400 : 300,
         height: landscape ? 110 : 72,
@@ -4740,22 +5093,25 @@ Widget _premiereDetail(BuildContext context, MediaBarSlideItem item) {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            if (item.logoUrl != null)
-              _logoOrTitle(
+            if (_showsLogo(context, item))
+              _detailTitle(
+                context,
                 item,
                 width: landscape ? 580 : 320,
                 height: landscape ? 150 : 90,
                 alignment: Alignment.bottomCenter,
                 fallbackStyle: titleStyle,
               )
-            else
+            else ...[
               Text(
-                item.title.toUpperCase(),
+                _detailHeading(context, item).toUpperCase(),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: titleStyle,
               ),
+              ..._originalTitleLine(context, item),
+            ],
             if (meta.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
@@ -4770,6 +5126,7 @@ Widget _premiereDetail(BuildContext context, MediaBarSlideItem item) {
                 ),
               ),
             ],
+            ..._techChips(context),
             if (item.overview != null) ...[
               const SizedBox(height: 10),
               ConstrainedBox(
@@ -4833,7 +5190,15 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
   final phone = !_detailLandscape;
   final l10n = AppLocalizations.of(context);
   final buttons = _detailButtons(context, auto: 4, capped: true);
-  final meta = _modernDetailMeta(context, item);
+  final showCast =
+      _showsSection(context, DetailSection.cast) ||
+      _showsSection(context, DetailSection.crew);
+  final showSimilar = _showsSection(context, DetailSection.moreLikeThis);
+  final meta = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [_modernDetailMeta(context, item), ..._techChips(context)],
+  );
   const glass = Color(0xE6303036);
   const muted = Color(0x99EBEBF5);
 
@@ -4866,7 +5231,7 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
     for (final (icon, _) in buttons)
       SizedBox.square(
         dimension: phone ? 46 : 60,
-        child: Icon(icon, size: phone ? 22 : 25, color: Colors.white),
+        child: Center(child: icon(phone ? 22 : 25, Colors.white)),
       ),
   ];
   final ratings = _sampleRatings(
@@ -4928,7 +5293,7 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
                 Center(child: _bar(36, 5, const Color(0x52FFFFFF))),
                 const SizedBox(height: 14),
                 Text(
-                  item.title,
+                  _detailHeading(context, item),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -4938,6 +5303,7 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
                     color: Colors.white,
                   ),
                 ),
+                ..._originalTitleLine(context, item),
                 const SizedBox(height: 6),
                 meta,
                 const SizedBox(height: 14),
@@ -4952,8 +5318,8 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
                     children: [
                       for (final (index, label) in [
                         l10n.overview,
-                        l10n.cast,
-                        l10n.similar,
+                        if (showCast) l10n.cast,
+                        if (showSimilar) l10n.similar,
                         l10n.details,
                       ].indexed)
                         Expanded(
@@ -5043,8 +5409,8 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
 
   final tabs = [
     (Icons.smart_display_outlined, l10n.overview),
-    (Icons.people_outline, l10n.castAndCrew),
-    (Icons.grid_view, l10n.moreLikeThis),
+    if (showCast) (Icons.people_outline, l10n.castAndCrew),
+    if (showSimilar) (Icons.grid_view, l10n.moreLikeThis),
     (Icons.info_outline, l10n.details),
   ];
   final window = ClipRRect(
@@ -5071,7 +5437,7 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                item.title,
+                _detailHeading(context, item),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -5082,6 +5448,7 @@ Widget _frostDetail(BuildContext context, MediaBarSlideItem item) {
                   color: Colors.white,
                 ),
               ),
+              ..._originalTitleLine(context, item, fontSize: 18),
               const SizedBox(height: 12),
               meta,
               const SizedBox(height: 14),
@@ -5249,8 +5616,8 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
       children: [
         for (final (i, label) in [
           l10n.movie,
-          l10n.extras,
-          l10n.similar,
+          if (_showsSection(context, DetailSection.extras)) l10n.extras,
+          if (_showsSection(context, DetailSection.moreLikeThis)) l10n.similar,
           l10n.details,
         ].indexed)
           Stack(
@@ -5372,7 +5739,7 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: MarqueeTheme.barBorder),
           ),
-          child: Icon(icon, size: 22, color: onSurface),
+          child: Center(child: icon(22, onSurface)),
         ),
     ],
   );
@@ -5438,7 +5805,8 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
         const SizedBox(height: 8),
       ] else
         SizedBox(height: _designSize().height * 0.2),
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 440 : 240,
         height: landscape ? 124 : 64,
@@ -5501,24 +5869,25 @@ Widget _marqueeDetail(BuildContext context, MediaBarSlideItem item) {
         mediaLine,
       ],
       const SizedBox(height: 26),
-      if (landscape) ...[
-        rowTitle,
-        const SizedBox(height: 14),
-        cards,
-      ] else ...[
-        Align(alignment: Alignment.centerLeft, child: rowTitle),
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 112,
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: Alignment.centerLeft,
-              maxWidth: double.infinity,
-              child: cards,
+      if (_showsSection(context, DetailSection.chapters))
+        if (landscape) ...[
+          rowTitle,
+          const SizedBox(height: 14),
+          cards,
+        ] else ...[
+          Align(alignment: Alignment.centerLeft, child: rowTitle),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 112,
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                maxWidth: double.infinity,
+                child: cards,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
     ],
   );
 
@@ -5617,7 +5986,7 @@ Widget _quickLookDetail(BuildContext context, List<MediaBarSlideItem> items) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.title,
+                _detailHeading(context, item),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -5627,6 +5996,7 @@ Widget _quickLookDetail(BuildContext context, List<MediaBarSlideItem> items) {
                   color: AppColorScheme.onSurface,
                 ),
               ),
+              ..._originalTitleLine(context, item),
               if (meta.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
@@ -5640,6 +6010,7 @@ Widget _quickLookDetail(BuildContext context, List<MediaBarSlideItem> items) {
                   ),
                 ),
               ],
+              ..._techChips(context),
               const SizedBox(height: 8),
               _sampleRatings(
                 context,
@@ -5829,7 +6200,8 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
         ),
         const SizedBox(height: 8),
       ],
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 320 : 270,
         height: landscape ? 82 : 70,
@@ -5872,8 +6244,10 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
         buttons: _detailButtons(context, auto: 2),
         gap: landscape ? 14 : 12,
       ),
-      SizedBox(height: landscape ? 34 : 26),
-      rail,
+      if (_showsSection(context, DetailSection.moreLikeThis)) ...[
+        SizedBox(height: landscape ? 34 : 26),
+        rail,
+      ],
     ],
   );
 
@@ -5888,6 +6262,8 @@ Widget _nouveauDetail(BuildContext context, List<MediaBarSlideItem> items) {
 Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
   final l10n = AppLocalizations.of(context);
   final landscape = _detailLandscape;
+  bool anyShown(List<DetailSection> sections) =>
+      sections.any((section) => _showsSection(context, section));
 
   Widget summaryCard(IconData icon, String label) => Expanded(
     child: Container(
@@ -5950,7 +6326,8 @@ Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      _logoOrTitle(
+      _detailTitle(
+        context,
         item,
         width: landscape ? 300 : 260,
         height: landscape ? 75 : 64,
@@ -5994,18 +6371,24 @@ Widget _spotlightDetail(BuildContext context, MediaBarSlideItem item) {
       ),
       SizedBox(height: landscape ? 20 : 24),
       Row(
+        spacing: 10,
         children: [
-          summaryCard(Icons.people_outline, l10n.spotlightCastCrewStudios),
-          const SizedBox(width: 10),
-          summaryCard(
-            Icons.video_library_outlined,
-            l10n.spotlightChaptersExtras,
-          ),
-          const SizedBox(width: 10),
-          summaryCard(
-            Icons.auto_awesome_outlined,
-            l10n.spotlightSimilarRecommendations,
-          ),
+          if (anyShown([
+            DetailSection.cast,
+            DetailSection.crew,
+            DetailSection.studios,
+          ]))
+            summaryCard(Icons.people_outline, l10n.spotlightCastCrewStudios),
+          if (anyShown([DetailSection.chapters, DetailSection.extras]))
+            summaryCard(
+              Icons.video_library_outlined,
+              l10n.spotlightChaptersExtras,
+            ),
+          if (anyShown([DetailSection.moreLikeThis]))
+            summaryCard(
+              Icons.auto_awesome_outlined,
+              l10n.spotlightSimilarRecommendations,
+            ),
         ],
       ),
     ],

@@ -261,6 +261,31 @@ void main() {
     });
   });
 
+  testWidgets('Next Up moving on during a reopen leaves the next item playing', (
+    tester,
+  ) async {
+    await asAndroidTv(() async {
+      when(
+        () => manager.startQueuedPlayback(
+          startPosition: any(named: 'startPosition'),
+          freshResolution: any(named: 'freshResolution'),
+        ),
+      ).thenAnswer((_) async {
+        queue.next();
+        playerState.setPlaying(true);
+      });
+      queue.setQueue(<dynamic>[item('Episode'), item('Episode')]);
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 3));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+
+      expect(queue.currentIndex, 1);
+      verifyNever(() => manager.pause());
+    });
+  });
+
   testWidgets(
     'audio, offline items, and non-TV platforms do not schedule a stop',
     (tester) async {

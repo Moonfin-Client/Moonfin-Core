@@ -1308,7 +1308,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     // On mobile, secondary buttons are labeled vertical tiles 66 wide. The
     // spacing and content padding below mirror the real layout exactly so the
     // row packs as many tiles as physically fit before the rest fold into More.
-    final buttonWidth = compact ? 66.0 : 108.0 * desktopScale;
+    final buttonWidth = compact ? _kMobileActionTileWidth : 108.0 * desktopScale;
     final spacing = compact ? 4.0 : 8.0 * desktopScale;
     final horizontalPadding = compact ? 40.0 : 64.0;
 
@@ -1684,16 +1684,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       final compact = _isCompact(context);
       // Marquee's person page lists the Seerr credits itself.
       final hasSeerrButton =
-          compact &&
-          !widget.marqueeStyle &&
-          (item.tmdbId?.isNotEmpty ?? false) &&
-          GetIt.instance<PluginSyncService>().seerrAvailable;
+          compact && !widget.marqueeStyle && viewModel.canOpenSeerrPersonPage;
       final favoriteFocusNode = widget.tvPlayFocusNode ?? _primaryFocusNode(0);
       // Autofocus alone tries once, and misses while the row is still held
       // back. With no heart Display has this node, so it needs the same help.
       if (autofocusPlay) {
         _ensureTvPlayFocus(item.id, node: favoriteFocusNode);
       }
+      // With no heart, Display takes over its focus.
+      final displayFocusNode = canFavorite
+          ? _primaryFocusNode(1)
+          : favoriteFocusNode;
       final normalizedPrimaryButtons = [
         if (canFavorite)
           _DetailActionButton(
@@ -1719,10 +1720,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         _DetailActionButton(
           label: l10n.display,
           icon: Icons.tune,
-          // With no heart, Display takes over its focus.
-          focusNode: canFavorite
-              ? _primaryFocusNode(1)
-              : widget.tvPlayFocusNode ?? _primaryFocusNode(0),
+          focusNode: displayFocusNode,
           autofocus: !canFavorite && autofocusPlay,
           onPressed: () {
             showFocusRestoringDialog(
@@ -1765,7 +1763,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 ? _focusUpTarget
                 : null,
             onArrowDown: widget.downTarget != null ? _focusDownTarget : null,
-            onArrowLeft: () => _primaryFocusNode(1).requestFocus(),
+            onArrowLeft: () => displayFocusNode.requestFocus(),
             onArrowRight: widget.onArrowRightAtEnd ?? () {},
           ),
       ];
@@ -2125,7 +2123,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             PersonalRatingStyle.stars => Icons.star_outline,
             PersonalRatingStyle.numeric => Icons.numbers,
           },
-          iconBuilder: (size, color) => _PersonalRatingActionIcon(
+          iconBuilder: (size, color) => PersonalRatingActionIcon(
             style: _personalRatingStyle(),
             intervals: _personalRatingIntervals(),
             rating: item.personalRating,
@@ -2999,6 +2997,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         } else {
           // Primary row keeps the More/Less button pinned at its end. The extra
           // buttons reveal in a second wrap below, so More/Less never moves.
+          final rowCircles =
+              primaryButtons.length + (primaryAction == null ? 1 : 0);
           rowContent = Align(
             alignment: widget.centerRow || (widget.marqueeStyle && compact)
                 ? Alignment.center
@@ -3008,9 +3008,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Wrap(
-                  spacing: circleSpacing(
-                    primaryButtons.length + (primaryAction == null ? 1 : 0),
-                  ),
+                  spacing: circleSpacing(rowCircles),
                   runSpacing: buttonRunSpacing,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   // On mobile the collapsed row is full (overflow is active), so
@@ -3027,17 +3025,69 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                   // the collapsed row it has no full-width Play pill to stretch it.
                   SizedBox(
                     width: double.infinity,
-                    child: Wrap(
-                      spacing: circleSpacing(extraButtons.length),
-                      runSpacing: buttonRunSpacing,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      // Match the collapsed row: justify the revealed tiles edge
-                      // to edge on mobile instead of piling space on the right.
-                      alignment: compact
-                          ? WrapAlignment.spaceBetween
-                          : WrapAlignment.start,
-                      children: normalizedExtraButtons,
-                    ),
+                    child:
+                        compact &&
+                            widget.fullWidthPrimary &&
+                            !widget.frosted &&
+                            rowCircles > 0
+                        // A Wrap would break the revealed tiles wherever they
+                        // fit, not where the row above breaks. Lay them out in
+                        // those columns, padding a short last line with blank
+                        // tiles so spaceBetween can't spread it out.
+                        ? LayoutBuilder(
+                            builder: (context, constraints) {
+                              final gap = circleSpacing(rowCircles);
+                              final fit =
+                                  ((constraints.maxWidth + gap) ~/
+                                          (_kMobileActionTileWidth + gap))
+                                      .clamp(1, rowCircles);
+                              final count = normalizedExtraButtons.length;
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (
+                                    var start = 0;
+                                    start < count;
+                                    start += fit
+                                  )
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                        top: start == 0 ? 0 : buttonRunSpacing,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          for (
+                                            var i = start;
+                                            i < start + fit;
+                                            i++
+                                          )
+                                            i < count
+                                                ? normalizedExtraButtons[i]
+                                                : const SizedBox(
+                                                    width:
+                                                        _kMobileActionTileWidth,
+                                                  ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              );
+                            },
+                          )
+                        : Wrap(
+                            spacing: circleSpacing(extraButtons.length),
+                            runSpacing: buttonRunSpacing,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            // Match the collapsed row: justify the revealed
+                            // tiles edge to edge on mobile instead of piling
+                            // space on the right.
+                            alignment: compact
+                                ? WrapAlignment.spaceBetween
+                                : WrapAlignment.start,
+                            children: normalizedExtraButtons,
+                          ),
                   ),
                 ],
               ],
@@ -3687,7 +3737,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               .trim()
               .isNotEmpty)
         _AdvancedPlaybackOption(
-          label: 'Open in External Player',
+          label: l10n.advancedPlaybackOpenInExternalPlayer,
           icon: Icons.open_in_new,
           onTap: () {
             _play(context, item, resume: resume, openInExternalPlayer: true);
@@ -3703,7 +3753,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           },
         ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: High Quality (1080p)',
+        label: l10n.advancedPlaybackTranscodeHigh,
         icon: Icons.high_quality,
         onTap: () {
           _play(
@@ -3716,7 +3766,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         },
       ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: Medium Quality (720p)',
+        label: l10n.advancedPlaybackTranscodeMedium,
         icon: Icons.video_settings,
         onTap: () {
           _play(
@@ -3729,7 +3779,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         },
       ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: Low Quality (480p)',
+        label: l10n.advancedPlaybackTranscodeLow,
         icon: Icons.sd,
         onTap: () {
           _play(
@@ -3748,7 +3798,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       context: context,
       useRootNavigator: false,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Advanced Playback'),
+        title: Text(l10n.advancedPlayback),
         // Lines the row icons up under the title.
         contentPadding: const EdgeInsets.fromLTRB(4, 12, 4, 16),
         children: options.asMap().entries.map((entry) {
@@ -3875,14 +3925,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
-  MediaServerClient _clientForItem(AggregatedItem item) {
-    final clientFactory = GetIt.instance<MediaServerClientFactory>();
-    final defaultClient = GetIt.instance<MediaServerClient>();
-    if (item.serverId.isEmpty) {
-      return defaultClient;
-    }
-    return clientFactory.getClientIfExists(item.serverId) ?? defaultClient;
-  }
+  MediaServerClient _clientForItem(AggregatedItem item) =>
+      GetIt.instance<MediaServerClientFactory>()
+          .clientForServerOrActive(item.serverId);
 
   Future<AggregatedItem> _ensureHydrated(AggregatedItem target) async {
     if (target.mediaSources.isNotEmpty) {
@@ -4351,7 +4396,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _indexPrefetchKey = _itemKey(item);
     _indexPrefetchTimer?.cancel();
     _indexPrefetchTimer = Timer(_indexPrefetchDelay, () {
-      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      if (!mounted || RouteListener.routeOf(context)?.isCurrent == false) {
+        return;
+      }
       _prefetchStartupBytes(item, indexOnly: true);
     });
   }
@@ -5615,7 +5662,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   Future<List<AggregatedItem>> _loadLocalTrailersOnDemand(
     AggregatedItem item,
   ) async {
-    final client = GetIt.instance<MediaServerClient>();
+    final client = _clientForItem(item);
     final candidates = <AggregatedItem>[];
     try {
       final trailers = await client.itemsApi.getLocalTrailers(item.id);
@@ -5831,7 +5878,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     List<Map<String, dynamic>> audioStreams,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final client = GetIt.instance<MediaServerClient>();
+    final client = _clientForItem(item);
     final languages = remoteSubtitleLanguages(subtitleStreams, audioStreams);
 
     List<Map<String, dynamic>> results;

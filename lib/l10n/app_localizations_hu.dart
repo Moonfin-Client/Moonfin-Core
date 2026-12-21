@@ -210,7 +210,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Személyek';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Most';
 
   @override
   String get avatarPickerNew => 'New';
@@ -310,6 +310,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'A Klasszikus az eredeti, középre igazított Moonfin elrendezés. A Modern egy reszponzív, moziszerű elrendezés. A Kiemelt egy tartalomközpontú elrendezés felugró tartalomkártyákkal. Az Újszerű egy teljesképernyős elrendezés, egymás alá rendezett szekciókkal. A Minimalista csak a borítóképet, lejátszási gombot és epizódlistát tartalmaz.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klasszikus';
@@ -2319,6 +2324,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unknown => 'Ismeretlen';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Lejátszási információk';
 
   @override
@@ -3133,7 +3144,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -5050,7 +5061,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get showDownloadsButton => 'Show Downloads Button';
 
   @override
-  String get showLibrariesInToolbar =>
+  String get showLibrariesInButton =>
       'Könyvtárak megjelenítése az eszköztárban';
 
   @override
@@ -12518,6 +12529,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Eltávolítás a kedvencek közül';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Ugrás a sorozathoz';
 
   @override
@@ -16306,6 +16320,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playlistSortOptions => 'Lejátszási lista rendezési opciói';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Rendezés visszaállítása';
 
   @override
@@ -16910,16 +16934,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -17689,6 +17703,21 @@ class AppLocalizationsHu extends AppLocalizations {
       'Player routing, external players, and mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
 
@@ -18248,10 +18277,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsApplePlayerUi => 'Video player';
 
   @override
-  String get settingsApplePlayerUiDescription =>
-      'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV';
-
-  @override
   String get settingsApplePlayerUiStandard => 'Standard';
 
   @override
@@ -18352,7 +18377,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S${season}E$episode)';
+    return 'Same episode (S$season:E$episode)';
   }
 
   @override
@@ -20424,4 +20449,28 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Kedvenc filmek';
+
+  @override
+  String get favoriteSeriesRow => 'Kedvenc sorozatok';
+
+  @override
+  String get favoriteEpisodesRow => 'Kedvenc epizódok';
+
+  @override
+  String get favoritePeopleRow => 'Kedvenc személyek';
+
+  @override
+  String get favoriteArtistsRow => 'Kedvenc előadók';
+
+  @override
+  String get favoriteMusicVideosRow => 'Kedvenc zenei videók';
+
+  @override
+  String get favoriteAlbumsRow => 'Kedvenc albumok';
+
+  @override
+  String get favoriteSongsRow => 'Kedvenc dalok';
 }

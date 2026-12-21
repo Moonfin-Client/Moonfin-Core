@@ -57,6 +57,143 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.2.0" date="2026-12-17">
+    <description>
+      <p>Features</p>
+      <p>Themes</p>
+      <ul>
+        <li>Themes can now change the layout of the details pages and the media bar, not only the colors. When you pick a theme with its own layout, Moonfin asks first, and Keep mine keeps the one you have.</li>
+        <li>The theme editor on moonfin.io is rebuilt with guided steps and a live preview.</li>
+        <li>Themes can set backdrop art, how it's cropped and how much of the next row peeks in, and Glass and 8-bit Hero have a card glow.</li>
+      </ul>
+      <p>Home</p>
+      <ul>
+        <li>Each home row can pick its own style. Carousel, Modern and Classic rows can sit on one page, and All rows sets the look for the rest.</li>
+        <li>Tabline and Atlas are new top bar styles, and Reel and Mosaic are new sidebar styles. Setup asks which one you want.</li>
+        <li>Surprise Me replaces the Shuffle button. It asks a few questions, like movie or show, genre and runtime, then picks something for you.</li>
+        <li>The media bar has a Sort Order, can hide watched titles, and can put series you've started or favorited first.</li>
+        <li>Home rows and Seerr Discover now share the same rows, so they load, grow and scroll the same way.</li>
+      </ul>
+      <p>Details and Libraries</p>
+      <ul>
+        <li>Marquee is a new details page style for movies, shows, collections, books, music and people.</li>
+        <li>A title that's on more than one of your servers has a button to switch to another server's copy.</li>
+        <li>Season pages open from the season tabs on every details style, and the episode menu has Go to Season.</li>
+        <li>The row menu has Start Over and Restart.</li>
+        <li>Details backdrops can shuffle and change every 5 to 30 seconds. You can also show the full release date, show original titles, and hide descriptions by type.</li>
+        <li>Rating Intervals sets how fine your personal ratings are.</li>
+        <li>Posters can show an age rating label, and the anime labels can match Moonfin's poster labels.</li>
+        <li>The version picker shows each version's runtime and file size. (#2324)</li>
+      </ul>
+      <p>Notifications and Profiles</p>
+      <ul>
+        <li>A new Notifications screen lets you choose your alerts, set quiet hours and look back at your history, with or without Seerr. <em>(Needs Moonbase 3.2.0)</em></li>
+        <li>Choose a profile picture from a built-in set of avatars with people and animals. <em>(Needs Moonbase 3.2.0)</em></li>
+        <li>Change or remove your profile picture from the account switcher.</li>
+      </ul>
+      <p>Kids Mode</p>
+      <ul>
+        <li>Kids Mode has its own home, its own movie and show pages with a night sky look, an ABC letter pad for search and a player with big buttons.</li>
+        <li>Admins can pick the shows, movies and games a child sees, and a child can ask a grown-up to turn Kids Mode off. <em>(Needs Moonbase 3.2.0)</em></li>
+      </ul>
+      <p>Player</p>
+      <ul>
+        <li>Linux plays HDR natively on Wayland when your desktop supports it.</li>
+        <li>Buffer Ahead sets how much of a video loads ahead while it plays.</li>
+        <li>A video queue shows what's next and lets you jump around in it.</li>
+        <li>Subtitles on Short Rewind shows subtitles for a moment after you skip back. (#1382)</li>
+        <li>Quick Subtitle Toggle turns subtitles on and off with one press.</li>
+        <li>Default Audio Language can follow a title's original language.</li>
+        <li>Swipe left or right to seek on phones and tablets while the controls are hidden (#2325), and tap with two fingers to play or pause (#2451).</li>
+        <li>Playback stats can show over the video on Android and Apple devices.</li>
+        <li>Passthrough Output has an App packer for TrueHD only option, for TVs where the other formats won't start with the app packer. (#2510)</li>
+      </ul>
+      <p>Apple</p>
+      <ul>
+        <li>The Native Apple style player has a new look with a glass dock, and it now comes to the Mac. (#2671)</li>
+        <li>New settings upscale SD, 720p and 1080p video, with a separate scaler for anime. They need iOS, tvOS or macOS 26.</li>
+        <li>New audio settings play surround sound as 3D stereo on headphones on iPhone, iPad and Apple TV, and keep Dolby Atmos on videos the Apple TV decodes itself.</li>
+        <li>iPhone and iPad have Home Screen and Lock Screen widgets.</li>
+        <li>CarPlay browses with shelves, cover rows and book progress.</li>
+      </ul>
+      <p>Android</p>
+      <ul>
+        <li>Android Auto has a new browse layout with Listen Now, artist pages, book chapters and a Downloads tab.</li>
+        <li>A game controller can drive the menus on Android TV.</li>
+        <li>Dolby Vision Profile 7 uses its enhancement layer on Android TV boxes that can handle it.</li>
+        <li>Casting to DLNA TVs works with Silo, Emby and Jellyfin, with seek and resume.</li>
+      </ul>
+      <p>Live TV and Watch Parties</p>
+      <ul>
+        <li>You can watch a recording in progress from the start when you tune to its channel. (#2092)</li>
+        <li>Recordings have a Mine and Everyone view, and Moonfin warns you before you cancel or delete one that others share. <em>(Needs Moonbase 3.2.0)</em></li>
+        <li>Holding Up or Down in the guide moves a page at a time. (#2521)</li>
+        <li>The next episode and autoplay move the whole watch party along, and each member can pick their own audio track. (#2411)</li>
+      </ul>
+      <p>Books</p>
+      <ul>
+        <li>The book reader has search, footnote popups, two pages side by side, PDF passwords and a choice of book font, and it works with a TV remote.</li>
+        <li>The comic reader has better page spreads, fit modes, zoom on TV and a next issue card.</li>
+      </ul>
+      <p>Other</p>
+      <ul>
+        <li>Pick from twelve app icons on iPhone, iPad, Apple TV, Android and Android TV, under Settings &gt; Appearance.</li>
+        <li>Links can open a library, favorites, settings, search or Live TV directly. (#2392)</li>
+        <li>Silo users can report issues from the details page and see them on the Requests page.</li>
+        <li>Transcoded downloads let the server pick the codec, and presets are named by bitrate.</li>
+      </ul>
+      <p>Changed Defaults</p>
+      <ul>
+        <li>The Native Apple style player is the default on iPhone, iPad and Apple TV.</li>
+        <li>Hardware decoding is on by default on Windows again.</li>
+        <li>Gamepad Navigation is on by default on Android TV.</li>
+      </ul>
+      <p>Bug Fixes</p>
+      <p>Linux and Desktop</p>
+      <ul>
+        <li>The Linux packages bundle mpv 0.42.</li>
+        <li>Passthrough tracks that played silently on Linux fall back to decoding.</li>
+        <li>Big windows on Linux no longer drop frames. (#2559)</li>
+        <li>The mouse wheel glides instead of jumping. (#2562)</li>
+        <li>The Flatpak reports your real distro as the device name.</li>
+        <li>Closing Moonfin on Windows no longer leaves a hidden process that blocks the next launch. (#2463)</li>
+        <li>Desktop downloads pause when you quit and pick up from the same spot next time. (#2644)</li>
+      </ul>
+      <p>Playback</p>
+      <ul>
+        <li>Night Mode works again on Apple devices, desktop, the web and Android's Media3 player.</li>
+        <li>Quick skips add up instead of landing in the same spot, and Next and Previous move between episodes instead of chapters. (#2522)</li>
+        <li>The on-screen controls lock no longer turns itself on. (#2378)</li>
+        <li>The audio and language you picked carry over to the next episode, even when the file is slow to open. (#1998)</li>
+        <li>The next episode no longer starts in the background when you press Home during Next Up on TV. (#2859)</li>
+        <li>AV1 videos show a picture when resumed on MediaTek TVs. (#2850)</li>
+        <li>Interlaced Live TV plays on Apple devices instead of showing a black picture. (#2794)</li>
+        <li>Chinese and other non-Latin ASS subtitles no longer show boxes on Apple devices. (#2555)</li>
+        <li>When the server's bitrate limit is what blocks direct play, Moonfin says so. (#2780)</li>
+        <li>Transcoded downloads no longer fail after 10 seconds on Android (#2657), and ones that end early no longer count as finished (#2661).</li>
+      </ul>
+      <p>Home, Details and Libraries</p>
+      <ul>
+        <li>Home, details pages, libraries and Settings move faster on TVs, and the screen no longer freezes for a moment every 30 seconds.</li>
+        <li>Home rows no longer show up twice.</li>
+        <li>The screensaver zooms smoothly instead of shaking.</li>
+        <li>Merged recently added rows keep the server's order. (#2656)</li>
+        <li>Finished shows no longer show a full progress bar next to the watched check. (#2795)</li>
+        <li>Music video libraries show only the videos and can be filtered by genre. (#2833)</li>
+        <li>Collections group properly in mixed libraries. (#2683)</li>
+        <li>The remote no longer gets stuck or loses focus on parts of the details pages.</li>
+      </ul>
+      <p>Servers</p>
+      <ul>
+        <li>A server on your network stays reachable when the internet is down. (#2401)</li>
+        <li>Moonfin opens offline in a few seconds when the server can't be reached. (#2569)</li>
+        <li>Plex libraries can be browsed by folder. (#2666)</li>
+        <li>Removing a server signs its saved logins out on the server too.</li>
+        <li>The library language filters work on Jellyfin 12, and details pages find a title's collections faster there.</li>
+        <li>Emby saves progress and watched state for downloaded titles.</li>
+      </ul>
+    </description>
+    </release>
     <release version="3.1.1" date="2026-11-18">
     <description>
       <p>Features</p>

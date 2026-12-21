@@ -4,6 +4,7 @@ import 'package:server_core/server_core.dart';
 
 import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../data/services/seerr/seerr_api_models.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/focus/dpad_keys.dart';
@@ -203,7 +204,7 @@ class SpotlightMediaGridSection extends StatelessWidget {
                         ? detailOverview(entry, prefs, isSeerr: isSeerrItem)
                         : null;
                     final labels = creditLabels && entry.type == 'Episode'
-                        ? filmographyLabels(entry)
+                        ? filmographyLabels(entry, AppLocalizations.of(context))
                         : null;
 
                     return MediaCard(

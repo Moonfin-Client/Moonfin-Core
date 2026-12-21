@@ -81,66 +81,10 @@ final class RecordingMarkView: UIView {
     }
 }
 
-/// One channel's already resolved presentation data. The strip does no
-/// fetching and no formatting: the host precomputes every field.
-struct ChannelCarouselEntry {
-    let channelId: String
-    let channelNumber: String
-    let channelName: String
-    let logoUrl: String
-    let isFavorite: Bool
-    let programTitle: String
-    let episodeTitle: String
-    let overview: String
-    /// Broadcast window, already localized by the host.
-    let timeLabel: String
-    let rating: String
-    let tags: [String]
-    let genreColor: UIColor?
-    let isLive: Bool
-    let progress: Double
-    let hasTimer: Bool
-    let hasSeriesTimer: Bool
-    let seasonEpisode: String
-
-    /// No program yet because the channel's schedule is still unfetched, as
-    /// opposed to one whose schedule is loaded and simply has no entry.
-    let programLoading: Bool
-
-    init(dictionary entry: [String: Any], accent: UIColor) {
-        channelId = (entry["id"] as? String) ?? ""
-        channelNumber = (entry["number"] as? String) ?? ""
-        channelName = (entry["name"] as? String) ?? ""
-        logoUrl = (entry["logoUrl"] as? String) ?? ""
-        isFavorite = (entry["isFavorite"] as? Bool) ?? false
-        programTitle = (entry["programName"] as? String) ?? ""
-        episodeTitle = (entry["episodeTitle"] as? String) ?? ""
-        overview = (entry["overview"] as? String) ?? ""
-        timeLabel = (entry["timeLabel"] as? String) ?? ""
-        rating = (entry["rating"] as? String) ?? ""
-        tags = (entry["tags"] as? [String]) ?? []
-        seasonEpisode = (entry["seasonEpisode"] as? String) ?? ""
-        isLive = (entry["isLive"] as? Bool) ?? false
-        progress = (entry["progress"] as? NSNumber)?.doubleValue ?? 0
-        hasTimer = (entry["hasTimer"] as? Bool) ?? false
-        hasSeriesTimer = (entry["hasSeriesTimer"] as? Bool) ?? false
-        programLoading = (entry["programLoading"] as? Bool) ?? false
-        genreColor = ChannelCarouselEntry.color(
-            forGenre: (entry["genre"] as? String) ?? "", accent: accent)
-    }
-
-    /// The same five genre accents the guide cells use. A program with no
-    /// genre falls back to the theme accent.
-    private static func color(forGenre genre: String, accent: UIColor) -> UIColor? {
-        switch genre {
-        case "movie": return UIColor(red: 0.42, green: 0.29, blue: 0.85, alpha: 1)
-        case "series": return UIColor(red: 0.18, green: 0.49, blue: 0.54, alpha: 1)
-        case "sports": return UIColor(red: 0.18, green: 0.55, blue: 0.34, alpha: 1)
-        case "news": return UIColor(red: 0.75, green: 0.54, blue: 0.18, alpha: 1)
-        case "kids": return UIColor(red: 0.75, green: 0.29, blue: 0.48, alpha: 1)
-        case "none": return accent
-        default: return nil
-        }
+extension ChannelCarouselEntry {
+    /// A program with no genre falls back to the theme accent.
+    func genreColor(accent: UIColor) -> UIColor? {
+        genre == "none" ? accent : genreARGB.map(NativeApplePlayerViewController.color(fromARGB:))
     }
 }
 
@@ -307,13 +251,13 @@ final class ChannelCarouselCardView: UIView {
         self.entry = entry
         self.centered = centered
 
-        let genre = entry.genreColor ?? theme.surfaceVariant
+        let genre = entry.genreColor(accent: theme.accent) ?? theme.surfaceVariant
         // A hint of the program's genre over a dark base, so the card carries
         // a little color without competing with its own text.
         body.backgroundColor = theme.surface
             .blended(with: genre, alpha: centered ? 0.22 : 0.14)
             .withAlphaComponent(centered ? 0.88 : 0.74)
-        genreBar.backgroundColor = entry.genreColor ?? theme.accent
+        genreBar.backgroundColor = entry.genreColor(accent: theme.accent) ?? theme.accent
 
         if centered {
             body.layer.borderWidth = 4

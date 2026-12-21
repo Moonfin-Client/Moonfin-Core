@@ -33,7 +33,7 @@ void main() {
       UserPreferences.mediaBarSourceType,
       UserPreferences.mediaBarSourceRecentlyAdded,
     );
-    await prefs.set(UserPreferences.themeScreenLayouts, themed);
+    await prefs.set(UserPreferences.themeMediaBarLayout, themed);
     ThemeRegistry.setActiveSpec(
       ThemeSpec.fromJson({
         ...ThemeRegistry.resolveById(ThemeRegistry.moonfinId).toStoredJson(),

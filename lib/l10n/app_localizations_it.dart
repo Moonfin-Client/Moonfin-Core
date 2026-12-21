@@ -210,7 +210,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'This becomes your profile picture on this server.';
 
   @override
-  String get avatarPickerPeople => 'People';
+  String get avatarPickerPeople => 'Persone';
 
   @override
   String get avatarPickerAnimals => 'Animals';
@@ -225,7 +225,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get avatarPickerUploadPhoto => 'Upload a photo';
 
   @override
-  String get avatarPickerNow => 'Now';
+  String get avatarPickerNow => 'Ora';
 
   @override
   String get avatarPickerNew => 'New';
@@ -310,6 +310,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Come appare un film o una serie quando lo apri.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Classica';
@@ -2320,6 +2325,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unknown => 'Sconosciuto';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Codec Sconosciuto';
+
+  @override
   String get playbackInformation => 'Informazioni Riproduzione';
 
   @override
@@ -3133,7 +3144,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -5050,7 +5061,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get showDownloadsButton => 'Mostra Pulsante Media Salvati';
 
   @override
-  String get showLibrariesInToolbar => 'Mostra Librerie nella Barra Strumenti';
+  String get showLibrariesInButton => 'Mostra Librerie nella Barra Strumenti';
 
   @override
   String get showLibrariesIndividually => 'Mostra Librerie Separatamente';
@@ -12540,6 +12551,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Rimuovi dai preferiti';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Vai alla serie';
 
   @override
@@ -16350,6 +16364,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playlistSortOptions => 'Opzioni Ordinamento Playlist';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Ripristina Ordinamento';
 
   @override
@@ -16958,16 +16982,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Part of';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · E$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -17752,6 +17766,21 @@ class AppLocalizationsIt extends AppLocalizations {
       'Instradamento del lettore, lettori esterni e mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Accesso, codice PIN, Modalità Bambini, controllo parentale e sincronizzazione impostazioni';
 
@@ -18314,10 +18343,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'Lettore video';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'Il lettore nativo in stile Apple non ha i pulsanti Trasmetti, Ritardo audio e PiP, e il suo blocco della rotazione è disponibile solo in TV Live';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standard';
@@ -20498,4 +20523,28 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Film Preferiti';
+
+  @override
+  String get favoriteSeriesRow => 'Serie Preferite';
+
+  @override
+  String get favoriteEpisodesRow => 'Episodi Preferiti';
+
+  @override
+  String get favoritePeopleRow => 'Persone Preferite';
+
+  @override
+  String get favoriteArtistsRow => 'Artisti Preferiti';
+
+  @override
+  String get favoriteMusicVideosRow => 'Video Musicali Preferiti';
+
+  @override
+  String get favoriteAlbumsRow => 'Album Preferiti';
+
+  @override
+  String get favoriteSongsRow => 'Brani Preferiti';
 }

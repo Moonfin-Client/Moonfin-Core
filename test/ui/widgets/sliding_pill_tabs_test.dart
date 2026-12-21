@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 /// Which thumb the pill draws, and that taps and drags both land on a
@@ -24,7 +25,12 @@ void main() {
     GlassSettings.usePackageRenderer = true;
   }
 
-  Future<List<int>> pumpPill(WidgetTester tester) async {
+  Future<List<int>> pumpPill(
+    WidgetTester tester, {
+    FocusNode? focusNode,
+    VoidCallback? onSelectCurrent,
+    bool overFlatColor = false,
+  }) async {
     final changes = <int>[];
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -32,6 +38,9 @@ void main() {
           labels: const ['Movies', 'Shows', 'Music'],
           selectedIndex: 0,
           onChanged: changes.add,
+          focusNode: focusNode,
+          onSelectCurrent: onSelectCurrent,
+          overFlatColor: overFlatColor,
         ),
       ),
     ));
@@ -63,6 +72,19 @@ void main() {
     await pumpPill(tester);
     expect(find.byType(AnimatedGlassIndicator), findsOneWidget);
     expect(find.byType(AnimatedPositioned), findsNothing);
+  });
+
+  testWidgets('over a flat color a TV draws the plain thumb with no blur',
+      (tester) async {
+    useJelly();
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await pumpPill(tester, overFlatColor: true);
+    expect(find.byType(AnimatedPositioned), findsOneWidget);
+    expect(find.byType(AnimatedGlassIndicator), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('a tap on a segment still selects it under the jelly thumb',
@@ -130,6 +152,54 @@ void main() {
     );
     await tester.pump();
     expect(changes, [2]);
+  });
+
+  group('onSelectCurrent', () {
+    testWidgets('Select on the selected pill calls it', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      var selects = 0;
+      final changes = await pumpPill(
+        tester,
+        focusNode: node,
+        onSelectCurrent: () => selects++,
+      );
+      node.requestFocus();
+      await tester.pump();
+      expect(await tester.sendKeyEvent(LogicalKeyboardKey.select), isTrue);
+      expect(selects, 1);
+      expect(changes, isEmpty);
+    });
+
+    testWidgets('a tap on the selected pill calls it', (tester) async {
+      var selects = 0;
+      final changes = await pumpPill(tester, onSelectCurrent: () => selects++);
+      await tester.tap(find.text('Movies'));
+      await tester.pump();
+      expect(selects, 1);
+      expect(changes, isEmpty);
+    });
+
+    testWidgets('a tap on another pill only changes the selection', (
+      tester,
+    ) async {
+      var selects = 0;
+      final changes = await pumpPill(tester, onSelectCurrent: () => selects++);
+      await tester.tap(find.text('Shows'));
+      await tester.pump();
+      expect(selects, 0);
+      expect(changes, [1]);
+    });
+
+    testWidgets('without it Select passes on', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      final changes = await pumpPill(tester, focusNode: node);
+      node.requestFocus();
+      await tester.pump();
+      expect(await tester.sendKeyEvent(LogicalKeyboardKey.select), isFalse);
+      expect(changes, isEmpty);
+    });
   });
 
   /// The strip hugging its segments, and what it has to leave room for.

@@ -19,6 +19,11 @@ abstract class WatchPartyBackend {
   /// [atSeconds] is where Moonbase starts the room. Silo always starts at
   /// the beginning, and the host seeks it after.
   Future<SiloRoom> start(String roomId, String token, {int atSeconds = 0});
+
+  /// Plays [contentId] for everyone from its start, from the lobby or in
+  /// place of what the room is playing. Everyone's player opens it and the
+  /// room waits for them.
+  Future<SiloRoom> playNow(String roomId, String token, String contentId);
   Future<SiloRoom> stop(String roomId, String token);
 
   /// [policy] is one of the room's `guest_control_policy` values.

@@ -601,7 +601,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.scrollSensitivitySubtitle,
         keywords: ['mouse', 'wheel', 'speed', 'scrolling'],
       ),
-    if (!PlatformDetection.isWeb)
+    if (!PlatformDetection.isWeb && !PlatformDetection.isAppleTV)
       general.leaf(
         'confirm_exit',
         l10n.confirmExit,
@@ -792,7 +792,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           : l10n.actionButtonsOnScreenDescription,
       keywords: ['more', 'overflow', 'buttons', 'actions'],
     ),
-    if (_showsModernTabs(detailStyle))
+    if (showsModernTabs(prefs))
       details.leaf(
         'pref_detail_expanded_tabs',
         l10n.expandedTabs,
@@ -1040,7 +1040,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       ),
     navigation.leaf(
       'pref_show_libraries_in_toolbar',
-      l10n.showLibrariesInToolbar,
+      l10n.showLibrariesInButton,
       subtitle: l10n.settingsShowLibrariesButtonInNavigation,
     ),
     navigation.leaf(
@@ -1720,9 +1720,6 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       video.leaf(
         'pref_apple_player_ui',
         l10n.settingsApplePlayerUi,
-        subtitle: PlatformDetection.isAppleTV
-            ? null
-            : l10n.settingsApplePlayerUiDescription,
         keywords: ['native player', 'apple tv player', 'player'],
       ),
     video.leaf(

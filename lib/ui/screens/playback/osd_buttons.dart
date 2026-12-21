@@ -106,13 +106,17 @@ enum OsdButton {
 
 /// The buttons the row should draw, in the order the user put them in.
 ///
-/// The tvOS OSD is native and builds its own row, so it gets handed the
-/// arrangement as ids rather than reading the preferences itself.
+/// The Apple style player is native and builds its own row, so it gets handed
+/// the arrangement as ids rather than reading the preferences itself. Subtitles
+/// and audio lead there until the user arranges the buttons.
 List<String> visibleOsdButtonIds(UserPreferences prefs) {
   final hidden = osdButtonLayout.hidden(prefs);
+  final arranged = prefs.get(osdButtonLayout.orderPreference).isNotEmpty;
   return [
     for (final button in osdButtonLayout.ordered(
-      OsdButton.values,
+      arranged
+          ? OsdButton.values
+          : {OsdButton.subtitles, OsdButton.audio, ...OsdButton.values}.toList(),
       (button) => button.id,
       prefs,
     ))
@@ -149,6 +153,12 @@ IconData osdZoomIcon(ZoomMode mode) => switch (mode) {
   ZoomMode.fit => Icons.fit_screen_rounded,
   ZoomMode.autoCrop => Icons.crop_rounded,
   ZoomMode.stretch => Icons.open_in_full_rounded,
+};
+
+String zoomModeLabel(AppLocalizations l10n, ZoomMode mode) => switch (mode) {
+  ZoomMode.fit => l10n.fit,
+  ZoomMode.autoCrop => l10n.autoCrop,
+  ZoomMode.stretch => l10n.stretch,
 };
 
 /// The size of the buttons along the bottom of the controls, a docked

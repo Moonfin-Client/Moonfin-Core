@@ -356,7 +356,7 @@ void main() {
         UserPreferences.mediaBarMode,
         UserPreferences.mediaBarModeAya,
       );
-      await prefs.set(UserPreferences.themeScreenLayouts, false);
+      await prefs.set(UserPreferences.themeMediaBarLayout, false);
       PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
       ThemeRegistry.setActiveSpec(
         ThemeSpec.fromJson({
@@ -389,7 +389,7 @@ void main() {
       await pumpEventQueue();
       expect(viewModel.ratingsFor('kept'), isEmpty);
 
-      await prefs.set(UserPreferences.themeScreenLayouts, true);
+      await prefs.set(UserPreferences.themeMediaBarLayout, true);
       await pumpEventQueue();
 
       expect(viewModel.ratingsFor('kept'), {'imdb': 7.5});

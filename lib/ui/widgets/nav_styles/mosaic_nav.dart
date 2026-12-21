@@ -442,6 +442,25 @@ class MosaicNav extends StatelessWidget {
     ],
   );
 
+  /// Not every server prints the library's name on its cover. The label stays
+  /// small and low so it clears the name on the ones that do.
+  Widget _coverLabel(NavEntry e, double s) => Positioned(
+    left: 0,
+    right: 0,
+    bottom: 0,
+    child: Container(
+      padding: EdgeInsets.fromLTRB(10 * s, 14 * s, 10 * s, 6 * s),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00000000), Color(0xC7000000)],
+        ),
+      ),
+      child: _labelRow(e, s * 0.7),
+    ),
+  );
+
   Widget _bigTile(NavEntry e, double s) {
     final height = (phone ? 80 : 96) * s;
     final radius = (phone ? 12 : 14) * s;
@@ -543,9 +562,18 @@ class MosaicNav extends StatelessWidget {
               gradient: const LinearGradient(
                 colors: [Color(0xFF2A2E36), Color(0xFF17191E)],
               ),
-              child: lib == null
+              child: lib?.imageTags?['Primary'] == null
                   ? fallback
-                  : NavLibraryCover(library: lib, fallback: fallback),
+                  : Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        NavLibraryCover(
+                          library: lib!,
+                          fallback: const SizedBox.shrink(),
+                        ),
+                        _coverLabel(e, s),
+                      ],
+                    ),
             );
         }
       },

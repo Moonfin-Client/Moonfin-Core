@@ -133,7 +133,10 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   void _syncInterceptor() {
     final wanted = PlatformDetection.isTV && _isScrolledAway && _routeIsOnTop;
     if (wanted && !_interceptorRegistered) {
-      InlineBackInterceptor.push(_returnFromBack);
+      InlineBackInterceptor.push(
+        _returnFromBack,
+        wouldHandle: () => !(widget.topFocusNode?.hasFocus ?? false),
+      );
       _interceptorRegistered = true;
     } else if (!wanted) {
       _unregisterInterceptor();

@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/ui/screens/playback/appletv_player_host_screen.dart';
 import 'package:moonfin/ui/widgets/playback/player_loading_overlay.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -124,6 +125,10 @@ void main() {
     queue.dispose();
     playerState.dispose();
   });
+
+  Future<void> registerPrefs() async {
+    GetIt.instance.registerSingleton<UserPreferences>(await testPrefs());
+  }
 
   testWidgets('tvOS host refreshes subtitle appearance and routes segment controls', (
     tester,
@@ -424,11 +429,26 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(CupertinoActivityIndicator), findsNothing);
-  });
+  }, skip: !PlatformDetection.isAppleTV);
 
-  testWidgets('removes tvOS launch feedback after startup failure', (
+  testWidgets('shows the app loading screen off the television', (
     tester,
   ) async {
+    await registerPrefs();
+    await tester.pumpWidget(const MaterialApp(home: AppleTvPlayerHostScreen()));
+
+    expect(find.byType(PlayerLoadingOverlay), findsOneWidget);
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+
+    bringupController.add(
+      const PlaybackBringupState(phase: PlaybackBringupPhase.ready),
+    );
+    await tester.pump();
+    expect(find.byType(PlayerLoadingOverlay), findsNothing);
+  }, skip: PlatformDetection.isAppleTV);
+
+  testWidgets('removes launch feedback after startup failure', (tester) async {
+    await registerPrefs();
     await tester.pumpWidget(const MaterialApp(home: AppleTvPlayerHostScreen()));
 
     bringupController.add(
@@ -437,6 +457,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    expect(find.byType(PlayerLoadingOverlay), findsNothing);
   });
 
   testWidgets('closes a paused player left in the background on iOS', (
@@ -450,6 +471,7 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
+    await registerPrefs();
     when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
     final router = GoRouter(
       initialLocation: '/home',

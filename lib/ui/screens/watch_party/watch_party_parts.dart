@@ -65,7 +65,8 @@ String watchPartyToastText(
 }
 
 /// "Arcane · S2:E1" for an episode, else the title.
-String? watchPartyTitleOf({
+String? watchPartyTitleOf(
+  AppLocalizations l10n, {
   String? title,
   String? type,
   String? seriesName,
@@ -74,7 +75,7 @@ String? watchPartyTitleOf({
 }) {
   if (type == 'Episode' && seriesName != null) {
     return season != null && episode != null
-        ? '$seriesName · S$season:E$episode'
+        ? '$seriesName · ${l10n.seasonEpisodeLabel(season, episode)}'
         : seriesName;
   }
   return title;
@@ -161,6 +162,7 @@ String watchPartyRoomLine(AppLocalizations l10n, MoonbaseRoomSummary room) {
 
 String watchPartyRoomTitle(AppLocalizations l10n, MoonbaseRoomSummary room) =>
     watchPartyTitleOf(
+      l10n,
       title: room.contentTitle,
       type: room.contentType,
       seriesName: room.seriesName,

@@ -38,7 +38,7 @@ void main() {
         ),
       );
       expect(find.text('NEW EPISODE'), findsOneWidget);
-      expect(find.text('S4 E3'), findsOneWidget);
+      expect(find.text('S4:E3'), findsOneWidget);
     });
 
     testWidgets('renders plural New Episodes and contiguous episode range', (
@@ -58,7 +58,7 @@ void main() {
         ),
       );
       expect(find.text('NEW EPISODES'), findsOneWidget);
-      expect(find.text('S4 E1–3'), findsOneWidget);
+      expect(find.text('S4:E1–3'), findsOneWidget);
     });
 
     testWidgets(
@@ -118,7 +118,7 @@ void main() {
           _wrap(MediaBarNewReleaseLine(release: legacy)),
         );
         expect(find.text('NEW EPISODES'), findsOneWidget);
-        expect(find.text('S2 E5'), findsOneWidget);
+        expect(find.text('S2:E5'), findsOneWidget);
       },
     );
   });

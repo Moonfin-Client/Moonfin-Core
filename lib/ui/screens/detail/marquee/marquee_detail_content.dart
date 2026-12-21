@@ -175,29 +175,16 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   @override
   void dispose() {
-    routeLifecycleObserver.unsubscribe(this);
     _pickTimer?.cancel();
     _models?.dispose();
     super.dispose();
   }
-
-  ModalRoute<dynamic>? _route;
 
   /// The stop that had focus when the player, or another page, went on top.
   /// Back here focus goes back to it, so an episode played from its row has
   /// focus again. Left to TV's route observer, a page that lost track of its
   /// focus meanwhile hands it to the first tab.
   FocusNode? _coveredFrom;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _route) return;
-    if (_route != null) routeLifecycleObserver.unsubscribe(this);
-    _route = route;
-    routeLifecycleObserver.subscribe(this, route);
-  }
 
   @override
   void didPushNext() {
@@ -789,7 +776,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   // ---- Build ---------------------------------------------------------------
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      RouteListener(listener: this, child: _buildPage(context));
+
+  Widget _buildPage(BuildContext context) {
     final item = _vm.item;
     if (item == null) return const SizedBox.shrink();
     if (_redirect(item)) return ColoredBox(color: MarqueeTheme.background);
@@ -1675,7 +1665,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         if (books == null) return const [];
         final book = _vm.seriesFeaturedBook ?? item;
         final series = _seriesBooksRow(book, books, m);
-        final chapters = _heroChapters(l10n, m);
+        final chapters = _heroChapters(sections, l10n, m);
         if (series == null && chapters == null) {
           return [?_mainFallback(item, sections, l10n, m)];
         }
@@ -2307,7 +2297,12 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
   /// The hero's chapters. While a picked audiobook's load, the last ones
   /// shown stay, dimmed, so the page keeps its height.
-  _Section? _heroChapters(AppLocalizations l10n, MarqueeMetrics m) {
+  _Section? _heroChapters(
+    DetailSectionVisibility sections,
+    AppLocalizations l10n,
+    MarqueeMetrics m,
+  ) {
+    if (!sections.shows(DetailSection.chapters)) return null;
     final hero = _tabItem;
     if (hero.type == 'AudioBook' && _chapterLists[hero.id] != null) {
       _chaptersBook = hero;
@@ -2884,17 +2879,33 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     return current == null ? null : '${current + 1} / ${chapters.length}';
   }
 
+  /// The titles the Films row last drew, in order.
+  List<AggregatedItem> _shownFilms = const [];
+
   /// A collection's titles in Play's order, with the ones the library lacks
-  /// when Seerr may show them (never in Kids Mode, whose rating check they
-  /// haven't had).
+  /// when Seerr may show them. A first load waits for what the order needs,
+  /// but a row already on screen keeps its titles, since taking it away drops
+  /// the focus on it.
   List<AggregatedItem> _collectionFilms(DetailSectionVisibility sections) {
-    final showMissing =
-        _vm.showsMissingCollectionItems(widget.prefs) &&
-        !widget.prefs.get(UserPreferences.kidsModeEnabled);
-    return marqueeCollectionFilms(
+    final awaitsPages = marqueeFilmsAwaitPages(_vm, widget.prefs);
+    if (awaitsPages) {
+      final vm = _vm;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && vm == _vm) unawaited(vm.loadAllCollectionItems());
+      });
+    }
+    final followPlayOrder = sections.shows(DetailSection.playlistOrder);
+    if (awaitsPages || (followPlayOrder && _vm.playlistIndexBuilding)) {
+      final owned = {for (final f in _vm.collectionItems) f.id: f};
+      return [
+        for (final f in _shownFilms)
+          if (f.serverId == 'seerr') f else ?owned[f.id],
+      ];
+    }
+    return _shownFilms = marqueeCollectionFilms(
       owned: _vm.collectionItems,
-      missing: showMissing ? _vm.missingCollectionItems : const [],
-      followPlayOrder: sections.shows(DetailSection.playlistOrder),
+      missing: marqueeMissingFilms(_vm, widget.prefs),
+      followPlayOrder: followPlayOrder,
       sort: _vm.collectionSort,
       playOrder: _vm.flattenedIds,
       playItems: _vm.collectionPlaylistItems,
@@ -2916,7 +2927,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   ) {
     if (films.isEmpty) return null;
     final node = pageNode('row-films');
-    final sortable = sections.shows(DetailSection.playlistOrder);
+    // A Seerr-only collection has no library titles for the sort to order.
+    final sortable =
+        sections.shows(DetailSection.playlistOrder) && !_vm.isSeerrOnly;
     final vertical = _vertical(node);
     String subtitle(AggregatedItem f) {
       final runtime = f.runtime;
@@ -2930,7 +2943,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     return (
       node: node,
       child: MarqueeCardRow(
-        title: l10n.movies,
+        title: collectionLabel(collectionGroups(_vm, widget.prefs, l10n), l10n),
         count: films.length,
         cards: [
           for (final f in films)
@@ -2940,6 +2953,13 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         node: node,
         hubKey: 'marquee-films-${item.id}-${_vm.collectionSort.name}',
         startIndex: next == null ? null : films.indexOf(next),
+        // shortcut: only focus loads the next page, so touch scrolling stops
+        // at the first 50 titles. Add a scroll listener if that matters.
+        onFocusIndex: (index) {
+          if (index >= films.length - 8) {
+            unawaited(_vm.loadMoreCollectionItems());
+          }
+        },
         onVertical: (isUp) {
           if (isUp && sortable && _sortNode.context?.mounted == true) {
             _sortNode.requestFocus();
