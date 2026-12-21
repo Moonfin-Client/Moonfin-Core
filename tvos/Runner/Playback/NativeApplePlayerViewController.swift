@@ -3905,14 +3905,15 @@ extension NativeApplePlayerViewController {
     private func layoutSafeAreaMargins() {
         guard let window = view.window else { return }
         let safe = view.convert(window.bounds.inset(by: window.safeAreaInsets), from: window)
+        let insetRight = max(0, view.bounds.maxX - safe.maxX)
         let left = max(Self.margin, safe.minX - view.bounds.minX)
-        let right = max(Self.margin, view.bounds.maxX - safe.maxX)
+        let right = max(Self.margin, insetRight)
         if closeLeading?.constant != left { closeLeading?.constant = left }
         if airPlayTrailing?.constant != -right { airPlayTrailing?.constant = -right }
         for c in bottomBarLeading where c.constant != left { c.constant = left }
         if bottomBarTrailing?.constant != -right { bottomBarTrailing?.constant = -right }
         if statsLeading?.constant != left { statsLeading?.constant = left }
-        let skip = -max(48, right - Self.margin + 48)
+        let skip = -max(48, insetRight)
         if skipTrailing?.constant != skip { skipTrailing?.constant = skip }
         var top: CGFloat = 36
         if let camera = topCornerCutout(in: window) {
