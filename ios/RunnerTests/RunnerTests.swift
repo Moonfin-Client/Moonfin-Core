@@ -407,7 +407,7 @@ final class RunnerTests: XCTestCase {
     }
 
     @MainActor
-    func testWideOutlineHasNoSpikesAtSharpCorners() {
+    func testWideOutlineHasNoSpikesAtSharpCorners() throws {
         // The top corners of M are sharp enough that a mitered stroke runs
         // several stroke widths past the letter (#2933).
         let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
@@ -417,8 +417,8 @@ final class RunnerTests: XCTestCase {
         overlay.show([cue("MMM")])
         overlay.layoutIfNeeded()
         let outside = strokeWidth(overlay.outline) / 100 * font(overlay.outline).pointSize / 2
-        let captionTop = try! XCTUnwrap(inkTop(overlay.caption))
-        let outlineTop = try! XCTUnwrap(inkTop(overlay.outline))
+        let captionTop = try XCTUnwrap(inkTop(overlay.caption))
+        let outlineTop = try XCTUnwrap(inkTop(overlay.outline))
         XCTAssertGreaterThan(captionTop - outlineTop, 0)
         XCTAssertLessThanOrEqual(CGFloat(captionTop - outlineTop), outside + 2)
     }

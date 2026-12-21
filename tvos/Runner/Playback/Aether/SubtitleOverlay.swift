@@ -30,15 +30,21 @@ import QuartzCore
 #if canImport(UIKit)
 private final class OutlineLabel: UILabel {
     override func drawText(in rect: CGRect) {
-        UIGraphicsGetCurrentContext()?.setLineJoin(.round)
+        let context = UIGraphicsGetCurrentContext()
+        context?.saveGState()
+        context?.setLineJoin(.round)
         super.drawText(in: rect)
+        context?.restoreGState()
     }
 }
 #else
 private final class OutlineLabel: NSTextField {
     override func draw(_ dirtyRect: NSRect) {
-        NSGraphicsContext.current?.cgContext.setLineJoin(.round)
+        let context = NSGraphicsContext.current?.cgContext
+        context?.saveGState()
+        context?.setLineJoin(.round)
         super.draw(dirtyRect)
+        context?.restoreGState()
     }
 }
 #endif
