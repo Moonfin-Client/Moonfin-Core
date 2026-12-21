@@ -231,7 +231,7 @@ class PlexPlaybackApi implements PlaybackApi {
           '/video/:/transcode/universal/start.${dash ? 'mpd' : 'm3u8'}'
           '?${_query(params)}',
           container: dash ? 'mp4' : 'ts',
-        ),
+        )..['LiveStreamId'] = session,
       ],
     };
   }
@@ -517,8 +517,14 @@ class PlexPlaybackApi implements PlaybackApi {
     return _timeline(info, 'stopped');
   }
 
+  /// A tune that's asked for again is let go here, or Plex holds its tuner
+  /// until it times the transcode out minutes later.
   @override
-  Future<void> closeLiveStream(String liveStreamId) async {}
+  Future<void> closeLiveStream(String liveStreamId) async {
+    if (_live.containsKey(liveStreamId)) {
+      await _timeline({'PlaySessionId': liveStreamId}, 'stopped');
+    }
+  }
 
   @override
   Future<void> stopActiveEncodings({

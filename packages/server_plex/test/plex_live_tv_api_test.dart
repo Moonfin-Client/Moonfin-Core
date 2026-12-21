@@ -402,6 +402,29 @@ void main() {
     );
   });
 
+  test('a tune asked for again is let go once, at once', () async {
+    final (dio, server) = _server();
+    final api = PlexPlaybackApi(dio, const {'X-Plex-Product': 'Moonfin'});
+    final first = await api.getPlaybackInfo('channel-2-4');
+    final source = (first['MediaSources'] as List).single as Map;
+    await api.getPlaybackInfo('channel-2-4');
+    server.requests.clear();
+
+    await api.closeLiveStream(source['LiveStreamId'] as String);
+    await api.closeLiveStream(source['LiveStreamId'] as String);
+
+    expect(source['LiveStreamId'], first['PlaySessionId']);
+    final stop = server.requests.single;
+    expect(stop.uri.path, '/:/timeline');
+    expect(
+      stop.uri.queryParameters,
+      allOf(
+        containsPair('state', 'stopped'),
+        containsPair('X-Plex-Session-Identifier', first['PlaySessionId']),
+      ),
+    );
+  });
+
   test('a tuner channel goes over DASH when a receiver asks', () async {
     final (dio, server) = _server();
     final info = await PlexPlaybackApi(dio, const {}).getPlaybackInfo(

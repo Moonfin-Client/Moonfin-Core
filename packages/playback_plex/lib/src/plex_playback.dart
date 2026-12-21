@@ -51,6 +51,7 @@ class PlexMediaStreamResolver implements MediaStreamResolver {
       mediaSourceId: source.id,
       isLive: MediaStreamResolver.isLiveTvItem(mediaItem),
       playSessionId: info.playSessionId,
+      liveStreamId: source.liveStreamId,
       playMethod: directPlay
           ? StreamPlayMethod.directPlay
           : StreamPlayMethod.transcode,
@@ -153,7 +154,8 @@ class PlexPlaySessionService implements PlayerService {
   );
 
   @override
-  Future<void> closeLiveStream(String liveStreamId) async {}
+  Future<void> closeLiveStream(String liveStreamId) =>
+      _client.playbackApi.closeLiveStream(liveStreamId);
 
   @override
   Future<void> stopTranscoding(StreamResolutionResult resolution) async {

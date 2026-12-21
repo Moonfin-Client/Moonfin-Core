@@ -10,6 +10,7 @@ class _FakePlaybackApi implements PlaybackApi {
   Map<String, dynamic>? request;
   final reports = <(String, Map<String, dynamic>)>[];
   String? stoppedSession;
+  String? closedLiveStream;
 
   @override
   Future<Map<String, dynamic>> getPlaybackInfo(
@@ -34,6 +35,10 @@ class _FakePlaybackApi implements PlaybackApi {
   @override
   Future<void> reportPlaybackStopped(Map<String, dynamic> info) async =>
       reports.add(('stop', info));
+
+  @override
+  Future<void> closeLiveStream(String liveStreamId) async =>
+      closedLiveStream = liveStreamId;
 
   @override
   Future<void> stopActiveEncodings({
@@ -124,7 +129,7 @@ void main() {
     expect(result.isLive, isFalse);
   });
 
-  test('a channel is live without a live stream id', () async {
+  test('a free channel is live without a live stream id', () async {
     final api = _FakePlaybackApi(_info(directPlay: false));
 
     final result = await PlexMediaStreamResolver(
@@ -133,6 +138,23 @@ void main() {
 
     expect(result.liveStreamId, isNull);
     expect(result.isLive, isTrue);
+  });
+
+  test('a tuned channel names its tune, which a close lets go', () async {
+    final info = _info(directPlay: false);
+    (info['MediaSources'] as List).single['LiveStreamId'] = 'session';
+    final api = _FakePlaybackApi(info);
+    final client = _FakeClient(api);
+
+    final result = await PlexMediaStreamResolver(
+      client,
+    ).resolve({'Id': 'channel-2-4', 'Type': 'TvChannel'});
+    await PlexPlaySessionService(
+      client,
+    ).closeLiveStream(result.liveStreamId!);
+
+    expect(result.liveStreamId, 'session');
+    expect(api.closedLiveStream, 'session');
   });
 
   test('a transcode streams the HLS start URL with the token added', () async {
