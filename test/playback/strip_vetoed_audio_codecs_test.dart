@@ -57,8 +57,17 @@ void main() {
       'TranscodingProfiles': [
         {'Container': 'ts', 'VideoCodec': 'h264,hevc', 'AudioCodec': 'aac'},
       ],
+      'CodecProfiles': [
+        {'Type': 'Video', 'Codec': 'hevc'},
+        {'Type': 'Video', 'Codec': 'h264,hevc'},
+        {'Type': 'VideoAudio', 'Codec': 'hevc'},
+      ],
     };
     stripVetoedVideoCodecs(profile, {'hevc'});
+    expect(profile['CodecProfiles'], [
+      {'Type': 'Video', 'Codec': 'h264'},
+      {'Type': 'VideoAudio', 'Codec': 'hevc'},
+    ]);
 
     final direct = profile['DirectPlayProfiles'] as List;
     expect(direct, hasLength(1));

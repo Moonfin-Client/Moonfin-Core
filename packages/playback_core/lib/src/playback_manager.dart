@@ -87,11 +87,31 @@ void stripVetoedAudioCodecs(
 /// Removes [vetoedCodecs] from every video codec list in [profile], so the
 /// server re-encodes a video codec this device failed to decode instead of
 /// sending the original file or copying it into a remux. Entries emptied by
-/// it are dropped, as for audio.
+/// it are dropped, as for audio, and so are the vetoed codecs' video codec
+/// profiles: their resolution and HDR limits no longer describe anything the
+/// server may send.
 void stripVetoedVideoCodecs(
   Map<String, dynamic> profile,
   Set<String> vetoedCodecs,
-) => _stripVetoedCodecs(profile, vetoedCodecs, 'VideoCodec');
+) {
+  _stripVetoedCodecs(profile, vetoedCodecs, 'VideoCodec');
+  if (vetoedCodecs.isEmpty) return;
+  final lowered = vetoedCodecs.map((c) => c.toLowerCase()).toSet();
+  final entries = profile['CodecProfiles'];
+  if (entries is! List) return;
+  entries.removeWhere((entry) {
+    if (entry is! Map || entry['Type'] != 'Video') return false;
+    final codecs = entry['Codec'];
+    if (codecs is! String || codecs.isEmpty) return false;
+    final kept = codecs
+        .split(',')
+        .where((c) => !lowered.contains(c.trim().toLowerCase()))
+        .toList();
+    if (kept.isEmpty) return true;
+    entry['Codec'] = kept.join(',');
+    return false;
+  });
+}
 
 void _stripVetoedCodecs(
   Map<String, dynamic> profile,
@@ -675,6 +695,7 @@ class PlaybackManager implements AudioOwnable {
   void _beginNewPlaybackSource(String reason) {
     _abandonLiveRecovery(reason);
     _videoDecoderRecoveryAttemptedQueueItem = null;
+    _vetoedVideoCodecs.clear();
   }
 
   /// Clears the live recovery attempt count, its timestamp, and any held
@@ -3156,7 +3177,6 @@ class PlaybackManager implements AudioOwnable {
     _viewerPaused = !autoPlay;
     _clearPendingItemOverrides();
     _vetoedAudioCodecs.clear();
-    _vetoedVideoCodecs.clear();
     if (!carryTrackSelections) {
       _lastItemId = null;
       _lastExplicitAudioLanguage = null;

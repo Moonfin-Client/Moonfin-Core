@@ -133,11 +133,6 @@ class _TestBackend extends Fake implements PlayerBackend {
 
 /// Resolves session-1, session-2 and so on, and replans when [replans]
 /// allows it.
-/// The first direct play entry's video codecs in [profile].
-String? _directVideo(Map<String, dynamic>? profile) =>
-    ((profile?['DirectPlayProfiles'] as List?)?.first as Map?)?['VideoCodec']
-        as String?;
-
 class _ReplanningResolver extends MediaStreamResolver
     implements StreamReplanner {
   Completer<void>? replanGate;
@@ -443,6 +438,24 @@ void main() {
     expect((transcoding.single as Map)['VideoCodec'], 'h264');
   });
 
+  test('the next item offers the codec the last one vetoed again', () async {
+    await manager.playItems(<dynamic>[
+      <String, dynamic>{'Id': 'one', 'Type': 'Episode'},
+      <String, dynamic>{'Id': 'two', 'Type': 'Episode'},
+    ]);
+    backend.errors.add(<String, dynamic>{
+      'event': 'playerError',
+      'recoverable': true,
+      'kind': 'video_decoder_failure',
+    });
+    await pumpEventQueue(times: 10);
+    expect(_directVideo(resolver.requests.single.deviceProfile), 'h264');
+
+    await manager.nextInQueue();
+    await pumpEventQueue(times: 10);
+    expect(_directVideo(resolver.resolveProfiles.last), 'h264,hevc');
+  });
+
   test(
     'decoder recovery during startup does not stop the replanned session',
     () async {
@@ -543,3 +556,8 @@ void main() {
     },
   );
 }
+
+/// The first direct play entry's video codecs in [profile].
+String? _directVideo(Map<String, dynamic>? profile) =>
+    ((profile?['DirectPlayProfiles'] as List?)?.first as Map?)?['VideoCodec']
+        as String?;
