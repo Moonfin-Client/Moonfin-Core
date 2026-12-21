@@ -594,7 +594,7 @@ List<ItemContextAction> contextActionsFor(
           item: item,
         );
         if (changed == true) {
-          (onStructuralChange ?? onChanged)?.call();
+          (isPlaylist ? (onStructuralChange ?? onChanged) : onChanged)?.call();
         }
       },
     ));
