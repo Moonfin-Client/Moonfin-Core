@@ -273,16 +273,18 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
   }
 
   /// Unticking a season while they are all ticked keeps the others, and
-  /// ticking the last one left ticks "All Seasons" again.
+  /// ticking the last one left ticks "All Seasons" again. Picks this track has
+  /// no use for stay, so they are back when the switch is flipped back.
   void _toggleSeason(int season, bool ticked) {
-    final seasons = _tickedSeasons.toSet();
+    final seasons = {...(_allSeasons ? _openSeasons : _selectedSeasons)};
     if (ticked) {
       seasons.add(season);
     } else {
       seasons.remove(season);
     }
     setState(() {
-      _allSeasons = _isWholeRun(seasons);
+      // A sheet opened on one season keeps to the seasons picked on it.
+      _allSeasons = widget.season == null && _isWholeRun(seasons);
       _selectedSeasons
         ..clear()
         ..addAll(seasons);
@@ -402,20 +404,19 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
       children.add(const SizedBox(height: 8));
       children.add(SeerrAdvancedRequestOptions(controller: _advanced));
     }
-    if (quotaRow != null) {
-      children.add(const SizedBox(height: 12));
-      children.add(quotaRow);
-    }
 
-    // The buttons are pinned, so a long run never pushes them out of reach. One
-    // scroll view holds all the rest: the remote favours what shares a scroll
-    // view with the focus, so a list scrolling on its own would be skipped.
+    // The buttons are pinned, so a long run never pushes them out of reach, and
+    // so is the quota, which can be why they are off. One scroll view holds all
+    // the rest: the remote favours what shares a scroll view with the focus, so
+    // a list scrolling on its own would be skipped.
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Flexible(
           child: SingleChildScrollView(
+            // Apart from the match step's, or it would open scrolled as far.
+            key: const ValueKey('seerrRequestForm'),
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -424,6 +425,11 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
             ),
           ),
         ),
+        if (quotaRow != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
+            child: quotaRow,
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
           child: _buildActions(
@@ -463,6 +469,7 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
       children: [
         Flexible(
           child: SingleChildScrollView(
+            key: const ValueKey('seerrSeriesMatch'),
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,

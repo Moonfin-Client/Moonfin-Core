@@ -8,7 +8,9 @@ import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_request_dialog.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_quota_row.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_tv_controls.dart';
+import 'package:moonfin/util/platform_detection.dart';
 
 /// A Seerr server with one five season series on it.
 class _FakeSeerr extends Fake implements SeerrRepository {
@@ -305,6 +307,47 @@ void main() {
     expect(seerr.requestedSeasons, [5]);
   });
 
+  testWidgets('ticked again, the season a sheet opened on stays the only one', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr(
+      seasons: [
+        for (var n = 1; n <= 4; n++)
+          SeerrSeasonAvailability(seasonNumber: n, status: 5),
+      ],
+    );
+    await _pumpDialog(tester, seerr, season: 5, qualityToggle: true);
+    await _tap(tester, 'Season 5');
+    await _tap(tester, 'Season 5');
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_ticked(tester), ['S5']);
+  });
+
+  testWidgets('a pick 4K has no use for is back with the HD track', (
+    tester,
+  ) async {
+    await _pumpDialog(
+      tester,
+      _FakeSeerr(
+        seasons: const [SeerrSeasonAvailability(seasonNumber: 1, status4k: 5)],
+      ),
+      qualityToggle: true,
+    );
+    await _tap(tester, 'Season 5');
+    expect(_ticked(tester), ['S1', 'S2', 'S3', 'S4']);
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Season 2');
+    expect(_ticked(tester), ['S3', 'S4']);
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_ticked(tester), ['S1', 'S3', 'S4']);
+  });
+
   testWidgets('a track with no season left has nothing to send', (
     tester,
   ) async {
@@ -366,6 +409,10 @@ void main() {
   });
 
   testWidgets('a remote walks every season, then the buttons', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
     await _pumpDialog(tester, _FakeSeerr(), count: 20);
     bool focused(Finder text) =>
         Focus.of(tester.element(text)) == primaryFocus;
@@ -394,6 +441,19 @@ void main() {
     );
     await press(LogicalKeyboardKey.arrowUp);
     expect(focused(find.text('Season 20')), isTrue);
+  });
+
+  testWidgets('the quota stays in view under a long run', (tester) async {
+    await _pumpDialog(
+      tester,
+      _FakeSeerr(
+        quota: const SeerrQuota(
+          tv: SeerrQuotaDetail(limit: 4, used: 0, remaining: 4),
+        ),
+      ),
+      count: 20,
+    );
+    expect(find.byType(SeerrQuotaRow).hitTestable(), findsOneWidget);
   });
 
   testWidgets('unticking seasons brings a request back under the quota', (
