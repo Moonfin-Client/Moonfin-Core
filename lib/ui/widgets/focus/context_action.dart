@@ -594,7 +594,7 @@ List<ItemContextAction> contextActionsFor(
           item: item,
         );
         if (changed == true) {
-          onChanged?.call();
+          (onStructuralChange ?? onChanged)?.call();
         }
       },
     ));
