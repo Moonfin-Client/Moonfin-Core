@@ -50,7 +50,7 @@ class Mpeg4FourCcTrackTest {
 
     @Test
     fun `the other MPEG-4 Part 2 FourCCs are retagged too`() {
-        for (fourCc in listOf("XVID", "xvid", "DX50", "dx50", "divx", "FMP4", "fmp4", "XVIX", "MP4V", "M4S2")) {
+        for (fourCc in MPEG4_PART2_FOURCCS.flatMap { listOf(it, it.lowercase()) }) {
             val format = mpeg4FourCcFormat(unknownVideo, codecPrivate(fourCc))
             assertEquals(fourCc, MimeTypes.VIDEO_MP4V, format?.sampleMimeType)
         }

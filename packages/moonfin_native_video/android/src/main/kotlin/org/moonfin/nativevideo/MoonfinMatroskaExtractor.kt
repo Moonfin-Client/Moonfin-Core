@@ -250,7 +250,7 @@ private const val BITMAP_INFO_COMPRESSION_END = 20
  * VLC reads them as Microsoft MPEG-4 v3 and v1, which an MPEG-4 Part 2
  * decoder can't play, so those tracks stay with the server.
  */
-private val MPEG4_PART2_FOURCCS = setOf(
+internal val MPEG4_PART2_FOURCCS = setOf(
     "DIVX", "DX50", "FMP4", "XVID",
     "XVIX", "MP4V", "MP4S", "M4S2", "3IV2", "UMP4",
 )

@@ -34,7 +34,10 @@ const _plexBounds = {
 };
 
 /// A device profile condition as a Plex limitation, or null for one Plex has
-/// no way to say. Plex ignores notMatch, so a NotEquals is left out.
+/// no way to say. Plex ignores notMatch, so a NotEquals is left out, except
+/// MPEG-4 Part 2's `NotEquals Advanced Simple Profile`: that leaves only
+/// Simple Profile (`simple` to Plex, which calls ASP `advanced simple`), so it
+/// goes as a match on that.
 String? _plexLimitation(Map condition) {
   final value = condition['Value'];
   return switch ((condition['Condition'], condition['Property'])) {
@@ -43,6 +46,9 @@ String? _plexLimitation(Map condition) {
       'type=upperBound&name=${_plexBounds[property]}&value=$value',
     ('Equals' || 'EqualsAny', 'VideoProfile') =>
       'type=match&name=video.profile&list=$value',
+    ('NotEquals', 'VideoProfile')
+        when '$value'.trim().toLowerCase() == 'advanced simple profile' =>
+      'type=match&name=video.profile&list=simple',
     _ => null,
   };
 }
