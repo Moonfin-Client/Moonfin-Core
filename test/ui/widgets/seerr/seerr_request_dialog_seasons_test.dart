@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -23,7 +25,7 @@ class _FakeSeerr extends Fake implements SeerrRepository {
   /// What Seerr reports for the seasons it already has.
   final List<SeerrSeasonAvailability> seasons;
   final List<SeerrRequest> requests;
-  final SeerrQuota? quota;
+  final FutureOr<SeerrQuota>? quota;
 
   bool requested = false;
   bool? requestedAll;
@@ -348,6 +350,53 @@ void main() {
     expect(_ticked(tester), ['S1', 'S3', 'S4']);
   });
 
+  testWidgets('a season unticked on 4K keeps those only HD has open', (
+    tester,
+  ) async {
+    await _pumpDialog(
+      tester,
+      _FakeSeerr(
+        seasons: const [
+          SeerrSeasonAvailability(seasonNumber: 1, status4k: 5),
+          SeerrSeasonAvailability(seasonNumber: 2, status4k: 5),
+        ],
+      ),
+      qualityToggle: true,
+    );
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Season 4');
+    expect(_ticked(tester), ['S3', 'S5']);
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_ticked(tester), ['S1', 'S2', 'S3', 'S5']);
+  });
+
+  testWidgets('a season left out on HD stays out after 4K is all ticked', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr(
+      seasons: const [SeerrSeasonAvailability(seasonNumber: 5, status4k: 5)],
+    );
+    await _pumpDialog(tester, seerr, qualityToggle: true);
+    await _tap(tester, 'Season 5');
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Season 2');
+    await _tap(tester, 'Season 2');
+    expect(_allTicked(tester), isTrue);
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_allTicked(tester), isFalse);
+    expect(_ticked(tester), ['S1', 'S2', 'S3', 'S4']);
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedAll, isFalse);
+    expect(seerr.requestedSeasons, [1, 2, 3, 4]);
+  });
+
   testWidgets('a track with no season left has nothing to send', (
     tester,
   ) async {
@@ -441,6 +490,25 @@ void main() {
     );
     await press(LogicalKeyboardKey.arrowUp);
     expect(focused(find.text('Season 20')), isTrue);
+  });
+
+  testWidgets('a quota that comes in late leaves the focus on a button', (
+    tester,
+  ) async {
+    final quota = Completer<SeerrQuota>();
+    await _pumpDialog(tester, _FakeSeerr(quota: quota.future));
+    final cancel = Focus.of(tester.element(find.text('Cancel')))
+      ..requestFocus();
+    await tester.pumpAndSettle();
+    expect(primaryFocus, cancel);
+
+    quota.complete(
+      const SeerrQuota(tv: SeerrQuotaDetail(limit: 9, used: 0, remaining: 9)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SeerrQuotaRow), findsOneWidget);
+    expect(primaryFocus, cancel);
+    expect(Focus.of(tester.element(find.text('Cancel'))), cancel);
   });
 
   testWidgets('the quota stays in view under a long run', (tester) async {

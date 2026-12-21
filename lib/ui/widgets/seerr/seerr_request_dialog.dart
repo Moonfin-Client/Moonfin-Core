@@ -116,8 +116,11 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
   late bool _is4k = widget.is4k;
   bool _submitting = false;
 
-  /// The seasons ticked one by one. Only read while [_allSeasons] is off.
-  late final Set<int> _selectedSeasons = {?widget.season};
+  /// The seasons picked, whichever track they are open on. A pick the current
+  /// track has no use for is kept for the other one.
+  late final Set<int> _selectedSeasons = widget.season == null
+      ? _seasonNumbers.toSet()
+      : {widget.season!};
   late final SeerrAdvancedRequestController _advanced;
 
   /// Whether the sheet is on its first step, picking which of Sonarr's series
@@ -263,33 +266,30 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
       _seasonNumbers.toSet().difference(_quality.unavailableOrRequestedSeasons);
 
   /// The seasons shown ticked.
-  Set<int> get _tickedSeasons => _allSeasons
-      ? _openSeasons
-      : _selectedSeasons.intersection(_openSeasons);
+  Set<int> get _tickedSeasons => _selectedSeasons.intersection(_openSeasons);
 
   bool _isWholeRun(Set<int> seasons) {
     final open = _openSeasons;
     return open.isNotEmpty && seasons.containsAll(open);
   }
 
-  /// Unticking a season while they are all ticked keeps the others, and
-  /// ticking the last one left ticks "All Seasons" again. Picks this track has
-  /// no use for stay, so they are back when the switch is flipped back.
-  void _toggleSeason(int season, bool ticked) {
-    final seasons = {...(_allSeasons ? _openSeasons : _selectedSeasons)};
+  /// Only ever changes the one season. It asks for the whole run again once
+  /// every season is picked, not just those open on this track, since the other
+  /// track may have one that was left out.
+  void _toggleSeason(int season, bool ticked) => setState(() {
     if (ticked) {
-      seasons.add(season);
+      _selectedSeasons.add(season);
     } else {
-      seasons.remove(season);
+      _selectedSeasons.remove(season);
     }
-    setState(() {
-      // A sheet opened on one season keeps to the seasons picked on it.
-      _allSeasons = widget.season == null && _isWholeRun(seasons);
-      _selectedSeasons
-        ..clear()
-        ..addAll(seasons);
-    });
-  }
+    _allSeasons = _selectedSeasons.containsAll(_seasonNumbers);
+  });
+
+  void _toggleAllSeasons(bool ticked) => setState(() {
+    _allSeasons = ticked;
+    _selectedSeasons.clear();
+    if (ticked) _selectedSeasons.addAll(_seasonNumbers);
+  });
 
   /// Whether the whole run can be asked for. With no season left, only a
   /// continuing series can, ahead of its next season. A server that sends no
@@ -431,6 +431,9 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
             child: quotaRow,
           ),
         Padding(
+          // The quota can come in late above it, and a remote's focus on a
+          // button has to survive that.
+          key: const ValueKey('seerrRequestActions'),
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
           child: _buildActions(
             // After a match was picked this steps back to the picker, the way
@@ -640,12 +643,7 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
               autofocus:
                   autofocus &&
                   InputModeTracker.of(context) == InputMode.keyboard,
-              onChanged: _canAskAll
-                  ? (v) => setState(() {
-                      _allSeasons = v;
-                      _selectedSeasons.clear();
-                    })
-                  : null,
+              onChanged: _canAskAll ? _toggleAllSeasons : null,
             ),
           ),
           for (final season in _seasonNumbers) ...[
