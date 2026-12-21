@@ -52,6 +52,7 @@ class _FakeEngineApi implements EngineApi {
 
   MediaSource? lastSource;
   bool hardwareDecodes = false;
+  bool hardwareAllowed = true;
   int liveAtUs = 0;
   int trackSwitches = 0;
   int? audioTrackNumber;
@@ -156,6 +157,9 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   void setAudioChannels(int media, int max) => audioChannels = max;
+
+  @override
+  void setHardwareDecoding(int media, bool on) => hardwareAllowed = on;
 
   @override
   void setPassthrough(int media, Set<CodedSound> codecs) =>
@@ -694,6 +698,18 @@ void main() {
     expect(backend.hardwareDecoding, isFalse);
     await backend.play({'url': 'file:///media/pulse.mp4', 'autoPlay': true});
     expect(backend.hardwareDecoding, isTrue);
+  });
+
+  test('turning hardware decoding off keeps the engine in software', () async {
+    final prefs = await testPrefs();
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.hardwareAllowed, isTrue);
+
+    await prefs.set(UserPreferences.hardwareDecoding, false);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.hardwareAllowed, isFalse);
   });
 
   group('on a window the engine can show video under', () {

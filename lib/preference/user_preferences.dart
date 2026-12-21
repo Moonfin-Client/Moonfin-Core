@@ -3357,6 +3357,14 @@ class UserPreferences extends ChangeNotifier {
         PlatformDetection.isWindows,
   );
 
+  /// The same switch while the Prismatic Engine is picked. It starts on
+  /// everywhere, because the engine goes back to software by itself where the
+  /// GPU lets it down.
+  static final prismaticHardwareDecoding = Preference(
+    key: hardwareDecoding.key,
+    defaultValue: true,
+  );
+
   static final playbackEnginePreference = EnumPreference(
     key: 'playback_engine_preference',
     defaultValue: PlatformDetection.isAndroid

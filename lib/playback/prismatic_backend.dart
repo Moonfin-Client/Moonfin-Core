@@ -500,6 +500,9 @@ class PrismaticBackend
       videoUnder: window,
       start: startPosition,
       audioTrack: track is int ? track : -1,
+      allowHardwareDecoding: _prefs.get(
+        UserPreferences.prismaticHardwareDecoding,
+      ),
     );
     _shownCrop = null;
     _writeCrop(engine);

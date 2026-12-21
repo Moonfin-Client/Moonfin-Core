@@ -80,7 +80,12 @@ class _QualityDecodingScreen extends StatelessWidget {
               // is no user-facing toggle to honor.
               if (!PlatformDetection.isWeb && !PlatformDetection.isAppleTV)
                 SwitchPreferenceTile(
-                  preference: UserPreferences.hardwareDecoding,
+                  preference:
+                      PrismaticBackend.pickedIn(
+                        GetIt.instance<UserPreferences>(),
+                      )
+                      ? UserPreferences.prismaticHardwareDecoding
+                      : UserPreferences.hardwareDecoding,
                   title: l10n.hardwareDecoding,
                   subtitle: l10n.hardwareDecodingSubtitle,
                   icon: Icons.memory,
