@@ -175,6 +175,7 @@ class Media3PlayerBackend extends PlayerBackend
   bool _isPlaying = false;
   bool _isBuffering = false;
   double _playbackSpeed = 1.0;
+  int _speedRevision = 0;
   Duration? _liveEdge;
   double _volume = 100.0;
   double _audioDelaySeconds = 0.0;
@@ -1366,9 +1367,6 @@ class Media3PlayerBackend extends PlayerBackend
         : payload['url']?.toString() ?? '';
     if (_disposed || url.isEmpty) return;
 
-    _playbackSpeed = payload['preview'] == true
-        ? 1.0
-        : (payload['initialPlaybackSpeed'] as num?)?.toDouble() ?? _playbackSpeed;
     _setSubtitleLoading(false);
     _currentUrl = url;
     final mediaType = payload['mediaType']?.toString() ?? 'video';
@@ -1383,6 +1381,11 @@ class Media3PlayerBackend extends PlayerBackend
         : <String, String>{};
 
     final isPreview = payload['preview'] == true;
+    // A state tick during setSource can still report the previous speed.
+    final speedRevision = ++_speedRevision;
+    final sourceSpeed = isPreview
+        ? 1.0
+        : (payload['initialPlaybackSpeed'] as num?)?.toDouble();
 
     _completed = false;
     // The native ticker keeps reporting the previous item's frozen position
@@ -1536,7 +1539,9 @@ class Media3PlayerBackend extends PlayerBackend
     await _invoke<void>('setRepeatMode', {
       'mode': _repeatModeToWire(_repeatMode),
     });
-    await _invoke<void>('setSpeed', {'speed': _playbackSpeed});
+    if (speedRevision == _speedRevision) {
+      await setPlaybackSpeed(sourceSpeed ?? _playbackSpeed);
+    }
     await _invoke<void>('setVolume', {'volume': _volume});
     await _invoke<void>('setSkipSilence', {'enabled': _skipSilenceEnabled});
     await _invoke<void>('setVolumeBoost', {'level': _volumeBoostLevel});
@@ -1614,6 +1619,7 @@ class Media3PlayerBackend extends PlayerBackend
   }
 
   Future<void> _teardown(String command, [Map<String, Object?>? arguments]) async {
+    _speedRevision++;
     _setSubtitleLoading(false);
     // The watchdogs guard a single item's bring-up, so stopping has to stop
     // the timer too or it keeps warning about a player that was told to stop.
@@ -1759,6 +1765,7 @@ class Media3PlayerBackend extends PlayerBackend
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {
+    _speedRevision++;
     _playbackSpeed = speed;
     await _invoke<void>('setSpeed', {'speed': speed});
   }

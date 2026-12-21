@@ -21,16 +21,34 @@ void main() {
       () async {
         final prefs = await testPrefs();
         final calls = <MethodCall>[];
+        late final PlayerBackend backend;
         final messenger =
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         final control = MethodChannel('moonfin/${name}_control');
         final events = MethodChannel('moonfin/${name}_events');
         messenger.setMockMethodCallHandler(control, (call) async {
           calls.add(call);
+          if (name == 'media3_video' && call.method == 'setSource') {
+            // Media3 can report the current rate before setSpeed is sent.
+            final preview = (call.arguments as Map)['preview'] == true;
+            await messenger.handlePlatformMessage(
+              events.name,
+              const StandardMethodCodec().encodeSuccessEnvelope({
+                'event': 'state',
+                'positionMs': 0,
+                'playbackSpeed': preview ? 2.0 : 1.0,
+              }),
+              (_) {},
+            );
+            await pumpEventQueue();
+            if ((call.arguments as Map)['url'] == 'https://server/manual') {
+              await backend.setPlaybackSpeed(1.5);
+            }
+          }
           return null;
         });
         messenger.setMockMethodCallHandler(events, (_) async => null);
-        final backend = create(prefs);
+        backend = create(prefs);
         addTearDown(() {
           backend.dispose();
           prefs.dispose();
@@ -60,6 +78,14 @@ void main() {
         });
         expect(sentSpeed(), 1.0);
         expect(backend.playbackSpeed, 1.0);
+        if (media3) {
+          await backend.play({
+            'url': 'https://server/manual',
+            'initialPlaybackSpeed': 2.0,
+          });
+          expect(sentSpeed(), 1.5);
+          expect(backend.playbackSpeed, 1.5);
+        }
       },
     );
   }
