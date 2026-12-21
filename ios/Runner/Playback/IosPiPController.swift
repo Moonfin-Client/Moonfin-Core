@@ -5,7 +5,7 @@ import Flutter
 import UIKit
 import AetherEngine
 
-/// Picture-in-Picture for the AetherEngine backend.
+/// Picture-in-Picture for the AetherEngine and Prismatic backends.
 ///
 /// Native path: the engine plays through AVPlayer inside the wrapper's render
 /// view, so find its `AVPlayerLayer` and build
@@ -17,6 +17,10 @@ import AetherEngine
 /// Software path (VP9 / MPEG-2 / VC-1 / software AV1): the engine publishes
 /// `softwarePiPSource` (an `AVSampleBufferDisplayLayer` + transport answers)
 /// exactly for this, so build a sample-buffer content source around it.
+///
+/// Prismatic path: the Prismatic engine posts its video layer when it opens,
+/// and the player screen's own play state and timeline answer for it, since
+/// the engine is driven from Dart.
 ///
 /// Keeps the channel name `org.moonfin.ios/pip` and the inbound Dart contract
 /// (`onPiPChanged` / `onPiPAction` / `onScreenLock`) from the previous
@@ -30,8 +34,15 @@ final class IosPiPController: NSObject {
     private var pipController: AVPictureInPictureController?
     private var boundPlayer: AVPlayer?
     private var boundSoftwareSource: SoftwarePiPSource?
+    private weak var boundPrismaticLayer: AVSampleBufferDisplayLayer?
+    private var prismaticDuration = CMTime.invalid
+    private var prismaticPlaying = false
     private var reportedReady = false
     private weak var nativeSubtitleWrapper: AetherPlayerWrapper?
+
+    private static let prismaticOpened = Notification.Name("PrismaticVideoLayerOpened")
+    private static let prismaticClosed = Notification.Name("PrismaticVideoLayerClosed")
+    private static let prismaticFloating = Notification.Name("PrismaticPictureInPicture")
 
     /// The provider answers with whichever wrapper is hosting the engine right
     /// now, since the Flutter player and the native player each have their own.
@@ -50,6 +61,13 @@ final class IosPiPController: NSObject {
                 self?.handle(call, result: result)
             }
         }
+
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(prismaticOpened(_:)), name: Self.prismaticOpened,
+            object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(prismaticClosed(_:)), name: Self.prismaticClosed,
+            object: nil)
 
         guard let engine else { return }
         engine.$currentAVPlayer
@@ -90,7 +108,7 @@ final class IosPiPController: NSObject {
             pipController?.stopPictureInPicture()
             result(nil)
         case "updateTimeline", "updatePlaybackState":
-            // AVPlayer owns the PiP timeline now.
+            followPrismatic(call.arguments as? [String: Any])
             result(nil)
         default:
             result(nil)
@@ -103,10 +121,10 @@ final class IosPiPController: NSObject {
     /// engine into another view, which leaves the controller bound to a layer
     /// that's gone. Rebuilding from the engine's current output finds the new one.
     func rebind() {
-        guard let engine = AetherPlayerWrapper.sharedEngine() else { return }
-        teardownController()
-        boundPlayer = nil
-        boundSoftwareSource = nil
+        guard boundPrismaticLayer == nil, let engine = AetherPlayerWrapper.sharedEngine() else {
+            return
+        }
+        unbind()
         if let source = engine.softwarePiPSource {
             rebindSoftware(source: source)
         } else {
@@ -158,6 +176,59 @@ final class IosPiPController: NSObject {
         configure(pip)
     }
 
+    @objc private func prismaticOpened(_ note: Notification) {
+        guard let layer = note.object as? AVSampleBufferDisplayLayer,
+            AVPictureInPictureController.isPictureInPictureSupported()
+        else { return }
+        unbind()
+        boundPrismaticLayer = layer
+        prismaticDuration = .invalid
+        prismaticPlaying = false
+        // Picture in picture shows the time from the layer's clock. The engine
+        // marks each picture to show at once, so the clock doesn't hold them.
+        layer.controlTimebase = try? CMTimebase(sourceClock: .hostTimeClock)
+        let contentSource = AVPictureInPictureController.ContentSource(
+            sampleBufferDisplayLayer: layer, playbackDelegate: self)
+        configure(AVPictureInPictureController(contentSource: contentSource))
+    }
+
+    // shortcut: the engine opens a new layer for each video, so the next
+    // episode ends picture in picture. Keep one layer across a queue if viewers
+    // ask for it.
+    @objc private func prismaticClosed(_ note: Notification) {
+        guard let layer = boundPrismaticLayer, note.object as AnyObject? === layer else { return }
+        unbind()
+    }
+
+    private func followPrismatic(_ arguments: [String: Any]?) {
+        guard let clock = boundPrismaticLayer?.controlTimebase, let arguments else { return }
+        let playing = arguments["isPlaying"] as? Bool ?? prismaticPlaying
+        let duration =
+            (arguments["durationMs"] as? Int).map { CMTime(value: CMTimeValue($0), timescale: 1000) }
+            ?? prismaticDuration
+        if let position = arguments["positionMs"] as? Int {
+            try? clock.setRateAndAnchorTime(
+                rate: playing ? 1 : 0,
+                anchorTime: CMTime(value: CMTimeValue(position), timescale: 1000),
+                referenceTime: CMClock.hostTimeClock.time)
+        } else {
+            try? clock.setRate(playing ? 1 : 0)
+        }
+        if playing != prismaticPlaying || duration != prismaticDuration {
+            prismaticPlaying = playing
+            prismaticDuration = duration
+            pipController?.invalidatePlaybackState()
+        }
+    }
+
+    /// Lets the engine draw in the background while its layer is in picture
+    /// in picture.
+    private func floatPrismatic(_ active: Bool) {
+        guard let layer = boundPrismaticLayer else { return }
+        NotificationCenter.default.post(
+            name: Self.prismaticFloating, object: layer, userInfo: ["active": active])
+    }
+
     private func buildController(playerLayer: AVPlayerLayer) {
         guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
         guard let pip = AVPictureInPictureController(playerLayer: playerLayer) else {
@@ -183,12 +254,20 @@ final class IosPiPController: NSObject {
             // that obsolete callback.
             if pip.isPictureInPictureActive || AetherPlayerWrapper.sharedEngine()?.pictureInPictureActive == true {
                 AetherPlayerWrapper.sharedEngine()?.pictureInPictureActive = false
+                floatPrismatic(false)
                 channel.invokeMethod("onPiPChanged", arguments: false)
             }
             restoreInlineSubtitles()
         }
         pipController?.delegate = nil
         pipController = nil
+    }
+
+    private func unbind() {
+        teardownController()
+        boundPlayer = nil
+        boundSoftwareSource = nil
+        boundPrismaticLayer = nil
     }
 
     private func prepareNativeSubtitles(for pip: AVPictureInPictureController) {
@@ -243,7 +322,12 @@ extension IosPiPController: AVPictureInPictureControllerDelegate {
         _ pictureInPictureController: AVPictureInPictureController
     ) {
         Task { @MainActor in
-            prepareNativeSubtitles(for: pictureInPictureController)
+            guard pipController === pictureInPictureController else { return }
+            if boundPrismaticLayer != nil {
+                floatPrismatic(true)
+            } else {
+                prepareNativeSubtitles(for: pictureInPictureController)
+            }
         }
     }
 
@@ -263,6 +347,7 @@ extension IosPiPController: AVPictureInPictureControllerDelegate {
         Task { @MainActor in
             guard pipController === pictureInPictureController else { return }
             AetherPlayerWrapper.sharedEngine()?.pictureInPictureActive = false
+            floatPrismatic(false)
             restoreInlineSubtitles()
             wrapperProvider()?.nowPlaying.reclaim()
             channel.invokeMethod("onPiPChanged", arguments: false)
@@ -275,6 +360,7 @@ extension IosPiPController: AVPictureInPictureControllerDelegate {
     ) {
         Task { @MainActor in
             guard pipController === pictureInPictureController else { return }
+            floatPrismatic(false)
             restoreInlineSubtitles()
         }
     }
@@ -296,7 +382,11 @@ extension IosPiPController: AVPictureInPictureSampleBufferPlaybackDelegate {
         _ pictureInPictureController: AVPictureInPictureController, setPlaying playing: Bool
     ) {
         Task { @MainActor in
-            boundSoftwareSource?.setPlaying(playing)
+            if let source = boundSoftwareSource {
+                source.setPlaying(playing)
+            } else if boundPrismaticLayer != nil {
+                channel.invokeMethod("onPiPAction", arguments: playing ? "play" : "pause")
+            }
         }
     }
 
@@ -304,8 +394,16 @@ extension IosPiPController: AVPictureInPictureSampleBufferPlaybackDelegate {
         _ pictureInPictureController: AVPictureInPictureController
     ) -> CMTimeRange {
         MainActor.assumeIsolated {
-            boundSoftwareSource?.timeRange()
-                ?? CMTimeRange(start: .negativeInfinity, duration: .positiveInfinity)
+            if let source = boundSoftwareSource {
+                return source.timeRange()
+            }
+            // Live TV has no duration, which picture in picture shows as live.
+            if boundPrismaticLayer != nil, prismaticDuration.isNumeric,
+                prismaticDuration > .zero
+            {
+                return CMTimeRange(start: .zero, duration: prismaticDuration)
+            }
+            return CMTimeRange(start: .negativeInfinity, duration: .positiveInfinity)
         }
     }
 
@@ -313,7 +411,7 @@ extension IosPiPController: AVPictureInPictureSampleBufferPlaybackDelegate {
         _ pictureInPictureController: AVPictureInPictureController
     ) -> Bool {
         MainActor.assumeIsolated {
-            boundSoftwareSource?.isPaused ?? true
+            boundSoftwareSource?.isPaused ?? !prismaticPlaying
         }
     }
 
@@ -328,7 +426,13 @@ extension IosPiPController: AVPictureInPictureSampleBufferPlaybackDelegate {
         completion completionHandler: @escaping () -> Void
     ) {
         Task { @MainActor in
-            boundSoftwareSource?.skip(by: skipInterval.seconds)
+            if let source = boundSoftwareSource {
+                source.skip(by: skipInterval.seconds)
+            } else if boundPrismaticLayer != nil {
+                // The player screen skips by the viewer's own skip length.
+                channel.invokeMethod(
+                    "onPiPAction", arguments: skipInterval.seconds < 0 ? "skipBackward" : "skipForward")
+            }
             completionHandler()
         }
     }
