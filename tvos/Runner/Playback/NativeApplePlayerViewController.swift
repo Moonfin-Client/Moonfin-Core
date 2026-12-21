@@ -2641,11 +2641,20 @@ final class NativeApplePlayerViewController: UIViewController {
         send(["event": "cinemaSkipAction", "action": action, "generation": cinemaSkipGeneration])
     }
 
+    /// True when playback transport (play/pause, seek, speed) is coordinated by
+    /// a Watch Party or SyncPlay group rather than driven locally.
+    private var isGroupCoordinated: Bool { party != nil || syncPlay != nil }
+
     private func togglePlayPause() {
-        if party != nil {
+        if isGroupCoordinated {
             if scrub.targetMs != nil {
-                scrub.commit()
-                return
+                if !clickpadSeekingAllowed {
+                    scrub.resumesAfter = false
+                    abandonScrub()
+                } else {
+                    scrub.commit()
+                    return
+                }
             }
             switch player.state {
             case .playing, .buffering, .opening: send(["event": "pause"])
@@ -2699,7 +2708,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func setupScrub() {
         scrub.isLive = { [weak self] in self?.isLive == true }
-        scrub.inParty = { [weak self] in self?.party != nil }
+        scrub.inParty = { [weak self] in self?.isGroupCoordinated == true }
         scrub.send = { [weak self] in self?.send($0) }
         scrub.onChange = { [weak self] in
             self?.renderProgress()
@@ -4011,7 +4020,8 @@ extension NativeApplePlayerViewController {
     /// for a hold. Live can't run ahead of the broadcast.
     private var canHoldForSpeed: Bool {
         presentedViewController == nil && !nextUpVisible && !cinemaSkipActive && !isLive
-            && !isOsdOnScreen && scrub.targetMs == nil && player.state == .playing && party == nil
+            && !isOsdOnScreen && scrub.targetMs == nil && player.state == .playing
+            && !isGroupCoordinated
     }
 
     @objc private func handleSpeedHold(_ recognizer: UILongPressGestureRecognizer) {
