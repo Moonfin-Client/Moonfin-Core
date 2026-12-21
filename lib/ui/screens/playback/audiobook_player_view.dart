@@ -46,6 +46,14 @@ enum _AudiobookFocusArea {
 class AudiobookPlayerView extends StatefulWidget {
   const AudiobookPlayerView({super.key});
 
+  // Aether can hold Play until a fast audio load has a host. A second tap
+  // cancels that request without reporting playback or advancing progress.
+  static bool showsPause(PlaybackManager manager) {
+    final apple = PlatformDetection.isApple || PlatformDetection.isAppleTV;
+    if (apple && manager.state.isBuffering) return !manager.viewerPaused;
+    return manager.state.isPlaying;
+  }
+
   @override
   State<AudiobookPlayerView> createState() => _AudiobookPlayerViewState();
 }
@@ -115,7 +123,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
 
     _subs.addAll([
       _manager.backendChangedStream.listen((_) => _rebuild()),
-      _state.playRequestStream.listen((_) {
+      _state.bufferingStream.listen((_) {
         if (mounted) setState(() {});
       }),
       _state.playingStream.listen((_) {
@@ -207,7 +215,10 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
   }
 
   void _togglePlayback() {
-    unawaited(_manager.togglePlayback());
+    unawaited(AudiobookPlayerView.showsPause(_manager)
+        ? _manager.pause()
+        : _manager.resume());
+    if (_state.isBuffering && mounted) setState(() {});
   }
 
   void _rebuild() {
@@ -962,7 +973,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
           ] else
             const SizedBox(height: AppSpacing.spaceSm),
           AudiobookTransportRow(
-            isPlaying: _manager.playRequested,
+            isPlaying: AudiobookPlayerView.showsPause(_manager),
             tvFocusIndex: _dpadNav &&
                     _tvArea == _AudiobookFocusArea.transport
                 ? _tvTransportIndex

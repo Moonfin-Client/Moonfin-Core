@@ -8,7 +8,6 @@ class PlayerState {
   final _durationController = StreamController<Duration>.broadcast();
   final _bufferController = StreamController<Duration>.broadcast();
   final _bufferingController = StreamController<bool>.broadcast();
-  final _playRequestController = StreamController<bool?>.broadcast();
   final _subtitleLoadingController = StreamController<bool>.broadcast();
   final _repeatModeController = StreamController<RepeatMode>.broadcast();
   final _shuffleController = StreamController<bool>.broadcast();
@@ -17,7 +16,6 @@ class PlayerState {
   bool _isBuffering = false;
   bool _isSubtitleLoading = false;
   bool? _playWhenReady;
-  bool? _pendingPlayRequest;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   Duration _buffer = Duration.zero;
@@ -36,19 +34,6 @@ class PlayerState {
   /// transient audio focus loss alike. Only a starved stream leaves this
   /// true, so anything that has to spot a stall wants this, not [isPlaying].
   bool? get playWhenReady => _playWhenReady;
-
-  /// The button follows the last tap while a native report is in flight.
-  /// Progress and stall detection still read the actual backend state.
-  bool? get bufferedPlayRequest =>
-      _isBuffering ? _pendingPlayRequest ?? _playWhenReady : null;
-
-  Stream<bool?> get playRequestStream => _playRequestController.stream;
-
-  void requestWhileBuffering(bool play) {
-    if (!_isBuffering) return;
-    _pendingPlayRequest = play;
-    _playRequestController.add(play);
-  }
 
   /// Whether the viewer paused. Falls back to "not playing" on an engine that
   /// reports no intent, which is what every caller used to assume.
@@ -76,21 +61,13 @@ class PlayerState {
   }
 
   void setPlayWhenReady(bool? playWhenReady) {
-    // Two taps may produce one acknowledgement equal to the prior value.
-    final previous = bufferedPlayRequest;
     _playWhenReady = playWhenReady;
-    if (_pendingPlayRequest == playWhenReady) _pendingPlayRequest = null;
-    if (previous != bufferedPlayRequest) {
-      _playRequestController.add(bufferedPlayRequest);
-    }
   }
 
   void setBuffering(bool buffering) {
     if (_isBuffering == buffering) return;
     _isBuffering = buffering;
-    if (!buffering) _pendingPlayRequest = null;
     _bufferingController.add(buffering);
-    _playRequestController.add(bufferedPlayRequest);
   }
 
   void setSubtitleLoading(bool loading) {
@@ -138,8 +115,6 @@ class PlayerState {
     _isBuffering = false;
     _isSubtitleLoading = false;
     _playWhenReady = null;
-    _pendingPlayRequest = null;
-    _playRequestController.add(null);
     _position = Duration.zero;
     _duration = Duration.zero;
     _buffer = Duration.zero;
@@ -158,7 +133,6 @@ class PlayerState {
     _durationController.close();
     _bufferController.close();
     _bufferingController.close();
-    _playRequestController.close();
     _subtitleLoadingController.close();
     _repeatModeController.close();
     _shuffleController.close();

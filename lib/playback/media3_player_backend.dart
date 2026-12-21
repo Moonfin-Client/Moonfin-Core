@@ -289,7 +289,7 @@ class Media3PlayerBackend extends PlayerBackend
     }
   }
 
-  Future<void> _ensureActivityStarted() async {
+  void _ensureActivityStarted() {
     if (_disposed || _activityStarted) return;
     _activityStarted = true;
   }
@@ -1441,7 +1441,7 @@ class Media3PlayerBackend extends PlayerBackend
         _prefs.get(UserPreferences.tunnelingFallbackDisabled) ||
         tunnelingDisabledByUser;
 
-    await _ensureActivityStarted();
+    _ensureActivityStarted();
 
     // The probes behind this only exist on the device, so a report has to say
     // what they resolved to or the handling of a P7 file can't be explained.
@@ -1577,7 +1577,7 @@ class Media3PlayerBackend extends PlayerBackend
 
   @override
   Future<void> resume() async {
-    await _ensureActivityStarted();
+    _ensureActivityStarted();
     await _invoke<void>('play');
   }
 

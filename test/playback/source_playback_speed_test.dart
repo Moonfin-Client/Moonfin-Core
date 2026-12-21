@@ -96,6 +96,40 @@ void main() {
     );
   }
 
+  test('Media3 dispatches a rapid Play and Pause in tap order', () async {
+    final prefs = await testPrefs();
+    final calls = <String>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const control = MethodChannel('moonfin/media3_video_control');
+    const events = MethodChannel('moonfin/media3_video_events');
+    messenger.setMockMethodCallHandler(control, (call) async {
+      if (call.method == 'play' || call.method == 'pause') {
+        calls.add(call.method);
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    final backend = Media3PlayerBackend(prefs);
+    addTearDown(() {
+      backend.dispose();
+      prefs.dispose();
+      messenger.setMockMethodCallHandler(control, null);
+      messenger.setMockMethodCallHandler(events, null);
+    });
+    await backend.play({
+      'url': 'https://server/book',
+      'mediaType': 'audio',
+      'autoPlay': false,
+    });
+    calls.clear();
+    await Future.wait([backend.resume(), backend.pause()]);
+    expect(calls, ['play', 'pause']);
+    calls.clear();
+    await Future.wait([backend.pause(), backend.resume()]);
+    expect(calls, ['pause', 'play']);
+  });
+
   for (final previewFirst in [false, true]) {
     test(
       'Media3 keeps the main load when preview starts ${previewFirst ? "first" : "last"}',

@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/ui/screens/playback/audiobook_player_view.dart';
 import 'package:playback_core/playback_core.dart';
 
 class _OnAcquire extends PlaybackArbiter {
@@ -419,65 +422,29 @@ void main() {
     expect(backend.resumeCalls, 0);
   });
 
-  test('a second press cancels Play before the audiobook starts', () async {
-    await manager.playItems([
-      {'Id': 'book', 'Type': 'AudioBook'},
-    ], autoPlay: false);
-    manager.state.setBuffering(true);
-    expect(manager.playRequested, isFalse);
-    await manager.togglePlayback();
-    expect(manager.playRequested, isTrue);
-    expect(manager.state.isPlaying, isFalse);
-    await manager.togglePlayback();
-    expect(manager.playRequested, isFalse);
-    expect(backend.resumeCalls, 1);
-    expect(manager.viewerPaused, isTrue);
-    expect(backend.isPlaying, isFalse);
-    manager.state.setBuffering(false);
-    expect(manager.playRequested, isFalse);
-    expect(manager.state.isPlaying, isFalse);
-  });
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+    test('a second tap cancels a pending audiobook start on $platform', () async {
+      final original = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = original);
 
-  for (final wasPlaying in [false, true]) {
-    test('two taps while buffering with playWhenReady=$wasPlaying', () async {
       await manager.playItems([
         {'Id': 'book', 'Type': 'AudioBook'},
-      ], autoPlay: wasPlaying);
-      final state = manager.state;
-      state.setPlayWhenReady(wasPlaying);
-      state.setBuffering(true);
-      final requests = <bool?>[];
-      final sub = state.playRequestStream.listen(requests.add);
-      final first = manager.togglePlayback();
-      final second = manager.togglePlayback();
-      await Future.wait([first, second]);
+      ], autoPlay: false);
+      manager.state.setBuffering(true);
+      bool showsPause() => AudiobookPlayerView.showsPause(manager);
+      Future<void> toggle() => showsPause() ? manager.pause() : manager.resume();
+      await toggle();
+      expect(showsPause(), isTrue);
+      expect(manager.state.isPlaying, isFalse);
+      await toggle();
+      expect(showsPause(), isFalse);
       expect(backend.resumeCalls, 1);
-      expect(backend.isPlaying, wasPlaying);
-      expect(manager.playRequested, wasPlaying);
-
-      // A late report for the first command cannot undo the second press.
-      state.setPlayWhenReady(!wasPlaying);
-      expect(manager.playRequested, wasPlaying);
-      state.setPlayWhenReady(wasPlaying);
-      state.setPlayWhenReady(!wasPlaying);
-      expect(manager.playRequested, !wasPlaying);
-      state.setBuffering(false);
-      await pumpEventQueue();
-      expect(requests, [!wasPlaying, wasPlaying, !wasPlaying, null]);
-      await sub.cancel();
+      expect(backend.isPlaying, isFalse);
+      manager.state.setBuffering(false);
+      expect(showsPause(), isFalse);
     });
   }
-
-  test('a single native confirmation can cover both taps', () async {
-    final state = manager.state;
-    state.setPlayWhenReady(false);
-    state.setBuffering(true);
-    await manager.togglePlayback();
-    await manager.togglePlayback();
-    state.setPlayWhenReady(false);
-    state.setPlayWhenReady(true);
-    expect(manager.playRequested, isTrue);
-  });
 
   test('a paused solo load starts at the default when resumed', () async {
     manager.initialVideoSpeedProvider = () => 2.0;
