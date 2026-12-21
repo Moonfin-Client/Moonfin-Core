@@ -285,6 +285,11 @@ class PlaybackManager implements AudioOwnable {
   int _playbackSessionToken = 0;
   // Unlike the request token, this survives stream and player rebuilds.
   int _subtitleDelaySessionId = 0;
+  bool _initialSpeedPending = true;
+  final _rateBeforeVideoDefault = Expando<double>();
+
+  /// The account's optional starting rate for a movie or episode.
+  double? Function()? initialVideoSpeedProvider;
   Future<void>? _externalSubsLoaded;
   Duration _deferredStartPosition = Duration.zero;
   bool _deferPlaybackToExternalPlayer = false;
@@ -1477,16 +1482,18 @@ class PlaybackManager implements AudioOwnable {
       ? _chapterStarts
       : const [];
 
-  bool _isEpisode(dynamic item) {
+  bool _isEpisode(dynamic item) => _libraryItemType(item) == 'Episode';
+
+  Object? _libraryItemType(dynamic item) {
     try {
       final Map? meta = switch (item) {
         String url => _offlineMetadataByUrl[url],
         Map map => map,
         _ => (item as dynamic)?.rawData as Map?,
       };
-      return meta?['Type'] == 'Episode';
+      return meta?['Type'];
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
@@ -4012,7 +4019,22 @@ class PlaybackManager implements AudioOwnable {
       // it returns, and a reset placed after would erase that first frame.
       _liveFrameSeenSinceOpen = false;
       _liveResumedInPlace = false;
-      await _backend!.play(
+      final backend = _backend!;
+      if (_initialSpeedPending &&
+          (initialVideoSpeedProvider != null ||
+              _rateBeforeVideoDefault[backend] != null)) {
+        await _setInitialSpeed(
+          backend,
+          item,
+          allowDefault: autoPlay && backendMediaPayload['isLive'] != true,
+          sessionToken: sessionToken,
+        );
+        if (sessionToken != _playbackSessionToken) {
+          _cleanupPreemptedSession(item, resolution, startPosition);
+          return;
+        }
+      }
+      await backend.play(
         backendMediaPayload,
         startPosition: useNativeStart
             ? _playerPosition(startPosition)
@@ -4733,7 +4755,38 @@ class PlaybackManager implements AudioOwnable {
     await _maybeIntercept(TransportAction.seek, position: position);
   }
 
+  Future<void> _setInitialSpeed(
+    PlayerBackend backend,
+    dynamic item, {
+    bool allowDefault = true,
+    required int sessionToken,
+  }) async {
+    _initialSpeedPending = false;
+    final type = _libraryItemType(item);
+    final eligible = allowDefault &&
+        (type == 'Movie' || type == 'Episode') &&
+        !_isAudioLikeItem(item) &&
+        !_isPreroll(item) &&
+        !hasTransportInterceptor;
+    try {
+      final preferred = eligible ? initialVideoSpeedProvider?.call() : null;
+      final previous = _rateBeforeVideoDefault[backend];
+      final rate = preferred ?? previous;
+      if (rate == null) return;
+
+      final original = previous ?? backend.playbackSpeed;
+      await backend.setPlaybackSpeed(rate);
+      _rateBeforeVideoDefault[backend] = preferred == null ? null : original;
+      if (sessionToken == _playbackSessionToken) {
+        state.setPlaybackSpeed(backend.playbackSpeed);
+      }
+    } catch (error) {
+      _diagnosticLogger?.call('Setting initial video speed: $error');
+    }
+  }
+
   Future<void> setPlaybackSpeed(double speed) async {
+    _initialSpeedPending = false;
     await _backend?.setPlaybackSpeed(speed);
     state.setPlaybackSpeed(speed);
   }
@@ -5969,13 +6022,20 @@ class PlaybackManager implements AudioOwnable {
 
     _playbackStartTime = clock();
     _waitingForMedia = true;
-    ++_playbackSessionToken;
+    final sessionToken = ++_playbackSessionToken;
     final offlineStreams =
         (_offlineMetadataByUrl[url]?['MediaStreams'] as List?)
             ?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
     try {
-      await _backend!.play(
+      final backend = _backend!;
+      if (_initialSpeedPending &&
+          (initialVideoSpeedProvider != null ||
+              _rateBeforeVideoDefault[backend] != null)) {
+        await _setInitialSpeed(backend, url, sessionToken: sessionToken);
+        if (sessionToken != _playbackSessionToken) return;
+      }
+      await backend.play(
         _buildBackendMediaPayload(
           url: url,
           mediaStreams: offlineStreams,
@@ -5996,7 +6056,8 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  void _resetSubtitleDelaySession() {
+  void _resetItemPlaybackSettings() {
+    _initialSpeedPending = true;
     _subtitleDelaySessionId++;
     _secondarySubtitleDelaySeconds = 0;
   }
@@ -6021,7 +6082,7 @@ class PlaybackManager implements AudioOwnable {
     final existingStop = _stopInFlight;
     if (existingStop != null) {
       await existingStop;
-      if (!preserveSubtitleDelay) _resetSubtitleDelaySession();
+      if (!preserveSubtitleDelay) _resetItemPlaybackSettings();
       return false;
     }
 
@@ -6043,7 +6104,7 @@ class PlaybackManager implements AudioOwnable {
         'releaseServerResources=$releaseServerResources '
         'position=${_lastKnownPosition.inMilliseconds}ms',
       );
-      if (!preserveSubtitleDelay) _resetSubtitleDelaySession();
+      if (!preserveSubtitleDelay) _resetItemPlaybackSettings();
       _deferredStartPosition = Duration.zero;
       _deferPlaybackToExternalPlayer = false;
       _endLiveStallWatch();

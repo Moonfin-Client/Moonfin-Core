@@ -1722,6 +1722,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         l10n.settingsApplePlayerUi,
         keywords: ['native player', 'apple tv player', 'player'],
       ),
+    if (prefs.activeProfileScopeSuffix() != null)
+      video.leaf(
+        UserPreferences.defaultVideoSpeedPercent.key,
+        l10n.settingsDefaultVideoSpeed,
+        subtitle: l10n.settingsDefaultVideoSpeedDescription,
+        keywords: ['playback speed', 'rate', '2x'],
+      ),
     video.leaf(
       'showDescriptionOnPause',
       l10n.showDescriptionOnPause,

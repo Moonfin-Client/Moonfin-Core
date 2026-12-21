@@ -1009,6 +1009,7 @@ class UserPreferences extends ChangeNotifier {
     'loading_animation_speed',
     'show_loading_animation_text',
     'pref_continue_watching_default_action',
+    'pref_default_video_speed_percent',
   };
 
   bool _isScopedPreference<T>(Preference<T> pref) {
@@ -3671,6 +3672,34 @@ class UserPreferences extends ChangeNotifier {
     key: 'unpauseRewindDuration',
     defaultValue: 0,
   );
+
+  static final defaultVideoSpeedPercent = Preference(
+    key: 'pref_default_video_speed_percent',
+    defaultValue: 0,
+  );
+
+  static List<double> get videoSpeedSteps => [
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0,
+    if (!PlatformDetection.isApple && !PlatformDetection.isAppleTV) ...[
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      5.0,
+    ],
+  ];
+
+  double? get defaultVideoSpeed {
+    if (activeProfileScopeSuffix() == null) return null;
+    final speed = get(defaultVideoSpeedPercent) / 100;
+    return videoSpeedSteps.contains(speed) ? speed : null;
+  }
 
   static final audiobookDefaultSpeed = Preference(
     key: 'pref_audiobook_default_speed',

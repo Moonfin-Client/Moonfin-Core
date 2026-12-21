@@ -43,6 +43,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     @Published var currentAudioTrackIndex: Int32 = -1
     @Published var currentSubtitleTrackIndex: Int32 = -1
     @Published var rate: Float = 1.0
+    private(set) var rateRevision = 0
     /// Where a live stream can be rewound within, on the same clock as
     /// `currentTime`. Nil when it keeps nothing to go back to.
     @Published var seekableLiveRange: ClosedRange<Double>?
@@ -1165,7 +1166,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         forceSubtitlesDisabledOnStart = force
     }
 
-    func play(streamUrl: String, startPosition: TimeInterval = 0, audioOnly: Bool = false) async {
+    func play(
+        streamUrl: String, startPosition: TimeInterval = 0, audioOnly: Bool = false,
+        sourceRate: Float? = nil, sourceRateRevision: Int? = nil
+    ) async {
         let url: URL
         if streamUrl.hasPrefix("/") {
             url = URL(fileURLWithPath: streamUrl)
@@ -1176,10 +1180,15 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             state = .error
             return
         }
-        await play(url: url, startPosition: startPosition, audioOnly: audioOnly)
+        await play(
+            url: url, startPosition: startPosition, audioOnly: audioOnly,
+            sourceRate: sourceRate, sourceRateRevision: sourceRateRevision)
     }
 
-    func play(url: URL, startPosition: TimeInterval = 0, audioOnly: Bool = false) async {
+    func play(
+        url: URL, startPosition: TimeInterval = 0, audioOnly: Bool = false,
+        sourceRate: Float? = nil, sourceRateRevision: Int? = nil
+    ) async {
         guard let engine = Self.sharedEngine() else {
             emitError(
                 kind: "engine_unavailable", recoverable: false,
@@ -1345,6 +1354,11 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 }
                 nowPlaying.setIntervalSkipsEnabled(!audioOnly)
             #endif
+            if let sourceRate, sourceRate != 1.0,
+                loadGeneration == generation, sourceRateRevision == rateRevision
+            {
+                setRate(sourceRate)
+            }
             seatDeclaredSubtitles(engine)
             if forceSubtitlesDisabledOnStart {
                 engine.clearSubtitle()
@@ -1556,6 +1570,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     func setRate(_ newRate: Float) {
         guard let engine = Self.sharedEngine() else { return }
+        rateRevision &+= 1
         let clamped = min(max(newRate, 0), engine.maxSupportedRate)
         engine.setRate(clamped * cadenceFactor)
         rate = clamped == 0 ? rate : clamped

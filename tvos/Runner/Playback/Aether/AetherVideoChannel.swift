@@ -266,12 +266,12 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
         let audioOnly = (args["mediaType"] as? String) == "audio"
         let startMs = (args["startPositionMs"] as? NSNumber)?.doubleValue ?? 0
         startStateTimer()
+        let sourceRate = (args["speed"] as? NSNumber)?.floatValue
+        let sourceRateRevision = player.rateRevision
         Task {
             await player.play(
-                streamUrl: url, startPosition: startMs / 1000.0, audioOnly: audioOnly)
-            if let speed = (args["speed"] as? NSNumber)?.floatValue, speed != 1.0 {
-                player.setRate(speed)
-            }
+                streamUrl: url, startPosition: startMs / 1000.0, audioOnly: audioOnly,
+                sourceRate: sourceRate, sourceRateRevision: sourceRateRevision)
         }
     }
 

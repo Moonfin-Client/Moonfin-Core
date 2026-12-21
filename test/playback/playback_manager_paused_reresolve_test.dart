@@ -5,6 +5,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   final List<String> playedUrls = <String>[];
   final List<bool> autoPlayValues = <bool>[];
   final subtitleSessions = <int>[];
+  final openedSpeeds = <double>[];
+  final speedChanges = <double>[];
+  double _speed = 1.0;
   int resumeCalls = 0;
   bool playing = false;
   Duration currentPosition = Duration.zero;
@@ -23,7 +26,13 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get isPlaying => playing;
 
   @override
-  double get playbackSpeed => 1.0;
+  double get playbackSpeed => _speed;
+
+  @override
+  Future<void> setPlaybackSpeed(double speed) async {
+    speedChanges.add(speed);
+    _speed = speed;
+  }
 
   @override
   bool get isBuffering => false;
@@ -76,6 +85,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   }) async {
     final payload = mediaItem as Map<String, dynamic>;
     final autoPlay = payload['autoPlay'] != false;
+    openedSpeeds.add(_speed);
     playedUrls.add(payload['url'] as String);
     autoPlayValues.add(autoPlay);
     subtitleSessions.add(payload['subtitleDelaySessionId'] as int);
@@ -203,6 +213,63 @@ void main() {
     ]);
     backend.currentPosition = const Duration(seconds: 90);
   }
+
+  test('unconfigured playback leaves the backend rate alone', () async {
+    await startPlayback();
+    expect(backend.openedSpeeds, [1.0]);
+    expect(backend.speedChanges, isEmpty);
+  });
+
+  test('starts at the default and keeps an explicit rate through reloads',
+      () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0]);
+    await manager.setPlaybackSpeed(1.25);
+    await manager.changeAudioTrack(3);
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true);
+    expect(backend.openedSpeeds, [2.0, 1.25, 1.25]);
+    expect(backend.speedChanges, [2.0, 1.25]);
+  });
+
+  test('a video default restores the previous audio rate', () async {
+    await manager.setPlaybackSpeed(1.25);
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.playItems([{'Id': 'audio', 'Type': 'Audio'}]);
+    expect(backend.openedSpeeds, [2.0, 1.25]);
+  });
+
+  test('a paused group load skips the video default', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await manager.playItems([
+      {'Id': 'movie', 'Type': 'Movie'},
+    ], autoPlay: false);
+    expect(backend.speedChanges, isEmpty);
+  });
+
+  test('only eligible videos get the default rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    for (final item in [
+      {'Id': 'audio', 'Type': 'Audio'},
+      {'Id': 'audiobook', 'Type': 'AudioBook'},
+      {'Id': 'channel', 'Type': 'TvChannel'},
+      {'Id': 'intro', 'Type': 'Movie', '__moonfinIsPreroll': true},
+      {'Id': 'episode', 'Type': 'Episode'},
+    ]) {
+      await manager.playItems([item]);
+    }
+    manager.setTransportInterceptor((action, {position}) async => false);
+    await startPlayback();
+    manager.setTransportInterceptor(null);
+    manager.initialVideoSpeedProvider = () => null;
+    await startPlayback();
+
+    expect(backend.openedSpeeds, [2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0, 1.0]);
+    expect(backend.speedChanges, [2.0, 1.0, 2.0, 1.0]);
+  });
 
   test('a paused session stays paused across a re-resolve', () async {
     await startPlayback();
