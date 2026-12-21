@@ -115,6 +115,9 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
 
     _subs.addAll([
       _manager.backendChangedStream.listen((_) => _rebuild()),
+      _state.bufferingStream.listen((_) {
+        if (mounted) setState(() {});
+      }),
       _state.playingStream.listen((_) {
         _rebuild();
         if (!_state.isPlaying) _saveResume();
@@ -201,6 +204,11 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
     _noteSub = _notes.watch(item.serverId, item.id).listen((list) {
       if (mounted) setState(() => _notesList = list);
     });
+  }
+
+  void _togglePlayback() {
+    unawaited(_manager.togglePlayback());
+    if (_state.isBuffering && mounted) setState(() {});
   }
 
   void _rebuild() {
@@ -955,7 +963,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
           ] else
             const SizedBox(height: AppSpacing.spaceSm),
           AudiobookTransportRow(
-            isPlaying: _state.isPlaying,
+            isPlaying: _manager.playRequested,
             tvFocusIndex: _dpadNav &&
                     _tvArea == _AudiobookFocusArea.transport
                 ? _tvTransportIndex
@@ -966,8 +974,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
                 _prefs.get(UserPreferences.skipForwardLength) ~/ 1000,
             onPrevChapter: () => _previousChapter(chapters),
             onSkipBack: _skipBack,
-            onPlayPause: () =>
-                _state.isPlaying ? _manager.pause() : _manager.resume(),
+            onPlayPause: _togglePlayback,
             onSkipForward: _skipForward,
             onNextChapter: () => _nextChapter(chapters),
           ),
@@ -1525,7 +1532,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
             _skipBack();
             break;
           case 2:
-            _state.isPlaying ? _manager.pause() : _manager.resume();
+            _togglePlayback();
             break;
           case 3:
             _skipForward();

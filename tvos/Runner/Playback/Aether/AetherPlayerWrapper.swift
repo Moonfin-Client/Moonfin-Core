@@ -776,7 +776,11 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         }
         nowPlaying.onToggle = { [weak self] in
             guard let self else { return }
-            self.onNowPlayingCommand?(["event": self.isPlaying ? "pause" : "play"])
+            let pending = self.waitingForAudioRate
+            let pause = pending ? self.sourceConfiguration.autoPlay : self.isPlaying
+            // The next toggle can arrive before Flutter echoes the first one.
+            if pending { self.sourceConfiguration.autoPlay = !pause }
+            self.onNowPlayingCommand?(["event": pause ? "pause" : "play"])
         }
         nowPlaying.onSeek = { [weak self] seconds in
             self?.onNowPlayingCommand?([

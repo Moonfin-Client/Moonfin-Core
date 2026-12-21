@@ -419,6 +419,27 @@ void main() {
     expect(backend.resumeCalls, 0);
   });
 
+  test('a second press cancels Play before the audiobook starts', () async {
+    await manager.playItems([
+      {'Id': 'book', 'Type': 'AudioBook'},
+    ], autoPlay: false);
+    manager.state.setBuffering(true);
+    expect(manager.playRequested, isFalse);
+    await manager.togglePlayback();
+    expect(manager.playRequested, isTrue);
+    expect(manager.state.isPlaying, isFalse);
+    await manager.togglePlayback();
+    expect(manager.playRequested, isFalse);
+    expect(backend.resumeCalls, 1);
+    expect(manager.viewerPaused, isTrue);
+    expect(backend.isPlaying, isFalse);
+    manager.state.setPlayWhenReady(true);
+    expect(manager.playRequested, isTrue);
+    manager.state.setBuffering(false);
+    expect(manager.playRequested, isFalse);
+    expect(manager.state.isPlaying, isFalse);
+  });
+
   test('a paused solo load starts at the default when resumed', () async {
     manager.initialVideoSpeedProvider = () => 2.0;
     await manager.playItems([

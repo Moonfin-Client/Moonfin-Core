@@ -481,6 +481,13 @@ class PlaybackManager implements AudioOwnable {
   /// that reports no `playWhenReady`, this is what tells a pause from a stall.
   bool get viewerPaused => _viewerPaused;
 
+  /// A second tap while buffering can cancel Play before audio starts.
+  /// Keep actual playback state unchanged for progress and history.
+  bool get playRequested =>
+      state.isBuffering ? state.playWhenReady ?? !_viewerPaused : state.isPlaying;
+
+  Future<void> togglePlayback() => playRequested ? pause() : resume();
+
   /// When the viewer last paused, for a stream the server drops after a
   /// long pause ([StreamResolutionResult.reopenAfterPause]).
   DateTime? _viewerPausedAt;
