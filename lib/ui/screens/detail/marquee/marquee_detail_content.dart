@@ -35,6 +35,7 @@ import '../../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/navigation_layout.dart';
+import '../../../widgets/quick_return_wrapper.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../../util/seerr_credits.dart';
@@ -1275,16 +1276,21 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       );
     }
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (phone)
-          ColoredBox(color: MarqueeTheme.background)
-        else
-          _art(item, m),
-        page,
-        if (phone) ?_offstageStrip(m),
-      ],
+    return QuickReturnWrapper(
+      scrollController: pageScroll,
+      topFocusNode: widget.initialFocusNode,
+      hideNavbar: true,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (phone)
+            ColoredBox(color: MarqueeTheme.background)
+          else
+            _art(item, m),
+          page,
+          if (phone) ?_offstageStrip(m),
+        ],
+      ),
     );
   }
 

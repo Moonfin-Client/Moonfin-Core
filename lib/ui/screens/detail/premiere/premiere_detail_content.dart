@@ -16,6 +16,7 @@ import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
+import '../../../widgets/quick_return_wrapper.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../detail_hold.dart';
@@ -263,28 +264,33 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       ],
     );
 
-    return ColoredBox(
-      color: AppColorScheme.background,
-      child: SingleChildScrollView(
-        controller: pageScroll,
-        padding: EdgeInsets.only(
-          bottom: bottomNavContentPadding(context, landscape ? 64 : 32),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            hero,
-            for (final s in parts)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  side.left,
-                  detailRowGap(landscape: landscape),
-                  side.right,
-                  0,
+    return QuickReturnWrapper(
+      scrollController: pageScroll,
+      topFocusNode: widget.initialFocusNode,
+      hideNavbar: true,
+      child: ColoredBox(
+        color: AppColorScheme.background,
+        child: SingleChildScrollView(
+          controller: pageScroll,
+          padding: EdgeInsets.only(
+            bottom: bottomNavContentPadding(context, landscape ? 64 : 32),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              hero,
+              for (final s in parts)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    side.left,
+                    detailRowGap(landscape: landscape),
+                    side.right,
+                    0,
+                  ),
+                  child: s.child,
                 ),
-                child: s.child,
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
