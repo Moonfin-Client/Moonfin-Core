@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -48,6 +49,16 @@ void main() {
     WidgetTester tester, {
     required bool has4k,
     int permissions = SeerrPermission.request | SeerrPermission.request4k,
+    List<SeerrDiscoverItem> parts = const [
+      SeerrDiscoverItem(
+        id: 1,
+        mediaType: 'movie',
+        title: 'One',
+        releaseDate: '2006-06-08',
+        posterPath: '/one.jpg',
+      ),
+      SeerrDiscoverItem(id: 2, mediaType: 'movie', title: 'Two'),
+    ],
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -55,19 +66,10 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SeerrCollectionRequestSheet(
-            collection: const SeerrCollection(
+            collection: SeerrCollection(
               id: 10,
               name: 'The Saga',
-              parts: [
-                SeerrDiscoverItem(
-                  id: 1,
-                  mediaType: 'movie',
-                  title: 'One',
-                  releaseDate: '2006-06-08',
-                  posterPath: '/one.jpg',
-                ),
-                SeerrDiscoverItem(id: 2, mediaType: 'movie', title: 'Two'),
-              ],
+              parts: parts,
             ),
             user: SeerrUser(id: 1, permissions: permissions),
             has4k: has4k,
@@ -106,6 +108,43 @@ void main() {
     await tester.tap(find.text('One'));
     await tester.pump();
     expect(find.text('Request 1 movies'), findsOneWidget);
+  });
+
+  testWidgets('a remote walks every movie, then the buttons', (tester) async {
+    await pumpSheet(
+      tester,
+      has4k: false,
+      parts: [
+        for (var n = 1; n <= 12; n++)
+          SeerrDiscoverItem(id: n, mediaType: 'movie', title: 'Movie $n'),
+      ],
+    );
+    bool focused(Finder text) => Focus.of(tester.element(text)) == primaryFocus;
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    // Where the sheet starts a remote.
+    Focus.of(tester.element(find.text('Select All (12)'))).requestFocus();
+    await tester.pumpAndSettle();
+    final list = find.byType(SingleChildScrollView);
+    for (var n = 1; n <= 12; n++) {
+      await press(LogicalKeyboardKey.arrowDown);
+      final title = find.text('Movie $n');
+      expect(focused(title), isTrue, reason: 'down to $n');
+      final row = tester.getRect(title);
+      final box = tester.getRect(list);
+      expect(row.top, greaterThanOrEqualTo(box.top), reason: '$n');
+      expect(row.bottom, lessThanOrEqualTo(box.bottom), reason: '$n');
+    }
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(
+      focused(find.text('Cancel')) || focused(find.text('Request 12 movies')),
+      isTrue,
+    );
+    await press(LogicalKeyboardKey.arrowUp);
+    expect(focused(find.text('Movie 12')), isTrue);
   });
 
   testWidgets('closing it mid-request still reports what was asked', (

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -299,80 +297,82 @@ class _SeerrCollectionRequestSheetState
     final overCap =
         quota != null && !quota.isUnlimited && _selected.length > _selectionCap;
 
-    final media = MediaQuery.sizeOf(context);
-    final wide = media.width >= 600;
+    final wide = MediaQuery.sizeOf(context).width >= 600;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.03),
-              borderRadius: AppRadius.circular(12),
-              border: Border.all(color: Colors.white12),
-            ),
+    // The buttons are pinned, so a long saga never pushes them out of reach.
+    // One scroll view holds all the rest: the remote favours what shares a
+    // scroll view with the focus, so a list scrolling on its own would be
+    // skipped.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildHeader(l10n, wide: wide),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: math.min(400, media.height * 0.5),
+                Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.03),
+                    borderRadius: AppRadius.circular(12),
+                    border: Border.all(color: Colors.white12),
                   ),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        for (final part in parts) ...[
-                          const Divider(color: Colors.white12, height: 1),
-                          _buildPartTile(
-                            part,
-                            requestableIds,
-                            l10n,
-                            wide: wide,
-                          ),
-                        ],
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildHeader(l10n, wide: wide),
+                      for (final part in parts) ...[
+                        const Divider(color: Colors.white12, height: 1),
+                        _buildPartTile(
+                          part,
+                          requestableIds,
+                          l10n,
+                          wide: wide,
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
+                if (_canRequest4k) ...[
+                  const SizedBox(height: 8),
+                  SeerrToggleRow(
+                    title: l10n.uhd4k,
+                    value: _is4k,
+                    onChanged: _submitting
+                        ? null
+                        : (v) => setState(() {
+                            _is4k = v;
+                            _applySavedPreferences();
+                            _selectAll();
+                          }),
+                  ),
+                ],
+                if (_canRequestAdvanced) ...[
+                  const SizedBox(height: 8),
+                  SeerrAdvancedRequestOptions(controller: _advanced),
+                ],
+                if (quota != null && !quota.isUnlimited) ...[
+                  const SizedBox(height: 12),
+                  SeerrQuotaRow(
+                    label: l10n.movieQuotaRemaining(
+                      quota.remaining ?? 0,
+                      quota.limit ?? 0,
+                    ),
+                    blocked: overCap,
+                  ),
+                ],
               ],
             ),
           ),
-          if (_canRequest4k) ...[
-            const SizedBox(height: 8),
-            SeerrToggleRow(
-              title: l10n.uhd4k,
-              value: _is4k,
-              onChanged: _submitting
-                  ? null
-                  : (v) => setState(() {
-                      _is4k = v;
-                      _applySavedPreferences();
-                      _selectAll();
-                    }),
-            ),
-          ],
-          if (_canRequestAdvanced) ...[
-            const SizedBox(height: 8),
-            SeerrAdvancedRequestOptions(controller: _advanced),
-          ],
-          if (quota != null && !quota.isUnlimited) ...[
-            const SizedBox(height: 12),
-            SeerrQuotaRow(
-              label: l10n.movieQuotaRemaining(
-                quota.remaining ?? 0,
-                quota.limit ?? 0,
-              ),
-              blocked: overCap,
-            ),
-          ],
-          const SizedBox(height: 20),
-          Row(
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               _actionSlot(
@@ -406,8 +406,8 @@ class _SeerrCollectionRequestSheetState
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
