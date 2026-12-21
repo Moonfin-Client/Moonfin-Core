@@ -3,7 +3,9 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/media_bar_slide_item.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../preference/media_bar_style.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/platform_detection.dart';
 import '../../layout_tree/layout_scrim.dart';
 import '../../layout_tree/screen_layout.dart';
 import 'makd_classic.dart';
@@ -27,8 +29,13 @@ const mediaBarLayoutBlocks = LayoutBlockCatalog(
   // A theme may leave out anything but the logo, and nothing comes back.
   appendOrder: [],
   root: LayoutContainerType.overlay,
+  looks: {'moonfin', 'makd', 'aya', 'banner'},
   options: {
-    'backdrop': {'scrim': layoutScrims},
+    'backdrop': {
+      'scrim': layoutScrims,
+      'image': {'backdrop', 'thumb', 'banner'},
+      'position': layoutPositions,
+    },
     'dots': {
       'style': {'dots', 'bars'},
     },
@@ -41,24 +48,51 @@ const mediaBarLayoutBlocks = LayoutBlockCatalog(
 final mediaBarScreen = ThemeScreen('mediaBar', mediaBarLayoutBlocks);
 
 /// The tree the media bar is drawn by, or null for the picked Media Bar
-/// Mode. It needs the viewer to have taken the theme's layouts, and the bar
-/// to be on.
+/// Mode. It needs the viewer to have taken the theme's media bar layout, and
+/// the bar to be on.
 LayoutContainer? activeMediaBarLayout(UserPreferences prefs) =>
-    UserPreferences.isMediaBarModeEnabled(prefs.effectiveMediaBarMode)
-    ? mediaBarScreen.activeFor(prefs)
+    UserPreferences.isMediaBarModeEnabled(prefs.effectiveMediaBarMode) &&
+    prefs.get(UserPreferences.themeMediaBarLayout)
+    ? mediaBarScreen.active
     : null;
 
-/// The Media Bar Mode the bar is drawn as. A theme's tree is built on the
-/// Moonfin slideshow, so whatever sizes, times or peeks the bar treats it as
-/// Moonfin. Home asks for the [effective] mode, which Kids Mode turns off.
+/// The art the bar's tree asks for in place of each title's backdrop, thumb
+/// or banner, or null for the backdrop.
+String? mediaBarArtImage(UserPreferences prefs) =>
+    activeMediaBarLayout(prefs)?.block('backdrop')?.options['image'];
+
+/// The Media Bar Mode the bar is drawn as. A theme's tree is sized, timed and
+/// peeked as the bar its look names, or as Moonfin without one. Home asks for
+/// the [effective] mode, which Kids Mode turns off.
+MediaBarStyle drawnMediaBarStyle(
+  UserPreferences prefs, {
+  bool effective = false,
+}) => switch (activeMediaBarLayout(prefs)) {
+  final tree? => MediaBarStyle.of(tree.look),
+  null => MediaBarStyle.of(
+    effective
+        ? prefs.effectiveMediaBarMode
+        : prefs.get(UserPreferences.mediaBarMode),
+  ),
+};
+
+/// [drawnMediaBarStyle] under the name the preference stores.
 String drawnMediaBarMode(UserPreferences prefs, {bool effective = false}) =>
-    activeMediaBarLayout(prefs) != null
-    ? UserPreferences.mediaBarModeMoonfin
-    : UserPreferences.normalizeMediaBarMode(
-        effective
-            ? prefs.effectiveMediaBarMode
-            : prefs.get(UserPreferences.mediaBarMode),
-      );
+    drawnMediaBarStyle(prefs, effective: effective).name;
+
+/// Whether the bar as it's drawn can play a trailer. One plays over the whole
+/// bar, so a theme's tree that draws the art smaller than the bar has none.
+/// Banner and Bookshelf never play one, and MakD and Aya don't on a phone.
+bool mediaBarPlaysTrailers(UserPreferences prefs) {
+  final tree = activeMediaBarLayout(prefs);
+  final backdrop = tree?.block('backdrop');
+  if (backdrop != null && !tree!.children.contains(backdrop)) return false;
+  return switch (drawnMediaBarStyle(prefs)) {
+    MediaBarStyle.banner || MediaBarStyle.bookshelf => false,
+    MediaBarStyle.makd || MediaBarStyle.aya => !PlatformDetection.useMobileUi,
+    MediaBarStyle.moonfin || MediaBarStyle.gallery || MediaBarStyle.off => true,
+  };
+}
 
 /// Info, Play and Favorite in the theme's button colors. The remote moves
 /// between them with Left and Right, so [focused] is the one it's on.

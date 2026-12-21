@@ -183,6 +183,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer(
       (_) async => <String, dynamic>{
@@ -832,6 +833,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     );
     await tester.binding.handlePopRoute();
@@ -878,6 +880,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => <String, dynamic>{
@@ -950,6 +953,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => <String, dynamic>{
@@ -1206,6 +1210,7 @@ void main() {
           fields: any(named: 'fields'),
           enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
           userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
         ),
       ).thenAnswer(
         (_) async => <String, dynamic>{

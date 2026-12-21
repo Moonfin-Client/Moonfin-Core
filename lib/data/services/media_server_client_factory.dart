@@ -8,6 +8,7 @@ import 'package:server_jellyfin/server_jellyfin.dart';
 import 'package:server_plex/server_plex.dart';
 import 'package:server_silo/server_silo.dart';
 
+import '../../l10n/current_app_localizations.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/platform_detection.dart';
 import '../../util/server_url.dart';
@@ -157,6 +158,7 @@ class MediaServerClientFactory {
         return JellyfinMediaServerClient(
           baseUrl: baseUrl,
           deviceInfo: deviceInfo,
+          acceptLanguage: () => currentAppLocale().toLanguageTag(),
           interceptors: [
             if (forbiddenHook && onForbidden != null)
               InterceptorsWrapper(

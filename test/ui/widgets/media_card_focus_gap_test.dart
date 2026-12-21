@@ -168,4 +168,105 @@ void main() {
       expect(await gameOverlap(0.0), greaterThan(0.0));
     });
   });
+
+  group('a card that grows down', () {
+    const width = 150.0;
+    const imageHeight = width / posterRatio;
+
+    Future<(Rect, Rect)> poster(
+      WidgetTester tester, {
+      required bool focused,
+      required bool growsDown,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(100),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: MediaCard(
+                  title: 'Card',
+                  subtitle: '2024',
+                  width: width,
+                  itemType: 'Movie',
+                  externalIsFocused: focused,
+                  focusGrowsDown: growsDown,
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (
+        tester.getRect(find.byType(AspectRatio).first),
+        tester.getRect(find.text('Card')),
+      );
+    }
+
+    testWidgets('keeps its top edge and moves its labels down', (
+      tester,
+    ) async {
+      final growth = imageHeight * (MediaCard.focusScale - 1);
+      final (restArt, restTitle) = await poster(
+        tester,
+        focused: false,
+        growsDown: true,
+      );
+      final (art, title) = await poster(
+        tester,
+        focused: true,
+        growsDown: true,
+      );
+      expect(art.top, closeTo(restArt.top, 0.01));
+      expect(art.bottom, closeTo(restArt.bottom + growth, 0.01));
+      expect(title.top, closeTo(restTitle.top + growth, 0.01));
+    });
+
+    testWidgets('without it the card still grows up', (tester) async {
+      final (restArt, _) = await poster(
+        tester,
+        focused: false,
+        growsDown: false,
+      );
+      final (art, _) = await poster(tester, focused: true, growsDown: false);
+      expect(art.bottom, closeTo(restArt.bottom, 0.01));
+      expect(art.top, lessThan(restArt.top));
+    });
+
+    testWidgets('a game poster keeps its top edge too', (tester) async {
+      Future<Rect> frame({required bool focused}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(100),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: GamePosterCard(
+                    title: 'Game',
+                    fileName: 'game.iso',
+                    seed: 'seed',
+                    width: 120,
+                    externalIsFocused: focused,
+                    focusGrowsDown: true,
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getRect(find.byType(GameCardFocusFrame));
+      }
+
+      final rest = await frame(focused: false);
+      final grown = await frame(focused: true);
+      expect(grown.top, closeTo(rest.top, 0.01));
+      expect(grown.height, greaterThan(rest.height));
+    });
+  });
 }

@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:server_core/server_core.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../database/offline_database.dart';
 
 class AggregatedItem {
@@ -53,6 +55,36 @@ class AggregatedItem {
   String? get officialRating => rawData['OfficialRating'] as String?;
   int? get indexNumber => _toInt(rawData['IndexNumber']);
   int? get parentIndexNumber => _toInt(rawData['ParentIndexNumber']);
+
+  /// The last episode a multi-episode file covers (2 for an E01-E02 file);
+  /// null for a single episode.
+  int? get indexNumberEnd {
+    final start = indexNumber;
+    final end = _toInt(rawData['IndexNumberEnd']);
+    return start != null && end != null && end > start ? end : null;
+  }
+
+  /// The episode number as shown: "5", or "5-6" for a multi-episode file.
+  String? get episodeNumberText {
+    final start = indexNumber;
+    if (start == null) return null;
+    final end = indexNumberEnd;
+    return end == null ? '$start' : '$start-$end';
+  }
+
+  /// "S2:E5", or "S2:E5-6" for one file holding several episodes, for titles
+  /// built without a widget context.
+  String? get seasonEpisodeCode => seasonEpisodeLabel(currentAppLocalizations());
+
+  String? seasonEpisodeLabel(AppLocalizations l10n) {
+    final season = parentIndexNumber;
+    final first = indexNumber;
+    if (season == null || first == null) return null;
+    final last = indexNumberEnd;
+    return last == null
+        ? l10n.seasonEpisodeLabel(season, first)
+        : l10n.seasonEpisodeRangeLabel(season, first, last);
+  }
 
   static int? _toInt(dynamic value) {
     if (value is int) return value;
@@ -150,13 +182,8 @@ class AggregatedItem {
       return customSubtitle;
     }
     if (type == 'Episode') {
-      final s = parentIndexNumber;
-      final e = indexNumber;
       final series = seriesName?.trim();
-      final episodeInfo = switch ((s, e)) {
-        (final season?, final episode?) => 'S$season:E$episode',
-        _ => null,
-      };
+      final episodeInfo = seasonEpisodeCode;
 
       if (episodeInfo != null && series != null && series.isNotEmpty) {
         return '$episodeInfo - $series';
@@ -441,18 +468,6 @@ class AggregatedItem {
     return null;
   }
 
-  String? get hdrType {
-    for (final stream in mediaStreams) {
-      if (stream['Type'] == 'Video') {
-        final rangeType = stream['VideoRangeType'] as String?;
-        if (rangeType != null && rangeType != 'SDR') return rangeType;
-        final range = stream['VideoRange'] as String?;
-        if (range != null && range != 'SDR') return range;
-      }
-    }
-    return null;
-  }
-
   Map<String, dynamic>? get _defaultAudioStream {
     Map<String, dynamic>? first;
     for (final stream in mediaStreams) {
@@ -514,10 +529,9 @@ class AggregatedItem {
   String get displayTitle {
     if (type == 'Episode') {
       final series = seriesName ?? '';
-      final s = parentIndexNumber;
-      final e = indexNumber;
-      if (series.isNotEmpty && s != null && e != null) {
-        return '$series - S$s:E$e - $name';
+      final code = seasonEpisodeCode;
+      if (series.isNotEmpty && code != null) {
+        return '$series - $code - $name';
       }
     }
     return name;

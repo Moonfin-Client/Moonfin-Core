@@ -19,11 +19,15 @@ import '../../data/models/media_segment.dart';
 import '../../data/services/media_segment_service.dart';
 import '../../data/services/media_server_client_factory.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../../playback/hdr_composition.dart';
+import '../../playback/apple_player_ui.dart';
 import '../../playback/media_kit_player_backend.dart';
+import '../../playback/native_apple_player_backend.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/auto_hdr_switcher.dart';
+import '../../util/episode_labels.dart';
 import '../../util/platform_detection.dart';
 import '../../util/playback_time_label.dart';
 import '../../syncplay/syncplay_manager.dart';
@@ -34,6 +38,7 @@ import 'adaptive/sf_symbol.dart';
 import '../screensaver/screensaver_controller.dart';
 import 'aether_video_view.dart';
 import 'player_volume_control.dart';
+import 'playback/native_player_picture.dart';
 import 'playback/seek_icons.dart';
 import 'playback/track_picker.dart';
 import 'playback/trickplay.dart';
@@ -88,6 +93,13 @@ class VideoMiniPlayerController {
       ? GetIt.instance<MediaKitPlayerBackend>()
       : null;
 
+  /// The native Mac player's backend, which waits off screen while the video
+  /// is down here.
+  NativeApplePlayerBackend? get nativeAppleBackend =>
+      GetIt.instance.isRegistered<NativeApplePlayerBackend>()
+      ? GetIt.instance<NativeApplePlayerBackend>()
+      : null;
+
   /// The backend whose native HDR window this controller may present, on
   /// Windows only.
   MediaKitPlayerBackend? get hdrBackend =>
@@ -103,6 +115,7 @@ class VideoMiniPlayerController {
   void minimize({Object? screen}) {
     _minimized = true;
     _holdsSession = true;
+    holdApplePlayerChoice();
     final backend = hdrBackend;
     if (screen != null &&
         backend != null &&
@@ -173,6 +186,10 @@ class VideoMiniPlayerController {
 
   void _end() {
     _holdsSession = false;
+    dropApplePlayerChoice();
+    if (nativeAppleBackend case final backend? when backend.isPlayerSuspended) {
+      unawaited(backend.dismissPlayer());
+    }
     hdrHole.value = null;
     final backend = hdrBackend;
     if (backend != null) unawaited(backend.releaseNativeHdrPresenter(this));
@@ -559,15 +576,13 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
   _ItemInfo _describe(Object? item) {
     String? name;
     String? series;
-    int? season;
-    int? episode;
+    String? number;
     String? itemPage;
     String? seriesPage;
     if (item is AggregatedItem) {
       name = item.name;
       series = item.seriesName;
-      season = item.parentIndexNumber;
-      episode = item.indexNumber;
+      number = item.seasonEpisodeText(currentAppLocalizations());
       itemPage = Destinations.item(item.id, serverId: item.serverId);
       if (item.seriesId case final seriesId?) {
         seriesPage = Destinations.item(seriesId, serverId: item.serverId);
@@ -576,8 +591,7 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
       final meta = item is Map ? item : _manager.currentOfflineMetadata;
       name = meta?['Name'] as String?;
       series = meta?['SeriesName'] as String?;
-      season = meta?['ParentIndexNumber'] as int?;
-      episode = meta?['IndexNumber'] as int?;
+      number = mapEpisodeText(currentAppLocalizations(), meta);
       if (name == null && item is String) name = item.split('/').last;
     }
     name ??= '';
@@ -589,7 +603,6 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
         subtitlePage: null,
       );
     }
-    final number = episode == null ? null : 'S${season ?? '?'}:E$episode';
     final subtitle = [?number, if (name.isNotEmpty) name].join(' - ');
     return (
       title: series,
@@ -887,14 +900,43 @@ class _VideoThumbnail extends StatelessWidget {
                 ? const _MpvVideoSurface()
                 : const ColoredBox(
                     color: Colors.black,
-                    // The engine draws into whichever view attached last, so
-                    // this takes the video over from the player and hands it
-                    // back on restore.
-                    child: AetherVideoView(),
+                    child: _AetherVideoSurface(),
                   ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// AetherEngine's picture on macOS, from whichever of the two players is
+/// playing.
+class _AetherVideoSurface extends StatefulWidget {
+  const _AetherVideoSurface();
+
+  @override
+  State<_AetherVideoSurface> createState() => _AetherVideoSurfaceState();
+}
+
+class _AetherVideoSurfaceState extends State<_AetherVideoSurface> {
+  final _backend =
+      GetIt.instance<PlaybackManager>().backend is NativeApplePlayerBackend
+      ? VideoMiniPlayerController.instance.nativeAppleBackend
+      : null;
+  late final Future<int?>? _texture = _backend?.suspendPlayer();
+
+  @override
+  Widget build(BuildContext context) {
+    // The engine draws into whichever view attached last, so this takes the
+    // video over from the Flutter player and hands it back on restore.
+    if (_backend == null) return const AetherVideoView();
+    return FutureBuilder<int?>(
+      future: _texture,
+      builder: (context, snapshot) {
+        final texture = snapshot.data;
+        if (texture == null) return const SizedBox.shrink();
+        return NativePlayerPicture(texture);
+      },
     );
   }
 }
@@ -1100,7 +1142,7 @@ class VideoMiniPlayerHoleClip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!PlatformDetection.isWindows) return child;
+    if (!PlatformDetection.supportsNativeHdrWindow) return child;
     final controller = VideoMiniPlayerController.instance;
     return _HoleClipPath(
       clipper: _HoleClipper(

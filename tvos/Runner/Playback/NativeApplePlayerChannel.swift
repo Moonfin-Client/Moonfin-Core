@@ -1,16 +1,24 @@
 import AVFoundation
 import AetherEngine
 import Combine
+import VideoToolbox
+
+#if os(macOS)
+import AppKit
+import FlutterMacOS
+typealias PlayerRootController = NSViewController
+#else
 import Flutter
 import UIKit
-import VideoToolbox
+typealias PlayerRootController = UIViewController
+#endif
 
 @MainActor
 final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private let control: FlutterMethodChannel
     private let events: FlutterEventChannel
     private nonisolated(unsafe) var eventSink: FlutterEventSink?
-    private let rootProvider: () -> UIViewController?
+    private let rootProvider: () -> PlayerRootController?
     private let textures: FlutterTextureRegistry?
 
     private var player: AetherPlayerWrapper?
@@ -46,7 +54,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     /// can be missing when CarPlay starts the engine and come later.
     init(
         messenger: FlutterBinaryMessenger, textures: FlutterTextureRegistry?,
-        rootProvider: @escaping () -> UIViewController?
+        rootProvider: @escaping () -> PlayerRootController?
     ) {
         control = FlutterMethodChannel(
             name: "moonfin/native_apple_player_control", binaryMessenger: messenger)
@@ -170,13 +178,11 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             playerVC?.applyUiMetadata(args)
             player?.applyNowPlayingMetadata(args)
         case "showNextUp":
-            playerVC?.showNextUpCard(
-                title: (args["title"] as? String) ?? "",
-                episodeInfo: (args["episodeInfo"] as? String) ?? "",
-                imageUrl: (args["imageUrl"] as? String) ?? "",
-                isMinimal: (args["isMinimal"] as? Bool) ?? false,
-                countdownStyle: (args["countdownStyle"] as? String) ?? "both",
-                timeoutMs: (args["timeoutMs"] as? NSNumber)?.intValue ?? 0)
+            playerVC?.showNextUpCard(args)
+        case "updateNextUp":
+            playerVC?.updateNextUpCard(args)
+        case "showToast":
+            playerVC?.showToast((args["text"] as? String) ?? "")
         case "hideNextUp":
             playerVC?.hideNextUpCard()
         case "setCinemaSkipState":
@@ -351,113 +357,14 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             return
         }
         let vc = NativeApplePlayerViewController(player: created)
+        #if !os(macOS)
         vc.modalPresentationStyle = .overFullScreen
-        vc.onExit = { [weak self] in self?.send(["event": "userExited"]) }
-        vc.onNext = { [weak self] in self?.send(["event": "next"]) }
-        vc.onPrevious = { [weak self] in self?.send(["event": "previous"]) }
-        vc.onSelectAudio = { [weak self] index in
-            self?.send(["event": "selectAudio", "index": index])
-        }
-        vc.onSelectSubtitle = { [weak self] index in
-            self?.send(["event": "selectSubtitle", "index": index])
-        }
+        #endif
         created.nowPlaying.onSelectSubtitle = { [weak vc] index in
             vc?.selectSubtitleFromRemote(index) ?? false
         }
-        vc.onSubtitleAction = { [weak self] action in
-            self?.send(action)
-        }
-        // Keeps the stored delays on the Dart side in step with what the user
-        // set here.
-        vc.onDelaysChanged = { [weak self, weak created] in
-            guard let created else { return }
-            self?.send([
-                "event": "syncDelays",
-                "audioDelayMs": Int((created.audioDelaySeconds * 1000).rounded()),
-                "subtitleDelayMs": Int((created.subtitleOverlay.delaySeconds * 1000).rounded()),
-            ])
-        }
-        vc.onSetSpeed = { [weak self] speed in
-            self?.send(["event": "setSpeed", "speed": speed])
-        }
-        vc.onSetBitrate = { [weak self] mbps in
-            self?.send(["event": "setBitrate", "mbps": mbps])
-        }
-        vc.onSelectChannel = { [weak self] channelId in
-            self?.send(["event": "selectChannel", "channelId": channelId])
-        }
-        vc.onOpenGuide = { [weak self] in
-            self?.send(["event": "openGuide"])
-        }
-        vc.onRecord = { [weak self] in
-            self?.send(["event": "record"])
-        }
-        vc.onToggleOrientation = { [weak self] in
-            self?.send(["event": "toggleOrientation"])
-        }
-        vc.onToggleFavorite = { [weak self] in
-            self?.send(["event": "toggleFavorite"])
-        }
-        vc.onStillWatchingContinue = { [weak self] in
-            self?.send(["event": "stillWatchingContinue"])
-        }
-        vc.onStillWatchingStop = { [weak self] in
-            self?.send(["event": "stillWatchingStop"])
-        }
-        vc.onNextUpPlay = { [weak self] in
-            self?.send(["event": "nextUpPlay"])
-        }
-        vc.onNextUpCancel = { [weak self] in
-            self?.send(["event": "nextUpCancel"])
-        }
-        vc.onNextUpDismiss = { [weak self] in
-            self?.send(["event": "nextUpDismiss"])
-        }
-        vc.onSkipSegmentSelect = { [weak self] in
-            self?.send(["event": "skipSegment"])
-        }
-        vc.onCinemaSkipAction = { [weak self] action, generation in
-            self?.send([
-                "event": "cinemaSkipAction",
-                "action": action,
-                "generation": generation,
-            ])
-        }
-        vc.onUserSeek = { [weak self] positionMs, fromMs in
-            self?.send(["event": "userSeeked", "positionMs": positionMs, "fromMs": fromMs])
-        }
-        vc.onSearchSubtitles = { [weak self] in
-            self?.send(["event": "searchSubtitles"])
-        }
-        vc.onDownloadSubtitle = { [weak self] id in
-            self?.send(["event": "downloadSubtitle", "id": id])
-        }
-        vc.onSyncplayLeave = { [weak self] in
-            self?.send(["event": "syncplayLeave"])
-        }
-        vc.onSyncplayIgnoreWait = { [weak self] value in
-            self?.send(["event": "syncplayIgnoreWait", "value": value])
-        }
-        vc.onOpenCastPerson = { [weak self] personId in
-            self?.send(["event": "openCastPerson", "personId": personId])
-        }
-        vc.onOpenEpisodes = { [weak self] in
-            self?.send(["event": "openEpisodes"])
-        }
-        vc.onSelectEpisodesSeason = { [weak self] seasonId in
-            self?.send(["event": "selectEpisodesSeason", "seasonId": seasonId])
-        }
-        vc.onSelectEpisode = { [weak self] episodeId in
-            self?.send(["event": "selectEpisode", "episodeId": episodeId])
-        }
-        vc.onEpisodesClosed = { [weak self] in
-            self?.send(["event": "episodesClosed"])
-        }
-        vc.onOpenQueue = { [weak self] in
-            self?.send(["event": "openQueue"])
-        }
-        vc.onPartyAction = { [weak self] action in
-            self?.send(action)
+        vc.onEvent = { [weak self] event in
+            self?.send(event)
         }
         if let meta = lastMetadata {
             vc.applyUiMetadata(meta)
@@ -490,21 +397,33 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             return
         }
         playerVC = vc
+        show(vc, over: presenter) { [weak self] in
+            self?.startStateTimer()
+            self?.send(["event": "presented"])
+            self?.onPlayerChanged?()
+        }
+    }
+
+    private func show(
+        _ vc: NativeApplePlayerViewController, over presenter: PlayerRootController,
+        completion: (() -> Void)? = nil
+    ) {
+        #if os(macOS)
+        vc.show(over: presenter)
+        completion?()
+        #else
         #if os(iOS)
         let presented: UIViewController = IosNativePlayerHostController(content: vc)
         #else
         let presented: UIViewController = vc
         #endif
-        presenter.present(presented, animated: false) { [weak self] in
-            Task { @MainActor in
-                self?.startStateTimer()
-                self?.send(["event": "presented"])
-                self?.onPlayerChanged?()
-            }
+        presenter.present(presented, animated: false) {
+            Task { @MainActor in completion?() }
         }
+        #endif
     }
 
-    private func presentingController() -> UIViewController? {
+    private func presentingController() -> PlayerRootController? {
         var top = rootProvider()
         #if os(iOS)
         // Something like the AirPlay picker can already be up over Flutter,
@@ -524,7 +443,9 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         suspendedFrames?.teardown()
         suspendedFrames = nil
         unpark()
+        #if !os(macOS)
         let wasSuspended = isSuspended
+        #endif
         isSuspended = false
         #if os(iOS)
         IosNativePlayerHostController.orientationLock = nil
@@ -536,6 +457,13 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         lastClosedCaptionCount = -1
         didComplete = false
         if let vc {
+            // A prompt answers for itself when it leaves unanswered, which the
+            // session being torn down must not hear.
+            vc.onEvent = nil
+            #if os(macOS)
+            vc.remove()
+            send(["event": "dismissed"])
+            #else
             // A sheet or panel can be up over the player, and dismissing the
             // player itself would only close that. Dismissing from whatever
             // presented the player closes the whole stack. On iOS the player
@@ -543,16 +471,11 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             let top = vc.parent ?? vc
             if wasSuspended {
                 // Already off screen, so there's nothing for UIKit to dismiss.
-                vc.onExit = nil
                 #if os(iOS)
                 vc.restoreBrightness()
                 #endif
                 send(["event": "dismissed"])
             } else if let presenter = top.presentingViewController {
-                // Still Watching answers "continue" when it leaves unanswered,
-                // which the session being torn down must not hear.
-                vc.onStillWatchingContinue = nil
-                vc.onStillWatchingStop = nil
                 presenter.dismiss(animated: false) { [weak self] in
                     Task { @MainActor in self?.send(["event": "dismissed"]) }
                 }
@@ -561,6 +484,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                     Task { @MainActor in self?.send(["event": "dismissed"]) }
                 }
             }
+            #endif
         } else {
             send(["event": "dismissed"])
         }
@@ -588,6 +512,12 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             suspendedFrames = EngineFrameTexture(textures: textures)
         }
         hostLog("suspended, frames \(suspendedFrames == nil ? "unavailable" : "shared")")
+        #if os(macOS)
+        // Its view stays in the window behind Flutter, so the engine can keep
+        // drawing into it.
+        vc.stepAside()
+        result(suspendedFrames?.textureId)
+        #else
         let top = vc.parent ?? vc
         guard let presenter = top.presentingViewController else {
             result(suspendedFrames?.textureId)
@@ -599,8 +529,10 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                 result(self?.suspendedFrames?.textureId)
             }
         }
+        #endif
     }
 
+    #if !os(macOS)
     /// The software path's display layer only takes new frames while it's in
     /// a window, so the engine draws under Flutter's view while the player is
     /// away. Unbinding hands the picture back to the player's own view.
@@ -613,6 +545,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         engine.bind(view: view)
         parkedView = view
     }
+    #endif
 
     private func unpark() {
         guard let view = parkedView else { return }
@@ -629,12 +562,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         suspendedFrames = nil
         vc.keepsPlayingWhileHidden = false
         guard let presenter = presentingController() else { return }
-        #if os(iOS)
-        let presented: UIViewController = IosNativePlayerHostController(content: vc)
-        #else
-        let presented: UIViewController = vc
-        #endif
-        presenter.present(presented, animated: false)
+        show(vc, over: presenter)
     }
 
     /// Engine lines otherwise only reach the device console, which a remote
@@ -726,10 +654,12 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
 
     private func startStateTimer() {
         stateTimer?.invalidate()
-        stateTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) {
-            [weak self] _ in
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.pushState() }
         }
+        // An open menu on the Mac holds up the default mode.
+        RunLoop.main.add(timer, forMode: .common)
+        stateTimer = timer
     }
 
     private func stopStateTimer() {
@@ -790,13 +720,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             send([
                 "event": "tracksChanged",
                 "textTrackCount": textCount,
-                "closedCaptionTracks": p.closedCaptionTracks.map { track in
-                    [
-                        "id": Int(track.id),
-                        "label": track.name,
-                        "language": track.language ?? "",
-                    ]
-                },
+                "closedCaptionTracks": p.closedCaptionTracks.map(\.captionPayload),
             ])
         }
 
@@ -879,8 +803,12 @@ final class EngineFrameTexture: NSObject, FlutterTexture {
                 self?.softwareLayer = source?.layer
                 self?.lastDisplayed = nil
             }
-        let link = CADisplayLink(target: self, selector: #selector(onFrame))
-        link.add(to: .main, forMode: .common)
+        #if os(macOS)
+        let link = NSScreen.main?.displayLink(target: self, selector: #selector(onFrame))
+        #else
+        let link: CADisplayLink? = CADisplayLink(target: self, selector: #selector(onFrame))
+        #endif
+        link?.add(to: .main, forMode: .common)
         displayLink = link
     }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -61,7 +62,9 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
   bool _initializing = true;
   final _scrollController = ScrollController();
   final _prefs = GetIt.instance<UserPreferences>();
-  SeerrDiscoverItem? _focusedItem;
+
+  /// Its own notifier, so moving between cards leaves the grid alone.
+  final _focusedItem = ValueNotifier<SeerrDiscoverItem?>(null);
 
   double get _cardWidth {
     final size = _prefs.resolveScreenPosterSize(UserPreferences.seerrPosterSize);
@@ -116,6 +119,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
     _vm?.removeListener(_onChanged);
     _vm?.dispose();
     _prefs.removeListener(_onChanged);
+    _focusedItem.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -284,8 +288,6 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                   final cardExpansion = GetIt.instance<UserPreferences>()
                       .get(UserPreferences.cardFocusExpansion);
                   final resolvedFocusColor = Color(focusColor);
-                    final suppressFocusGlow =
-                      ThemeRegistry.active.borders.focusGlow.isNotEmpty;
                   return MediaCard(
                     title: item.displayTitle,
                     subtitle: _cardSubtitle(item, l10n),
@@ -299,7 +301,6 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     seerrStatus: item.mediaInfo?.status,
                     focusColor: resolvedFocusColor,
                     cardFocusExpansion: cardExpansion,
-                    suppressFocusGlow: suppressFocusGlow,
                     onKeyEvent: (_, event) {
                       // On TV, Back on a grid card sends focus up to the alpha
                       // bar's All chip when it's shown. The next Back, now on
@@ -316,7 +317,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     onFocus: isMobile
                         ? null
                         : () {
-                            setState(() => _focusedItem = item);
+                            _focusedItem.value = item;
                             if (index >= s.items.length - 8) {
                               _vm?.loadMore();
                             }
@@ -324,11 +325,11 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     onHoverStart:
                         isMobile
                             ? null
-                            : () => setState(() => _focusedItem = item),
+                            : () => _focusedItem.value = item,
                     onHoverEnd:
                         isMobile
                             ? null
-                            : () => setState(() => _focusedItem = null),
+                            : () => _focusedItem.value = null,
                     onTap: () {
                       final mt = item.mediaType ?? _vm!.mediaType;
                       context.push(
@@ -384,7 +385,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
 
 class _SeerrBrowseHeader extends StatelessWidget {
   final String title;
-  final SeerrDiscoverItem? focusedItem;
+  final ValueListenable<SeerrDiscoverItem?> focusedItem;
   final SeerrBrowseFilter filter;
   final String letterFilter;
   final FocusNode? allLetterFocusNode;
@@ -396,7 +397,7 @@ class _SeerrBrowseHeader extends StatelessWidget {
 
   const _SeerrBrowseHeader({
     required this.title,
-    this.focusedItem,
+    required this.focusedItem,
     required this.filter,
     required this.letterFilter,
     this.allLetterFocusNode,
@@ -442,7 +443,10 @@ class _SeerrBrowseHeader extends StatelessWidget {
           ),
           if (!isMobile) ...[
             const SizedBox(height: 6),
-            _FocusedItemHud(item: focusedItem),
+            ValueListenableBuilder(
+              valueListenable: focusedItem,
+              builder: (context, item, _) => _FocusedItemHud(item: item),
+            ),
           ],
           const SizedBox(height: 6),
           Row(

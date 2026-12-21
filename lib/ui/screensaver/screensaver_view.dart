@@ -7,6 +7,7 @@ import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/artwork_timing.dart';
 import '../../util/clock_format.dart';
+import '../widgets/baked_gradient.dart';
 import '../widgets/offline_aware_image.dart';
 import '../widgets/playback/loading_animation_widget.dart';
 import 'bouncing_box.dart';
@@ -23,6 +24,7 @@ class ScreensaverView extends StatefulWidget {
 class _ScreensaverViewState extends State<ScreensaverView> {
   static const _splashDelay = Duration(seconds: 2);
   static const _slideDuration = Duration(seconds: 30);
+  static const _crossfade = Duration(seconds: 1);
 
   final _prefs = GetIt.instance<UserPreferences>();
   late final ScreensaverContentService _service;
@@ -118,15 +120,38 @@ class _ScreensaverViewState extends State<ScreensaverView> {
         fit: StackFit.expand,
         children: [
           // Backdrop layer
-          if (showSlides)
+          if (showSlides) ...[
             AnimatedSwitcher(
-              duration: const Duration(seconds: 1),
+              duration: _crossfade,
               child: ScreensaverSlide(
                 key: ValueKey(_index),
-                item: _items[_index],
+                url: _items[_index].backdropUrl,
               ),
-            )
-          else if (backdrop == ScreensaverBackdrop.moonfin ||
+            ),
+            const BakedGradient(
+              gradient: RadialGradient(
+                radius: 1.2,
+                colors: [Color(0x33000000), Color(0xB3000000)],
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(56),
+                child: AnimatedSwitcher(
+                  duration: _crossfade,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.bottomLeft,
+                    children: [...previous, ?current],
+                  ),
+                  child: _SlideTitle(
+                    key: ValueKey(_index),
+                    item: _items[_index],
+                  ),
+                ),
+              ),
+            ),
+          ] else if (backdrop == ScreensaverBackdrop.moonfin ||
               backdrop == ScreensaverBackdrop.calm ||
               backdrop == ScreensaverBackdrop.neonPulse ||
               backdrop == ScreensaverBackdrop.aurora)
@@ -244,16 +269,16 @@ extension ScreensaverSizeX on ScreensaverSize {
 }
 
 
-/// One slide of the library screensaver. Public only so a test can drive
-/// its failure path.
+/// The artwork of one slide of the library screensaver, slowly zooming in.
+/// Public only so a test can drive it.
 @visibleForTesting
 class ScreensaverSlide extends StatefulWidget {
   /// Where the Ken Burns zoom ends.
   static const kenBurnsScale = 1.1;
 
-  const ScreensaverSlide({super.key, required this.item});
+  const ScreensaverSlide({super.key, required this.url});
 
-  final ScreensaverItem item;
+  final String url;
 
   @override
   State<ScreensaverSlide> createState() => _ScreensaverSlideState();
@@ -262,6 +287,10 @@ class ScreensaverSlide extends StatefulWidget {
 class _ScreensaverSlideState extends State<ScreensaverSlide>
     with SingleTickerProviderStateMixin {
   late final AnimationController _kenBurns;
+  late final _zoom = Tween<double>(
+    begin: 1.0,
+    end: ScreensaverSlide.kenBurnsScale,
+  ).animate(_kenBurns);
   bool _reportedFailure = false;
 
   /// The error builder runs during build and the log notifies its listeners
@@ -293,73 +322,51 @@ class _ScreensaverSlideState extends State<ScreensaverSlide>
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ScaleTransition(
-          scale: Tween<double>(
-            begin: 1.0,
-            end: ScreensaverSlide.kenBurnsScale,
-          ).animate(_kenBurns),
-          child: OfflineAwareImage(
-            imageUrl: widget.item.backdropUrl,
-            fit: BoxFit.cover,
-            fadeInDuration: Duration.zero,
-            // The zoom ends at kenBurnsScale, so decode for that size or the
-            // last seconds of every slide paint an upscaled frame.
-            sourceAspectRatio: 16 / 9,
-            decodeScale: ScreensaverSlide.kenBurnsScale,
-            placeholder: (_, _) => const ColoredBox(color: Colors.black),
-            errorWidget: (_, url, error) {
-              _reportFailure(url, error);
-              return const ColoredBox(color: Colors.black);
-            },
-          ),
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              radius: 1.2,
-              colors: [Color(0x33000000), Color(0xB3000000)],
-            ),
-          ),
-        ),
-        Align(
-          alignment: Alignment.bottomLeft,
-          child: Padding(
-            padding: const EdgeInsets.all(56),
-            child: widget.item.logoUrl != null
-                ? OfflineAwareImage(
-                    imageUrl: widget.item.logoUrl!,
-                    width: 400,
-                    height: 120,
-                    fit: BoxFit.contain,
-                    alignment: Alignment.bottomLeft,
-                    placeholder: (_, _) => const SizedBox.shrink(),
-                    errorWidget: (_, _, _) => _SlideTitle(widget.item.name),
-                  )
-                : _SlideTitle(widget.item.name),
-          ),
-        ),
-      ],
+    return SizedBox.expand(
+      child: OfflineAwareImage(
+        imageUrl: widget.url,
+        fit: BoxFit.cover,
+        // The zoom ends at kenBurnsScale, so decode for that size or the
+        // last seconds of every slide paint an upscaled frame.
+        sourceAspectRatio: 16 / 9,
+        decodeScale: ScreensaverSlide.kenBurnsScale,
+        zoom: _zoom,
+        placeholder: (_, _) => const ColoredBox(color: Colors.black),
+        errorWidget: (_, url, error) {
+          _reportFailure(url, error);
+          return const ColoredBox(color: Colors.black);
+        },
+      ),
     );
   }
 }
 
+/// A slide's logo, or its name without one.
 class _SlideTitle extends StatelessWidget {
-  const _SlideTitle(this.name);
+  const _SlideTitle({super.key, required this.item});
 
-  final String name;
+  final ScreensaverItem item;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      name,
+    final name = Text(
+      item.name,
       style: const TextStyle(
         color: Colors.white,
         fontSize: 36,
         fontWeight: FontWeight.w600,
       ),
+    );
+    final logoUrl = item.logoUrl;
+    if (logoUrl == null) return name;
+    return OfflineAwareImage(
+      imageUrl: logoUrl,
+      width: 400,
+      height: 120,
+      fit: BoxFit.contain,
+      alignment: Alignment.bottomLeft,
+      placeholder: (_, _) => const SizedBox.shrink(),
+      errorWidget: (_, _, _) => name,
     );
   }
 }

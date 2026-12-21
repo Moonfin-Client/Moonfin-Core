@@ -24,6 +24,7 @@ import '../../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../detail_layout_metrics.dart';
 import '../../item_detail_screen.dart';
+import '../../open_season_page.dart';
 import '../discovery/nouveau_discovery_rail.dart';
 import '../shared/nouveau_landscape_media_card.dart';
 import '../shared/nouveau_poster_card.dart';
@@ -992,6 +993,8 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
                   onSeasonActivated: (seasonNumber) {
                     _selectSeason(seasonNumber, episodes, layout);
                   },
+                  onSeasonOpened: () =>
+                      openSeasonPage(context, _vm, selectedSeasonNumber),
                 ),
                 SizedBox(height: selectorToEpisodes),
               ],

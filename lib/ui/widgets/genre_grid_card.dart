@@ -47,7 +47,9 @@ class GenreGridCard extends StatefulWidget {
   final GenreCardData genre;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
-  final ValueChanged<bool>? onHover;
+
+  /// Called when the mouse or the focus reaches the card.
+  final VoidCallback? onHighlight;
   final bool centerTitle;
   final Color? focusColor;
   final bool cardFocusExpansion;
@@ -57,7 +59,7 @@ class GenreGridCard extends StatefulWidget {
     required this.genre,
     required this.onTap,
     this.onLongPress,
-    this.onHover,
+    this.onHighlight,
     this.centerTitle = false,
     this.focusColor,
     this.cardFocusExpansion = true,
@@ -102,14 +104,14 @@ class _GenreGridCardState extends State<GenreGridCard> with FocusStateMixin {
       cursor: SystemMouseCursors.click,
       onEnter: (_) {
         setHovered(true);
-        widget.onHover?.call(true);
+        widget.onHighlight?.call();
       },
-      onExit: (_) {
-        setHovered(false);
-        widget.onHover?.call(false);
-      },
+      onExit: (_) => setHovered(false),
       child: Focus(
-        onFocusChange: (focused) => setFocused(focused),
+        onFocusChange: (focused) {
+          setFocused(focused);
+          if (focused) widget.onHighlight?.call();
+        },
         onKeyEvent: (_, event) {
           if (widget.onLongPress != null) {
             final handlerResult = _selectKeyHandler.handleKeyEvent(

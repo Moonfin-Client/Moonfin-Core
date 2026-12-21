@@ -80,6 +80,7 @@ class _HeaderSection extends StatelessWidget {
     final item = viewModel.item!;
     final imageApi = viewModel.imageApi;
     final isEpisode = item.type == 'Episode';
+    final episodeCode = item.seasonEpisodeLabel(AppLocalizations.of(context));
     final useDesktopLayout = _useDesktopDetailLayout(context);
     final isMobile = !useDesktopLayout;
     final mediaType = item.rawData['MediaType'] as String?;
@@ -125,7 +126,7 @@ class _HeaderSection extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (item.parentIndexNumber != null && item.indexNumber != null)
+                if (episodeCode != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -136,7 +137,7 @@ class _HeaderSection extends StatelessWidget {
                       borderRadius: AppRadius.circular(12),
                     ),
                     child: Text(
-                      'S${item.parentIndexNumber}E${item.indexNumber}',
+                      episodeCode,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontWeight: FontWeight.w600,

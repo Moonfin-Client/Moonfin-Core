@@ -10,7 +10,7 @@ import 'poster_badge_flags.dart';
 /// The labels the admin's rules put in one corner of an item's poster, stacked away
 /// from the corner. Draws nothing until they arrive, and nothing at all for an item
 /// without any there.
-class PosterBadges extends StatefulWidget {
+class PosterBadges extends StatelessWidget {
   final String itemId;
 
   /// Scales with the surrounding card so the pills do not dominate on TV.
@@ -30,10 +30,67 @@ class PosterBadges extends StatefulWidget {
   });
 
   @override
-  State<PosterBadges> createState() => _PosterBadgesState();
+  Widget build(BuildContext context) => _PosterBadgesLoader(
+    itemId: itemId,
+    builder: (badges) {
+      final column = _cornerColumn(badges, corner, scale);
+      return column == null
+          ? const SizedBox.shrink()
+          : Padding(padding: padding, child: column);
+    },
+  );
 }
 
-class _PosterBadgesState extends State<PosterBadges> {
+/// Null when the corner has nothing to draw.
+Widget? _cornerColumn(
+  List<PosterBadge> badges,
+  PosterBadgeCorner corner,
+  double scale,
+) {
+  // The admin orders the rules, so the first ones win the corner.
+  final shown = badges
+      // A label with no text and an icon this app doesnt know would be an
+      // empty pill, from a server newer than the app.
+      .where((badge) => badge.corner == corner && PosterBadgePill.canDraw(badge))
+      .take(GetIt.instance<PosterBadgeRepository>().maxPerCorner)
+      .toList();
+  if (shown.isEmpty) return null;
+
+  final right =
+      corner == PosterBadgeCorner.topRight ||
+      corner == PosterBadgeCorner.bottomRight;
+  final bottom =
+      corner == PosterBadgeCorner.bottomLeft ||
+      corner == PosterBadgeCorner.bottomRight;
+
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: right
+        ? CrossAxisAlignment.end
+        : CrossAxisAlignment.start,
+    // A bottom corner stacks upwards, so the first label sits in the corner.
+    verticalDirection: bottom ? VerticalDirection.up : VerticalDirection.down,
+    children: [
+      for (var i = 0; i < shown.length; i++) ...[
+        if (i > 0) SizedBox(height: 4 * scale),
+        PosterBadgePill(badge: shown[i], scale: scale),
+      ],
+    ],
+  );
+}
+
+/// Looks an item's labels up and hands them to [builder] once it has any.
+class _PosterBadgesLoader extends StatefulWidget {
+  final String itemId;
+  final Widget Function(List<PosterBadge> badges) builder;
+
+  const _PosterBadgesLoader({required this.itemId, required this.builder});
+
+  @override
+  State<_PosterBadgesLoader> createState() => _PosterBadgesLoaderState();
+}
+
+class _PosterBadgesLoaderState extends State<_PosterBadgesLoader> {
   List<PosterBadge> _badges = const [];
 
   /// Asked from build rather than initState, so a card drawn while labels were off
@@ -47,13 +104,13 @@ class _PosterBadgesState extends State<PosterBadges> {
     super.initState();
     if (GetIt.instance.isRegistered<PosterBadgeRepository>()) {
       _repository = GetIt.instance<PosterBadgeRepository>()
-        ..rulesChanged.addListener(_onRulesChanged);
+        ..rulesListeners.add(_onRulesChanged);
     }
   }
 
   @override
   void dispose() {
-    _repository?.rulesChanged.removeListener(_onRulesChanged);
+    _repository?.rulesListeners.remove(_onRulesChanged);
     super.dispose();
   }
 
@@ -64,7 +121,7 @@ class _PosterBadgesState extends State<PosterBadges> {
   }
 
   @override
-  void didUpdateWidget(PosterBadges oldWidget) {
+  void didUpdateWidget(_PosterBadgesLoader oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Cards are recycled while scrolling, so a new item in the same slot has to drop the
     // previous item's badges.
@@ -114,41 +171,7 @@ class _PosterBadgesState extends State<PosterBadges> {
     }
 
     if (_badges.isEmpty) return const SizedBox.shrink();
-
-    final corner = widget.corner;
-    // The admin orders the rules, so the first ones win the corner.
-    final shown = _badges
-        // A label with no text and an icon this app doesnt know would be an
-        // empty pill, from a server newer than the app.
-        .where((badge) => badge.corner == corner && PosterBadgePill.canDraw(badge))
-        .take(GetIt.instance<PosterBadgeRepository>().maxPerCorner)
-        .toList();
-    if (shown.isEmpty) return const SizedBox.shrink();
-
-    final right =
-        corner == PosterBadgeCorner.topRight ||
-        corner == PosterBadgeCorner.bottomRight;
-    final bottom =
-        corner == PosterBadgeCorner.bottomLeft ||
-        corner == PosterBadgeCorner.bottomRight;
-
-    return Padding(
-      padding: widget.padding,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: right
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start,
-        // A bottom corner stacks upwards, so the first label sits in the corner.
-        verticalDirection: bottom ? VerticalDirection.up : VerticalDirection.down,
-        children: [
-          for (var i = 0; i < shown.length; i++) ...[
-            if (i > 0) SizedBox(height: 4 * widget.scale),
-            PosterBadgePill(badge: shown[i], scale: widget.scale),
-          ],
-        ],
-      ),
-    );
+    return widget.builder(_badges);
   }
 }
 
@@ -175,29 +198,25 @@ class PosterBadgeCorners extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Stack(
-        children: [
-          Positioned(
-            top: top,
-            left: 6,
-            right: 6,
-            child: PosterBadges(
-              itemId: itemId,
-              scale: scale,
-              corner: PosterBadgeCorner.topRight,
-            ),
-          ),
-          for (final corner in const [
-            PosterBadgeCorner.bottomLeft,
-            PosterBadgeCorner.bottomRight,
-          ])
-            Positioned(
-              bottom: bottom,
-              left: 6,
-              right: 6,
-              child: PosterBadges(itemId: itemId, scale: scale, corner: corner),
-            ),
-        ],
+      child: _PosterBadgesLoader(
+        itemId: itemId,
+        builder: (badges) => Stack(
+          children: [
+            for (final corner in const [
+              PosterBadgeCorner.topRight,
+              PosterBadgeCorner.bottomLeft,
+              PosterBadgeCorner.bottomRight,
+            ])
+              if (_cornerColumn(badges, corner, scale) case final column?)
+                Positioned(
+                  top: corner == PosterBadgeCorner.topRight ? top : null,
+                  bottom: corner == PosterBadgeCorner.topRight ? null : bottom,
+                  left: 6,
+                  right: 6,
+                  child: column,
+                ),
+          ],
+        ),
       ),
     );
   }

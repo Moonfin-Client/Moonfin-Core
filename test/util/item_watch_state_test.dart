@@ -166,4 +166,12 @@ void main() {
       expect(latestRewatch([ep('a'), ep('b', position: 12000000000)]), isNull);
     });
   });
+
+  test('a progress bar shows only part way through', () {
+    expect(showsProgressBar(null), isFalse);
+    expect(showsProgressBar(0), isFalse);
+    expect(showsProgressBar(0.5), isTrue);
+    expect(showsProgressBar(99.5), isTrue);
+    expect(showsProgressBar(100), isFalse);
+  });
 }

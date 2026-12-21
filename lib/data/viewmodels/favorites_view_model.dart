@@ -16,13 +16,13 @@ import '../services/seerr/seerr_api_models.dart';
 import '../services/user_data_sync.dart';
 import '../utils/blocked_ratings.dart';
 import '../utils/bounded_concurrency.dart';
+import 'focused_item_notifier.dart';
 
 enum FavoritesState { loading, ready, error }
 
 class FavoritesViewModel extends ChangeNotifier {
   final MediaServerClient _client;
   final UserPreferences _prefs;
-  final MdbListRepository _mdbListRepository;
 
   static const _rowLimit = 30;
   static const _prefKey = 'favorites';
@@ -69,11 +69,7 @@ class FavoritesViewModel extends ChangeNotifier {
   bool _isNetworkError = false;
   bool get isNetworkError => _isNetworkError;
 
-  AggregatedItem? _focusedItem;
-  AggregatedItem? get focusedItem => _focusedItem;
-
-  Map<String, double> _focusedRatings = const {};
-  Map<String, double> get focusedRatings => _focusedRatings;
+  final FocusedItemNotifier focused;
 
   ImageApi get imageApi => _client.imageApi;
 
@@ -118,7 +114,7 @@ class FavoritesViewModel extends ChangeNotifier {
     required MdbListRepository mdbListRepository,
   }) : _client = client,
        _prefs = prefs,
-       _mdbListRepository = mdbListRepository {
+       focused = FocusedItemNotifier(prefs, mdbListRepository) {
     _sortBy = _prefs.get(UserPreferences.librarySortBy(_prefKey));
     _sortDirection = _prefs.get(UserPreferences.librarySortDirection(_prefKey));
     _imageType = _prefs.get(UserPreferences.libraryImageType(_prefKey));
@@ -159,14 +155,8 @@ class FavoritesViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     userDataSync.removeListener(_onUserDataChanged);
+    focused.dispose();
     super.dispose();
-  }
-
-  void setFocusedItem(AggregatedItem? item) {
-    _focusedItem = item;
-    _focusedRatings = const {};
-    notifyListeners();
-    if (item != null) _loadFocusedRatings(item);
   }
 
   Future<void> setViewStyle(FavoritesViewStyle value) async {
@@ -174,18 +164,6 @@ class FavoritesViewModel extends ChangeNotifier {
     _viewStyle = value;
     await _prefs.set(UserPreferences.favoritesViewStyle, value);
     await load();
-  }
-
-  Future<void> _loadFocusedRatings(AggregatedItem item) async {
-    if (!_prefs.get(UserPreferences.enableAdditionalRatings)) return;
-    final ratings = await _mdbListRepository.getRatingsForItem(
-      item,
-      episodeRatingsEnabled: _prefs.canFetchEpisodeRatings,
-    );
-    if (ratings != null && ratings.isNotEmpty && _focusedItem?.id == item.id) {
-      _focusedRatings = ratings;
-      notifyListeners();
-    }
   }
 
   Future<void> load() => traceAsync('mf.favorites.load', _load);
@@ -256,8 +234,7 @@ class FavoritesViewModel extends ChangeNotifier {
           fields: _browseFields,
         );
       } on DioException catch (e) {
-        final statusCode = e.response?.statusCode ?? 0;
-        if (statusCode < 500) rethrow;
+        if (!worthLighterRetry(e)) rethrow;
         final fallbackSort = sortValue.toLowerCase().contains('isfolder')
             ? 'SortName'
             : sortValue;
@@ -550,8 +527,7 @@ class FavoritesViewModel extends ChangeNotifier {
         fields: _browseFields,
       );
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      if (statusCode < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
       final fallbackSort = sortValue.toLowerCase().contains('isfolder')
           ? 'SortName'
           : sortValue;

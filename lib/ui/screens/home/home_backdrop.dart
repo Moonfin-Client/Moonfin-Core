@@ -65,10 +65,14 @@ class HomeBackdrop extends StatelessWidget {
     );
   }
 
+  // Glass has a see-through background, which would leave the image's edge
+  // showing as a line.
+  Color get _cover => AppColorScheme.background.withValues(alpha: 1);
+
   // Eased stops, so the image melts into the background rather than ending
   // on a visible line.
   Widget _fade(Alignment start, Alignment end) {
-    final fade = AppColorScheme.background;
+    final fade = _cover;
     return BakedGradient(
       gradient: LinearGradient(
         begin: start,
@@ -94,7 +98,12 @@ class HomeBackdrop extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            backdrop,
+            // Held back from the two faded edges, where it would show past the
+            // fade as a faint line.
+            Padding(
+              padding: const EdgeInsets.only(left: 2, bottom: 2),
+              child: backdrop,
+            ),
             _fade(Alignment.centerLeft, Alignment.centerRight),
             _fade(Alignment.bottomCenter, Alignment.topCenter),
           ],
@@ -114,7 +123,7 @@ class HomeBackdrop extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(child: _fade(Alignment.bottomCenter, Alignment.topCenter)),
-            Expanded(child: ColoredBox(color: AppColorScheme.background)),
+            Expanded(child: ColoredBox(color: _cover)),
           ],
         ),
       ],

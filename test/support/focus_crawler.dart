@@ -60,6 +60,9 @@ Widget tvAppBuilder(BuildContext context, Widget? child) => TvUiScale(
 /// Lets focus moves, their scrolls and any lazily built rows land, without
 /// waiting on animations that never settle.
 Future<void> settleFocus(WidgetTester tester) async {
+  // A reveal scheduled after layout starts its ticker on the following
+  // frame. Give it that first tick before advancing the animation clock.
+  await tester.pump();
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 350));
   await tester.pump();

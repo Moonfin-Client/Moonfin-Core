@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -6,6 +10,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/media_bar_slide_item.dart';
 import 'package:moonfin/data/models/media_bar_state.dart';
+import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/services/background_service.dart';
 import 'package:moonfin/data/viewmodels/media_bar_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -17,7 +22,11 @@ import 'package:moonfin/util/platform_detection.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/artwork_fixture.dart';
+
 class _Backdrops extends Mock implements BackgroundService {}
+
+class _Mutations extends Mock implements ItemMutationRepository {}
 
 class _ViewModel extends ChangeNotifier implements MediaBarViewModel {
   static const _items = [
@@ -26,11 +35,16 @@ class _ViewModel extends ChangeNotifier implements MediaBarViewModel {
     MediaBarSlideItem(itemId: 'c', serverId: 's', title: 'C', year: 2022),
   ];
 
-  @override
-  List<MediaBarSlideItem> get items => _items;
+  List<MediaBarSlideItem> slides = _items;
+  bool labelsOnly = false;
 
   @override
-  MediaBarState get state => const MediaBarReady(_items);
+  List<MediaBarSlideItem> get items => slides;
+
+  @override
+  MediaBarState get state => MediaBarReady(slides, labelsOnly: labelsOnly);
+
+  void loaded() => notifyListeners();
 
   @override
   Map<String, double> ratingsFor(String itemId) => const {};
@@ -244,6 +258,132 @@ void main() {
       }
       expect(toNav, 1, reason: 'Favorite, Play, Info, then the nav');
       expect(slide(), 1, reason: 'the slide stays put');
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('a refresh takes the hearts from the fresh slides', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final mutations = _Mutations();
+      when(
+        () =>
+            mutations.setFavorite(any(), isFavorite: any(named: 'isFavorite')),
+      ).thenAnswer((_) async {});
+      GetIt.instance.registerSingleton<ItemMutationRepository>(mutations);
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      final viewModel = _ViewModel();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: const [Locale('en')],
+          home: Scaffold(
+            body: MediaBar(
+              viewModel: viewModel,
+              prefs: prefs,
+              height: 1080,
+              focusNode: focus,
+            ),
+          ),
+        ),
+      );
+      viewModel.loaded();
+      focus.requestFocus();
+      await tester.pump();
+
+      bool hearted() =>
+          tester.widget<MakdButtons>(find.byType(MakdButtons)).isFavorite;
+      for (final key in [
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.select,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+      }
+      expect(hearted(), isTrue);
+
+      // New release labels landing on the same slides keep the heart.
+      viewModel
+        ..slides = List.of(_ViewModel._items)
+        ..labelsOnly = true
+        ..loaded();
+      await tester.pump();
+      expect(hearted(), isTrue);
+
+      // Unfavorited on its detail page, then Home refreshed in place.
+      viewModel
+        ..slides = List.of(_ViewModel._items)
+        ..labelsOnly = false
+        ..loaded();
+      await tester.pump();
+      expect(hearted(), isFalse);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('a slide zooms without a layer of its own to shake', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      CachedNetworkImageProvider.defaultCacheManager = FakeArtworkCacheManager(
+        File('assets/images/logo_and_text.png'),
+      );
+      addTearDown(PaintingBinding.instance.imageCache.clear);
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      Finder inSlide(Finder finder) =>
+          find.descendant(of: find.byType(MakdSlideIn), matching: finder);
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: const [Locale('en')],
+            home: Scaffold(
+              body: MediaBar(
+                viewModel: _ViewModel()
+                  ..slides = const [
+                    MediaBarSlideItem(
+                      itemId: 'a',
+                      serverId: 's',
+                      title: 'A',
+                      backdropUrl: 'http://server/backdrop',
+                    ),
+                  ],
+                prefs: prefs,
+                height: 1080,
+                focusNode: focus,
+              ),
+            ),
+          ),
+        );
+        final art = inSlide(
+          find.byWidgetPredicate(
+            (widget) => widget is RawImage && widget.image != null,
+          ),
+        );
+        for (var i = 0; i < 100 && !tester.any(art); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+        }
+        expect(art, findsWidgets);
+      });
+      await tester.pump(const Duration(seconds: 6));
+
+      final zoom = tester.widget<ScaleTransition>(
+        inSlide(find.byType(ScaleTransition)),
+      );
+      expect(zoom.scale.value, closeTo(1.07, 0.02));
+      // The one at the root scales to the screen's pixels.
+      expect(tester.layers.whereType<TransformLayer>(), hasLength(1));
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 2));

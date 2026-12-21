@@ -17,6 +17,10 @@ enum HdrOutputStatus {
   /// [VideoRenderer.inApp] keeps every title on the texture.
   disabledByPreference,
 
+  /// [VideoRenderer.nativeHdrOnly] on a compositor that can't take HDR: the
+  /// title stays on the texture, which shows the same SDR picture.
+  noHdrOutput,
+
   /// The window could not be created, or mpv would not take it. Sticky for
   /// the session, and the texture path carries on.
   failed;
@@ -166,6 +170,10 @@ class HdrOutputController {
       status.value = renderer == VideoRenderer.inApp
           ? HdrOutputStatus.disabledByPreference
           : HdrOutputStatus.contentIsSdr;
+      return null;
+    }
+    if (renderer == VideoRenderer.nativeHdrOnly && !await window.carriesHdr()) {
+      status.value = HdrOutputStatus.noHdrOutput;
       return null;
     }
 

@@ -8,6 +8,7 @@ import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../util/focus/dpad_keys.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
+import '../../../../../util/episode_labels.dart';
 import '../../../../widgets/media_badge.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/poster_badges.dart';
@@ -405,7 +406,7 @@ class NouveauLandscapeMediaCardState
                         ),
                       ),
                       child: Text(
-                        l10n.episodeLabel(item.indexNumber!).toUpperCase(),
+                        item.episodeLabel(l10n)!.toUpperCase(),
                         style: textTheme.labelSmall?.copyWith(
                           color: foreground.withValues(alpha: 0.88),
                           fontWeight: FontWeight.w600,

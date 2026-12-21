@@ -14,6 +14,9 @@ class NouveauSegmentedSelector<T> extends StatefulWidget {
   final String Function(T value) labelBuilder;
   final Widget? Function(T value)? leadingBuilder;
   final ValueChanged<T> onValueActivated;
+
+  /// Select or a tap on the segment that's already selected.
+  final VoidCallback? onSelectedActivated;
   final bool Function()? onNavigateUp;
   final bool Function()? onNavigateDown;
   final bool allowLeftEdgeExit;
@@ -28,6 +31,7 @@ class NouveauSegmentedSelector<T> extends StatefulWidget {
     required this.selectedValue,
     required this.labelBuilder,
     required this.onValueActivated,
+    this.onSelectedActivated,
     this.leadingBuilder,
     this.onNavigateUp,
     this.onNavigateDown,
@@ -107,6 +111,8 @@ class NouveauSegmentedSelectorState<T>
 
     if (value != widget.selectedValue) {
       widget.onValueActivated(value);
+    } else {
+      widget.onSelectedActivated?.call();
     }
   }
 

@@ -48,6 +48,7 @@ class AppColorScheme {
   static Color get surface => ThemeRegistry.active.colors.surface;
   static Color get onSurface => ThemeRegistry.active.colors.onSurface;
   static Color get surfaceVariant => ThemeRegistry.active.colors.surfaceVariant;
+  static Color get card => ThemeRegistry.active.colors.card;
   static Color get scrim => ThemeRegistry.active.colors.scrim;
 
   // Accent

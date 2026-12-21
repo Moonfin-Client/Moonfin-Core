@@ -19,6 +19,18 @@ const _premiere = DetailScreenStyle.premiere;
 const _frost = DetailScreenStyle.frost;
 const _marquee = DetailScreenStyle.marquee;
 
+const _allPageStyles = {
+  _classic,
+  _modern,
+  _spotlight,
+  _nouveau,
+  _minimalist,
+  _stage,
+  _premiere,
+  _frost,
+  _marquee,
+};
+
 /// Where a [DetailSection] sits on the settings screen.
 enum DetailSectionGroup { header, sections, seerr, person, collection, other }
 
@@ -40,17 +52,12 @@ enum DetailSection {
     _premiere,
     _marquee,
   }),
-  tagline('tagline', Icons.format_quote, DetailSectionGroup.header, {
-    _classic,
-    _modern,
-    _spotlight,
-    _nouveau,
-    _minimalist,
-    _stage,
-    _premiere,
-    _frost,
-    _marquee,
-  }),
+  tagline(
+    'tagline',
+    Icons.format_quote,
+    DetailSectionGroup.header,
+    _allPageStyles,
+  ),
   poster('poster', Icons.image_outlined, DetailSectionGroup.header, {_classic}),
   versionBadge(
     'versionBadge',
@@ -103,22 +110,17 @@ enum DetailSection {
     _frost,
     _marquee,
   }),
-  extras('extras', Icons.video_library_outlined, DetailSectionGroup.sections, {
-    _classic,
-    _modern,
-    _spotlight,
-    _nouveau,
-    _minimalist,
-    _stage,
-    _premiere,
-    _frost,
-    _marquee,
-  }),
+  extras(
+    'extras',
+    Icons.video_library_outlined,
+    DetailSectionGroup.sections,
+    _allPageStyles,
+  ),
   collections(
     'collections',
     Icons.collections_bookmark_outlined,
     DetailSectionGroup.sections,
-    {_classic, _modern, _spotlight, _nouveau, _stage, _premiere, _marquee},
+    _allPageStyles,
   ),
   moreLikeThis(
     'moreLikeThis',
@@ -139,13 +141,13 @@ enum DetailSection {
     'reviews',
     Icons.rate_review_outlined,
     DetailSectionGroup.sections,
-    {_classic, _modern, _spotlight, _nouveau, _marquee},
+    {_classic, _modern, _spotlight, _nouveau, _marquee, _stage},
   ),
   moreEpisodes(
     'moreEpisodes',
     Icons.view_list_outlined,
     DetailSectionGroup.sections,
-    {_classic, _modern, _spotlight, _stage, _premiere, _frost},
+    {_classic, _modern, _spotlight, _minimalist, _stage, _premiere, _frost},
   ),
   mediaInfo('mediaInfo', Icons.info_outline, DetailSectionGroup.sections, {
     _modern,
@@ -266,13 +268,13 @@ enum DetailSection {
     'guestAppearances',
     Icons.person_add_alt_outlined,
     DetailSectionGroup.person,
-    {_classic, _nouveau, _marquee},
+    {_classic, _modern, _nouveau, _marquee},
   ),
   musicVideos(
     'musicVideos',
     Icons.music_video_outlined,
     DetailSectionGroup.person,
-    {_classic, _nouveau, _marquee},
+    {_classic, _modern, _nouveau, _marquee},
   ),
   playlistOrder(
     'playlistOrder',
@@ -296,29 +298,27 @@ enum DetailSection {
   /// The styles that draw this section themselves.
   final Set<DetailScreenStyle> styles;
 
-  /// Whether picking [style] can put this section on screen. Minimalist only
-  /// draws video and collection pages and hands every other page to
-  /// Spotlight, so it also shows whatever Spotlight does on those. Stage,
-  /// Premiere and Frost hand people to Modern the same way, and Quick Look's
-  /// full page is Modern.
-  bool isAvailableIn(DetailScreenStyle style) =>
-      styles.contains(style) ||
-      (style == DetailScreenStyle.minimalist &&
-          this != DetailSection.playlistOrder &&
-          this != DetailSection.seerrCollection &&
-          styles.contains(DetailScreenStyle.spotlight)) ||
-      (style == DetailScreenStyle.quickLook &&
-          styles.contains(DetailScreenStyle.modern)) ||
-      ((style == DetailScreenStyle.stage ||
-              style == DetailScreenStyle.premiere ||
-              style == DetailScreenStyle.frost) &&
-          _drawnByModern &&
-          styles.contains(DetailScreenStyle.modern));
-
-  bool get _drawnByModern =>
+  bool get isPersonSection =>
       group == DetailSectionGroup.person ||
       this == DetailSection.seerrPersonAppearances ||
       this == DetailSection.seerrPersonCrew;
+
+  /// Includes sections on pages that another style draws.
+  bool isAvailableIn(DetailScreenStyle style) {
+    if (styles.contains(style)) return true;
+    return switch (style) {
+      _minimalist =>
+        styles.contains(_spotlight) &&
+            this != playlistOrder &&
+            this != reviews &&
+            (group != DetailSectionGroup.seerr || isPersonSection),
+      _stage || _premiere || _frost =>
+        styles.contains(_modern) &&
+            (isPersonSection || this == mediaInfo || this == logo),
+      DetailScreenStyle.quickLook => styles.contains(_modern),
+      _ => false,
+    };
+  }
 
   /// Whether this device and server can show it at all. A TV has no browser
   /// to open a person's links in, and reviews need a plugin that serves them.

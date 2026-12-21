@@ -20,6 +20,7 @@ class AppleTvQueueSnapshot {
     this.nextTitle = '',
     this.nextEpisodeInfo = '',
     this.nextImageUrl = '',
+    this.knowsNextAirDate = false,
   });
 
   final int currentIndex;
@@ -33,6 +34,9 @@ class AppleTvQueueSnapshot {
   final String nextTitle;
   final String nextEpisodeInfo;
   final String nextImageUrl;
+
+  /// Whether the host knows when the episode after this one airs.
+  final bool knowsNextAirDate;
 }
 
 /// Side effects the controller can request. The host wires these to the
@@ -43,6 +47,14 @@ abstract class AppleTvPromptCommands {
     required String title,
     required String episodeInfo,
     required String imageUrl,
+    required bool isMinimal,
+    required String countdownStyle,
+    required int timeoutMs,
+  });
+
+  /// The same card for an episode with nothing after it in the queue, saying
+  /// when the next one airs.
+  Future<void> showNextAirDate({
     required bool isMinimal,
     required String countdownStyle,
     required int timeoutMs,
@@ -132,35 +144,29 @@ class AppleTvPlaybackPromptController {
   }
 
   void _checkNextUp(Duration position, Duration duration) {
-    if (!_shouldShowNextUp()) return;
-
-    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     if (duration <= Duration.zero) return;
 
-    final remaining = duration - position;
+    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
     final threshold = behavior == NextUpBehavior.extended
         ? const Duration(seconds: 1)
         : const Duration(milliseconds: 500);
+    if (duration - position > threshold) return;
 
-    final activeSegment = _segmentService()?.activeSegment;
-    final inOutro = activeSegment?.type == MediaSegmentType.outro;
-    if (inOutro && remaining > threshold) {
-      return;
-    }
-
-    if (remaining <= threshold) {
+    if (_shouldShowNextUp()) {
       _presentNextUp();
+    } else if (_shouldShowNextAirDate()) {
+      _presentNextAirDate();
     }
   }
 
+  bool get _mayShowCard =>
+      !_areSeekPromptsSuppressed() &&
+      _prefs.get(UserPreferences.nextUpBehavior) != NextUpBehavior.disabled &&
+      !_nextUpDismissed &&
+      !_showNextUp;
+
   bool _shouldShowNextUp() {
-    final behavior = _prefs.get(UserPreferences.nextUpBehavior);
-    if (_areSeekPromptsSuppressed() ||
-        behavior == NextUpBehavior.disabled ||
-        _nextUpDismissed ||
-        _showNextUp) {
-      return false;
-    }
+    if (!_mayShowCard) return false;
 
     final snapshot = _queueSnapshot();
     if (snapshot.currentIsPreroll) {
@@ -168,6 +174,38 @@ class AppleTvPlaybackPromptController {
     }
 
     return _hasDistinctNext(snapshot);
+  }
+
+  bool _shouldShowNextAirDate() {
+    if (!_mayShowCard) return false;
+    final snapshot = _queueSnapshot();
+    return snapshot.knowsNextAirDate && !_hasDistinctNext(snapshot);
+  }
+
+  void _presentNextAirDate() {
+    final timeoutMs = _prefs.get(UserPreferences.nextUpTimeout);
+    _openCard(timeoutMs, onTimeout: handleNextUpCancel);
+    unawaited(
+      _commands.showNextAirDate(
+        isMinimal:
+            _prefs.get(UserPreferences.nextUpBehavior) ==
+            NextUpBehavior.minimal,
+        countdownStyle: _prefs.get(UserPreferences.mediaSegmentCountdown).name,
+        timeoutMs: timeoutMs,
+      ),
+    );
+  }
+
+  /// Holds the player on the last frame, so the card isn't closed with it.
+  void _openCard(int timeoutMs, {required void Function() onTimeout}) {
+    _commands.setSuppressAutoNext(true);
+    _showNextUp = true;
+    _clearSkipSegment();
+    _nextUpTimer?.cancel();
+    if (timeoutMs <= 0) return;
+    _nextUpTimer = Timer(Duration(milliseconds: timeoutMs), () {
+      if (!_disposed && _showNextUp) onTimeout();
+    });
   }
 
   bool _hasDistinctNext(AppleTvQueueSnapshot snapshot) {
@@ -208,9 +246,16 @@ class AppleTvPlaybackPromptController {
     final isMinimal = behavior == NextUpBehavior.minimal;
     final timeoutMs = _prefs.get(UserPreferences.nextUpTimeout);
 
-    _commands.setSuppressAutoNext(true);
-    _showNextUp = true;
-    _clearSkipSegment();
+    _openCard(
+      timeoutMs,
+      onTimeout: () {
+        if (_prefs.get(UserPreferences.autoplayNextEpisode)) {
+          unawaited(handleNextUpPlay());
+        } else {
+          handleNextUpCancel();
+        }
+      },
+    );
     unawaited(
       _commands.showNextUp(
         title: snapshot.nextTitle,
@@ -221,18 +266,6 @@ class AppleTvPlaybackPromptController {
         timeoutMs: timeoutMs,
       ),
     );
-
-    _nextUpTimer?.cancel();
-    if (timeoutMs > 0) {
-      _nextUpTimer = Timer(Duration(milliseconds: timeoutMs), () {
-        if (_disposed || !_showNextUp) return;
-        if (_prefs.get(UserPreferences.autoplayNextEpisode)) {
-          unawaited(handleNextUpPlay());
-        } else {
-          handleNextUpCancel();
-        }
-      });
-    }
   }
 
   Future<void> handleNextUpPlay() async {
@@ -256,6 +289,11 @@ class AppleTvPlaybackPromptController {
 
   void handleNextUpDismiss() {
     if (_disposed) return;
+    // The episode has ended, so there's nothing to go back to.
+    if (_showNextUp && !_hasDistinctNext(_queueSnapshot())) {
+      handleNextUpCancel();
+      return;
+    }
     _commands.setSuppressAutoNext(false);
     _nextUpTimer?.cancel();
     _showNextUp = false;

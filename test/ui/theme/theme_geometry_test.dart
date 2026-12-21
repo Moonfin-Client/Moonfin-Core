@@ -39,11 +39,15 @@ class _Before {
   /// The RGB the detail scrims take now. Only Moonfin's is the old black.
   final int scrimRgb;
 
+  /// A focused card draws the theme's focus glow.
+  final bool glow;
+
   const _Before({
     this.clearBars = false,
     this.glassLook = false,
     this.edge = false,
     required this.scrimRgb,
+    this.glow = false,
   });
 }
 
@@ -58,8 +62,9 @@ const _before = {
     clearBars: true,
     glassLook: true,
     scrimRgb: 0x060810,
+    glow: true,
   ),
-  ThemeRegistry.eightbitHeroId: _Before(scrimRgb: 0x1A1C2C),
+  ThemeRegistry.eightbitHeroId: _Before(scrimRgb: 0x1A1C2C, glow: true),
 };
 
 /// A copy of built-in [base] as a store theme, changed by [edit].
@@ -271,7 +276,6 @@ Finder get _cardGlow => find.byWidgetPredicate((w) {
 
 Future<void> _pumpFocusedCard(
   WidgetTester tester, {
-  bool suppressFocusGlow = false,
   bool cardFocusExpansion = true,
 }) async {
   await tester.pumpWidget(
@@ -286,7 +290,6 @@ Future<void> _pumpFocusedCard(
             aspectRatio: 2 / 3,
             itemType: 'Movie',
             externalIsFocused: true,
-            suppressFocusGlow: suppressFocusGlow,
             cardFocusExpansion: cardFocusExpansion,
             onTap: () {},
           ),
@@ -328,18 +331,10 @@ void main() {
           math.max(3.0, ThemeRegistry.active.borders.focusBorder.width),
           3.0,
         );
-        expect(AppColorScheme.cardFocusGlow, isFalse);
+        expect(AppColorScheme.cardFocusGlow, before.glow);
 
-        // Rows suppress the glow and the rest draw what the theme has.
-        await _pumpFocusedCard(tester, suppressFocusGlow: true);
-        expect(_cardGlow, findsNothing);
         await _pumpFocusedCard(tester);
-        expect(
-          _cardGlow,
-          ThemeRegistry.active.borders.focusGlow.isEmpty
-              ? findsNothing
-              : findsOneWidget,
-        );
+        expect(_cardGlow, before.glow ? findsOneWidget : findsNothing);
       });
 
       testWidgets('$id top bar', (tester) async {
@@ -431,20 +426,21 @@ void main() {
       expect(_cardScale(tester), 1.0);
     });
 
-    testWidgets('card.focusEffect glow draws the glow even in rows', (
+    testWidgets('card.focusEffect alone picks whether a card glows', (
       tester,
     ) async {
-      _use(
-        _variant(ThemeRegistry.moonfinId, 'glow', (json) {
-          (json['borders'] as Map)['focusGlow'] = [
-            {'color': '#99FF0000', 'blurRadius': 8},
-          ];
-          json['card'] = {'focusEffect': 'glow'};
-        }),
-      );
-      expect(AppColorScheme.cardFocusGlow, isTrue);
-      await _pumpFocusedCard(tester, suppressFocusGlow: true);
-      expect(_cardGlow, findsOneWidget);
+      for (final effect in ['ring', 'glow']) {
+        _use(
+          _variant(ThemeRegistry.moonfinId, effect, (json) {
+            (json['borders'] as Map)['focusGlow'] = [
+              {'color': '#99FF0000', 'blurRadius': 8},
+            ];
+            json['card'] = {'focusEffect': effect};
+          }),
+        );
+        await _pumpFocusedCard(tester);
+        expect(_cardGlow, effect == 'glow' ? findsOneWidget : findsNothing);
+      }
     });
 
     for (final (surface, pillFill, railFill) in [
@@ -618,7 +614,7 @@ void main() {
     expect(MediaCard.focusScale, 1.05);
     expect(inkOnButtonActive(), Colors.white);
 
-    await _pumpFocusedCard(tester, suppressFocusGlow: true);
+    await _pumpFocusedCard(tester);
     expect(_cardGlow, findsOneWidget);
 
     await _pumpTvChrome(tester, prefs, NavbarPosition.top);

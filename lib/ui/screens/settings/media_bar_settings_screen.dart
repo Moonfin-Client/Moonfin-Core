@@ -6,9 +6,11 @@ import 'package:server_core/server_core.dart';
 
 import '../../../data/repositories/media_bar_repository.dart';
 import '../../../data/services/plugin_sync_service.dart';
+import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/device_performance.dart';
+import '../../../util/overlay_color_palette.dart';
 import '../../../util/platform_detection.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/settings/settings_section_header.dart';
@@ -18,7 +20,6 @@ import '../../widgets/settings/preference_binding.dart';
 import '../../widgets/settings/multi_select_dialog.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/settings/settings_panel.dart';
-import '../../widgets/settings/settings_preview_scope.dart';
 import 'home_sections_screen.dart';
 import 'ratings_config_screen.dart';
 import 'settings_app_bar.dart';
@@ -37,7 +38,6 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
   // UserPreferences reaches that scoped key. Writing straight to the store
   // lands on a bare key nothing else reads and startup drops.
   final _prefs = GetIt.instance<UserPreferences>();
-  static const _validAutoAdvanceIntervals = <int>{5000, 10000, 15000, 30000};
   static const _collectionFetchLimit = 200;
   bool _selectorOpen = false;
   late final PreferenceBinding<String> _mediaBarModeBinding;
@@ -53,10 +53,6 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
     final normalized = UserPreferences.normalizeMediaBarMode(current);
     if (current != normalized) {
       _prefs.set(UserPreferences.mediaBarMode, normalized);
-    }
-    final currentInterval = _prefs.get(UserPreferences.mediaBarIntervalMs);
-    if (!_validAutoAdvanceIntervals.contains(currentInterval)) {
-      _prefs.set(UserPreferences.mediaBarIntervalMs, 10000);
     }
   }
 
@@ -293,6 +289,22 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
     return l10n.itemsSelected(items.length);
   }
 
+  /// The picker's lengths, sorted with the stored one. A length synced from
+  /// another app that this list doesn't offer is kept as is.
+  Map<int, String> _intervalOptions(AppLocalizations l10n) {
+    final named = {
+      5000: l10n.fiveSeconds,
+      10000: l10n.tenSeconds,
+      15000: l10n.fifteenSeconds,
+      30000: l10n.thirtySeconds,
+    };
+    final stored = _prefs.get(UserPreferences.mediaBarIntervalMs);
+    return {
+      for (final ms in {...named.keys, stored}.toList()..sort())
+        ms: named[ms] ?? l10n.secondsCount((ms / 1000).round()),
+    };
+  }
+
   @override
   Widget build(BuildContext context) =>
       RequestInitialFocus(child: _buildContent(context));
@@ -304,7 +316,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
         DevicePerformanceTier.reduced;
     // What the rows below offer follows the bar as it's drawn, so a theme's
     // tree shows the Moonfin options.
-    final mode = drawnMediaBarMode(_prefs);
+    final style = drawnMediaBarStyle(_prefs);
     final theme = ThemeRegistry.active;
     return withCleanSettingsTypography(
       context,
@@ -321,15 +333,8 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   description: l10n.mediaBarModeDescription,
                   icon: Icons.featured_play_list,
                   options: {
-                    UserPreferences.mediaBarModeMoonfin:
-                        l10n.mediaBarModeMoonfin,
-                    UserPreferences.mediaBarModeMakd: l10n.mediaBarModeMakd,
-                    UserPreferences.mediaBarModeBookshelf:
-                        l10n.mediaBarModeBookshelf,
-                    UserPreferences.mediaBarModeGallery: l10n.mediaBarModeGallery,
-                    UserPreferences.mediaBarModeBanner: l10n.mediaBarModeBanner,
-                    UserPreferences.mediaBarModeAya: l10n.mediaBarModeAya,
-                    UserPreferences.mediaBarModeOff: l10n.mediaBarModeOff,
+                    for (final option in MediaBarStyle.values)
+                      option.name: option.label(l10n),
                   },
                   onChanged: () {
                     _pushSync();
@@ -339,7 +344,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                 if (mediaBarScreen.active != null)
                   SwitchPreferenceTile(
                     key: const ValueKey('pref_theme_media_bar_layout'),
-                    preference: UserPreferences.themeScreenLayouts,
+                    preference: UserPreferences.themeMediaBarLayout,
                     title: l10n.themeScreenLayouts,
                     subtitle: l10n.themeMediaBarLayoutSubtitle(
                       theme.displayName,
@@ -348,7 +353,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                     onChanged: () => setState(() {}),
                   ),
                 if (!PlatformDetection.useMobileUi &&
-                    UserPreferences.mediaBarModeAllowsRowPeek(mode))
+                    style.allowsRowPeek)
                   SwitchPreferenceTile(
                     preference: UserPreferences.mediaBarRowPeek,
                     title: l10n.peekHomeRows,
@@ -417,6 +422,26 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   },
                   onChanged: _pushSync,
                 ),
+                if (style == MediaBarStyle.moonfin ||
+                    style == MediaBarStyle.makd) ...[
+                  StringPickerPreferenceTile(
+                    preference: UserPreferences.mediaBarOverlayColor,
+                    title: l10n.mediaBarOverlayColor,
+                    icon: Icons.palette,
+                    options: OverlayColorPalette.localizedOptions(l10n),
+                    onChanged: _pushSync,
+                  ),
+                  SliderPreferenceTile(
+                    preference: UserPreferences.mediaBarOverlayOpacity,
+                    title: l10n.mediaBarOverlayOpacity,
+                    icon: Icons.opacity,
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    labelOf: (v) => '$v%',
+                    onChangeEnd: _pushSync,
+                  ),
+                ],
               ],
             ),
 
@@ -431,10 +456,11 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   onChanged: _pushSyncAndRebuild,
                 ),
                 if (_prefs.get(UserPreferences.mediaBarNewReleaseBanner))
-                  _MediaBarActionTile(
+                  ActionPreferenceTile(
+                    preference: UserPreferences.mediaBarNewReleaseKinds,
                     icon: const Icon(Icons.label_outline),
-                    title: Text(l10n.mediaBarNewReleaseKinds),
-                    subtitle: Text(_newReleaseKindsSubtitle(l10n)),
+                    title: l10n.mediaBarNewReleaseKinds,
+                    subtitle: _newReleaseKindsSubtitle(l10n),
                     onTap: _showNewReleaseKindSelector,
                   ),
                 IntPickerPreferenceTile(
@@ -479,7 +505,7 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
               ],
             ),
 
-            if (UserPreferences.mediaBarModeDrawsRatings(mode)) ...[
+            if (style.drawsRatings) ...[
               SettingsSectionHeader(l10n.ratings),
               adaptiveListSection(
                 children: [
@@ -490,26 +516,21 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                     icon: Icons.star,
                     onChanged: _pushSync,
                   ),
-                  SettingsPreviewReporter(
-                    describe: () => SettingsPreviewEntry(
-                      prefKey: UserPreferences.mediaBarRatings.sources.key,
-                      title: l10n.ratingSources,
-                      description: l10n.ratingSourcesDescription,
-                    ),
-                    child: _MediaBarActionTile(
-                      icon: const Icon(Icons.reorder),
-                      title: Text(l10n.ratingSources),
-                      subtitle: Text(l10n.ratingSourcesDescription),
-                      onTap: () => context.pushSettingsScreen(
-                        RatingsConfigScreen(
-                          settings: UserPreferences.mediaBarRatings,
-                        ),
+                  ActionPreferenceTile(
+                    preference: UserPreferences.mediaBarRatings.sources,
+                    icon: const Icon(Icons.reorder),
+                    title: l10n.ratingSources,
+                    subtitle: l10n.ratingSourcesDescription,
+                    onTap: () => context.pushSettingsScreen(
+                      RatingsConfigScreen(
+                        settings: UserPreferences.mediaBarRatings,
                       ),
                     ),
                   ),
-                  // Banner draws its ratings bare and Gallery without badges,
-                  // so those switches would do nothing there.
-                  if (mode != UserPreferences.mediaBarModeBanner)
+                  // Banner and MakD draw their ratings bare and Gallery
+                  // without badges, so those switches would do nothing there.
+                  if (style != MediaBarStyle.banner &&
+                      style != MediaBarStyle.makd)
                     SwitchPreferenceTile(
                       preference: UserPreferences.mediaBarShowRatingLabels,
                       title: l10n.ratingLabels,
@@ -517,8 +538,9 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                       icon: Icons.label,
                       onChanged: _pushSync,
                     ),
-                  if (mode != UserPreferences.mediaBarModeBanner &&
-                      mode != UserPreferences.mediaBarModeGallery)
+                  if (style != MediaBarStyle.banner &&
+                      style != MediaBarStyle.makd &&
+                      style != MediaBarStyle.gallery)
                     SwitchPreferenceTile(
                       preference: UserPreferences.mediaBarShowRatingBadges,
                       title: l10n.ratingBadges,
@@ -533,56 +555,52 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
             SettingsSectionHeader(l10n.mediaSources),
             adaptiveListSection(
               children: [
-                _MediaBarActionTile(
+                ActionPreferenceTile(
+                  preference: UserPreferences.mediaBarLibraryIds,
                   icon: const ImageIcon(
                     AssetImage('assets/icons/clapperboard.png'),
                   ),
-                  title: Text(l10n.sourceLibraries),
-                  subtitle: Text(
-                    _sourceSubtitle(
-                      UserPreferences.mediaBarLibraryIds,
-                      l10n.noneSelected,
-                      l10n,
-                    ),
+                  title: l10n.sourceLibraries,
+                  subtitle: _sourceSubtitle(
+                    UserPreferences.mediaBarLibraryIds,
+                    l10n.noneSelected,
+                    l10n,
                   ),
                   onTap: _showLibrarySelector,
                 ),
-                _MediaBarActionTile(
+                ActionPreferenceTile(
+                  preference: UserPreferences.mediaBarCollectionIds,
                   icon: const Icon(Icons.collections_bookmark),
-                  title: Text(l10n.sourceCollections),
-                  subtitle: Text(
-                    _sourceSubtitle(
-                      UserPreferences.mediaBarCollectionIds,
-                      l10n.noneSelected,
-                      l10n,
-                    ),
+                  title: l10n.sourceCollections,
+                  subtitle: _sourceSubtitle(
+                    UserPreferences.mediaBarCollectionIds,
+                    l10n.noneSelected,
+                    l10n,
                   ),
                   onTap: _showCollectionSelector,
                 ),
                 // Outside lists come through Moonbase, the same as their
                 // Home rows.
                 if (GetIt.instance<PluginSyncService>().pluginAvailable)
-                  _MediaBarActionTile(
+                  ActionPreferenceTile(
+                    preference: UserPreferences.mediaBarExternalLists,
                     icon: const Icon(Icons.public),
-                    title: Text(l10n.homeRowsExternalLists),
-                    subtitle: Text(
-                      _sourceSubtitle(
-                        UserPreferences.mediaBarExternalLists,
-                        l10n.noneSelected,
-                        l10n,
-                      ),
+                    title: l10n.homeRowsExternalLists,
+                    subtitle: _sourceSubtitle(
+                      UserPreferences.mediaBarExternalLists,
+                      l10n.noneSelected,
+                      l10n,
                     ),
                     onTap: _showExternalListSelector,
                   ),
-                _MediaBarActionTile(
+                ActionPreferenceTile(
+                  preference: UserPreferences.mediaBarExcludedGenres,
                   icon: const Icon(Icons.label_off),
-                  title: Text(l10n.excludedGenres),
-                  subtitle: Text(
-                    _sourceSubtitle(
-                      UserPreferences.mediaBarExcludedGenres,
-                      l10n.noneExcluded,
-                      l10n,
-                    ),
+                  title: l10n.excludedGenres,
+                  subtitle: _sourceSubtitle(
+                    UserPreferences.mediaBarExcludedGenres,
+                    l10n.noneExcluded,
+                    l10n,
                   ),
                   onTap: _showGenreSelector,
                 ),
@@ -602,95 +620,57 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
                   preference: UserPreferences.mediaBarIntervalMs,
                   title: l10n.autoAdvanceInterval,
                   icon: Icons.timer,
-                  options: {
-                    5000: l10n.fiveSeconds,
-                    10000: l10n.tenSeconds,
-                    15000: l10n.fifteenSeconds,
-                    30000: l10n.thirtySeconds,
-                  },
+                  options: _intervalOptions(l10n),
                   onChanged: _pushSync,
                 ),
               ],
             ),
 
-            SettingsSectionHeader(l10n.trailers),
-            adaptiveListSection(
-              children: [
-                SwitchPreferenceTile(
-                  preference: UserPreferences.mediaBarTrailerPreview,
-                  title: l10n.trailerPreview,
-                  // The switch would otherwise read as on while nothing
-                  // plays, so say why.
-                  subtitle: trailersHeldBack
-                      ? l10n.trailerPreviewHeldBack
-                      : l10n.autoPlayTrailers,
-                  icon: Icons.movie_outlined,
-                  onChanged: _pushSync,
-                ),
-                SwitchPreferenceTile(
-                  preference: UserPreferences.mediaBarTrailerAudio,
-                  title: l10n.trailerAudio,
-                  subtitle: l10n.enableTrailerAudio,
-                  icon: Icons.volume_up,
-                  onChanged: _pushSync,
-                ),
-                SliderPreferenceTile(
-                  preference: UserPreferences.trailerVolume,
-                  title: l10n.trailerVolume,
-                  description: l10n.trailerVolumeDescription,
-                  icon: Icons.volume_down,
-                  min: 0,
-                  max: 100,
-                  divisions: 20,
-                  labelOf: (v) => '$v%',
-                  onChangeEnd: _pushSync,
-                ),
-                SwitchPreferenceTile(
-                  preference: UserPreferences.mediaBarTrailerCaptions,
-                  title: l10n.trailerCaptions,
-                  subtitle: l10n.trailerCaptionsDescription,
-                  icon: Icons.closed_caption_outlined,
-                  onChanged: _pushSync,
-                ),
-              ],
-            ),
+            if (mediaBarPlaysTrailers(_prefs)) ...[
+              SettingsSectionHeader(l10n.trailers),
+              adaptiveListSection(
+                children: [
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.mediaBarTrailerPreview,
+                    title: l10n.trailerPreview,
+                    // The switch would otherwise read as on while nothing
+                    // plays, so say why.
+                    subtitle: trailersHeldBack
+                        ? l10n.trailerPreviewHeldBack
+                        : l10n.autoPlayTrailers,
+                    icon: Icons.movie_outlined,
+                    onChanged: _pushSync,
+                  ),
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.mediaBarTrailerAudio,
+                    title: l10n.trailerAudio,
+                    subtitle: l10n.enableTrailerAudio,
+                    icon: Icons.volume_up,
+                    onChanged: _pushSync,
+                  ),
+                  SliderPreferenceTile(
+                    preference: UserPreferences.trailerVolume,
+                    title: l10n.trailerVolume,
+                    description: l10n.trailerVolumeDescription,
+                    icon: Icons.volume_down,
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    labelOf: (v) => '$v%',
+                    onChangeEnd: _pushSync,
+                  ),
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.mediaBarTrailerCaptions,
+                    title: l10n.trailerCaptions,
+                    subtitle: l10n.trailerCaptionsDescription,
+                    icon: Icons.closed_caption_outlined,
+                    onChanged: _pushSync,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MediaBarActionTile extends StatelessWidget {
-  final Widget icon;
-  final Widget title;
-  final Widget subtitle;
-  final VoidCallback? onTap;
-
-  const _MediaBarActionTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TvFocusHighlight(
-      builder: (ctx, focused) => ListTile(
-        focusColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        leading: buildSettingsLeadingIconShell(
-          context,
-          icon: icon,
-          focused: focused,
-          iconColor: focused && settingsTileInvertsOnFocus
-              ? AppColors.black.withValues(alpha: 0.54)
-              : AppColorScheme.onSurface.withValues(alpha: 0.78),
-        ),
-        title: title,
-        subtitle: subtitle,
-        onTap: onTap,
       ),
     );
   }

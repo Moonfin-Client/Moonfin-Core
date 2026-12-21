@@ -232,6 +232,9 @@ const Map<String, String> builtInThemeJson = {
   "transparentNavbarSurface": true,
   "navSurface": "transparent",
   "isGlass": true,
+  "card": {
+    "focusEffect": "glow"
+  },
   "colors": {
     "background": "#CC07090F",
     "onBackground": "#FFFFFFFF",
@@ -349,6 +352,9 @@ const Map<String, String> builtInThemeJson = {
     "#FF41A6F6"
   ],
   "isPixel": true,
+  "card": {
+    "focusEffect": "glow"
+  },
   "colors": {
     "background": "#FF1A1C2C",
     "onBackground": "#FFF4F4F4",

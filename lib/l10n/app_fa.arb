@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "نمایش کتابخانه ها در نوار ابزار",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "نمایش کتابخانه ها در نوار ابزار",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "کدورت نوار ناوبری",
@@ -9528,5 +9528,13 @@
     "notificationChannelRecordings": "ضبط‌ها",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "مردم",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "در حال حاضر",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

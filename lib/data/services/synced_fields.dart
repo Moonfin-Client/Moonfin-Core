@@ -95,6 +95,10 @@ String? visualThemeFromWire(String value) => switch (value) {
 String? focusColorFromWire(String value) =>
     value.isEmpty ? prefs.AppTheme.themeDefault.name : value;
 
+/// An older word for no preference, which is stored as an empty string.
+String? trackLanguageFromWire(String value) =>
+    value == 'anyLanguage' ? '' : value;
+
 /// The wire form of an enum field. Theme Default travels as an empty string.
 String enumToWire(Enum value) =>
     value == prefs.AppTheme.themeDefault ? '' : value.name;
@@ -104,10 +108,10 @@ String enumToWire(Enum value) =>
 /// A few settings are deliberately absent because they can't be described here and stay as
 /// bespoke code in PluginSyncService: mediaBarMode (falls back to a legacy bool and writes
 /// two preferences), mediaBarContentType (values outside the known set have to be rejected),
-/// sinceYouWatchedNumRows (an int on the wire against an enum locally), mdblistRatingSources
-/// and its homeRows and mediaBar copies (rating names are translated in both directions),
-/// homeSections and seerrRows (nested structures), and homeRowImageTypes (one preference
-/// per row, see [encodeHomeRowImageTypes]).
+/// sinceYouWatchedNumRows (an int on the wire against an enum locally), seerrHideNsfw (kept in
+/// SeerrPreferences), mdblistRatingSources and its homeRows and mediaBar copies (rating names
+/// are translated in both directions), homeSections and seerrRows (nested structures), and
+/// homeRowImageTypes (one preference per row, see [encodeHomeRowImageTypes]).
 final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('hiddenContinueWatchingItems', UserPreferences.hiddenContinueWatchingItems, SyncCodec.text),
   SyncedField('hiddenNextUpSeries', UserPreferences.hiddenNextUpSeries, SyncCodec.text),
@@ -270,7 +274,6 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('mediaBarMdblistShowRatingBadges', UserPreferences.mediaBarShowRatingBadges, SyncCodec.boolean),
   SyncedField('tmdbApiKey', UserPreferences.tmdbApiKey, SyncCodec.text, receiveOnly: true),
   SyncedField('seerrEnabled', UserPreferences.seerrEnabled, SyncCodec.boolean),
-  SyncedField('seerrBlockNsfw', UserPreferences.seerrBlockNsfw, SyncCodec.boolean),
   SyncedField('seerrShowMissingCollectionItems', UserPreferences.seerrShowMissingCollectionItems, SyncCodec.boolean),
   SyncedField('recentlyReleasedSeriesType', UserPreferences.recentlyReleasedSeriesType, SyncCodec.enumName, enumValues: prefs.RecentlyReleasedSeriesType.values),
 
@@ -298,7 +301,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('defaultAudioLanguage', UserPreferences.defaultAudioLanguage, SyncCodec.text),
   SyncedField('defaultDownloadQuality', UserPreferences.defaultDownloadQuality, SyncCodec.text),
   SyncedField('defaultFavoritesFilter', UserPreferences.defaultFavoritesFilter, SyncCodec.text),
-  SyncedField('defaultSubtitleLanguage', UserPreferences.defaultSubtitleLanguage, SyncCodec.text),
+  SyncedField('defaultSubtitleLanguage', UserPreferences.defaultSubtitleLanguage, SyncCodec.text, normalize: trackLanguageFromWire),
   SyncedField('desktopScrollSensitivity', UserPreferences.desktopScrollSensitivity, SyncCodec.integer),
   SyncedField('desktopUiScale', UserPreferences.desktopUiScale, SyncCodec.enumName, enumValues: prefs.DesktopUiScale.values),
   SyncedField('diagnosticLoggingEnabled', UserPreferences.diagnosticLoggingEnabled, SyncCodec.boolean),
@@ -332,8 +335,8 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('enableRadarrCalendar', UserPreferences.enableRadarrCalendar, SyncCodec.boolean),
   SyncedField('enableSonarrCalendar', UserPreferences.enableSonarrCalendar, SyncCodec.boolean),
   SyncedField('epgMobileView', UserPreferences.epgMobileView, SyncCodec.enumName, enumValues: prefs.EpgMobileView.values),
-  SyncedField('fallbackAudioLanguage', UserPreferences.fallbackAudioLanguage, SyncCodec.text),
-  SyncedField('fallbackSubtitleLanguage', UserPreferences.fallbackSubtitleLanguage, SyncCodec.text),
+  SyncedField('fallbackAudioLanguage', UserPreferences.fallbackAudioLanguage, SyncCodec.text, normalize: trackLanguageFromWire),
+  SyncedField('fallbackSubtitleLanguage', UserPreferences.fallbackSubtitleLanguage, SyncCodec.text, normalize: trackLanguageFromWire),
   SyncedField('favoritesViewStyle', UserPreferences.favoritesViewStyle, SyncCodec.enumName, enumValues: prefs.FavoritesViewStyle.values),
   SyncedField('glassQuality', UserPreferences.glassQuality, SyncCodec.enumName, enumValues: prefs.GlassQualityMode.values),
   SyncedField('groupItemsIntoCollections', UserPreferences.groupItemsIntoCollections, SyncCodec.boolean),
@@ -405,6 +408,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('playerZoomMode', UserPreferences.playerZoomMode, SyncCodec.enumName, enumValues: prefs.ZoomMode.values),
   SyncedField('playlistPosterSize', UserPreferences.playlistPosterSize, SyncCodec.enumName, enumValues: prefs.PosterSize.gridValues),
   SyncedField('playlistsRowShowEpisodes', UserPreferences.playlistsRowShowEpisodes, SyncCodec.boolean),
+  SyncedField('playlistsGroupByType', UserPreferences.playlistsGroupByType, SyncCodec.boolean),
   SyncedField('playlistsRowSortBy', UserPreferences.playlistsRowSortBy, SyncCodec.enumName, enumValues: prefs.LibrarySortBy.values),
   SyncedField('playlistsRowSortOrder', UserPreferences.playlistsRowSortOrder, SyncCodec.enumName, enumValues: prefs.SortDirection.values),
   SyncedField('preferAudioDescription', UserPreferences.preferAudioDescription, SyncCodec.boolean),

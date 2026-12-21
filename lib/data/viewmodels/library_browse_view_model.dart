@@ -7,6 +7,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:server_core/server_core.dart' hide ImageType;
 import 'package:server_silo/server_silo.dart' show SiloMediaServerClient;
 
+import '../../auth/repositories/server_repository.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/accent_folding.dart';
@@ -17,6 +18,7 @@ import '../models/aggregated_item.dart';
 import '../utils/blocked_ratings.dart';
 import '../repositories/mdblist_repository.dart';
 import '../repositories/multi_server_repository.dart';
+import '../services/media_server_client_factory.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/user_ratings_api.dart';
@@ -25,6 +27,7 @@ import '../utils/bounded_concurrency.dart';
 import '../utils/genre_browse_utils.dart';
 import '../utils/merged_copies.dart';
 import '../utils/playlist_utils.dart';
+import 'focused_item_notifier.dart';
 
 enum LibraryBrowseState { loading, ready, error }
 
@@ -45,7 +48,6 @@ enum LibraryFilterGroup {
 class LibraryBrowseViewModel extends ChangeNotifier {
   final MediaServerClient _client;
   final UserPreferences _prefs;
-  final MdbListRepository _mdbListRepository;
   final String libraryId;
   final String? genreId;
   final String? studioName;
@@ -275,6 +277,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   QueryFilterValues get facetValues => _facetValues;
 
   bool _facetsRequested = false;
+  bool _collectionTypeChecked = false;
+  bool _facetsWaitingForType = false;
 
   late String _letterFilter;
   String get letterFilter => _letterFilter;
@@ -363,11 +367,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
 
   bool? _lastGroupCollectionsValue;
 
-  AggregatedItem? _focusedItem;
-  AggregatedItem? get focusedItem => _focusedItem;
-
-  Map<String, double> _focusedRatings = const {};
-  Map<String, double> get focusedRatings => _focusedRatings;
+  final FocusedItemNotifier focused;
 
   /// A merged browse shows each item from its own server.
   ImageApi imageApiFor(AggregatedItem item) => _clientFor(item).imageApi;
@@ -489,25 +489,6 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     return kept;
   }
 
-  void setFocusedItem(AggregatedItem? item) {
-    _focusedItem = item;
-    _focusedRatings = const {};
-    notifyListeners();
-    if (item != null) _loadFocusedRatings(item);
-  }
-
-  Future<void> _loadFocusedRatings(AggregatedItem item) async {
-    if (!_prefs.get(UserPreferences.enableAdditionalRatings)) return;
-    final ratings = await _mdbListRepository.getRatingsForItem(
-      item,
-      episodeRatingsEnabled: _prefs.canFetchEpisodeRatings,
-    );
-    if (ratings != null && ratings.isNotEmpty && _focusedItem?.id == item.id) {
-      _focusedRatings = ratings;
-      notifyListeners();
-    }
-  }
-
   LibraryBrowseViewModel({
     required this.libraryId,
     required MediaServerClient client,
@@ -521,7 +502,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     this.loadMergedLibrary,
   }) : _client = client,
        _prefs = prefs,
-       _mdbListRepository = mdbListRepository {
+       focused = FocusedItemNotifier(prefs, mdbListRepository) {
     _sortBy = _prefs.get(UserPreferences.librarySortBy(_prefKey));
     _sortDirection = _prefs.get(UserPreferences.librarySortDirection(_prefKey));
     _playedFilter = _prefs.get(UserPreferences.libraryPlayedFilter(_prefKey));
@@ -754,6 +735,11 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           }
         }
       }
+      _collectionTypeChecked = true;
+      if (_facetsWaitingForType) {
+        _facetsWaitingForType = false;
+        unawaited(ensureFacetValuesLoaded());
+      }
 
       // Folders come first until something else is picked, and a saved sort
       // these libraries don't offer goes back to that too.
@@ -982,6 +968,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           break;
         case 'playlists':
           includeTypes = ['Playlist'];
+          break;
+        case 'musicvideos':
+          includeTypes = ['MusicVideo'];
           break;
         case 'boxsets':
           includeTypes = ['BoxSet'];
@@ -1422,11 +1411,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
         enableTotalRecordCount: enableTotalRecordCount,
       );
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode ?? 0;
-      final isServerError = statusCode >= 500;
-      if (!isServerError) {
-        rethrow;
-      }
+      if (!worthLighterRetry(e)) rethrow;
 
       final fallbackSort = sortBy.toLowerCase().contains('isfolder')
           ? 'SortName'
@@ -1983,14 +1968,19 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       _officialRatingFilters.isNotEmpty ||
       _tagFilters.isNotEmpty ||
       _yearFilters.isNotEmpty ||
-      _audioLanguageFilters.isNotEmpty ||
-      _subtitleLanguageFilters.isNotEmpty;
+      _audioLanguagesFilter != null ||
+      _subtitleLanguagesFilter != null;
 
   /// Reads the values the library holds once per browse, so opening the filter
   /// picker does not wait on the network every time.
   Future<void> ensureFacetValuesLoaded() async {
     // A merged browse only knows its servers once the first load finishes.
     if (_facetsRequested || (isMergedBrowse && _mergedSources.isEmpty)) return;
+    // Wait for the library's type, which picks the facet item types.
+    if (includeItemTypes == null && !_collectionTypeChecked) {
+      _facetsWaitingForType = true;
+      return;
+    }
     _facetsRequested = true;
     try {
       final values = isMergedBrowse
@@ -2000,14 +1990,14 @@ class LibraryBrowseViewModel extends ChangeNotifier {
                   source.session.client.itemsApi
                       .getQueryFilters(
                         parentId: source.libraryId,
-                        includeItemTypes: includeItemTypes,
+                        includeItemTypes: _facetItemTypes,
                       )
                       .catchError((_) => QueryFilterValues.empty),
               ]),
             )
           : await _client.itemsApi.getQueryFilters(
               parentId: _effectiveParentId,
-              includeItemTypes: includeItemTypes,
+              includeItemTypes: _facetItemTypes,
             );
       if (_disposed) return;
       _facetValues = values;
@@ -2016,6 +2006,21 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       // A server without the endpoint just leaves the facet sections hidden.
     }
   }
+
+  /// The types the facets are read for. Jellyfin only lists audio and
+  /// subtitle languages when the query names video item types.
+  List<String>? get _facetItemTypes =>
+      includeItemTypes ??
+      switch (_collectionType) {
+        'movies' => const ['Movie'],
+        'tvshows' => const ['Series'],
+        'musicvideos' => const ['MusicVideo'],
+        null || '' when isGenreBrowse || isStudioBrowse => const [
+          'Movie',
+          'Series',
+        ],
+        _ => null,
+      };
 
   /// Every items query this browse makes goes through here, so the filter
   /// arguments are stated once instead of at each call.
@@ -2125,9 +2130,12 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       _genreFilters.isEmpty ? null : _genreFilters.toList();
 
   List<String>? get _audioLanguagesFilter =>
-      _audioLanguageFilters.isEmpty ? null : _audioLanguageFilters.toList();
+      _audioLanguageFilters.isEmpty || !supportsLanguageFilters
+      ? null
+      : _audioLanguageFilters.toList();
 
-  List<String>? get _subtitleLanguagesFilter => _subtitleLanguageFilters.isEmpty
+  List<String>? get _subtitleLanguagesFilter =>
+      _subtitleLanguageFilters.isEmpty || !supportsLanguageFilters
       ? null
       : _subtitleLanguageFilters.toList();
 
@@ -2280,6 +2288,40 @@ class LibraryBrowseViewModel extends ChangeNotifier {
           (source) => supports(source.session.client.features),
         )
       : supports(_client.features);
+
+  bool get supportsLanguageFilters =>
+      _everyServer((features) => features.supportsLanguageFilters);
+
+  /// [_everyClient] for flags that also depend on the server's version.
+  bool _everyServer(bool Function(FeatureDetector features) supports) =>
+      isMergedBrowse
+      ? _mergedSources.every(
+          (source) => supports(
+            FeatureDetector(
+              serverType: source.session.server.serverType,
+              serverVersion: source.session.server.version,
+            ),
+          ),
+        )
+      : supports(_serverFeatures ??= _readServerFeatures());
+
+  FeatureDetector? _serverFeatures;
+
+  FeatureDetector _readServerFeatures() {
+    final getIt = GetIt.instance;
+    if (getIt.isRegistered<MediaServerClientFactory>() &&
+        getIt.isRegistered<ServerRepository>()) {
+      final serverId = getIt<MediaServerClientFactory>().serverIdOf(_client);
+      final server = getIt<ServerRepository>().getServer(serverId);
+      if (server != null) {
+        return FeatureDetector(
+          serverType: server.serverType,
+          serverVersion: server.version,
+        );
+      }
+    }
+    return _client.features;
+  }
 
   List<LibrarySortBy> get sortOptions => LibrarySortBy.optionsFor(
     isSongsBrowse: isSongsBrowse,
@@ -2504,6 +2546,7 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     _pageWalkGeneration++;
     _prefs.removeListener(_onPrefsChanged);
     userDataSync.removeListener(_onUserDataChanged);
+    focused.dispose();
     super.dispose();
   }
 }

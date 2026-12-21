@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/models/aggregated_item.dart';
+import '../../util/playback_time_label.dart';
 import '../../util/tv_ui_scale.dart';
 
 final _textShadows = [
@@ -46,9 +47,7 @@ class SimpleInfoRow extends StatelessWidget {
 
       final runtime = item.runtime;
       if (runtime != null && runtime.inMinutes > 0 && item.type != 'Series') {
-        final hours = runtime.inHours;
-        final minutes = runtime.inMinutes.remainder(60);
-        children.add(_text(hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m'));
+        children.add(_text(formatRuntimeShort(runtime)));
       }
 
       final resolution = item.videoResolution;
@@ -84,9 +83,7 @@ class SimpleInfoRow extends StatelessWidget {
 
   /// "S2:E5 - Episode Name", or whichever half the item has.
   static String episodeLead(AggregatedItem item) {
-    final s = item.parentIndexNumber;
-    final e = item.indexNumber;
-    final number = (s != null && e != null) ? 'S$s:E$e' : null;
+    final number = item.seasonEpisodeCode;
     final name = item.name.trim();
     return [?number, if (name.isNotEmpty) name].join(' - ');
   }

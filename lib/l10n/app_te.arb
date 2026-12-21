@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "టూల్‌బార్‌లో లైబ్రరీలను చూపండి",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "టూల్‌బార్‌లో లైబ్రరీలను చూపండి",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "నవబార్ అస్పష్టత",
@@ -9552,5 +9552,13 @@
     "notificationChannelRecordings": "రికార్డింగ్‌లు",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "ప్రజలు",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "ఇప్పుడు",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

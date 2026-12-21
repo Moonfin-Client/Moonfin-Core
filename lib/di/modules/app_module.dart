@@ -422,6 +422,7 @@ void _registerUserScopedSingletons() {
     () async => SeerrDiscoverViewModel(
       await _getIt.getAsync<SeerrRepository>(),
       _getIt<SeerrPreferences>(),
+      _getIt<UserPreferences>(),
     ),
   );
 }

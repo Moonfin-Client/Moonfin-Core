@@ -13,7 +13,8 @@ import UIKit
 /// gamepad: the Siri Remote is a microGamepad, a paired keyboard is a
 /// GCKeyboard, and a third party remote reaches tvOS as one or the other. It
 /// therefore starts on, matching the Apple TV preference default, until Dart
-/// sends the stored value.
+/// sends the stored value. Where Back would leave the app it is on regardless,
+/// since tvOS only takes Menu to the Home screen while it is on.
 final class GamepadNavigationHostViewController: GCEventViewController {
     let flutterViewController: FlutterViewController
 

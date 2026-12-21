@@ -70,6 +70,7 @@ final class LayoutContainer extends LayoutNode {
     this.itemWidth = 0.4,
     this.height,
     this.surface = LayoutSurface.none,
+    this.look,
   });
 
   final LayoutContainerType type;
@@ -87,6 +88,10 @@ final class LayoutContainer extends LayoutNode {
 
   final LayoutSurface surface;
 
+  /// The built-in bar whose pieces, spacing and frame the tree draws with,
+  /// such as `makd`. Only the top box of a screen that has looks takes one.
+  final String? look;
+
   LayoutContainer withChildren(List<LayoutNode> children) => LayoutContainer(
     type: type,
     children: children,
@@ -98,6 +103,7 @@ final class LayoutContainer extends LayoutNode {
     itemWidth: itemWidth,
     height: height,
     surface: surface,
+    look: look,
   );
 
   /// This container with blocks [ids] added after its children.
@@ -149,6 +155,7 @@ class LayoutBlockCatalog {
     required this.appendOrder,
     this.root = LayoutContainerType.column,
     this.options = const {},
+    this.looks = const {},
   });
 
   final Set<String> ids;
@@ -169,6 +176,9 @@ class LayoutBlockCatalog {
 
   /// Each block's own options and the values each one takes.
   final Map<String, Map<String, Set<String>>> options;
+
+  /// The looks the tree's top box can take.
+  final Set<String> looks;
 }
 
 /// The limits on a tree. The theme editor's validator keeps the same ones.
@@ -276,6 +286,15 @@ LayoutParseResult parseScreenLayout(
         ? oneOf(layoutAlignments, node['align'], '$at.align')
         : null;
 
+    final look = node['look'];
+    if (node.containsKey('look')) {
+      if (path != '0' || catalog.looks.isEmpty) {
+        errors.add('$at.look only applies to the top box of a media bar tree');
+      } else if (!catalog.looks.contains(look)) {
+        errors.add('$at.look must be one of ${catalog.looks.join(', ')}');
+      }
+    }
+
     final block = node['block'];
     if (node.containsKey('block')) {
       if (node.containsKey('type')) {
@@ -382,6 +401,7 @@ LayoutParseResult parseScreenLayout(
       itemWidth: itemWidth,
       height: height,
       surface: surface,
+      look: path == '0' && catalog.looks.contains(look) ? look as String : null,
     );
   }
 
@@ -410,12 +430,11 @@ LayoutContainer? themeScreenLayout(
   String profile,
   LayoutBlockCatalog catalog,
 ) {
-  final trees = screens?[screen];
-  if (trees is! Map) return null;
-  final scope = trees.containsKey(profile) ? profile : 'global';
-  if (!trees.containsKey(scope)) return null;
+  final selected = _screenTree(screens, screen, profile);
+  if (selected == null) return null;
+  final (scope, tree) = selected;
   final root = parseScreenLayout(
-    trees[scope],
+    tree,
     catalog,
     where: 'screens.$screen.$scope',
   ).root;
@@ -425,6 +444,17 @@ LayoutContainer? themeScreenLayout(
     for (final id in catalog.appendOrder)
       if (!placed.contains(id)) id,
   ]);
+}
+
+(String, Object?)? _screenTree(
+  Map<String, dynamic>? screens,
+  String screen,
+  String profile,
+) {
+  final trees = screens?[screen];
+  if (trees is! Map) return null;
+  final scope = trees.containsKey(profile) ? profile : 'global';
+  return trees.containsKey(scope) ? (scope, trees[scope]) : null;
 }
 
 /// One screen a theme can lay out, by its name in the theme's `screens`.
@@ -437,6 +467,10 @@ class ThemeScreen {
   Map<String, dynamic>? _screens;
   String? _profile;
   LayoutContainer? _root;
+
+  /// The raw tree selected for this device, without other profiles' overrides.
+  Object? treeIn(ThemeSpec theme) =>
+      _screenTree(theme.screens, name, PlatformDetection.formFactor)?.$2;
 
   /// The tree [theme] gives this screen on this device, or null when it has
   /// none.

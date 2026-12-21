@@ -279,6 +279,38 @@ Future<void> playDetailFromChapter(
   );
 }
 
+/// A started video resumes unless [fromStart] is set.
+Future<void> playDetailTracks(
+  BuildContext context,
+  List<AggregatedItem> items,
+  int index, {
+  bool fromStart = false,
+}) async {
+  if (items.isEmpty) return;
+  final start = index.clamp(0, items.length - 1);
+  final manager = GetIt.instance<PlaybackManager>();
+  await launchPlayerWhilePreparing(
+    context,
+    manager: manager,
+    destination: items.every((i) => i.isAudioLike)
+        ? Destinations.audioPlayer
+        : Destinations.videoPlayer,
+    startPlayback: (launchSession) async {
+      await runPlaybackStart(
+        launchSession,
+        () => manager.playItems(
+          items,
+          startIndex: start,
+          startPosition: fromStart
+              ? Duration.zero
+              : trackResumeStart(items[start]),
+        ),
+      );
+      return true;
+    },
+  );
+}
+
 Future<bool> _anyItemHasCompletedDownload(
   Iterable<AggregatedItem> items,
 ) async {

@@ -28,6 +28,7 @@ class _SeasonalRowScreenState extends State<_SeasonalRowScreen> {
       UserPreferences.seasonalRowHiddenHolidays,
       UserPreferences.seasonalHolidayIds.where(hidden.contains).join(','),
     );
+    _reloadHomeRows();
     if (mounted) setState(() {});
   }
 
@@ -65,6 +66,7 @@ class _SeasonalRowScreenState extends State<_SeasonalRowScreen> {
                         for (final code in UserPreferences.seasonalRowCountryOptions)
                           code: _countryLabel(code, l10n),
                       },
+                      onChanged: _reloadHomeRows,
                     ),
                     // Silo picks its own seasonal row, so the switch would do nothing there.
                     if (GetIt.instance<MediaServerClient>().itemsApi is! ServerHomeSectionsApi)
@@ -89,6 +91,7 @@ class _SeasonalRowScreenState extends State<_SeasonalRowScreen> {
                         ),
                         title: Text(seasonalHolidayTitle(holiday, l10n)),
                         onTap: () => _toggleHoliday(prefs, holiday),
+                        previewKey: UserPreferences.seasonalRowHiddenHolidays.key,
                       ),
                   ],
                 ),
@@ -630,7 +633,12 @@ class _SeerrRowSwitchTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(title: title),
+    child: _buildTile(context),
+  );
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       enabled: true,
       builder: (context, focused) {

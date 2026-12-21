@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../util/network_errors.dart';
 import '../models/aggregated_item.dart';
 import '../utils/blocked_ratings.dart';
 import '../utils/genre_browse_utils.dart';
@@ -247,7 +248,7 @@ class FolderBrowseViewModel extends ChangeNotifier {
     } on DioException catch (e) {
       // The retry only drops the total count, which some servers fault on, so
       // a request the server rejected outright would just be rejected again.
-      if ((e.response?.statusCode ?? 0) < 500) rethrow;
+      if (!worthLighterRetry(e)) rethrow;
       return await _client.itemsApi.getItems(
         parentId: parentId,
         recursive: false,

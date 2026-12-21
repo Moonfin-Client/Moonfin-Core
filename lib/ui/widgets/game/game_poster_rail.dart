@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart'
     show HttpExceptionWithStatus;
 import 'package:get_it/get_it.dart';
-import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../preference/user_preferences.dart';
@@ -52,7 +51,6 @@ class GamePosterRail extends StatelessWidget {
     final prefs = GetIt.instance<UserPreferences>();
     final focusColor =
         Color(prefs.get(UserPreferences.focusColor).colorValue);
-    final edgeGlow = AppColorScheme.edgeGlow;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final maxImageHeight = cardWidth * RetroArtworkShape.portraitHeightRatio;
     return Column(
@@ -141,7 +139,6 @@ class GamePosterRail extends StatelessWidget {
                 autofocus: autofocusFirst && i == 0,
                 focusColor: focusColor,
                 cardFocusExpansion: detailCardFocusExpansion,
-                suppressFocusGlow: edgeGlow,
                 cacheManager: gameArtworkCacheManagerForScope(artworkScope),
                 loadArtwork: reference != null,
                 onArtworkLoadFinished: () => artworkDataSource

@@ -16,9 +16,11 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/calendar_days.dart';
 import '../../../util/date_format_util.dart';
+import '../../../util/episode_labels.dart';
 import '../../../util/platform_detection.dart';
 import '../adaptive/adaptive_glass.dart';
 import '../anime_marker_badge.dart';
+import '../settings/settings_preview_scope.dart';
 
 class NextUpOverlay extends StatefulWidget {
   final AggregatedItem? nextItem;
@@ -90,6 +92,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     with SingleTickerProviderStateMixin {
   late AnimationController _countdownController;
   Timer? _timer;
+  AppLifecycleListener? _lifecycle;
   bool _playFocused = false;
   bool _dismissFocused = false;
   bool _reminderSet = false;
@@ -106,18 +109,34 @@ class _NextUpOverlayState extends State<NextUpOverlay>
       animationBehavior: AnimationBehavior.preserve,
     );
     if (!widget.countsDown) return;
-    _countdownController.forward();
+    _startCountdown();
 
-    if (widget.timeoutMs > 0) {
-      _timer = Timer(
-        Duration(milliseconds: widget.timeoutMs),
-        widget.onTimeout ?? widget.onDismiss,
+    // Leaving the app on a TV means the viewer stopped watching, so the
+    // countdown waits for them to come back instead of starting the next item
+    // unseen.
+    if (PlatformDetection.isTV) {
+      _lifecycle = AppLifecycleListener(
+        onStateChange: (state) {
+          _timer?.cancel();
+          _countdownController.stop();
+          if (state == AppLifecycleState.resumed) _startCountdown();
+        },
       );
     }
   }
 
+  void _startCountdown() {
+    _countdownController.forward();
+    if (widget.timeoutMs <= 0) return;
+    _timer = Timer(
+      _countdownController.duration! * (1 - _countdownController.value),
+      widget.onTimeout ?? widget.onDismiss,
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle?.dispose();
     _timer?.cancel();
     _countdownController.dispose();
     super.dispose();
@@ -168,10 +187,8 @@ class _NextUpOverlayState extends State<NextUpOverlay>
     final tvFocusMode =
         widget.focusNode != null || widget.dismissFocusNode != null;
     final epInfo = airDate != null
-        ? 'S${airDate.seasonNumber}:E${airDate.episodeNumber}'
-        : item!.indexNumber != null
-        ? 'S${item.parentIndexNumber ?? '?'}:E${item.indexNumber}'
-        : null;
+        ? l10n.seasonEpisodeLabel(airDate.seasonNumber, airDate.episodeNumber)
+        : item!.seasonEpisodeText(l10n);
 
     final mediaSegmentCountdown =
         widget.countdown ??
@@ -270,7 +287,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              _airsText(context, l10n, airDate),
+              episodeAirsText(context, l10n, airDate),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.85),
                 fontSize: widget.isMinimal ? 12 : 13,
@@ -567,7 +584,7 @@ class _NextUpOverlayState extends State<NextUpOverlay>
 }
 
 /// "Today (Nov 3)", "In 3 days (Nov 6)", the wording the Upcoming rows use.
-String _airsText(
+String episodeAirsText(
   BuildContext context,
   AppLocalizations l10n,
   UpcomingEpisodeInfo airDate,
@@ -575,7 +592,11 @@ String _airsText(
   final local = airDate.airDate.toLocal();
   return l10n.calendarReleaseIn(
     calendarDaysBetween(DateTime.now(), local),
-    formatShortDate(local, locale: Localizations.localeOf(context).toString()),
+    formatShortDate(
+      local,
+      locale: Localizations.localeOf(context).toString(),
+      setting: previewValue(context, UserPreferences.dateFormat),
+    ),
   );
 }
 

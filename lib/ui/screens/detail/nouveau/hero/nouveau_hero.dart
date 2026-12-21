@@ -232,8 +232,6 @@ class NouveauHeroState extends State<NouveauHero> {
 
     final foreground = AppColorScheme.onSurface;
 
-    final isSeason = item.type == 'Season';
-
     final logo = detailLogoRef(item, widget.visibility);
 
     final series = item.type == 'BookSeries' ? item : null;
@@ -372,7 +370,9 @@ class NouveauHeroState extends State<NouveauHero> {
       ),
       subtitleFontSize: isPhonePortrait ? 14 : 16,
       logoUrl: logoUrl,
-      companionTitle: isSeason ? item.name : null,
+      companionTitle: const {'Season', 'Episode'}.contains(item.type)
+          ? item.name
+          : null,
       titleStyle: titleStyle,
       maxWidth: logoMaxWidth,
       maxHeight: logoMaxHeight,
@@ -874,7 +874,9 @@ class NouveauHeroState extends State<NouveauHero> {
         ],
       ),
       style: style,
-      episodeLabel: l10n.seasonEpisodeLabel,
+      episodeLabel: (season, episode, last) => last == null
+          ? l10n.seasonEpisodeLabel(season, episode)
+          : l10n.seasonEpisodeRangeLabel(season, episode, last),
     );
 
     final separator = Text(
@@ -1403,7 +1405,7 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
           Flexible(
             child: Text(
               companionTitle,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: widget.titleStyle,
             ),

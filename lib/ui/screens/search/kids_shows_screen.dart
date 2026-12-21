@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/aggregated_item.dart';
@@ -288,7 +287,6 @@ class _KidsGamesScreenState extends State<KidsGamesScreen> {
               focusNode: index == 0 ? _firstGame : null,
               focusColor: focusColor,
               cardFocusExpansion: expand,
-              suppressFocusGlow: AppColorScheme.edgeGlow,
               onTap: () => context.push(
                 Destinations.gameDetailOf(entry.libraryId, entry.game.id),
               ),

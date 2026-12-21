@@ -33,6 +33,29 @@
   <string>Moonfin</string>
   <key>CFBundleExecutable</key>
   <string>$(EXECUTABLE_NAME)</string>
+  <!--
+    tvOS wants the alternate icons as a plain list here. The
+    ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES build setting writes the iOS
+    dictionary form instead, which App Store Connect rejects as a missing
+    Alternate Icon asset. actool still fills in CFBundlePrimaryIcon.
+  -->
+  <key>CFBundleIcons</key>
+  <dict>
+    <key>CFBundleAlternateIcons</key>
+    <array>
+      <string>AppIcon-DeepSea</string>
+      <string>AppIcon-Pearl</string>
+      <string>AppIcon-Aurora</string>
+      <string>AppIcon-Dusk</string>
+      <string>AppIcon-Ember</string>
+      <string>AppIcon-Lagoon</string>
+      <string>AppIcon-Gilded</string>
+      <string>AppIcon-Neon</string>
+      <string>AppIcon-Graphite</string>
+      <string>AppIcon-Blossom</string>
+      <string>AppIcon-Starlight</string>
+    </array>
+  </dict>
   <key>CFBundleIdentifier</key>
   <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
   <key>CFBundleInfoDictionaryVersion</key>

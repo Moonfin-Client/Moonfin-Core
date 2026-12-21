@@ -18,6 +18,7 @@ import 'html_video_backend.dart';
 import 'media3_playback_status.dart';
 import 'media3_player_backend.dart';
 import 'media_kit_player_backend.dart';
+import 'native_apple_player_backend.dart';
 import 'playback_profile_diagnostics.dart';
 
 /// Sections are `{title, rows}` with `id: 'technical'` on Technical, and rows
@@ -158,6 +159,10 @@ List<Map<String, dynamic>> buildPlaybackInfoSections({
     if (rows.isNotEmpty) sections.add({'title': title, 'rows': rows});
   }
 
+  final bitrateOnly =
+      !transcodeForced &&
+      reasons.isNotEmpty &&
+      reasons.every((r) => _bitrateReasons.contains(r.toLowerCase()));
   final note = download
       ? l10n.playbackInfoNoteOffline
       : switch (method) {
@@ -166,12 +171,21 @@ List<Map<String, dynamic>> buildPlaybackInfoSections({
             l10n.playbackInfoNoteLiveRelay,
           StreamPlayMethod.directStream => l10n.playbackInfoNoteDirectStream,
           StreamPlayMethod.transcode when videoConverted && audioConverted =>
-            l10n.playbackInfoNoteTranscodeBoth,
+            bitrateOnly
+                ? l10n.playbackInfoNoteTranscodeBothBitrate
+                : l10n.playbackInfoNoteTranscodeBoth,
           StreamPlayMethod.transcode when videoConverted =>
-            l10n.playbackInfoNoteTranscodeVideo,
+            bitrateOnly
+                ? l10n.playbackInfoNoteTranscodeVideoBitrate
+                : l10n.playbackInfoNoteTranscodeVideo,
           StreamPlayMethod.transcode when audioConverted =>
-            l10n.playbackInfoNoteTranscodeAudio,
-          StreamPlayMethod.transcode => l10n.playbackInfoNoteTranscodeUnknown,
+            bitrateOnly
+                ? l10n.playbackInfoNoteTranscodeAudioBitrate
+                : l10n.playbackInfoNoteTranscodeAudio,
+          StreamPlayMethod.transcode =>
+            bitrateOnly
+                ? l10n.playbackInfoNoteTranscodeUnknownBitrate
+                : l10n.playbackInfoNoteTranscodeUnknown,
           null => null,
         };
   final container =
@@ -191,7 +205,7 @@ List<Map<String, dynamic>> buildPlaybackInfoSections({
     container: container,
     bitrate: sourceBitrate,
     limit: qualityLimitMbps == null
-        ? _streamingTarget(query)
+        ? transcodeTargetBitrate(resolution?.streamUrl)
         : qualityLimitMbps * 1000000,
   );
 
@@ -565,12 +579,7 @@ List<String> playbackWhyLines(
       : l10n.playbackInfoWhyAudioCodec(audioCodecName(audioCodec));
 
   (int, String) line(String reason) => switch (reason) {
-    'containerbitrateexceedslimit' ||
-    'videobitratenotsupported' ||
-    'audiobitratenotsupported' ||
-    'videobitrateexceedslimit' ||
-    'bitratelimitexceeded' ||
-    'containerbitratenotsupported' => (
+    _ when _bitrateReasons.contains(reason) => (
       2,
       switch ((bitrate, limit)) {
         // Rounded down so it never reads above the bitrate, and a cap under
@@ -701,8 +710,18 @@ bool _sameReasons(Object? a, Object? b) {
 
 const _hdrReasons = {'videorangetypenotsupported', 'videorangenotsupported'};
 
+const _bitrateReasons = {
+  'containerbitrateexceedslimit',
+  'videobitratenotsupported',
+  'audiobitratenotsupported',
+  'videobitrateexceedslimit',
+  'bitratelimitexceeded',
+  'containerbitratenotsupported',
+};
+
 /// The bitrate a transcode URL aims for, the whole stream's cap first.
-int? _streamingTarget(Map<String, String> query) {
+int? transcodeTargetBitrate(String? transcodingUrl) {
+  final query = _lowerQuery(transcodingUrl);
   final video = _queryInt(query, 'videobitrate');
   final audio = _queryInt(query, 'audiobitrate');
   return _queryInt(query, 'maxstreamingbitrate') ??
@@ -856,7 +875,7 @@ String subtitleFormatName(String codec) => switch (codec.trim().toLowerCase()) {
 String? playerEngineName(PlayerBackend? backend) => switch (backend) {
   Media3PlayerBackend _ => 'Media3 (ExoPlayer)',
   HtmlVideoBackend _ => 'HTML5 (browser)',
-  AetherBackend _ => 'AetherEngine',
+  AetherBackend _ || NativeApplePlayerBackend _ => 'AetherEngine',
   MediaKitPlayerBackend _ => 'media_kit (libmpv)',
   _ => null,
 };

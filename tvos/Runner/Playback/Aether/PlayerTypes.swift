@@ -95,6 +95,20 @@ enum ZoomMode: String, StringRepresentableEnum, CaseIterable {
 
     var displayName: String { rawValue }
 
+    /// The name of the Dart enum's value.
+    var wire: String {
+        switch self {
+        case .fit: return "fit"
+        case .zoomToFill: return "autoCrop"
+        case .stretch: return "stretch"
+        }
+    }
+
+    init?(wire: String) {
+        guard let mode = Self.allCases.first(where: { $0.wire == wire }) else { return nil }
+        self = mode
+    }
+
     var next: ZoomMode {
         let all = ZoomMode.allCases
         let idx = all.firstIndex(of: self)!
@@ -141,6 +155,11 @@ struct PlayerTrack: Identifiable, Equatable {
         self.codec = codec
         self.isExternal = isExternal
         self.externalFilename = externalFilename
+    }
+
+    /// How a caption track is reported to Flutter.
+    var captionPayload: [String: Any] {
+        ["id": Int(id), "label": name, "language": language ?? "", "isDefault": isDefault]
     }
 }
 

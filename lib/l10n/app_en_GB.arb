@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Show Libraries in Toolbar",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Show Libraries in Toolbar",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navbar Opacity",
@@ -9263,7 +9263,7 @@
     "transcodeVideoResolutionNotSupported": "Video resolution is not supported by this device.",
     "transcodeVideoBitDepthNotSupported": "Video bit depth is not supported.",
     "transcodeVideoFramerateNotSupported": "Video framerate is not supported.",
-    "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds player streaming limit.",
+    "transcodeContainerBitrateExceedsLimit": "File bitrate exceeds the streaming limit.",
     "transcodeVideoBitrateExceedsLimit": "Video bitrate exceeds streaming limit.",
     "transcodeAudioBitrateExceedsLimit": "Audio bitrate exceeds streaming limit.",
     "transcodeAudioChannelsNotSupported": "Number of audio channels is not supported.",
@@ -11947,7 +11947,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "Tip: Increase 'Maximum Bitrate' in Playback settings to allow direct streaming.",
+    "transcodeBitrateHint": "Tip: Increase 'Max Streaming Bitrate' in Playback settings to allow direct streaming.",
     "transcodeResolutionHint": "Tip: Increase 'Maximum Resolution' in Playback settings to allow direct streaming.",
     "transcodeVideoRangeNotSupported": "Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.",
     "transcodeDolbyVisionProfile7ElDisabled": "Dolby Vision Profile 7 enhancement layer direct play is disabled.",
@@ -12963,5 +12963,49 @@
     "notificationChannelRecordings": "Recordings",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "mediaBarOverlayColor": "Overlay Colour",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "avatarPickerPeople": "People",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Now",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "favoriteMoviesRow": "Favourite Movies",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Favourite Series",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Favourite Episodes",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Favourite People",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Favourite Artists",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Favourite Music Videos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Favourite Albums",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Favourite Songs",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }

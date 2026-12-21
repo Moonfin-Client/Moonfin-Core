@@ -23,3 +23,11 @@ bool isNetworkException(Object? error) {
 /// a disabled account and a lockout alike.
 bool isSignInForbidden(DioException error) =>
     error.response?.statusCode == 403;
+
+/// Whether a list request that failed with [error] is worth one lighter try at
+/// once. Heavy fields or a costly sort can make a server fail with a 5xx, but a
+/// 503 means it's too busy, and asking again right away only adds to the load.
+bool worthLighterRetry(DioException error) {
+  final status = error.response?.statusCode ?? 0;
+  return status >= 500 && status != 503;
+}

@@ -244,6 +244,7 @@ jobs:
     if: needs.plan.outputs.ios == 'true'
     environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
@@ -255,9 +256,7 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
 
       - name: Resolve dependencies
-        run: |
-          flutter clean
-          flutter pub get
+        run: flutter pub get
 
       # pod install, run by the builds below, resolves moonfin_game_host's
       # vendored_frameworks glob, so the cores have to exist first or the app
@@ -299,12 +298,12 @@ jobs:
           asc-key-base64: ${{ secrets.APPLE_ASC_API_KEY_BASE64 }}
 
       # flutter build ipa never hands the API key to xcodebuild, so on a runner
-      # with no Apple ID it cannot fetch a profile. flutter build writes the
-      # project settings and the snapshot, then xcodebuild archives with the key.
+      # with no Apple ID it can't fetch a profile. --config-only just sets up
+      # the project, so the app builds once, in the archive that has the key.
       - name: Archive for App Store
         if: ${{ inputs.distribution == 'testflight' }}
         run: |
-          flutter build ios --release --no-codesign --dart-define=DISTRIBUTION_CHANNEL=ios_signed
+          flutter build ios --release --no-codesign --config-only --dart-define=DISTRIBUTION_CHANNEL=ios_signed
           xcodebuild \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
@@ -335,6 +334,7 @@ jobs:
     if: needs.plan.outputs.macos == 'true'
     environment: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'release' || '' }}
     runs-on: xcode-27
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
@@ -599,13 +599,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The 2026-12-07 Windows image dropped unzip from Git Bash, and flutter-action needs it (subosito/flutter-action#408).
+      - name: Install Inno Setup and unzip
+        shell: pwsh
+        run: choco install innosetup unzip -y --no-progress
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-
-      - name: Install Inno Setup
-        shell: pwsh
-        run: choco install innosetup -y --no-progress
 
       # vcpkg builds libarchive and its dependencies from source, OpenSSL
       # included, which took about 13 minutes of every run. Its binary cache
@@ -649,7 +650,17 @@ jobs:
         with:
           name: windows-exe
           path: Moonfin_Windows_v*.exe
+          # A re-run still has the last attempt's upload, and two with one name
+          # break the replace step below.
+          overwrite: true
           if-no-files-found: error
+
+      # GitHub can take a few seconds to list a new upload, and SignPath fails
+      # for good if it asks before then.
+      - name: Wait for GitHub to list the installer
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: Start-Sleep -Seconds 60
 
       # Tags only, so a pull request neither spends a signing request nor needs
       # the token. Inno Setup packs moonfin.exe and its DLLs before this runs,
@@ -776,7 +787,17 @@ jobs:
         with:
           name: windows-arm64-exe
           path: Moonfin_WindowsARM64_v*.exe
+          # A re-run still has the last attempt's upload, and two with one name
+          # break the replace step below.
+          overwrite: true
           if-no-files-found: error
+
+      # GitHub can take a few seconds to list a new upload, and SignPath fails
+      # for good if it asks before then.
+      - name: Wait for GitHub to list the installer
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: Start-Sleep -Seconds 60
 
       # Tags only, so a pull request neither spends a signing request nor needs
       # the token. Inno Setup packs moonfin.exe and its DLLs before this runs,
@@ -1244,10 +1265,19 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     needs: [android, ios, macos, tvos, windows, windows-arm64, linux]
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/download-artifact@v7
         with:
           merge-multiple: true
+
+      - name: Sign the files for the release watch
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: Moonfin_*
 
       - uses: softprops/action-gh-release@v3
         with:

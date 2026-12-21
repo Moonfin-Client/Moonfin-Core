@@ -72,6 +72,7 @@ void main() {
     _ViewModel vm,
     bool labelsUnderCircles, {
     bool fullWidthPrimary = false,
+    int? maxVisible,
   }) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: const [Locale('en')],
@@ -84,6 +85,7 @@ void main() {
           modernStyle: true,
           labelsUnderCircles: labelsUnderCircles,
           fullWidthPrimary: fullWidthPrimary,
+          maxVisibleButtonsOverride: maxVisible,
         ),
       ),
     ),
@@ -94,6 +96,7 @@ void main() {
     bool labelsUnderCircles = false,
     bool fullWidthPrimary = false,
     bool actionsSettled = true,
+    int? maxVisible,
   }) async {
     final vm = _ViewModel();
     when(() => vm.item).thenReturn(
@@ -110,7 +113,12 @@ void main() {
     when(() => vm.features).thenReturn(const []);
 
     await tester.pumpWidget(
-      buttons(vm, labelsUnderCircles, fullWidthPrimary: fullWidthPrimary),
+      buttons(
+        vm,
+        labelsUnderCircles,
+        fullWidthPrimary: fullWidthPrimary,
+        maxVisible: maxVisible,
+      ),
     );
     return vm;
   }
@@ -179,6 +187,23 @@ void main() {
     expect(play.color, AppColorScheme.accent);
   });
 
+  testWidgets('a long Play label stays inside the full-width pill', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(90, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    await pumpButtons(tester, fullWidthPrimary: true);
+
+    final label = find.text('Play');
+    final pill = find.ancestor(of: label, matching: find.byType(Container));
+    expect(
+      tester.getRect(pill.first).right - tester.getRect(label).right,
+      greaterThanOrEqualTo(16),
+    );
+  });
+
   // The row waits for the late lookups so a button doesn't pop in after the
   // rest, and nothing in it can be pressed or focused while it's invisible.
   testWidgets('the row stays hidden and untappable until its actions settle', (
@@ -198,6 +223,63 @@ void main() {
     expect(ignore.ignoring, isTrue);
     // Still laid out, so the content below doesn't move when it fades in.
     expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+  });
+
+  // The revealed tiles share the collapsed row's columns, so a short last line
+  // lines up under them instead of spreading its few tiles to both edges.
+  Future<void> expectRevealedColumns(
+    WidgetTester tester,
+    int maxVisible,
+  ) async {
+    tester.view.physicalSize = const Size(393 * 3, 852 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await pumpButtons(tester, fullWidthPrimary: true, maxVisible: maxVisible);
+    await tester.tap(find.byIcon(Icons.expand_more));
+    await tester.pumpAndSettle();
+
+    // Tiles are the 66-wide boxes with content; the padding ones are empty.
+    final tiles = tester
+        .widgetList<SizedBox>(
+          find.byWidgetPredicate(
+            (w) => w is SizedBox && w.width == 66 && w.child != null,
+          ),
+        )
+        .map((w) => tester.getRect(find.byWidget(w)))
+        .toList();
+    final rows = <double, List<double>>{};
+    for (final r in tiles) {
+      // Tiles on one line share a centre; shorter ones start lower.
+      rows.putIfAbsent(r.center.dy.roundToDouble(), () => []).add(r.center.dx);
+    }
+    final lines = (rows.keys.toList()..sort()).map((k) => rows[k]!).toList();
+    final columns = lines.first..sort();
+    expect(lines.length, greaterThan(1));
+    for (final line in lines.skip(1)) {
+      // No revealed line may hold more tiles than the row above has columns.
+      expect(line.length, lessThanOrEqualTo(columns.length));
+      line.sort();
+      for (var i = 0; i < line.length; i++) {
+        expect(line[i], moreOrLessEquals(columns[i]));
+      }
+    }
+    // The case under test: some revealed line is shorter than the first.
+    expect(lines.skip(1).any((l) => l.length < columns.length), isTrue);
+  }
+
+  testWidgets('a short revealed line keeps the columns above it', (
+    tester,
+  ) async {
+    await expectRevealedColumns(tester, 3);
+  });
+
+  // With one circle visible, the row above has two columns but a revealed line
+  // has room for five tiles: the revealed lines still break at two.
+  testWidgets('revealed lines break at the columns above, not the width', (
+    tester,
+  ) async {
+    await expectRevealedColumns(tester, 2);
   });
 
   // OK on a remote mustn't press an invisible Play, and Play still gets the

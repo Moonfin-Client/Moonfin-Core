@@ -4,6 +4,7 @@ import 'package:server_core/server_core.dart';
 
 import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../data/services/seerr/seerr_api_models.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/focus/dpad_keys.dart';
@@ -203,7 +204,7 @@ class SpotlightMediaGridSection extends StatelessWidget {
                         ? detailOverview(entry, prefs, isSeerr: isSeerrItem)
                         : null;
                     final labels = creditLabels && entry.type == 'Episode'
-                        ? filmographyLabels(entry)
+                        ? filmographyLabels(entry, AppLocalizations.of(context))
                         : null;
 
                     return MediaCard(
@@ -237,7 +238,6 @@ class SpotlightMediaGridSection extends StatelessWidget {
                       focusNode: i == 0 ? firstFocusNode : null,
                       focusColor: focusColor,
                       cardFocusExpansion: detailCardFocusExpansion,
-                      suppressFocusGlow: edgeGlow,
                       watchedBehavior: isSeerrItem
                           ? WatchedIndicatorBehavior.never
                           : watchedBehavior,
@@ -318,7 +318,6 @@ class SpotlightSeerrGridSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final edgeGlow = AppColorScheme.edgeGlow;
     final focusColor = Color(prefs.get(UserPreferences.focusColor).colorValue);
 
     return LayoutBuilder(
@@ -354,7 +353,6 @@ class SpotlightSeerrGridSection extends StatelessWidget {
                       focusNode: i == 0 ? firstFocusNode : null,
                       focusColor: focusColor,
                       cardFocusExpansion: detailCardFocusExpansion,
-                      suppressFocusGlow: edgeGlow,
                       seerrMediaType: entry.mediaType,
                       seerrStatus: entry.mediaInfo?.status,
                       onFocus: () => spotlightScrollCellIntoView(cellContext),

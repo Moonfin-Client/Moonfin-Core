@@ -70,31 +70,37 @@ If a Silo server has a newer API than your version of Moonfin, Moonfin won't con
 ## Features
 
 - **One codebase, every screen.** Phones, tablets, desktop, Android TV, Apple TV, and web, with navigation tuned for touch, pointer, and remote.
-- **Playback that just works.** Wide codec support including AV1, HEVC, Dolby Vision, Dolby Atmos, HDR10+, and audio passthrough. Dolby Vision Profile 7 direct plays on Apple and Android TV, converted in real time instead of transcoded, with most of a FEL file's enhancement layer kept on Apple devices, and Windows can send HDR to the display untouched. Two subtitle tracks can show at once on every player. See [Playback and Codecs](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Playback-and-Codecs).
+- **Playback that just works.** Wide codec support including AV1, HEVC, Dolby Vision, Dolby Atmos, HDR10+, and audio passthrough. Dolby Vision Profile 7 direct plays on Apple and Android TV, converted in real time instead of transcoded, with most of a FEL file's enhancement layer kept on Apple devices and on Android TV boxes that can take it. Windows, and Linux on Wayland, can send HDR to the display untouched. Two subtitle tracks can show at once on every player. See [Playback and Codecs](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Playback-and-Codecs).
+- **A native Apple player**, the default on iPhone, iPad, Apple TV and Mac, with Moonfin's own player one setting away.
 - **A mini player on desktop** that keeps the video playing in a bar along the bottom while you browse.
 - **Offline downloads** in original or smaller server-transcoded quality, with automatic folder organization, offline subtitles, automatic downloads of new episodes for the series you follow, and Smart downloads on phones and tablets that keep the next episodes of a show downloaded and clear them once watched. See [Downloads](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Downloads).
-- **Ebooks and audiobooks.** Read EPUB, MOBI, AZW/AZW3, PDF, and comic archives, with your reading progress synced to the server. Play M4B audiobooks with chapter navigation.
+- **Ebooks and audiobooks.** Read EPUB, MOBI, AZW/AZW3, PDF, and comic archives, with your reading progress synced to the server, search inside a book, and page fitting and zoom for comics. Play M4B audiobooks with chapter navigation.
 - **Retro games** browsed and played in-app from a server game library, with gamepad support, save states and battery saves that sync between devices, hardware rendering on Android, and RomM-backed libraries you browse with your own RomM account. See [Retro Games](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Retro-Games).
 - **Multi-server unified library** that merges several servers into one browsable, searchable UI, and can fold every server's movies and shows, Plex and Silo included, into one Movies and one TV Shows library.
 - **Library styles** for video, music, and book libraries, from the classic grid to a docked side panel, an immersive music hero, or a bookstore shelf.
 - **A setup wizard on first run** that asks how you want the app to look, with live previews built from your own artwork, and a Settings screen that previews each change live.
-- **Nine detail screen styles** to pick from: Classic, Modern, Spotlight, Nouveau, Minimalist, Stage, Premiere, Quick Look, and Frost.
-- **Featured media bar** with six layouts, a New Releases source that labels new movies and episodes, and optional in-bar trailer previews.
-- **Themes and a Theme Store** with a built-in editor, server-side sync, and an OLED mode for true blacks, plus custom loading animations and a screensaver on TV.
+- **Navigation your way**, as a sidebar, a top bar or a bottom bar, with a few styles of each.
+- **Surprise Me** for when you can't decide. Answer a few quick questions and Moonfin finds something in your library.
+- **Ten detail screen styles** to pick from: Classic, Modern, Spotlight, Nouveau, Minimalist, Stage, Premiere, Quick Look, Frost, and Marquee.
+- **Featured media bar** with six layouts, a New Releases source that labels new movies and episodes, a sort order, and optional in-bar trailer previews.
+- **Themes and a Theme Store.** A theme can change the fonts, cards, navigation, media bar and even how the details pages are laid out, as well as the colors. Preview one before you keep it, or build your own in the [theme editor](https://moonfin.io/theme-editor). There's also an OLED mode for true blacks, custom loading animations, and a screensaver on TV.
 - **An integrated admin panel** for Jellyfin and Emby, covering settings, users, libraries, Live TV, logs, devices, and analytics, plus a messages window for notes from your server admin.
 - **Discovery with Seerr** built into the details screen, with trending, popular, and upcoming rows and request status overlays.
 - **Smart Search** that finds titles from a plain sentence, **poster labels** like 4K and HDR, and a **Calendar** of what's coming up in Sonarr and Radarr with reminders on phones and tablets, all served by the Moonbase plugin.
-- **Live TV and DVR** with a program guide, rewind on channels that keep a rewind window, a quick channel changer on TV, automatic recovery when a channel stalls, and recording management.
+- **Live TV and DVR** with a program guide, rewind on channels that keep a rewind window, a quick channel changer on TV, automatic recovery when a channel stalls, and recording management that can keep your recordings apart from everyone else's.
 - **Client certificates (mTLS)** for servers that require one, with a page you open on your phone to send the certificate to a TV.
 - **Trickplay scrubbing** as a single thumbnail, a filmstrip, or full screen, on both Jellyfin and Emby.
 - **Cinema Mode and segment skipping** for pre-rolls, intros, credits, and SponsorBlock.
 - **Casting and remote control** over Google Cast, DLNA, and AirPlay, plus control of other Jellyfin devices on your network with a D-pad and search typed from your phone. Other Jellyfin apps can steer Moonfin too.
-- **Watch Parties** with chat, reactions, invite links, and voting on what to watch. Moonbase hosts them on Jellyfin, Emby, and Plex, Silo hosts its own, and SyncPlay is still there on Jellyfin.
-- **Personal ratings** as a like, five stars, or a score out of ten, usable to sort or filter a library.
-- **Kids Mode** that strips the app back to what a child needs and locks the way out with a PIN, plus blocked ratings that apply everywhere in the app.
+- **Watch Parties** with chat, reactions, invite links, and voting on what to watch. The whole room moves on to the next episode together. Moonbase hosts them on Jellyfin, Emby, and Plex, Silo hosts its own, and SyncPlay is still there on Jellyfin.
+- **Personal ratings** as a like, five stars with half and quarter steps, or a score out of ten, usable to sort or filter a library.
+- **Kids Mode** with a Home, pages and a player made for children. Getting out takes a PIN, or a grown-up who says yes from their own device. Blocked ratings apply everywhere in the app.
+- **Notifications you control**, with a page to pick what you hear about, set quiet hours and look back at old alerts, served by the Moonbase plugin.
+- **Make it yours** with a profile picture you upload or pick from a set of people and animals, and twelve app icons to choose from.
+- **Beyond the app**, with Android Auto, CarPlay, and Home Screen widgets on iPhone and iPad.
 - **Achievement Badges** drawn natively when your Jellyfin server runs the Achievement Badges plugin, including its friends list and chat.
 - **Anime markers** for filler, recap, canon, and subbed or dubbed episodes, served by the Moonbase plugin.
-- **Home rows your way**, in Classic, Modern or Carousel style, with IMDb, TMDB, MDBList and streaming service charts, Seerr rows, and a seasonal holiday row. See [Home Rows](https://github.com/Moonfin-Client/Plugin/wiki/Home-Rows).
+- **Home rows your way**, in Classic, Modern or Carousel style for every row or row by row, with IMDb, TMDB, MDBList and streaming service charts, Seerr rows, and a seasonal holiday row. See [Home Rows](https://github.com/Moonfin-Client/Plugin/wiki/Home-Rows).
 - **Privacy built in.** Crash reports only go to your own server, push notifications only start when your server can send them, and logs scrub addresses and tokens. See [Where Your Data Is Stored](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Where-Your-Data-Is-Stored).
 - **Ratings from MDBList and TMDB**, and in-app update checks.
 
@@ -183,7 +189,7 @@ The deeper reference material lives in the [Wiki](https://github.com/Moonfin-Cli
 | [Retro Games](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Retro-Games) | Playing server game libraries in-app, cores, controllers, and save states |
 | [Installation](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Installation) | App store links first, then installing a release file by hand on every platform, and how updates work |
 | [Getting Started](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Getting-Started) | Connecting to your server, Quick Connect, the setup wizard, and the settings worth a look on day one |
-| [User Guide](https://github.com/Moonfin-Client/Moonfin-Core/wiki/User-Guide) | The player on touch, remote and keyboard, Live TV, casting and remote control, watch parties, Seerr requests, the Calendar, downloads, subtitle downloads, themes, parental controls, and Kids Mode |
+| [User Guide](https://github.com/Moonfin-Client/Moonfin-Core/wiki/User-Guide) | The player on touch, remote and keyboard, Live TV, casting and remote control, watch parties, Seerr requests, the Calendar, notifications, downloads, subtitle downloads, themes, parental controls, and Kids Mode |
 | [Common Problems](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Common-Problems) | Plain fixes for connection, login, playback, sound, subtitle, download and casting trouble |
 | [Collecting Logs](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Collecting-Logs) | Capturing a diagnostic report for a bug report |
 | [Custom mpv Configuration](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Custom-mpv-Configuration) | Tuning playback with your own `mpv.conf`, allowed options, and SVP on Windows |

@@ -93,10 +93,20 @@ int artworkRequestWidth(
   return ((pixels + shape.step - 1) ~/ shape.step) * shape.step;
 }
 
+/// Whether media bar backdrops can follow a wide window here: a desktop not
+/// laid out as a TV, whose image cache has room for slides that size.
+bool get isBackdropDesktop =>
+    PlatformDetection.isDesktop && !PlatformDetection.isTV;
+
+/// The widest a backdrop that fills the screen is asked for and decoded. It's
+/// the 1920 all other artwork stops at, except on a desktop, where a wide or 4K
+/// monitor paints far more.
+int get screenBackdropMaxWidth => isBackdropDesktop ? 2560 : 1920;
+
 /// The width to ask for a backdrop that fills a screen [physicalWidth] pixels
-/// wide, in landscape steps between 1280 and the 1920 that decodes stop at.
+/// wide, in landscape steps from 1280 up to [screenBackdropMaxWidth].
 int screenBackdropRequestWidth(double physicalWidth) => artworkRequestWidth(
   physicalWidth,
   1,
   ArtworkShape.landscape,
-).clamp(1280, 1920);
+).clamp(1280, screenBackdropMaxWidth);

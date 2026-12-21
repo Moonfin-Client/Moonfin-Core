@@ -5,6 +5,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../util/focus/dpad_keys.dart';
 import '../../util/idiom/glass_capability.dart';
+import '../../util/platform_detection.dart';
 import '../theme/focus_foreground.dart';
 import 'focus/glass_focus_halo.dart';
 import 'scroll_edge_arrows.dart';
@@ -58,9 +59,18 @@ class SlidingPillTabs extends StatefulWidget {
   /// Right D-pad from the last segment, to a control beside the strip.
   final VoidCallback? onExitRight;
 
+  /// Select or a tap on the segment that's already selected. Without it,
+  /// Select goes on to whatever holds the strip.
+  final VoidCallback? onSelectCurrent;
+
   /// Where the strip sits once it has hugged its content. Search lines it up
   /// under the field on the left, a panel centres it over its list.
   final Alignment alignment;
+
+  /// Whether only a flat color sits behind the strip. Glass has nothing to
+  /// blur there, so a TV draws its veil alone, which looks the same and saves a
+  /// blur on every frame. Apple TV is fast enough to keep the real glass.
+  final bool overFlatColor;
 
   const SlidingPillTabs({
     super.key,
@@ -71,7 +81,9 @@ class SlidingPillTabs extends StatefulWidget {
     this.onVerticalNavigation,
     this.onExitLeft,
     this.onExitRight,
+    this.onSelectCurrent,
     this.alignment = Alignment.centerLeft,
+    this.overFlatColor = false,
   });
 
   @override
@@ -261,6 +273,12 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
     }
     final key = event.logicalKey;
     final index = widget.selectedIndex;
+    if (isActivateKey(event)) {
+      final onSelectCurrent = widget.onSelectCurrent;
+      if (onSelectCurrent == null) return KeyEventResult.ignored;
+      onSelectCurrent();
+      return KeyEventResult.handled;
+    }
     if (key.isLeftKey || key.isRightKey) {
       final isRtl = Directionality.of(context) == TextDirection.rtl;
       final movesToNextIndex = key.isRightKey != isRtl;
@@ -347,7 +365,13 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
   @override
   Widget build(BuildContext context) {
     final glass = GlassCapability.glassLookActive;
-    final jelly = glass && GlassSettings.usePackageRenderer;
+    final veilOnly =
+        glass &&
+        widget.overFlatColor &&
+        GlassSettings.blursBackdrop &&
+        PlatformDetection.isTV &&
+        !PlatformDetection.isAppleTV;
+    final jelly = glass && GlassSettings.usePackageRenderer && !veilOnly;
     final onSurface = AppColorScheme.onSurface;
     final selectedIndex = widget.selectedIndex;
 
@@ -368,7 +392,14 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
           GestureDetector(
             key: _segmentKeys[i],
             behavior: HitTestBehavior.opaque,
-            onTap: () => widget.onChanged(i),
+            onTap: () {
+              final onSelectCurrent = widget.onSelectCurrent;
+              if (i == widget.selectedIndex && onSelectCurrent != null) {
+                onSelectCurrent();
+              } else {
+                widget.onChanged(i);
+              }
+            },
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 15,
@@ -474,8 +505,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
           }
 
           final pane = glassPane(
-            tier: glass ? GlassSettings.tier : GlassTier.solid,
-            fallbackColor: onSurface.withValues(alpha: 0.08),
+            tier: glass && !veilOnly ? GlassSettings.tier : GlassTier.solid,
+            fallbackColor: veilOnly
+                ? GlassRecipe.veil
+                : onSurface.withValues(alpha: 0.08),
             cornerRadius: 999,
             sigma: 12,
             context: context,

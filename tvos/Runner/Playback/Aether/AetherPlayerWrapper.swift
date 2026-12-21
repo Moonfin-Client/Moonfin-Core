@@ -2,6 +2,7 @@ import AVFoundation
 import AetherEngine
 import Combine
 import Foundation
+import MediaAccessibility
 import MediaPlayer
 import QuartzCore
 #if canImport(UIKit)
@@ -81,11 +82,11 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         return _sharedEngine
     }
 
-    #if os(iOS)
-        /// iOS runs two wrappers over the one engine: the Flutter player's and
-        /// the native player's. The one that last started a load owns it, and
-        /// only the owner stops it, reloads it or reports its errors, so the
-        /// idle wrapper can't act on a session that isn't its own.
+    #if os(iOS) || os(macOS)
+        /// The iPhone and the Mac run two wrappers over the one engine: the
+        /// Flutter player's and the native player's. The one that last started a
+        /// load owns it, and only the owner stops it, reloads it or reports its
+        /// errors, so the idle wrapper can't act on a session that isn't its own.
         private static weak var engineOwner: AetherPlayerWrapper?
         static var activePlaybackOwner: AetherPlayerWrapper? { engineOwner }
         private var isShutDown = false
@@ -93,7 +94,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             Self.engineOwner == nil || Self.engineOwner === self
         }
     #else
-        /// Every other platform has one wrapper at a time.
+        /// The television has one wrapper at a time.
         private var ownsEngine: Bool { true }
     #endif
 
@@ -434,8 +435,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
         engine.clock.$currentTime
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] value in
+            .sink { [weak self, weak engine] value in
                 guard let self else { return }
+                // Every load zeroes the clock before it reaches its start
+                // position. For a reload of a playing session (background
+                // return, header refresh, AirPlay, audio delay) that would
+                // read as a jump to 0:00, so keep the last position instead.
+                if value == 0, engine?.state == .loading { return }
                 if value != self.currentTime {
                     self.lastClockAdvanceAt = CACurrentMediaTime()
                 }
@@ -1181,7 +1187,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             state = .error
             return
         }
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
             if Self.engineOwner !== self {
                 Self.engineOwner?.endNativePrimaryBridge(restoreNative: false)
                 // The other wrapper deactivates the shared audio session when
@@ -1236,6 +1242,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         declaredSubtitleURLs = Set(
             sourceConfiguration.externalSubtitles.map { $0.url.absoluteString })
         state = .opening
+        // The clock's 0 is held back while loading, so start from this load's
+        // position rather than the last item's.
+        currentTime = startPosition
         loadGeneration &+= 1
         let generation = loadGeneration
         resetCadence()
@@ -1243,7 +1252,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         if !audioOnly {
             await waitForSurface()
         }
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
             // Closing the player while the load waited for its surface would
             // otherwise start playback with nothing on screen to stop it.
             guard !isShutDown else { return }
@@ -1454,7 +1463,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     func stop() {
         loadGeneration &+= 1
         resetSecondarySubtitle()
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
             // A stop from a wrapper that was shut down, or that another one has
             // taken the engine from, would land on whatever plays next.
             if ownsEngine && !isShutDown {
@@ -1476,7 +1485,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         resetSecondarySubtitle()
         stopObservingForegroundReturn()
         guard let engine = Self.sharedEngine() else { return }
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
             let owned = ownsEngine
             isShutDown = true
             if Self.engineOwner === self { Self.engineOwner = nil }
@@ -1498,7 +1507,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         subtitleOverlay.clear()
         resetAssState()
         nowPlaying.teardown()
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
             // The audio session is shared with the other wrapper, so only the
             // owner lets it go.
             if owned {
@@ -1664,7 +1673,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     // MARK: - Volume / ReplayGain
 
-    private var userVolume: Float = 1
+    private(set) var userVolume: Float = 1
     private var replayGainDb: Double?
 
     /// 0.0 to 1.0. On iOS the Dart side pins this to 1.0 and drives the
@@ -1716,18 +1725,39 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         return c == "eia_608" || c == "eia_708" || c == "cea708" || c == "cea_708"
     }
 
+    /// The caption to start with when the device asks for captions. The
+    /// accessibility switch only fills the list of preferred kinds.
+    private static func systemCaptionID(in captions: [TrackInfo]) -> Int? {
+        let native = captions.filter(\.isNativelyRenderedSubtitle)
+        let preferredKinds = MACaptionAppearanceCopyPreferredCaptioningMediaCharacteristics(.user)
+            .takeRetainedValue() as? [String] ?? []
+        guard !native.isEmpty,
+              !preferredKinds.isEmpty || MACaptionAppearanceGetDisplayType(.user) == .alwaysOn
+        else { return nil }
+        let languages = MACaptionAppearanceCopySelectedLanguages(.user).takeRetainedValue() as? [String]
+        let best = Bundle.preferredLocalizations(
+            from: native.compactMap(\.language), forPreferences: languages).first
+        return (native.first { $0.language == best } ?? native[0]).id
+    }
+
     private func rebuildSubtitleTable(_ allTracks: [TrackInfo]) {
         // The engine reports broadcast captions in the same list as the
         // demuxed subtitle streams. They have no place in the server's stream
         // list, so they are kept out of the positions that list is matched
         // against and offered separately through closedCaptionTracks.
         let tracks = allTracks.filter { !Self.isClosedCaptionCodec($0.codec) }
-        closedCaptionTable = allTracks.filter { Self.isClosedCaptionCodec($0.codec) }
+        // A live playlist's own captions, which AVPlayer draws, are missing
+        // from that list too.
+        closedCaptionTable = allTracks.filter {
+            Self.isClosedCaptionCodec($0.codec) || (isLiveSession && $0.isNativelyRenderedSubtitle)
+        }
+        let systemCaptionID = Self.systemCaptionID(in: closedCaptionTable)
         closedCaptionTracks = closedCaptionTable.enumerated().map { index, info in
             PlayerTrack(
                 id: Int32(index + 1),
                 name: info.name.isEmpty ? "CC\(index + 1)" : info.name,
                 language: info.language,
+                isDefault: info.id == systemCaptionID,
                 codec: info.codec)
         }
         subtitleTable = tracks
@@ -1864,9 +1894,25 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         subtitleOverlay.secondaryUsesTopFallback = false
         endNativePrimaryBridge(restoreNative: false)
         nativePrimaryBridgeFailure = nil
-        Self.sharedEngine()?.clearSubtitle()
+        if let engine = Self.sharedEngine() {
+            let selectedByEngine = engine.activeSubtitleTrackIndex != nil
+            engine.clearSubtitle()
+            if isLiveSession, !selectedByEngine { clearSystemCaption(engine) }
+        }
         subtitleOverlay.clear()
         resetAssState()
+    }
+
+    /// The engine only clears a caption it selected, and the system can turn
+    /// on a live playlist's captions by itself.
+    private func clearSystemCaption(_ engine: AetherEngine) {
+        guard let item = engine.currentAVPlayerItem else { return }
+        engine.currentAVPlayer?.appliesMediaSelectionCriteriaAutomatically = false
+        Task { @MainActor in
+            guard let group = try? await item.asset.loadMediaSelectionGroup(for: .legible),
+                  engine.activeSubtitleTrackIndex == nil else { return }
+            item.select(nil, in: group)
+        }
     }
 
     /// Learns the ids the engine gave the declared sidecars. Reading them back

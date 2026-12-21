@@ -13,7 +13,6 @@ import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../item_detail_screen.dart';
 import '../marquee/marquee_person.dart';
-import '../person_links_row.dart';
 import 'layout_detail_content.dart';
 
 /// A person's page laid out by the theme's person tree: who they are, the
@@ -47,17 +46,6 @@ class _LayoutPersonContentState extends LayoutPageState<LayoutPersonContent> {
     final landscape = detailUsesLandscapeLayout(context);
     final sections = DetailSectionVisibility.of(widget.prefs);
     final placed = widget.root.blockIds;
-    // Favorite's row carries the links, and someone only in Seerr gets the
-    // links alone, since no app gives them a button.
-    final inLibrary = !item.id.startsWith('tmdb:');
-    final linksNode = pageNode('person-links');
-    final linksRow = PersonLinksRow(
-      item: item,
-      accounts: widget.viewModel.personAccounts,
-      alignment: WrapAlignment.start,
-      firstFocusNode: linksNode,
-    );
-    final linksAlone = !inLibrary && linksRow.links.isNotEmpty;
 
     final overview = detailBiography(item, sections);
     final line = marqueePersonLine(
@@ -100,15 +88,11 @@ class _LayoutPersonContentState extends LayoutPageState<LayoutPersonContent> {
             ),
           ),
         ),
-      if (inLibrary)
-        'actions': focusBlock('actions', actions(landscape))
-      else if (linksAlone)
-        'actions': focusBlock('actions', linksRow),
+      'actions': focusBlock('actions', actions(landscape)),
       ...sectionBlocks(focusable, landscape),
     };
     final stops = {
-      if (inLibrary) 'actions': [?widget.initialFocusNode],
-      if (linksAlone) 'actions': [linksNode],
+      'actions': [?widget.initialFocusNode],
       if (overview != null) 'overview': [pageNode('overview')],
       ...sectionStops(focusable),
     };

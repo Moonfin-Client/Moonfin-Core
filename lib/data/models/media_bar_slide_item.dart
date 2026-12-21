@@ -68,8 +68,15 @@ class MediaBarSlideItem {
   final String itemId;
   final String serverId;
   final String title;
+
+  /// The title in its own language, when the server has one.
+  final String? originalTitle;
   final String? overview;
   final String? backdropUrl;
+
+  /// The landscape thumb, which a theme's bar can show in place of the
+  /// backdrop.
+  final String? thumbUrl;
 
   /// The wide banner art, which usually has the title painted into it.
   final String? bannerUrl;
@@ -102,8 +109,10 @@ class MediaBarSlideItem {
     required this.itemId,
     required this.serverId,
     required this.title,
+    this.originalTitle,
     this.overview,
     this.backdropUrl,
+    this.thumbUrl,
     this.bannerUrl,
     this.logoUrl,
     this.posterUrl,
@@ -128,12 +137,24 @@ class MediaBarSlideItem {
   /// opens in Seerr and has nothing to play.
   bool get isExternal => serverId == externalServerId;
 
+  /// The art the bar shows: the backdrop, or the thumb or banner [image]
+  /// names, falling back to the backdrop and then the thumb when the title
+  /// lacks it.
+  String? artUrl({String? image}) => switch (image) {
+    'thumb' => thumbUrl ?? backdropUrl,
+    // An outside title's banner is a stand-in thumb, so it keeps its backdrop.
+    'banner' when !isExternal => bannerUrl ?? backdropUrl ?? thumbUrl,
+    _ => backdropUrl ?? thumbUrl,
+  };
+
   Map<String, dynamic> toJson() => {
     'itemId': itemId,
     'serverId': serverId,
     'title': title,
+    'originalTitle': ?originalTitle,
     'overview': ?overview,
     'backdropUrl': ?backdropUrl,
+    'thumbUrl': ?thumbUrl,
     'bannerUrl': ?bannerUrl,
     'logoUrl': ?logoUrl,
     'posterUrl': ?posterUrl,
@@ -167,8 +188,10 @@ class MediaBarSlideItem {
       itemId: itemId,
       serverId: serverId,
       title: title,
+      originalTitle: json['originalTitle'] as String?,
       overview: json['overview'] as String?,
       backdropUrl: json['backdropUrl'] as String?,
+      thumbUrl: json['thumbUrl'] as String?,
       bannerUrl: json['bannerUrl'] as String?,
       logoUrl: json['logoUrl'] as String?,
       posterUrl: json['posterUrl'] as String?,
@@ -201,15 +224,24 @@ class MediaBarSlideItem {
   /// settings that hide it.
   MediaBarSlideItem withoutOverview() => _copy(dropOverview: true);
 
+  /// The same title as another type or with another name, for a preview with
+  /// no title of its own to show a setting on.
+  MediaBarSlideItem standingIn({String? itemType, String? originalTitle}) =>
+      _copy(itemType: itemType, originalTitle: originalTitle);
+
   MediaBarSlideItem _copy({
     Object? newRelease = _keep,
     bool dropOverview = false,
+    String? itemType,
+    String? originalTitle,
   }) => MediaBarSlideItem(
     itemId: itemId,
     serverId: serverId,
     title: title,
+    originalTitle: originalTitle ?? this.originalTitle,
     overview: dropOverview ? null : overview,
     backdropUrl: backdropUrl,
+    thumbUrl: thumbUrl,
     bannerUrl: bannerUrl,
     logoUrl: logoUrl,
     posterUrl: posterUrl,
@@ -221,7 +253,7 @@ class MediaBarSlideItem {
     criticRating: criticRating,
     tmdbId: tmdbId,
     imdbId: imdbId,
-    itemType: itemType,
+    itemType: itemType ?? this.itemType,
     remoteTrailers: remoteTrailers,
     newRelease: identical(newRelease, _keep)
         ? this.newRelease
