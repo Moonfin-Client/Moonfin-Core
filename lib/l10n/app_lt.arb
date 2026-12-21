@@ -13401,5 +13401,54 @@
     "minimalistEpisodeDetailsSubtitle": "Rodyti kiekvieno epizodo aprašą, trukmę ir eigą Minimalist stiliaus epizodų kortelėse.",
     "@minimalistEpisodeDetailsSubtitle": {
         "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "seerrNotifyNewMediaTitle": "Pridėta nauja medija",
+    "@seerrNotifyNewMediaTitle": {
+        "description": "Title for the toggle that notifies about anything newly added to the server library, not just requested media"
+    },
+    "calendarSettingsBadgesSubtitle": "Žymėti premjeras, finalus ir naujus sezonus",
+    "@calendarSettingsBadgesSubtitle": {
+        "description": "Subtitle of the Premiere and finale tags calendar setting"
+    },
+    "subtitleSyncStillRunning": "Serveris vis dar sinchronizuojamas. Naujas sinchronizavimas pasimatys, kai subtitrai bus įkelti kitą kartą.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "siloPlaybackUpdateRequired": "Šiam Silo serveriui leisti reikalinga naujesnė Moonfin versija.",
+    "@siloPlaybackUpdateRequired": {
+        "description": "Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses"
+    },
+    "siloAppUpdateRequired": "Šiam Silo serveriui reikalinga naujesnė Moonfin versija. Atnaujinkite Moonfin, kad galėtumėte juo naudotis.",
+    "@siloAppUpdateRequired": {
+        "description": "Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)"
+    },
+    "afterHoursNewRank": "Naujas #{rank} lentelėje",
+    "@afterHoursNewRank": {
+        "description": "Shown when a finished arcade run places in the top 3, with its place",
+        "placeholders": {
+            "rank": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickSomethingNew": "Kažkas naujo",
+    "@shufflePickSomethingNew": {
+        "description": "Help me pick shuffle: answer and chip for titles not watched yet"
+    },
+    "shufflePickStartNew": "Pradėti ką nors naujo",
+    "@shufflePickStartNew": {
+        "description": "Help me pick shuffle: answer for shows not started yet"
+    },
+    "seerrNotifyNewMediaSubtitle": "Bet kas naujo, įtraukto į serverio biblioteką",
+    "@seerrNotifyNewMediaSubtitle": {
+        "description": "Subtitle for the new media notifications toggle"
+    },
+    "siloSectionSeasonalHalloweenAnimated": "Animuotas Helovinas",
+    "@siloSectionSeasonalHalloweenAnimated": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "avatarPickerTitle": "Pasirinkite avatarą",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
     }
 }
