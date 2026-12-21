@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
+import 'package:moonfin/ui/widgets/playback/native_player_picture.dart';
 import 'package:moonfin/ui/widgets/prismatic_video_view.dart';
+import 'package:playback_core/playback_core.dart';
 
 class _FakeEngine extends Fake implements PrismaticBackend {
   final places = <Rect?>[];
@@ -19,6 +22,11 @@ class _FakeEngine extends Fake implements PrismaticBackend {
 
   @override
   Widget buildView({required BoxFit fit}) => Text('texture ${fit.name}');
+}
+
+class _FakeManager extends Fake implements PlaybackManager {
+  @override
+  PlayerBackend? backend;
 }
 
 void main() {
@@ -94,5 +102,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('texture contain'), findsNothing);
     expect(engine.places.single, isNotNull);
+  });
+
+  testWidgets('stands in for a native player that has no frames', (
+    tester,
+  ) async {
+    final manager = _FakeManager()..backend = engine;
+    GetIt.instance.registerSingleton<PlaybackManager>(manager);
+    addTearDown(GetIt.instance.reset);
+
+    await tester.pumpWidget(NativePlayerPicture(null, owner: engine));
+    expect(engine.places.single, isNotNull);
+
+    await tester.pumpWidget(NativePlayerPicture(7, owner: engine));
+    expect(find.byType(Texture), findsOneWidget);
+    expect(engine.places.last, isNull);
+
+    manager.backend = null;
+    await tester.pumpWidget(NativePlayerPicture(null, owner: engine));
+    expect(find.byType(PrismaticVideoView), findsNothing);
   });
 }

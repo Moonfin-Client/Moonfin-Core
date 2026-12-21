@@ -937,11 +937,10 @@ class _AetherVideoSurfaceState extends State<_AetherVideoSurface> {
     if (_backend == null) return const AetherVideoView();
     return FutureBuilder<int?>(
       future: _texture,
-      builder: (context, snapshot) {
-        final texture = snapshot.data;
-        if (texture == null) return const SizedBox.shrink();
-        return NativePlayerPicture(texture);
-      },
+      builder: (context, snapshot) => NativePlayerPicture(
+        snapshot.data,
+        owner: VideoMiniPlayerController.instance,
+      ),
     );
   }
 }

@@ -124,7 +124,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool _isMinimizing = false;
 
   /// The picture while the player steps aside for a Flutter dialog.
-  int? _castTexture;
+  NativePlayerPicture? _castPicture;
   UserPreferences? _prefsListened;
   (SubtitleStyle, double, double, int)? _lastSubtitleStyle;
   String _lastTrickplayPrefs = '';
@@ -2041,7 +2041,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     if (backend.isPlayerSuspended) return;
     final texture = await backend.suspendPlayer();
     if (!mounted) return;
-    setState(() => _castTexture = texture);
+    setState(() => _castPicture = NativePlayerPicture(texture, owner: this));
     final queue = manager.queueService;
     final queueItems = queue.items
         .skip(math.max(0, queue.currentIndex))
@@ -2059,7 +2059,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       await pauseLocalPlaybackForCastHandoff();
     } finally {
       if (mounted && !_exiting) {
-        setState(() => _castTexture = null);
+        setState(() => _castPicture = null);
         // The receiver has this item now, and the cast bar drives it.
         if (_castTookOver(item)) {
           _handleExit();
@@ -2523,19 +2523,19 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      EngineUnderBuilder(owner: _backend, builder: _buildScreen);
+  Widget build(BuildContext context) => EngineUnderBuilder(
+    owner: _castPicture == null ? _backend : this,
+    builder: _buildScreen,
+  );
 
   Widget _buildScreen(bool engineUnder) {
-    final texture = _castTexture;
     return Scaffold(
       backgroundColor: engineUnder ? Colors.transparent : Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
           if (!engineUnder) const ColoredBox(color: Colors.black),
-          if (texture != null)
-            NativePlayerPicture(texture),
+          ?_castPicture,
           if (!PlatformDetection.isAppleTV)
             NativePlayerLoadingOverlay(
               preparing: _bringupState.phase.isInProgress,

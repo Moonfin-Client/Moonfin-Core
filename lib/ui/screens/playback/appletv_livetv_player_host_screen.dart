@@ -86,7 +86,8 @@ class _AppleTvLiveTvPlayerHostScreenState
   /// shows it in its mini player.
   final _guideTexture = ValueNotifier<int?>(null);
 
-  int? _recordingTexture;
+  /// The picture while the player steps aside for the recording dialogs.
+  NativePlayerPicture? _recordingPicture;
 
   // Captions the player found inside the video, which the server never lists
   // as subtitle streams. The native subtitle menu round-trips a plain index
@@ -464,7 +465,9 @@ class _AppleTvLiveTvPlayerHostScreenState
     String? message;
     try {
       if (!mounted) return;
-      setState(() => _recordingTexture = texture);
+      setState(
+        () => _recordingPicture = NativePlayerPicture(texture, owner: this),
+      );
       final timers = await _client.liveTvApi.getTimers();
       if (!mounted) return;
       message = await runLiveTvRecordingFlow(
@@ -490,7 +493,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     } finally {
       _recordingFlow = false;
       if (mounted && !_exiting) {
-        setState(() => _recordingTexture = null);
+        setState(() => _recordingPicture = null);
         await backend.resumePlayer();
         if (message != null) {
           unawaited(backend.showMessage(message, closeLabel: l10n.close));
@@ -1030,24 +1033,25 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   @override
-  Widget build(BuildContext context) =>
-      EngineUnderBuilder(owner: _backend, builder: _buildScreen);
+  Widget build(BuildContext context) => EngineUnderBuilder(
+    owner: _recordingPicture == null ? _backend : this,
+    builder: _buildScreen,
+  );
 
   Widget _buildScreen(bool engineUnder) {
-    final texture = _recordingTexture;
     return Scaffold(
       backgroundColor: engineUnder ? Colors.transparent : Colors.black,
-      body: texture != null
-          ? NativePlayerPicture(texture)
-          : PlatformDetection.isAppleTV
-          ? const SizedBox.expand()
-          : StreamBuilder(
-              stream: _manager.bringupStateStream,
-              builder: (_, _) => NativePlayerLoadingOverlay(
-                preparing: _manager.bringupState.phase.isInProgress,
-                awaitingPicture: _backend?.awaitingPicture,
-              ),
-            ),
+      body:
+          _recordingPicture ??
+          (PlatformDetection.isAppleTV
+              ? const SizedBox.expand()
+              : StreamBuilder(
+                  stream: _manager.bringupStateStream,
+                  builder: (_, _) => NativePlayerLoadingOverlay(
+                    preparing: _manager.bringupState.phase.isInProgress,
+                    awaitingPicture: _backend?.awaitingPicture,
+                  ),
+                )),
     );
   }
 }
