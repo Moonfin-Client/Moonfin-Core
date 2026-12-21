@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -110,11 +108,11 @@ class SeerrRequestDialog extends StatefulWidget {
 }
 
 class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
-  /// Every season that can still be asked for is ticked. Kept apart from the
-  /// picks, so it holds when the switch lands on a track with other seasons
-  /// left, and the request can say "all" for Seerr to work out.
-  late bool _allSeasons =
-      widget.season == null || _isWholeRun({widget.season!});
+  /// The viewer asked for the whole run. Kept apart from the picks, so it holds
+  /// when the switch lands on a track with other seasons left, and the request
+  /// can say "all" for Seerr to work out. A sheet opened on one season never
+  /// starts there, even when that's the only season left.
+  late bool _allSeasons = widget.season == null;
   late bool _is4k = widget.is4k;
   bool _submitting = false;
 
@@ -291,10 +289,17 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     });
   }
 
-  /// Whether the sheet has anything to ask for. "All Seasons" always does,
-  /// since a continuing series can be asked for ahead of its next season.
+  /// Whether the whole run can be asked for. With no season left, only a
+  /// continuing series can, ahead of its next season. A server that sends no
+  /// seasons leaves it to Seerr.
+  bool get _canAskAll =>
+      _openSeasons.isNotEmpty || widget.isContinuing || _seasonNumbers.isEmpty;
+
+  /// Whether the sheet has anything to ask for.
   bool get _hasSelection =>
-      !widget.isTv || _allSeasons || _tickedSeasons.isNotEmpty;
+      !widget.isTv ||
+      _tickedSeasons.isNotEmpty ||
+      (_allSeasons && _canAskAll);
 
   int get _seasonsNeeded {
     if (!widget.isTv) return 0;
@@ -401,39 +406,50 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
       children.add(const SizedBox(height: 12));
       children.add(quotaRow);
     }
-    children.add(const SizedBox(height: 20));
-    children.add(
-      _buildActions(
-        // After a match was picked this steps back to the picker, the way
-        // Seerr's own modal does.
-        SeerrDialogButton(
-          label: _tvdbId != null ? l10n.back : l10n.cancel,
-          outlined: true,
-          onPressed: _submitting
-              ? null
-              : _tvdbId != null
-              ? _backToMatches
-              : () => Navigator.of(context).pop(),
-        ),
-        SeerrDialogButton(
-          label: l10n.submitRequest,
-          primary: true,
-          primaryColor: const Color(0xFF6366F1),
-          busy: _submitting,
-          onPressed: _quotaBlocked || _submitting || !_hasSelection
-              ? null
-              : _submit,
-        ),
-      ),
-    );
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
+    // The buttons are pinned, so a long run never pushes them out of reach. One
+    // scroll view holds all the rest: the remote favours what shares a scroll
+    // view with the focus, so a list scrolling on its own would be skipped.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+          child: _buildActions(
+            // After a match was picked this steps back to the picker, the way
+            // Seerr's own modal does.
+            SeerrDialogButton(
+              label: _tvdbId != null ? l10n.back : l10n.cancel,
+              outlined: true,
+              onPressed: _submitting
+                  ? null
+                  : _tvdbId != null
+                  ? _backToMatches
+                  : () => Navigator.of(context).pop(),
+            ),
+            SeerrDialogButton(
+              label: l10n.submitRequest,
+              primary: true,
+              primaryColor: const Color(0xFF6366F1),
+              busy: _submitting,
+              onPressed: _quotaBlocked || _submitting || !_hasSelection
+                  ? null
+                  : _submit,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -611,57 +627,45 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
               episodes: _wide ? l10n.episodes : null,
               trailing: _wide ? Text(l10n.status, style: _headerStyle) : null,
               style: _headerStyle,
-              selected: _allSeasons,
+              // Also on when the picks happen to be every season left.
+              selected: (_allSeasons && _canAskAll) || _isWholeRun(ticked),
               // A pointer has no use for it, and the outline would stay on.
               autofocus:
                   autofocus &&
                   InputModeTracker.of(context) == InputMode.keyboard,
-              onChanged: (v) => setState(() {
-                _allSeasons = v;
-                _selectedSeasons.clear();
-              }),
+              onChanged: _canAskAll
+                  ? (v) => setState(() {
+                      _allSeasons = v;
+                      _selectedSeasons.clear();
+                    })
+                  : null,
             ),
           ),
-          if (_seasonNumbers.isNotEmpty)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: math.min(
-                  400,
-                  MediaQuery.sizeOf(context).height * 0.5,
-                ),
+          for (final season in _seasonNumbers) ...[
+            const Divider(color: Colors.white12, height: 1),
+            _SeasonRow(
+              label: l10n.seasonNumber(season),
+              episodes: switch (episodes[season]) {
+                null => null,
+                final count when _wide => '$count',
+                final count => l10n.episodeCount(count),
+              },
+              trailing: _seasonPill(
+                statuses[season],
+                open: open.contains(season),
+                l10n: l10n,
               ),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    for (final season in _seasonNumbers) ...[
-                      const Divider(color: Colors.white12, height: 1),
-                      _SeasonRow(
-                        label: l10n.seasonNumber(season),
-                        episodes: switch (episodes[season]) {
-                          null => null,
-                          final count when _wide => '$count',
-                          final count => l10n.episodeCount(count),
-                        },
-                        trailing: _seasonPill(
-                          statuses[season],
-                          open: open.contains(season),
-                          l10n: l10n,
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        selected: ticked.contains(season),
-                        onChanged: open.contains(season)
-                            ? (v) => _toggleSeason(season, v)
-                            : null,
-                      ),
-                    ],
-                  ],
-                ),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
+              selected: ticked.contains(season),
+              onChanged: open.contains(season)
+                  ? (v) => _toggleSeason(season, v)
+                  : null,
             ),
+          ],
         ],
       ),
     );
@@ -746,7 +750,18 @@ class _SeasonRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: style,
                 ),
-                if (!wide) ?count,
+                // Under the name on a phone, where a long status would leave
+                // the name no room.
+                if (!wide && (trailing != null || count != null))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [?trailing, ?count],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -759,9 +774,6 @@ class _SeasonRow extends StatelessWidget {
                 child: trailing,
               ),
             ),
-          ] else if (trailing != null) ...[
-            const SizedBox(width: 12),
-            trailing!,
           ],
         ],
       ),

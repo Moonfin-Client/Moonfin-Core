@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/repositories/seerr_repository.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
@@ -96,6 +98,7 @@ Future<void> _pumpDialog(
   _FakeSeerr seerr, {
   int? season,
   bool qualityToggle = false,
+  int count = 5,
 }) async {
   final vm = SeerrMediaDetailViewModel(seerr, _FakePrefs());
   await vm.load('66732', 'tv');
@@ -112,15 +115,11 @@ Future<void> _pumpDialog(
               isTv: true,
               is4k: false,
               qualityToggle: qualityToggle,
-              seasons: const [
-                SeerrSeason(seasonNumber: 0, episodeCount: 3),
-                SeerrSeason(seasonNumber: 1, episodeCount: 8),
-                SeerrSeason(seasonNumber: 2, episodeCount: 9),
-                SeerrSeason(seasonNumber: 3, episodeCount: 8),
-                SeerrSeason(seasonNumber: 4, episodeCount: 9),
-                SeerrSeason(seasonNumber: 5, episodeCount: 8),
+              seasons: [
+                for (var n = 0; n <= count; n++)
+                  SeerrSeason(seasonNumber: n, episodeCount: n.isOdd ? 8 : 9),
               ],
-              numberOfSeasons: 5,
+              numberOfSeasons: count,
               season: season,
             ),
           ),
@@ -139,14 +138,19 @@ List<String> _ticked(WidgetTester tester) => [
 
 bool _allTicked(WidgetTester tester) => _isTicked(tester, 'All Seasons');
 
-bool _isTicked(WidgetTester tester, String label) => tester
-    .widget<SeerrSelectionSwitch>(
+bool _isTicked(WidgetTester tester, String label) =>
+    _switch(tester, label).value;
+
+Finder _row(String label) =>
+    find.ancestor(of: find.text(label), matching: find.byType(Row));
+
+SeerrSelectionSwitch _switch(WidgetTester tester, String label) =>
+    tester.widget<SeerrSelectionSwitch>(
       find.descendant(
-        of: find.ancestor(of: find.text(label), matching: find.byType(Row)),
+        of: _row(label),
         matching: find.byType(SeerrSelectionSwitch),
       ),
-    )
-    .value;
+    );
 
 Future<void> _tap(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
@@ -218,7 +222,9 @@ void main() {
     expect(_ticked(tester), ['S2', 'S3', 'S4', 'S5']);
 
     await _tap(tester, 'Season 1');
+    expect(_allTicked(tester), isTrue);
     expect(_ticked(tester), ['S2', 'S3', 'S4', 'S5']);
+    expect(_switch(tester, 'Season 1').enabled, isFalse);
 
     await _tap(tester, 'Season 5');
     await _tap(tester, 'Submit Request');
@@ -250,11 +256,21 @@ void main() {
       ),
     );
 
-    expect(find.text('9'), findsNWidgets(2));
-    expect(find.text('Available'), findsOneWidget);
-    expect(find.text('Deleted'), findsOneWidget);
-    expect(find.text('Pending'), findsOneWidget);
-    expect(find.text('Not Requested'), findsNWidgets(2));
+    for (final (label, count, status) in [
+      ('Season 1', '8', 'Available'),
+      ('Season 2', '9', 'Deleted'),
+      ('Season 3', '8', 'Pending'),
+      ('Season 4', '9', 'Not Requested'),
+      ('Season 5', '8', 'Not Requested'),
+    ]) {
+      for (final text in [count, status]) {
+        expect(
+          find.descendant(of: _row(label), matching: find.text(text)),
+          findsOneWidget,
+          reason: '$label shows $text',
+        );
+      }
+    }
     expect(_ticked(tester), ['S2', 'S4', 'S5']);
   });
 
@@ -263,6 +279,59 @@ void main() {
 
     expect(_allTicked(tester), isFalse);
     expect(_ticked(tester), ['S3']);
+  });
+
+  testWidgets('opened on the only season left, 4K keeps to that season', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr(
+      seasons: const [
+        SeerrSeasonAvailability(seasonNumber: 1, status: 5),
+        SeerrSeasonAvailability(seasonNumber: 2, status: 5),
+        SeerrSeasonAvailability(seasonNumber: 3, status: 5),
+        SeerrSeasonAvailability(seasonNumber: 4, status: 5),
+      ],
+    );
+    await _pumpDialog(tester, seerr, season: 5, qualityToggle: true);
+    expect(_allTicked(tester), isTrue);
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_allTicked(tester), isFalse);
+    expect(_ticked(tester), ['S5']);
+
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedAll, isFalse);
+    expect(seerr.requestedSeasons, [5]);
+  });
+
+  testWidgets('a track with no season left has nothing to send', (
+    tester,
+  ) async {
+    await _pumpDialog(
+      tester,
+      _FakeSeerr(
+        seasons: [
+          for (var n = 1; n <= 5; n++)
+            SeerrSeasonAvailability(seasonNumber: n, status4k: 5),
+        ],
+      ),
+      qualityToggle: true,
+    );
+    expect(_ticked(tester), hasLength(5));
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_allTicked(tester), isFalse);
+    expect(_switch(tester, 'All Seasons').enabled, isFalse);
+    expect(
+      tester
+          .widget<SeerrDialogButton>(
+            find.widgetWithText(SeerrDialogButton, 'Submit Request'),
+          )
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets('switching to 4K ticks what that track can still ask for', (
@@ -291,6 +360,40 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('8 episodes'), findsNWidgets(3));
+    final name = tester.renderObject<RenderParagraph>(find.text('Season 2'));
+    expect(name.didExceedMaxLines, isFalse);
+    expect(name.size.width, greaterThanOrEqualTo(name.getMaxIntrinsicWidth(99)));
+  });
+
+  testWidgets('a remote walks every season, then the buttons', (tester) async {
+    await _pumpDialog(tester, _FakeSeerr(), count: 20);
+    bool focused(Finder text) =>
+        Focus.of(tester.element(text)) == primaryFocus;
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    // Where the sheet starts a remote.
+    Focus.of(tester.element(find.text('All Seasons'))).requestFocus();
+    await tester.pumpAndSettle();
+    final list = find.byType(SingleChildScrollView);
+    for (var season = 1; season <= 20; season++) {
+      await press(LogicalKeyboardKey.arrowDown);
+      final name = find.text('Season $season');
+      expect(focused(name), isTrue, reason: 'down to $season');
+      final row = tester.getRect(name);
+      final box = tester.getRect(list);
+      expect(row.top, greaterThanOrEqualTo(box.top), reason: '$season');
+      expect(row.bottom, lessThanOrEqualTo(box.bottom), reason: '$season');
+    }
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(
+      focused(find.text('Cancel')) || focused(find.text('Submit Request')),
+      isTrue,
+    );
+    await press(LogicalKeyboardKey.arrowUp);
+    expect(focused(find.text('Season 20')), isTrue);
   });
 
   testWidgets('unticking seasons brings a request back under the quota', (
