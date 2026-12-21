@@ -11,7 +11,6 @@ import 'package:moonfin/data/repositories/seerr_repository.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
-import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_collection_request_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -66,11 +65,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SeerrCollectionRequestSheet(
-            collection: SeerrCollection(
-              id: 10,
-              name: 'The Saga',
-              parts: parts,
-            ),
+            collection: SeerrCollection(id: 10, name: 'The Saga', parts: parts),
             user: SeerrUser(id: 1, permissions: permissions),
             has4k: has4k,
             onResult: (value) => result = value,
@@ -81,33 +76,35 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('each movie shows its poster and year', (tester) async {
+  testWidgets('unticking a movie takes it out of the request', (tester) async {
     await pumpSheet(tester, has4k: false);
-
-    expect(find.text('One'), findsOneWidget);
-    expect(find.text('2006'), findsOneWidget);
-    expect(
-      tester
-          .widget<OfflineAwareImage>(find.byType(OfflineAwareImage))
-          .imageUrl,
-      endsWith('/one.jpg'),
-    );
-    // A movie without one keeps the space, so the titles stay lined up.
-    expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('One')).dx,
-      tester.getTopLeft(find.text('Two')).dx,
-    );
-  });
-
-  testWidgets('each movie says where it stands', (tester) async {
-    await pumpSheet(tester, has4k: false);
-    expect(find.text('Not Requested'), findsNWidgets(2));
     expect(find.text('Request 2 movies'), findsOneWidget);
 
-    await tester.tap(find.text('One'));
+    await tester.tap(find.text('One (2006)'));
     await tester.pump();
     expect(find.text('Request 1 movies'), findsOneWidget);
+  });
+
+  // Every movie already asked for in HD, but 4K still open: the sheet opens
+  // on HD with nothing to pick, and a remote still needs somewhere to start.
+  testWidgets('with only 4K left, Select All still takes the focus', (
+    tester,
+  ) async {
+    await pumpSheet(
+      tester,
+      has4k: true,
+      parts: const [
+        SeerrDiscoverItem(
+          id: 1,
+          mediaType: 'movie',
+          title: 'One',
+          mediaInfo: SeerrMediaInfo(status: SeerrMediaStatus.processing),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(Focus.of(tester.element(find.text('Select All (0)'))), primaryFocus);
   });
 
   testWidgets('a remote walks every movie, then the buttons', (tester) async {
@@ -256,7 +253,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpSheet(tester, has4k: true);
     expect(tester.takeException(), isNull);
-    expect(find.text('Not Requested'), findsNWidgets(2));
+    expect(find.text('One (2006)'), findsOneWidget);
   });
 
   testWidgets('the 4K switch only shows where Seerr has a 4K server', (

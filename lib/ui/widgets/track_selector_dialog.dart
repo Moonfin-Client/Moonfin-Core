@@ -25,7 +25,6 @@ Future<T?> showStyledPlayerDialog<T>(
   bool sidePanel = false,
   Set<LogicalKeyboardKey> closeKeys = const {},
   Widget Function(BuildContext ctx)? titleBuilder,
-  bool opaque = false,
 }) {
   return showFocusRestoringDialog<T>(
     context: context,
@@ -55,7 +54,6 @@ Future<T?> showStyledPlayerDialog<T>(
               Text(title, style: playerDialogTitleStyle);
 
           final inner = playerDialogPanel(
-            opaque: opaque,
             constraints: sidePanel
                 ? BoxConstraints.tightFor(
                     width: math.min(
@@ -153,15 +151,14 @@ Widget playerDialogPanel({
   required BoxConstraints constraints,
   required EdgeInsets padding,
   required Widget child,
-  bool opaque = false,
 }) {
-  final glass = AppColorScheme.isGlass && !opaque;
+  final glass = AppColorScheme.isGlass;
   final panel = Container(
     constraints: constraints,
     decoration: glass
         ? null
         : BoxDecoration(
-            color: AppColorScheme.surface.withValues(alpha: opaque ? 1 : 0.9),
+            color: AppColorScheme.surface.withValues(alpha: 0.9),
             borderRadius: AppRadius.circular(20),
             border: Border.fromBorderSide(
               ThemeRegistry.active.borders.chipBorder,

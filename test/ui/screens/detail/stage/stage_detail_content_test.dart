@@ -72,6 +72,16 @@ class _StubbedViewModel extends ItemDetailViewModel {
   @override
   SeerrCollection? get movieSeerrCollection => collectionOverride;
 
+  SeerrCollection? boxSetCollectionOverride;
+  SeerrUser? seerrUserOverride;
+
+  @override
+  SeerrCollection? get seerrCollection =>
+      boxSetCollectionOverride ?? super.seerrCollection;
+
+  @override
+  SeerrUser? get seerrUser => seerrUserOverride ?? super.seerrUser;
+
   @override
   bool get isSeerrOnly => seerrOnlyOverride || super.isSeerrOnly;
 
@@ -455,6 +465,78 @@ void main() {
       await pumpContent(tester, vm);
 
       expect(find.byIcon(Icons.library_add_outlined), findsOneWidget);
+    });
+  });
+
+  group("a box set's Seerr collection", () {
+    setUp(() {
+      final plugin = GetIt.instance<PluginSyncService>();
+      when(() => plugin.seerrAvailable).thenReturn(true);
+    });
+
+    _StubbedViewModel boxSet(int? otherStatus) => viewModel('BoxSet')
+      ..seerrUserOverride = const SeerrUser(
+        id: 1,
+        permissions: SeerrPermission.request,
+      )
+      ..boxSetCollectionOverride = SeerrCollection(
+        id: 10,
+        name: 'The Saga',
+        parts: [
+          const SeerrDiscoverItem(
+            id: 1,
+            mediaType: 'movie',
+            title: 'One',
+            mediaInfo: SeerrMediaInfo(status: SeerrMediaStatus.available),
+          ),
+          SeerrDiscoverItem(
+            id: 2,
+            mediaType: 'movie',
+            title: 'Two',
+            mediaInfo: otherStatus == null
+                ? null
+                : SeerrMediaInfo(status: otherStatus),
+          ),
+        ],
+      );
+
+    testWidgets('can be requested right after Play while a movie is missing', (
+      tester,
+    ) async {
+      await pumpContent(tester, boxSet(null));
+
+      final play = find.byIcon(Icons.play_arrow);
+      final collection = find.byIcon(Icons.library_add_outlined);
+      expect(play, findsOneWidget);
+      expect(collection, findsOneWidget);
+      // Play keeps the lead, and the collection opens the row of buttons
+      // that follows it.
+      expect(
+        tester.getCenter(collection).dy,
+        greaterThan(tester.getCenter(play).dy),
+      );
+      final rowY = tester.getCenter(collection).dy;
+      final row = [
+        for (final element in find.byType(Icon).evaluate())
+          if ((tester.getCenter(find.byWidget(element.widget)).dy - rowY)
+                  .abs() <
+              12)
+            (
+              x: tester.getCenter(find.byWidget(element.widget)).dx,
+              icon: (element.widget as Icon).icon,
+            ),
+      ]..sort((a, b) => a.x.compareTo(b.x));
+      expect(row.length, greaterThan(1));
+      expect(row.first.icon, Icons.library_add_outlined);
+    });
+
+    testWidgets('stays out of the row once every movie is there', (
+      tester,
+    ) async {
+      await pumpContent(tester, boxSet(SeerrMediaStatus.available));
+
+      expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+      expect(find.byIcon(Icons.library_add_outlined), findsNothing);
     });
   });
 
