@@ -108,6 +108,10 @@ class PrismaticBackend
   String _streamHost = '';
   Map<String, String> _streamHeaders = const {};
 
+  /// A tuner's stream, which never ends. A source with renewed credentials
+  /// keeps it.
+  bool _streamEndless = false;
+
   /// The style last asked for. Every stream opens a new engine session, which
   /// starts on the engine's own.
   SubtitleStyle? _subtitleStyle;
@@ -364,14 +368,23 @@ class PrismaticBackend
   /// playback information. Null when it can play it.
   static String? refusal(StreamResolutionResult resolution) {
     if (resolution.mediaType.toLowerCase() != 'video') return 'not video';
-    if (resolution.isLive) return 'live stream';
     final url = resolution.streamUrl;
     final uri = Uri.tryParse(url);
+    final playlist = _isPlaylist(url);
+    // A recording that's still being written would start at its live edge or
+    // never end, so only a channel plays live.
+    if (resolution.isLive &&
+        (playlist
+            ? resolution.declaredDuration != null
+            : resolution.liveStreamId == null)) {
+      return 'live stream';
+    }
     // The server makes it as it plays, so only a playlist or the server itself
-    // can seek in it.
+    // can seek in it. A channel can't be sought in anyway.
     if (resolution.playMethod != StreamPlayMethod.directPlay &&
         !resolution.seeksThroughServer &&
-        uri?.path.toLowerCase().endsWith('.m3u8') != true) {
+        !playlist &&
+        !resolution.isLive) {
       return 'not direct play';
     }
     if (_isRemote(url) && uri == null) return 'unreadable address';
@@ -411,6 +424,9 @@ class PrismaticBackend
   static bool _isRemote(String url) =>
       url.startsWith('http://') || url.startsWith('https://');
 
+  static bool _isPlaylist(String url) =>
+      Uri.tryParse(url)?.path.toLowerCase().endsWith('.m3u8') == true;
+
   @override
   Future<void> play(
     dynamic mediaItem, {
@@ -421,7 +437,6 @@ class PrismaticBackend
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (url.isEmpty) return;
-    _rejectUnsupportedPayload(payload);
     final engine = _engine;
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
@@ -456,8 +471,9 @@ class PrismaticBackend
     _streamHeaders = headers is Map
         ? Map<String, String>.from(headers)
         : const {};
+    _streamEndless = payload['isLive'] == true && !_isPlaylist(url);
     engine.open(
-      _source(url, _streamHeaders),
+      _source(url, _streamHeaders, endless: _streamEndless),
       videoSink: handle == null
           ? null
           : (texture: handle.texture, push: handle.push),
@@ -516,24 +532,24 @@ class PrismaticBackend
     }
   }
 
-  void _rejectUnsupportedPayload(Map<dynamic, dynamic> payload) {
-    if (payload['isLive'] == true) {
-      throw UnsupportedError(
-        "Prismatic Engine (Beta) can't play live streams.",
-      );
-    }
-  }
-
   String _localPath(String url) {
     if (!url.startsWith('file://')) return url;
     return Uri.parse(url).toFilePath();
   }
 
-  MediaSource _source(String url, Map<String, String> headers) => _isRemote(url)
-      ? _httpSource(url, headers)
+  MediaSource _source(
+    String url,
+    Map<String, String> headers, {
+    bool endless = false,
+  }) => _isRemote(url)
+      ? _httpSource(url, headers, endless: endless)
       : LocalMediaSource(_localPath(url));
 
-  HttpMediaSource _httpSource(String url, Map<String, String> headers) {
+  HttpMediaSource _httpSource(
+    String url,
+    Map<String, String> headers, {
+    required bool endless,
+  }) {
     final host = Uri.tryParse(url)?.host ?? '';
     final certificate = clientCertificateFor(host);
     final (plain, sent) = _loginAsHeader(url, headers);
@@ -544,6 +560,7 @@ class PrismaticBackend
       clientCertificate: certificate == null
           ? null
           : (chain: certificate.chainPem, key: certificate.keyPem),
+      endless: endless,
       onExpired: _renewSource,
     );
   }
@@ -1229,6 +1246,7 @@ class PrismaticBackend
     final source = _httpSource(
       credentials.streamUrl,
       credentials.requestHeaders,
+      endless: _streamEndless,
     );
     final renewal = _renewal;
     _renewal = null;
@@ -1248,7 +1266,12 @@ class PrismaticBackend
   }
 
   @override
-  LiveSeekWindow? get liveSeekWindow => null;
+  LiveSeekWindow? get liveSeekWindow {
+    final edge = _controller?.liveEdge ?? Duration.zero;
+    return edge > Duration.zero
+        ? LiveSeekWindow(start: Duration.zero, edge: edge)
+        : null;
+  }
 
   @override
   Stream<void> get tracksChangedStream => _tracksChanged.stream;

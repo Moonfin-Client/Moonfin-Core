@@ -52,6 +52,7 @@ class _FakeEngineApi implements EngineApi {
 
   MediaSource? lastSource;
   bool hardwareDecodes = false;
+  int liveAtUs = 0;
   int trackSwitches = 0;
   int? audioTrackNumber;
   final List<HttpMediaSource?> renewed = [];
@@ -192,6 +193,9 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   int positionUs(int media) => _positionUs;
+
+  @override
+  int liveEdgeUs(int media) => liveAtUs;
 
   @override
   int durationUs(int media) => 12000000;
@@ -391,6 +395,7 @@ void main() {
       String? liveStreamId,
       bool isLive = false,
       bool seeksThroughServer = false,
+      Duration? declaredDuration,
       List<Map<String, dynamic>> mediaStreams = const [],
       List<ExternalSubtitle> externalSubtitles = const [],
     }) => StreamResolutionResult(
@@ -402,6 +407,7 @@ void main() {
       liveStreamId: liveStreamId,
       isLive: isLive,
       seeksThroughServer: seeksThroughServer,
+      declaredDuration: declaredDuration,
       mediaStreams: mediaStreams,
       externalSubtitles: externalSubtitles,
     );
@@ -456,11 +462,35 @@ void main() {
       isTrue,
     );
     expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isFalse);
-    for (final live in [
-      resolution(liveStreamId: 'live1'),
-      resolution(url: playlist, isLive: true),
+    expect(
+      PrismaticBackend.canPlay(
+        resolution(
+          url: playlist,
+          playMethod: StreamPlayMethod.transcode,
+          liveStreamId: 'live1',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      PrismaticBackend.canPlay(
+        resolution(
+          url: 'http://host/LiveTv/LiveStreamFiles/1/stream.ts',
+          playMethod: StreamPlayMethod.directStream,
+          liveStreamId: 'live1',
+        ),
+      ),
+      isTrue,
+    );
+    for (final recording in [
+      resolution(
+        url: playlist,
+        isLive: true,
+        declaredDuration: const Duration(hours: 1),
+      ),
+      resolution(url: 'http://host/original.mpegts', isLive: true),
     ]) {
-      expect(PrismaticBackend.refusal(live), 'live stream');
+      expect(PrismaticBackend.refusal(recording), 'live stream');
     }
     expect(
       PrismaticBackend.canPlay(
@@ -610,6 +640,35 @@ void main() {
     api.queue(EngineEventKind.firstPresented);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(backend.texture.value?.size, const Size(1920, 804));
+  });
+
+  test('a live playlist can be gone back in up to its live edge', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'http://host/live.m3u8', 'isLive': true});
+    expect((api.lastSource! as HttpMediaSource).endless, isFalse);
+    expect(backend.liveSeekWindow, isNull);
+    api.liveAtUs = 90000000;
+    final window = backend.liveSeekWindow!;
+    expect(window.start, Duration.zero);
+    expect(window.edge, const Duration(seconds: 90));
+  });
+
+  test("a tuner's stream opens as one that never ends", () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'http://host/stream.ts', 'isLive': true});
+    expect((api.lastSource! as HttpMediaSource).endless, isTrue);
+
+    await backend.updateStreamCredentials(
+      const StreamCredentials(streamUrl: 'http://host/stream.ts?t=2'),
+    );
+    api.queue(EngineEventKind.expired);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(api.renewed.single?.endless, isTrue);
+
+    await backend.play({'url': 'http://host/movie.mkv'});
+    expect((api.lastSource! as HttpMediaSource).endless, isFalse);
   });
 
   test('hardware decoding is what the engine says of the open video', () async {
