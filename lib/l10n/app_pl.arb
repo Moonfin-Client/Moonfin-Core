@@ -180,7 +180,7 @@
     "@themeMoonfinSubtitle": {
         "description": "Preview description for the Moonfin theme"
     },
-    "themeNeonPulse": "Neon Pulse",
+    "themeNeonPulse": "Neonowy Puls",
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
@@ -1718,7 +1718,7 @@
     "@auto": {
         "description": "Label for automatic bitrate selection"
     },
-    "bitrateValueMbps": "{mbps} Mbps",
+    "bitrateValueMbps": "{mbps} Mb/s",
     "@bitrateValueMbps": {
         "description": "Bitrate option label in Mbps",
         "placeholders": {
@@ -14583,5 +14583,14 @@
     "downloadQualityLow": "Niska",
     "@downloadQualityLow": {
         "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "timesUpBackIn": "{minutes, plural, one{Wróć za {minutes} minutę} few{Wróć za {minutes} minuty} many{Wróć za {minutes} minut} other{Wróć za {minutes} minuty}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
     }
 }
