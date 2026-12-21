@@ -596,19 +596,21 @@ void registerPlaybackModule() {
   manager.profileBackend = () =>
       engineOnAndroid() ? _getIt<PrismaticBackend>() : null;
   manager.setBackendSelector((resolution, currentBackend) {
-    // Beta: only opted-in video that plays directly goes to the engine. A
-    // route already showing the native player keeps its own backend.
+    final isAudio = resolution.mediaType.toLowerCase().contains('audio');
+    // Beta: only opted-in video that plays directly goes to the engine. The
+    // native player, when it's picked, shows its screen over the engine.
     if (PrismaticBackend.pickedIn(prefs) &&
-        !useNativeApplePlayer() &&
         PrismaticBackend.canPlay(resolution)) {
-      if (currentBackend is PrismaticBackend) return currentBackend;
-      return _getIt<PrismaticBackend>();
+      final engine = _getIt<PrismaticBackend>();
+      if (!isAudio && useNativeApplePlayer()) {
+        _getIt<NativeApplePlayerBackend>().host(engine);
+      }
+      return engine;
     }
 
     if (PlatformDetection.isAppleTV) {
       // Music and audiobooks keep the native player whichever video player
       // is picked.
-      final isAudio = resolution.mediaType.toLowerCase().contains('audio');
       if (isAudio || useNativeApplePlayer()) {
         if (currentBackend is NativeApplePlayerBackend) return currentBackend;
         return _getIt<NativeApplePlayerBackend>();
@@ -620,7 +622,6 @@ void registerPlaybackModule() {
     if (PlatformDetection.isIOS || PlatformDetection.isMacOS) {
       // Music and audiobooks stay on the Flutter path, which owns the lock
       // screen and CarPlay on iOS.
-      final isAudio = resolution.mediaType.toLowerCase().contains('audio');
       if (!isAudio && useNativeApplePlayer()) {
         if (currentBackend is NativeApplePlayerBackend) return currentBackend;
         return _getIt<NativeApplePlayerBackend>();

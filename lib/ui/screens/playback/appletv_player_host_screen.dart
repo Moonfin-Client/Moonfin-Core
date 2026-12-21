@@ -2366,7 +2366,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       case 'setSpeed':
         final speed = (action['speed'] as num?)?.toDouble();
         if (speed != null && speed > 0) {
-          unawaited(_backend?.setPlaybackSpeed(speed) ?? Future<void>.value());
+          unawaited(_manager?.setPlaybackSpeed(speed) ?? Future<void>.value());
         }
       case 'setBitrate':
         final mbps = (action['mbps'] as num?)?.toInt();
@@ -2523,14 +2523,17 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      EngineUnderBuilder(player: _backend, builder: _buildScreen);
+
+  Widget _buildScreen(bool engineUnder) {
     final texture = _castTexture;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: engineUnder ? Colors.transparent : Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const ColoredBox(color: Colors.black),
+          if (!engineUnder) const ColoredBox(color: Colors.black),
           if (texture != null)
             NativePlayerPicture(texture),
           if (!PlatformDetection.isAppleTV)

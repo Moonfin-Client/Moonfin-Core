@@ -2562,10 +2562,6 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         secondarySubtitleOverlay.refreshVideoGeometry()
     }
 
-    func cycleZoomMode() {
-        setZoomMode(zoomMode.next)
-    }
-
     // MARK: - Audio session
 
     private func activateAudioSession() {

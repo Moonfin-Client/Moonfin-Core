@@ -22,6 +22,8 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private let textures: FlutterTextureRegistry?
 
     private var player: AetherPlayerWrapper?
+    /// Set instead of `player` while the screen shows the Prismatic Engine.
+    private var prismatic: PrismaticPlayer?
     /// Set while the player is off screen for Flutter UI with playback still
     /// running, which is how the Live TV guide keeps the channel playing.
     private var suspendedFrames: EngineFrameTexture?
@@ -134,7 +136,12 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         Self.lastCommand = call.method
         switch call.method {
         case "present":
-            present(audioOnly: (args["audioOnly"] as? Bool) ?? false)
+            present(
+                audioOnly: (args["audioOnly"] as? Bool) ?? false,
+                engine: (args["engine"] as? Bool) ?? false,
+                subtitleDelay: ms(args["subtitleDelayMs"]))
+        case "engineState":
+            prismatic?.update(args)
         case "dismiss":
             dismiss()
         case "resume":
@@ -386,29 +393,48 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         vc?.reapplySubtitleClearance()
     }
 
-    private func present(audioOnly: Bool) {
-        if player != nil {
+    /// With `engine` set the screen shows the Prismatic Engine that Dart plays,
+    /// and a screen up for the other engine is swapped for a new one.
+    private func present(audioOnly: Bool, engine: Bool, subtitleDelay: TimeInterval) {
+        if engine ? player != nil : prismatic != nil {
+            dismiss { [weak self] in
+                self?.present(audioOnly: audioOnly, engine: engine, subtitleDelay: subtitleDelay)
+            }
+            return
+        }
+        if player != nil || prismatic != nil {
             send(["event": "presented"])
             return
         }
-        let created = AetherPlayerWrapper()
-        player = created
-        created.onNowPlayingCommand = { [weak self] payload in
-            self?.send(payload)
+        let session: any NativePlayerSession
+        if engine {
+            let created = PrismaticPlayer(
+                send: { [weak self] in self?.send($0) },
+                flutterView: { [weak self] in self?.rootProvider()?.view })
+            created.setSubtitleDelay(subtitleDelay)
+            prismatic = created
+            session = created
+        } else {
+            let created = AetherPlayerWrapper()
+            player = created
+            created.onNowPlayingCommand = { [weak self] payload in
+                self?.send(payload)
+            }
+            created.onPlayerError = { [weak self] payload in
+                self?.send(payload)
+            }
+            if audioOnly {
+                startStateTimer()
+                send(["event": "presented"])
+                return
+            }
+            session = created
         }
-        created.onPlayerError = { [weak self] payload in
-            self?.send(payload)
-        }
-        if audioOnly {
-            startStateTimer()
-            send(["event": "presented"])
-            return
-        }
-        let vc = NativeApplePlayerViewController(player: created)
+        let vc = NativeApplePlayerViewController(player: session)
         #if !os(macOS)
         vc.modalPresentationStyle = .overFullScreen
         #endif
-        created.nowPlaying.onSelectSubtitle = { [weak vc] index in
+        player?.nowPlaying.onSelectSubtitle = { [weak vc] index in
             vc?.selectSubtitleFromRemote(index) ?? false
         }
         vc.onEvent = { [weak self] event in
@@ -417,8 +443,8 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         if let meta = lastMetadata {
             vc.applyUiMetadata(meta)
         }
-        if let style = lastSubtitleStyle {
-            applySubtitleStyle(style, on: created, vc: vc)
+        if let style = lastSubtitleStyle, let player {
+            applySubtitleStyle(style, on: player, vc: vc)
         }
         if let theme = lastThemeConfig {
             vc.applyThemeConfig(theme)
@@ -436,8 +462,9 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             vc.applyWatchParty(party)
         }
         guard let presenter = presentingController() else {
-            created.shutdown()
+            player?.shutdown()
             player = nil
+            prismatic = nil
             send(["event": "error", "error": "No window to show the player in"])
             // Dart marks the player presented before asking, so without this it
             // would skip every later present and the next video would never show.
@@ -446,7 +473,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         }
         playerVC = vc
         show(vc, over: presenter) { [weak self] in
-            self?.startStateTimer()
+            if !engine { self?.startStateTimer() }
             self?.send(["event": "presented"])
             self?.onPlayerChanged?()
         }
@@ -483,7 +510,8 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         return top
     }
 
-    private func dismiss() {
+    /// With `next` the screen goes quietly, and `next` runs once it's gone.
+    private func dismiss(then next: (() -> Void)? = nil) {
         lastCinemaSkipState = nil
         lastWatchParty = nil
         stopStateTimer()
@@ -501,16 +529,24 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         let vc = playerVC
         playerVC = nil
         player = nil
+        prismatic = nil
         lastTextTrackCount = -1
         lastClosedCaptionCount = -1
         didComplete = false
+        let gone: () -> Void = { [weak self] in
+            guard let next else {
+                self?.send(["event": "dismissed"])
+                return
+            }
+            next()
+        }
         if let vc {
             // A prompt answers for itself when it leaves unanswered, which the
             // session being torn down must not hear.
             vc.onEvent = nil
             #if os(macOS)
             vc.remove()
-            send(["event": "dismissed"])
+            gone()
             #else
             // A sheet or panel can be up over the player, and dismissing the
             // player itself would only close that. Dismissing from whatever
@@ -522,19 +558,19 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                 #if os(iOS)
                 vc.restoreBrightness()
                 #endif
-                send(["event": "dismissed"])
+                gone()
             } else if let presenter = top.presentingViewController {
-                presenter.dismiss(animated: false) { [weak self] in
-                    Task { @MainActor in self?.send(["event": "dismissed"]) }
+                presenter.dismiss(animated: false) {
+                    Task { @MainActor in gone() }
                 }
             } else {
-                vc.dismiss(animated: false) { [weak self] in
-                    Task { @MainActor in self?.send(["event": "dismissed"]) }
+                vc.dismiss(animated: false) {
+                    Task { @MainActor in gone() }
                 }
             }
             #endif
         } else {
-            send(["event": "dismissed"])
+            gone()
         }
         onPlayerChanged?()
     }
@@ -556,7 +592,8 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         }
         isSuspended = true
         vc.keepsPlayingWhileHidden = true
-        if let textures {
+        // The Prismatic Engine already draws under Flutter's view.
+        if player != nil, let textures {
             suspendedFrames = EngineFrameTexture(textures: textures)
         }
         hostLog("suspended, frames \(suspendedFrames == nil ? "unavailable" : "shared")")
@@ -585,7 +622,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     /// a window, so the engine draws under Flutter's view while the player is
     /// away. Unbinding hands the picture back to the player's own view.
     private func parkBehindFlutter(in window: UIWindow?) {
-        guard isSuspended, let window, let engine = AetherPlayerWrapper.sharedEngine(),
+        guard isSuspended, player != nil, let window, let engine = AetherPlayerWrapper.sharedEngine(),
             engine.softwarePiPSource != nil
         else { return }
         let view = AetherPlayerView(frame: window.bounds)

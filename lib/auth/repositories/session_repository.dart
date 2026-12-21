@@ -1445,8 +1445,10 @@ class SessionRepository {
   int _remoteNavigationGeneration = 0;
 
   Future<void> _navigateRemote(String command, GamepadNavKey key) async {
-    final backend = GetIt.instance<PlaybackManager>().backend;
-    if (backend is NativeApplePlayerBackend && backend.isPlayerOnScreen) {
+    final backend = NativeApplePlayerBackend.of(
+      GetIt.instance<PlaybackManager>().backend,
+    );
+    if (backend != null && backend.isPlayerOnScreen) {
       // Native playback owns its input, including any menu above the player.
       await backend.sendRemoteNavigation(command);
       return;
@@ -1732,7 +1734,7 @@ class SessionRepository {
     if (generation != _remoteNavigationGeneration) return;
     await manager.stop(userInitiated: false);
     if (generation != _remoteNavigationGeneration) return;
-    if (backend is NativeApplePlayerBackend) await backend.dismissPlayer();
+    await NativeApplePlayerBackend.of(backend)?.dismissPlayer();
     if (generation != _remoteNavigationGeneration) return;
     // The player may have closed itself while playback stopped, or the viewer
     // may have left it, even for another player at the same path.
@@ -1856,7 +1858,7 @@ class SessionRepository {
         if (generation != _remoteNavigationGeneration) return;
         await manager.stop(userInitiated: false);
         if (generation != _remoteNavigationGeneration) return;
-        if (backend is NativeApplePlayerBackend) await backend.dismissPlayer();
+        await NativeApplePlayerBackend.of(backend)?.dismissPlayer();
         if (generation != _remoteNavigationGeneration) return;
         _router.go(Destinations.home);
       case 'gotosearch':
@@ -1912,7 +1914,7 @@ class SessionRepository {
       if (!search.active) return;
       // Native tvOS playback is presented above Flutter's routes.
       final backend = manager.backend;
-      if (backend is NativeApplePlayerBackend) await backend.dismissPlayer();
+      await NativeApplePlayerBackend.of(backend)?.dismissPlayer();
       if (!search.active) return;
       final path = _remoteRoutePath;
       if (path == Destinations.search || Destinations.isPlayerRoute(path)) {
@@ -1946,10 +1948,10 @@ class SessionRepository {
     final backend = GetIt.instance.isRegistered<PlaybackManager>()
         ? GetIt.instance<PlaybackManager>().backend
         : null;
-    final nativePlayer = backend is NativeApplePlayerBackend &&
-            backend.isPlayerOnScreen
-        ? backend
-        : null;
+    final nativePlayer = switch (NativeApplePlayerBackend.of(backend)) {
+      final native? when native.isPlayerOnScreen => native,
+      _ => null,
+    };
     final background = switch (WidgetsBinding.instance.lifecycleState) {
       AppLifecycleState.paused ||
       AppLifecycleState.hidden ||

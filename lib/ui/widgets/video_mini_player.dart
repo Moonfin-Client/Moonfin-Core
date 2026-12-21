@@ -923,7 +923,8 @@ class _AetherVideoSurface extends StatefulWidget {
 
 class _AetherVideoSurfaceState extends State<_AetherVideoSurface> {
   final _backend =
-      GetIt.instance<PlaybackManager>().backend is NativeApplePlayerBackend
+      NativeApplePlayerBackend.of(GetIt.instance<PlaybackManager>().backend) !=
+          null
       ? VideoMiniPlayerController.instance.nativeAppleBackend
       : null;
   late final Future<int?>? _texture = _backend?.suspendPlayer();

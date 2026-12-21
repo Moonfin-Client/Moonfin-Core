@@ -7,8 +7,10 @@ import 'package:playback_core/playback_core.dart';
 
 import '../data/services/client_certificate_service.dart';
 import '../data/services/log_service.dart';
+import '../platform/pip_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
+import '../ui/widgets/playback/trickplay.dart';
 import '../util/loggable_url.dart';
 import '../util/platform_detection.dart';
 
@@ -21,6 +23,7 @@ import 'dolby_vision_av1.dart';
 import 'engine_trust.dart';
 import 'letterbox_croppers.dart';
 import 'lossless_audio_bridge.dart';
+import 'prismatic_backend.dart';
 import 'subtitle_cues.dart';
 import 'subtitle_fonts.dart';
 
@@ -69,6 +72,11 @@ class NativeApplePlayerBackend
   EngineTrust? _trust;
   bool _playerPresented = false;
   bool _audioOnly = false;
+
+  /// The engine this screen shows, playing under Flutter's view.
+  PrismaticBackend? _hosted;
+  Timer? _hostTicker;
+  StreamSubscription<String>? _pipActionSub;
 
   /// Taken off screen by [suspendPlayer] (the Live TV guide) and not yet
   /// put back.
@@ -127,17 +135,157 @@ class NativeApplePlayerBackend
     GetIt.instance<LogService>().playback(message, level: level, error: error);
   }
 
-  Future<void> _ensurePlayerPresented({bool audioOnly = false}) async {
-    if (_disposed || _playerPresented) return;
+  Future<void> _ensurePlayerPresented({
+    bool audioOnly = false,
+    PrismaticBackend? engine,
+  }) async {
+    if (_disposed || (_playerPresented && identical(engine, _hosted))) return;
+    _stopHosting();
+    _hosted = engine;
+    if (engine != null) {
+      _hostTicker = Timer.periodic(
+        const Duration(milliseconds: 250),
+        (_) => _sendEngineState(),
+      );
+      _pipActionSub = _iosPip?.onPiPAction.listen(_onPiPAction);
+    }
     _playerPresented = true;
     _audioOnly = audioOnly;
     awaitingPicture.value = !audioOnly;
     // An audio delay only lasts for one player screen.
     _audioDelaySeconds = 0;
-    await _invoke<void>('present', {'audioOnly': audioOnly});
+    if (engine != null) subtitleDelaySeconds = engine.subtitleDelaySeconds;
+    await _invoke<void>('present', {
+      'audioOnly': audioOnly,
+      'engine': engine != null,
+      'subtitleDelayMs': (subtitleDelaySeconds * 1000).round(),
+    });
+  }
+
+  /// Shows this player's screen over [engine], which plays the video itself.
+  void host(PrismaticBackend engine) {
+    if (_disposed) return;
+    engine.underFit = zoomModeToBoxFit(
+      _prefs.get(UserPreferences.playerZoomMode),
+    );
+    unawaited(_ensurePlayerPresented(engine: engine));
+  }
+
+  /// The native player showing [backend], which is either this backend or
+  /// the engine it hosts.
+  static NativeApplePlayerBackend? of(PlayerBackend? backend) {
+    if (backend is NativeApplePlayerBackend) return backend;
+    if (backend == null ||
+        !GetIt.instance.isRegistered<NativeApplePlayerBackend>()) {
+      return null;
+    }
+    final native = GetIt.instance<NativeApplePlayerBackend>();
+    return identical(native._hosted, backend) ? native : null;
+  }
+
+  void _stopHosting() {
+    _hostTicker?.cancel();
+    _hostTicker = null;
+    unawaited(_pipActionSub?.cancel());
+    _pipActionSub = null;
+    _hosted?.placeUnder(null, by: this);
+    _hosted = null;
+  }
+
+  /// The engine's picture in picture window on iOS, which sends its buttons
+  /// here and takes the engine's timeline from here.
+  PipService? get _iosPip =>
+      PlatformDetection.isIOS && GetIt.instance.isRegistered<PipService>()
+      ? GetIt.instance<PipService>()
+      : null;
+
+  void _sendEngineState() {
+    final engine = _hosted;
+    if (engine == null) return;
+    unawaited(
+      _invoke<void>('engineState', {
+        'state': !engine.hasPicture
+            ? 'opening'
+            : engine.isBuffering
+            ? 'buffering'
+            : engine.isPlaying
+            ? 'playing'
+            : 'paused',
+        'positionMs': engine.position.inMilliseconds,
+        'durationMs': engine.duration.inMilliseconds,
+        'bufferedMs': engine.buffer.inMilliseconds,
+        'rate': engine.playbackSpeed,
+        'liveEdgeMs': engine.liveSeekWindow?.edge.inMilliseconds,
+        'subtitleLoading': engine.isSubtitleLoading,
+      }),
+    );
+    unawaited(
+      _iosPip?.updateIosTimeline(
+        positionMs: engine.position.inMilliseconds,
+        durationMs: engine.duration.inMilliseconds,
+        isPlaying: engine.isPlaying,
+      ),
+    );
+  }
+
+  void _onPiPAction(String action) {
+    final engine = _hosted;
+    if (engine == null) return;
+    switch (action) {
+      case 'play':
+        unawaited(engine.resume());
+      case 'pause':
+        unawaited(engine.pause());
+      case 'playPause':
+        unawaited(engine.isPlaying ? engine.pause() : engine.resume());
+      case 'skipForward':
+      case 'skipBackward':
+        final ms = action == 'skipForward'
+            ? _prefs.get(UserPreferences.skipForwardLength)
+            : -_prefs.get(UserPreferences.skipBackLength);
+        final target = engine.position + Duration(milliseconds: ms);
+        // The engine holds a seek inside the video, but not behind a live edge.
+        final edge = engine.liveSeekWindow?.edge;
+        unawaited(engine.seekTo(edge != null && target > edge ? edge : target));
+    }
+  }
+
+  void _onEngineRequest(Map<String, dynamic> request) {
+    final engine = _hosted;
+    if (engine == null) return;
+    switch (request['op']) {
+      case 'place':
+        final width = _toDouble(request['width']);
+        final height = _toDouble(request['height']);
+        engine.placeUnder(
+          width > 0 && height > 0
+              ? Rect.fromLTWH(
+                  _toDouble(request['x']),
+                  _toDouble(request['y']),
+                  width,
+                  height,
+                )
+              : null,
+          by: this,
+        );
+      case 'pause':
+        unawaited(engine.pause());
+      case 'resume':
+        unawaited(engine.resume());
+      case 'seek':
+        unawaited(
+          engine.seekTo(Duration(milliseconds: _toInt(request['positionMs']))),
+        );
+      case 'liveEdge':
+        final window = engine.liveSeekWindow;
+        if (window != null) unawaited(engine.seekTo(window.edge));
+      case 'volume':
+        unawaited(engine.setVolume(_toDouble(request['volume'])));
+    }
   }
 
   Future<void> _dismissPlayer() async {
+    _stopHosting();
     if (!_playerPresented) return;
     _playerPresented = false;
     await _invoke<void>('dismiss');
@@ -227,6 +375,7 @@ class NativeApplePlayerBackend
       case 'pictureShown':
         awaitingPicture.value = false;
       case 'dismissed':
+        _stopHosting();
         _playerPresented = false;
         awaitingPicture.value = false;
         _suspended = false;
@@ -236,6 +385,13 @@ class NativeApplePlayerBackend
         _bufferingStream.add(false);
       case 'userExited':
         _userExitStream.add(null);
+      case 'engine':
+        _onEngineRequest(map.cast<String, dynamic>());
+      case 'setZoomMode':
+        _hosted?.underFit = zoomModeToBoxFit(
+          ZoomMode.values.asNameMap()[map['mode']] ?? ZoomMode.fit,
+        );
+        _uiActionStream.add(map.cast<String, dynamic>());
       case 'play':
       case 'pause':
       case 'seek':
@@ -259,7 +415,6 @@ class NativeApplePlayerBackend
       case 'toggleOrientation':
       case 'toggleFavorite':
       case 'toggleSubtitles':
-      case 'setZoomMode':
       case 'openCast':
       case 'openCastPerson':
       case 'minimize':
@@ -308,8 +463,17 @@ class NativeApplePlayerBackend
         _completed = _toBool(map['completed']);
         _completedStream.add(_completed);
       case 'syncDelays':
-        _audioDelaySeconds = _toInt(map['audioDelayMs']) / 1000.0;
-        subtitleDelaySeconds = _toInt(map['subtitleDelayMs']) / 1000.0;
+        final audio = _toInt(map['audioDelayMs']) / 1000.0;
+        final subtitle = _toInt(map['subtitleDelayMs']) / 1000.0;
+        final engine = _hosted;
+        if (engine != null && audio != _audioDelaySeconds) {
+          unawaited(engine.setAudioDelay(audio));
+        }
+        if (engine != null && subtitle != subtitleDelaySeconds) {
+          unawaited(engine.setSubtitleDelay(subtitle));
+        }
+        _audioDelaySeconds = audio;
+        subtitleDelaySeconds = subtitle;
       case 'engineLog':
         _logEngineLine(map['line']);
       // The engine is holding the stream for new credentials, so playback

@@ -59,6 +59,7 @@
 		E0B5E10900000000000000B1 /* NextUpCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10A00000000000000B2 /* NextUpCard.swift */; };
 		E0B5E10500000000000000B1 /* PlaybackStatsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10600000000000000B2 /* PlaybackStatsOverlay.swift */; };
 		E0B5E10300000000000000B1 /* PlayerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10400000000000000B2 /* PlayerShared.swift */; };
+		E0B5E10300000000000000D1 /* NativePlayerSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10400000000000000D2 /* NativePlayerSession.swift */; };
 		57A7C9A100000000000000C1 /* WatchPartyOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A7C9A200000000000000C2 /* WatchPartyOverlay.swift */; };
 		DFD4D95C3B71D467770180E3 /* fceumm_libretro.framework in Embed Libretro Cores */ = {isa = PBXBuildFile; fileRef = EBDE8DF681CD2620EB749A48 /* fceumm_libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E86325A97B10B11E8E226CFE /* SubtitleFontLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 147184DF7C5FC0873513C3FA /* SubtitleFontLocator.swift */; };
@@ -163,6 +164,7 @@
 		E0B5E10A00000000000000B2 /* NextUpCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NextUpCard.swift; sourceTree = "<group>"; };
 		E0B5E10600000000000000B2 /* PlaybackStatsOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaybackStatsOverlay.swift; sourceTree = "<group>"; };
 		E0B5E10400000000000000B2 /* PlayerShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerShared.swift; sourceTree = "<group>"; };
+		E0B5E10400000000000000D2 /* NativePlayerSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativePlayerSession.swift; sourceTree = "<group>"; };
 		57A7C9A200000000000000C2 /* WatchPartyOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchPartyOverlay.swift; sourceTree = "<group>"; };
 		DDC62E8B96B51BBBCBA1EC23 /* EngineTrustPolicy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EngineTrustPolicy.swift; path = Aether/EngineTrustPolicy.swift; sourceTree = "<group>"; };
 		81BEA439F41D2A8701F2EC3E /* ClientIdentityStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ClientIdentityStore.swift; path = Aether/ClientIdentityStore.swift; sourceTree = "<group>"; };
@@ -277,6 +279,7 @@
 				E0B5E10A00000000000000B2 /* NextUpCard.swift */,
 				E0B5E10600000000000000B2 /* PlaybackStatsOverlay.swift */,
 				E0B5E10400000000000000B2 /* PlayerShared.swift */,
+				E0B5E10400000000000000D2 /* NativePlayerSession.swift */,
 				57A7C9A200000000000000C2 /* WatchPartyOverlay.swift */,
 				D59C7B5CE2E844F445D8B72B /* NativeApplePlayerChannel.swift */,
 				7B47F49C774D38D5782E3CF3 /* MoonfinTvosStubs.swift */,
@@ -636,6 +639,7 @@
 				E0B5E10900000000000000B1 /* NextUpCard.swift in Sources */,
 				E0B5E10500000000000000B1 /* PlaybackStatsOverlay.swift in Sources */,
 				E0B5E10300000000000000B1 /* PlayerShared.swift in Sources */,
+				E0B5E10300000000000000D1 /* NativePlayerSession.swift in Sources */,
 				57A7C9A100000000000000C1 /* WatchPartyOverlay.swift in Sources */,
 				69A64DCAF44C6CBA903F3BC4 /* NativeApplePlayerChannel.swift in Sources */,
 				0520DB98CE279F2BA3B6E562 /* MoonfinTvosStubs.swift in Sources */,

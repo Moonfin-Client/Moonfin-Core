@@ -283,10 +283,10 @@ class _PlayerAwareSynthesizer extends GamepadKeySynthesizer {
 
   bool _sendToPlayer(GamepadNavKey key) {
     if (!GetIt.instance.isRegistered<PlaybackManager>()) return false;
-    final backend = GetIt.instance<PlaybackManager>().backend;
-    if (backend is! NativeApplePlayerBackend || !backend.isPlayerOnScreen) {
-      return false;
-    }
+    final backend = NativeApplePlayerBackend.of(
+      GetIt.instance<PlaybackManager>().backend,
+    );
+    if (backend == null || !backend.isPlayerOnScreen) return false;
     final command = _commands[key];
     if (command != null) unawaited(backend.sendRemoteNavigation(command));
     return true;

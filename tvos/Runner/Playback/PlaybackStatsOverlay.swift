@@ -15,7 +15,7 @@ struct PlaybackStatsInfo {
 /// Live network and buffer numbers over the video with rolling graphs, the
 /// same rows the Flutter player shows.
 struct PlaybackStatsOverlay: View {
-    let player: AetherPlayerWrapper
+    let player: any NativePlayerSession
     let info: () -> PlaybackStatsInfo
     let strings: PromptStrings
     /// The player on a television and on a phone draws on a doubled canvas.

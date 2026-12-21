@@ -6,7 +6,6 @@ import '../data/services/cast/cast_target.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
-import 'prismatic_backend.dart';
 
 /// Whether a video starting now should play through the native player instead
 /// of the Flutter one.
@@ -95,10 +94,7 @@ bool _decideNow() {
   final prefs = getIt<UserPreferences>();
   return decideNativeApplePlayer(
     offersChoice: offersApplePlayerChoice,
-    // The engine's picture is drawn by the Flutter player only.
-    pref: PrismaticBackend.pickedIn(prefs)
-        ? ApplePlayerUi.flutter
-        : prefs.get(UserPreferences.applePlayerUi),
+    pref: prefs.get(UserPreferences.applePlayerUi),
     castKind: cast?.activeKind,
     hasCastItem: cast?.castItemNotifier.value != null,
     kidsMode: prefs.get(UserPreferences.kidsModeEnabled),

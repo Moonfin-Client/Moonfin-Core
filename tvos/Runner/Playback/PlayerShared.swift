@@ -670,7 +670,7 @@ extension Array {
 /// the spot it was let go at.
 @MainActor
 final class ScrubSession {
-    private let player: AetherPlayerWrapper
+    private let player: any NativePlayerSession
     private let trickplay: TrickplayStore
     /// The spot being scrubbed to. The one real seek happens on commit.
     private(set) var targetMs: Int?
@@ -690,7 +690,7 @@ final class ScrubSession {
     var send: ([String: Any]) -> Void = { _ in }
     var onChange: () -> Void = {}
 
-    init(player: AetherPlayerWrapper, trickplay: TrickplayStore) {
+    init(player: any NativePlayerSession, trickplay: TrickplayStore) {
         self.player = player
         self.trickplay = trickplay
     }
@@ -813,14 +813,5 @@ extension AetherPlayerWrapper {
             return nil
         }
         return range
-    }
-
-    /// Keeps the delays Dart stores in step with what the viewer set here.
-    var delaysEvent: [String: Any] {
-        [
-            "event": "syncDelays",
-            "audioDelayMs": Int((audioDelaySeconds * 1000).rounded()),
-            "subtitleDelayMs": Int((subtitleOverlay.delaySeconds * 1000).rounded()),
-        ]
     }
 }

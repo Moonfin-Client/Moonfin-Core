@@ -1030,10 +1030,13 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      EngineUnderBuilder(player: _backend, builder: _buildScreen);
+
+  Widget _buildScreen(bool engineUnder) {
     final texture = _recordingTexture;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: engineUnder ? Colors.transparent : Colors.black,
       body: texture != null
           ? NativePlayerPicture(texture)
           : PlatformDetection.isAppleTV

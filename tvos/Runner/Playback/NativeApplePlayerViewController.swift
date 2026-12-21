@@ -16,7 +16,7 @@ private final class PauseScrimView: UIView {
 }
 
 final class NativeApplePlayerViewController: UIViewController {
-    private let player: AetherPlayerWrapper
+    private let player: any NativePlayerSession
     /// Everything the viewer does that Dart has to act on.
     var onEvent: (([String: Any]) -> Void)?
     var baseSubtitlePos = 92
@@ -340,7 +340,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private var timeSlots = TimeSlotConfig()
 
-    init(player: AetherPlayerWrapper) {
+    init(player: any NativePlayerSession) {
         self.player = player
         super.init(nibName: nil, bundle: nil)
     }
@@ -360,7 +360,8 @@ final class NativeApplePlayerViewController: UIViewController {
         view.addSubview(pictureView)
         player.attachVideoView(pictureView)
         #else
-        view.backgroundColor = .black
+        // The engine draws under Flutter's view, which has to show through.
+        view.backgroundColor = player is PrismaticPlayer ? .clear : .black
         player.attachVideoView(view)
         #endif
         didAttachSurface = true
@@ -835,7 +836,7 @@ final class NativeApplePlayerViewController: UIViewController {
             loadingDismissed = true
             loadingSpinner.stopAnimating()
             #if os(iOS)
-            view.backgroundColor = .black
+            if !(player is PrismaticPlayer) { view.backgroundColor = .black }
             pictureView.alpha = 1
             onEvent?(["event": "pictureShown"])
             #endif
@@ -1358,14 +1359,14 @@ final class NativeApplePlayerViewController: UIViewController {
             rawValue: args["clickpadSeekMode"] as? String ?? "") ?? .always
         // A fast forward or rewind key on a remote reaches the transport
         // commands rather than the clickpad, so they move by the same setting.
-        player.nowPlaying.setSkipIntervals(
+        player.remoteNowPlaying?.setSkipIntervals(
             forward: Double(skipForwardMs) / 1000.0,
             backward: Double(skipBackMs) / 1000.0)
         audioTracks = PlayerTrackOption.parse(args["audioTracks"])
         subtitleTracks = PlayerTrackOption.parse(args["subtitleTracks"])
         subtitleMenu = SubtitleMenuModel((args["subtitleControls"] as? [String: Any]) ?? [:])
         let remoteSubtitles = NowPlayingSubtitleTrack.parse(args["subtitleTracks"])
-        player.nowPlaying.setSubtitleTracks(
+        player.remoteNowPlaying?.setSubtitleTracks(
             remoteSubtitles.tracks, selected: remoteSubtitles.selected,
             languages: subtitleMenu.languages)
         streamInfoSections = (args["streamInfoSections"] as? [[String: Any]]) ?? []
@@ -3037,7 +3038,7 @@ final class NativeApplePlayerViewController: UIViewController {
             secondary: secondary,
             label: subtitleText(secondary ? "secondaryDelayLabel" : "delayLabel"),
             resetTitle: subtitleText("reset"),
-            delay: secondary ? player.secondaryDelayAdjustment : player.subtitleOverlay.delaySeconds,
+            delay: secondary ? player.secondaryDelayAdjustment : player.subtitleDelaySeconds,
             accent: themeAccent,
             showsTimeline: !isLive,
             position: { [weak self] in self?.player.currentTime ?? 0 },
@@ -3250,7 +3251,7 @@ final class NativeApplePlayerViewController: UIViewController {
         let sheet = self.makePlayerMenu(
             title: promptStrings.label("speed"), message: nil, preferredStyle: .actionSheet)
         let current = Double(player.rate)
-        for speed in playerSpeeds {
+        for speed in player.speeds {
             let title = ticked(String(format: "%gx", speed), abs(speed - current) < 0.01)
             sheet.addAction(
                 self.makePlayerAction(title: title, style: .default) {

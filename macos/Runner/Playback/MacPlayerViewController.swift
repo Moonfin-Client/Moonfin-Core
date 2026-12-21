@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor
 final class NativeApplePlayerViewController: NSViewController {
     let model: MacPlayerModel
-    private let player: AetherPlayerWrapper
+    private let player: any NativePlayerSession
     private let pictureView = NSView()
     private weak var flutterFocus: NSResponder?
     /// Runs for as long as the player is over the app.
@@ -35,7 +35,7 @@ final class NativeApplePlayerViewController: NSViewController {
 
     var isLive: Bool { model.meta.isLive }
 
-    init(player: AetherPlayerWrapper) {
+    init(player: any NativePlayerSession) {
         self.player = player
         model = MacPlayerModel(player: player)
         super.init(nibName: nil, bundle: nil)

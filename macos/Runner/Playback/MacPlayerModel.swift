@@ -150,7 +150,7 @@ final class MacPlayerModel {
         var drift: CGFloat = 0
     }
 
-    @ObservationIgnored let player: AetherPlayerWrapper
+    @ObservationIgnored let player: any NativePlayerSession
     @ObservationIgnored weak var controller: NativeApplePlayerViewController?
     @ObservationIgnored private(set) lazy var scrub = ScrubSession(
         player: player, trickplay: trickplay)
@@ -216,7 +216,7 @@ final class MacPlayerModel {
     /// doesn't bring it back.
     @ObservationIgnored private var cinemaDismissed: Int?
 
-    init(player: AetherPlayerWrapper) {
+    init(player: any NativePlayerSession) {
         self.player = player
         scrub.isLive = { [weak self] in self?.meta.isLive == true }
         scrub.inParty = { [weak self] in self?.party != nil }
@@ -244,10 +244,10 @@ final class MacPlayerModel {
     func apply(metadata args: [String: Any]) {
         meta = MacPlayerMetadata(args, previous: meta)
         subtitleMenu = SubtitleMenuModel((args["subtitleControls"] as? [String: Any]) ?? [:])
-        player.nowPlaying.setSkipIntervals(
+        player.remoteNowPlaying?.setSkipIntervals(
             forward: Double(meta.skipForwardMs) / 1000, backward: Double(meta.skipBackMs) / 1000)
         let remote = NowPlayingSubtitleTrack.parse(args["subtitleTracks"])
-        player.nowPlaying.setSubtitleTracks(
+        player.remoteNowPlaying?.setSubtitleTracks(
             remote.tracks, selected: remote.selected, languages: subtitleMenu.languages)
         trickplay.apply(args["trickplay"])
         scrubVersion += 1
@@ -626,7 +626,7 @@ final class MacPlayerModel {
         case .subtitles: return togglesSubtitles ? nil : subtitlesMenu()
         case .audio: return audioMenu()
         case .speed:
-            return choices(playerSpeeds, current: { abs($0 - self.rate) < 0.01 }) {
+            return choices(player.speeds, current: { abs($0 - self.rate) < 0.01 }) {
                 String(format: "%gx", $0)
             } pick: { self.send(["event": "setSpeed", "speed": $0]) }
         case .quality:
@@ -731,10 +731,11 @@ final class MacPlayerModel {
     }
 
     func stepSpeed(_ direction: Int) {
-        let nearest = playerSpeeds.indices.min {
-            abs(playerSpeeds[$0] - rate) < abs(playerSpeeds[$1] - rate)
+        let speeds = player.speeds
+        let nearest = speeds.indices.min {
+            abs(speeds[$0] - rate) < abs(speeds[$1] - rate)
         }
-        let next = playerSpeeds[min(max((nearest ?? 3) + direction, 0), playerSpeeds.count - 1)]
+        let next = speeds[min(max((nearest ?? 3) + direction, 0), speeds.count - 1)]
         showControls()
         guard abs(next - rate) > 0.001 else { return }
         // A second press can come before the player reports the new speed.
@@ -871,7 +872,7 @@ final class MacPlayerModel {
         cues = []
         switch panel {
         case .subtitles(let secondary):
-            delay = secondary ? player.secondaryDelayAdjustment : player.subtitleOverlay.delaySeconds
+            delay = secondary ? player.secondaryDelayAdjustment : player.subtitleDelaySeconds
             if !meta.isLive { send(["event": "loadSubtitleCues", "secondary": secondary]) }
         case .audioDelay:
             delay = player.audioDelaySeconds

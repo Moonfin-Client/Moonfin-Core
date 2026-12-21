@@ -807,6 +807,9 @@ class PrismaticBackend
     return engine != null && engine.isOpen && !engine.isPaused;
   }
 
+  /// Whether the open video's first picture is up.
+  bool get hasPicture => _firstPresented;
+
   @override
   bool get isBuffering {
     final engine = _controller;
