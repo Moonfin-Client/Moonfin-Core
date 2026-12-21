@@ -516,7 +516,7 @@ abstract final class TrackPicker {
   }) async {
     final backend = manager.backend;
     final limits = _delayLimits(backend, audio: false, secondary: secondary);
-    if (limits == null) return;
+    if (backend == null || limits == null) return;
     final l10n = AppLocalizations.of(context);
     final item = manager.queueService.currentItem;
     final cues = SubtitleCueLoader.load(
@@ -527,29 +527,55 @@ abstract final class TrackPicker {
       client: item is AggregatedItem ? clientFor(item) : null,
       itemId: item is AggregatedItem ? item.id : null,
     );
-    await _whileOpen(
-      onOpenChanged,
-      () => _showDelayBar(
-        context,
-        useRootNavigator: useRootNavigator,
-        top: true,
-        wide: cues != null,
-        bar: SubtitleDelayPanel(
-          initialDelay: secondary
-              ? manager.secondarySubtitleDelaySeconds
-              : backend?.subtitleDelaySeconds ?? 0,
-          label: secondary ? l10n.secondaryDelayAdjustment : l10n.subtitleDelay,
-          minDelay: limits.$1,
-          maxDelay: limits.$2,
-          onDelayChanged: (value) => secondary
-              ? unawaited(manager.setSecondarySubtitleDelay(value))
-              : unawaited(manager.backend?.setSubtitleDelay(_ms(value))),
-          formatDelay: (value) => _formatDelay(l10n, value),
-          state: manager.state,
-          cues: cues,
+    final panel = GlobalKey();
+    bool stillCurrent() =>
+        identical(item, manager.queueService.currentItem) &&
+        identical(backend, manager.backend);
+
+    void closeIfStale(Object? _) {
+      if (stillCurrent()) return;
+      final context = panel.currentContext;
+      if (context == null) return;
+      final route = ModalRoute.of(context);
+      if (route != null && route.isActive) route.navigator?.removeRoute(route);
+    }
+
+    // Advancing the queue can reuse the player, and a reload can replace it.
+    final queue = manager.queueService.queueChangedStream.listen(closeIfStale);
+    final player = manager.backendChangedStream.listen(closeIfStale);
+    WidgetsBinding.instance.addPostFrameCallback(closeIfStale);
+    try {
+      await _whileOpen(
+        onOpenChanged,
+        () => _showDelayBar(
+          context,
+          useRootNavigator: useRootNavigator,
+          top: true,
+          wide: cues != null,
+          bar: SubtitleDelayPanel(
+            key: panel,
+            initialDelay: secondary
+                ? manager.secondarySubtitleDelaySeconds
+                : backend.subtitleDelaySeconds,
+            label: secondary ? l10n.secondaryDelayAdjustment : l10n.subtitleDelay,
+            minDelay: limits.$1,
+            maxDelay: limits.$2,
+            onDelayChanged: (value) {
+              if (!stillCurrent()) return;
+              unawaited(secondary
+                  ? manager.setSecondarySubtitleDelay(value)
+                  : backend.setSubtitleDelay(_ms(value)));
+            },
+            formatDelay: (value) => _formatDelay(l10n, value),
+            state: manager.state,
+            cues: cues,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      await queue.cancel();
+      await player.cancel();
+    }
   }
 
   /// The delay on its own, in a slim bar with nothing dimming the picture, so

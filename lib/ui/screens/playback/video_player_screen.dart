@@ -205,7 +205,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       ? GetIt.instance<MediaKitPlayerBackend>()
       : null;
   final _prefs = GetIt.instance<UserPreferences>();
-  late final _rewindSubtitles = RewindSubtitles(_manager, _prefs);
+  late final _rewindSubtitles = RewindSubtitles(
+    _manager,
+    _prefs,
+    onChanged: _syncSubtitleActive,
+  );
   // App lifetime and shared with the mini player, so minimizing does not
   // flip the display out of HDR while the video carries on in the bar.
   final _autoHdrSwitcher = VideoMiniPlayerController.instance.autoHdrSwitcher;
@@ -8081,15 +8085,21 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       size: iconSize,
       extent: extent,
       tooltip: label,
-      onPressed: () => unawaited(
-        TrackPicker.showSubtitleDelay(
-          context,
-          manager: _manager,
-          clientFor: _clientForItem,
-          useRootNavigator: false,
-          onOpenChanged: _onSubtitleDelayOpenChanged,
-        ),
-      ),
+      onPressed: () {
+        if (!TrackPicker.canAdjustSubtitleDelay(_manager)) {
+          _syncSubtitleActive();
+          return;
+        }
+        unawaited(
+          TrackPicker.showSubtitleDelay(
+            context,
+            manager: _manager,
+            clientFor: _clientForItem,
+            useRootNavigator: false,
+            onOpenChanged: _onSubtitleDelayOpenChanged,
+          ),
+        );
+      },
     );
     return PlatformDetection.useMobileUi
         ? Semantics(label: label, child: button)

@@ -1676,9 +1676,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(delay, findsOneWidget);
 
+    // A temporary rewind subtitle can end between drawing and tapping.
+    manager.subtitleIndex = null;
+    await tester.tap(delay);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(delay, findsNothing);
+    manager.subtitleIndex = 3;
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
     expect(delay, findsOneWidget);
+    await tester.tap(delay);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    manager.setBackend(AetherBackend(prefs));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(delays, [100]);
+
     await prefs.set(UserPreferences.hiddenOsdButtonsMobile, 'subtitleDelay');
     tester.view.physicalSize = const Size(844, 390);
     await tester.pumpAndSettle();

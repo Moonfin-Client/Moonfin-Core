@@ -392,6 +392,36 @@ void main() {
     expect(opened, [true, false]);
   });
 
+  testWidgets('a delay panel cannot change the next episode', (tester) async {
+    final backend = _Backend();
+    final manager = _Manager(backend, primaryIndex: 3);
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue(['first']);
+    final opened = <bool>[];
+    await openPicker(
+      tester,
+      manager,
+      audio: false,
+      onSubtitleDelayOpenChanged: opened.add,
+    );
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+
+    manager.queueService.addItems(['next']);
+    await tester.pumpAndSettle();
+    final panel = tester.widget<SubtitleDelayPanel>(find.byType(SubtitleDelayPanel));
+    panel.onDelayChanged(0.1);
+    expect(backend.subtitleDelays, [0.1]);
+
+    manager.queueService.next();
+    // A tap can land before the queue change has dismissed the dialog.
+    panel.onDelayChanged(0.2);
+    await tester.pumpAndSettle();
+    expect(backend.subtitleDelays, [0.1]);
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
+    expect(opened, [true, false]);
+  });
+
   testWidgets('an image subtitle track gets the delay without a timeline', (
     tester,
   ) async {
