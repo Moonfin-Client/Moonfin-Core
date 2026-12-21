@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
-import '../../theme/focus_foreground.dart';
 import '../focus/focusable_wrapper.dart';
 import '../track_selector_dialog.dart';
-import 'seerr_status_dot.dart';
 
 // D-pad friendly form controls for the Seerr request and issue dialogs. Plain
 // Material toggles, chips, and dropdowns don't react to the remote's select
@@ -122,69 +120,48 @@ class SeerrSelectorRow extends StatelessWidget {
   }
 }
 
-/// A focusable pill chip used for multi-select (e.g. seasons). Renders
-/// non-focusable when [onSelected] is null.
-class SeerrChoiceChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final ValueChanged<bool>? onSelected;
+/// The switch in front of a row that picks something to request. It only draws
+/// the state, since the row around it takes the press.
+class SeerrSelectionSwitch extends StatelessWidget {
+  final bool value;
+  final bool enabled;
 
-  /// Marks a season the library already holds with a check, so a disabled
-  /// chip can say why it is off the table.
-  final bool isAvailable;
-
-  const SeerrChoiceChip({
+  const SeerrSelectionSwitch({
     super.key,
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-    this.isAvailable = false,
+    required this.value,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onSelected != null;
-    final content = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: selected
-            ? AppColorScheme.buttonActive
-            : Colors.white.withValues(alpha: enabled ? 0.08 : 0.04),
-        borderRadius: AppRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (isAvailable) ...[
-            Icon(
-              Icons.check_circle,
-              size: 14,
-              color: seerrStatusColor(SeerrMediaStatus.available),
-            ),
-            const SizedBox(width: 6),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              color: !enabled
-                  ? Colors.white38
-                  : selected
-                      ? inkOnButtonActive(builtIn: Colors.white)
-                      : Colors.white70,
+    const duration = Duration(milliseconds: 150);
+    return Opacity(
+      opacity: enabled ? 1 : 0.35,
+      child: AnimatedContainer(
+        duration: duration,
+        width: 40,
+        height: 22,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: value ? const Color(0xFF6366F1) : Colors.white24,
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: AnimatedAlign(
+          duration: duration,
+          alignment: value
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: const SizedBox.square(
+            dimension: 18,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
             ),
           ),
-        ],
+        ),
       ),
-    );
-
-    if (!enabled) return content;
-
-    return FocusableWrapper(
-      onSelect: () => onSelected!(!selected),
-      borderRadius: 999,
-      disableScale: true,
-      child: content,
     );
   }
 }
@@ -201,6 +178,9 @@ class SeerrDialogButton extends StatelessWidget {
   final Color? foreground;
   final FocusNode? focusNode;
 
+  /// Draws a border in place of the fill, for the quieter of two buttons.
+  final bool outlined;
+
   const SeerrDialogButton({
     super.key,
     required this.label,
@@ -212,6 +192,7 @@ class SeerrDialogButton extends StatelessWidget {
     this.icon,
     this.foreground,
     this.focusNode,
+    this.outlined = false,
   });
 
   @override
@@ -232,8 +213,9 @@ class SeerrDialogButton extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: background,
+          color: outlined ? null : background,
           borderRadius: AppRadius.circular(10),
+          border: outlined ? Border.all(color: Colors.white24) : null,
         ),
         child: busy
             ? Row(
@@ -249,12 +231,16 @@ class SeerrDialogButton extends StatelessWidget {
                   ),
                   if (busyLabel != null) ...[
                     const SizedBox(width: 10),
-                    Text(
-                      busyLabel!,
-                      style: TextStyle(
-                        color: foregroundColor,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        busyLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: foregroundColor,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

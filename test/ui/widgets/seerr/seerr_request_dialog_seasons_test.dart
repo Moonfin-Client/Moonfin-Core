@@ -1,0 +1,313 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/data/repositories/seerr_repository.dart';
+import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
+import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/seerr_preferences.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_request_dialog.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_tv_controls.dart';
+
+/// A Seerr server with one five season series on it.
+class _FakeSeerr extends Fake implements SeerrRepository {
+  _FakeSeerr({
+    this.seasons = const [],
+    this.requests = const [],
+    this.quota,
+  });
+
+  /// What Seerr reports for the seasons it already has.
+  final List<SeerrSeasonAvailability> seasons;
+  final List<SeerrRequest> requests;
+  final SeerrQuota? quota;
+
+  bool requested = false;
+  bool? requestedAll;
+  List<int>? requestedSeasons;
+
+  SeerrTvDetails get _details => SeerrTvDetails(
+    id: 66732,
+    name: 'Stranger Things',
+    numberOfSeasons: 5,
+    externalIds: const SeerrExternalIds(tvdbId: 305288),
+    mediaInfo: SeerrMediaInfo(
+      status: 4,
+      seasons: seasons,
+      requests: requests,
+    ),
+  );
+
+  @override
+  Future<void> ensureInitialized({bool force = false}) async {}
+
+  @override
+  Future<Map<String, dynamic>> getPublicSettings() async => const {};
+
+  @override
+  Future<SeerrUser> getCurrentUser() async => SeerrUser(
+    id: 1,
+    permissions: SeerrPermission.request | SeerrPermission.request4k,
+  );
+
+  @override
+  Future<SeerrQuota> getUserQuota(int userId) async =>
+      quota ?? (throw StateError('no quota'));
+
+  @override
+  Future<(SeerrTvDetails, bool)> getTvDetailsWithWatchlist(int tmdbId) async =>
+      (_details, false);
+
+  @override
+  Future<SeerrTvDetails> getTvDetails(int tmdbId) async => _details;
+
+  @override
+  Future<SeerrRequest> createRequest({
+    required int mediaId,
+    required String mediaType,
+    List<int>? seasons,
+    bool allSeasons = false,
+    bool is4k = false,
+    int? profileId,
+    String? rootFolder,
+    int? serverId,
+    int? tvdbId,
+  }) async {
+    requested = true;
+    requestedAll = allSeasons;
+    requestedSeasons = seasons;
+    return const SeerrRequest(
+      id: 1,
+      status: SeerrRequest.statusPending,
+      type: 'tv',
+      is4k: false,
+    );
+  }
+}
+
+/// No saved server, profile or folder choices, which the real preferences
+/// report as empty strings.
+class _FakePrefs implements SeerrPreferences {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => '';
+}
+
+Future<void> _pumpDialog(
+  WidgetTester tester,
+  _FakeSeerr seerr, {
+  int? season,
+  bool qualityToggle = false,
+}) async {
+  final vm = SeerrMediaDetailViewModel(seerr, _FakePrefs());
+  await vm.load('66732', 'tv');
+  addTearDown(vm.dispose);
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => SeerrRequestDialog(
+              vm: vm,
+              isTv: true,
+              is4k: false,
+              qualityToggle: qualityToggle,
+              seasons: const [
+                SeerrSeason(seasonNumber: 0, episodeCount: 3),
+                SeerrSeason(seasonNumber: 1, episodeCount: 8),
+                SeerrSeason(seasonNumber: 2, episodeCount: 9),
+                SeerrSeason(seasonNumber: 3, episodeCount: 8),
+                SeerrSeason(seasonNumber: 4, episodeCount: 9),
+                SeerrSeason(seasonNumber: 5, episodeCount: 8),
+              ],
+              numberOfSeasons: 5,
+              season: season,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The rows shown ticked, with the one for the whole run left out.
+List<String> _ticked(WidgetTester tester) => [
+  for (var season = 1; season <= 5; season++)
+    if (_isTicked(tester, 'Season $season')) 'S$season',
+];
+
+bool _allTicked(WidgetTester tester) => _isTicked(tester, 'All Seasons');
+
+bool _isTicked(WidgetTester tester, String label) => tester
+    .widget<SeerrSelectionSwitch>(
+      find.descendant(
+        of: find.ancestor(of: find.text(label), matching: find.byType(Row)),
+        matching: find.byType(SeerrSelectionSwitch),
+      ),
+    )
+    .value;
+
+Future<void> _tap(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('opens with every season shown and ticked', (tester) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(tester, seerr);
+
+    expect(_allTicked(tester), isTrue);
+    expect(_ticked(tester), ['S1', 'S2', 'S3', 'S4', 'S5']);
+
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedAll, isTrue);
+    expect(seerr.requestedSeasons, isNull);
+  });
+
+  testWidgets('unticking a season keeps the others', (tester) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(tester, seerr);
+
+    await _tap(tester, 'Season 2');
+    expect(_allTicked(tester), isFalse);
+    expect(_ticked(tester), ['S1', 'S3', 'S4', 'S5']);
+
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedAll, isFalse);
+    expect(seerr.requestedSeasons, [1, 3, 4, 5]);
+  });
+
+  testWidgets('ticking the last season left ticks them all again', (
+    tester,
+  ) async {
+    await _pumpDialog(tester, _FakeSeerr());
+
+    await _tap(tester, 'Season 2');
+    await _tap(tester, 'Season 2');
+    expect(_allTicked(tester), isTrue);
+    expect(_ticked(tester), hasLength(5));
+  });
+
+  testWidgets('nothing can be sent with every season unticked', (tester) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(tester, seerr);
+
+    await _tap(tester, 'All Seasons');
+    expect(_ticked(tester), isEmpty);
+    final submit = tester.widget<SeerrDialogButton>(
+      find.widgetWithText(SeerrDialogButton, 'Submit Request'),
+    );
+    expect(submit.onPressed, isNull);
+
+    await _tap(tester, 'Season 4');
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [4]);
+  });
+
+  testWidgets('a season the library has is neither ticked nor offered', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr(
+      seasons: const [SeerrSeasonAvailability(seasonNumber: 1, status: 5)],
+    );
+    await _pumpDialog(tester, seerr);
+
+    expect(_allTicked(tester), isTrue);
+    expect(_ticked(tester), ['S2', 'S3', 'S4', 'S5']);
+
+    await _tap(tester, 'Season 1');
+    expect(_ticked(tester), ['S2', 'S3', 'S4', 'S5']);
+
+    await _tap(tester, 'Season 5');
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [2, 3, 4]);
+  });
+
+  testWidgets('each season shows its episodes and where it stands', (
+    tester,
+  ) async {
+    SeerrRequest request(int season, int status) => SeerrRequest(
+      id: season,
+      status: status,
+      type: 'tv',
+      is4k: false,
+      seasons: [SeerrSeasonRequest(id: season, seasonNumber: season, status: status)],
+    );
+    await _pumpDialog(
+      tester,
+      _FakeSeerr(
+        seasons: const [
+          SeerrSeasonAvailability(seasonNumber: 1, status: 5),
+          SeerrSeasonAvailability(seasonNumber: 2, status: 7),
+        ],
+        requests: [
+          request(3, SeerrRequest.statusPending),
+          // Came in once and is gone since, so it can be asked for again.
+          request(4, SeerrRequest.statusCompleted),
+        ],
+      ),
+    );
+
+    expect(find.text('9'), findsNWidgets(2));
+    expect(find.text('Available'), findsOneWidget);
+    expect(find.text('Deleted'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Not Requested'), findsNWidgets(2));
+    expect(_ticked(tester), ['S2', 'S4', 'S5']);
+  });
+
+  testWidgets('opened on one season, only that one is ticked', (tester) async {
+    await _pumpDialog(tester, _FakeSeerr(), season: 3);
+
+    expect(_allTicked(tester), isFalse);
+    expect(_ticked(tester), ['S3']);
+  });
+
+  testWidgets('switching to 4K ticks what that track can still ask for', (
+    tester,
+  ) async {
+    await _pumpDialog(
+      tester,
+      _FakeSeerr(
+        seasons: const [SeerrSeasonAvailability(seasonNumber: 1, status: 5)],
+      ),
+      qualityToggle: true,
+    );
+    expect(_ticked(tester), hasLength(4));
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_allTicked(tester), isTrue);
+    expect(_ticked(tester), ['S1', 'S2', 'S3', 'S4', 'S5']);
+  });
+
+  testWidgets('fits a phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpDialog(tester, _FakeSeerr());
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('8 episodes'), findsNWidgets(3));
+  });
+
+  testWidgets('unticking seasons brings a request back under the quota', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr(
+      quota: const SeerrQuota(
+        tv: SeerrQuotaDetail(limit: 4, used: 0, remaining: 4),
+      ),
+    );
+    await _pumpDialog(tester, seerr);
+
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requested, isFalse);
+
+    await _tap(tester, 'Season 5');
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [1, 2, 3, 4]);
+  });
+}
