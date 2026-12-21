@@ -280,55 +280,6 @@ void main() {
   });
 
   test(
-    'a replan after a video decode failure disables original and progressive '
-    'and drops the failing non-h264 video codec',
-    () async {
-      final s = await _started(_reanchored());
-      final current = StreamResolutionResult(
-        streamUrl: s.stream.streamUrl,
-        mediaSourceId: s.stream.mediaSourceId,
-        playSessionId: s.stream.playSessionId,
-        playMethod: StreamPlayMethod.directPlay,
-        mediaStreams: const [
-          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
-          {'Type': 'Audio', 'Index': 1, 'Codec': 'aac'},
-        ],
-      );
-      await s.resolver.replan(
-        _item,
-        current,
-        ReplanRequest(
-          reason: ReplanReason.failure,
-          position: Duration.zero,
-          deviceProfile: _profile,
-          enableDirectPlay: false,
-          enableDirectStream: false,
-          sourceVideoDecodeFailed: true,
-        ),
-      );
-      final body = s.server.bodies(_replanPath).single;
-      expect(siloSchemaErrors('PlaybackReplanBody', body), isEmpty);
-      final deliveries =
-          (body['client_playback_context'] as Map)['deliveries'] as Map;
-      expect(
-        (deliveries['original_http'] as Map)['supported_on_device'],
-        isFalse,
-      );
-      expect(
-        (deliveries['progressive'] as Map)['supported_on_device'],
-        isFalse,
-      );
-      expect((deliveries['hls'] as Map)['supported_on_device'], isTrue);
-      expect((deliveries['hls'] as Map)['video_codecs'], isNot(contains('hevc')));
-      expect((deliveries['hls'] as Map)['video_codecs'], contains('h264'));
-      final caps = body['client_capabilities'] as Map;
-      expect(caps['codecs_video'], isNot(contains('hevc')));
-      expect(caps['codecs_video'], contains('h264'));
-      expect(caps['codecs_video_hardware'], isNot(contains('hevc')));
-    },
-  );
-
-  test(
     'a replan rebuilds client capabilities from an updated deviceProfile',
     () async {
       final s = await _started(_reanchored());
@@ -362,112 +313,37 @@ void main() {
   );
 
   test(
-    'a replan with direct stream off but no decode failure keeps progressive '
-    'and the source video codec',
+    'a replan with a vetoed video codec offers it nowhere, so Silo re-encodes',
     () async {
-      // A DLNA cast with a track pick, or audio recovery: the server should
-      // still be free to remux the video.
       final s = await _started(_reanchored());
-      final current = StreamResolutionResult(
-        streamUrl: s.stream.streamUrl,
-        mediaSourceId: s.stream.mediaSourceId,
-        playSessionId: s.stream.playSessionId,
-        playMethod: StreamPlayMethod.directPlay,
-        mediaStreams: const [
-          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
-          {'Type': 'Audio', 'Index': 1, 'Codec': 'aac'},
-        ],
-      );
+      final profile = jsonDecode(jsonEncode(_profile)) as Map<String, dynamic>;
+      stripVetoedVideoCodecs(profile, {'hevc', 'h265'});
       await s.resolver.replan(
         _item,
-        current,
+        s.stream,
         ReplanRequest(
           reason: ReplanReason.failure,
           position: Duration.zero,
-          deviceProfile: _profile,
+          deviceProfile: profile,
           enableDirectPlay: false,
           enableDirectStream: false,
         ),
       );
       final body = s.server.bodies(_replanPath).single;
-      final deliveries =
-          (body['client_playback_context'] as Map)['deliveries'] as Map;
+      expect(siloSchemaErrors('PlaybackReplanBody', body), isEmpty);
+      final start = s.server.bodies(startPath).single;
       expect(
-        (deliveries['progressive'] as Map)['supported_on_device'],
-        isNot(isFalse),
-      );
-      expect((deliveries['hls'] as Map)['video_codecs'], contains('hevc'));
-      expect(
-        (body['client_capabilities'] as Map)['codecs_video'],
+        (start['client_capabilities'] as Map)['codecs_video'],
         contains('hevc'),
       );
-    },
-  );
-
-  test(
-    'a forced-transcode start after a refused decode-failure replan avoids '
-    'the failed codec, and a normal start offers it again',
-    () async {
-      final s = await _started(
-        SiloTestServer.problemRoute(404, 'playback_session_not_found', 'Gone'),
-      );
-      final current = StreamResolutionResult(
-        streamUrl: s.stream.streamUrl,
-        mediaSourceId: s.stream.mediaSourceId,
-        playSessionId: s.stream.playSessionId,
-        playMethod: StreamPlayMethod.directPlay,
-        mediaStreams: const [
-          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
-          {'Type': 'Audio', 'Index': 1, 'Codec': 'aac'},
-        ],
-      );
-      await expectLater(
-        s.resolver.replan(
-          _item,
-          current,
-          ReplanRequest(
-            reason: ReplanReason.failure,
-            position: Duration.zero,
-            deviceProfile: _profile,
-            enableDirectPlay: false,
-            enableDirectStream: false,
-            sourceVideoDecodeFailed: true,
-          ),
-        ),
-        throwsA(anything),
-      );
-
-      Map<String, dynamic> lastStart() =>
-          s.server.bodies(startPath).last;
-      await s.resolver.resolve(
-        siloTestItem('silo/watch_movie.json'),
-        deviceProfile: _profile,
-        enableDirectPlay: false,
-        enableDirectStream: false,
-      );
-      var deliveries =
-          (lastStart()['client_playback_context'] as Map)['deliveries'] as Map;
-      expect(
-        (deliveries['original_http'] as Map)['supported_on_device'],
-        isFalse,
-      );
-      expect((deliveries['hls'] as Map)['video_codecs'], isNot(contains('hevc')));
-      expect(
-        (lastStart()['client_capabilities'] as Map)['codecs_video'],
-        isNot(contains('hevc')),
-      );
-
-      await s.resolver.resolve(
-        siloTestItem('silo/watch_movie.json'),
-        deviceProfile: _profile,
-      );
-      deliveries =
-          (lastStart()['client_playback_context'] as Map)['deliveries'] as Map;
-      expect((deliveries['hls'] as Map)['video_codecs'], contains('hevc'));
-      expect(
-        (lastStart()['client_capabilities'] as Map)['codecs_video'],
-        contains('hevc'),
-      );
+      final caps = body['client_capabilities'] as Map;
+      expect(caps['codecs_video'], isNot(contains('hevc')));
+      expect(caps['codecs_video'], contains('h264'));
+      final hls =
+          ((body['client_playback_context'] as Map)['deliveries'] as Map)['hls']
+              as Map;
+      expect(hls['video_codecs'], isNot(contains('hevc')));
+      expect(hls['video_codecs'], contains('h264'));
     },
   );
 }

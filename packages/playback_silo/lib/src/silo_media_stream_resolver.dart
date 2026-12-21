@@ -28,11 +28,6 @@ class SiloMediaStreamResolver
 
   final MediaServerClient _client;
 
-  /// The video codec each item's device failed to decode, from a replan with
-  /// [ReplanRequest.sourceVideoDecodeFailed]. A forced-transcode start of the
-  /// item (the manager's fallback when that replan is refused) avoids it too.
-  final _decodeFailedVideo = <String, String>{};
-
   /// The device and its player, asked at each start.
   final SiloPlaybackEnvironment Function() _environment;
 
@@ -77,42 +72,26 @@ class SiloMediaStreamResolver
     final api = client.playbackApi;
     final server = await _playable(api);
 
-    // Only a forced transcode: an ordinary start of the item (a new play)
-    // offers everything again.
-    if (enableDirectStream) _decodeFailedVideo.remove(itemId);
-    final failedVideoCodec = enableDirectStream
-        ? null
-        : _decodeFailedVideo[itemId];
-
     final environment = _environment();
     // Built from the features [playable] advertises, so a retry under a new
     // installation asks only for what that server reads.
     Map<String, dynamic> body(SiloPlaybackCapabilities playable) {
       final capabilities = siloCapabilitiesFromDeviceProfile(
         deviceProfile ?? const {},
-        // The player's own profile 7 conversion or profile 8 base layer
-        // would win it the original file, so a start that asks for a server
-        // stream (a Dolby Vision transcode the viewer picked) offers neither.
+        // Silo plans no differently for enableDirectPlay, but the player's
+        // own profile 7 conversion or profile 8 base layer would win it the
+        // original file, so a start that asks for a server stream (a Dolby
+        // Vision transcode the viewer picked) offers neither.
         traits: enableDirectPlay
             ? environment.traits
             : environment.traits.withoutOwnDolbyVisionHandling(),
         channelCeilingsByCodec: playable.has('codec_channel_ceilings_v1'),
       );
-      dynamic clientCapabilities = capabilities.clientCapabilities;
-      dynamic context = siloPlaybackContext(
+      final context = siloPlaybackContext(
         environment: environment,
         appVersion: client.deviceInfo.appVersion,
         capabilities: capabilities,
       );
-      if (failedVideoCodec != null) {
-        final constrained = _avoidSourceVideo(
-          capabilities: clientCapabilities,
-          context: context,
-          failedVideoCodec: failedVideoCodec,
-        );
-        clientCapabilities = constrained.capabilities;
-        context = constrained.context;
-      }
       // A version the viewer picked plays as that version, on a server that
       // can keep an attempt on one file.
       final pinned =
@@ -132,7 +111,7 @@ class SiloMediaStreamResolver
         // simplified rendering is acceptable.
         'subtitle_fidelity_preference': 'compatible',
         'metered': false,
-        'client_capabilities': clientCapabilities,
+        'client_capabilities': capabilities.clientCapabilities,
         'client_playback_context': context,
         'start_position': siloStartPosition(startTimeTicks),
         'audio_track_index': ?_audioOrdinal(file.source, audioStreamIndex),
@@ -252,13 +231,11 @@ class SiloMediaStreamResolver
   /// The request echoes the session's identity and the current plan
   /// (`failed_plan_id`, `plan_attempt_key`, `selected_tracks` exactly as the
   /// plan has them). Capabilities and context are rebuilt from
-  /// [ReplanRequest.deviceProfile] when one is passed (so a codec the player
-  /// vetoed since the start is no longer offered), otherwise the start's are
-  /// resent. After [ReplanRequest.sourceVideoDecodeFailed], the original file
-  /// and progressive delivery are offered as unsupported and the source's
-  /// video codec is dropped, so Silo re-encodes the video instead of handing
-  /// the same bitstream back. A version the viewer picked stays picked: Silo
-  /// keeps the start's `allow_alternate_versions: false` for every replan.
+  /// [ReplanRequest.deviceProfile] when one is passed, so a codec the player
+  /// vetoed since the start (one it failed to decode) is no longer offered;
+  /// otherwise the start's are resent. A
+  /// version the viewer picked stays picked: Silo keeps the start's
+  /// `allow_alternate_versions: false` for every replan.
   /// Interrupted requests are resent with the same id. A terminal answer is
   /// a [PlaybackRefusedException], as is a session an administrator ended
   /// (`410`), which must not be started again. Other refusals (`404`: the
@@ -303,8 +280,8 @@ class SiloMediaStreamResolver
     final offersTransforms = request.enableDirectPlay && !session.manualQuality;
     final environment = _environment();
     final List<dynamic> clientFeatures;
-    dynamic clientCapabilities;
-    dynamic clientPlaybackContext;
+    final dynamic clientCapabilities;
+    final dynamic clientPlaybackContext;
     if (request.deviceProfile != null) {
       final translated = siloCapabilitiesFromDeviceProfile(
         request.deviceProfile!,
@@ -331,19 +308,6 @@ class SiloMediaStreamResolver
       clientPlaybackContext = offersTransforms
           ? start['client_playback_context']
           : _withoutClientDolbyVision(start['client_playback_context']);
-    }
-    if (request.sourceVideoDecodeFailed) {
-      final failedVideoCodec = _sourceVideoCodec(current, session.mediaSource);
-      if (failedVideoCodec != null) {
-        _decodeFailedVideo[session.itemId] = failedVideoCodec;
-      }
-      final constrained = _avoidSourceVideo(
-        capabilities: clientCapabilities,
-        context: clientPlaybackContext,
-        failedVideoCodec: failedVideoCodec,
-      );
-      clientCapabilities = constrained.capabilities;
-      clientPlaybackContext = constrained.context;
     }
     final body = <String, dynamic>{
       'protocol_version': 3,
@@ -424,106 +388,6 @@ class SiloMediaStreamResolver
     ReplanReason.qualityChange => 'quality_change',
     ReplanReason.failure => 'failure_recovery',
   };
-
-  /// [capabilities] and [context] for a device that failed to decode the
-  /// source's video: `original_http` and `progressive` are marked
-  /// unsupported, and [failedVideoCodec] is dropped (unless it is `h264`,
-  /// the transcode target, or no other HLS video codec would remain) so Silo
-  /// re-encodes the video instead of copying the same bitstream into a remux.
-  static ({dynamic capabilities, dynamic context}) _avoidSourceVideo({
-    required dynamic capabilities,
-    required dynamic context,
-    String? failedVideoCodec,
-  }) {
-    final nextCapabilities = capabilities is Map
-        ? Map<String, dynamic>.from(capabilities)
-        : capabilities;
-    final nextContext = context is Map
-        ? Map<String, dynamic>.from(context)
-        : context;
-
-    final rawDeliveries = nextContext is Map ? nextContext['deliveries'] : null;
-    final deliveries = rawDeliveries is Map
-        ? {
-            for (final entry in rawDeliveries.entries)
-              entry.key: entry.value is Map
-                  ? Map<String, dynamic>.from(entry.value as Map)
-                  : entry.value,
-          }
-        : null;
-    if (deliveries != null && nextContext is Map) {
-      nextContext['deliveries'] = deliveries;
-    }
-
-    void disableDelivery(String key, String reason) {
-      final delivery = deliveries?[key];
-      if (delivery is Map<String, dynamic>) {
-        delivery['supported_on_device'] = false;
-        delivery['failure_reason'] = reason;
-      }
-    }
-
-    disableDelivery(siloDeliveryOriginal, 'direct_play_disabled');
-    disableDelivery(siloDeliveryProgressive, 'direct_stream_disabled');
-    final drop = failedVideoCodec?.trim().toLowerCase();
-    if (drop != null && drop.isNotEmpty && drop != 'h264') {
-      final hls = deliveries?[siloDeliveryHls];
-      final hlsCodecs = hls is Map<String, dynamic>
-          ? hls['video_codecs']
-          : null;
-      final filteredHls = hlsCodecs is List
-          ? [
-              for (final c in hlsCodecs)
-                if ('$c'.toLowerCase() != drop) c,
-            ]
-          : null;
-      if (filteredHls == null || filteredHls.isNotEmpty) {
-        if (hls is Map<String, dynamic> && filteredHls != null) {
-          hls['video_codecs'] = filteredHls;
-        }
-        if (nextCapabilities is Map<String, dynamic>) {
-          for (final field in const [
-            'codecs_video',
-            'codecs_video_hardware',
-          ]) {
-            final list = nextCapabilities[field];
-            if (list is List) {
-              final filtered = [
-                for (final c in list)
-                  if ('$c'.toLowerCase() != drop) c,
-              ];
-              if (filtered.isNotEmpty) {
-                nextCapabilities[field] = filtered;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    return (capabilities: nextCapabilities, context: nextContext);
-  }
-
-  static String? _sourceVideoCodec(
-    StreamResolutionResult current,
-    Map<String, dynamic>? mediaSource,
-  ) =>
-      _videoCodecFromStreams(current.mediaStreams) ??
-      _videoCodecFromStreams(
-        mediaSource?['MediaStreams'] is List
-            ? (mediaSource!['MediaStreams'] as List).whereType<Map>()
-            : const <Map>[],
-      );
-
-  static String? _videoCodecFromStreams(Iterable<Map> streams) {
-    for (final stream in streams) {
-      if (stream['Type'] == 'Video') {
-        final codec = (stream['Codec'] as String?)?.trim().toLowerCase();
-        if (codec != null && codec.isNotEmpty) return codec;
-      }
-    }
-    return null;
-  }
 
   /// [context] with no client transformation and no profile 8 base layer
   /// claim on any delivery.

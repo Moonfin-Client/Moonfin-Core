@@ -82,6 +82,21 @@ Future<bool> confirmSeekHeld(
 void stripVetoedAudioCodecs(
   Map<String, dynamic> profile,
   Set<String> vetoedCodecs,
+) => _stripVetoedCodecs(profile, vetoedCodecs, 'AudioCodec');
+
+/// Removes [vetoedCodecs] from every video codec list in [profile], so the
+/// server re-encodes a video codec this device failed to decode instead of
+/// sending the original file or copying it into a remux. Entries emptied by
+/// it are dropped, as for audio.
+void stripVetoedVideoCodecs(
+  Map<String, dynamic> profile,
+  Set<String> vetoedCodecs,
+) => _stripVetoedCodecs(profile, vetoedCodecs, 'VideoCodec');
+
+void _stripVetoedCodecs(
+  Map<String, dynamic> profile,
+  Set<String> vetoedCodecs,
+  String field,
 ) {
   if (vetoedCodecs.isEmpty) return;
   final lowered = vetoedCodecs.map((c) => c.toLowerCase()).toSet();
@@ -90,14 +105,14 @@ void stripVetoedAudioCodecs(
     if (entries is! List) continue;
     entries.removeWhere((entry) {
       if (entry is! Map) return false;
-      final codecs = entry['AudioCodec'];
+      final codecs = entry[field];
       if (codecs is! String || codecs.isEmpty) return false;
       final kept = codecs
           .split(',')
           .where((c) => !lowered.contains(c.trim().toLowerCase()))
           .toList();
       if (kept.isEmpty) return true;
-      entry['AudioCodec'] = kept.join(',');
+      entry[field] = kept.join(',');
       return false;
     });
   }
@@ -293,6 +308,10 @@ class PlaybackManager implements AudioOwnable {
   bool _forceExternalChooserOnce = false;
   bool _streamRecoveryInFlight = false;
   final Set<String> _vetoedAudioCodecs = <String>{};
+
+  /// Video codecs this item's device failed to decode (a typed decoder
+  /// failure), kept off every later resolve and replan of the item.
+  final Set<String> _vetoedVideoCodecs = <String>{};
   bool _suppressNextGenericBackendError = false;
   // A paired generic `error` is suppressed only when its ID matches the typed
   // decoder failure that requested recovery. This survives _playCurrentItem's
@@ -2249,6 +2268,23 @@ class PlaybackManager implements AudioOwnable {
     return added;
   }
 
+  /// Records [resolution]'s video codec as one this device can't decode, so
+  /// the recovery and every later resolve of the item get it re-encoded.
+  /// H.264 stays: it is what servers transcode to.
+  void _vetoSourceVideoCodec(StreamResolutionResult resolution) {
+    for (final stream in resolution.mediaStreams) {
+      if (stream['Type'] != 'Video') continue;
+      final codec = (stream['Codec'] as String?)?.trim().toLowerCase();
+      if (codec == null || codec.isEmpty || codec == 'h264') return;
+      _vetoedVideoCodecs.add(codec);
+      // The profile names HEVC under both of its labels.
+      if (codec == 'hevc' || codec == 'h265') {
+        _vetoedVideoCodecs.addAll(const ['hevc', 'h265']);
+      }
+      return;
+    }
+  }
+
   /// The resolver as a [StreamCredentialRefresher] for [current]'s stream,
   /// else null. A local file needs no credentials.
   StreamCredentialRefresher? _credentialRefresherFor(
@@ -2913,6 +2949,7 @@ class PlaybackManager implements AudioOwnable {
       // Unlike the ladder's final step, direct play also goes straight to a
       // transcode: a remux keeps the codec the device just failed to decode.
       _videoDecoderRecoveryAttemptedQueueItem = queueItem;
+      _vetoSourceVideoCodec(resolution);
       final recoveryIntent = _viewerIntentGeneration;
       await recoverViaTranscode(
         reason: 'video-decoder-recovery',
@@ -3119,6 +3156,7 @@ class PlaybackManager implements AudioOwnable {
     _viewerPaused = !autoPlay;
     _clearPendingItemOverrides();
     _vetoedAudioCodecs.clear();
+    _vetoedVideoCodecs.clear();
     if (!carryTrackSelections) {
       _lastItemId = null;
       _lastExplicitAudioLanguage = null;
@@ -3401,6 +3439,7 @@ class PlaybackManager implements AudioOwnable {
       useProgressiveTranscode: forceTranscode,
     );
     stripVetoedAudioCodecs(profile, _vetoedAudioCodecs);
+    stripVetoedVideoCodecs(profile, _vetoedVideoCodecs);
     if (withholdExternalPgs) {
       withholdExternalPgsSubtitles(profile);
     }
@@ -3463,9 +3502,6 @@ class PlaybackManager implements AudioOwnable {
               enableDirectPlay: enableDirectPlay,
               enableDirectStream: enableDirectStream && !originalFile,
               enableTranscoding: enableTranscoding && !originalFile,
-              sourceVideoDecodeFailed:
-                  _videoDecoderRecoveryAttemptedQueueItem != null &&
-                  identical(item, _videoDecoderRecoveryAttemptedQueueItem),
             ),
           );
           replanBase = replanned;

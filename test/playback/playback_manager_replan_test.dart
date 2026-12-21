@@ -81,7 +81,14 @@ class _TestBackend extends Fake implements PlayerBackend {
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) => <String, dynamic>{};
+  }) => <String, dynamic>{
+    'DirectPlayProfiles': [
+      {'Type': 'Video', 'Container': 'mkv', 'VideoCodec': 'h264,hevc'},
+    ],
+    'TranscodingProfiles': [
+      {'Type': 'Video', 'Container': 'ts', 'VideoCodec': 'h264,hevc'},
+    ],
+  };
 
   @override
   Future<void> play(
@@ -126,6 +133,11 @@ class _TestBackend extends Fake implements PlayerBackend {
 
 /// Resolves session-1, session-2 and so on, and replans when [replans]
 /// allows it.
+/// The first direct play entry's video codecs in [profile].
+String? _directVideo(Map<String, dynamic>? profile) =>
+    ((profile?['DirectPlayProfiles'] as List?)?.first as Map?)?['VideoCodec']
+        as String?;
+
 class _ReplanningResolver extends MediaStreamResolver
     implements StreamReplanner {
   Completer<void>? replanGate;
@@ -134,6 +146,8 @@ class _ReplanningResolver extends MediaStreamResolver
   int resolves = 0;
   final List<ReplanRequest> requests = <ReplanRequest>[];
   final List<String?> replannedFrom = <String?>[];
+  final List<Map<String, dynamic>?> resolveProfiles =
+      <Map<String, dynamic>?>[];
 
   @override
   Future<StreamResolutionResult> resolve(
@@ -150,11 +164,15 @@ class _ReplanningResolver extends MediaStreamResolver
     bool enableTranscoding = true,
   }) async {
     resolves++;
+    resolveProfiles.add(deviceProfile);
     return StreamResolutionResult(
       streamUrl: 'https://example.test/session-$resolves/plan-1',
       mediaSourceId: 'source',
       playSessionId: 'session-$resolves',
       playMethod: StreamPlayMethod.directStream,
+      mediaStreams: const [
+        {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+      ],
     );
   }
 
@@ -271,7 +289,7 @@ void main() {
       expect(resolver.requests.single.reason, ReplanReason.failure);
       expect(resolver.requests.single.enableDirectPlay, isFalse);
       expect(resolver.requests.single.enableDirectStream, isFalse);
-      expect(resolver.requests.single.sourceVideoDecodeFailed, isTrue);
+      expect(_directVideo(resolver.requests.single.deviceProfile), 'h264');
       await manager.pause();
       gate.complete();
       await pumpEventQueue(times: 10);
@@ -286,7 +304,7 @@ void main() {
       // A later track change of the same item still avoids the failed codec.
       await manager.changeAudioTrack(3);
       expect(resolver.requests.last.reason, ReplanReason.trackChange);
-      expect(resolver.requests.last.sourceVideoDecodeFailed, isTrue);
+      expect(_directVideo(resolver.requests.last.deviceProfile), 'h264');
     } finally {
       if (!gate.isCompleted) gate.complete();
     }
@@ -360,7 +378,7 @@ void main() {
     expect(resolver.resolves, 1);
     expect(resolver.requests.single.reason, ReplanReason.trackChange);
     expect(resolver.requests.single.audioStreamIndex, 3);
-    expect(resolver.requests.single.sourceVideoDecodeFailed, isFalse);
+    expect(_directVideo(resolver.requests.single.deviceProfile), 'h264,hevc');
     expect(resolver.requests.single.position, const Duration(minutes: 20));
     expect(resolver.replannedFrom, ['https://example.test/session-1/plan-1']);
     expect(service.stops, isEmpty);
@@ -402,6 +420,27 @@ void main() {
       manager.currentResolution?.streamUrl,
       'https://example.test/session-2/plan-1',
     );
+  });
+
+  test('a refused decoder-recovery replan resolves afresh without the codec',
+      () async {
+    await manager.playItems(<dynamic>[
+      <String, dynamic>{'Id': 'movie', 'Type': 'Movie'},
+    ]);
+    expect(_directVideo(resolver.resolveProfiles.single), 'h264,hevc');
+    resolver.refuse = true;
+    backend.errors.add(<String, dynamic>{
+      'event': 'playerError',
+      'recoverable': true,
+      'kind': 'video_decoder_failure',
+    });
+    await pumpEventQueue(times: 10);
+    expect(resolver.requests, hasLength(1));
+    expect(resolver.resolves, 2);
+    expect(_directVideo(resolver.resolveProfiles.last), 'h264');
+    final transcoding =
+        resolver.resolveProfiles.last!['TranscodingProfiles'] as List;
+    expect((transcoding.single as Map)['VideoCodec'], 'h264');
   });
 
   test(
