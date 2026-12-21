@@ -21,6 +21,7 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
+import 'package:moonfin/playback/aether_backend.dart';
 import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -1606,6 +1607,83 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('Audio Track'), findsOneWidget);
 
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the phone delay button adjusts the active track in one tap', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(844, 390);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.applePlayerUi, ApplePlayerUi.flutter);
+    await prefs.set(
+      UserPreferences.playerTransportPosition,
+      PlayerTransportPosition.docked,
+    );
+    await prefs.set(
+      UserPreferences.osdButtonOrderMobile,
+      'speed,subtitles,audio,episodes,info',
+    );
+    const control = MethodChannel('moonfin/ios_aether_control');
+    const events = MethodChannel('moonfin/ios_aether_events');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final delays = <int>[];
+    messenger.setMockMethodCallHandler(control, (call) async {
+      if (call.method == 'setSubtitleDelay') {
+        delays.add(call.arguments['delayMs'] as int);
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    final backend = AetherBackend(prefs);
+    manager.setBackend(backend);
+    manager.subtitleIndex = 3;
+    manager.resolution = const StreamResolutionResult(
+      streamUrl: 'http://server/movie',
+      mediaSourceId: 'source',
+      playMethod: StreamPlayMethod.directPlay,
+      mediaStreams: [
+        {'Type': 'Subtitle', 'Index': 3, 'Codec': 'pgssub'},
+      ],
+    );
+    await mountPlayer(tester);
+    final delay = find.byIcon(Icons.av_timer).hitTestable();
+    final tracks = find.byIcon(Icons.subtitles_outlined).hitTestable();
+    expect(delay, findsOneWidget);
+    expect(find.bySemanticsLabel('Subtitle Delay'), findsOneWidget);
+    expect(tester.getCenter(delay).dx, greaterThan(tester.getCenter(tracks).dx));
+    expect(
+      tester.getCenter(delay).dx,
+      lessThan(tester.getCenter(find.byIcon(Icons.audiotrack_outlined)).dx),
+    );
+    await tester.tap(delay);
+    await tester.pumpAndSettle();
+    expect(find.text('Subtitle Track'), findsNothing);
+    expect(tracks, findsNothing);
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.byTooltip(l10n.delayPlusMs(100)));
+    await tester.pump();
+    expect(delays.last, 100);
+    expect(manager.subtitleChanges, isEmpty);
+    Navigator.of(tester.element(find.byType(Dialog))).pop();
+    await tester.pumpAndSettle();
+    expect(delay, findsOneWidget);
+
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(delay, findsOneWidget);
+    await prefs.set(UserPreferences.hiddenOsdButtonsMobile, 'subtitleDelay');
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+    expect(delay, findsNothing);
+    expect(tracks, findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

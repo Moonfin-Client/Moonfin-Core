@@ -937,9 +937,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _screensaverPlayingSub = _state.playingStream.listen(
       _screensaverController.setPlaybackActive,
     );
-    if (PlatformDetection.useNativeVideoSurface) {
-      _subtitleActive = (_manager.subtitleStreamIndex ?? -1) >= 0;
-    }
+    _subtitleActive = (_manager.subtitleStreamIndex ?? -1) >= 0;
     _themeMusicService.setExternalAudioActive(true);
     _segmentService = _createSegmentService();
     _zoomMode = _prefs.get(UserPreferences.playerZoomMode);
@@ -4657,7 +4655,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   };
 
   void _syncSubtitleActive() {
-    if (!PlatformDetection.useNativeVideoSurface || !mounted) return;
+    if (!mounted) return;
     final active = (_manager.subtitleStreamIndex ?? -1) >= 0;
     if (active != _subtitleActive) {
       setState(() {
@@ -6396,6 +6394,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               extent: secondaryExtent,
               tooltip: l10n.subtitles,
             ),
+          if (shows(OsdButton.subtitleDelay) &&
+              TrackPicker.canAdjustSubtitleDelay(_manager))
+            OsdButton.subtitleDelay: _buildSubtitleDelayButton(
+              extent: secondaryExtent,
+              iconSize: secondaryIconSize,
+              label: l10n.subtitleDelay,
+            ),
           if (shows(OsdButton.audio))
             OsdButton.audio: _controlButton(
               Icons.audiotrack_outlined,
@@ -8066,6 +8071,37 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
   }
 
+  Widget _buildSubtitleDelayButton({
+    required double extent,
+    required double iconSize,
+    required String label,
+  }) {
+    final button = _controlButton(
+      OsdButton.subtitleDelay.icon,
+      size: iconSize,
+      extent: extent,
+      tooltip: label,
+      onPressed: () => unawaited(
+        TrackPicker.showSubtitleDelay(
+          context,
+          manager: _manager,
+          clientFor: _clientForItem,
+          useRootNavigator: false,
+          onOpenChanged: _onSubtitleDelayOpenChanged,
+        ),
+      ),
+    );
+    return PlatformDetection.useMobileUi
+        ? Semantics(label: label, child: button)
+        : button;
+  }
+
+  void _onSubtitleDelayOpenChanged(bool open) {
+    if (!mounted) return;
+    setState(() => _subtitleDelayOpen = open);
+    if (!open && _controlsVisible) _scheduleHide();
+  }
+
   void _showTrackSelector({
     required bool audio,
     bool secondary = false,
@@ -8085,13 +8121,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         onSubtitlesChanged: () {
           if (mounted) _syncSubtitleActive();
         },
-        // The controls sit over the subtitles, so they step aside while the
-        // delay is set and come back when it closes.
-        onSubtitleDelayOpenChanged: (open) {
-          if (!mounted) return;
-          setState(() => _subtitleDelayOpen = open);
-          if (!open && _controlsVisible) _scheduleHide();
-        },
+        onSubtitleDelayOpenChanged: _onSubtitleDelayOpenChanged,
       ),
     );
     _showControls();
