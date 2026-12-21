@@ -13450,5 +13450,58 @@
     "avatarPickerTitle": "Pasirinkite avatarą",
     "@avatarPickerTitle": {
         "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
-    }
+    },
+    "avatarPickerAnimals": "Gyvūnai",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "detailSectionCastSubtitle": "Taip pat kolekcijų puslapiuose",
+    "@detailSectionCastSubtitle": {
+        "description": "Subtitle for the cast section switch"
+    },
+    "detailSectionMoreLikeThisSubtitle": "Taip pat panašūs albumai ir atlikėjai",
+    "@detailSectionMoreLikeThisSubtitle": {
+        "description": "Subtitle for the More Like This section switch"
+    },
+    "recordPromptAlsoRecordLater": "Taip pat įrašyti būsimą rodymą, kad būtų gautas pilnas įrašas?",
+    "@recordPromptAlsoRecordLater": {
+        "description": "Record prompt question when a future showing is shown below it"
+    },
+    "recordPromptSearchLater": "Taip pat automatiškai įrašyti būsimą rodymą, kai tik toks bus rastas, kad įrašas būtų pilnas?",
+    "@recordPromptSearchLater": {
+        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+    },
+    "watchPartyNeedsMoonbaseHint": "Paprašykite serverio administratoriaus įdiegti Moonbase papildinį. Jellyfin platformoje SyncPlay veikia ir be jo.",
+    "@watchPartyNeedsMoonbaseHint": {
+        "description": "Body under the Watch Parties need Moonbase title"
+    },
+    "avatarPickerUse": "Naudoti šį avatarą",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerKeepCurrent": "Palikti dabartinį paveikslėlį",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "avatarPickerYourPicture": "Jūsų paveikslėlis dabar",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerUpdated": "Profilio paveikslėlis atnaujintas",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "profilePictureFailed": "Nepavyko atnaujinti profilio paveikslėlio",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "setupMoonbaseHint": "Nemokamas serverio papildinys, atrakinantis daugiau Moonfin galimybių",
+    "@setupMoonbaseHint": {
+        "description": "Line under the Moonbase row on the last setup wizard step"
+    },
+    "actionButtonsOnScreenAuto": "Auto (Temos numatyta)",
+    "@actionButtonsOnScreenAuto": {
+        "description": "Option showing theme default number of action buttons"
+    },
+    "settingsAudioPassthroughModeAuto": "Auto (pagal aptikto įrenginio palaikymą)"
 }
