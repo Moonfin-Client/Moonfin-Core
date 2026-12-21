@@ -276,6 +276,29 @@ void main() {
     ]);
   });
 
+  test('played and seeked while the corrective Pause is on its way: later '
+      'seeks play', () async {
+    await cast();
+    native.loadGate = Completer<void>();
+    final seek = provider.seek(
+      CastTargetKind.googleCast,
+      positionTicks: 10 * _minute,
+    );
+    await settle();
+    native.pauseGate = Completer<void>();
+    unawaited(provider.pause(CastTargetKind.googleCast));
+    native.loadGate!.complete();
+    await settle();
+    await provider.play(CastTargetKind.googleCast);
+    await provider.seek(CastTargetKind.googleCast, positionTicks: 20 * _minute);
+    native.pauseGate!.complete();
+    await seek;
+    expect(native.calls.last, 'load stream-20 at 0');
+
+    await provider.seek(CastTargetKind.googleCast, positionTicks: 30 * _minute);
+    expect(native.calls.last, 'load stream-30 at 0');
+  });
+
   test('a seek before the start of a stream the receiver can seek asks '
       'the server for one that starts there', () async {
     await cast(throughServer: false);

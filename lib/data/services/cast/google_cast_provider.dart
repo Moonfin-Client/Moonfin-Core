@@ -437,7 +437,8 @@ class GoogleCastProvider
               playing
                   ? await _native.playGoogleCast()
                   : await _native.pauseGoogleCast();
-              cast.paused = !playing;
+              // The latest choice, which may be newer than this command.
+              cast.paused = cast.pauseWanted;
             } catch (e) {
               castDiag('play/pause after server seek failed', error: e);
               break;
