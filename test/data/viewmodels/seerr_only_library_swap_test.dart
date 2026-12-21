@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -46,11 +47,14 @@ class _FakePrefs extends Fake implements SeerrPreferences {}
 
 class _Client extends Mock implements MediaServerClient {}
 
+class _Items extends Mock implements ItemsApi {}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _FakeSeerr seerr;
   late _Client client;
+  late _Items items;
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -66,6 +70,9 @@ void main() {
     );
     GetIt.instance.registerSingleton<SeerrPreferences>(_FakePrefs());
     client = _Client();
+    items = _Items();
+    when(() => client.itemsApi).thenReturn(items);
+    when(() => items.getItem(any())).thenAnswer((_) async => const {});
   });
 
   tearDown(() => GetIt.instance.reset());
@@ -91,6 +98,39 @@ void main() {
       );
       async.elapse(const Duration(seconds: 30));
       expect(vm.seerrResolvedLibraryId, 'library-item');
+
+      vm.dispose();
+    });
+  });
+
+  test('a title Seerr still has an old id for stays on its Seerr page', () {
+    fakeAsync((async) {
+      final options = RequestOptions(path: '/Items/gone');
+      when(() => items.getItem('gone')).thenThrow(
+        DioException(
+          requestOptions: options,
+          response: Response(requestOptions: options, statusCode: 404),
+        ),
+      );
+      seerr.mediaInfo = const SeerrMediaInfo(
+        status: 7,
+        jellyfinMediaId: 'gone',
+      );
+      final tmdb = TmdbRepository(client);
+      final vm = ItemDetailViewModel(
+        itemId: 'tmdb:movie:299534',
+        client: client,
+        mutations: ItemMutationRepository(client),
+        mdbListRepository: MdbListRepository(client, tmdb),
+        tmdbRepository: tmdb,
+      );
+      vm.load();
+      async.flushMicrotasks();
+
+      expect(vm.seerrResolvedLibraryId, isNull);
+      expect(vm.state, ItemDetailState.ready);
+      expect(vm.item?.name, 'Avengers: Endgame');
+      verify(() => items.getItem('gone')).called(1);
 
       vm.dispose();
     });

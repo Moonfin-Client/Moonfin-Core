@@ -936,7 +936,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   void _onSeerrChanged() {
     final seerr = _seerr;
     if (_isSeerrOnly && _seerrResolvedLibraryId == null && seerr != null) {
-      _seerrResolvedLibraryId = _libraryIdFromSeerr(seerr.state);
+      _swapOnceInLibrary(seerr.state);
       // Public settings can arrive after the title. Keep its rating in step
       // with the discovery country when that happens or details refresh.
       final item = _item;
@@ -958,6 +958,42 @@ class ItemDetailViewModel extends ChangeNotifier {
         state.mediaInfo?.jellyfinMediaId ?? state.mediaInfo?.jellyfinMediaId4k;
     return id == null || id.isEmpty ? null : id;
   }
+
+  void _swapOnceInLibrary(SeerrMediaDetailState state) {
+    final id = _libraryIdFromSeerr(state);
+    if (id == null) return;
+    unawaited(() async {
+      if (!await _isInLibrary(id, state)) return;
+      if (_isDisposed || _seerrResolvedLibraryId != null) return;
+      _seerrResolvedLibraryId = id;
+      notifyListeners();
+    }());
+  }
+
+  /// Whether the media server still has the item Seerr names. Seerr can keep
+  /// the id of a title that was removed since, and swapping to it would trade
+  /// a page the title can be requested from for a "Not Found".
+  ///
+  /// Asked once per id and status, since a title that comes back can get its
+  /// old id again. Only a 404 counts as gone. The item's own page is the one to
+  /// report any other failure.
+  Future<bool> _isInLibrary(String id, SeerrMediaDetailState state) {
+    final info = state.mediaInfo;
+    final key = (id, info?.status, info?.status4k);
+    if (_libraryCheckKey == key) return _libraryCheck!;
+    _libraryCheckKey = key;
+    return _libraryCheck = () async {
+      try {
+        await _client.itemsApi.getItem(id);
+      } on DioException catch (e) {
+        return e.response?.statusCode != 404;
+      } catch (_) {}
+      return true;
+    }();
+  }
+
+  (String, int?, int?)? _libraryCheckKey;
+  Future<bool>? _libraryCheck;
 
   ItemDetailViewModel({
     required this.itemId,
@@ -1114,7 +1150,8 @@ class ItemDetailViewModel extends ChangeNotifier {
     // Nothing else is set for a title already in the library, so the screen
     // stays on its loading state until it has swapped itself out.
     final libraryId = _libraryIdFromSeerr(state);
-    if (libraryId != null) {
+    if (libraryId != null && await _isInLibrary(libraryId, state)) {
+      if (_isDisposed) return;
       _seerrResolvedLibraryId = libraryId;
       notifyListeners();
       return;
