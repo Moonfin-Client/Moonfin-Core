@@ -4723,13 +4723,20 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  /// A seek the player performed on its own, from a control the manager does
-  /// not own (the native tvOS transport). The player has already moved, so
-  /// only the interceptor sees it: whoever is coordinating playback, if
-  /// anyone, gets the same notice a [seekTo] would have given.
-  Future<void> notifyExternalSeek(Duration playerPosition) async {
+  /// A seek initiated from a control the manager does not own (the native tvOS
+  /// transport). In solo playback the player has already moved (`playerMoved:
+  /// true`), so `_lastKnownPosition` updates immediately. In SyncPlay or Watch
+  /// Party (`playerMoved: false`), the native player deferred the seek to the
+  /// group coordinator, so `_lastKnownPosition` is left untouched until the
+  /// group seek actually lands.
+  Future<void> notifyExternalSeek(
+    Duration playerPosition, {
+    bool playerMoved = true,
+  }) async {
     final position = _mediaPosition(playerPosition);
-    _lastKnownPosition = position;
+    if (playerMoved) {
+      _lastKnownPosition = position;
+    }
     await _maybeIntercept(TransportAction.seek, position: position);
   }
 
