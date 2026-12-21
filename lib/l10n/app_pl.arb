@@ -1309,7 +1309,7 @@
     "@downloadQuality": {
         "description": "Title for download quality picker for a single item"
     },
-    "originalFileNoReencoding": "Oryginalny plik",
+    "originalFileNoReencoding": "Oryginalny plik, bez ponownego kodowania",
     "@originalFileNoReencoding": {
         "description": "Subtitle for original quality download option"
     },
