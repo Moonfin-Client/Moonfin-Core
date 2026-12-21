@@ -570,7 +570,11 @@ bool _allowsDolbyVision8Hdr10Base(List<Map<String, dynamic>> codecProfiles) {
 /// `declared` tier narrows mpeg4 alone and leaves the other codecs as listed.
 bool _mpeg4SimpleProfileOnly(List<Map<String, dynamic>> codecProfiles) {
   for (final p in codecProfiles) {
-    if (p['Type'] != 'Video' || !_csv(p['Codec']).contains('mpeg4')) continue;
+    if (p['Type'] != 'Video' ||
+        !_csv(p['Codec']).contains('mpeg4') ||
+        _profiles(p['ApplyConditions']).isNotEmpty) {
+      continue;
+    }
     for (final c in _profiles(p['Conditions'])) {
       if (c['Property'] == 'VideoProfile' &&
           c['Condition'] == 'NotEquals' &&

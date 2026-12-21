@@ -276,11 +276,22 @@ void main() {
     });
 
     test('a decoder without the limit sends no video_decode', () {
-      final mpv = siloCapabilitiesFromDeviceProfile(
-        _mpvProfile(),
-        traits: SiloPlayerTraits.mpv,
-      );
-      expect(mpv.clientCapabilities.containsKey('video_decode'), isFalse);
+      final p = profile();
+      final mpeg4 = (p['CodecProfiles'] as List).last as Map;
+      (mpeg4['Conditions'] as List).removeLast();
+      final c = siloCapabilitiesFromDeviceProfile(p).clientCapabilities;
+      expect(c['codecs_video'], contains('mpeg4'));
+      expect(c.containsKey('video_decode'), isFalse);
+    });
+
+    test('a limit for some streams only is left to the flat lists', () {
+      final p = profile();
+      final mpeg4 = (p['CodecProfiles'] as List).last as Map;
+      mpeg4['ApplyConditions'] = [
+        {'Condition': 'GreaterThan', 'Property': 'Width', 'Value': '1920'},
+      ];
+      final c = siloCapabilitiesFromDeviceProfile(p).clientCapabilities;
+      expect(c.containsKey('video_decode'), isFalse);
     });
 
     test('fits Silo\'s start-request schema', () => _expectFitsContract(caps));

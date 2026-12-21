@@ -194,7 +194,9 @@ class PlatformDetection {
 
   static bool get supportsVc1 => _capabilityBool('supportsVc1');
   static bool get supportsMpeg4 => _capabilityBool('supportsMpeg4');
-  static bool get supportsMpeg4Asp => _capabilityBool('supportsMpeg4Asp');
+  /// A missing key (a result saved before it existed) reads as no limit.
+  static bool get mpeg4AspDropsBFrames =>
+      _capabilityBool('mpeg4AspDropsBFrames');
 
   static int get maxResolutionAvcWidth =>
       _resolutionInt('maxResolutionAvc', 'width');

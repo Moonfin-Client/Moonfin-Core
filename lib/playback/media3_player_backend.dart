@@ -1727,7 +1727,7 @@ class Media3PlayerBackend extends PlayerBackend
       rendersAv1DoviViaHdr10BaseLayer: true,
       supportsVc1: PlatformDetection.supportsVc1,
       supportsMpeg4: PlatformDetection.supportsMpeg4,
-      supportsMpeg4Asp: PlatformDetection.supportsMpeg4Asp,
+      supportsMpeg4Asp: !PlatformDetection.mpeg4AspDropsBFrames,
       maxResolutionAvcWidth: PlatformDetection.maxResolutionAvcWidth,
       maxResolutionAvcHeight: PlatformDetection.maxResolutionAvcHeight,
       maxResolutionHevcWidth: PlatformDetection.maxResolutionHevcWidth,
