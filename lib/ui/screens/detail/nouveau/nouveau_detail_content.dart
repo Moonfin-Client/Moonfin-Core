@@ -708,7 +708,6 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
     NavigationLayout.focusDetailsPlayButtonNotifier.value =
         widget.initialFocusNode;
 
-    widget.onToggleNavbar?.call(true);
     _scrollController.addListener(_onScroll);
   }
 
