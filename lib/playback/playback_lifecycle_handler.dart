@@ -18,7 +18,7 @@ class _StaleVideoClaim {
 
   AggregatedItem item;
   Duration position;
-  final bool wasPlaying;
+  bool wasPlaying;
   final DateTime stoppedAt;
   late final Future<bool> cleanup;
 }
@@ -43,6 +43,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   int _bgCorrectionTicks = 0;
   bool _bgSeekInFlight = false;
   bool _screenLocked = false;
+  bool _inBackground = false;
   Timer? _videoStopTimer;
   AggregatedItem? _videoStopItem;
   dynamic _savedStateItem;
@@ -70,7 +71,10 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _inBackground = false;
       _cancelVideoStop();
+    } else if (state == AppLifecycleState.paused) {
+      _inBackground = true;
     }
 
     final currentItem = _manager.queueService.currentItem;
@@ -152,12 +156,26 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
         wasPlaying: _wasPlaying ?? false,
         stoppedAt: clock.now(),
       );
+      if (isAppleTv) _correctForStart(claim);
       claim.cleanup = _cleanupVideoSession(claim);
       _staleVideoClaim = claim;
       // Nothing is left to seek back.
       _stopBgCorrection();
       unawaited(claim.cleanup);
     });
+  }
+
+  /// The player's own state says nothing yet about a video still starting.
+  void _correctForStart(_StaleVideoClaim claim) {
+    final reopening = _staleRestoreClaim;
+    if (reopening != null && identical(reopening.item, claim.item)) {
+      claim
+        ..position = reopening.position
+        ..wasPlaying = reopening.wasPlaying;
+    } else if (_manager.bringupState.phase.isInProgress &&
+        !_isLiveTv(claim.item)) {
+      claim.position = _manager.lastStartPosition;
+    }
   }
 
   Future<bool> _cleanupVideoSession(_StaleVideoClaim claim) async {
@@ -173,7 +191,10 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
         if (!identical(item, claim.item)) {
           claim
             ..item = item
-            ..position = Duration.zero;
+            ..position = _isLiveTv(item)
+                ? Duration.zero
+                : _manager.lastStartPosition
+            ..wasPlaying = true;
         }
         if (await _manager.stopForBackground(item)) return true;
       }
@@ -192,6 +213,15 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     _videoStopItem = null;
   }
 
+  /// Apple's player doesn't report playing while it starts or buffers.
+  bool get _isPlayingOrAboutTo {
+    final state = _manager.state;
+    if (state.isPlaying) return true;
+    return isAppleTv &&
+        (_manager.bringupState.phase.isInProgress ||
+            state.isBuffering && !_manager.viewerPaused);
+  }
+
   void _saveState() {
     final currentItem = _manager.queueService.currentItem;
     if (currentItem == null) return;
@@ -207,10 +237,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     }
 
     _savedPosition = newPos;
-    // Apple's player doesn't report playing while it buffers.
-    final state = _manager.state;
-    final playing = state.isPlaying || (isAppleTv && state.isBuffering);
-    _wasPlaying = playing || (_wasPlaying == true);
+    _wasPlaying = _isPlayingOrAboutTo || (_wasPlaying == true);
 
     if (_wasPlaying != true) {
       _bgCorrectionTimer?.cancel();
@@ -291,6 +318,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
       try {
         final cleanupSucceeded = await staleClaim.cleanup;
+        if (isAppleTv && _inBackground) {
+          // Gone again. The next return starts it.
+          _staleVideoClaim ??= staleClaim;
+          return;
+        }
         if (!cleanupSucceeded ||
             !identical(_manager.queueService.currentItem, staleClaim.item)) {
           return;
@@ -311,6 +343,10 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       } finally {
         if (identical(_staleRestoreClaim, staleClaim)) {
           _staleRestoreClaim = null;
+          // Away and back again while this one was reopening.
+          if (_staleVideoClaim != null && !_inBackground) {
+            unawaited(_restoreState());
+          }
         }
       }
       return;
