@@ -221,7 +221,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     }
     unawaited(_loadStudioLogos());
     _selectPersonBackdrop(notify: false);
-    widget.onToggleNavbar?.call(true);
     _scrollController.addListener(_onScroll);
   }
 
