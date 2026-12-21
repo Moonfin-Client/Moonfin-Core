@@ -456,7 +456,42 @@ void main() {
 
     final button = tester.getRect(find.byIcon(Icons.arrow_upward_rounded));
     expect(button.center.dx, 418);
-    expect(button.bottom, lessThanOrEqualTo(640 - 12));
+    expect(button.bottom, 626);
+  });
+
+  testWidgets('stays above a bar laid out under the column', (tester) async {
+    tester.view.physicalSize = const Size(466, 678) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: Rect.fromLTRB(394, 160, 442, 640),
+    );
+    addTearDown(() => DeviceHinge.debugVerticalBar = null);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        Column(
+          children: [
+            Expanded(
+              child: QuickReturnWrapper(
+                scrollController: controller,
+                inVerticalBar: true,
+                child: _scrollingBody(controller),
+              ),
+            ),
+            const SizedBox(height: 80),
+          ],
+        ),
+      ),
+    );
+    controller.jumpTo(500);
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byIcon(Icons.arrow_upward_rounded));
+    expect(button.center.dx, 418);
+    expect(button.bottom, 584);
   });
 
   testWidgets('stays at the lower right with only a top bar band', (

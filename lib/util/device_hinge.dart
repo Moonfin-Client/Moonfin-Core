@@ -70,6 +70,7 @@ class DeviceHinge {
   static final _topBar = ValueNotifier<Rect?>(null);
   static final Set<Object> _verticalBarDisabledClaims = Set.identity();
   static Timer? _verticalBarRefresh;
+  static final _metricsObserver = _MetricsObserver();
 
   static ValueListenable<HingeStatus> get status => _status;
 
@@ -93,6 +94,12 @@ class DeviceHinge {
   @visibleForTesting
   static set debugTopBar(Rect? value) => _topBar.value = value;
 
+  @visibleForTesting
+  static void debugReset() {
+    WidgetsBinding.instance.removeObserver(_metricsObserver);
+    _verticalBarRefresh?.cancel();
+  }
+
   /// The gap left over the crease between the two halves of a split layout.
   static const creaseGap = 16.0;
 
@@ -113,7 +120,9 @@ class DeviceHinge {
         // A runner built without the bridge has nothing to answer with.
         .onError<MissingPluginException>((_, _) {});
     _fetchVerticalBar();
-    WidgetsBinding.instance.addObserver(_MetricsObserver());
+    WidgetsBinding.instance
+      ..removeObserver(_metricsObserver)
+      ..addObserver(_metricsObserver);
   }
 
   /// Asks for the column again once the window settles, since UIKit can move

@@ -56,6 +56,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   tearDown(() {
+    DeviceHinge.debugReset();
     DeviceHinge.debugStatus = HingeStatus.unknown;
     DeviceHinge.debugVerticalBar = null;
     DeviceHinge.debugTopBar = null;

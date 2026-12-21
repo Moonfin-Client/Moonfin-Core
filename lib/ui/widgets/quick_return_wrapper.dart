@@ -260,8 +260,15 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
             );
             return Positioned(
               left: slot.center.dx - _QuickReturnButton.size / 2,
-              bottom: size.height - foot + 12,
-              child: button,
+              top: 0,
+              bottom: 12,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  height: foot - 12,
+                  child: Align(alignment: Alignment.bottomLeft, child: button),
+                ),
+              ),
             );
           },
         ),
