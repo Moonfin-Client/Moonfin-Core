@@ -14272,5 +14272,14 @@
     "favoriteSongsRow": "Ulubione utwory",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "timesUpMessageNamed": "Konto użytkownika {name} nie jest teraz dostępne.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
     }
 }
