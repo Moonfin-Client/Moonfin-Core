@@ -177,7 +177,9 @@ class _MusicPlaylistsScreenState
             onLongPress: () => showContextMenu(
               context,
               playlist,
-              onChanged: _load,
+              onStructuralChange: () {
+                if (mounted) _load();
+              },
             ),
             edges: MusicGridEdges(
               up: i == 0 ? () => move(stop, true) : null,

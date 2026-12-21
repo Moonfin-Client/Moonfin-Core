@@ -281,7 +281,9 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
-    final hasProgress = (item.playbackPositionTicks ?? 0) > 0;
+    final hasProgress = isPlaylist
+        ? watchStateOf(item).hasProgress
+        : (item.playbackPositionTicks ?? 0) > 0;
     if (hasProgress) {
       actions.add(ItemContextAction(
         icon: Icons.restart_alt,
@@ -558,7 +560,7 @@ List<ItemContextAction> contextActionsFor(
 
   }
 
-  if (isPlaylist && isAdminUser) {
+  if (isPlaylist) {
     actions.add(ItemContextAction(
       icon: Icons.edit_outlined,
       label: l10n.renamePlaylist,
@@ -598,7 +600,7 @@ List<ItemContextAction> contextActionsFor(
     ));
   }
 
-  if (isPlaylist && isAdminUser) {
+  if (isPlaylist && (isAdminUser || item.canDelete)) {
     actions.add(ItemContextAction(
       icon: Icons.delete_outline,
       label: l10n.deletePlaylist,
@@ -833,6 +835,57 @@ class _RenamePlaylistDialogState extends State<_RenamePlaylistDialog> {
   }
 }
 
+const _destructiveRed = Color(0xFFD32F2F);
+const _destructiveRedDim = Color(0xFFB71C1C);
+
+String deleteFailureMessage(
+  AppLocalizations l10n, {
+  int? statusCode,
+  String? detail,
+  required bool isPlaylist,
+}) {
+  if (statusCode == 401 || statusCode == 403) {
+    return l10n.requestErrorPermission;
+  }
+  if (detail == null || detail.isEmpty) {
+    return isPlaylist ? l10n.failedToDeletePlaylist : l10n.failedToDeleteItem;
+  }
+  return l10n.failedToDeleteItemWithError(detail);
+}
+
+Future<bool> showDeleteConfirmationDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
+  final confirmed = await showFocusRestoringDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog.adaptive(
+      backgroundColor: const Color(0xFF171717),
+      title: Text(title, style: const TextStyle(color: Colors.white)),
+      content: Text(message, style: const TextStyle(color: Colors.white70)),
+      actions: [
+        adaptiveDialogAction(
+          onPressed: () => Navigator.pop(ctx, false),
+          focusRingColor: AppColorScheme.accent,
+          child: Text(AppLocalizations.of(ctx).cancel),
+        ),
+        adaptiveDialogAction(
+          onPressed: () => Navigator.pop(ctx, true),
+          isDestructive: true,
+          backgroundColor: _destructiveRedDim,
+          focusedBackgroundColor: _destructiveRed,
+          child: Text(
+            AppLocalizations.of(ctx).delete,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
+}
+
 Future<void> _renamePlaylist(
   BuildContext context,
   AggregatedItem item, {
@@ -848,6 +901,15 @@ Future<void> _renamePlaylist(
     refreshHomeRows();
     if (!context.mounted) return;
     onChanged?.call();
+  } on DioException catch (e) {
+    if (!context.mounted) return;
+    final status = e.response?.statusCode;
+    final message = (status == 401 || status == 403)
+        ? l10n.requestErrorPermission
+        : describeError(e, l10n);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   } catch (e) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -862,39 +924,12 @@ Future<void> _confirmAndDeletePlaylist(
   required VoidCallback? onChanged,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final confirmed = await showFocusRestoringDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog.adaptive(
-      backgroundColor: const Color(0xFF171717),
-      title: Text(
-        l10n.deletePlaylist,
-        style: const TextStyle(color: Colors.white),
-      ),
-      content: Text(
-        l10n.deletePlaylistMessage,
-        style: const TextStyle(color: Colors.white70),
-      ),
-      actions: [
-        adaptiveDialogAction(
-          onPressed: () => Navigator.pop(ctx, false),
-          focusRingColor: AppColorScheme.accent,
-          child: Text(l10n.cancel),
-        ),
-        adaptiveDialogAction(
-          onPressed: () => Navigator.pop(ctx, true),
-          focusRingColor: AppColorScheme.accent,
-          child: Text(
-            l10n.delete,
-            style: const TextStyle(
-              color: Color(0xFFDC2626),
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    ),
+  final confirmed = await showDeleteConfirmationDialog(
+    context,
+    title: l10n.deletePlaylist,
+    message: l10n.deletePlaylistMessage,
   );
-  if (confirmed != true || !context.mounted) return;
+  if (!confirmed || !context.mounted) return;
 
   try {
     await _itemsApiFor(item.serverId).deletePlaylist(item.id);
@@ -906,20 +941,22 @@ Future<void> _confirmAndDeletePlaylist(
     );
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final status = e.response?.statusCode;
-    final detail = e.response?.statusMessage ?? e.message;
-    final message = (status == 401 || status == 403)
-        ? l10n.requestErrorPermission
-        : (detail != null && detail.isNotEmpty)
-        ? l10n.failedToDeleteItemWithError(detail)
-        : l10n.failedToDeletePlaylist;
+    final message = deleteFailureMessage(
+      l10n,
+      statusCode: e.response?.statusCode,
+      detail: e.response?.statusMessage ?? e.message,
+      isPlaylist: true,
+    );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(content: Text(message), backgroundColor: _destructiveRed),
     );
   } catch (_) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.failedToDeletePlaylist)),
+      SnackBar(
+        content: Text(l10n.failedToDeletePlaylist),
+        backgroundColor: _destructiveRed,
+      ),
     );
   }
 }

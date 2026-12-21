@@ -30,6 +30,7 @@ AggregatedItem _playlist({
   String id = 'pl-1',
   String name = 'Road Trip',
   Map<String, dynamic>? userData,
+  bool? canDelete,
 }) => AggregatedItem(
   id: id,
   serverId: 'server-1',
@@ -38,6 +39,7 @@ AggregatedItem _playlist({
     'Type': 'Playlist',
     'Name': name,
     'UserData': ?userData,
+    'CanDelete': ?canDelete,
   },
 );
 
@@ -141,34 +143,50 @@ void main() {
   }
 
   group('non-admin user', () {
-    testWidgets('offers Play, Mark as Watched, Add to Favorites', (
+    testWidgets(
+      'offers Play, Mark as Watched, Add to Favorites, and Rename Playlist',
+      (tester) async {
+        signIn();
+        final actions = await buildActions(
+          tester,
+          _playlist(userData: {'Played': false, 'IsFavorite': false}),
+        );
+        final labels = actions.map((a) => a.label).toList();
+
+        expect(labels, contains('Play'));
+        expect(labels, contains('Mark as Watched'));
+        expect(labels, contains('Add to Favorites'));
+        expect(labels, contains('Rename Playlist'));
+      },
+    );
+
+    testWidgets(
+      'offers Resume and Restart when PlayedPercentage > 0 without ticks',
+      (tester) async {
+        signIn();
+        final actions = await buildActions(
+          tester,
+          _playlist(
+            userData: {'PlaybackPositionTicks': 0, 'PlayedPercentage': 40.0},
+          ),
+        );
+        final labels = actions.map((a) => a.label).toList();
+
+        expect(labels, contains('Resume'));
+        expect(labels, contains('Restart'));
+        expect(labels, isNot(contains('Play')));
+      },
+    );
+
+    testWidgets('offers Delete Playlist when CanDelete is true', (
       tester,
     ) async {
       signIn();
       final actions = await buildActions(
         tester,
-        _playlist(userData: {'Played': false, 'IsFavorite': false}),
+        _playlist(canDelete: true),
       );
-      final labels = actions.map((a) => a.label).toList();
-
-      expect(labels, contains('Play'));
-      expect(labels, contains('Mark as Watched'));
-      expect(labels, contains('Add to Favorites'));
-    });
-
-    testWidgets('offers Resume and Restart when PlaybackPositionTicks > 0', (
-      tester,
-    ) async {
-      signIn();
-      final actions = await buildActions(
-        tester,
-        _playlist(userData: {'PlaybackPositionTicks': 6000000000}),
-      );
-      final labels = actions.map((a) => a.label).toList();
-
-      expect(labels, contains('Resume'));
-      expect(labels, contains('Restart'));
-      expect(labels, isNot(contains('Play')));
+      expect(actions.map((a) => a.label), contains('Delete Playlist'));
     });
 
     testWidgets('offers Mark as Unwatched and Remove from Favorites when set', (
@@ -206,7 +224,6 @@ void main() {
           'Remove from Playlist',
           'Refresh Metadata',
           'Identify',
-          'Rename Playlist',
           'Change Artwork',
           'Delete Playlist',
         ]) {

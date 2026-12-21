@@ -2239,7 +2239,8 @@ class _DetailContentState extends State<_DetailContent> {
             : null;
         final fromStart = routeParams?['fromStart'] == 'true';
         final routeServerId = routeParams?['serverId'];
-        final (startIndex, startPosition) = fromStart
+        final (startIndex, startPosition) =
+            fromStart || (item.type == 'MusicAlbum' && !isAudiobook)
             ? (0, Duration.zero)
             : DetailActionButtonsState._resolveQueueResumeStart(
                 displayedTracks,
@@ -2266,9 +2267,7 @@ class _DetailContentState extends State<_DetailContent> {
               displayedTracks,
               startIndex,
               fromStart: fromStart,
-              startPosition: item.type == 'MusicAlbum' && !isAudiobook
-                  ? Duration.zero
-                  : startPosition,
+              startPosition: startPosition,
             ),
           );
         });
