@@ -5328,7 +5328,7 @@
     "adminTrickplaySaved": "Trickplay nustatymai išsaugoti",
     "adminTrickplayLoadFailed": "Nepavyko įkelti Trickplay nustatymų",
     "adminEnableHardwareAcceleration": "Įjungti aparatinės spartinimą",
-    "adminEnableKeyFrameExtraction": "Įjungti tik raktinių kadrų išskyrimą",
+    "adminEnableKeyFrameExtraction": "Įjungti tik pagrindinių kadrų išgavimą",
     "adminKeyFrameSubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminScanBehavior": "Nuskaitymo elgsena",
     "adminProcessPriority": "Proceso prioritetas",
@@ -5920,7 +5920,7 @@
     "adminStreamingBitrateLimitHint": "Palikite tuščią arba 0 neribotam",
     "adminTrickplayHwAccel": "Įjungti aparatinės spartinimą",
     "adminTrickplayHwEncoding": "Įjungti aparatinį kodavimą",
-    "adminTrickplayKeyFrameOnly": "Įjungti tik raktinių kadrų išskyrimą",
+    "adminTrickplayKeyFrameOnly": "Įjungti tik pagrindinių kadrų išgavimą",
     "adminTrickplayKeyFrameOnlySubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminTrickplayNonBlocking": "Neblokuojantis",
     "adminTrickplayBlocking": "Blokavimas",
@@ -7255,9 +7255,9 @@
             }
         }
     },
-    "cbrExtractionPluginUnavailable": "CBR ištraukimo papildinio šioje platformoje nėra.",
+    "cbrExtractionPluginUnavailable": "CBR išgavimo papildinio šioje platformoje nėra.",
     "failedToExtractCbrArchive": "Nepavyko išskleisti .cbr archyvo.",
-    "cb7ExtractionUnavailable": "CB7 ištraukimas šioje platformoje negalimas.",
+    "cb7ExtractionUnavailable": "CB7 išgavimas šioje platformoje negalimas.",
     "cb7ExtractionPluginUnavailable": "CB7 ištraukimo įskiepis nepasiekiamas šioje platformoje.",
     "loadingShuffle": "Įkeliamas maišymas...",
     "libraryShuffleLabel": "BIBLIOTEKOS MAIŠYMAS",
@@ -8453,7 +8453,7 @@
     "adminNetworkingPublishedUris": "Paskelbti serverio URI",
     "adminNetworkingPublishedUriHint": "Susiekite potinklį ar adresą su paskelbtu URL, pvz. all=https://example.com",
     "adminPlaybackThrottleDelay": "Ribojimo delsa (sekundėmis)",
-    "adminPlaybackEnableSubtitleExtraction": "Leisti subtitrų išskyrimą atkūrimo metu",
+    "adminPlaybackEnableSubtitleExtraction": "Leisti subtitrų išgavimą atkūrimo metu",
     "adminGeneralEnableSlowResponse": "Įjungti įspėjimus apie lėtą atsaką",
     "adminGeneralQuickConnect": "Įjungti greitąjį prisijungimą",
     "adminGeneralSectionServer": "Serveris",
@@ -13503,5 +13503,6 @@
     "@actionButtonsOnScreenAuto": {
         "description": "Option showing theme default number of action buttons"
     },
-    "settingsAudioPassthroughModeAuto": "Auto (pagal aptikto įrenginio palaikymą)"
+    "settingsAudioPassthroughModeAuto": "Auto (pagal aptikto įrenginio palaikymą)",
+    "adminTranscodingFontExtraction": "Leisti šrifto išgavimą atkūrimo metu"
 }
