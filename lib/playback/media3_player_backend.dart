@@ -175,7 +175,8 @@ class Media3PlayerBackend extends PlayerBackend
   bool _isPlaying = false;
   bool _isBuffering = false;
   double _playbackSpeed = 1.0;
-  int _speedRevision = 0;
+  int _sourceGeneration = 0;
+  double _openingSpeed = 1.0;
   Duration? _liveEdge;
   double _volume = 100.0;
   double _audioDelaySeconds = 0.0;
@@ -1382,10 +1383,9 @@ class Media3PlayerBackend extends PlayerBackend
 
     final isPreview = payload['preview'] == true;
     // A state tick during setSource can still report the previous speed.
-    final speedRevision = ++_speedRevision;
-    final sourceSpeed = isPreview
-        ? 1.0
-        : (payload['initialPlaybackSpeed'] as num?)?.toDouble();
+    final generation = ++_sourceGeneration;
+    _openingSpeed =
+        (payload['initialPlaybackSpeed'] as num?)?.toDouble() ?? _playbackSpeed;
 
     _completed = false;
     // The native ticker keeps reporting the previous item's frozen position
@@ -1448,6 +1448,7 @@ class Media3PlayerBackend extends PlayerBackend
 
     // media3 opens the stream itself rather than through the Dart client, so
     // the trust settings have to reach it separately.
+    if (_disposed || generation != _sourceGeneration) return;
     await _invoke<void>('setAllowUntrustedTls', {
       'enabled': _prefs.get(UserPreferences.allowSelfSignedCerts),
     });
@@ -1466,6 +1467,7 @@ class Media3PlayerBackend extends PlayerBackend
           .name,
       ...audioDecoderPreferencesPayload(_prefs),
     });
+    if (_disposed || generation != _sourceGeneration) return;
     _lastFrameRateLine = null;
     playbackStatus.reset();
     _networkStats = null;
@@ -1473,8 +1475,10 @@ class Media3PlayerBackend extends PlayerBackend
     _liveEdge = null;
     _sourceIsLive = payload['isLive'] == true;
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
+    if (!isPreview) _playbackSpeed = _openingSpeed;
     await _invoke<void>('setSource', {
       'url': url,
+      'speed': isPreview ? 1.0 : _openingSpeed,
       'headers': headers,
       'autoPlay': autoPlay,
       'startPositionMs': startPosition.inMilliseconds,
@@ -1536,12 +1540,10 @@ class Media3PlayerBackend extends PlayerBackend
       'volumeBoostLevel': _volumeBoostLevel,
       'preview': isPreview,
     });
+    if (_disposed || generation != _sourceGeneration) return;
     await _invoke<void>('setRepeatMode', {
       'mode': _repeatModeToWire(_repeatMode),
     });
-    if (speedRevision == _speedRevision) {
-      await setPlaybackSpeed(sourceSpeed ?? _playbackSpeed);
-    }
     await _invoke<void>('setVolume', {'volume': _volume});
     await _invoke<void>('setSkipSilence', {'enabled': _skipSilenceEnabled});
     await _invoke<void>('setVolumeBoost', {'level': _volumeBoostLevel});
@@ -1619,7 +1621,7 @@ class Media3PlayerBackend extends PlayerBackend
   }
 
   Future<void> _teardown(String command, [Map<String, Object?>? arguments]) async {
-    _speedRevision++;
+    _sourceGeneration++;
     _setSubtitleLoading(false);
     // The watchdogs guard a single item's bring-up, so stopping has to stop
     // the timer too or it keeps warning about a player that was told to stop.
@@ -1765,7 +1767,7 @@ class Media3PlayerBackend extends PlayerBackend
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {
-    _speedRevision++;
+    _openingSpeed = speed;
     _playbackSpeed = speed;
     await _invoke<void>('setSpeed', {'speed': speed});
   }

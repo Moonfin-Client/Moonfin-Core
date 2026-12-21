@@ -124,8 +124,9 @@ class _Player extends Fake implements PlaybackManager {
   @override
   void setTransportInterceptor(
     Future<bool> Function(TransportAction action, {Duration? position})?
-    interceptor,
-  ) {}
+    interceptor, {
+    bool sharedPlayback = false,
+  }) {}
 }
 
 Future<void> _until(bool Function() done) async {

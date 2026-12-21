@@ -3480,12 +3480,7 @@ class Media3VideoView(
                 }
 
                 "setSpeed" -> {
-                    val speed = when (val args = call.arguments) {
-                        is Number -> args.toFloat()
-                        is Map<*, *> -> (args["speed"] as? Number)?.toFloat() ?: 1f
-                        else -> 1f
-                    }
-                    player.playbackParameters = PlaybackParameters(speed)
+                    applyPlaybackSpeed(call.arguments)
                     emitState()
                     result.success(null)
                 }
@@ -3694,12 +3689,7 @@ class Media3VideoView(
                 }
 
                 "setSpeed" -> {
-                    val speed = when (args) {
-                        is Number -> args.toFloat()
-                        is Map<*, *> -> (args["speed"] as? Number)?.toFloat() ?: 1f
-                        else -> 1f
-                    }
-                    player.playbackParameters = PlaybackParameters(speed)
+                    applyPlaybackSpeed(args)
                     emitState()
                 }
 
@@ -3804,6 +3794,17 @@ class Media3VideoView(
     fun stateSnapshot(): Map<String, Any?> = stateMap()
 
     fun trackSnapshot(): Map<String, Any?> = trackStateMap()
+
+    private fun applyPlaybackSpeed(args: Any?) {
+        val speed = when (args) {
+            is Number -> args.toFloat()
+            is Map<*, *> -> (args["speed"] as? Number)?.toFloat() ?: 1f
+            else -> 1f
+        }
+        if (!speed.isFinite() || speed <= 0f) return
+        player.playbackParameters = PlaybackParameters(speed)
+        rememberSourceArguments("speed" to speed)
+    }
 
     private fun setSource(arguments: Any?) {
         val args = arguments as? Map<*, *> ?: return
@@ -4043,6 +4044,11 @@ class Media3VideoView(
         audioPipeline.userBoostMb = userVolumeBoostLevel * 200
         audioDelayProcessor.setDelayMs(audioDelayMs)
         player.skipSilenceEnabled = skipSilenceEnabled
+        // Only the view that accepted this source should change rate. Apply
+        // it after a possible player rebuild and before prepare can autoplay.
+        if (isPreview || args.containsKey("speed")) {
+            applyPlaybackSpeed(if (isPreview) 1f else args["speed"])
+        }
         emitSyncDelayState()
         emitVolumeBoostState()
         startupVideoDelayMs = ((args["videoStartDelayMs"] as? Number)?.toLong() ?: 0L).coerceAtLeast(0L)

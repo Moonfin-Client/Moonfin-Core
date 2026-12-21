@@ -1535,11 +1535,11 @@ class PlaybackManager implements AudioOwnable {
 
   void setTransportInterceptor(
     Future<bool> Function(TransportAction action, {Duration? position})?
-    interceptor,
-  ) {
-    final takingOver = interceptor != null && _transportInterceptor == null;
+    interceptor, {
+    bool sharedPlayback = false,
+  }) {
     _transportInterceptor = interceptor;
-    if (takingOver) _releaseVideoSpeed();
+    if (interceptor != null && sharedPlayback) _releaseVideoSpeed();
   }
 
   /// Whether transport actions are being routed to a coordinator (SyncPlay)
@@ -3981,6 +3981,12 @@ class PlaybackManager implements AudioOwnable {
             ? restoredSecondaryIndex
             : null;
       }
+      await _arbiter?.acquire(AudioProducer.mainPlayback);
+      if (sessionToken != _playbackSessionToken) {
+        _cleanupPreemptedSession(item, resolution, startPosition);
+        return;
+      }
+      if (autoPlayIntent != null) autoPlay = autoPlayIntent();
       final backendMediaPayload = _buildBackendMediaPayload(
         item: item,
         url: resolution.streamUrl,
@@ -4014,15 +4020,6 @@ class PlaybackManager implements AudioOwnable {
             ? _subtitleLanguageForStream(_secondarySubtitleStreamIndex!)
             : null,
       );
-      await _arbiter?.acquire(AudioProducer.mainPlayback);
-      if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution, startPosition);
-        return;
-      }
-      if (autoPlayIntent != null) {
-        autoPlay = autoPlayIntent();
-        backendMediaPayload['autoPlay'] = autoPlay;
-      }
       // Reset before the source opens, not after: web (and possibly
       // MediaKit) can emit playing/non-buffering from inside `open`, before
       // it returns, and a reset placed after would erase that first frame.
@@ -4764,6 +4761,7 @@ class PlaybackManager implements AudioOwnable {
     final type = _libraryItemType(item);
     if (!isLive && !audio && !_isPreroll(item) && !hasTransportInterceptor &&
         (type == 'Movie' || type == 'Episode')) {
+      if (previous != null && _itemVideoSpeed != null) return _itemVideoSpeed;
       try {
         final preferred = initialVideoSpeedProvider?.call();
         if (preferred != null) {

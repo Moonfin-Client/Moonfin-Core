@@ -26,24 +26,28 @@ void main() {
             TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
         final control = MethodChannel('moonfin/${name}_control');
         final events = MethodChannel('moonfin/${name}_events');
+        final media3 = name == 'media3_video';
+        var changeDuringSetup = false;
+
+        Future<void> reportRate(double speed) async {
+          await messenger.handlePlatformMessage(
+            events.name,
+            const StandardMethodCodec().encodeSuccessEnvelope({
+              'event': 'state',
+              'positionMs': 0,
+              'playbackSpeed': speed,
+            }),
+            (_) {},
+          );
+          await pumpEventQueue();
+        }
+
         messenger.setMockMethodCallHandler(control, (call) async {
           calls.add(call);
-          if (name == 'media3_video' && call.method == 'setSource') {
-            // Media3 can report the current rate before setSpeed is sent.
-            final preview = (call.arguments as Map)['preview'] == true;
-            await messenger.handlePlatformMessage(
-              events.name,
-              const StandardMethodCodec().encodeSuccessEnvelope({
-                'event': 'state',
-                'positionMs': 0,
-                'playbackSpeed': preview ? 2.0 : 1.0,
-              }),
-              (_) {},
-            );
-            await pumpEventQueue();
-            if ((call.arguments as Map)['url'] == 'https://server/manual') {
-              await backend.setPlaybackSpeed(1.5);
-            }
+          if (media3 && call.method == 'setDecoderPreferences') {
+            if (changeDuringSetup) await backend.setPlaybackSpeed(1.5);
+            // A state tick can still describe the old player.
+            await reportRate(1.0);
           }
           return null;
         });
@@ -56,10 +60,8 @@ void main() {
           messenger.setMockMethodCallHandler(events, null);
         });
 
-        final media3 = backend is Media3PlayerBackend;
         double sentSpeed() {
-          final method = media3 ? 'setSpeed' : 'setSource';
-          final call = calls.lastWhere((call) => call.method == method);
+          final call = calls.lastWhere((call) => call.method == 'setSource');
           return (call.arguments as Map)['speed'] as double;
         }
 
@@ -68,23 +70,25 @@ void main() {
           'initialPlaybackSpeed': 2.0,
         });
         expect(sentSpeed(), 2.0);
-        if (!media3) {
-          expect(calls.where((call) => call.method == 'setSpeed'), isEmpty);
-        }
         await backend.stop();
         await backend.play({
           'url': 'https://server/next',
           if (media3) 'preview': true else 'initialPlaybackSpeed': 1.0,
         });
         expect(sentSpeed(), 1.0);
-        expect(backend.playbackSpeed, 1.0);
+        // A rejected preview must never send a speed change to the audio host.
+        expect(calls.where((call) => call.method == 'setSpeed'), isEmpty);
         if (media3) {
+          changeDuringSetup = true;
           await backend.play({
             'url': 'https://server/manual',
             'initialPlaybackSpeed': 2.0,
           });
           expect(sentSpeed(), 1.5);
-          expect(backend.playbackSpeed, 1.5);
+          expect(
+            calls.where((call) => call.method == 'setSpeed'),
+            hasLength(1),
+          );
         }
       },
     );

@@ -1,6 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
+class _OnAcquire extends PlaybackArbiter {
+  _OnAcquire(this.duringAcquire);
+
+  final Future<void> Function() duringAcquire;
+
+  @override
+  Future<void> acquire(AudioProducer who) => duringAcquire();
+}
+
 class _TestBackend extends Fake implements PlayerBackend {
   final List<String> playedUrls = <String>[];
   final List<bool> autoPlayValues = <bool>[];
@@ -263,11 +272,46 @@ void main() {
     expect(replacement.openedSpeeds, [2.0]);
   });
 
+  test('a cast handoff preserves the paused local movie rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    await manager.pause();
+    manager.setTransportInterceptor((action, {position}) async => true);
+    manager.setTransportInterceptor(null);
+    expect(backend.playbackSpeed, 1.5);
+    expect(backend.isPlaying, isFalse);
+    await manager.changeAudioTrack(3);
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+  });
+
+  test('changing the preference affects the next video, not a reload', () async {
+    double? preferred = 2.0;
+    manager.initialVideoSpeedProvider = () => preferred;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    preferred = null;
+    await manager.changeAudioTrack(3);
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0, 1.5, 1.0]);
+  });
+
+  test('a speed change during audio acquisition wins on reload', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    manager.setAudioArbiter(_OnAcquire(() => manager.setPlaybackSpeed(1.5)));
+    await manager.changeAudioTrack(3);
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+  });
+
   test('a group taking over a paused movie clears its solo rate', () async {
     manager.initialVideoSpeedProvider = () => 2.0;
     await startPlayback();
     await manager.pause();
-    manager.setTransportInterceptor((action, {position}) async => false);
+    manager.setTransportInterceptor(
+      (action, {position}) async => false,
+      sharedPlayback: true,
+    );
     await pumpEventQueue();
     expect(backend.playbackSpeed, 1.0);
     expect(backend.isPlaying, isFalse);
@@ -285,7 +329,10 @@ void main() {
   });
 
   test('a paused group load skips the video default', () async {
-    manager.setTransportInterceptor((action, {position}) async => false);
+    manager.setTransportInterceptor(
+      (action, {position}) async => false,
+      sharedPlayback: true,
+    );
     manager.initialVideoSpeedProvider = () => 2.0;
     await manager.playItems([
       {'Id': 'movie', 'Type': 'Movie'},
@@ -306,7 +353,10 @@ void main() {
     ]) {
       await manager.playItems([item]);
     }
-    manager.setTransportInterceptor((action, {position}) async => false);
+    manager.setTransportInterceptor(
+      (action, {position}) async => false,
+      sharedPlayback: true,
+    );
     await startPlayback();
     manager.setTransportInterceptor(null);
     manager.initialVideoSpeedProvider = () => null;

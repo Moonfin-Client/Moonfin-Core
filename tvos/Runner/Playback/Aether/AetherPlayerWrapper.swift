@@ -1324,22 +1324,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 kind: "startup_timeout", recoverable: false,
                 message: "The stream did not start in time")
         }
-        // Aether clears the previous item's speed before publishing .loading.
-        // Seed the new host synchronously, before the HDR readiness gate plays.
-        let startingRate = engine.$state
-            .dropFirst()
-            .first(where: { $0 == .loading })
-            .sink { [weak self] _ in
-                guard let self, self.ownsEngine, self.loadGeneration == generation,
-                    let sourceRate
-                else { return }
-                let speed = self.rateRevision == sourceRateRevision ? sourceRate : self.rate
-                if speed != 1 || self.rate != 1 { self.setRate(speed) }
-            }
-        defer {
-            startingRate.cancel()
-            watchdog.cancel()
-        }
+        prepareSourceRate(
+            sourceRate, revision: sourceRateRevision, generation: generation,
+            waitForReady: audioOnly || !sourceConfiguration.autoPlay)
+        defer { watchdog.cancel() }
 
         do {
             _ = try await engine.load(
@@ -1488,6 +1476,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     /// through SDR.
     func stop() {
         loadGeneration &+= 1
+        startingRate = nil
         resetSecondarySubtitle()
         #if os(iOS) || os(macOS)
             // A stop from a wrapper that was shut down, or that another one has
@@ -1508,6 +1497,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     /// binding and the audio session. The engine itself stays alive.
     func shutdown() {
         loadGeneration &+= 1
+        startingRate = nil
         resetSecondarySubtitle()
         stopObservingForegroundReturn()
         guard let engine = Self.sharedEngine() else { return }
@@ -1578,6 +1568,36 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     func seekToPosition(_ pos: Float) {
         guard duration > 0 else { return }
         seek(to: Double(pos) * duration)
+    }
+
+    private var startingRate: AnyCancellable?
+
+    private func prepareSourceRate(
+        _ sourceRate: Float?, revision: Int?, generation: UInt64, waitForReady: Bool
+    ) {
+        startingRate = nil
+        guard let sourceRate, let engine = Self.sharedEngine() else { return }
+        let apply = { [weak self] in
+            guard let self, self.ownsEngine, self.loadGeneration == generation else { return }
+            let speed = self.rateRevision == revision ? sourceRate : self.rate
+            if speed != 1 || self.rate != 1 { self.setRate(speed) }
+        }
+        let states = engine.$state.dropFirst()
+        if waitForReady {
+            // Paused loads must only change the resume rate. Audio needs its
+            // own host for the 3× limit. @Published emits before state changes.
+            startingRate = states
+                .drop(while: { $0 != .loading })
+                .receive(on: DispatchQueue.main)
+                .first(where: { [weak engine] phase in
+                    (phase == .paused || phase == .playing) && engine?.state == phase
+                })
+                .sink { _ in apply() }
+        } else {
+            // Aether clears the old rate before .loading. Seed the new video
+            // synchronously, before the HDR readiness gate can start playback.
+            startingRate = states.first(where: { $0 == .loading }).sink { _ in apply() }
+        }
     }
 
     func setRate(_ newRate: Float) {

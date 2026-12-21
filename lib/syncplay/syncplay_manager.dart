@@ -1299,7 +1299,7 @@ class SyncPlayManager extends ChangeNotifier {
     });
     _queueChangedSub ??= pm.queueService.queueChangedStream
         .listen((_) => _onLocalQueueChanged());
-    pm.setTransportInterceptor(_interceptTransport);
+    pm.setTransportInterceptor(_interceptTransport, sharedPlayback: true);
   }
 
   void _stopPlaybackObservers() {
