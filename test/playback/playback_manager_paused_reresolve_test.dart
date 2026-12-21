@@ -433,11 +433,50 @@ void main() {
     expect(backend.resumeCalls, 1);
     expect(manager.viewerPaused, isTrue);
     expect(backend.isPlaying, isFalse);
-    manager.state.setPlayWhenReady(true);
-    expect(manager.playRequested, isTrue);
     manager.state.setBuffering(false);
     expect(manager.playRequested, isFalse);
     expect(manager.state.isPlaying, isFalse);
+  });
+
+  for (final wasPlaying in [false, true]) {
+    test('two taps while buffering with playWhenReady=$wasPlaying', () async {
+      await manager.playItems([
+        {'Id': 'book', 'Type': 'AudioBook'},
+      ], autoPlay: wasPlaying);
+      final state = manager.state;
+      state.setPlayWhenReady(wasPlaying);
+      state.setBuffering(true);
+      final requests = <bool?>[];
+      final sub = state.playRequestStream.listen(requests.add);
+      final first = manager.togglePlayback();
+      final second = manager.togglePlayback();
+      await Future.wait([first, second]);
+      expect(backend.resumeCalls, 1);
+      expect(backend.isPlaying, wasPlaying);
+      expect(manager.playRequested, wasPlaying);
+
+      // A late report for the first command cannot undo the second press.
+      state.setPlayWhenReady(!wasPlaying);
+      expect(manager.playRequested, wasPlaying);
+      state.setPlayWhenReady(wasPlaying);
+      state.setPlayWhenReady(!wasPlaying);
+      expect(manager.playRequested, !wasPlaying);
+      state.setBuffering(false);
+      await pumpEventQueue();
+      expect(requests, [!wasPlaying, wasPlaying, !wasPlaying, null]);
+      await sub.cancel();
+    });
+  }
+
+  test('a single native confirmation can cover both taps', () async {
+    final state = manager.state;
+    state.setPlayWhenReady(false);
+    state.setBuffering(true);
+    await manager.togglePlayback();
+    await manager.togglePlayback();
+    state.setPlayWhenReady(false);
+    state.setPlayWhenReady(true);
+    expect(manager.playRequested, isTrue);
   });
 
   test('a paused solo load starts at the default when resumed', () async {

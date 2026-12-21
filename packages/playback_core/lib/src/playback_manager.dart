@@ -484,7 +484,7 @@ class PlaybackManager implements AudioOwnable {
   /// A second tap while buffering can cancel Play before audio starts.
   /// Keep actual playback state unchanged for progress and history.
   bool get playRequested =>
-      state.isBuffering ? state.playWhenReady ?? !_viewerPaused : state.isPlaying;
+      state.isBuffering ? state.bufferedPlayRequest ?? !_viewerPaused : state.isPlaying;
 
   Future<void> togglePlayback() => playRequested ? pause() : resume();
 
@@ -4548,6 +4548,7 @@ class PlaybackManager implements AudioOwnable {
     final pausedAt = _viewerPausedAt;
     _viewerPaused = false;
     _viewerPausedAt = null;
+    state.requestWhileBuffering(true);
     if (await _maybeIntercept(TransportAction.resume)) return;
     // A reconnect under way plays once it reopens; a stream that failed on a
     // lost connection is reopened where it was.
@@ -4580,6 +4581,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> pause() async {
     _viewerPaused = true;
     _viewerPausedAt = clock();
+    state.requestWhileBuffering(false);
     if (await _maybeIntercept(TransportAction.pause)) return;
     await _backend?.pause();
   }
