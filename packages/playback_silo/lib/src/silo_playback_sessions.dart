@@ -19,6 +19,7 @@ class SiloPlaybackSession {
     required this.plan,
     required this.startBody,
     this.mediaSource,
+    this.channelCeilingsByCodec = false,
   });
 
   final String sessionId;
@@ -31,6 +32,11 @@ class SiloPlaybackSession {
   /// The start request, kept for what a replan resends (capabilities,
   /// context, features, quality).
   final Map<String, dynamic> startBody;
+
+  /// Whether the server advertised `codec_channel_ceilings_v1` at start, so
+  /// replans rebuilding capabilities from a new `DeviceProfile` send the same
+  /// channel-ceiling shape.
+  final bool channelCeilingsByCodec;
 
   /// The plan Silo serves now (`PlaybackPlan`).
   Map<String, dynamic> plan;

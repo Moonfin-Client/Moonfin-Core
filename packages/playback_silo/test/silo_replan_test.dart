@@ -278,4 +278,85 @@ void main() {
       throwsA(isA<PlaybackRefusedException>()),
     );
   });
+
+  test(
+    'a forced-transcode failure replan disables original and progressive and '
+    'drops the failing non-h264 video codec',
+    () async {
+      final s = await _started(_reanchored());
+      final current = StreamResolutionResult(
+        streamUrl: s.stream.streamUrl,
+        mediaSourceId: s.stream.mediaSourceId,
+        playSessionId: s.stream.playSessionId,
+        playMethod: StreamPlayMethod.directPlay,
+        mediaStreams: const [
+          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+          {'Type': 'Audio', 'Index': 1, 'Codec': 'aac'},
+        ],
+      );
+      await s.resolver.replan(
+        _item,
+        current,
+        ReplanRequest(
+          reason: ReplanReason.failure,
+          position: Duration.zero,
+          deviceProfile: _profile,
+          enableDirectPlay: false,
+          enableDirectStream: false,
+        ),
+      );
+      final body = s.server.bodies(_replanPath).single;
+      expect(siloSchemaErrors('PlaybackReplanBody', body), isEmpty);
+      final deliveries =
+          (body['client_playback_context'] as Map)['deliveries'] as Map;
+      expect(
+        (deliveries['original_http'] as Map)['supported_on_device'],
+        isFalse,
+      );
+      expect(
+        (deliveries['progressive'] as Map)['supported_on_device'],
+        isFalse,
+      );
+      expect((deliveries['hls'] as Map)['supported_on_device'], isTrue);
+      expect((deliveries['hls'] as Map)['video_codecs'], isNot(contains('hevc')));
+      expect((deliveries['hls'] as Map)['video_codecs'], contains('h264'));
+      final caps = body['client_capabilities'] as Map;
+      expect(caps['codecs_video'], isNot(contains('hevc')));
+      expect(caps['codecs_video'], contains('h264'));
+      expect(caps['codecs_video_hardware'], isNot(contains('hevc')));
+    },
+  );
+
+  test(
+    'a replan rebuilds client capabilities from an updated deviceProfile',
+    () async {
+      final s = await _started(_reanchored());
+      final vetoedProfile =
+          jsonDecode(jsonEncode(_profile)) as Map<String, dynamic>;
+      for (final p in (vetoedProfile['DirectPlayProfiles'] as List)) {
+        final map = p as Map<String, dynamic>;
+        if (map['AudioCodec'] is String) {
+          map['AudioCodec'] = (map['AudioCodec'] as String)
+              .split(',')
+              .where((c) => c.trim().toLowerCase() != 'eac3')
+              .join(',');
+        }
+      }
+      await s.resolver.replan(
+        _item,
+        s.stream,
+        ReplanRequest(
+          reason: ReplanReason.failure,
+          position: const Duration(minutes: 1),
+          deviceProfile: vetoedProfile,
+          enableDirectPlay: false,
+          enableDirectStream: false,
+        ),
+      );
+      final body = s.server.bodies(_replanPath).single;
+      expect(siloSchemaErrors('PlaybackReplanBody', body), isEmpty);
+      final caps = body['client_capabilities'] as Map;
+      expect(caps['codecs_audio'], isNot(contains('eac3')));
+    },
+  );
 }

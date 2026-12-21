@@ -322,6 +322,11 @@ class PlaybackManager implements AudioOwnable {
   /// channel the same id.
   final _liveStreamReleaseClaimed = Expando<bool>();
 
+  /// Resolutions whose server session was handed off to [StreamReplanner.replan],
+  /// so a preempted startup returning late doesn't stop the session it is still
+  /// using.
+  final _replannedResolutions = Expando<bool>();
+
   /// Live recovery budget. Attempt 1 resumes in place (re-resolving if the
   /// engine can't), attempt 2 re-resolves, and attempt 3 escalates one step
   /// past the current route: direct play hands the stream to the server,
@@ -4010,6 +4015,10 @@ class PlaybackManager implements AudioOwnable {
       // Reset before the source opens, not after: web (and possibly
       // MediaKit) can emit playing/non-buffering from inside `open`, before
       // it returns, and a reset placed after would erase that first frame.
+      // Clear the re-resolve teardown gate here too so the new source's own
+      // video_decoder_failure events surface while late errors from the old
+      // player during resolve/replan stayed suppressed.
+      _reResolveStoppingOldPlayer = false;
       _liveFrameSeenSinceOpen = false;
       _liveResumedInPlace = false;
       await _backend!.play(
@@ -5626,58 +5635,60 @@ class PlaybackManager implements AudioOwnable {
         item != null && resolution != null && _replannerFor(resolution) != null
         ? resolution
         : null;
-    if (replanFrom != null && progressGeneration != null) {
-      progressGeneration.replanned = true;
+    if (replanFrom != null) {
+      _replannedResolutions[replanFrom] = true;
+      if (progressGeneration != null) {
+        progressGeneration.replanned = true;
+      }
     }
 
     // Stop the backend before tearing down the server session so the old
     // player can't fetch segments of a killed transcode and surface a
     // spurious source error. The flag stays set through the whole teardown
+    // and resolve/replan until the replacement opens in _backend.play(),
     // because the dying player's error events arrive asynchronously.
     final teardownEpoch = _itemEpoch;
     _teardownEpoch = teardownEpoch;
     _reResolveStoppingOldPlayer = true;
     try {
-      await _backend?.stop();
-    } catch (_) {}
+      try {
+        await _backend?.stop();
+      } catch (_) {}
 
-    if (item != null && resolution != null && replanFrom == null) {
-      final stopReport = _service?.onPlaybackStop(
-        item,
-        resolution,
-        currentPos,
-        releaseLiveStream: _claimLiveStreamRelease(resolution),
-      );
-      if (resolution.playMethod == StreamPlayMethod.directPlay) {
-        // No server-side job to tear down, so don't delay the restart.
-        if (stopReport != null) {
-          unawaited(stopReport.catchError((_) {}));
+      if (item != null && resolution != null && replanFrom == null) {
+        final stopReport = _service?.onPlaybackStop(
+          item,
+          resolution,
+          currentPos,
+          releaseLiveStream: _claimLiveStreamRelease(resolution),
+        );
+        if (resolution.playMethod == StreamPlayMethod.directPlay) {
+          // No server-side job to tear down, so don't delay the restart.
+          if (stopReport != null) {
+            unawaited(stopReport.catchError((_) {}));
+          }
+        } else {
+          // The server kills the old encoder job on the stop report. The
+          // ActiveEncodings delete is the deterministic backstop, since the
+          // stop report is skipped for audiobooks and can fail transiently.
+          try {
+            await Future.wait([
+              if (stopReport != null) stopReport,
+              if (_service != null) _service!.stopTranscoding(resolution),
+            ]).timeout(const Duration(seconds: 3));
+          } catch (_) {}
         }
-      } else {
-        // The server kills the old encoder job on the stop report. The
-        // ActiveEncodings delete is the deterministic backstop, since the
-        // stop report is skipped for audiobooks and can fail transiently.
-        try {
-          await Future.wait([
-            if (stopReport != null) stopReport,
-            if (_service != null) _service!.stopTranscoding(resolution),
-          ]).timeout(const Duration(seconds: 3));
-        } catch (_) {}
       }
-    }
 
-    _reResolveStoppingOldPlayer = false;
-    if (shouldProceed != null && !shouldProceed()) {
-      if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
-      return;
-    }
+      if (shouldProceed != null && !shouldProceed()) {
+        return;
+      }
 
-    if (!isErrorRecovery) {
-      _lastTrackSwitchReResolveAt = DateTime.now();
-      _transcodeSwitchRecoveryConsumed = false;
-    }
+      if (!isErrorRecovery) {
+        _lastTrackSwitchReResolveAt = DateTime.now();
+        _transcodeSwitchRecoveryConsumed = false;
+      }
 
-    try {
       await _playCurrentItem(
         startPosition: currentPos,
         enableDirectPlay: !forceTranscode && !disableDirectPlay,
@@ -5690,6 +5701,7 @@ class PlaybackManager implements AudioOwnable {
         reopening: true,
       );
     } finally {
+      _reResolveStoppingOldPlayer = false;
       if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
     }
   }
@@ -6155,7 +6167,12 @@ class PlaybackManager implements AudioOwnable {
     StreamResolutionResult? resolution,
     Duration startPosition,
   ) {
-    if (item == null || resolution == null || resolution.isLocalMedia) return;
+    if (item == null ||
+        resolution == null ||
+        resolution.isLocalMedia ||
+        _replannedResolutions[resolution] == true) {
+      return;
+    }
     unawaited(
       _service
           ?.onPlaybackStop(

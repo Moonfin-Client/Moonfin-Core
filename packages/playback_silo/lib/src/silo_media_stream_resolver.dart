@@ -78,20 +78,37 @@ class SiloMediaStreamResolver
     Map<String, dynamic> body(SiloPlaybackCapabilities playable) {
       final capabilities = siloCapabilitiesFromDeviceProfile(
         deviceProfile ?? const {},
-        // Silo plans no differently for enableDirectPlay, but the player's
-        // own profile 7 conversion or profile 8 base layer would win it the
-        // original file, so a start that asks for a server stream (a Dolby
-        // Vision transcode the viewer picked) offers neither.
+        // The player's own profile 7 conversion or profile 8 base layer
+        // would win it the original file, so a start that asks for a server
+        // stream (a Dolby Vision transcode the viewer picked) offers neither.
         traits: enableDirectPlay
             ? environment.traits
             : environment.traits.withoutOwnDolbyVisionHandling(),
         channelCeilingsByCodec: playable.has('codec_channel_ceilings_v1'),
       );
-      final context = siloPlaybackContext(
+      dynamic clientCapabilities = capabilities.clientCapabilities;
+      dynamic context = siloPlaybackContext(
         environment: environment,
         appVersion: client.deviceInfo.appVersion,
         capabilities: capabilities,
       );
+      if (!enableDirectPlay || !enableDirectStream) {
+        final constrained = _applyDeliveryConstraints(
+          capabilities: clientCapabilities,
+          context: context,
+          enableDirectPlay: enableDirectPlay,
+          enableDirectStream: enableDirectStream,
+          disallowedVideoCodec: enableDirectStream
+              ? null
+              : _videoCodecFromStreams(
+                  file.source?['MediaStreams'] is List
+                      ? (file.source!['MediaStreams'] as List).whereType<Map>()
+                      : const <Map>[],
+                ),
+        );
+        clientCapabilities = constrained.capabilities;
+        context = constrained.context;
+      }
       // A version the viewer picked plays as that version, on a server that
       // can keep an attempt on one file.
       final pinned =
@@ -111,7 +128,7 @@ class SiloMediaStreamResolver
         // simplified rendering is acceptable.
         'subtitle_fidelity_preference': 'compatible',
         'metered': false,
-        'client_capabilities': capabilities.clientCapabilities,
+        'client_capabilities': clientCapabilities,
         'client_playback_context': context,
         'start_position': siloStartPosition(startTimeTicks),
         'audio_track_index': ?_audioOrdinal(file.source, audioStreamIndex),
@@ -126,6 +143,7 @@ class SiloMediaStreamResolver
     }
 
     var installation = server.installationId;
+    var channelCeilingsByCodec = server.has('codec_channel_ceilings_v1');
     var request = body(server);
     Map<String, dynamic> decision;
     try {
@@ -136,6 +154,7 @@ class SiloMediaStreamResolver
       // read them again and start a new attempt under the new installation.
       final replaced = await _playable(api, refresh: true);
       installation = replaced.installationId;
+      channelCeilingsByCodec = replaced.has('codec_channel_ceilings_v1');
       request = body(replaced);
       decision = await _startOrRefuse(api, request);
     }
@@ -175,6 +194,7 @@ class SiloMediaStreamResolver
         plan: plan,
         startBody: request,
         mediaSource: source,
+        channelCeilingsByCodec: channelCeilingsByCodec,
       )..resolution = resolution,
     );
     _notePlaying(client, itemId, resolution, source);
@@ -272,14 +292,53 @@ class SiloMediaStreamResolver
     // quality holds through later replans (a track change, a seek) until the
     // viewer goes back to automatic.
     final offersTransforms = request.enableDirectPlay && !session.manualQuality;
-    final body = <String, dynamic>{
-      'protocol_version': 3,
-      'client_features': offersTransforms
-          ? start['client_features']
+    final environment = _environment();
+    final List<dynamic> clientFeatures;
+    dynamic clientCapabilities;
+    dynamic clientPlaybackContext;
+    if (request.deviceProfile != null) {
+      final translated = siloCapabilitiesFromDeviceProfile(
+        request.deviceProfile!,
+        traits: offersTransforms
+            ? environment.traits
+            : environment.traits.withoutOwnDolbyVisionHandling(),
+        channelCeilingsByCodec: session.channelCeilingsByCodec,
+      );
+      clientFeatures = translated.clientFeatures;
+      clientCapabilities = translated.clientCapabilities;
+      clientPlaybackContext = siloPlaybackContext(
+        environment: environment,
+        appVersion: client.deviceInfo.appVersion,
+        capabilities: translated,
+      );
+    } else {
+      clientFeatures = offersTransforms
+          ? start['client_features'] as List
           : [
               for (final feature in start['client_features'] as List)
                 if (feature != siloFeatureClientVideoTransforms) feature,
-            ],
+            ];
+      clientCapabilities = start['client_capabilities'];
+      clientPlaybackContext = offersTransforms
+          ? start['client_playback_context']
+          : _withoutClientDolbyVision(start['client_playback_context']);
+    }
+    if (!request.enableDirectPlay || !request.enableDirectStream) {
+      final constrained = _applyDeliveryConstraints(
+        capabilities: clientCapabilities,
+        context: clientPlaybackContext,
+        enableDirectPlay: request.enableDirectPlay,
+        enableDirectStream: request.enableDirectStream,
+        disallowedVideoCodec: request.enableDirectStream
+            ? null
+            : _sourceVideoCodec(current, session.mediaSource),
+      );
+      clientCapabilities = constrained.capabilities;
+      clientPlaybackContext = constrained.context;
+    }
+    final body = <String, dynamic>{
+      'protocol_version': 3,
+      'client_features': clientFeatures,
       'operation': _operation(request.reason),
       'playback_attempt_id': session.attemptId,
       'replan_request_id': siloNewUuid(),
@@ -294,10 +353,8 @@ class SiloMediaStreamResolver
       ),
       'metered': start['metered'] ?? false,
       'selected_tracks': _replanTracks(session, request, newSubtitle),
-      'client_capabilities': start['client_capabilities'],
-      'client_playback_context': offersTransforms
-          ? start['client_playback_context']
-          : _withoutClientDolbyVision(start['client_playback_context']),
+      'client_capabilities': clientCapabilities,
+      'client_playback_context': clientPlaybackContext,
       'installation_id': session.installationId,
       if (failure) 'failure': const {'classification': 'playback_error'},
       'bandwidth_cap_kbps': ?session.bandwidthCapKbps,
@@ -358,6 +415,113 @@ class SiloMediaStreamResolver
     ReplanReason.qualityChange => 'quality_change',
     ReplanReason.failure => 'failure_recovery',
   };
+
+  /// Restricts [capabilities] and [context] to honor [enableDirectPlay] and
+  /// [enableDirectStream]. When direct stream is disabled (forced transcode),
+  /// `original_http` and `progressive` are marked unsupported and
+  /// [disallowedVideoCodec] (if not `h264`, and while another HLS video codec
+  /// remains) is dropped so Silo transcodes instead of copying the failing video
+  /// codec over a remux.
+  static ({dynamic capabilities, dynamic context}) _applyDeliveryConstraints({
+    required dynamic capabilities,
+    required dynamic context,
+    required bool enableDirectPlay,
+    required bool enableDirectStream,
+    String? disallowedVideoCodec,
+  }) {
+    final nextCapabilities = capabilities is Map
+        ? Map<String, dynamic>.from(capabilities)
+        : capabilities;
+    final nextContext = context is Map
+        ? Map<String, dynamic>.from(context)
+        : context;
+
+    final rawDeliveries = nextContext is Map ? nextContext['deliveries'] : null;
+    final deliveries = rawDeliveries is Map
+        ? {
+            for (final entry in rawDeliveries.entries)
+              entry.key: entry.value is Map
+                  ? Map<String, dynamic>.from(entry.value as Map)
+                  : entry.value,
+          }
+        : null;
+    if (deliveries != null && nextContext is Map) {
+      nextContext['deliveries'] = deliveries;
+    }
+
+    void disableDelivery(String key, String reason) {
+      final delivery = deliveries?[key];
+      if (delivery is Map<String, dynamic>) {
+        delivery['supported_on_device'] = false;
+        delivery['failure_reason'] = reason;
+      }
+    }
+
+    if (!enableDirectPlay || !enableDirectStream) {
+      disableDelivery(siloDeliveryOriginal, 'direct_play_disabled');
+    }
+    if (!enableDirectStream) {
+      disableDelivery(siloDeliveryProgressive, 'direct_stream_disabled');
+      final drop = disallowedVideoCodec?.trim().toLowerCase();
+      if (drop != null && drop.isNotEmpty && drop != 'h264') {
+        final hls = deliveries?[siloDeliveryHls];
+        final hlsCodecs = hls is Map<String, dynamic>
+            ? hls['video_codecs']
+            : null;
+        final filteredHls = hlsCodecs is List
+            ? [
+                for (final c in hlsCodecs)
+                  if ('$c'.toLowerCase() != drop) c,
+              ]
+            : null;
+        if (filteredHls == null || filteredHls.isNotEmpty) {
+          if (hls is Map<String, dynamic> && filteredHls != null) {
+            hls['video_codecs'] = filteredHls;
+          }
+          if (nextCapabilities is Map<String, dynamic>) {
+            for (final field in const [
+              'codecs_video',
+              'codecs_video_hardware',
+            ]) {
+              final list = nextCapabilities[field];
+              if (list is List) {
+                final filtered = [
+                  for (final c in list)
+                    if ('$c'.toLowerCase() != drop) c,
+                ];
+                if (filtered.isNotEmpty) {
+                  nextCapabilities[field] = filtered;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return (capabilities: nextCapabilities, context: nextContext);
+  }
+
+  static String? _sourceVideoCodec(
+    StreamResolutionResult current,
+    Map<String, dynamic>? mediaSource,
+  ) =>
+      _videoCodecFromStreams(current.mediaStreams) ??
+      _videoCodecFromStreams(
+        mediaSource?['MediaStreams'] is List
+            ? (mediaSource!['MediaStreams'] as List).whereType<Map>()
+            : const <Map>[],
+      );
+
+  static String? _videoCodecFromStreams(Iterable<Map> streams) {
+    for (final stream in streams) {
+      if (stream['Type'] == 'Video') {
+        final codec = (stream['Codec'] as String?)?.trim().toLowerCase();
+        if (codec != null && codec.isNotEmpty) return codec;
+      }
+    }
+    return null;
+  }
 
   /// [context] with no client transformation and no profile 8 base layer
   /// claim on any delivery.
