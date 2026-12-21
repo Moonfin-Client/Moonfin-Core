@@ -635,21 +635,12 @@ class PlexItemsApi implements ItemsApi {
     if (plexPartOf(itemId) case (final key, final mediaIndex, final part)) {
       return plexPartItem(await _plexItem(key), mediaIndex, part);
     }
-    final path = '/library/metadata/$itemId';
-    final container = await plexContainer(_dio, path, {
+    final container = await plexContainer(_dio, '/library/metadata/$itemId', {
       'includeGuids': 1,
       'includeChapters': 1,
     });
     final items = _items(container['Metadata']);
-    if (items.isEmpty) {
-      // An empty answer means the same as the 404 Plex mostly sends.
-      final request = RequestOptions(path: path);
-      throw DioException.badResponse(
-        statusCode: 404,
-        requestOptions: request,
-        response: Response(requestOptions: request, statusCode: 404),
-      );
-    }
+    if (items.isEmpty) throw StateError('No Plex item $itemId');
     return {...items.first, if (_mayDeleteMedia()) 'CanDelete': true};
   }
 
