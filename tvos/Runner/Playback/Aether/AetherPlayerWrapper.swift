@@ -1275,7 +1275,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         #else
             let preserveASS = false
         #endif
-        let autoplay = autoplaysSource(sourceRate)
+        let autoplay = configureAutoplay(sourceRate)
         let options = LoadOptions(
             httpHeaders: sourceConfiguration.headers,
             dolbyVisionHandling: sourceConfiguration.dolbyVisionBaseLayerOnly
@@ -1460,12 +1460,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     func pause() {
         sourceConfiguration.autoPlay = false
         pendingPlayGeneration = nil
+        guard !waitingForAudioRate else { return }
         Self.sharedEngine()?.pause()
     }
 
     func resume() {
         sourceConfiguration.autoPlay = true
-        guard let engine = Self.sharedEngine() else { return }
+        guard !waitingForAudioRate, let engine = Self.sharedEngine() else { return }
         guard foregroundRestore != nil || needsForegroundRestore(engine) else {
             engine.play()
             return
@@ -1582,8 +1583,15 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     // Aether caps the rate at 2× until it has an audio host. Mount faster
     // audio paused so setRate seeds the resume speed without running its clock.
-    private func autoplaysSource(_ sourceRate: Float?) -> Bool {
-        sourceConfiguration.autoPlay && !(isAudioOnlySession && (sourceRate ?? 1) > 2)
+    private var pendingAudioRateGeneration: UInt64?
+    private var waitingForAudioRate: Bool {
+        pendingAudioRateGeneration == loadGeneration && !didEmitLoadError
+    }
+
+    private func configureAutoplay(_ sourceRate: Float?) -> Bool {
+        pendingAudioRateGeneration = isAudioOnlySession && (sourceRate ?? 1) > 2
+            ? loadGeneration : nil
+        return sourceConfiguration.autoPlay && !waitingForAudioRate
     }
 
     private func prepareSourceRate(
@@ -1592,13 +1600,16 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         startingRate = nil
         guard let sourceRate, let engine = Self.sharedEngine() else { return }
         let apply = { [weak self, weak engine] in
-            guard let self, let engine, self.ownsEngine, self.loadGeneration == generation else { return }
+            guard let self, let engine, self.ownsEngine, !self.didEmitLoadError,
+                self.loadGeneration == generation
+            else { return }
+            // Calling play before the host exists can publish .playing without
+            // starting audio. Apply the last Play or Pause only after the rate.
+            let deferred = self.waitingForAudioRate
+            self.pendingAudioRateGeneration = nil
             let speed = self.rateRevision == revision ? sourceRate : self.rate
-            if speed != 1 || self.rate != 1 { self.setRate(speed) }
-            if waitForReady, self.isAudioOnlySession, sourceRate > 2,
-                self.sourceConfiguration.autoPlay, engine.state == .paused {
-                engine.play()
-            }
+            if deferred || speed != 1 || self.rate != 1 { self.setRate(speed) }
+            if deferred && self.sourceConfiguration.autoPlay { engine.play() }
         }
         if waitForReady {
             // A play command can publish .playing before the audio host exists.
@@ -1624,7 +1635,15 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     func setRate(_ newRate: Float) {
         guard let engine = Self.sharedEngine() else { return }
+        if waitingForAudioRate && newRate <= 0 {
+            pause()
+            return
+        }
         rateRevision &+= 1
+        if waitingForAudioRate {
+            rate = min(newRate, 3)
+            return
+        }
         let clamped = min(max(newRate, 0), engine.maxSupportedRate)
         engine.setRate(clamped * cadenceFactor)
         rate = clamped == 0 ? rate : clamped
