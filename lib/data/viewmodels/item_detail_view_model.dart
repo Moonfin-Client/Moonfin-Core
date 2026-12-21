@@ -1944,7 +1944,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> reloadInNewLanguage() async {
     _seasonExtras.clear();
     _seriesEpisodesLoad++;
-    final hadEpisodes = _seriesEpisodesRequested || _seriesEpisodesLoaded;
+    // Episodes still on screen after a failed read count too.
+    final hadEpisodes = _seriesEpisodes.isNotEmpty ||
+        _seriesEpisodesRequested ||
+        _seriesEpisodesLoaded;
     _seriesEpisodesRequested = false;
     _seriesEpisodesLoaded = false;
     _seriesEpisodesFailed = false;
