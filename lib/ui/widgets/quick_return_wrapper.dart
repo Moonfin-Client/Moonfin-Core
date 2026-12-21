@@ -252,11 +252,11 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
                 child: SafeArea(bottom: barInset == null, child: button),
               );
             }
+            // Bottom bars keep out of the side insets the column sits in.
             final size = MediaQuery.sizeOf(context);
             final foot = math.min(
               slot.bottom,
-              size.height -
-                  (barInset ?? MediaQuery.viewPaddingOf(context).bottom),
+              size.height - MediaQuery.viewPaddingOf(context).bottom,
             );
             return Positioned(
               left: slot.center.dx - _QuickReturnButton.size / 2,
