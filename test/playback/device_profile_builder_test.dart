@@ -2144,6 +2144,35 @@ void main() {
 
       expect(_videoProfileCondition(profile, 'mpeg4'), 'Equals');
     });
+
+    List<Map<dynamic, dynamic>> mpeg4Conditions(Map<String, dynamic> profile) {
+      final codecProfile = (profile['CodecProfiles'] as List<dynamic>)
+          .cast<Map<dynamic, dynamic>>()
+          .firstWhere((p) => p['Type'] == 'Video' && p['Codec'] == 'mpeg4');
+      return (codecProfile['Conditions'] as List<dynamic>)
+          .cast<Map<dynamic, dynamic>>();
+    }
+
+    test('a decoder that shows no ASP B-frames transcodes ASP only', () {
+      final profile = DeviceProfileBuilder.build(
+        supportsMpeg4: true,
+        supportsMpeg4Asp: false,
+      );
+
+      expect(
+        mpeg4Conditions(profile).map((c) => '${c['Condition']} ${c['Value']}'),
+        <String>['NotEquals none', 'NotEquals Advanced Simple Profile'],
+      );
+    });
+
+    test('a decoder that handles ASP gets no profile limit', () {
+      final profile = DeviceProfileBuilder.build(supportsMpeg4: true);
+
+      expect(
+        mpeg4Conditions(profile).map((c) => '${c['Condition']} ${c['Value']}'),
+        <String>['NotEquals none'],
+      );
+    });
   });
 
   group('DeviceProfileBuilder direct play containers', () {

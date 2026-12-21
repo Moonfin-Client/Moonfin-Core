@@ -269,6 +269,11 @@ object MediaCodecCapabilities {
         val supportsVc1 = hasCodecForMime(MIME_VIDEO_VC1, codecInfos) ||
             hasCodecForMime(MIME_VIDEO_VC1_ALIAS, codecInfos)
         val supportsMpeg4 = hasCodecForMime(MediaFormat.MIMETYPE_VIDEO_MPEG4, codecInfos)
+        // MediaTek's MPEG-4 decoder lists Advanced Simple Profile but, without the DivX
+        // library some devices (Fire TV Stick 4K) ship without, it shows no B-frames:
+        // the picture moves at a third or half of the frame rate with no error to recover on.
+        val supportsMpeg4Asp = supportsMpeg4 &&
+            !hasCodecForMimeWithPrefix(MediaFormat.MIMETYPE_VIDEO_MPEG4, "OMX.MTK.", codecInfos)
 
         val maxResolutionAvc = getMaxResolution(MediaFormat.MIMETYPE_VIDEO_AVC, codecInfos)
         val maxResolutionHevc = getMaxResolution(MediaFormat.MIMETYPE_VIDEO_HEVC, codecInfos)
@@ -301,6 +306,7 @@ object MediaCodecCapabilities {
             "supportsAv1Hdr10Plus" to supportsAv1Hdr10Plus,
             "supportsVc1" to supportsVc1,
             "supportsMpeg4" to supportsMpeg4,
+            "supportsMpeg4Asp" to supportsMpeg4Asp,
             "maxResolutionAvc" to mapOf(
                 "width" to maxResolutionAvc.width,
                 "height" to maxResolutionAvc.height,
@@ -417,6 +423,16 @@ object MediaCodecCapabilities {
             }
         }
         return false
+    }
+
+    private fun hasCodecForMimeWithPrefix(
+        mime: String,
+        namePrefix: String,
+        codecInfos: Array<MediaCodecInfo>,
+    ): Boolean = codecInfos.any { info ->
+        !info.isEncoder &&
+            info.name.startsWith(namePrefix, ignoreCase = true) &&
+            info.supportedTypes.any { type -> type.equals(mime, ignoreCase = true) }
     }
 
     private fun supportsMultiInstance(mime: String, codecInfos: Array<MediaCodecInfo>): Boolean {
