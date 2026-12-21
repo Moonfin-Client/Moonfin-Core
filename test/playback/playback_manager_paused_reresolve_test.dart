@@ -19,6 +19,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final openedSpeeds = <double>[];
   final speedChanges = <double>[];
   double _speed = 1.0;
+  Future<void> Function()? onSetSpeed;
   Future<void> Function()? supersededOpen;
   int resumeCalls = 0;
   bool playing = false;
@@ -44,6 +45,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> setPlaybackSpeed(double speed) async {
     speedChanges.add(speed);
     _speed = speed;
+    await onSetSpeed?.call();
   }
 
   @override
@@ -333,6 +335,59 @@ void main() {
     expect(backend.openedSpeeds, [2.0, 1.5]);
   });
 
+  test('a manual rate wins when returning to Default during acquisition', () async {
+    double? preferred = 2.0;
+    manager.initialVideoSpeedProvider = () => preferred;
+    await startPlayback();
+    preferred = null;
+    manager.setAudioArbiter(_OnAcquire(() => manager.setPlaybackSpeed(1.5)));
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+    manager.setAudioArbiter(_OnAcquire(() async {}));
+    await manager.setPlaybackSpeed(1.75);
+    await startPlayback();
+    expect(backend.openedSpeeds.last, 1.75);
+  });
+
+  void joinGroup() {
+    manager.setTransportInterceptor(
+      (action, {position}) async => false,
+      sharedPlayback: true,
+    );
+  }
+
+  test('a failed speed reset can be retried on group takeover', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    backend.onSetSpeed = () async => throw StateError('player unavailable');
+    joinGroup();
+    await pumpEventQueue();
+    backend.onSetSpeed = null;
+    joinGroup();
+    await pumpEventQueue();
+    expect(backend.speedChanges, [1.0, 1.0]);
+    joinGroup();
+    await pumpEventQueue();
+    expect(backend.speedChanges, hasLength(2));
+  });
+
+  test('a late speed reset cannot clear the restore point for the next movie', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    final pending = Completer<void>();
+    backend.onSetSpeed = () => pending.future;
+    joinGroup();
+    manager.setTransportInterceptor(null);
+    backend.onSetSpeed = null;
+    await startPlayback();
+    pending.complete();
+    await pumpEventQueue();
+    joinGroup();
+    await pumpEventQueue();
+    expect(backend.playbackSpeed, 1.0);
+    expect(backend.speedChanges, [1.0, 1.0]);
+  });
+
   test('a superseded audio open keeps the original rate for SyncPlay', () async {
     manager.initialVideoSpeedProvider = () => 2.0;
     await startPlayback();
@@ -349,10 +404,7 @@ void main() {
     await startPlayback();
     release.complete();
     await audio;
-    manager.setTransportInterceptor(
-      (action, {position}) async => false,
-      sharedPlayback: true,
-    );
+    joinGroup();
     expect(backend.playbackSpeed, 1.0);
   });
 
@@ -360,10 +412,7 @@ void main() {
     manager.initialVideoSpeedProvider = () => 2.0;
     await startPlayback();
     await manager.pause();
-    manager.setTransportInterceptor(
-      (action, {position}) async => false,
-      sharedPlayback: true,
-    );
+    joinGroup();
     await pumpEventQueue();
     expect(backend.playbackSpeed, 1.0);
     expect(backend.isPlaying, isFalse);
@@ -381,10 +430,7 @@ void main() {
   });
 
   test('a paused group load skips the video default', () async {
-    manager.setTransportInterceptor(
-      (action, {position}) async => false,
-      sharedPlayback: true,
-    );
+    joinGroup();
     manager.initialVideoSpeedProvider = () => 2.0;
     await manager.playItems([
       {'Id': 'movie', 'Type': 'Movie'},
@@ -405,10 +451,7 @@ void main() {
     ]) {
       await manager.playItems([item]);
     }
-    manager.setTransportInterceptor(
-      (action, {position}) async => false,
-      sharedPlayback: true,
-    );
+    joinGroup();
     await startPlayback();
     manager.setTransportInterceptor(null);
     manager.initialVideoSpeedProvider = () => null;

@@ -1536,7 +1536,7 @@ class PlaybackManager implements AudioOwnable {
     bool sharedPlayback = false,
   }) {
     _transportInterceptor = interceptor;
-    if (interceptor != null && sharedPlayback) _releaseVideoSpeed();
+    if (interceptor != null && sharedPlayback) unawaited(_releaseVideoSpeed());
   }
 
   /// Whether transport actions are being routed to a coordinator (SyncPlay)
@@ -4754,16 +4754,16 @@ class PlaybackManager implements AudioOwnable {
     final session = _playbackSessionToken;
     final previous = _rateBeforeVideoDefault[backend];
     final speed = _speedForSource(item, payload);
-    if (speed != null) {
+    final usingDefault = speed != null && _itemUsesVideoDefault == true;
+    if (usingDefault) {
       _rateBeforeVideoDefault[backend] ??= backend.playbackSpeed;
-      payload['initialPlaybackSpeed'] = speed;
-    } else if (previous != null) {
-      payload['initialPlaybackSpeed'] = previous;
     }
+    final initial = speed ?? previous;
+    if (initial != null) payload['initialPlaybackSpeed'] = initial;
     await backend.play(payload, startPosition: startPosition);
     // A superseded open may never have applied the restoration. The next
     // movie must still inherit the original rate as its restore point.
-    if (speed == null &&
+    if (!usingDefault &&
         previous != null &&
         session == _playbackSessionToken &&
         identical(backend, _backend)) {
@@ -4782,12 +4782,15 @@ class PlaybackManager implements AudioOwnable {
     final type = _libraryItemType(item);
     if (type != 'Movie' && type != 'Episode') return null;
     try {
+      if (_itemUsesVideoDefault == false) return null;
       if (_itemUsesVideoDefault == null) {
         final saved = initialVideoSpeedProvider?.call();
         _itemUsesVideoDefault = saved != null;
+        // A manual choice during acquisition wins on this open, even when
+        // the preference is off and the previous movie has a rate to restore.
         _itemVideoSpeed ??= saved;
       }
-      return _itemUsesVideoDefault == true ? _itemVideoSpeed : null;
+      return _itemVideoSpeed;
     } catch (error) {
       _diagnosticLogger?.call('Reading initial video speed: $error');
       return null;
@@ -4795,18 +4798,23 @@ class PlaybackManager implements AudioOwnable {
   }
 
   // SyncPlay can adopt an already open, paused movie without loading a source.
-  void _releaseVideoSpeed() {
+  Future<void> _releaseVideoSpeed() async {
     final backend = _backend;
     if (backend == null) return;
     final previous = _rateBeforeVideoDefault[backend];
     if (previous == null) return;
-    _rateBeforeVideoDefault[backend] = null;
+    final session = _playbackSessionToken;
     _itemUsesVideoDefault = false;
     _itemVideoSpeed = null;
-    state.setPlaybackSpeed(previous);
-    unawaited(backend.setPlaybackSpeed(previous).catchError((Object error) {
+    try {
+      await backend.setPlaybackSpeed(previous);
+    } catch (error) {
       _diagnosticLogger?.call('Restoring playback speed: $error');
-    }));
+      return;
+    }
+    if (session != _playbackSessionToken || !identical(backend, _backend)) return;
+    _rateBeforeVideoDefault[backend] = null;
+    state.setPlaybackSpeed(previous);
   }
 
   Future<void> setPlaybackSpeed(double speed) async {
