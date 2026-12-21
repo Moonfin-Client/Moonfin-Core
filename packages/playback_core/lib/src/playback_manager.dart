@@ -473,6 +473,11 @@ class PlaybackManager implements AudioOwnable {
   /// that reports no `playWhenReady`, this is what tells a pause from a stall.
   bool get viewerPaused => _viewerPaused;
 
+  /// Where the current item was last asked to start. Unlike the player's own
+  /// position, this holds while the item is still being resolved.
+  Duration get lastStartPosition => _lastStartPosition;
+  Duration _lastStartPosition = Duration.zero;
+
   /// When the viewer last paused, for a stream the server drops after a
   /// long pause ([StreamResolutionResult.reopenAfterPause]).
   DateTime? _viewerPausedAt;
@@ -3207,6 +3212,7 @@ class PlaybackManager implements AudioOwnable {
     bool autoPlay = true,
   }) async {
     _viewerPaused = !autoPlay;
+    _viewerPausedAt = autoPlay ? null : clock();
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     if (freshResolution) {
@@ -3273,6 +3279,7 @@ class PlaybackManager implements AudioOwnable {
     // re-resolve's teardown as its own.
     bool reopening = false,
   }) async {
+    _lastStartPosition = startPosition;
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     // A channel started afresh -- a tune, or Retry on the card a spent budget
