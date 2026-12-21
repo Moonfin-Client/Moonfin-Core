@@ -5,6 +5,7 @@ import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/playback/appletv_audio_now_playing_feeder.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
@@ -13,6 +14,10 @@ import 'package:server_core/server_core.dart';
 
 class _RecordingManager extends PlaybackManager {
   final calls = <String>[];
+  PlayerBackend? playing;
+
+  @override
+  PlayerBackend? get backend => playing;
 
   @override
   Future<void> resume() async => calls.add('resume');
@@ -34,6 +39,8 @@ class _RecordingManager extends PlaybackManager {
 class _FakeBackend implements NativeApplePlayerBackend {
   final actions = StreamController<Map<String, dynamic>>.broadcast();
   final metadata = <Map<Symbol, dynamic>>[];
+  final engineCards = <Map<Symbol, dynamic>>[];
+  var cleared = 0;
 
   @override
   Stream<Map<String, dynamic>> get uiActionStream => actions.stream;
@@ -42,10 +49,16 @@ class _FakeBackend implements NativeApplePlayerBackend {
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #setUiMetadata) {
       metadata.add(invocation.namedArguments);
+    } else if (invocation.memberName == #setEngineNowPlaying) {
+      engineCards.add(invocation.namedArguments);
+    } else if (invocation.memberName == #clearEngineNowPlaying) {
+      cleared++;
     }
     return Future<void>.value();
   }
 }
+
+class _Engine extends Fake implements PrismaticBackend {}
 
 class _FakeClientFactory extends Fake implements MediaServerClientFactory {
   @override
@@ -137,5 +150,20 @@ void main() {
     final last = backend.metadata.last;
     expect(last[#artworkUrl], 'Primary/album/cover');
     expect(last[#logoUrl] ?? '', isEmpty);
+  });
+
+  test('music on the engine fills the card itself and clears it after', () async {
+    manager.playing = _Engine();
+    manager.queueService.setQueue([_song]);
+    await pumpEventQueue();
+
+    final card = backend.engineCards.last;
+    expect(card[#title], 'Song');
+    expect(card[#artworkUrl], 'Primary/album/cover');
+    expect(backend.metadata, isEmpty);
+
+    manager.queueService.setQueue([_movie]);
+    await pumpEventQueue();
+    expect(backend.cleared, 1);
   });
 }

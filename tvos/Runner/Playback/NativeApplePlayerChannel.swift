@@ -49,6 +49,12 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private var lastCinemaSkipState: [String: Any]?
     private var lastWatchParty: [String: Any]?
     static var lastCommand = "-"
+    #if os(tvOS)
+    /// The Now Playing card for music the Prismatic Engine plays, which has no
+    /// player here to feed it.
+    private lazy var engineNowPlaying = makeEngineNowPlaying()
+    private var enginePlaying = false
+    #endif
 
     /// The root is looked up per presentation because on iOS the Flutter window
     /// can be missing when CarPlay starts the engine and come later.
@@ -177,6 +183,12 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             lastMetadata = args
             playerVC?.applyUiMetadata(args)
             player?.applyNowPlayingMetadata(args)
+        #if os(tvOS)
+        case "setEngineNowPlaying":
+            showEngineNowPlaying(args)
+        case "clearEngineNowPlaying":
+            engineNowPlaying.teardown()
+        #endif
         case "showNextUp":
             playerVC?.showNextUpCard(args)
         case "updateNextUp":
@@ -293,6 +305,42 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private func ms(_ value: Any?) -> TimeInterval {
         ((value as? NSNumber)?.doubleValue ?? 0) / 1000.0
     }
+
+    #if os(tvOS)
+    private func makeEngineNowPlaying() -> NowPlayingController {
+        let nowPlaying = NowPlayingController()
+        nowPlaying.onPlay = { [weak self] in self?.send(["event": "play"]) }
+        nowPlaying.onPause = { [weak self] in self?.send(["event": "pause"]) }
+        nowPlaying.onToggle = { [weak self] in
+            guard let self else { return }
+            self.send(["event": self.enginePlaying ? "pause" : "play"])
+        }
+        nowPlaying.onSeek = { [weak self] seconds in
+            self?.send(["event": "seek", "positionMs": Int((seconds * 1000).rounded())])
+        }
+        nowPlaying.onNext = { [weak self] in self?.send(["event": "next"]) }
+        nowPlaying.onPrevious = { [weak self] in self?.send(["event": "previous"]) }
+        return nowPlaying
+    }
+
+    private func showEngineNowPlaying(_ args: [String: Any]) {
+        let duration = ms(args["durationMs"])
+        enginePlaying = (args["isPlaying"] as? Bool) ?? false
+        engineNowPlaying.registerCommands()
+        engineNowPlaying.setIntervalSkipsEnabled(false)
+        engineNowPlaying.setQueueCapabilities(
+            hasNext: (args["hasNext"] as? Bool) ?? false, hasPrevious: true)
+        engineNowPlaying.updateMetadata(
+            title: (args["title"] as? String) ?? "",
+            subtitle: (args["artist"] as? String) ?? "",
+            durationSeconds: duration,
+            artworkURL: args["artworkUrl"] as? String,
+            audio: true)
+        engineNowPlaying.updatePlaybackState(
+            isPlaying: enginePlaying, elapsed: ms(args["positionMs"]), duration: duration,
+            rate: Float((args["rate"] as? NSNumber)?.doubleValue ?? 1))
+    }
+    #endif
 
     private func urlFrom(_ string: String) -> URL? {
         string.hasPrefix("/") ? URL(fileURLWithPath: string) : URL(string: string)

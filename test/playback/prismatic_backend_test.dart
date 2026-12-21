@@ -461,7 +461,7 @@ void main() {
       ),
       isTrue,
     );
-    expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isFalse);
+    expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isTrue);
     expect(
       PrismaticBackend.canPlay(
         resolution(
@@ -554,6 +554,22 @@ void main() {
     expect(api.lastTexture, 111);
     expect(api.lastPush, 222);
     expect(backend.isPlaying, isTrue);
+  });
+
+  test('music opens with no picture, is ready once opened and is leveled', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({
+      'url': '/media/song.flac',
+      'mediaType': 'audio',
+      'normalizationGainDb': -6.0,
+    });
+    expect(api.lastTexture, isNull);
+    expect(backend.isBuffering, isTrue);
+    api.queue(EngineEventKind.opened);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.isBuffering, isFalse);
+    expect(api.volume, closeTo(0.501, 0.001));
   });
 
   test("the texture shows only once a video's first picture is in it", () async {
@@ -833,6 +849,13 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(api.windows.last, (window: 71, decoder: 90));
     expect(errors, isEmpty);
+  });
+
+  test("on Android music doesn't wait for the player's view", () async {
+    final (backend, _) = await surfaceBackend();
+    await backend.play({'url': '/media/song.flac', 'mediaType': 'audio'});
+    expect(api.lastSource, isNotNull);
+    expect(api.windows, isEmpty);
   });
 
   for (final lastAnswers in [false, true]) {

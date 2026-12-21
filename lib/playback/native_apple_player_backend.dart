@@ -741,6 +741,31 @@ class NativeApplePlayerBackend
     });
   }
 
+  /// Fills the tvOS Now Playing card for music the Prismatic Engine plays.
+  /// Its remote presses come back on [uiActionStream].
+  Future<void> setEngineNowPlaying({
+    required String title,
+    required String artist,
+    required String artworkUrl,
+    required bool hasNext,
+    required bool isPlaying,
+    required Duration position,
+    required Duration duration,
+    required double rate,
+  }) => _invoke<void>('setEngineNowPlaying', {
+    'title': title,
+    'artist': artist,
+    'artworkUrl': artworkUrl,
+    'hasNext': hasNext,
+    'isPlaying': isPlaying,
+    'positionMs': position.inMilliseconds,
+    'durationMs': duration.inMilliseconds,
+    'rate': rate,
+  });
+
+  Future<void> clearEngineNowPlaying() =>
+      _invoke<void>('clearEngineNowPlaying');
+
   Future<void> showEpisodeBrowser(Map<String, dynamic> content) async {
     await _invoke<void>('showEpisodeBrowser', content);
   }

@@ -26,9 +26,9 @@ import 'mpv_letterbox_crop.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
-/// The Prismatic Engine backend, scoped to Linux and Android video that plays
-/// directly, from a local file or a server, with its subtitles drawn onto the
-/// picture.
+/// The Prismatic Engine backend, for video that plays directly, from a local
+/// file or a server, with its subtitles drawn onto the picture, and for music
+/// and audiobooks.
 class PrismaticBackend
     with SubtitleDelayState
     implements
@@ -96,6 +96,12 @@ class PrismaticBackend
   bool _firstPresented = false;
   bool _stalled = false;
   bool _ended = false;
+
+  /// Whether the open item is music or an audiobook, which has no picture.
+  bool _soundOnly = false;
+
+  /// The server's volume leveling for the open item, as a gain.
+  double _leveling = 1;
 
   /// Credentials the engine hasn't asked for yet, and a refusal waiting on
   /// some.
@@ -367,7 +373,8 @@ class PrismaticBackend
   /// Why the engine leaves [resolution] to another player, in words for
   /// playback information. Null when it can play it.
   static String? refusal(StreamResolutionResult resolution) {
-    if (resolution.mediaType.toLowerCase() != 'video') return 'not video';
+    final type = resolution.mediaType.toLowerCase();
+    if (type != 'video' && type != 'audio') return 'not video';
     final url = resolution.streamUrl;
     final uri = Uri.tryParse(url);
     final playlist = _isPlaylist(url);
@@ -444,16 +451,27 @@ class PrismaticBackend
     if (url != currentUrl) crop.value = null;
     currentUrl = url;
     _fullSize = _shownSize(payload);
+    final soundOnly = _soundOnly = payload['mediaType'] == 'audio';
+    final gainDb = payload['normalizationGainDb'];
+    // The engine takes up to four times, which covers the boost a quiet song
+    // gets.
+    _leveling = soundOnly && gainDb is num
+        ? math.pow(10, gainDb / 20).toDouble()
+        : 1;
     // On Android the engine reads the start of the file while the player's
     // view comes up. An open that fails first leaves nothing waiting for the
     // view, so its timeout isn't reported as uncaught.
-    final windowsCame = _inSurfaceView ? (_windows()..ignore()) : null;
+    final windowsCame = _inSurfaceView && !soundOnly
+        ? (_windows()..ignore())
+        : null;
     if (windowsCame != null) {
       _engineLog ??= PrismaticSurfaceView.logs.listen(_log);
       await PrismaticSurfaceView.warmUp();
     }
-    final window = windowsCame == null ? await _underSurface(payload) : null;
-    final handle = windowsCame == null && window == null
+    final window = windowsCame == null && !soundOnly
+        ? await _underSurface(payload)
+        : null;
+    final handle = windowsCame == null && window == null && !soundOnly
         ? await PrismaticTexture.register()
         : null;
     _nextTexture = handle == null
@@ -484,7 +502,9 @@ class PrismaticBackend
     _shownCrop = null;
     _writeCrop(engine);
     unawaited(_placeUnder());
-    unawaited(startLetterboxCropper(letterboxCropper, _prefs, url));
+    if (!soundOnly) {
+      unawaited(startLetterboxCropper(letterboxCropper, _prefs, url));
+    }
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
     _secondDelay = ((payload['secondarySubtitleDelayMs'] as num?) ?? 0) / 1000;
     _secondOffset =
@@ -637,6 +657,11 @@ class PrismaticBackend
         _buffer.add(Duration.zero);
         final ready = _tracksReady;
         if (ready != null && !ready.isCompleted) ready.complete();
+        // Sound alone has no picture to wait for.
+        if (_soundOnly) {
+          _firstPresented = true;
+          _buffering.add(isBuffering);
+        }
       case EngineEventKind.firstPresented:
         _firstPresented = true;
         texture.value = _nextTexture;
@@ -1032,10 +1057,11 @@ class PrismaticBackend
   }
 
   /// The engine takes a gain, so the app's percent is cubed to make equal
-  /// steps of the slider sound like equal steps of loudness.
+  /// steps of the slider sound like equal steps of loudness. The server's
+  /// leveling goes on top.
   void _writeVolume(PrismaticController engine) {
     final level = _volume / 100;
-    engine.setVolume(level * level * level);
+    engine.setVolume(level * level * level * _leveling);
   }
 
   /// The codecs a receiver is left to decode. A stereo mix needs them decoded

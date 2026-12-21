@@ -466,7 +466,8 @@ final class NowPlayingController {
     }
 
     func updateMetadata(
-        title: String, subtitle: String, durationSeconds: TimeInterval, artworkURL: String?
+        title: String, subtitle: String, durationSeconds: TimeInterval, artworkURL: String?,
+        audio: Bool = false
     ) {
         applyLanguageOptions()
         info[MPMediaItemPropertyTitle] = title
@@ -475,7 +476,8 @@ final class NowPlayingController {
         if durationSeconds > 0 {
             info[MPMediaItemPropertyPlaybackDuration] = durationSeconds
         }
-        info[MPNowPlayingInfoPropertyMediaType] = MPNowPlayingInfoMediaType.video.rawValue
+        info[MPNowPlayingInfoPropertyMediaType] =
+            (audio ? MPNowPlayingInfoMediaType.audio : .video).rawValue
         let artworkURL = artworkURL?.isEmpty == false ? artworkURL : nil
         if artworkURL != artworkURLString {
             info[MPMediaItemPropertyArtwork] = nil
