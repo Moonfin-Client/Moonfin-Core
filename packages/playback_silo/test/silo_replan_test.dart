@@ -403,4 +403,71 @@ void main() {
       );
     },
   );
+
+  test(
+    'a forced-transcode start after a refused decode-failure replan avoids '
+    'the failed codec, and a normal start offers it again',
+    () async {
+      final s = await _started(
+        SiloTestServer.problemRoute(404, 'playback_session_not_found', 'Gone'),
+      );
+      final current = StreamResolutionResult(
+        streamUrl: s.stream.streamUrl,
+        mediaSourceId: s.stream.mediaSourceId,
+        playSessionId: s.stream.playSessionId,
+        playMethod: StreamPlayMethod.directPlay,
+        mediaStreams: const [
+          {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+          {'Type': 'Audio', 'Index': 1, 'Codec': 'aac'},
+        ],
+      );
+      await expectLater(
+        s.resolver.replan(
+          _item,
+          current,
+          ReplanRequest(
+            reason: ReplanReason.failure,
+            position: Duration.zero,
+            deviceProfile: _profile,
+            enableDirectPlay: false,
+            enableDirectStream: false,
+            sourceVideoDecodeFailed: true,
+          ),
+        ),
+        throwsA(anything),
+      );
+
+      Map<String, dynamic> lastStart() =>
+          s.server.bodies(startPath).last;
+      await s.resolver.resolve(
+        siloTestItem('silo/watch_movie.json'),
+        deviceProfile: _profile,
+        enableDirectPlay: false,
+        enableDirectStream: false,
+      );
+      var deliveries =
+          (lastStart()['client_playback_context'] as Map)['deliveries'] as Map;
+      expect(
+        (deliveries['original_http'] as Map)['supported_on_device'],
+        isFalse,
+      );
+      expect((deliveries['hls'] as Map)['video_codecs'], isNot(contains('hevc')));
+      expect(
+        (lastStart()['client_capabilities'] as Map)['codecs_video'],
+        isNot(contains('hevc')),
+      );
+
+      await s.resolver.resolve(
+        siloTestItem('silo/watch_movie.json'),
+        deviceProfile: _profile,
+      );
+      deliveries =
+          (lastStart()['client_playback_context'] as Map)['deliveries'] as Map;
+      expect((deliveries['hls'] as Map)['video_codecs'], contains('hevc'));
+      expect(
+        (lastStart()['client_capabilities'] as Map)['codecs_video'],
+        contains('hevc'),
+      );
+    },
+  );
 }

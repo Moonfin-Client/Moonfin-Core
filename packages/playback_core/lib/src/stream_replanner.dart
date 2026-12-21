@@ -49,8 +49,9 @@ class ReplanRequest {
   final bool enableTranscoding;
 
   /// The device failed to decode this item's video, so the new stream should
-  /// re-encode it: neither the original file nor a copy of the same video
-  /// codec. Holds for every later replan of the item too, so a track change
+  /// re-encode it rather than serve the original file or a copy of that
+  /// codec (a server may still copy a codec it also transcodes to, such as
+  /// H.264). Holds for every later replan of the item too, so a track change
   /// doesn't hand the failing codec back.
   final bool sourceVideoDecodeFailed;
 }

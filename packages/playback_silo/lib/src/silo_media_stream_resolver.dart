@@ -28,6 +28,11 @@ class SiloMediaStreamResolver
 
   final MediaServerClient _client;
 
+  /// The video codec each item's device failed to decode, from a replan with
+  /// [ReplanRequest.sourceVideoDecodeFailed]. A forced-transcode start of the
+  /// item (the manager's fallback when that replan is refused) avoids it too.
+  final _decodeFailedVideo = <String, String>{};
+
   /// The device and its player, asked at each start.
   final SiloPlaybackEnvironment Function() _environment;
 
@@ -72,6 +77,13 @@ class SiloMediaStreamResolver
     final api = client.playbackApi;
     final server = await _playable(api);
 
+    // Only a forced transcode: an ordinary start of the item (a new play)
+    // offers everything again.
+    if (enableDirectStream) _decodeFailedVideo.remove(itemId);
+    final failedVideoCodec = enableDirectStream
+        ? null
+        : _decodeFailedVideo[itemId];
+
     final environment = _environment();
     // Built from the features [playable] advertises, so a retry under a new
     // installation asks only for what that server reads.
@@ -86,11 +98,21 @@ class SiloMediaStreamResolver
             : environment.traits.withoutOwnDolbyVisionHandling(),
         channelCeilingsByCodec: playable.has('codec_channel_ceilings_v1'),
       );
-      final context = siloPlaybackContext(
+      dynamic clientCapabilities = capabilities.clientCapabilities;
+      dynamic context = siloPlaybackContext(
         environment: environment,
         appVersion: client.deviceInfo.appVersion,
         capabilities: capabilities,
       );
+      if (failedVideoCodec != null) {
+        final constrained = _avoidSourceVideo(
+          capabilities: clientCapabilities,
+          context: context,
+          failedVideoCodec: failedVideoCodec,
+        );
+        clientCapabilities = constrained.capabilities;
+        context = constrained.context;
+      }
       // A version the viewer picked plays as that version, on a server that
       // can keep an attempt on one file.
       final pinned =
@@ -110,7 +132,7 @@ class SiloMediaStreamResolver
         // simplified rendering is acceptable.
         'subtitle_fidelity_preference': 'compatible',
         'metered': false,
-        'client_capabilities': capabilities.clientCapabilities,
+        'client_capabilities': clientCapabilities,
         'client_playback_context': context,
         'start_position': siloStartPosition(startTimeTicks),
         'audio_track_index': ?_audioOrdinal(file.source, audioStreamIndex),
@@ -235,8 +257,8 @@ class SiloMediaStreamResolver
   /// resent. After [ReplanRequest.sourceVideoDecodeFailed], the original file
   /// and progressive delivery are offered as unsupported and the source's
   /// video codec is dropped, so Silo re-encodes the video instead of handing
-  /// the same bitstream back. A version the viewer picked stays picked: Silo keeps the start's
-  /// `allow_alternate_versions: false` for every replan.
+  /// the same bitstream back. A version the viewer picked stays picked: Silo
+  /// keeps the start's `allow_alternate_versions: false` for every replan.
   /// Interrupted requests are resent with the same id. A terminal answer is
   /// a [PlaybackRefusedException], as is a session an administrator ended
   /// (`410`), which must not be started again. Other refusals (`404`: the
@@ -311,10 +333,14 @@ class SiloMediaStreamResolver
           : _withoutClientDolbyVision(start['client_playback_context']);
     }
     if (request.sourceVideoDecodeFailed) {
+      final failedVideoCodec = _sourceVideoCodec(current, session.mediaSource);
+      if (failedVideoCodec != null) {
+        _decodeFailedVideo[session.itemId] = failedVideoCodec;
+      }
       final constrained = _avoidSourceVideo(
         capabilities: clientCapabilities,
         context: clientPlaybackContext,
-        failedVideoCodec: _sourceVideoCodec(current, session.mediaSource),
+        failedVideoCodec: failedVideoCodec,
       );
       clientCapabilities = constrained.capabilities;
       clientPlaybackContext = constrained.context;
