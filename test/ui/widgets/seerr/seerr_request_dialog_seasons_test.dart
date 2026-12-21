@@ -97,7 +97,19 @@ class _FakePrefs implements SeerrPreferences {
   dynamic noSuchMethod(Invocation invocation) => '';
 }
 
-Future<void> _pumpDialog(
+/// View models a test already closed, so the tear-down doesn't close them
+/// twice.
+final _closed = <SeerrMediaDetailViewModel>{};
+
+/// Closes the sheet and its view model before the test ends, for one whose
+/// title is on its way and keeps a poll running.
+Future<void> _close(WidgetTester tester, SeerrMediaDetailViewModel vm) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  vm.dispose();
+  _closed.add(vm);
+}
+
+Future<SeerrMediaDetailViewModel> _pumpDialog(
   WidgetTester tester,
   _FakeSeerr seerr, {
   int? season,
@@ -106,7 +118,9 @@ Future<void> _pumpDialog(
 }) async {
   final vm = SeerrMediaDetailViewModel(seerr, _FakePrefs());
   await vm.load('66732', 'tv');
-  addTearDown(vm.dispose);
+  addTearDown(() {
+    if (!_closed.remove(vm)) vm.dispose();
+  });
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -132,6 +146,7 @@ Future<void> _pumpDialog(
     ),
   );
   await tester.pumpAndSettle();
+  return vm;
 }
 
 /// The rows shown ticked, with the one for the whole run left out.
@@ -278,6 +293,32 @@ void main() {
     expect(_ticked(tester), ['S2', 'S4', 'S5']);
   });
 
+  testWidgets('a season Seerr is already processing is shown, not offered', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr(
+      seasons: const [
+        SeerrSeasonAvailability(
+          seasonNumber: 5,
+          status: SeerrMediaStatus.processing,
+        ),
+      ],
+    );
+    final vm = await _pumpDialog(tester, seerr);
+
+    expect(_ticked(tester), ['S1', 'S2', 'S3', 'S4']);
+    expect(_switch(tester, 'Season 5').enabled, isFalse);
+    expect(
+      find.descendant(of: _row('Season 5'), matching: find.text('Requested')),
+      findsOneWidget,
+    );
+
+    await _tap(tester, 'Season 4');
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [1, 2, 3]);
+    await _close(tester, vm);
+  });
+
   testWidgets('opened on one season, only that one is ticked', (tester) async {
     await _pumpDialog(tester, _FakeSeerr(), season: 3);
 
@@ -395,6 +436,31 @@ void main() {
     await _tap(tester, 'Submit Request');
     expect(seerr.requestedAll, isFalse);
     expect(seerr.requestedSeasons, [1, 2, 3, 4]);
+  });
+
+  testWidgets('All Seasons off on 4K keeps a pick only HD can ask for', (
+    tester,
+  ) async {
+    await _pumpDialog(
+      tester,
+      _FakeSeerr(
+        seasons: const [
+          SeerrSeasonAvailability(seasonNumber: 4, status4k: 5),
+          SeerrSeasonAvailability(seasonNumber: 5, status4k: 5),
+        ],
+      ),
+      qualityToggle: true,
+    );
+    await _tap(tester, 'Season 4');
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    await _tap(tester, 'All Seasons');
+    expect(_ticked(tester), isEmpty);
+
+    await tester.tap(find.byType(SeerrToggleRow).first);
+    await tester.pumpAndSettle();
+    expect(_ticked(tester), ['S5']);
   });
 
   testWidgets('a track with no season left has nothing to send', (

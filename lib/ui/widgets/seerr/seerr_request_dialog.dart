@@ -285,10 +285,15 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     _allSeasons = _selectedSeasons.containsAll(_seasonNumbers);
   });
 
+  /// Turning it off only clears what this track can ask for, so a season
+  /// picked for the other track stays picked there.
   void _toggleAllSeasons(bool ticked) => setState(() {
     _allSeasons = ticked;
-    _selectedSeasons.clear();
-    if (ticked) _selectedSeasons.addAll(_seasonNumbers);
+    if (ticked) {
+      _selectedSeasons.addAll(_seasonNumbers);
+    } else {
+      _selectedSeasons.removeAll(_openSeasons);
+    }
   });
 
   /// Whether the whole run can be asked for. With no season left, only a

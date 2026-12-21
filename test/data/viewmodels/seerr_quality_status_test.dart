@@ -171,6 +171,35 @@ void main() {
       expect(hd.unavailableOrRequestedSeasons, {2});
     });
 
+    // Seerr drops any season it has a status for on the track, other than
+    // deleted, from a new request. One offered anyway would fail on its own,
+    // or quietly go missing from a request for them all.
+    test('a season Seerr has any status for but deleted is not offered', () {
+      final info = SeerrMediaInfo(
+        seasons: [
+          for (final (n, status) in [
+            (1, SeerrMediaStatus.unknown),
+            (2, SeerrMediaStatus.pending),
+            (3, SeerrMediaStatus.processing),
+            (4, SeerrMediaStatus.partiallyAvailable),
+            (5, SeerrMediaStatus.available),
+            (6, SeerrMediaStatus.blocklisted),
+            (7, SeerrMediaStatus.deleted),
+          ])
+            SeerrSeasonAvailability(seasonNumber: n, status4k: status),
+        ],
+      );
+
+      expect(_track(info, is4k: true).unavailableOrRequestedSeasons, {
+        2,
+        3,
+        4,
+        5,
+        6,
+      });
+      expect(_track(info).unavailableOrRequestedSeasons, isEmpty);
+    });
+
     test('a blocklisted season is not mistaken for one the library holds', () {
       final info = SeerrMediaInfo(
         seasons: const [
