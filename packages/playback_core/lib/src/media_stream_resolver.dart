@@ -564,6 +564,11 @@ abstract class MediaStreamResolver {
     return null;
   }
 
+  /// The leveling gain [mediaItem] carries itself, which is where Jellyfin
+  /// puts it.
+  static double? itemNormalizationGainDb(dynamic mediaItem) =>
+      _parseGain(_rawItem(mediaItem)?['NormalizationGain']);
+
   static double? _parseGain(dynamic value) {
     if (value is num) {
       return value.toDouble();

@@ -4010,7 +4010,8 @@ class PlaybackManager implements AudioOwnable {
         videoRangeType: resolution.videoRangeType,
         mediaType: resolution.mediaType,
         headers: resolution.requestHeaders,
-        normalizationGainDb: resolution.normalizationGainDb,
+        normalizationGainDb: resolution.normalizationGainDb ??
+            MediaStreamResolver.itemNormalizationGainDb(item),
         hybridAudioUrl: resolution.hybridAudioUrl,
         isLive: resolution.liveStreamId != null || _isLiveTvItem(item),
         declaredDuration: resolution.declaredDuration,
@@ -6016,6 +6017,11 @@ class PlaybackManager implements AudioOwnable {
           mediaStreams: offlineStreams,
           audioStreamIndex: _audioStreamIndex,
           subtitleStreamIndex: _subtitleStreamIndex,
+          normalizationGainDb:
+              MediaStreamResolver.extractNormalizationGainDb(offlineStreams) ??
+              MediaStreamResolver.itemNormalizationGainDb(
+                _offlineMetadataByUrl[url],
+              ),
           audioLike: _isAudioLikeItem(url),
         ),
         startPosition: startPosition,

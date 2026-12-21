@@ -198,6 +198,33 @@ void main() {
     expect(backend.payload?['mediaType'], 'audio');
   });
 
+  test('a leveling gain on the song itself reaches the player', () async {
+    final backend = _CapturingBackend();
+    final manager = PlaybackManager()
+      ..setBackend(backend)
+      ..setResolver(_StubResolver(_audioWithVideoStream));
+    await manager.playItems(<dynamic>[
+      <String, dynamic>{'Id': 'song', 'Type': 'Audio', 'NormalizationGain': -6.5},
+    ]);
+    expect(backend.payload?['normalizationGainDb'], -6.5);
+  });
+
+  test("a downloaded song's leveling gain reaches the player", () async {
+    const url = '/downloads/song.mp3';
+    final backend = _CapturingBackend();
+    final manager = PlaybackManager()
+      ..setBackend(backend)
+      ..setOfflineMetadataByUrl(<String, Map<String, dynamic>>{
+        url: <String, dynamic>{
+          'Type': 'Audio',
+          'NormalizationGain': -4.0,
+          'MediaStreams': _audioWithVideoStream,
+        },
+      });
+    await manager.playOffline(url);
+    expect(backend.payload?['normalizationGainDb'], -4.0);
+  });
+
   test('a downloaded film still plays as video', () async {
     const url = '/downloads/film.mkv';
     final backend = _CapturingBackend();
