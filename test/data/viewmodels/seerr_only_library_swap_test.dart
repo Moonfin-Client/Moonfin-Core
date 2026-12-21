@@ -116,44 +116,43 @@ void main() {
     });
   });
 
-  for (final (server, error) in [
-    ('a 404', httpError(404)),
-    ("Plex's missing item", StateError('No Plex item gone')),
+  test('a title gone from the library stays on its Seerr page', () {
+    fakeAsync((async) {
+      when(() => items.getItem('gone')).thenThrow(httpError(404));
+      seerr.mediaInfo = const SeerrMediaInfo(
+        status: 7,
+        jellyfinMediaId: 'gone',
+      );
+      final vm = open();
+      async.flushMicrotasks();
+
+      expect(vm.seerrResolvedLibraryId, isNull);
+      expect(vm.state, ItemDetailState.ready);
+      expect(vm.item?.name, 'Avengers: Endgame');
+      verify(() => items.getItem('gone')).called(1);
+
+      vm.dispose();
+    });
+  });
+
+  for (final (failure, error) in [
+    ('a server error', httpError(500)),
+    ('an item Moonfin cannot show', StateError('Silo item there has a type')),
   ]) {
-    test('a title gone from the library stays on its Seerr page, on $server',
-        () {
+    test('$failure is left to the library page', () {
       fakeAsync((async) {
-        when(() => items.getItem('gone')).thenThrow(error);
+        when(() => items.getItem('there')).thenThrow(error);
         seerr.mediaInfo = const SeerrMediaInfo(
-          status: 7,
-          jellyfinMediaId: 'gone',
+          status: 5,
+          jellyfinMediaId: 'there',
         );
         final vm = open();
         async.flushMicrotasks();
-
-        expect(vm.seerrResolvedLibraryId, isNull);
-        expect(vm.state, ItemDetailState.ready);
-        expect(vm.item?.name, 'Avengers: Endgame');
-        verify(() => items.getItem('gone')).called(1);
-
+        expect(vm.seerrResolvedLibraryId, 'there');
         vm.dispose();
       });
     });
   }
-
-  test('any other failure is left to the library page', () {
-    fakeAsync((async) {
-      when(() => items.getItem('there')).thenThrow(httpError(500));
-      seerr.mediaInfo = const SeerrMediaInfo(
-        status: 5,
-        jellyfinMediaId: 'there',
-      );
-      final vm = open();
-      async.flushMicrotasks();
-      expect(vm.seerrResolvedLibraryId, 'there');
-      vm.dispose();
-    });
-  });
 
   test('a 4K copy is opened when the HD one is gone', () {
     fakeAsync((async) {
@@ -190,13 +189,34 @@ void main() {
     });
   });
 
+  test('an id Seerr drops while the page loads is not opened either', () {
+    fakeAsync((async) {
+      final lookup = Completer<Map<String, dynamic>>();
+      when(() => items.getItem('old')).thenAnswer((_) => lookup.future);
+      seerr.mediaInfo = const SeerrMediaInfo(status: 3, jellyfinMediaId: 'old');
+      final vm = open();
+      async.flushMicrotasks();
+      expect(vm.state, ItemDetailState.loading);
+      seerr.mediaInfo = const SeerrMediaInfo(status: 3);
+      async.elapse(const Duration(seconds: 30));
+
+      lookup.complete(const {});
+      async.flushMicrotasks();
+      expect(vm.seerrResolvedLibraryId, isNull);
+      expect(vm.state, ItemDetailState.ready);
+      vm.dispose();
+    });
+  });
+
   test('a page closed during the lookup loads nothing more', () {
     fakeAsync((async) {
       final lookup = Completer<Map<String, dynamic>>();
       when(() => items.getItem('gone')).thenAnswer((_) => lookup.future);
       seerr.mediaInfo = const SeerrMediaInfo(
         status: 7,
+        status4k: 5,
         jellyfinMediaId: 'gone',
+        jellyfinMediaId4k: 'uhd',
       );
       final vm = open();
       async.flushMicrotasks();
@@ -205,6 +225,7 @@ void main() {
       async.flushMicrotasks();
       expect(vm.item, isNull);
       expect(vm.state, ItemDetailState.loading);
+      verifyNever(() => items.getItem('uhd'));
     });
   });
 }

@@ -989,6 +989,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _libraryLookupKey = key;
     return _libraryLookup = () async {
       for (final id in ids) {
+        if (_isDisposed) break;
         if (await _isInLibrary(id)) return id;
       }
       return null;
@@ -998,16 +999,13 @@ class ItemDetailViewModel extends ChangeNotifier {
   (String, int?, int?)? _libraryLookupKey;
   Future<String?>? _libraryLookup;
 
-  /// Only the server saying it has no such item counts as gone, which is a 404
-  /// or, on Plex, a [StateError]. The item's own page is the one to report any
-  /// other failure.
+  /// Only the server saying it has no such item counts as gone. The item's own
+  /// page is the one to report any other failure.
   Future<bool> _isInLibrary(String id) async {
     try {
       await _client.itemsApi.getItem(id);
     } on DioException catch (e) {
       return e.response?.statusCode != 404;
-    } on StateError {
-      return false;
     } catch (_) {}
     return true;
   }
@@ -1156,7 +1154,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     final vm = await _ensureSeerr();
     await vm.load(ref.id, ref.seerrMediaType, title: _seerrOnlyTitle);
 
-    final state = vm.state;
+    var state = vm.state;
     if (state.error != null || state.tmdbId == 0) {
       _error = state.error ?? 'Media not found on Seerr';
       _state = ItemDetailState.error;
@@ -1167,8 +1165,10 @@ class ItemDetailViewModel extends ChangeNotifier {
     // Nothing else is set for a title already in the library, so the screen
     // stays on its loading state until it has swapped itself out.
     final libraryId = await _findInLibrary(state);
-    if (_isDisposed) return;
-    if (libraryId != null) {
+    if (_isDisposed || _seerrResolvedLibraryId != null) return;
+    // Seerr may have moved on while the server was asked.
+    state = vm.state;
+    if (libraryId != null && _libraryIdsFromSeerr(state).contains(libraryId)) {
       _seerrResolvedLibraryId = libraryId;
       notifyListeners();
       return;

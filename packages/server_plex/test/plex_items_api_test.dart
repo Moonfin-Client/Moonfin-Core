@@ -198,6 +198,20 @@ void main() {
     });
   });
 
+  test('an item Plex answers nothing for is not found', () async {
+    final (dio, _) = _recordingDio(const {'Metadata': []});
+    await expectLater(
+      PlexItemsApi(dio).getItem('9'),
+      throwsA(
+        isA<DioException>().having(
+          (e) => e.response?.statusCode,
+          'status',
+          404,
+        ),
+      ),
+    );
+  });
+
   test('an album keeps Plex track order over a title sort', () async {
     final (dio, requests) = _recordingDio(const {
       'Metadata': [
