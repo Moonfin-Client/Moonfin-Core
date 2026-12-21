@@ -84,6 +84,7 @@ class MarqueeDetailContent extends StatefulWidget {
   final bool autoPlay;
   final bool actionsExpanded;
   final ValueChanged<bool> onActionsExpandedChanged;
+  final ValueChanged<bool>? onToggleNavbar;
 
   /// Plays the item from a chapter's start.
   final ValueChanged<Duration>? onPlayFromChapter;
@@ -99,6 +100,7 @@ class MarqueeDetailContent extends StatefulWidget {
     this.autoPlay = false,
     required this.actionsExpanded,
     required this.onActionsExpandedChanged,
+    this.onToggleNavbar,
     this.onPlayFromChapter,
   });
 
@@ -167,7 +169,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   UserPreferences get pagePrefs => widget.prefs;
 
   @override
-  ValueChanged<bool>? get pageNavbarToggle => null;
+  ValueChanged<bool>? get pageNavbarToggle => widget.onToggleNavbar;
 
   FocusNode _tabNode(MarqueeTab tab) => pageNode('tab-${tab.name}');
 

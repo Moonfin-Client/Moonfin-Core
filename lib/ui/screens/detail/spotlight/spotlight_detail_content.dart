@@ -106,6 +106,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   final _collectionSortFocusNode = FocusNode(debugLabel: 'SpotlightCollectionSort');
   final _cardFocusNodes = <String, FocusNode>{};
   final _trackFocusNodes = <String, FocusNode>{};
+  bool _showNavbarState = true;
 
   // Studios for the people modal. Logos always come from TMDB via the Moonfin
   // plugin's server-side cache. The Jellyfin studio list is only a name
@@ -220,6 +221,22 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     }
     unawaited(_loadStudioLogos());
     _selectPersonBackdrop(notify: false);
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!mounted) return;
+    if (PlatformDetection.isTV) return;
+
+    // hide navbar if applicable
+    final scrolledDown = _scrollController.offset > 50.0;
+    if (scrolledDown && _showNavbarState) {
+      _showNavbarState = false;
+      widget.onToggleNavbar?.call(false);
+    } else if (!scrolledDown && !_showNavbarState) {
+      _showNavbarState = true;
+      widget.onToggleNavbar?.call(true);
+    }
   }
 
   @override
