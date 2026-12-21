@@ -1324,7 +1324,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 kind: "startup_timeout", recoverable: false,
                 message: "The stream did not start in time")
         }
-        let rateAfterLoad = audioOnly || !sourceConfiguration.autoPlay
+        let rateAfterLoad = !sourceConfiguration.autoPlay
         if !rateAfterLoad {
             prepareSourceRate(
                 sourceRate, revision: sourceRateRevision, generation: generation,
@@ -1601,6 +1601,12 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                     else { return false }
                     return !self.isAudioOnlySession || sourceRate <= 2 || engine.maxSupportedRate > 2
                 })
+                .sink { _ in apply() }
+        } else if isAudioOnlySession {
+            // Aether publishes the audio backend once the host is installed,
+            // just before play() captures the rate for the first decoded sample.
+            startingRate = engine.$playbackBackend.dropFirst()
+                .first(where: { $0 == .audio })
                 .sink { _ in apply() }
         } else {
             // Aether clears the old rate before .loading. Seed the new video

@@ -285,6 +285,9 @@ class PlaybackManager implements AudioOwnable {
   int _playbackSessionToken = 0;
   // Unlike the request token, this survives stream and player rebuilds.
   int _subtitleDelaySessionId = 0;
+  // null until the first eligible open. Default (false) leaves the backend
+  // in charge, including after a manual adjustment and a track change.
+  bool? _itemUsesVideoDefault;
   double? _itemVideoSpeed;
   final _rateBeforeVideoDefault = Expando<double>();
 
@@ -4779,7 +4782,12 @@ class PlaybackManager implements AudioOwnable {
     final type = _libraryItemType(item);
     if (type != 'Movie' && type != 'Episode') return null;
     try {
-      return _itemVideoSpeed ??= initialVideoSpeedProvider?.call();
+      if (_itemUsesVideoDefault == null) {
+        final saved = initialVideoSpeedProvider?.call();
+        _itemUsesVideoDefault = saved != null;
+        _itemVideoSpeed ??= saved;
+      }
+      return _itemUsesVideoDefault == true ? _itemVideoSpeed : null;
     } catch (error) {
       _diagnosticLogger?.call('Reading initial video speed: $error');
       return null;
@@ -4793,6 +4801,7 @@ class PlaybackManager implements AudioOwnable {
     final previous = _rateBeforeVideoDefault[backend];
     if (previous == null) return;
     _rateBeforeVideoDefault[backend] = null;
+    _itemUsesVideoDefault = false;
     _itemVideoSpeed = null;
     state.setPlaybackSpeed(previous);
     unawaited(backend.setPlaybackSpeed(previous).catchError((Object error) {
@@ -4801,7 +4810,9 @@ class PlaybackManager implements AudioOwnable {
   }
 
   Future<void> setPlaybackSpeed(double speed) async {
-    if (!hasTransportInterceptor) _itemVideoSpeed = speed;
+    if (!hasTransportInterceptor && _itemUsesVideoDefault != false) {
+      _itemVideoSpeed = speed;
+    }
     await _backend?.setPlaybackSpeed(speed);
     state.setPlaybackSpeed(speed);
   }
@@ -6066,6 +6077,7 @@ class PlaybackManager implements AudioOwnable {
   }
 
   void _resetItemPlaybackSettings() {
+    _itemUsesVideoDefault = null;
     _itemVideoSpeed = null;
     _subtitleDelaySessionId++;
     _secondarySubtitleDelaySeconds = 0;

@@ -305,6 +305,26 @@ void main() {
     expect(backend.openedSpeeds, [2.0, 1.5, 1.0]);
   });
 
+  test('Default keeps the backend rate after a manual change and reload', () async {
+    manager.initialVideoSpeedProvider = () => null;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    await manager.changeAudioTrack(3);
+    await manager.setPlaybackSpeed(1.75);
+    await startPlayback();
+    expect(backend.openedSpeeds, [1.0, 1.5, 1.75]);
+  });
+
+  test('opting in during a movie changes only the next start', () async {
+    double? preferred;
+    manager.initialVideoSpeedProvider = () => preferred;
+    await startPlayback();
+    preferred = 2.0;
+    await manager.changeAudioTrack(3);
+    await startPlayback();
+    expect(backend.openedSpeeds, [1.0, 1.0, 2.0]);
+  });
+
   test('a speed change during audio acquisition wins on reload', () async {
     manager.initialVideoSpeedProvider = () => 2.0;
     await startPlayback();
