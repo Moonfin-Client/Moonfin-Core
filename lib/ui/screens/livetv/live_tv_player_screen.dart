@@ -30,6 +30,7 @@ import '../../../playback/media_kit_player_backend.dart';
 import '../../../playback/playback_info_sections.dart';
 import '../../../platform/pip_service.dart';
 import '../../../playback/media3_player_backend.dart';
+import '../../../playback/prismatic_backend.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/clock_format.dart';
@@ -51,6 +52,7 @@ import '../../widgets/live_tv/channel_carousel_overlay.dart';
 import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/live_tv_recording_dialog.dart';
 import '../../widgets/live_tv/live_tv_recording_icon.dart';
+import '../playback/hdr_overlay_capture.dart';
 import 'channel_tune_observer.dart';
 import 'live_tv_guide_screen.dart';
 import '../../screensaver/screensaver_controller.dart';
@@ -99,6 +101,22 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   HtmlVideoBackend? get _activeHtmlVideoBackend {
     final backend = _manager.backend;
     return backend is HtmlVideoBackend ? backend : null;
+  }
+
+  PrismaticBackend? get _activePrismaticBackend {
+    final backend = _manager.backend;
+    return backend is PrismaticBackend ? backend : null;
+  }
+
+  /// Rebuilds this screen when the engine's picture moves between its
+  /// texture and its own surface under the view.
+  final Listenable? _prismaticUnderlay =
+      GetIt.instance.isRegistered<PrismaticBackend>()
+      ? GetIt.instance<PrismaticBackend>().underlay
+      : null;
+
+  void _onPrismaticPictureMoved() {
+    if (mounted) setState(() {});
   }
 
   late int _currentIndex;
@@ -250,6 +268,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       for (final channel in widget.channels) channel.withSyncedUserData(),
     ];
     userDataSync.addListener(_onChannelUserDataChanged);
+    _prismaticUnderlay?.addListener(_onPrismaticPictureMoved);
     _screensaverController.setPlaybackActive(true);
     _screensaverPlayingSub = _state.playingStream.listen(
       _screensaverController.setPlaybackActive,
@@ -327,6 +346,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   @override
   void dispose() {
     userDataSync.removeListener(_onChannelUserDataChanged);
+    _prismaticUnderlay?.removeListener(_onPrismaticPictureMoved);
     _screensaverPlayingSub?.cancel();
     _screensaverController.setPlaybackActive(false);
     _carouselPrewarm?.dispose();
@@ -2169,7 +2189,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         _exitPlayback();
       },
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: (_activePrismaticBackend?.underlay.value ?? false)
+            ? Colors.transparent
+            : Colors.black,
         body: Focus(
           focusNode: _overlayFocus,
           autofocus: true,
@@ -2258,12 +2280,15 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   Widget _buildVideoChild() {
+    final prismaticBackend = _activePrismaticBackend;
+    if (prismaticBackend != null) {
+      return _buildPrismaticVideo(prismaticBackend);
+    }
     if (PlatformDetection.isApple || PlatformDetection.isAppleTV) {
       return const AetherVideoView();
     }
 
-    // Live TV never plays on the engine, so Media3 takes it even while the
-    // engine is current.
+    // Media3 draws it when the engine is picked but isn't the one playing.
     if (_activeMedia3Backend != null ||
         (_activeMediaKitBackend == null && Media3PlayerBackend.plays(_prefs))) {
       return const Media3VideoView(fill: Colors.black);
@@ -2300,6 +2325,25 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       fill: Colors.black,
       pauseUponEnteringBackgroundMode: false,
       subtitleViewConfiguration: _buildSubtitleConfig(),
+    );
+  }
+
+  /// The guide moves the video, so a surface under the view follows it every
+  /// frame.
+  Widget _buildPrismaticVideo(PrismaticBackend backend) {
+    if (!backend.underlay.value) {
+      return ColoredBox(
+        color: Colors.black,
+        child: backend.buildView(fit: BoxFit.contain),
+      );
+    }
+    backend.underFit = BoxFit.contain;
+    final pixelRatio = View.of(context).devicePixelRatio;
+    return HdrVideoGeometry(
+      onGeometry: (rect) =>
+          backend.placeUnder(rect, by: this, pixelRatio: pixelRatio),
+      onDetached: () => backend.placeUnder(null, by: this),
+      followsPosition: true,
     );
   }
 
