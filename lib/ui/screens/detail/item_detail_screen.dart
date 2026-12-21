@@ -1049,6 +1049,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         onSelectedMediaSourceChanged: a.onSelectedMediaSourceChanged,
         onBackdropItemFocused: a.onBackdropItemFocused,
         autoPlay: a.autoPlay,
+        onToggleNavbar: a.onToggleNavbar,
       ),
       DetailScreen.modern => ModernDetailContent(
         viewModel: a.viewModel,
@@ -1091,6 +1092,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         onBackdropItemFocused: a.onBackdropItemFocused,
         autoPlay: a.autoPlay,
         onPlayFromChapter: a.onPlayFromChapter,
+        onToggleNavbar: a.onToggleNavbar,
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
       ),
@@ -1162,6 +1164,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         initialFocusNode: a.initialFocusNode,
         onSelectedMediaSourceChanged: a.onSelectedMediaSourceChanged,
         autoPlay: a.autoPlay,
+        onToggleNavbar: a.onToggleNavbar,
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
         onPlayFromChapter: a.onPlayFromChapter,

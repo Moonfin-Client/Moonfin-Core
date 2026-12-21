@@ -46,6 +46,7 @@ class NouveauDetailContent extends StatefulWidget {
   final void Function(Duration position)? onPlayFromChapter;
   final bool actionsExpanded;
   final ValueChanged<bool> onActionsExpandedChanged;
+  final ValueChanged<bool>? onToggleNavbar;
 
   const NouveauDetailContent({
     super.key,
@@ -60,6 +61,7 @@ class NouveauDetailContent extends StatefulWidget {
     this.onPlayFromChapter,
     required this.actionsExpanded,
     required this.onActionsExpandedChanged,
+    this.onToggleNavbar,
   });
 
   @override
@@ -113,6 +115,8 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   int _outerRevealRequest = 0;
 
   bool _personHeroParentFocusInProgress = false;
+
+  bool _showNavbarState = true;
 
   // Read once per build, so the focus chain walks what was last drawn.
   late DetailSectionVisibility _visibility = DetailSectionVisibility.of(
@@ -703,6 +707,23 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
 
     NavigationLayout.focusDetailsPlayButtonNotifier.value =
         widget.initialFocusNode;
+
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!mounted) return;
+    if (PlatformDetection.isTV) return;
+
+    // hide navbar if applicable
+    final scrolledDown = _scrollController.offset > 50.0;
+    if (scrolledDown && _showNavbarState) {
+      _showNavbarState = false;
+      widget.onToggleNavbar?.call(false);
+    } else if (!scrolledDown && !_showNavbarState) {
+      _showNavbarState = true;
+      widget.onToggleNavbar?.call(true);
+    }
   }
 
   void _onViewModelChanged() {
