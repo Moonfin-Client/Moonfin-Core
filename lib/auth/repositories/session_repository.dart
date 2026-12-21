@@ -294,7 +294,6 @@ class SessionRepository {
     required bool validateToken,
   }) async {
     if (serverId != _activeServerId || userId != _activeUserId) {
-      _remoteQueueGeneration++;
       await _stopPlaybackForSessionChange();
     }
     _setState(SessionState.switching);
@@ -1051,7 +1050,6 @@ class SessionRepository {
 
   Future<void> _destroyCurrentSession({required bool tokenKnownInvalid}) async {
     _forgetUnrememberedPinOfActive();
-    _remoteQueueGeneration++;
     await _stopPlaybackForSessionChange();
     _remoteVolumeGeneration++;
     _remoteNavigationGeneration++;
@@ -1247,7 +1245,6 @@ class SessionRepository {
         if (!GetIt.instance.isRegistered<PlaybackManager>()) return;
         // Like a remote Stop, it outdates any PlayNow still on its way.
         _remoteNavigationGeneration++;
-        _remoteQueueGeneration++;
         await GetIt.instance<PlaybackManager>().endSessionByServer(
           sessionId,
           reason == null
@@ -1446,7 +1443,6 @@ class SessionRepository {
 
   final _remoteKeys = GamepadKeySynthesizer.remote();
   int _remoteNavigationGeneration = 0;
-  int _remoteQueueGeneration = 0;
 
   Future<void> _navigateRemote(String command, GamepadNavKey key) async {
     final backend = GetIt.instance<PlaybackManager>().backend;
@@ -1524,10 +1520,8 @@ class SessionRepository {
     final generation = queuesOnly
         ? _remoteNavigationGeneration
         : ++_remoteNavigationGeneration;
-    final queueGeneration = _remoteQueueGeneration;
 
-    const playlistPageSize = 200;
-    final loadedSlots = await Future.wait(
+    final loaded = await Future.wait(
       message.itemIds.map((itemId) async {
         try {
           final itemData = await client.itemsApi.getItem(itemId);
@@ -1536,101 +1530,30 @@ class SessionRepository {
             serverId: serverId,
             rawData: itemData,
           );
-          if (item.type == 'Playlist') {
-            final collected = <AggregatedItem>[];
-            var pageStart = 0;
-            while (true) {
-              Map<String, dynamic> playlistData;
-              try {
-                playlistData = await client.itemsApi.getPlaylistItems(
-                  itemId,
-                  startIndex: pageStart,
-                  limit: playlistPageSize,
-                );
-              } catch (e, st) {
-                _logger.w(
-                  'Failed to load playlist $itemId page at offset $pageStart',
-                  error: e,
-                  stackTrace: st,
-                );
-                break;
-              }
-              final rawChildren = (playlistData['Items'] as List?) ?? const [];
-              final totalCount =
-                  (playlistData['TotalRecordCount'] as num?)?.toInt();
-              for (final raw in rawChildren.whereType<Map>()) {
-                final map = raw.cast<String, dynamic>();
-                final childId = map['Id']?.toString() ?? '';
-                if (childId.isEmpty) continue;
-                final child = AggregatedItem(
-                  id: childId,
-                  serverId: serverId,
-                  rawData: map,
-                );
-                if (!MediaStreamResolver.isNonPlayableContainer(child)) {
-                  collected.add(child);
-                }
-              }
-              pageStart += rawChildren.length;
-              if (rawChildren.isEmpty ||
-                  rawChildren.length < playlistPageSize ||
-                  (totalCount != null && pageStart >= totalCount)) {
-                break;
-              }
-            }
-            return collected;
-          }
           if (MediaStreamResolver.isNonPlayableContainer(item)) {
-            return const <AggregatedItem>[];
+            _logger.w(
+              'Skipping non-playable remote play item $itemId (type: ${item.type})',
+            );
+            return null;
           }
-          return <AggregatedItem>[item];
-        } catch (e, st) {
-          _logger.w(
-            'Failed to load remote play item $itemId',
-            error: e,
-            stackTrace: st,
-          );
-          return const <AggregatedItem>[];
+          return item;
+        } catch (_) {
+          return null;
         }
       }),
     );
-
-    if (_activeServerId != serverId ||
-        queueGeneration != _remoteQueueGeneration ||
-        (!queuesOnly && generation != _remoteNavigationGeneration)) {
-      return;
-    }
-
-    final items = <AggregatedItem>[];
-    int? translatedStartIndex;
-    final requestedStart = message.startIndex.clamp(0, loadedSlots.length - 1);
-    final selectedSlotMatched = loadedSlots[requestedStart].isNotEmpty;
-    for (var i = 0; i < loadedSlots.length; i++) {
-      final slot = loadedSlots[i];
-      if (translatedStartIndex == null && i >= requestedStart && slot.isNotEmpty) {
-        translatedStartIndex = items.length;
-      }
-      items.addAll(slot);
-    }
+    final items = loaded.whereType<AggregatedItem>().toList(growable: false);
 
     if (items.isEmpty) {
       return;
     }
 
-    final startIndex =
-        (translatedStartIndex ?? 0).clamp(0, items.length - 1).toInt();
+    final startIndex = message.startIndex.clamp(0, items.length - 1).toInt();
     final manager = GetIt.instance<PlaybackManager>();
 
     switch (command) {
       case 'playnow':
-        await _playRemoteItems(
-          manager,
-          items,
-          startIndex,
-          message,
-          generation,
-          applyItemOptions: selectedSlotMatched,
-        );
+        await _playRemoteItems(manager, items, startIndex, message, generation);
         break;
       case 'playnext':
         for (final item in items.reversed) {
@@ -1642,14 +1565,7 @@ class SessionRepository {
         manager.queueService.addItems(items);
         break;
       default:
-        await _playRemoteItems(
-          manager,
-          items,
-          startIndex,
-          message,
-          generation,
-          applyItemOptions: selectedSlotMatched,
-        );
+        await _playRemoteItems(manager, items, startIndex, message, generation);
         break;
     }
   }
@@ -1661,9 +1577,8 @@ class SessionRepository {
     List<AggregatedItem> items,
     int startIndex,
     PlayMessage message,
-    int generation, {
-    bool applyItemOptions = true,
-  }) async {
+    int generation,
+  ) async {
     if (generation != _remoteNavigationGeneration) return;
     _remoteSearch?.close();
     final item = items[startIndex];
@@ -1678,13 +1593,11 @@ class SessionRepository {
     await manager.playItems(
       items,
       startIndex: startIndex,
-      startPosition: applyItemOptions
-          ? (_durationFromTicks(message.startPositionTicks) ?? Duration.zero)
-          : Duration.zero,
-      audioStreamIndex: applyItemOptions ? message.audioStreamIndex : null,
-      subtitleStreamIndex:
-          applyItemOptions ? message.subtitleStreamIndex : null,
-      mediaSourceId: applyItemOptions ? message.mediaSourceId : null,
+      startPosition:
+          _durationFromTicks(message.startPositionTicks) ?? Duration.zero,
+      audioStreamIndex: message.audioStreamIndex,
+      subtitleStreamIndex: message.subtitleStreamIndex,
+      mediaSourceId: message.mediaSourceId,
       enableDirectPlay: allowDirect,
       enableDirectStream: allowDirect,
       enableTranscoding: !isLiveTv || !allowDirect,
@@ -1813,7 +1726,6 @@ class SessionRepository {
     // Stop outdates any PlayNow still on its way, even one that left Live TV
     // for the page under it and has not opened its player yet.
     final generation = ++_remoteNavigationGeneration;
-    _remoteQueueGeneration++;
     if (!_remoteStopPlayerRoutes.contains(_remoteRoutePath)) {
       await manager.stop(userInitiated: false);
       return;
