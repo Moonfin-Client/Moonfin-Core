@@ -932,52 +932,42 @@ final class AirPlayControllerTests: XCTestCase {
         )
     }
 
-    private func makeTestVideoURL(durationSeconds: Int = 10) throws -> URL {
+    // 10 s of black 64x64 H.264 at 2 fps, every frame a keyframe so seeks land
+    // where asked. Encoded ahead of time: the encoder can stall on CI simulators.
+    private static let testVideoBase64 = """
+        AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAALqbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAJxAAAQAAAQAA
+        AAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA
+        Ajl0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAJxAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAA
+        AAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAACcQAAAAAAABAAAAAAGxbWRpYQAAACBtZGhk
+        AAAAAAAAAAAAAAAAAABAAAACgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABXG1p
+        bmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAARxzdGJsAAAAuHN0c2QA
+        AAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABDExhdmMgbGlieDI2NAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArcQmwEQAAAAwBAAAADAQPEieABAAVozgOSyAAAABBwYXNwAAAA
+        AQAAAAEAAAAUYnRydAAAAAAAAAGwAAAAAAAAABhzdHRzAAAAAAAAAAEAAAAUAAAgAAAAABxzdHNjAAAAAAAAAAEAAAABAAAAFAAA
+        AAEAAAAUc3RzegAAAAAAAAAbAAAAFAAAABRzdGNvAAAAAAAAAAEAAAMaAAAAPXVkdGEAAAA1bWV0YQAAAAAAAAAhaGRscgAAAAAA
+        AAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAIaWxzdAAAAAhmcmVlAAACJG1kYXQAAAAXZYiEBLyYoAAjPycnJ1111111111114AAAAAX
+        ZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddd
+        deAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ111
+        1111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAAL
+        b8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiE
+        B7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AA
+        AAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddd
+        dddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeA=
+        """
+
+    private func makeTestVideoURL() throws -> URL {
+        let data = try XCTUnwrap(
+            Data(base64Encoded: Self.testVideoBase64, options: .ignoreUnknownCharacters)
+        )
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("airplay-resume-\(UUID().uuidString).mp4")
-        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
-        let settings: [String: Any] = [
-            AVVideoCodecKey: AVVideoCodecType.h264,
-            AVVideoWidthKey: 64,
-            AVVideoHeightKey: 64,
-            // Every frame a keyframe, so default-tolerance seeks land where asked.
-            AVVideoCompressionPropertiesKey: [AVVideoMaxKeyFrameIntervalKey: 1],
-        ]
-        let input = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
-        let adaptor = AVAssetWriterInputPixelBufferAdaptor(
-            assetWriterInput: input,
-            sourcePixelBufferAttributes: [
-                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32ARGB,
-                kCVPixelBufferWidthKey as String: 64,
-                kCVPixelBufferHeightKey as String: 64,
-            ]
-        )
-        writer.add(input)
-        XCTAssertTrue(writer.startWriting())
-        writer.startSession(atSourceTime: .zero)
-
-        let totalFrames = durationSeconds * 2
-        for frame in 0..<totalFrames {
-            waitUntil(timeout: 30) { input.isReadyForMoreMediaData || writer.status != .writing }
-            guard writer.status == .writing else { break }
-            var pixelBuffer: CVPixelBuffer?
-            CVPixelBufferCreate(
-                kCFAllocatorDefault, 64, 64, kCVPixelFormatType_32ARGB, nil, &pixelBuffer
-            )
-            let pts = CMTime(value: CMTimeValue(frame), timescale: 2)
-            adaptor.append(pixelBuffer!, withPresentationTime: pts)
-        }
-        input.markAsFinished()
-        var finished = false
-        writer.finishWriting { DispatchQueue.main.async { finished = true } }
-        XCTAssertTrue(waitUntil(timeout: 60) { finished }, "Asset writer never finished")
-        XCTAssertEqual(writer.status, .completed, "\(String(describing: writer.error))")
+        try data.write(to: url)
         addTeardownBlock { try? FileManager.default.removeItem(at: url) }
         return url
     }
 
     func testPresentPlayerForAirPlaySeeksToResumePositionWithoutDoubleCounting() throws {
-        let videoURL = try makeTestVideoURL(durationSeconds: 10)
+        let videoURL = try makeTestVideoURL()
         let (_, hostVC) = try makeHostWindow()
 
         let controller = AirPlayController()
@@ -992,10 +982,15 @@ final class AirPlayControllerTests: XCTestCase {
 
         // Wait until playback advances past 6.0s so the 1s periodic time observer
         // has fired at least once after the initial seek to 5.0s.
+        var firstPosition: Double?
         waitUntil(timeout: 30) {
             let current = controller.avPlayer?.currentTime().seconds ?? 0
+            if firstPosition == nil, current > 0 { firstPosition = current }
             return current >= 6.0 && controller.latestPositionTicks >= 60_000_000
         }
+
+        // Playing from the start would reach 6s too, so check where it began.
+        XCTAssertGreaterThanOrEqual(firstPosition ?? -1, 4.5, "Expected playback to begin at ~5s")
 
         let currentSeconds = controller.avPlayer?.currentTime().seconds ?? -1
         XCTAssertGreaterThanOrEqual(currentSeconds, 6.0, "Expected AVPlayer to seek to ~5s and play past 6s, got \(currentSeconds)")
@@ -1043,7 +1038,7 @@ final class AirPlayControllerTests: XCTestCase {
     }
 
     func testPresentPlayerForAirPlayWithTimelineOffsetReportsMediaTimelineAndSeeksRelative() throws {
-        let videoURL = try makeTestVideoURL(durationSeconds: 10)
+        let videoURL = try makeTestVideoURL()
         let (_, hostVC) = try makeHostWindow()
 
         let controller = AirPlayController()
