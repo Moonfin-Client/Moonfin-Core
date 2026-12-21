@@ -583,7 +583,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     }
 
     if (PlatformDetection.isTV) return;
-    final scrolledDown = _scrollController.offset > 50.0;
+    final scrolledDown = _scrollController.offset > 24.0;
     if (scrolledDown && _showNavbarState) {
       _showNavbarState = false;
       widget.onToggleNavbar?.call(false);

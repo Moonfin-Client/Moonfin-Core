@@ -716,7 +716,7 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
     if (PlatformDetection.isTV) return;
 
     // hide navbar if applicable
-    final scrolledDown = _scrollController.offset > 50.0;
+    final scrolledDown = _scrollController.offset > 24.0;
     if (scrolledDown && _showNavbarState) {
       _showNavbarState = false;
       widget.onToggleNavbar?.call(false);
