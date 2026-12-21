@@ -253,4 +253,19 @@ void main() {
     await manager.nextInQueue();
     expect(backend.subtitleSessions.last, isNot(next));
   });
+
+  test('a background stop comes back paused only when asked to', () async {
+    await startPlayback();
+    // Leaving the app pauses it, which isn't the viewer's choice.
+    await manager.pause();
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true);
+    expect(backend.autoPlayValues.last, isTrue);
+    expect(manager.viewerPaused, isFalse);
+
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true, autoPlay: false);
+    expect(backend.autoPlayValues.last, isFalse);
+    expect(manager.viewerPaused, isTrue);
+  });
 }

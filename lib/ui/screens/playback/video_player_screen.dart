@@ -96,7 +96,6 @@ import '../../widgets/playback/still_watching_dialog.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
 import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
-import '../../../playback/appletv_background_exit.dart';
 import '../../../playback/paused_background_exit.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
@@ -187,7 +186,7 @@ class VideoPlayerScreen extends StatefulWidget {
 class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     with WidgetsBindingObserver, WindowListener, ImmersiveSystemUi, HingeAware {
   /// How long away counts as having moved on rather than stepped out.
-  static const _staleSuspendExit = Duration(minutes: 30);
+  static const _staleSuspendExit = PlaybackLifecycleHandler.staleAfter;
   static const _temporarySpeed = 2.0;
   static const _tvTemporarySpeedHoldDelay = Duration(milliseconds: 420);
   static const _heldSeekStartDelay = Duration(milliseconds: 350);
@@ -420,20 +419,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   DateTime? _userLeftAppAt;
   bool _videoNeedsReattachAfterScreenOff = false;
   Timer? _tvBackgroundExitTimer;
-  bool get _hasActiveBackgroundKeeper =>
-      _isInPiP ||
-      _castService.activeKind != null ||
-      _syncPlayManager?.state.enabled == true ||
-      _watchParty?.controlsPlayback == true;
-
   late final _pausedBackgroundExit = PausedBackgroundExit(
     // A cast, a party or picture in picture still needs the player.
-    mayClose: () => _state.isPaused && !_hasActiveBackgroundKeeper,
+    mayClose: () =>
+        _state.isPaused &&
+        !_isInPiP &&
+        _castService.activeKind == null &&
+        _syncPlayManager?.state.enabled != true &&
+        _watchParty?.controlsPlayback != true,
     close: () => unawaited(_exitPlayback()),
-  );
-  late final _appleTvBackgroundExit = AppleTvBackgroundExit(
-    mayClose: () => !_isStopping && !_hasActiveBackgroundKeeper,
-    close: () => unawaited(_closeInBackground()),
   );
   Timer? _tvTemporarySpeedHoldTimer;
   DateTime? _suppressBackNavigationUntil;
@@ -442,6 +436,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   StreamSubscription<bool>? _screenLockSub;
   StreamSubscription<bool>? _screensaverPlayingSub;
   StreamSubscription<void>? _completedSub;
+  StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
   bool _isRestoringPosition = false;
   DateTime? _suppressSeekPromptsUntil;
@@ -1019,6 +1014,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (!mounted || _isStopping) return;
       unawaited(_exitPlayback());
     });
+    _staleReturnSub = _lifecycleHandler.staleReturnStream.listen((_) {
+      if (!mounted || _isStopping) return;
+      unawaited(_exitPlayback());
+    });
     _finishedItemStopSub = _manager.finishedItemStopStream.listen(
       _markCurrentItemPlayedForOutroSkip,
     );
@@ -1289,6 +1288,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _aetherRemoteCommandSub?.cancel();
     _screenLockSub?.cancel();
     _completedSub?.cancel();
+    _staleReturnSub?.cancel();
     _endedByServerSub?.cancel();
     _tvBackgroundExitTimer?.cancel();
     _pausedBackgroundExit.dispose();
@@ -1598,9 +1598,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (PlatformDetection.isIOS) {
       _pausedBackgroundExit.onLifecycleChanged(lifecycleState);
     }
-    if (PlatformDetection.isAppleTV) {
-      _appleTvBackgroundExit.onLifecycleChanged(lifecycleState);
-    }
     if (lifecycleState != AppLifecycleState.resumed) {
       _cancelTemporarySpeed();
       _endHeldSeek();
@@ -1616,9 +1613,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         if (PlatformDetection.isAndroid && !PlatformDetection.isTV) {
           return;
         }
-        if (PlatformDetection.isAppleTV) {
-          return;
-        }
         if (PlatformDetection.isTV) {
           if (_isTvLifecycleExitSuppressed()) return;
           if (_didHandleBackgroundSuspend) return;
@@ -1629,7 +1623,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             _userLeftApp = false;
             _userLeftAppAt = DateTime.now();
           }
-          if (_state.isPlaying && _activeMedia3Backend == null) {
+          // Apple TV comes back to the player ([PlaybackLifecycleHandler]).
+          if (_state.isPlaying &&
+              _activeMedia3Backend == null &&
+              !PlatformDetection.isAppleTV) {
             _scheduleTvBackgroundExit();
           }
           return;
@@ -2942,18 +2939,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       // stays, and from now on it follows the OSD visibility.
       setState(() {});
     });
-  }
-
-  /// Stops playback and pops the player route when Apple TV enters the
-  /// background, without waiting on orientation unlocks or a foreground frame.
-  Future<void> _closeInBackground() async {
-    if (_isStopping) return;
-    _isStopping = true;
-    _cancelTemporarySpeed();
-    await _manager.stop(userInitiated: false);
-    if (!mounted) return;
-    _dismissTopOverlayRouteIfAny();
-    _popPlayerRoute();
   }
 
   /// [finished] is for leaving by skipping the rest of the item: the stop
