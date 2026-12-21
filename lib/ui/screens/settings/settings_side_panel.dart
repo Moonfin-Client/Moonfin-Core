@@ -997,6 +997,14 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       bottom: false,
       child: Padding(padding: padding, child: child),
     );
+    final panes = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: list),
+        const SizedBox(width: 16),
+        Expanded(child: _buildPreviewPane(context)),
+      ],
+    );
     final head = [
       sideSafe(const EdgeInsets.fromLTRB(16, 4, 16, 8), search),
       if (_categories.length > 1)
@@ -1035,17 +1043,24 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                 ...head,
                 if (twoPane)
                   Expanded(
-                    child: sideSafe(
-                      const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: list),
-                          const SizedBox(width: 16),
-                          Expanded(child: _buildPreviewPane(context)),
-                        ],
-                      ),
-                    ),
+                    child: PlatformDetection.isTV
+                        ? sideSafe(
+                            const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                            panes,
+                          )
+                        : ScrollGutter(
+                            left: MediaQuery.paddingOf(context).left + 16,
+                            right: 0,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                0,
+                                12,
+                                MediaQuery.paddingOf(context).right + 16,
+                                16,
+                              ),
+                              child: panes,
+                            ),
+                          ),
                   )
                 else ...[
                   if (!searching && category.preview)

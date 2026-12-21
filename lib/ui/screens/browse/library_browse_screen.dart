@@ -2070,11 +2070,19 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         }
         final actualCellWidth = actualImageHeight * ar;
         final childAspectRatio = actualCellHeight / actualCellWidth;
+        final gridPadding = withSafeSides(
+          context,
+          EdgeInsets.fromLTRB(
+            horizPadding, vertPadding, horizPadding, bottomPadding,
+          ),
+        );
         _gridGeometry = (
           perLine: rowCount,
           lineExtent: actualCellWidth,
           lineSpacing: spacing,
-          leadingPad: horizPadding,
+          leadingPad: Directionality.of(context) == TextDirection.rtl
+              ? gridPadding.right
+              : gridPadding.left,
         );
 
         return Listener(
@@ -2097,12 +2105,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             ),
             slivers: [
               SliverPadding(
-                padding: withSafeSides(
-                  context,
-                  EdgeInsets.fromLTRB(
-                    horizPadding, vertPadding, horizPadding, bottomPadding,
-                  ),
-                ),
+                padding: gridPadding,
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: rowCount,

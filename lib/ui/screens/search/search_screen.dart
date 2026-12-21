@@ -990,8 +990,8 @@ class _SearchScreenState extends State<SearchScreen>
         showBackButton: true,
         pinTopToolbar: true,
         child: SafeArea(
-          left: false,
-          right: false,
+          left: PlatformDetection.isTV,
+          right: PlatformDetection.isTV,
           child: Column(
             children: [
               const SizedBox(height: 30),
@@ -1130,9 +1130,10 @@ class _SearchScreenState extends State<SearchScreen>
         return const SizedBox.shrink();
       case SearchState.loading:
         if (_vm.results.isEmpty) {
-          return const SkeletonLibraryGrid(
-            aspectRatio: 2 / 3,
-            itemCount: 18,
+          return const SafeArea(
+            top: false,
+            bottom: false,
+            child: SkeletonLibraryGrid(aspectRatio: 2 / 3, itemCount: 18),
           );
         }
         return _buildResults();
@@ -1142,18 +1143,26 @@ class _SearchScreenState extends State<SearchScreen>
               !_hasGames &&
               !_hasSmart &&
               _pendingSources.isNotEmpty:
-        return Center(child: _buildStillSearching());
+        return SafeArea(
+          top: false,
+          bottom: false,
+          child: Center(child: _buildStillSearching()),
+        );
       case SearchState.ready
           when _vm.results.isEmpty &&
               _vm.seerrResults.isEmpty &&
               !_hasGames &&
               !_hasSmart:
-        return Center(
-          child: Text(
-            AppLocalizations.of(context).noResultsForQuery(_vm.query),
-            style: TextStyle(
-              color: AppColorScheme.onSurface.withAlpha(179),
-              fontSize: 16,
+        return SafeArea(
+          top: false,
+          bottom: false,
+          child: Center(
+            child: Text(
+              AppLocalizations.of(context).noResultsForQuery(_vm.query),
+              style: TextStyle(
+                color: AppColorScheme.onSurface.withAlpha(179),
+                fontSize: 16,
+              ),
             ),
           ),
         );
@@ -1161,10 +1170,14 @@ class _SearchScreenState extends State<SearchScreen>
         return _buildResults();
       case SearchState.error:
         final l10n = AppLocalizations.of(context);
-        return Center(
-          child: Text(
-            l10n.searchFailedError(describeError(_vm.error!, l10n)),
-            style: const TextStyle(color: Colors.redAccent),
+        return SafeArea(
+          top: false,
+          bottom: false,
+          child: Center(
+            child: Text(
+              l10n.searchFailedError(describeError(_vm.error!, l10n)),
+              style: const TextStyle(color: Colors.redAccent),
+            ),
           ),
         );
     }

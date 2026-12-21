@@ -212,8 +212,8 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          left: false,
-          right: false,
+          left: PlatformDetection.isTV,
+          right: PlatformDetection.isTV,
           child: ScrollGutter.safeArea(
             context,
             child: Column(

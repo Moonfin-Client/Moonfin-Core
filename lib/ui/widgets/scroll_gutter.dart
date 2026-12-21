@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../util/platform_detection.dart';
 
 /// Lays [child] out [left] and [right] in from its sides, and passes touches
-/// in those gutters to the child's nearest edge so a drag there still scrolls.
+/// in those gutters to the child's nearest edge so a drag there still scrolls
+/// while a tap there does nothing.
 class ScrollGutter extends StatelessWidget {
   const ScrollGutter({
     super.key,
@@ -81,6 +83,9 @@ class _GutterHitArea extends SingleChildRenderObjectWidget {
 class _RenderGutterHitArea extends RenderShiftedBox {
   _RenderGutterHitArea(this._left, this._right) : super(null);
 
+  final _longPress = LongPressGestureRecognizer()..onLongPress = () {};
+  final _tap = TapGestureRecognizer()..onTap = () {};
+
   double _left;
   set left(double value) {
     if (value == _left) return;
@@ -106,16 +111,38 @@ class _RenderGutterHitArea extends RenderShiftedBox {
   }
 
   @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      size.contains(position) && hitTestChildren(result, position: position);
+
+  @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final child = this.child;
     if (child == null || child.size.width <= 0) return false;
     final offset = (child.parentData! as BoxParentData).offset;
     final x = position.dx.clamp(offset.dx, offset.dx + child.size.width - 1);
-    return result.addWithPaintOffset(
+    final inGutter = x != position.dx;
+    // Ahead of the child's entries, so a tap or long press here goes nowhere.
+    if (inGutter) result.add(BoxHitTestEntry(this, position));
+    final hit = result.addWithPaintOffset(
       offset: offset,
       position: Offset(x, position.dy),
       hitTest: (result, transformed) =>
           child.hitTest(result, position: transformed),
     );
+    return hit || inGutter;
+  }
+
+  @override
+  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
+    if (event is! PointerDownEvent) return;
+    _longPress.addPointer(event);
+    _tap.addPointer(event);
+  }
+
+  @override
+  void dispose() {
+    _longPress.dispose();
+    _tap.dispose();
+    super.dispose();
   }
 }
