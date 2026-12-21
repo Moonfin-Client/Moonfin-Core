@@ -761,7 +761,11 @@ class _PremiereSectionState extends State<_PremiereSection> {
         decoration: BoxDecoration(color: fill, borderRadius: radius),
         foregroundDecoration: BoxDecoration(
           borderRadius: radius,
-          border: Border.all(color: border, width: 2),
+          border: Border.all(
+            color: border,
+            width: 2,
+            strokeAlign: BorderSide.strokeAlignOutside,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
