@@ -29,6 +29,7 @@ import '../../widgets/live_tv/recording_owner_line.dart';
 import '../../widgets/live_tv/series_recording_dialog.dart';
 import '../../widgets/live_tv/shared_recording_warning.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/playback/native_player_picture.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/key_event_utils.dart';
@@ -1033,14 +1034,17 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       return body;
     }
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        left: !PlatformDetection.isAppleTV,
-        top: !PlatformDetection.isAppleTV,
-        right: !PlatformDetection.isAppleTV,
-        bottom: !PlatformDetection.isAppleTV,
-        child: body,
+    return EngineUnderBuilder(
+      owner: widget.appleTvTextureId,
+      builder: (engineUnder) => Scaffold(
+        backgroundColor: engineUnder ? Colors.transparent : Colors.black,
+        body: SafeArea(
+          left: !PlatformDetection.isAppleTV,
+          top: !PlatformDetection.isAppleTV,
+          right: !PlatformDetection.isAppleTV,
+          bottom: !PlatformDetection.isAppleTV,
+          child: body,
+        ),
       ),
     );
   }

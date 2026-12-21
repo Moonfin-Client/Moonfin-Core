@@ -11,6 +11,8 @@ import 'package:playback_core/playback_core.dart';
 
 import '../../../playback/media_kit_player_backend.dart';
 import '../../../playback/media3_player_backend.dart';
+import '../../../playback/prismatic_backend.dart';
+import '../../screens/playback/hdr_overlay_capture.dart';
 import '../aether_video_view.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
@@ -146,6 +148,10 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
         : widget.channelNumber == null || widget.channelNumber!.isEmpty
             ? widget.channelName
             : '${widget.channelNumber}  ${widget.channelName}';
+    final texture = widget.appleTvTextureId;
+    final clear =
+        widget.transparentPreview ||
+        (texture != null && texture.value == null && _engineUnder != null);
 
     return Focus(
       focusNode: _effectiveFocusNode,
@@ -156,7 +162,7 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
           decoration: BoxDecoration(
-            color: widget.transparentPreview
+            color: clear
                 ? Colors.transparent
                 : Colors.white.withValues(alpha: _focused ? 0.18 : 0.10),
             borderRadius: AppRadius.circular(12),
@@ -259,7 +265,7 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
         valueListenable: listenable,
         builder: (context, textureId, _) {
           if (textureId == null) {
-            return _buildImageFallback();
+            return _buildEngineUnder(listenable) ?? _buildImageFallback();
           }
           return FittedBox(
             fit: BoxFit.cover,
@@ -311,6 +317,33 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
       fit: BoxFit.cover,
       fill: Colors.black,
       pauseUponEnteringBackgroundMode: false,
+    );
+  }
+
+  /// The Prismatic Engine while it draws under the Flutter view, which leaves
+  /// the native player no frames to hand this box.
+  PrismaticBackend? get _engineUnder {
+    final engine = _manager.backend;
+    return engine is PrismaticBackend && engine.underlay.value ? engine : null;
+  }
+
+  /// Puts that engine under this box, in [owner]'s name so the guide can tell,
+  /// and lets it go once the guide closes.
+  Widget? _buildEngineUnder(Object owner) {
+    final engine = _engineUnder;
+    if (engine == null) return null;
+    final pixelRatio = View.of(context).devicePixelRatio;
+    final route = ModalRoute.of(context);
+    return HdrVideoGeometry(
+      followsPosition: true,
+      // The player takes the picture back as the guide closes, while this box
+      // can still move for a few frames.
+      onGeometry: (rect) {
+        if (route?.isActive ?? true) {
+          engine.placeUnder(rect, by: owner, pixelRatio: pixelRatio);
+        }
+      },
+      onDetached: () => engine.placeUnder(null, by: owner),
     );
   }
 

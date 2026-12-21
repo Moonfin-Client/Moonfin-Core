@@ -20,26 +20,26 @@ class NativePlayerPicture extends StatelessWidget {
   );
 }
 
-/// Builds a native player screen, told whether the Prismatic Engine's video is
-/// drawn under it for [player], so the screen can leave its background clear.
+/// Builds a screen, told whether the Prismatic Engine's video is drawn under
+/// it for [owner], so the screen can leave its background clear.
 class EngineUnderBuilder extends StatelessWidget {
   const EngineUnderBuilder({
     super.key,
-    required this.player,
+    required this.owner,
     required this.builder,
   });
 
-  final Object? player;
+  final Object? owner;
   final Widget Function(bool engineUnder) builder;
 
   @override
   Widget build(BuildContext context) {
-    if (player == null || !GetIt.instance.isRegistered<PrismaticBackend>()) {
+    if (owner == null || !GetIt.instance.isRegistered<PrismaticBackend>()) {
       return builder(false);
     }
     return ValueListenableBuilder<Object?>(
       valueListenable: GetIt.instance<PrismaticBackend>().underShownBy,
-      builder: (context, shownBy, _) => builder(identical(shownBy, player)),
+      builder: (context, shownBy, _) => builder(identical(shownBy, owner)),
     );
   }
 }

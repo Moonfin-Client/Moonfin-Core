@@ -2524,7 +2524,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   @override
   Widget build(BuildContext context) =>
-      EngineUnderBuilder(player: _backend, builder: _buildScreen);
+      EngineUnderBuilder(owner: _backend, builder: _buildScreen);
 
   Widget _buildScreen(bool engineUnder) {
     final texture = _castTexture;
