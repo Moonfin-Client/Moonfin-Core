@@ -14281,5 +14281,39 @@
                 "type": "String"
             }
         }
+    },
+    "timesUpResumesToday": "Możesz korzystać ponownie dzisiaj o {time}.",
+    "@timesUpResumesToday": {
+        "description": "When access returns, on the Time's up screen, for a time later today",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesTomorrow": "Możesz korzystać ponownie jutro o {time}.",
+    "@timesUpResumesTomorrow": {
+        "description": "When access returns, on the Time's up screen, for a time tomorrow",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesOn": "Możesz korzystać ponownie {day} o {time}.",
+    "@timesUpResumesOn": {
+        "description": "When access returns, on the Time's up screen, for a time on a later day",
+        "placeholders": {
+            "day": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "loginForbidden": "Aktualnie nie można zalogować się na to konto. Możliwe że jest po za dozwolonymi godzinami, zablokowane lub wyłączone. Proszę spróbować ponownie później albo zapytać administratora.",
+    "@loginForbidden": {
+        "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
     }
 }
