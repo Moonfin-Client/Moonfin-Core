@@ -2376,7 +2376,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "S{season} E{episode}",
+    "seasonEpisodeLabel": "S{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -3329,7 +3329,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Visa bibliotek i verktygsfältet",
+    "showLibrariesInButton": "Visa bibliotek knapp",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
@@ -6611,7 +6611,7 @@
     "settingsOpenGroupsSubtitle": "Starta en tittargrupp eller gå med i en som redan är igång",
     "settingsSyncplayEnabled": "Titta tillsammans",
     "settingsSyncplayEnabledSubtitle": "Titta tillsammans med vänner på servern med synkroniserad uppspelning",
-    "settingsSyncplayButton": "Knappen Titta tillsammans",
+    "settingsSyncplayButton": "Visa knappen för Watch Parties",
     "settingsSyncplayButtonSubtitle": "Visa knappen Titta tillsammans i navigeringsfältet",
     "settingsSyncplayAdvancedCorrection": "Avancerad korrigering",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Fördröjningar och extra tidsförskjutning",
@@ -8869,7 +8869,7 @@
     "transcodeVideoResolutionNotSupported": "Videoupplösningen stöds inte av den här enheten.",
     "transcodeVideoBitDepthNotSupported": "Videons bitdjup stöds inte.",
     "transcodeVideoFramerateNotSupported": "Videons bildfrekvens stöds inte.",
-    "transcodeContainerBitrateExceedsLimit": "Filens bithastighet överskrider spelarens streaminggräns.",
+    "transcodeContainerBitrateExceedsLimit": "Filens bithastighet överskrider strömningsgränsen.",
     "transcodeVideoBitrateExceedsLimit": "Videons bithastighet överskrider streaminggränsen.",
     "transcodeAudioBitrateExceedsLimit": "Ljudets bithastighet överskrider streaminggränsen.",
     "transcodeAudioChannelsNotSupported": "Antalet ljudkanaler stöds inte.",
@@ -10143,7 +10143,7 @@
     "@downloadingSubtitle": {
         "description": "Shown while a chosen subtitle is downloaded and the server is picking it up"
     },
-    "downloadScopeTitle": "Vad vill du ladda ner?",
+    "downloadScopeTitle": "Vad du vill ladda ner",
     "@downloadScopeTitle": {
         "description": "Title of the sheet asking whether to download all or only unwatched items"
     },
@@ -14232,7 +14232,7 @@
     "@watchPartyReplyHaha": {
         "description": "TV quick reply in a watch party chat"
     },
-    "watchPartyReplyNoWay": "Aldrig i livet!",
+    "watchPartyReplyNoWay": "Icke då",
     "@watchPartyReplyNoWay": {
         "description": "TV quick reply in a watch party chat"
     },
@@ -15370,7 +15370,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "Tips: Höj ”Högsta bithastighet vid strömning” i uppspelningsinställningarna för att tillåta direktströmning.",
+    "transcodeBitrateHint": "Tips: Öka \"Max streamingbitrate\" i uppspelningsinställningarna för att tillåta direktsaming.",
     "transcodeResolutionHint": "Tips: Höj ”Högsta upplösning” i uppspelningsinställningarna för att tillåta direktströmning.",
     "transcodeVideoRangeNotSupported": "Dynamiskt omfång för video (t.ex. Dolby Vision/HDR) stöds inte av denna skärm.",
     "transcodeDolbyVisionProfile7ElDisabled": "Direktuppspelning av förbättringslagret i Dolby Vision-profil 7 är inaktiverad.",
@@ -17604,7 +17604,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Samma avsnitt (S{season}E{episode})",
+    "recordPromptSameEpisode": "Samma avsnitt (S{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {

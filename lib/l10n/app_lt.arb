@@ -5328,7 +5328,7 @@
     "adminTrickplaySaved": "Trickplay nustatymai išsaugoti",
     "adminTrickplayLoadFailed": "Nepavyko įkelti Trickplay nustatymų",
     "adminEnableHardwareAcceleration": "Įjungti aparatinės spartinimą",
-    "adminEnableKeyFrameExtraction": "Įjungti tik raktinių kadrų išskyrimą",
+    "adminEnableKeyFrameExtraction": "Įjungti tik pagrindinių kadrų išgavimą",
     "adminKeyFrameSubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminScanBehavior": "Nuskaitymo elgsena",
     "adminProcessPriority": "Proceso prioritetas",
@@ -5920,7 +5920,7 @@
     "adminStreamingBitrateLimitHint": "Palikite tuščią arba 0 neribotam",
     "adminTrickplayHwAccel": "Įjungti aparatinės spartinimą",
     "adminTrickplayHwEncoding": "Įjungti aparatinį kodavimą",
-    "adminTrickplayKeyFrameOnly": "Įjungti tik raktinių kadrų išskyrimą",
+    "adminTrickplayKeyFrameOnly": "Įjungti tik pagrindinių kadrų išgavimą",
     "adminTrickplayKeyFrameOnlySubtitle": "Greitesnis, bet mažesnis tikslumas",
     "adminTrickplayNonBlocking": "Neblokuojantis",
     "adminTrickplayBlocking": "Blokavimas",
@@ -7255,9 +7255,9 @@
             }
         }
     },
-    "cbrExtractionPluginUnavailable": "CBR ištraukimo papildinio šioje platformoje nėra.",
+    "cbrExtractionPluginUnavailable": "CBR išgavimo papildinio šioje platformoje nėra.",
     "failedToExtractCbrArchive": "Nepavyko išskleisti .cbr archyvo.",
-    "cb7ExtractionUnavailable": "CB7 ištraukimas šioje platformoje negalimas.",
+    "cb7ExtractionUnavailable": "CB7 išgavimas šioje platformoje negalimas.",
     "cb7ExtractionPluginUnavailable": "CB7 ištraukimo įskiepis nepasiekiamas šioje platformoje.",
     "loadingShuffle": "Įkeliamas maišymas...",
     "libraryShuffleLabel": "BIBLIOTEKOS MAIŠYMAS",
@@ -8453,7 +8453,7 @@
     "adminNetworkingPublishedUris": "Paskelbti serverio URI",
     "adminNetworkingPublishedUriHint": "Susiekite potinklį ar adresą su paskelbtu URL, pvz. all=https://example.com",
     "adminPlaybackThrottleDelay": "Ribojimo delsa (sekundėmis)",
-    "adminPlaybackEnableSubtitleExtraction": "Leisti subtitrų išskyrimą atkūrimo metu",
+    "adminPlaybackEnableSubtitleExtraction": "Leisti subtitrų išgavimą atkūrimo metu",
     "adminGeneralEnableSlowResponse": "Įjungti įspėjimus apie lėtą atsaką",
     "adminGeneralQuickConnect": "Įjungti greitąjį prisijungimą",
     "adminGeneralSectionServer": "Serveris",
@@ -13401,5 +13401,108 @@
     "minimalistEpisodeDetailsSubtitle": "Rodyti kiekvieno epizodo aprašą, trukmę ir eigą Minimalist stiliaus epizodų kortelėse.",
     "@minimalistEpisodeDetailsSubtitle": {
         "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
-    }
+    },
+    "seerrNotifyNewMediaTitle": "Pridėta nauja medija",
+    "@seerrNotifyNewMediaTitle": {
+        "description": "Title for the toggle that notifies about anything newly added to the server library, not just requested media"
+    },
+    "calendarSettingsBadgesSubtitle": "Žymėti premjeras, finalus ir naujus sezonus",
+    "@calendarSettingsBadgesSubtitle": {
+        "description": "Subtitle of the Premiere and finale tags calendar setting"
+    },
+    "subtitleSyncStillRunning": "Serveris vis dar sinchronizuojamas. Naujas sinchronizavimas pasimatys, kai subtitrai bus įkelti kitą kartą.",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "siloPlaybackUpdateRequired": "Šiam Silo serveriui leisti reikalinga naujesnė Moonfin versija.",
+    "@siloPlaybackUpdateRequired": {
+        "description": "Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses"
+    },
+    "siloAppUpdateRequired": "Šiam Silo serveriui reikalinga naujesnė Moonfin versija. Atnaujinkite Moonfin, kad galėtumėte juo naudotis.",
+    "@siloAppUpdateRequired": {
+        "description": "Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)"
+    },
+    "afterHoursNewRank": "Naujas #{rank} lentelėje",
+    "@afterHoursNewRank": {
+        "description": "Shown when a finished arcade run places in the top 3, with its place",
+        "placeholders": {
+            "rank": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickSomethingNew": "Kažkas naujo",
+    "@shufflePickSomethingNew": {
+        "description": "Help me pick shuffle: answer and chip for titles not watched yet"
+    },
+    "shufflePickStartNew": "Pradėti ką nors naujo",
+    "@shufflePickStartNew": {
+        "description": "Help me pick shuffle: answer for shows not started yet"
+    },
+    "seerrNotifyNewMediaSubtitle": "Bet kas naujo, įtraukto į serverio biblioteką",
+    "@seerrNotifyNewMediaSubtitle": {
+        "description": "Subtitle for the new media notifications toggle"
+    },
+    "siloSectionSeasonalHalloweenAnimated": "Animuotas Helovinas",
+    "@siloSectionSeasonalHalloweenAnimated": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "avatarPickerTitle": "Pasirinkite avatarą",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerAnimals": "Gyvūnai",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "detailSectionCastSubtitle": "Taip pat kolekcijų puslapiuose",
+    "@detailSectionCastSubtitle": {
+        "description": "Subtitle for the cast section switch"
+    },
+    "detailSectionMoreLikeThisSubtitle": "Taip pat panašūs albumai ir atlikėjai",
+    "@detailSectionMoreLikeThisSubtitle": {
+        "description": "Subtitle for the More Like This section switch"
+    },
+    "recordPromptAlsoRecordLater": "Taip pat įrašyti būsimą rodymą, kad būtų gautas pilnas įrašas?",
+    "@recordPromptAlsoRecordLater": {
+        "description": "Record prompt question when a future showing is shown below it"
+    },
+    "recordPromptSearchLater": "Taip pat automatiškai įrašyti būsimą rodymą, kai tik toks bus rastas, kad įrašas būtų pilnas?",
+    "@recordPromptSearchLater": {
+        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+    },
+    "watchPartyNeedsMoonbaseHint": "Paprašykite serverio administratoriaus įdiegti Moonbase papildinį. Jellyfin platformoje SyncPlay veikia ir be jo.",
+    "@watchPartyNeedsMoonbaseHint": {
+        "description": "Body under the Watch Parties need Moonbase title"
+    },
+    "avatarPickerUse": "Naudoti šį avatarą",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerKeepCurrent": "Palikti dabartinį paveikslėlį",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "avatarPickerYourPicture": "Jūsų paveikslėlis dabar",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerUpdated": "Profilio paveikslėlis atnaujintas",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "profilePictureFailed": "Nepavyko atnaujinti profilio paveikslėlio",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "setupMoonbaseHint": "Nemokamas serverio papildinys, atrakinantis daugiau Moonfin galimybių",
+    "@setupMoonbaseHint": {
+        "description": "Line under the Moonbase row on the last setup wizard step"
+    },
+    "actionButtonsOnScreenAuto": "Auto (temos numatyta)",
+    "@actionButtonsOnScreenAuto": {
+        "description": "Option showing theme default number of action buttons"
+    },
+    "settingsAudioPassthroughModeAuto": "Auto (pagal aptikto įrenginio palaikymą)",
+    "adminTranscodingFontExtraction": "Leisti šrifto išgavimą atkūrimo metu"
 }
