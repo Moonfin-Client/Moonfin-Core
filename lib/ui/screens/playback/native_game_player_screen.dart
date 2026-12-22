@@ -502,6 +502,14 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
   }
 
+  /// A fatal error while the game was still starting had no texture, so
+  /// [_setFatalError] left the session to whoever was starting it.
+  Future<bool> _stoppedByFatalError() async {
+    if (!mounted || _error == null) return false;
+    await _player.stop();
+    return true;
+  }
+
   void _showTransientMessage(String message) {
     if (!mounted) return;
     showGamePlaybackMessage(context, message);
@@ -1171,7 +1179,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       // Last check before starting the one-per-process native session: if the
       // screen was unmounted while settings were loading, starting it now
       // would leave a session running with nothing left to tear it down.
-      if (!mounted) return;
+      // After a fatal error nothing may start behind the error screen.
+      if (!mounted || _error != null) return;
       final info = await _player.load(
         core: coreId,
         corePath: corePath,
@@ -1186,6 +1195,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         await _player.stop();
         return;
       }
+      if (await _stoppedByFatalError()) return;
       _aspect = info.aspect > 0 ? info.aspect : 4 / 3;
       _controllers = await _player.controllerCount();
       _notifiedNavigationOnly = false;
@@ -1202,6 +1212,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         });
       }
 
+      if (await _stoppedByFatalError()) return;
       await _player.start();
       if (!widget.startFresh) {
         final save = await loadGameStateWithMigration(
@@ -1213,6 +1224,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           await _player.loadState(Uint8List.fromList(save));
         }
       }
+      if (await _stoppedByFatalError()) return;
       if (mounted) setState(() => _textureId = info.textureId);
     } catch (e) {
       _releaseGameplayArtworkBlock();
