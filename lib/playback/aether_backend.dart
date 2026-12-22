@@ -717,6 +717,12 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   }
 
   @override
+  Future<void> setSubtitleClearance(
+    double share, {
+    double aspectRatio = 16 / 9,
+  }) => _invoke<void>('setSubtitleClearance', {'share': share});
+
+  @override
   Future<void> setSubtitleRendererMode(SubtitleRendererMode mode) async {
     // The native overlay is the only subtitle renderer on this backend.
   }

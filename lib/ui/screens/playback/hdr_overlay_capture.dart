@@ -200,7 +200,7 @@ class _HdrOverlayCaptureState extends State<HdrOverlayCapture>
 
 /// Where [context]'s box is, in physical pixels relative to the top-level
 /// window's client area. Null before its first layout.
-Rect? _physicalRect(BuildContext context) {
+Rect? physicalRect(BuildContext context) {
   final box = context.findRenderObject() as RenderBox?;
   if (box == null || !box.hasSize) return null;
   // The size is measured in the tree's own points, so it takes the ratio
@@ -279,7 +279,7 @@ class _HdrVideoGeometryState extends State<HdrVideoGeometry> {
       return;
     }
 
-    final rect = _physicalRect(context);
+    final rect = physicalRect(context);
     if (rect == null) return;
     // Re-report the rect when coming back from hidden, since the claim that
     // shows the window again rides on it.
@@ -373,7 +373,7 @@ class _HdrTextureGeometryState extends State<HdrTextureGeometry> {
   Rect? _last;
 
   void _report() {
-    final rect = _physicalRect(context);
+    final rect = physicalRect(context);
     if (rect == null || rect == _last) return;
     _last = rect;
     widget.onGeometry(rect);

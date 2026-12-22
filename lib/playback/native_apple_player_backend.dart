@@ -196,6 +196,7 @@ class NativeApplePlayerBackend
     // The engine's last picture would stay up in picture in picture.
     if (_hosted != null) unawaited(_iosPip?.enableAutoPiP(false));
     _hosted?.placeUnder(null, by: this);
+    unawaited(_hosted?.setSubtitleClearance(0));
     _hosted = null;
   }
 
@@ -294,6 +295,13 @@ class NativeApplePlayerBackend
         if (window != null) unawaited(engine.seekTo(window.edge));
       case 'volume':
         unawaited(engine.setVolume(_toDouble(request['volume'])));
+      case 'subtitleClearance':
+        unawaited(
+          engine.setSubtitleClearance(
+            _toDouble(request['share']),
+            aspectRatio: _toDouble(request['aspectRatio']),
+          ),
+        );
     }
   }
 
@@ -1264,6 +1272,13 @@ class NativeApplePlayerBackend
       ...await subtitleFontPaths(fontFamily),
     });
   }
+
+  // The native screen asks for this itself, over the event channel.
+  @override
+  Future<void> setSubtitleClearance(
+    double share, {
+    double aspectRatio = 16 / 9,
+  }) async {}
 
   @override
   Future<void> setSubtitleRendererMode(SubtitleRendererMode mode) async {

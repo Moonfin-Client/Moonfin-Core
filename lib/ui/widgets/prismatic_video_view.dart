@@ -31,13 +31,13 @@ class PrismaticVideoView extends StatelessWidget {
     valueListenable: engine.underlay,
     builder: (context, under, _) {
       final fit = this.fit;
+      if (fit != null) engine.underFit = fit;
       if (!under) {
         return ColoredBox(
           color: Colors.black,
           child: engine.buildView(fit: fit ?? BoxFit.contain),
         );
       }
-      if (fit != null) engine.underFit = fit;
       final pixelRatio = View.of(context).devicePixelRatio;
       final route = ModalRoute.of(context);
       return HdrVideoGeometry(

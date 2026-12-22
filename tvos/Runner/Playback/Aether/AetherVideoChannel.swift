@@ -175,6 +175,8 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
                 shadowBlur: (args["shadowBlur"] as? NSNumber)?.doubleValue,
                 fontPath: args["fontPath"] as? String,
                 boldFontPath: args["boldFontPath"] as? String)
+        case "setSubtitleClearance":
+            player.setSubtitleClearance((args["share"] as? NSNumber)?.doubleValue ?? 0)
         case "setAllowUntrustedTls":
             EngineTLS.serverTrustEvaluator = EngineTrustPolicy.evaluator(from: args)
         case "setClientCertificates":

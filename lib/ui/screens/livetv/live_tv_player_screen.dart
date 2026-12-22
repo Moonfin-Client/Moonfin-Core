@@ -47,6 +47,7 @@ import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/aether_video_view.dart';
 import '../../widgets/prismatic_video_view.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
+import '../../widgets/playback/subtitle_lift.dart';
 import '../../widgets/player_volume_control.dart';
 import '../../widgets/track_selector_dialog.dart';
 import '../../widgets/live_tv/channel_carousel_overlay.dart';
@@ -215,6 +216,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   late final _captions = LiveCaptions(_manager);
   StreamSubscription<void>? _tracksChangedSub;
 
+  final _bottomOverlayKey = GlobalKey();
   final _overlayFocus = FocusNode();
   final _tvPlayPauseFocus = FocusNode(debugLabel: 'LiveTvPlayPause');
   final _tvChannelsFocus = FocusNode(debugLabel: 'LiveTvChannels');
@@ -2234,6 +2236,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                     ),
                     _buildTopOverlay(),
                     _buildBottomOverlay(),
+                    SubtitleLift(
+                      backend: _manager.backend,
+                      controls: _bottomOverlayKey,
+                    ),
                   ],
                   if (_channelFailed &&
                       !_isGuidePickerOpen &&
@@ -2587,6 +2593,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       left: 0,
       right: 0,
       child: Container(
+        key: _bottomOverlayKey,
         padding: EdgeInsets.only(
           bottom: padding.bottom + AppSpacing.spaceSm,
           left: AppSpacing.spaceLg,

@@ -28,6 +28,7 @@ import 'media_kit_player_backend.dart';
 import 'mpv_letterbox_crop.dart';
 import 'playback_network_stats.dart';
 import 'secondary_subtitle_position.dart';
+import 'subtitle_clearance.dart';
 import 'subtitle_fonts.dart';
 
 /// The Prismatic Engine backend, for video that plays directly, from a local
@@ -207,6 +208,7 @@ class PrismaticBackend
     if (fit == _underFit) return;
     _underFit = fit;
     unawaited(_placeUnder());
+    _writeSubtitleClearance();
   }
 
   Future<void> _placeUnder() async {
@@ -564,6 +566,7 @@ class PrismaticBackend
     engine.setNightMode(_prefs.get(UserPreferences.audioNightMode));
     engine.setPassthrough(_passthrough);
     _writeSubtitleStyles(engine);
+    _writeSubtitleClearance();
     await setSecondarySubtitle(
       embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
       url: payload['secondarySubtitleUrl'] as String?,
@@ -1182,6 +1185,32 @@ class PrismaticBackend
     engine.setSubtitleStyle(_secondSubtitleStyle(), second: true);
   }
 
+  /// How much of the player its controls cover, kept because every new video
+  /// starts at zero.
+  ({double share, double aspectRatio}) _clearance = (share: 0, aspectRatio: 1);
+
+  @override
+  Future<void> setSubtitleClearance(
+    double share, {
+    double aspectRatio = 16 / 9,
+  }) async {
+    _clearance = (share: share, aspectRatio: aspectRatio);
+    _writeSubtitleClearance();
+  }
+
+  void _writeSubtitleClearance() {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return;
+    engine.setSubtitleClearance(
+      pictureSubtitleClearance(
+        _clearance.share,
+        playerAspectRatio: _clearance.aspectRatio,
+        pictureAspectRatio: _pictureSize.aspectRatio,
+        fit: _underFit,
+      ),
+    );
+  }
+
   @override
   int? get activeSubtitleTrackIndex => null;
 
@@ -1511,6 +1540,7 @@ class PrismaticBackend
     if (texture.value != null) texture.value = _nextTexture;
     final engine = _controller;
     if (engine != null && engine.isOpen) _writeCrop(engine);
+    _writeSubtitleClearance();
   }
 
   /// The crop the open video has.

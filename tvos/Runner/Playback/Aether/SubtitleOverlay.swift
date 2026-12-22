@@ -227,11 +227,10 @@ final class SubtitleOverlay: PlatformView {
         return canvas.isEmpty ? bounds : canvas
     }
 
-    /// Keep the user font size and native 40 to 100 position value until layout, when the
-    /// view size is known. Font size scales with view height. The user text offset is
-    /// handled separately using picture height.
+    /// Keep the user font size until layout, when the view size is known. It scales
+    /// with view height. The user text offset is handled separately using picture
+    /// height.
     private var subtitleUserFontSize: CGFloat = 24
-    private var subtitlePositionBase = 100
     // The authored cue's vertical position remains the baseline. This offset
     // moves top cues down and bottom cues up, never middle cues.
     private var authoredVerticalOffset: CGFloat = 0
@@ -273,25 +272,27 @@ final class SubtitleOverlay: PlatformView {
         subtitleStrokeEnabled ? max(2 * canvasScale, 1) * subtitleStrokeScale : 0
     }
 
-    /// Keep the 40 to 100 position scale for the temporary lift above playback controls
-    /// and for bitmap fallback. The user's text offset uses a fraction of the picture
-    /// height.
-    private var positionScaleBottomOffset: CGFloat {
-        canvasHeight * 0.5 * CGFloat(100 - subtitlePositionBase) / 60.0
+    /// The share of the height that controls cover at the bottom. They never pull
+    /// a subtitle down from a higher position the user already chose.
+    var clearance: CGFloat = 0 {
+        didSet {
+            for overlay in extraTextOverlays { overlay.clearance = clearance }
+            requestLayout()
+        }
+    }
+
+    /// Where the controls begin.
+    private var clearFloor: CGFloat { bounds.height * (1 - clearance) }
+
+    /// The share of the ASS canvas that the controls cover.
+    var assClearance: CGFloat {
+        let canvas = assCanvas
+        guard canvas.height > 0 else { return 0 }
+        return max(0, (canvas.maxY - clearFloor) / canvas.height)
     }
 
     private var textBottomOffset: CGFloat {
-        let authoredOffset = videoBox.height * authoredVerticalOffset
-        let normalPosition =
-            100 - Int((Double(authoredVerticalOffset) * 60).rounded())
-        // Only the temporary OSD raise adds clearance. Normal playback must
-        // use the exact authored offset, including letterboxed/portrait layouts.
-        guard subtitlePositionBase < normalPosition else {
-            return authoredOffset
-        }
-        // Playback controls impose a minimum clearance, but they must never pull a
-        // subtitle down from a higher position the user already chose.
-        return max(authoredOffset, positionScaleBottomOffset)
+        max(videoBox.height * authoredVerticalOffset, bounds.height * clearance)
     }
 
     /// A bitmap cue that arrives without a canvas rect has nothing tying it to
@@ -299,7 +300,7 @@ final class SubtitleOverlay: PlatformView {
     /// The margin stays absolute rather than scaling with height, since those
     /// cues already sit correctly on a phone.
     private var bitmapBottomOffset: CGFloat {
-        40 + positionScaleBottomOffset
+        max(40 + canvasHeight * 0.5 * authoredVerticalOffset, bounds.height * clearance)
     }
 
     override init(frame: CGRect) {
@@ -554,7 +555,7 @@ final class SubtitleOverlay: PlatformView {
         if let boldFontPath { subtitleBoldFontPath = boldFontPath }
         if let verticalOffset {
             authoredVerticalOffset = CGFloat(min(max(verticalOffset, 0), 1))
-            setSubtitlePosition(basePosition: 100 - Int((verticalOffset * 60).rounded()))
+            requestLayout()
         }
         if !activeTextEvents.isEmpty {
             showText(activeTextEvents)
@@ -580,19 +581,7 @@ final class SubtitleOverlay: PlatformView {
         subtitleFontPath = primary.subtitleFontPath
         subtitleBoldFontPath = primary.subtitleBoldFontPath
         authoredVerticalOffset = primary.authoredVerticalOffset
-        subtitlePositionBase = primary.subtitlePositionBase
         if !activeTextEvents.isEmpty { showText(activeTextEvents) }
-    }
-
-    /// Sets the native 40 to 100 position scale used for the temporary controls lift and
-    /// bitmap fallback. A value of 100 adds no bottom offset. Visible controls use
-    /// min(base, 70).
-    func setSubtitlePosition(basePosition: Int) {
-        subtitlePositionBase = min(max(basePosition, 40), 100)
-        for overlay in extraTextOverlays {
-            overlay.setSubtitlePosition(basePosition: subtitlePositionBase)
-        }
-        requestLayout()
     }
 
     // MARK: - Display
@@ -627,7 +616,7 @@ final class SubtitleOverlay: PlatformView {
     private func copyAppearance(to overlay: SubtitleOverlay) {
         overlay.delaySeconds = delaySeconds
         overlay.subtitleUserFontSize = subtitleUserFontSize
-        overlay.subtitlePositionBase = subtitlePositionBase
+        overlay.clearance = clearance
         overlay.authoredVerticalOffset = authoredVerticalOffset
         overlay.subtitleFontWeight = subtitleFontWeight
         overlay.subtitleTextColor = subtitleTextColor
@@ -974,7 +963,18 @@ final class SubtitleOverlay: PlatformView {
         }
     }
 
+    /// Where a picture goes. The ones in the lower half move up together when one
+    /// of them reaches under the controls.
     private func bitmapFrame(for event: SubtitleEvent) -> CGRect? {
+        guard var frame = authoredBitmapFrame(for: event) else { return nil }
+        guard clearance > 0, frame.midY > bounds.midY else { return frame }
+        let lowest = activeBitmapEvents.compactMap { authoredBitmapFrame(for: $0)?.maxY }.max()
+        let up = max(0, (lowest ?? frame.maxY) - clearFloor)
+        frame.origin.y = max(0, frame.minY - up)
+        return frame
+    }
+
+    private func authoredBitmapFrame(for event: SubtitleEvent) -> CGRect? {
         let box = videoBox
         if let rect = event.normalizedRect, let canvas = event.canvasSize,
             canvas.width > 0, canvas.height > 0

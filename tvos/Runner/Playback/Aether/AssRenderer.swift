@@ -62,6 +62,12 @@ final class AssRenderer {
         ass_set_frame_size(renderer, width, height)
     }
 
+    /// Raises lines that have no place of their own by this share of the frame.
+    func setClearance(_ share: Double) {
+        guard let renderer else { return }
+        ass_set_line_position(renderer, share * 100)
+    }
+
     func processEvent(_ assLine: String, startMs: Int64, durationMs: Int64) {
         guard let track else { return }
         assLine.withCString { ptr in

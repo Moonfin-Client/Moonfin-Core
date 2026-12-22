@@ -167,9 +167,9 @@ final class RunnerTests: XCTestCase {
                 f.secondary.applySecondaryStyle(from: f.primary, fontSize: nil, textColor: nil)
                 f.layout()
                 XCTAssertEqual(f.secondary.caption.frame.minY, original.minY - 36, accuracy: 0.1)
-                for (position, lift) in [(70, 100.0), (93, 36.0), (70, 100.0)] {
-                    f.primary.setSubtitlePosition(basePosition: position)
-                    f.secondary.setSubtitlePosition(basePosition: position)
+                for (clearance, lift) in [(0.25, 100.0), (0, 36.0), (0.25, 100.0)] {
+                    f.primary.clearance = clearance
+                    f.secondary.clearance = clearance
                     f.layout()
                     XCTAssertEqual(f.secondary.caption.frame.minY, original.minY - lift, accuracy: 0.1)
                 }
@@ -187,8 +187,8 @@ final class RunnerTests: XCTestCase {
             }
             if change == "offset" {
                 f.primary.clear()
-                for (position, bottom) in [(93, 364.0), (70, 300.0), (93, 364.0)] {
-                    f.secondary.setSubtitlePosition(basePosition: position)
+                for (clearance, bottom) in [(0, 364.0), (0.25, 300.0), (0, 364.0)] {
+                    f.secondary.clearance = clearance
                     f.layout()
                     XCTAssertEqual(f.secondary.caption.frame.maxY, bottom, accuracy: 0.1)
                 }
@@ -246,6 +246,25 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(resized.minY, original.minY - 22.5, accuracy: 0.1)
         f.tick(2)
         XCTAssertEqual(f.secondary.caption.frame, resized)
+    }
+
+    @MainActor
+    func testPicturesInTheLowerHalfMoveUpTogetherForTheControls() {
+        let f = OverlayPair(stacking: false)
+        let bitmap = image()
+        f.primary.show([0.1, 0.7, 0.85].map { y in
+            SubtitleEvent(startTime: 1, endTime: 3, text: nil, bitmap: bitmap,
+                bitmapWidth: 100, bitmapHeight: 40,
+                normalizedRect: CGRect(x: 0.25, y: y, width: 0.5, height: 0.1),
+                canvasSize: CGSize(width: 800, height: 400))
+        })
+        for (clearance, tops) in [(0, [40.0, 280, 340]), (0.25, [40, 200, 260]), (0, [40, 280, 340])] {
+            f.primary.clearance = clearance
+            f.layout()
+            for (frame, top) in zip(f.primary.images.map(\.frame).sorted { $0.minY < $1.minY }, tops) {
+                XCTAssertEqual(frame.minY, top, accuracy: 0.1)
+            }
+        }
     }
 
     @MainActor
@@ -417,8 +436,8 @@ final class RunnerTests: XCTestCase {
                 extra = f.primary.groups.first!
                 let restyledFont = extra.caption.attributedText!.attribute(.font, at: 0, effectiveRange: nil) as! UIFont
                 XCTAssertTrue(restyledFont.fontDescriptor.symbolicTraits.contains(.traitItalic))
-                for (position, lift) in [(70, 100.0), (98, 12.0)] {
-                    f.primary.setSubtitlePosition(basePosition: position)
+                for (clearance, lift) in [(0.25, 100.0), (0, 12.0)] {
+                    f.primary.clearance = clearance
                     f.layout()
                     XCTAssertEqual(f.primary.caption.frame.minY, topFrame.minY + 12, accuracy: 0.1)
                     XCTAssertEqual(extra.caption.frame.maxY, bottomFrame.maxY - lift, accuracy: 0.1)
@@ -481,16 +500,16 @@ final class RunnerTests: XCTestCase {
         f.primary.style(offset: 0.36)
         f.layout()
         let high = f.primary.caption.frame
-        f.primary.setSubtitlePosition(basePosition: 70)
+        f.primary.clearance = 0.25
         f.layout()
         XCTAssertEqual(f.primary.caption.frame, high)
 
         f.primary.style(offset: 0.20)
         f.layout()
-        let lower = f.primary.caption.frame
-        f.primary.setSubtitlePosition(basePosition: 70)
+        let raised = f.primary.caption.frame
+        f.primary.clearance = 0
         f.layout()
-        XCTAssertLessThan(f.primary.caption.frame.maxY, lower.maxY)
+        XCTAssertLessThan(raised.maxY, f.primary.caption.frame.maxY)
     }
 
     @MainActor

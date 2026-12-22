@@ -247,7 +247,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             playerVC?.hideSubtitleProgress(message: args["message"] as? String)
         case "configureSubtitleStyle":
             lastSubtitleStyle = args
-            applySubtitleStyle(args)
+            if let player { applySubtitleStyle(args, on: player) }
         case "setThemeConfig":
             lastThemeConfig = args
             playerVC?.applyThemeConfig(args)
@@ -382,15 +382,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         return true
     }
 
-    private func applySubtitleStyle(_ args: [String: Any]) {
-        guard let player = player else { return }
-        applySubtitleStyle(args, on: player, vc: playerVC)
-    }
-
-    private func applySubtitleStyle(
-        _ args: [String: Any], on player: AetherPlayerWrapper,
-        vc: NativeApplePlayerViewController?
-    ) {
+    private func applySubtitleStyle(_ args: [String: Any], on player: AetherPlayerWrapper) {
         player.applySubtitleStyle(
             textColor: (args["textColor"] as? NSNumber)?.intValue,
             backgroundColor: (args["backgroundColor"] as? NSNumber)?.intValue,
@@ -404,8 +396,6 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             shadowBlur: (args["shadowBlur"] as? NSNumber)?.doubleValue,
             fontPath: args["fontPath"] as? String,
             boldFontPath: args["boldFontPath"] as? String)
-        vc?.baseSubtitlePos = player.baseSubtitlePos
-        vc?.reapplySubtitleClearance()
     }
 
     /// With `engine` set the screen shows the Prismatic Engine that Dart plays,
@@ -471,7 +461,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             vc.applyUiMetadata(meta)
         }
         if let style = lastSubtitleStyle, let player {
-            applySubtitleStyle(style, on: player, vc: vc)
+            applySubtitleStyle(style, on: player)
         }
         if let theme = lastThemeConfig {
             vc.applyThemeConfig(theme)

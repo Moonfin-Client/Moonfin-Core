@@ -38,7 +38,9 @@ protocol NativePlayerSession: AnyObject {
     func seek(to seconds: TimeInterval)
     func seekToLiveEdge()
     func setZoomMode(_ mode: ZoomMode)
-    func setSubtitlePosition(_ pos: Int)
+    /// Keeps the subtitles out of the bottom `share` of the screen, from 0 to
+    /// 1, while the controls are up.
+    func setSubtitleClearance(_ share: Double)
     func setAudioDelay(_ interval: TimeInterval)
     func setSubtitleDelay(_ interval: TimeInterval)
     func setSecondarySubtitleDelay(_ seconds: Double)
@@ -100,6 +102,7 @@ final class PrismaticPlayer: NativePlayerSession {
     private let flutterView: () -> PlatformView?
     private var anchor: PictureAnchor?
     private var placed: CGRect?
+    private var clearance = 0.0
 
     init(
         nowPlaying: NowPlayingController?, send: @escaping ([String: Any]) -> Void,
@@ -177,6 +180,8 @@ final class PrismaticPlayer: NativePlayerSession {
             "event": "engine", "op": "place",
             "x": rect.minX, "y": rect.minY, "width": rect.width, "height": rect.height,
         ])
+        // The new shape changes how much of the picture the controls cover.
+        setSubtitleClearance(clearance)
     }
 
     func pause() {
@@ -209,8 +214,15 @@ final class PrismaticPlayer: NativePlayerSession {
     func setAudioDelay(_ interval: TimeInterval) { audioDelaySeconds = interval }
     func setSubtitleDelay(_ interval: TimeInterval) { subtitleDelaySeconds = interval }
     func setSecondarySubtitleDelay(_ seconds: Double) { secondaryDelayAdjustment = seconds }
-    // The engine's subtitles stay put while the controls show.
-    func setSubtitlePosition(_ pos: Int) {}
+
+    func setSubtitleClearance(_ share: Double) {
+        clearance = share
+        guard let placed, placed.height > 0 else { return }
+        send([
+            "event": "engine", "op": "subtitleClearance",
+            "share": share, "aspectRatio": placed.width / placed.height,
+        ])
+    }
 }
 
 /// A see-through view filling the screen's picture area, which reports each

@@ -77,6 +77,12 @@ class _Backend extends Fake implements PlayerBackend {
     double? shadowBlur,
     String? fontFamily,
   }) async {}
+
+  @override
+  Future<void> setSubtitleClearance(
+    double share, {
+    double aspectRatio = 16 / 9,
+  }) async {}
 }
 
 class _Manager extends PlaybackManager {

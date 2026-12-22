@@ -171,8 +171,6 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     private static let liveProbeBytes: Int64 = 8 * 1024 * 1024
     private static let liveProbeMicroseconds: Int64 = 10 * 1_000_000
 
-    private var baseSubtitlePosition: Int = 100
-
     // Track mapping: Dart speaks 1-based per-type ordinals while the engine
     // speaks TrackInfo.id, the FFmpeg stream index (synthetic 100000+ for
     // externals).
@@ -2476,6 +2474,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             assRenderer.setFrameSize(
                 width: Int32(canvas.width * scale),
                 height: Int32(canvas.height * scale))
+            assRenderer.setClearance(Double(subtitleOverlay.assClearance))
             switch assRenderer.render(atTimeMs: Int64((seconds * 1000).rounded())) {
             case .unchanged:
                 break
@@ -2513,19 +2512,18 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             fontPath: fontPath, boldFontPath: boldFontPath)
         secondarySubtitleOverlay.applySecondaryStyle(
             from: subtitleOverlay, fontSize: secondaryFontSize, textColor: secondaryTextColor)
-        if let verticalOffset {
-            baseSubtitlePosition = 100 - Int((verticalOffset * 60).rounded())
-        }
     }
 
-    /// mpv-style sub-pos (40…100). The OSD raise path passes min(base, 70)
-    /// while transport controls are visible.
-    func setSubtitlePosition(_ pos: Int) {
-        subtitleOverlay.setSubtitlePosition(basePosition: pos)
-        secondarySubtitleOverlay.setSubtitlePosition(basePosition: pos)
+    func setSubtitleClearance(_ share: Double) {
+        subtitleOverlay.clearance = CGFloat(share)
+        secondarySubtitleOverlay.clearance = CGFloat(share)
+        #if canImport(Libass)
+            // Nothing else draws a script again while it's paused.
+            if assConfiguredForTrackID != nil {
+                renderAss(atSeconds: extrapolatedAssSeconds())
+            }
+        #endif
     }
-
-    var baseSubtitlePos: Int { baseSubtitlePosition }
 
     func setSubtitleDelay(_ interval: TimeInterval) {
         subtitleOverlay.delaySeconds = interval

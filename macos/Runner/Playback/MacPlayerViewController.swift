@@ -16,9 +16,9 @@ final class NativeApplePlayerViewController: NSViewController {
     private var observers: [NSObjectProtocol] = []
     private var pendingShow: (() -> Void)?
 
-    var baseSubtitlePos = 92
     /// How much of the bottom the controls cover.
-    var barHeight: CGFloat = 0 { didSet { reapplySubtitleClearance() } }
+    var barHeight: CGFloat = 0 { didSet { updateSubtitleClearance() } }
+    private var subtitleClearance = 0.0
     private(set) var isMenuOpen = false
     /// The channel sets this while the app shows something of its own over the
     /// picture.
@@ -190,18 +190,25 @@ final class NativeApplePlayerViewController: NSViewController {
     }
 
     func controlsChanged() {
-        reapplySubtitleClearance()
+        updateSubtitleClearance()
         if !model.controlsShown, let surface = view as? MacPlayerSurface, surface.hasPointer {
             NSCursor.setHiddenUntilMouseMoves(true)
         }
     }
 
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        updateSubtitleClearance()
+    }
+
     /// Lifts the subtitles over the controls while they're up.
-    func reapplySubtitleClearance() {
+    private func updateSubtitleClearance() {
         guard isViewLoaded, view.bounds.height > 0 else { return }
-        let clear = Int(100 * (1 - (barHeight + 8) / view.bounds.height))
         let raised = model.controlsShown && model.hasStarted && barHeight > 0
-        player.setSubtitlePosition(raised ? min(baseSubtitlePos, clear) : baseSubtitlePos)
+        let share = raised ? (barHeight + 8) / view.bounds.height : 0
+        guard share != subtitleClearance else { return }
+        subtitleClearance = share
+        player.setSubtitleClearance(share)
     }
 
     /// Opens a menu over the button that asked, whose frame is in the view's

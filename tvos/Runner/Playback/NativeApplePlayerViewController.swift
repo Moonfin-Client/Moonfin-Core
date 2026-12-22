@@ -19,7 +19,6 @@ final class NativeApplePlayerViewController: UIViewController {
     private let player: any NativePlayerSession
     /// Everything the viewer does that Dart has to act on.
     var onEvent: (([String: Any]) -> Void)?
-    var baseSubtitlePos = 92
     private var didAttachSurface = false
     /// Set while the channel takes the player off screen for Flutter UI, so
     /// leaving the window doesn't stop playback or count as the user exiting.
@@ -35,6 +34,7 @@ final class NativeApplePlayerViewController: UIViewController {
     private weak var delayPanel: SubtitleDelayPanelViewController?
     private var audioDelayTimer: Timer?
     private var subtitlesRaised = false
+    private var subtitleClearance = 0.0
 
     private var skipForwardMs = 30000
     private var skipBackMs = 10000
@@ -230,13 +230,6 @@ final class NativeApplePlayerViewController: UIViewController {
         bottomInset + timelineHeight + 20 + controlSize + 16 + 20
     }
     private static let skipRestingInset: CGFloat = 120
-    /// The highest the subtitles sit while the controls are up, as a percent
-    /// of the height, so they clear the title and the dock.
-    #if os(iOS)
-    private static let subtitleRaisedPosition = 58
-    #else
-    private static let subtitleRaisedPosition = 62
-    #endif
     #if os(iOS)
     /// Set from Dart. Off, the transport sits in the middle of the picture the
     /// way the Flutter player draws it on a touch screen.
@@ -1347,6 +1340,7 @@ final class NativeApplePlayerViewController: UIViewController {
         layoutPicture()
         layoutGestureIndicators()
         #endif
+        updateSubtitleClearance()
     }
 
     func applyUiMetadata(_ args: [String: Any]) {
@@ -2824,15 +2818,26 @@ final class NativeApplePlayerViewController: UIViewController {
     }
 
     private func setSubtitlesRaised(_ raised: Bool) {
-        guard raised != subtitlesRaised else { return }
         subtitlesRaised = raised
-        reapplySubtitleClearance()
+        updateSubtitleClearance()
     }
 
-    /// An appearance change can reset the native position while the OSD is still visible.
-    func reapplySubtitleClearance() {
-        player.setSubtitlePosition(
-            subtitlesRaised ? min(baseSubtitlePos, Self.subtitleRaisedPosition) : baseSubtitlePos)
+    /// Lifts the subtitles over the title and the dock while they're up.
+    private func updateSubtitleClearance() {
+        #if os(iOS)
+        let picture = pictureView.frame
+        #else
+        let picture = view.bounds
+        #endif
+        var share = 0.0
+        if subtitlesRaised, picture.height > 0 {
+            osdContainer.layoutIfNeeded()
+            let top = osdContainer.frame.minY + min(titleBlock.frame.minY, dockGlass.frame.minY)
+            share = max(0, (picture.maxY - top + 20) / picture.height)
+        }
+        guard share != subtitleClearance else { return }
+        subtitleClearance = share
+        player.setSubtitleClearance(share)
     }
 
     /// The dim, the top bar, the bottom bar and, on iOS, the centered

@@ -97,6 +97,7 @@ import '../../widgets/playback/skip_segment_overlay.dart';
 import '../../widgets/playback/next_up_overlay.dart';
 import '../../widgets/playback/still_watching_dialog.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
+import '../../widgets/playback/subtitle_lift.dart';
 import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
@@ -4538,6 +4539,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               maintainFocusability: true,
                               child: Stack(
                                 children: [
+                                  if (!_subtitleDelayOpen)
+                                    SubtitleLift(
+                                      backend: _activeBackend,
+                                      controls: _bottomOverlayKey,
+                                      pictureBottomInset: _pictureBottomInset,
+                                    ),
                                   const Positioned.fill(
                                     child: IgnorePointer(
                                       child: ColoredBox(

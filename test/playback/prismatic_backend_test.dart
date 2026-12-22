@@ -231,6 +231,12 @@ class _FakeEngineApi implements EngineApi {
   void setSubtitleDelay(int media, int delayUs, {bool second = false}) =>
       second ? secondSubtitleDelayUs = delayUs : subtitleDelayUs = delayUs;
 
+  double subtitleClearance = 0;
+
+  @override
+  void setSubtitleClearance(int media, double share) =>
+      subtitleClearance = share;
+
   @override
   void setSubtitleStyle(
     int media,
@@ -987,6 +993,24 @@ void main() {
 
       await backend.setLetterboxCrop(null);
       expect(api.crop, isNull);
+    });
+
+    test('subtitles stay clear of the controls in every video and fit', () async {
+      final backend = await makeBackend(controller, cropsBars: false);
+      addTearDown(backend.dispose);
+      await backend.setSubtitleClearance(0.25, aspectRatio: 16 / 9);
+      await backend.play({'url': '/media/pulse.mp4'});
+      expect(api.subtitleClearance, 0.25);
+
+      // Bars take up an eighth of the height below a picture this wide.
+      const wide = LetterboxCropRect(w: 1920, h: 810, x: 0, y: 135);
+      await backend.setLetterboxCrop(wide);
+      expect(api.subtitleClearance, closeTo(1 / 6, 1e-6));
+      backend.underFit = BoxFit.cover;
+      expect(api.subtitleClearance, 0.25);
+
+      await backend.setSubtitleClearance(0);
+      expect(api.subtitleClearance, 0);
     });
 
     test('a surface that fails to open falls back to the texture', () async {

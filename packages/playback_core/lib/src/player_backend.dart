@@ -231,6 +231,15 @@ abstract class PlayerBackend {
     String? fontFamily,
   });
 
+  /// Keeps subtitles out of the bottom [share] of the player's height, from 0
+  /// to 1, while its controls are drawn there. Zero puts them back.
+  /// [aspectRatio] is the player's own shape, which can differ from the
+  /// picture's.
+  Future<void> setSubtitleClearance(
+    double share, {
+    double aspectRatio = 16 / 9,
+  }) async {}
+
   Future<void> setSubtitleRendererMode(SubtitleRendererMode mode);
 
   bool get supportsRuntimeTrackSelection;
