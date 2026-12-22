@@ -25,17 +25,17 @@ final bool _isApple = Platform.isMacOS || Platform.isIOS;
 // fields up to f_bavail, and each libc gets its own because the layouts
 // differ.
 
-/// glibc x86_64/aarch64 and Android bionic LP64, where every field is 64-bit.
-final class _StatVfs64 extends Struct {
-  @Uint64()
+/// glibc and Android's bionic, where every field is an unsigned long.
+final class _StatVfs extends Struct {
+  @UnsignedLong()
   external int fBsize;
-  @Uint64()
+  @UnsignedLong()
   external int fFrsize;
-  @Uint64()
+  @UnsignedLong()
   external int fBlocks;
-  @Uint64()
+  @UnsignedLong()
   external int fBfree;
-  @Uint64()
+  @UnsignedLong()
   external int fBavail;
 }
 
@@ -58,9 +58,6 @@ typedef _StatVfsNative = Int32 Function(Pointer<Utf8>, Pointer<Void>);
 typedef _StatVfsDart = int Function(Pointer<Utf8>, Pointer<Void>);
 
 int? _statvfsAvailableBytes(String path) {
-  // 32-bit ABIs lay the struct out differently again. Report unknown rather
-  // than read a guessed layout.
-  if (sizeOf<IntPtr>() != 8) return null;
   final libc = Platform.isAndroid
       ? DynamicLibrary.open('libc.so')
       : DynamicLibrary.process();
@@ -73,7 +70,7 @@ int? _statvfsAvailableBytes(String path) {
       final s = buf.cast<_StatVfsApple>().ref;
       return s.fBavail * s.fFrsize;
     }
-    final s = buf.cast<_StatVfs64>().ref;
+    final s = buf.cast<_StatVfs>().ref;
     return s.fBavail * s.fFrsize;
   } finally {
     calloc.free(buf);
