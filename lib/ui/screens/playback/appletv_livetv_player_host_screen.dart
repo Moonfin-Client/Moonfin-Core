@@ -778,7 +778,7 @@ class _AppleTvLiveTvPlayerHostScreenState
           ? channel.name
           : '${channel.number} ${channel.name}',
       program: _currentProgram?.name,
-      player: 'AetherEngine',
+      player: playerEngineName(_manager.backend, _prefs, resolution),
       device: _deviceLabel,
       audioRoute: playbackAudioRoute(resolution?.mediaSourceId),
     );

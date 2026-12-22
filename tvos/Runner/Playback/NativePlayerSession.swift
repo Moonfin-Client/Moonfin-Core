@@ -89,9 +89,9 @@ final class PrismaticPlayer: NativePlayerSession {
     private(set) var subtitleDelaySeconds: TimeInterval = 0
     private(set) var secondaryDelayAdjustment: Double = 0
     private(set) var userVolume: Float = 1
-    // The engine doesn't hand these to the screen, so its stats leave them out.
-    let rebufferCount = 0
-    let networkActivityBps: Int? = nil
+    private(set) var rebufferCount = 0
+    private(set) var networkActivityBps: Int?
+    // The engine doesn't hand this over, so the info panel leaves it out.
     let droppedFrameCount: Int? = nil
     let remoteNowPlaying: NowPlayingController?
     private(set) var videoView: PlatformView?
@@ -119,6 +119,8 @@ final class PrismaticPlayer: NativePlayerSession {
         bufferedPosition = seconds("bufferedMs")
         rate = (args["rate"] as? NSNumber)?.floatValue ?? rate
         isSubtitleLoading = (args["subtitleLoading"] as? Bool) ?? false
+        rebufferCount = (args["rebuffers"] as? NSNumber)?.intValue ?? 0
+        networkActivityBps = (args["networkActivityBps"] as? NSNumber)?.intValue
         let edge = seconds("liveEdgeMs")
         rewindRange = edge >= 60 ? 0...edge : nil
         state =

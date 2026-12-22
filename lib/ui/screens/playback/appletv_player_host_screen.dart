@@ -609,11 +609,14 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         sources?.where((s) => s['Id'] == res?.mediaSourceId).firstOrNull ??
         sources?.firstOrNull;
     int? qualityLimitMbps = manager.maxBitrateOverrideMbps;
+    String? player;
     try {
+      final prefs = GetIt.instance<UserPreferences>();
       qualityLimitMbps = userQualityLimitMbps(
         qualityLimitMbps,
-        GetIt.instance<UserPreferences>().get(UserPreferences.maxBitrate),
+        prefs.get(UserPreferences.maxBitrate),
       );
+      player = playerEngineName(manager.backend, prefs, res);
     } catch (_) {}
 
     return buildPlaybackInfoSections(
@@ -630,7 +633,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       offline: manager.isOfflinePlayback,
       transcodeForced: transcodeForcedBySettings(manager),
       qualityLimitMbps: qualityLimitMbps,
-      player: 'AetherEngine',
+      player: player,
       device: _deviceLabel,
       audioRoute: playbackAudioRoute(
         res?.mediaSourceId ?? mediaSource?['Id']?.toString(),

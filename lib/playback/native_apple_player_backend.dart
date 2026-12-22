@@ -212,6 +212,7 @@ class NativeApplePlayerBackend
     final failed =
         GetIt.instance<PlaybackManager>().bringupState.phase ==
         PlaybackBringupPhase.failed;
+    final stats = engine.networkStats;
     unawaited(
       _invoke<void>('engineState', {
         'state': !engine.hasPicture
@@ -227,6 +228,8 @@ class NativeApplePlayerBackend
         'rate': engine.playbackSpeed,
         'liveEdgeMs': engine.liveSeekWindow?.edge.inMilliseconds,
         'subtitleLoading': engine.isSubtitleLoading,
+        'rebuffers': stats?.rebuffers,
+        'networkActivityBps': stats?.activityBitsPerSecond,
       }),
     );
     unawaited(
