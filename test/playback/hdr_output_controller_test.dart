@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:moonfin/playback/hdr_output_controller.dart';
 import 'package:moonfin/playback/hdr_overlay_channel.dart';
+import 'package:moonfin/playback/hdr_stream_capability.dart';
 import 'package:moonfin/playback/hdr_video_window.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 
@@ -32,14 +33,20 @@ class _FakeWindow implements HdrVideoWindow {
   Future<bool> carriesHdr() async => true;
 
   @override
-  Future<int?> create() async {
+  bool isTakenFrom(Object player) => false;
+
+  @override
+  void leave(Object player) {}
+
+  @override
+  Future<int?> create(Object player) async {
     createCalls++;
     log.add('create');
     return handle = createReturns;
   }
 
   @override
-  Future<void> destroy() async {
+  Future<void> destroy(Object player) async {
     destroyCalls++;
     handle = null;
     log.add('destroy');
@@ -177,13 +184,13 @@ void main() {
     }
 
     test('starts out undecided, which the next decision may reopen', () {
-      final status = HdrOutputController(window: window).status.value;
+      final status = HdrOutputController(window).status.value;
       expect(status, HdrOutputStatus.contentIsSdr);
       expect(status.isRevisitable, isTrue);
     });
 
     test('no presenter, no decision - Live TV must never engage', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       final result = await controller.maybeEngage(
         renderer: VideoRenderer.nativeWindow,
         isHdrContent: true,
@@ -205,7 +212,7 @@ void main() {
     test(
       'the HDR-only renderer keeps SDR on the texture, and may reopen',
       () async {
-        final controller = HdrOutputController(window: window);
+        final controller = HdrOutputController(window);
         expect(
           await decide(controller, renderer: VideoRenderer.nativeHdrOnly),
           isNull,
@@ -231,7 +238,7 @@ void main() {
     );
 
     test('the in-app renderer keeps every title on the texture', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       expect(
         await decide(
           controller,
@@ -256,7 +263,7 @@ void main() {
     });
 
     test('engages and hands mpv the handle, whatever the content', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       expect(await decide(controller), 4242);
 
       // SDR takes the native window too: mpv paces it against the display,
@@ -269,7 +276,7 @@ void main() {
     });
 
     test('engagement is sticky: the second item decides nothing', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       await decide(controller);
       asked.clear();
 
@@ -282,7 +289,7 @@ void main() {
     });
 
     test('mpv refusing the handle fails and tears the window down', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       expect(await decide(controller, mpvAccepts: false), isNull);
 
       expect(controller.status.value, HdrOutputStatus.failed);
@@ -294,7 +301,7 @@ void main() {
 
     test('a window that cannot be created fails without asking mpv', () async {
       final broken = _FakeWindow(createReturns: null);
-      final controller = HdrOutputController(window: broken);
+      final controller = HdrOutputController(broken);
       expect(await decide(controller), isNull);
 
       expect(controller.status.value, HdrOutputStatus.failed);
@@ -302,7 +309,7 @@ void main() {
     });
 
     test('failure is sticky, so a broken setup is not retried', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       await decide(controller, mpvAccepts: false);
       asked.clear();
 
@@ -315,7 +322,7 @@ void main() {
       // A release that ran mid-handover would see nothing engaged and skip
       // the texture restore, then the handover would land on a destroyed
       // window. Waiting on settled lets the release see the real outcome.
-      final controller = HdrOutputController(window: window)
+      final controller = HdrOutputController(window)
         ..presenter = Object();
       final mpv = Completer<bool>();
       final engaging = controller.maybeEngage(
@@ -352,7 +359,7 @@ void main() {
     test('a main video engages before its screen has mounted', () async {
       // play() runs before the player screen mounts. Waiting for it put the
       // first frames on the texture and flashed when mpv moved over.
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       final result = await controller.maybeEngage(
         renderer: VideoRenderer.nativeWindow,
         isHdrContent: false,
@@ -370,7 +377,7 @@ void main() {
 
     test('engaging ahead still keeps SDR on the texture under the HDR-only '
         'renderer', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       final result = await controller.maybeEngage(
         renderer: VideoRenderer.nativeHdrOnly,
         isHdrContent: false,
@@ -384,11 +391,11 @@ void main() {
     });
 
     test('settled is immediate with nothing in flight', () async {
-      await HdrOutputController(window: window).settled;
+      await HdrOutputController(window).settled;
     });
 
     test('a status change notifies, so the player can swap surfaces', () async {
-      final controller = HdrOutputController(window: window);
+      final controller = HdrOutputController(window);
       var notified = 0;
       controller.status.addListener(() => notified++);
 
@@ -403,6 +410,7 @@ void main() {
 
   group('HdrVideoWindow over the platform channel', () {
     const channel = MethodChannel('moonfin/hdr_video');
+    final player = Object();
     late List<MethodCall> calls;
 
     setUp(() {
@@ -421,15 +429,51 @@ void main() {
 
     test('create is asked once and the handle is kept', () async {
       final window = HdrVideoWindow();
-      expect(await window.create(), 99);
-      expect(await window.create(), 99);
+      expect(await window.create(player), 99);
+      expect(await window.create(player), 99);
       expect(calls.where((c) => c.method == 'create'), hasLength(1));
       expect(window.handle, 99);
     });
 
+    test('only one player has the window at a time', () async {
+      final window = HdrVideoWindow();
+      final mpv = HdrOutputController(window)..presenter = Object();
+      Future<int?> engage() => mpv.maybeEngage(
+        renderer: VideoRenderer.nativeWindow,
+        isHdrContent: true,
+        engageMpv: (_) async => true,
+      );
+
+      await window.create(player);
+      expect(await engage(), isNull);
+      expect(mpv.status.value.isRevisitable, isTrue);
+      await window.destroy(mpv);
+      expect(window.handle, 99);
+
+      await window.destroy(player);
+      expect(window.handle, isNull);
+      expect(await engage(), 99);
+      expect(await window.create(player), isNull);
+
+      // mpv leaves before it takes the window down, so the next player can
+      // have it in between and keeps it.
+      mpv.reset();
+      expect(await window.create(player), 99);
+      await window.destroy(mpv);
+      expect(window.handle, 99);
+    });
+
+    test("a window that couldn't be made is free for the next player", () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (_) async => null);
+      final window = HdrVideoWindow();
+      expect(await window.create(player), isNull);
+      expect(window.isTakenFrom(Object()), isFalse);
+    });
+
     test('geometry and visibility drop duplicates', () async {
       final window = HdrVideoWindow();
-      await window.create();
+      await window.create(player);
       calls.clear();
 
       const rect = Rect.fromLTWH(0, 0, 1920, 1080);
@@ -443,7 +487,7 @@ void main() {
 
     test('release only listens to the presenter that claimed it', () async {
       final window = HdrVideoWindow();
-      await window.create();
+      await window.create(player);
       final claimant = Object();
       await window.claim(claimant, const Rect.fromLTWH(0, 0, 100, 100));
       calls.clear();

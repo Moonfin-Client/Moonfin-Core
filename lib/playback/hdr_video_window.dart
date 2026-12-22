@@ -5,18 +5,17 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../util/platform_detection.dart';
 import 'hdr_composition.dart';
 
-/// Dart side of `windows/runner/hdr_video_window.cpp`: the window mpv renders
-/// HDR video into.
+/// Dart side of `windows/runner/hdr_video_window.cpp`: the window HDR video is
+/// drawn in, which the players share.
 ///
-/// The runner owns nothing but the window's lifetime and geometry. mpv creates
-/// and owns the D3D11 swapchain once it is handed the HWND as `wid`, which is
-/// what gives `target-colorspace-hint` a swapchain to tag - the shared texture
-/// path has none.
+/// The runner owns nothing but the window's lifetime and geometry. The player
+/// that's handed the HWND makes its own D3D11 swapchain on it.
 ///
-/// On Linux the window is media_kit_video's surface output instead: a Wayland
-/// subsurface below the Flutter view, tagged for the compositor's preferred
-/// description, that mpv's render context draws into in place of the texture.
-/// [bindSurface] hands it the controller, and [handle] is only a token there.
+/// On Linux, where only mpv uses it, the window is media_kit_video's surface
+/// output instead: a Wayland subsurface below the Flutter view, tagged for the
+/// compositor's preferred description, that mpv's render context draws into in
+/// place of the texture. [bindSurface] hands it the controller, and [handle] is
+/// only a token there.
 class HdrVideoWindow {
   HdrVideoWindow() {
     _channel.setMethodCallHandler((call) async {
@@ -67,10 +66,30 @@ class HdrVideoWindow {
   /// The HWND, once created. Null until [create] succeeds.
   int? get handle => _handle;
 
-  /// Creates the window and returns its HWND, or null if it could not be
-  /// created. Safe to call repeatedly; the second call returns the same
-  /// handle.
-  Future<int?> create() async {
+  /// The player with its picture in the window, or null.
+  Object? _player;
+
+  /// Whether a player other than [player] has the window.
+  bool isTakenFrom(Object player) =>
+      _player != null && !identical(_player, player);
+
+  /// Lets another player have the window, which stays up.
+  void leave(Object player) {
+    if (identical(_player, player)) _player = null;
+  }
+
+  /// Creates the window for [player] and returns its HWND, or null if it
+  /// couldn't be created or another player has it. Asking again returns the
+  /// same handle.
+  Future<int?> create(Object player) async {
+    if (isTakenFrom(player)) return null;
+    _player = player;
+    final handle = await _create();
+    if (handle == null) leave(player);
+    return handle;
+  }
+
+  Future<int?> _create() async {
     if (_handle != null) return _handle;
     if (_unavailable) return null;
     if (PlatformDetection.isLinux) {
@@ -219,7 +238,10 @@ class HdrVideoWindow {
     await setVisible(false);
   }
 
-  Future<void> destroy() async {
+  /// Takes the window down for [player], unless another player has it.
+  Future<void> destroy(Object player) async {
+    if (isTakenFrom(player)) return;
+    _player = null;
     if (_handle == null) return;
     _handle = null;
     _geometry = null;

@@ -28,6 +28,7 @@ import '../../playback/local_aware_player_service.dart';
 import '../../playback/local_first_media_stream_resolver.dart';
 
 import '../../playback/hdr_stream_capability.dart';
+import '../../playback/hdr_video_window.dart';
 import '../../playback/headless_session_bootstrap.dart';
 import '../../playback/last_playback_session_store.dart';
 import '../../playback/media_browse_service.dart';
@@ -394,6 +395,7 @@ void registerPlaybackModule() {
 
   final prefs = _getIt<UserPreferences>();
 
+  HdrVideoWindow? videoWindow;
   MediaKitPlayerBackend? backend;
   Media3PlayerBackend? media3Backend;
   NativeApplePlayerBackend? nativeApplePlayerBackend;
@@ -415,7 +417,9 @@ void registerPlaybackModule() {
     nativeApplePlayerBackend = NativeApplePlayerBackend(prefs);
     _getIt.registerSingleton<NativeApplePlayerBackend>(nativeApplePlayerBackend);
   } else {
-    backend = MediaKitPlayerBackend(prefs);
+    videoWindow = HdrVideoWindow();
+    _getIt.registerSingleton<HdrVideoWindow>(videoWindow);
+    backend = MediaKitPlayerBackend(prefs, videoWindow);
     _getIt.registerSingleton<MediaKitPlayerBackend>(backend);
     // The constructor subscribes to moonfin/media3_video_events, which only
     // Android implements, so building this anywhere else raises on its own.
@@ -447,7 +451,7 @@ void registerPlaybackModule() {
         prefs,
         media3Backend?.getDeviceProfile ??
             (backend ?? initialBackend).getDeviceProfile,
-        nativeWindow: PlatformDetection.isWindows ? backend?.hdrOutput : null,
+        runnerWindow: PlatformDetection.isWindows ? videoWindow : null,
       ),
     );
     if (PlatformDetection.isAndroid && PrismaticBackend.pickedIn(prefs)) {

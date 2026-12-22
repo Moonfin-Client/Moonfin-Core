@@ -21,6 +21,7 @@ import '../../data/services/media_server_client_factory.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../playback/hdr_composition.dart';
+import '../../playback/hdr_video_window.dart';
 import '../../playback/apple_player_ui.dart';
 import '../../playback/media_kit_player_backend.dart';
 import '../../playback/native_apple_player_backend.dart';
@@ -102,8 +103,8 @@ class VideoMiniPlayerController {
       ? GetIt.instance<NativeApplePlayerBackend>()
       : null;
 
-  /// The backend whose native HDR window this controller may present, on
-  /// Windows only.
+  /// mpv's backend where it can draw in the native HDR window, which this
+  /// controller then presents.
   MediaKitPlayerBackend? get hdrBackend =>
       PlatformDetection.supportsNativeHdrWindow &&
           GetIt.instance.isRegistered<MediaKitPlayerBackend>()
@@ -1181,7 +1182,9 @@ class VideoMiniPlayerHoleClip extends StatelessWidget {
     return _HoleClipPath(
       clipper: _HoleClipper(
         hole: controller.hdrHole,
-        windowOwner: controller.hdrBackend?.hdrOutput.window.claimedBy,
+        windowOwner: GetIt.instance.isRegistered<HdrVideoWindow>()
+            ? GetIt.instance<HdrVideoWindow>().claimedBy
+            : null,
         underShownBy: GetIt.instance.isRegistered<PrismaticBackend>()
             ? GetIt.instance<PrismaticBackend>().underShownBy
             : null,

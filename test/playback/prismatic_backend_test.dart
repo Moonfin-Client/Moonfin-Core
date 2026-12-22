@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/data/services/log_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
-import 'package:moonfin/playback/hdr_output_controller.dart';
 import 'package:moonfin/playback/hdr_video_window.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
 import 'package:moonfin/playback/playback_info_sections.dart';
@@ -65,7 +64,7 @@ class _FakeWindow extends Fake implements HdrVideoWindow {
   final List<String> log = [];
 
   @override
-  Future<int?> create() async => 4242;
+  Future<int?> create(Object player) async => 4242;
 
   @override
   Future<void> claim(Object presenter, Rect rect) async =>
@@ -75,7 +74,7 @@ class _FakeWindow extends Fake implements HdrVideoWindow {
   Future<void> release(Object presenter) async => log.add('release');
 
   @override
-  Future<void> destroy() async => log.add('destroy');
+  Future<void> destroy(Object player) async => log.add('destroy');
 }
 
 class _FakeEngineApi implements EngineApi {
@@ -383,7 +382,7 @@ void main() {
     UserPreferences? prefs,
     bool? inSurfaceView,
     bool? cropsBars,
-    HdrOutputController? nativeWindow,
+    HdrVideoWindow? runnerWindow,
   }) async {
     return PrismaticBackend(
       prefs ?? await testPrefs(),
@@ -391,7 +390,7 @@ void main() {
       controller: controller,
       inSurfaceView: inSurfaceView,
       cropsBars: cropsBars,
-      nativeWindow: nativeWindow,
+      runnerWindow: runnerWindow,
     );
   }
 
@@ -1010,10 +1009,9 @@ void main() {
     });
   }
 
-  test('the runner\'s window is borrowed for the picture and given back', () async {
+  test("the picture goes to the runner's window, which closes on stop", () async {
     final window = _FakeWindow();
-    final native = HdrOutputController(window: window);
-    final backend = await makeBackend(controller, nativeWindow: native);
+    final backend = await makeBackend(controller, runnerWindow: window);
     addTearDown(backend.dispose);
     await backend.play({'url': '/media/hdr.mp4', 'videoRangeType': 'HDR10'});
     expect(api.lastWindow?.surface, 4242);
@@ -1025,34 +1023,22 @@ void main() {
     expect(window.log, ['release', 'claim 1920']);
     expect(api.lastPlace?.width, 1920);
 
-    // mpv stays off the window while it's lent.
-    native.presenter = Object();
-    final engaged = await native.maybeEngage(
-      renderer: VideoRenderer.nativeWindow,
-      isHdrContent: true,
-      engageMpv: (_) async => true,
-    );
-    expect(engaged, isNull);
-
     await backend.stop();
     expect(window.log, ['release', 'claim 1920', 'destroy', 'release']);
-    expect(native.lentTo, isNull);
     expect(backend.underlay.value, isFalse);
   });
 
   test('a video the renderer setting keeps in the app stays on the texture', () async {
     final prefs = await testPrefs();
     await prefs.set(UserPreferences.videoRenderer, VideoRenderer.inApp);
-    final native = HdrOutputController(window: _FakeWindow());
     final backend = await makeBackend(
       controller,
       prefs: prefs,
-      nativeWindow: native,
+      runnerWindow: _FakeWindow(),
     );
     addTearDown(backend.dispose);
     await backend.play({'url': '/media/hdr.mp4', 'videoRangeType': 'HDR10'});
     expect(api.lastTexture, 111);
-    expect(native.lentTo, isNull);
     expect(backend.underlay.value, isFalse);
   });
 

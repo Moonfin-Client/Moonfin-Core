@@ -18,6 +18,8 @@ import '../util/trace.dart';
 import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
 import 'hdr_output_controller.dart';
+import 'hdr_stream_capability.dart';
+import 'hdr_video_window.dart';
 import 'known_defects.dart';
 import 'letterbox_croppers.dart';
 import 'mpv_client_certificate.dart';
@@ -209,9 +211,9 @@ class MediaKitPlayerBackend extends PlayerBackend
   int _appliedBufferAhead = 0;
   Map<String, String>? _mpvCacheDefaults;
 
-  /// Owns the decision about native HDR output and the window it needs.
+  /// Owns the decision about native HDR output.
   /// Public so the playback info sheet can report what actually happened.
-  final HdrOutputController hdrOutput = HdrOutputController();
+  final HdrOutputController hdrOutput;
 
   bool _didNotifyNativeHandle = false;
   bool _didConfigureAppleMobileLibassFont = false;
@@ -747,12 +749,20 @@ class MediaKitPlayerBackend extends PlayerBackend
 
   @visibleForTesting
   MediaKitPlayerBackend.forTesting(Player player, UserPreferences prefs)
-      : this._(player, null, prefs, null, false);
+      : this._(
+          player,
+          null,
+          prefs,
+          HdrOutputController(HdrVideoWindow()),
+          null,
+          false,
+        );
 
   MediaKitPlayerBackend._(
     this._player,
     this._videoController,
     this._prefs,
+    this.hdrOutput,
     this._onNativeHandleReady,
     this._hwDecodingEnabled,
   ) {
@@ -818,7 +828,8 @@ class MediaKitPlayerBackend extends PlayerBackend
   }
 
   factory MediaKitPlayerBackend(
-    UserPreferences prefs, {
+    UserPreferences prefs,
+    HdrVideoWindow window, {
     Future<void> Function(int handle)? onNativeHandleReady,
   }) {
     final hwDecodingEnabled = prefs.get(UserPreferences.hardwareDecoding);
@@ -930,6 +941,7 @@ class MediaKitPlayerBackend extends PlayerBackend
       player,
       controller,
       prefs,
+      HdrOutputController(window),
       onNativeHandleReady,
       hwDecodingEnabled,
     );
@@ -1573,9 +1585,8 @@ class MediaKitPlayerBackend extends PlayerBackend
     }
     // Outside the engaged branch: a failed renegotiation leaves the window up
     // with status=failed, and skipping this would leave the runner composited
-    // transparent for the rest of the process. A window that's lent out is
-    // the borrower's to destroy.
-    if (hdrOutput.lentTo == null) await hdrOutput.window.destroy();
+    // transparent for the rest of the process.
+    await hdrOutput.window.destroy(hdrOutput);
   }
 
   /// What this display is actually receiving right now, as opposed to what

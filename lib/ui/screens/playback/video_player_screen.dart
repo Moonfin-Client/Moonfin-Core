@@ -298,9 +298,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     };
   }
 
-  /// The backend whose HDR output this screen presents, or null on platforms
-  /// without the native window. mpv owns that window whichever engine plays,
-  /// and the screen claims it before one is chosen.
+  /// mpv's backend where it can draw in the native HDR window, or null. It
+  /// needs this screen as its presenter before a player is chosen, so this
+  /// doesn't ask which one is active.
   MediaKitPlayerBackend? get _hdrBackend =>
       PlatformDetection.supportsNativeHdrWindow ? _backend : null;
 

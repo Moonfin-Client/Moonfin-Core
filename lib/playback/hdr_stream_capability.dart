@@ -1,5 +1,14 @@
 import '../util/platform_detection.dart';
 
+/// Whether the server's `VideoRangeType` calls the title HDR, the only answer
+/// there is before anything is decoded. Dolby Vision with an SDR base layer
+/// counts, since its metadata makes the picture HDR. Missing or `Unknown` is
+/// SDR.
+bool isHdrRangeType(String? rangeType) {
+  final range = (rangeType ?? '').trim().toUpperCase();
+  return range.isNotEmpty && range != 'SDR' && range != 'UNKNOWN';
+}
+
 enum DolbyVisionRequiredProfile {
   profile5,
   profile7,

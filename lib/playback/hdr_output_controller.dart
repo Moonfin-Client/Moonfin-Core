@@ -32,7 +32,8 @@ enum HdrOutputStatus {
   bool get isRevisitable => this == contentIsSdr;
 }
 
-/// Decides whether mpv gets its own window, and owns that window's lifetime.
+/// Decides whether mpv draws in the native window, which it shares with the
+/// other players.
 ///
 /// Once engaged the decision sticks across items: SDR content in the native
 /// window is not a regression - mpv renders it, and with `gpu-next` renders
@@ -40,11 +41,7 @@ enum HdrOutputStatus {
 /// choice that keeps the title on the texture. The backend then hands it back
 /// through [reset].
 class HdrOutputController {
-  /// [window] is injectable so the decision can be tested without a platform
-  /// channel - most paths through [maybeEngage] touch it, and those are the
-  /// paths worth pinning down.
-  HdrOutputController({HdrVideoWindow? window})
-    : window = window ?? HdrVideoWindow();
+  HdrOutputController(this.window);
 
   final HdrVideoWindow window;
 
@@ -85,10 +82,6 @@ class HdrOutputController {
 
   bool get presenterActive => presenter != null;
 
-  /// Whoever else draws in the window, or null. mpv stays off it meanwhile
-  /// and leaves it standing when its own presenter goes.
-  Object? lentTo;
-
   /// The decision in flight, or null. One at a time: the sticky flags are
   /// only written after several awaits, so without this two overlapping
   /// `play()` calls could both pass the gates and run the mpv handover
@@ -116,6 +109,7 @@ class HdrOutputController {
   /// the next playback decides afresh instead of inheriting a sticky
   /// engagement nothing can present any more.
   void reset() {
+    window.leave(this);
     status.value = HdrOutputStatus.contentIsSdr;
   }
 
@@ -148,7 +142,7 @@ class HdrOutputController {
       return window.handle;
     }
     if (hasFailed ||
-        lentTo != null ||
+        window.isTakenFrom(this) ||
         _decision != null ||
         (!beforePresenter && !presenterActive)) {
       return null;
@@ -182,14 +176,14 @@ class HdrOutputController {
       return null;
     }
 
-    final handle = await window.create();
+    final handle = await window.create(this);
     if (handle == null) {
       status.value = HdrOutputStatus.failed;
       return null;
     }
 
     if (!await engageMpv(handle)) {
-      await window.destroy();
+      await window.destroy(this);
       status.value = HdrOutputStatus.failed;
       return null;
     }
@@ -197,15 +191,6 @@ class HdrOutputController {
     status.value = HdrOutputStatus.active;
     return handle;
   }
-}
-
-/// Whether the server's `VideoRangeType` calls the title HDR - the only answer
-/// there is before mpv has decoded anything. Dolby Vision with an SDR base
-/// layer counts: gpu-next applies the RPU and the result is HDR. Missing or
-/// `Unknown` is SDR, which mpv corrects once the file has loaded.
-bool isHdrRangeType(String? rangeType) {
-  final range = (rangeType ?? '').trim().toUpperCase();
-  return range.isNotEmpty && range != 'SDR' && range != 'UNKNOWN';
 }
 
 /// Whether what mpv decoded is HDR.

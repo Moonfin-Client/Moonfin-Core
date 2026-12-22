@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:moonfin/playback/hdr_output_controller.dart';
-import 'package:moonfin/playback/media_kit_player_backend.dart';
+import 'package:moonfin/playback/hdr_video_window.dart';
 import 'package:moonfin/ui/navigation/app_router.dart';
 import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -34,11 +33,6 @@ class _TestBackend extends Fake implements PlayerBackend {
 
   @override
   Future<void> pause() async => pauseCalls++;
-}
-
-class _NativeWindowBackend extends Fake implements MediaKitPlayerBackend {
-  @override
-  final HdrOutputController hdrOutput = HdrOutputController();
 }
 
 Route<dynamic> _route(String name) => PageRouteBuilder<void>(
@@ -167,9 +161,8 @@ void main() {
   testWidgets(
     'the backdrop paints nothing while the full player has the native window',
     (tester) async {
-      final nativeBackend = _NativeWindowBackend();
-      GetIt.instance.registerSingleton<MediaKitPlayerBackend>(nativeBackend);
-      addTearDown(GetIt.instance.unregister<MediaKitPlayerBackend>);
+      final window = GetIt.instance.registerSingleton(HdrVideoWindow());
+      addTearDown(GetIt.instance.unregister<HdrVideoWindow>);
 
       await tester.pumpWidget(
         const VideoMiniPlayerHoleClip(child: SizedBox.expand()),
@@ -183,7 +176,6 @@ void main() {
       var reclips = 0;
       clipper.addListener(() => reclips++);
 
-      final window = nativeBackend.hdrOutput.window;
       final miniPlayer = VideoMiniPlayerController.instance;
       final screen = Object();
       expect(paints(), isTrue);

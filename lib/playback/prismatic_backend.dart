@@ -20,7 +20,8 @@ import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'buffer_ahead.dart';
 import 'hdr_composition.dart';
-import 'hdr_output_controller.dart';
+import 'hdr_stream_capability.dart';
+import 'hdr_video_window.dart';
 import 'letterbox_croppers.dart';
 import 'media3_letterbox_crop.dart';
 import 'media_kit_player_backend.dart';
@@ -50,11 +51,10 @@ class PrismaticBackend
     PrismaticController? controller,
     bool? inSurfaceView,
     bool? cropsBars,
-    HdrOutputController? nativeWindow,
+    this._runnerWindow,
   }) : _injectedController = controller,
        _inSurfaceView = inSurfaceView ?? Platform.isAndroid,
-       _cropsBars = cropsBars ?? Platform.isWindows,
-       _runnerWindow = nativeWindow {
+       _cropsBars = cropsBars ?? Platform.isWindows {
     _prefs.addListener(_onPreferencesChanged);
     if (Platform.isAndroid && _androidSdk == null) {
       DeviceInfoPlugin().androidInfo
@@ -72,8 +72,8 @@ class PrismaticBackend
   static StreamSubscription<String>? _engineLog;
 
   /// Windows only: the runner's window behind the app's own, where the picture
-  /// goes. It's shared with mpv and borrowed for as long as [underlay] is set.
-  final HdrOutputController? _runnerWindow;
+  /// goes. The engine has it for as long as [underlay] is set.
+  final HdrVideoWindow? _runnerWindow;
 
   final UserPreferences _prefs;
 
@@ -210,7 +210,7 @@ class PrismaticBackend
 
   Future<void> _placeUnder() async {
     if (!underlay.value) return;
-    final window = _runnerWindow?.window;
+    final window = _runnerWindow;
     final view = window == null
         ? await PrismaticUnderlay.viewOffset()
         : (x: 0, y: 0);
@@ -301,35 +301,31 @@ class PrismaticBackend
     if (!underlay.value) return;
     underlay.value = false;
     underShownBy.value = null;
-    final native = _runnerWindow;
-    if (native == null) {
+    final window = _runnerWindow;
+    if (window == null) {
       unawaited(PrismaticUnderlay.setSeeThrough(false));
       return;
     }
     // Destroyed first, so nothing that runs before the release lands is
     // handed a window that's about to go.
-    native.lentTo = null;
-    unawaited(native.window.destroy());
-    unawaited(native.window.release(this));
+    unawaited(window.destroy(this));
+    unawaited(window.release(this));
   }
 
   /// What the engine shows the video in under the Flutter view, or null to
   /// keep it on the texture. On Windows that's the runner's window, for the
-  /// videos the renderer setting sends there and while mpv isn't in it.
+  /// videos the renderer setting sends there and while no other player has it.
   Future<PrismaticWindowSurface?> _underSurface(Map payload) async {
     if (_underlayRefused) return null;
-    final native = _runnerWindow;
-    if (native == null) return PrismaticUnderlay.surface();
+    final window = _runnerWindow;
+    if (window == null) return PrismaticUnderlay.surface();
     final hdr = isHdrRangeType(payload['videoRangeType']?.toString());
     final wanted = _prefs
         .get(UserPreferences.videoRenderer)
         .usesNativeWindow(isHdr: hdr);
-    if (!wanted || !HdrComposition.videoBehindFlutter || native.isEngaged) {
-      return null;
-    }
-    final handle = await native.window.create();
+    if (!wanted || !HdrComposition.videoBehindFlutter) return null;
+    final handle = await window.create(this);
     if (handle == null) return null;
-    native.lentTo = this;
     return (display: 0, surface: handle, redraw: 0, redrawArg: 0);
   }
 
