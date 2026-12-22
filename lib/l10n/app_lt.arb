@@ -13713,5 +13713,13 @@
     "playerNoSubtitlesAvailable": "Subtitrų nėra",
     "@playerNoSubtitlesAvailable": {
         "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
+    },
+    "playerQueue": "Leidimo eilė",
+    "@playerQueue": {
+        "description": "Video player control and dialog title for the queue of a playlist that's playing"
+    },
+    "notificationHistory": "Pranešimų istorija",
+    "@notificationHistory": {
+        "description": "Title of the screen listing past notifications"
     }
 }
