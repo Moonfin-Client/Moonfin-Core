@@ -185,6 +185,41 @@ void main() {
     expect(result?.total, 2);
   });
 
+  testWidgets('Select All stays put while the movies are sent', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.reset);
+    final answer = Completer<SeerrRequest>();
+    when(
+      () => seerr.createRequest(
+        mediaId: any(named: 'mediaId'),
+        mediaType: any(named: 'mediaType'),
+        is4k: any(named: 'is4k'),
+        profileId: any(named: 'profileId'),
+        rootFolder: any(named: 'rootFolder'),
+        serverId: any(named: 'serverId'),
+      ),
+    ).thenAnswer((_) => answer.future);
+    await pumpSheet(tester, has4k: false);
+
+    await tester.tap(find.text('Request 2 movies'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('Requesting 1 of 2'), findsOneWidget);
+
+    await tester.tap(find.text('Select All (2)'));
+    await tester.pump();
+
+    expect(find.byIcon(Icons.check_box), findsNWidgets(3));
+    expect(find.byIcon(Icons.check_box_outline_blank), findsNothing);
+    expect(find.textContaining('Requesting 1 of 2'), findsOneWidget);
+
+    answer.complete(_FakeRequest());
+    await tester.pumpAndSettle();
+    expect(result?.requested, 2);
+    expect(result?.total, 2);
+  });
+
   testWidgets('every movie goes out with the options that were confirmed', (
     tester,
   ) async {

@@ -294,13 +294,15 @@ class _SeerrCollectionRequestSheetState
             value: _allSelected,
             checkbox: true,
             autofocus: true,
-            onChanged: (v) => setState(() {
-              if (v) {
-                _selectAll();
-              } else {
-                _selected.clear();
-              }
-            }),
+            onChanged: _submitting
+                ? null
+                : (v) => setState(() {
+                    if (v) {
+                      _selectAll();
+                    } else {
+                      _selected.clear();
+                    }
+                  }),
           ),
           const Divider(color: Colors.white12, height: 1),
           // In the sheet's own scroll view: a remote skips a list that
