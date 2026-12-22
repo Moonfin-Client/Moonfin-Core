@@ -427,4 +427,22 @@ void main() {
       },
     ]);
   });
+
+  test('marks a smart collection regardless of how Plex encodes the flag', () {
+    Map<String, dynamic> collection([Object? smart]) => plexItemToJellyfin({
+      'ratingKey': '10',
+      'type': 'collection',
+      'title': 'Recent',
+      if (smart != null) 'smart': smart,
+    });
+
+    expect(collection('1')['IsSmart'], isTrue);
+    expect(collection(1)['IsSmart'], isTrue);
+    expect(collection(true)['IsSmart'], isTrue);
+
+    expect(collection(), isNot(contains('IsSmart')));
+    expect(collection('0'), isNot(contains('IsSmart')));
+    expect(collection(0), isNot(contains('IsSmart')));
+    expect(collection(false), isNot(contains('IsSmart')));
+  });
 }

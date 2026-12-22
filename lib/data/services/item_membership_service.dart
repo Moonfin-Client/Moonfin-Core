@@ -321,7 +321,7 @@ class ItemMembershipService {
       final ancestors = await client.itemsApi.getAncestors(item.id);
       if (generation != _sessionGeneration) return const [];
       for (final ancestor in ancestors) {
-        if (ancestor['Type'] == 'BoxSet') {
+        if (ancestor['Type'] == 'BoxSet' && ancestor['IsSmart'] != true) {
           final id = ancestor['Id']?.toString();
           final name = ancestor['Name']?.toString();
           if (id != null && id.isNotEmpty && name != null && name.isNotEmpty) {
@@ -410,6 +410,7 @@ class ItemMembershipService {
 
       for (final raw in items.whereType<Map>()) {
         final boxSet = raw.cast<String, dynamic>();
+        if (boxSet['IsSmart'] == true) continue;
         final id = boxSet['Id']?.toString();
         final name = boxSet['Name']?.toString();
         if (id == null || id.isEmpty || name == null) continue;

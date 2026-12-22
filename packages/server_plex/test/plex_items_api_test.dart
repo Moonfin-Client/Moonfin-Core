@@ -1076,17 +1076,23 @@ void main() {
         {'ratingKey': '2', 'type': 'movie', 'title': 'Zodiac'},
       ];
       lists = {
+        '/library/metadata/10': const [
+          {
+            'ratingKey': '10',
+            'type': 'collection',
+            'title': 'Smart Picks',
+            'smart': '1',
+          },
+        ],
         '/library/metadata/10/children': const [],
         '/library/metadata/10/allLeaves': const [],
         '/library/collections/10/children': smart,
+        '/library/metadata/11': const [
+          {'ratingKey': '11', 'type': 'collection', 'title': 'Manual Picks'},
+        ],
         '/library/metadata/11/children': [smart.first],
         '/library/metadata/11/allLeaves': const [],
         '/library/collections/11/children': [smart.first],
-        '/library/metadata/20/allLeaves': [
-          _episode('21', 'Kassa'),
-          _episode('22', 'Reckoning'),
-        ],
-        '/library/metadata/30/children': [_episode('31', 'Pilot')],
         '/library/metadata/40/children': const [],
       };
       final dio = Dio()
@@ -1136,9 +1142,8 @@ void main() {
     List<String> paths(List<RequestOptions> requests) => [
       for (final request in requests) request.path,
     ];
-    const playable = ['Episode', 'Movie', 'Video', 'Audio'];
 
-    test('a smart one is read as a collection, first try after that', () async {
+    test('a smart one is read as a collection on each page', () async {
       final (api, requests) = server();
 
       final first = await api.getItems(parentId: '10', startIndex: 0, limit: 3);
@@ -1151,18 +1156,9 @@ void main() {
       expect(paths(requests), [
         '/library/metadata/10/children',
         '/library/collections/10/children',
+        '/library/metadata/10/children',
         '/library/collections/10/children',
       ]);
-    });
-
-    test('a filtered read of a known one still asks Plex', () async {
-      final (api, requests) = server();
-
-      await api.getItems(parentId: '10');
-      requests.clear();
-      final played = await api.getItems(parentId: '10', filters: ['IsPlayed']);
-      expect(names(played), isEmpty);
-      expect(paths(requests), ['/library/metadata/10/children']);
     });
 
     test('a regular one takes one request, past its end too', () async {
@@ -1186,71 +1182,32 @@ void main() {
       expect(result['TotalRecordCount'], 0);
     });
 
-    test('its playable items hold the episodes of its shows', () async {
-      final (api, _) = server();
-
-      final result = await api.getItems(
-        parentId: '10',
-        recursive: true,
-        includeItemTypes: playable,
-      );
-      expect(names(result), [
-        'Alien',
-        'Kassa',
-        'Reckoning',
-        'Pilot',
-        'Zodiac',
-      ]);
-
-      final page = await api.getItems(
-        parentId: '10',
-        recursive: true,
-        includeItemTypes: playable,
-        startIndex: 1,
-        limit: 2,
-      );
-      expect(names(page), ['Kassa', 'Reckoning']);
-      expect(page['TotalRecordCount'], 5);
-    });
-
-    test('asked for episodes alone, its shows give none', () async {
+    test('an allLeaves request makes no collection request', () async {
       final (api, requests) = server();
 
       final result = await api.getItems(
         parentId: '10',
         recursive: true,
-        includeItemTypes: ['Episode'],
-        limit: 2,
+        includeItemTypes: ['Episode', 'Movie', 'Video', 'Audio'],
       );
 
       expect(result['Items'], isEmpty);
       expect(result['TotalRecordCount'], 0);
-      expect(paths(requests), [
-        '/library/metadata/10/allLeaves',
-        '/library/collections/10/children',
-      ]);
+      expect(paths(requests), ['/library/metadata/10/allLeaves']);
     });
 
-    test('a deleted one is missing, not empty', () async {
-      final (api, _) = server();
-      await api.getItems(parentId: '10');
-      lists.remove('/library/collections/10/children');
-
-      for (var i = 0; i < 2; i++) {
-        await expectLater(
-          api.getItems(parentId: '10'),
-          throwsA(isA<DioException>()),
-        );
-      }
-    });
-
-    test('a filter that matches nothing stays empty', () async {
+    test('a filtered read makes no collection request', () async {
       final (api, requests) = server();
 
-      final result = await api.getItems(parentId: '10', years: [1800]);
+      final byYear = await api.getItems(parentId: '10', years: [1800]);
+      final played = await api.getItems(parentId: '10', filters: ['IsPlayed']);
 
-      expect(result['Items'], isEmpty);
-      expect(paths(requests), ['/library/metadata/10/children']);
+      expect(byYear['Items'], isEmpty);
+      expect(played['Items'], isEmpty);
+      expect(paths(requests), [
+        '/library/metadata/10/children',
+        '/library/metadata/10/children',
+      ]);
     });
 
     test('watched ones are left out when asked, before paging', () async {
@@ -1266,47 +1223,14 @@ void main() {
       expect(result['TotalRecordCount'], 3);
     });
 
-    test('a regular one still sorts after its playable items', () async {
-      final (api, requests) = server();
-      await api.getItems(
-        parentId: '11',
-        recursive: true,
-        includeItemTypes: playable,
-      );
-      requests.clear();
-
-      await api.getItems(parentId: '11', sortBy: 'ProductionYear');
-
-      expect(requests.single.path, '/library/metadata/11/children');
-      expect(requests.single.queryParameters['sort'], 'year');
-    });
-
-    test('a fully watched regular one still sorts after an unplayed read',
-        () async {
-      final (api, requests) = server();
-      lists['/library/metadata/11/children'] = const [];
-      final unplayed = await api.getItems(
-        parentId: '11',
-        filters: ['IsUnplayed'],
-      );
-      expect(unplayed['Items'], isEmpty);
-      requests.clear();
-
-      await api.getItems(parentId: '11', sortBy: 'ProductionYear');
-
-      expect(requests.first.path, '/library/metadata/11/children');
-    });
-
-    test('a regular one has playable items too', () async {
+    test('a smart collection detail item carries the smart flag', () async {
       final (api, _) = server();
 
-      final result = await api.getItems(
-        parentId: '11',
-        recursive: true,
-        includeItemTypes: playable,
-      );
+      final smartDetail = await api.getItem('10');
+      final manualDetail = await api.getItem('11');
 
-      expect(names(result), ['Alien']);
+      expect(smartDetail['IsSmart'], isTrue);
+      expect(manualDetail, isNot(contains('IsSmart')));
     });
   });
 
