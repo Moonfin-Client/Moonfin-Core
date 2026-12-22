@@ -137,8 +137,11 @@ class _FakeReplanner extends MediaStreamResolver implements StreamReplanner {
     final minute = request.position.inMinutes;
     replans.add(minute);
     await hold?.future;
+    if (refuse) throw StateError('refused');
     return _stream(minute);
   }
+
+  bool refuse = false;
 }
 
 const _target = CastTarget(
@@ -379,6 +382,42 @@ void main() {
     );
     expect(native.calls.last, 'stop');
     expect(playback.currentResolution!().streamUrl, 'stream-10');
+  });
+
+  test('a late status from before the app\'s Pause doesn\'t undo it, after a '
+      'Play', () async {
+    await cast();
+    native.receiver('paused');
+    await settle();
+    await provider.play(CastTargetKind.googleCast);
+    server.hold = Completer<void>();
+    final seek = provider.seek(
+      CastTargetKind.googleCast,
+      positionTicks: 10 * _minute,
+    );
+    await provider.pause(CastTargetKind.googleCast);
+    native.receiver('playing');
+    await settle();
+    server.hold!.complete();
+    await seek;
+    expect(native.calls.last, 'load stream-10 at 0 paused');
+  });
+
+  test('a load that fails, then a refused queued seek, ends the cast',
+      () async {
+    await cast();
+    native.failLoads = true;
+    native.loadGate = Completer<void>();
+    final seek = provider.seek(
+      CastTargetKind.googleCast,
+      positionTicks: 10 * _minute,
+    );
+    await settle();
+    await provider.seek(CastTargetKind.googleCast, positionTicks: 5 * _minute);
+    server.refuse = true;
+    native.loadGate!.complete();
+    await expectLater(seek, throwsStateError);
+    expect(native.calls.last, 'stop');
   });
 
   test('a session ended while the server answers loads nothing', () async {

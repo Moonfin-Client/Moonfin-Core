@@ -158,14 +158,20 @@ class AirPlayProvider
         ? requestedTicks - timelineOffsetTicks
         : 0;
     // Set first, so a seek still served for the last cast loads nothing over
-    // this one.
+    // this one; it's back if this one doesn't load.
+    final previous = _cast;
     final cast = _cast = _AirPlayCast(resolver, selection, resolution);
-    await _nativeAirPlay.loadAirPlay(
-      url: streamUrl,
-      title: item.name,
-      positionTicks: nativeStartTicks,
-      timelineOffsetTicks: timelineOffsetTicks,
-    );
+    try {
+      await _nativeAirPlay.loadAirPlay(
+        url: streamUrl,
+        title: item.name,
+        positionTicks: nativeStartTicks,
+        timelineOffsetTicks: timelineOffsetTicks,
+      );
+    } catch (_) {
+      if (identical(_cast, cast)) _cast = previous;
+      rethrow;
+    }
 
     await _native.showAirPlayRoutePicker();
     _serverPlayback = castNeedsSessionReports(client)
@@ -249,9 +255,10 @@ class AirPlayProvider
           if (identical(_cast, cast) && cast.seekTarget != target) continue;
           rethrow;
         }
+        // Set before anything else: the session's Stop goes to this stream.
+        cast.resolution = next;
         // Stopped, or another cast started, while Silo answered.
         if (!identical(_cast, cast)) return true;
-        cast.resolution = next;
         final offsetTicks = next.timelineOffset.inMicroseconds * 10;
         await _nativeAirPlay.replaceAirPlayStream(
           url: next.streamUrl,

@@ -372,23 +372,24 @@ class CastService {
     }
   }
 
-  int _seekSeq = 0;
+  /// Where the latest seek went.
+  int _seekTicks = 0;
 
   /// Seeks to [positionTicks] on the item's timeline; a provider whose
   /// stream starts later maps it onto its stream, or asks the server for one
   /// that starts there.
   Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
     final sessionId = _castSessionId;
-    final seq = ++_seekSeq;
+    _seekTicks = positionTicks;
     final provider = _controlProviderForKind(kind);
     await provider.seek(kind, positionTicks: positionTicks);
     if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
       // Only a seek the receiver took, on the cast it was meant for.
       sessionReporter.seeked();
-      // A seek the provider queued returns before the one serving it.
-      if (seq != _seekSeq) return;
       _appliedPollSeq = _nextPollSeq;
-      remotePositionNotifier.value = positionTicks;
+      // Not [positionTicks]: a newer seek the provider queued has returned
+      // already, and this one served it.
+      remotePositionNotifier.value = _seekTicks;
     }
   }
 

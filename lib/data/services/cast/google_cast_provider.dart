@@ -94,8 +94,8 @@ class GoogleCastProvider
     if (paused == cast.receiverPaused) return;
     cast.receiverPaused = paused;
     if (!cast.seekRunning || cast.loading != null) return;
-    // Play pressed in the app, after the Pause this reports.
-    if (paused && cast.playWanted) return;
+    // Play or Pause pressed in the app since, which this one is older than.
+    if (paused ? cast.playWanted : cast.pauseSent) return;
     cast.pauseWanted = paused;
   }
 
@@ -388,7 +388,10 @@ class GoogleCastProvider
       ..seekTarget = positionTicks
       ..seekRunning = true
       ..pauseWanted = cast.paused
+      ..pauseSent = false
       ..playWanted = false;
+    // The session has moved on to a stream the receiver didn't get.
+    var stranded = false;
     try {
       int? served;
       while (identical(_cast, cast) && cast.seekTarget != served) {
@@ -413,7 +416,11 @@ class GoogleCastProvider
           );
           served = target;
           // Stopped, ended, or another cast started, while Silo answered.
-          if (!identical(_cast, cast)) return true;
+          if (!identical(_cast, cast)) {
+            // Its Stop goes to the session's stream now.
+            cast.resolution = next;
+            return true;
+          }
           castDiag('server seek to $target: ${next.playMethod.name}');
           final inStream = _inStream(target, next);
           // A paused cast loads the new stream paused.
@@ -434,22 +441,14 @@ class GoogleCastProvider
             );
           } catch (_) {
             cast.loaded();
-            // The session has moved on to the new stream, so its reports and
-            // Stop go there.
             cast.resolution = next;
-            // With no newer seek to load, nothing plays what the server now
-            // sends.
-            if (identical(_cast, cast) && cast.seekTarget == target) {
-              _cast = null;
-              try {
-                await _native.stopGoogleCastSession();
-              } catch (_) {}
-            }
+            stranded = true;
             rethrow;
           }
           // The receiver has the new stream; its positions count from where
           // that one starts.
           cast.resolution = next;
+          stranded = false;
           cast.playWanted = false;
           // Paused or played while the new stream loaded, or while the
           // command that corrects it was on its way.
@@ -475,6 +474,13 @@ class GoogleCastProvider
           // A newer seek is queued: serve it rather than drop it with this
           // one's error.
           if (identical(_cast, cast) && cast.seekTarget != target) continue;
+          // Nothing plays what the server sends now.
+          if (stranded && identical(_cast, cast)) {
+            _cast = null;
+            try {
+              await _native.stopGoogleCastSession();
+            } catch (_) {}
+          }
           // The old stream is still on the receiver, so a Play pressed
           // meanwhile goes to it.
           if (cast.playWanted && identical(_cast, cast)) {
@@ -501,6 +507,7 @@ class GoogleCastProvider
     if (cast != null && cast.seekRunning) {
       cast
         ..pauseWanted = true
+        ..pauseSent = true
         ..playWanted = false;
     }
     // Set first, for a seek made while the Pause is on its way; the
@@ -519,6 +526,7 @@ class GoogleCastProvider
     if (cast != null && cast.seekRunning) {
       cast
         ..pauseWanted = false
+        ..pauseSent = false
         ..playWanted = true
         ..paused = false;
       return;
@@ -617,4 +625,7 @@ class _GoogleCast {
   }
   bool pauseWanted = false;
   bool playWanted = false;
+
+  /// Pause pressed in the app during the seek being served.
+  bool pauseSent = false;
 }

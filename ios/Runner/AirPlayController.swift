@@ -20,6 +20,7 @@ final class AirPlayController {
     private var streamTimelineOffsetSeconds: Double = 0
     private var pendingInitialSeekSeconds: Double = 0
     private var isSeekingInitialPosition = false
+    private var isReplacingStream = false
     private var isPlayerPresented = false
     private var pendingTitle: String = ""
     private var pendingPositionSeconds: Double = 0
@@ -194,8 +195,20 @@ final class AirPlayController {
         emitCurrentPlaybackEvent(force: true)
     }
 
+    /// The route can drop while the player changes streams, which isn't the
+    /// cast ending. One that hasn't come back shortly after has ended.
+    private func endStreamReplacement() {
+        guard isReplacingStream else { return }
+        isReplacingStream = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak player = avPlayer] in
+            guard let self, let player, self.avPlayer === player,
+                  !player.isExternalPlaybackActive else { return }
+            self.onVideoAirPlayDeactivated()
+        }
+    }
+
     private func onVideoAirPlayDeactivated() {
-        guard isActive else { return }
+        guard isActive, !isReplacingStream else { return }
         isActive = false
         emitEvent(state: "disconnected")
     }
@@ -230,6 +243,7 @@ final class AirPlayController {
         streamTimelineOffsetSeconds = 0
         pendingInitialSeekSeconds = 0
         isSeekingInitialPosition = false
+        isReplacingStream = false
         isPlayerPresented = false
         playbackState = "idle"
     }
@@ -255,8 +269,10 @@ final class AirPlayController {
                 guard let self, self.avPlayer?.currentItem === item else { return }
                 switch item.status {
                 case .readyToPlay:
+                    self.endStreamReplacement()
                     self.performPendingInitialSeekIfNeeded()
                 case .failed:
+                    self.endStreamReplacement()
                     self.retryCurrentStreamOnceIfNeeded()
                 default:
                     break
@@ -300,6 +316,12 @@ final class AirPlayController {
         urlString: String, positionSeconds: Double, timelineOffsetSeconds: Double
     ) {
         guard let player = avPlayer, let url = URL(string: urlString) else { return }
+        // Paused or played from the player itself or the Apple TV remote, which
+        // `playbackState` doesn't hear about.
+        if isPlayerPresented, pendingInitialSeekSeconds <= 0, !isSeekingInitialPosition {
+            playbackState = player.timeControlStatus == .paused ? "paused" : "playing"
+        }
+        isReplacingStream = true
         currentStreamURL = url
         hasRetriedCurrentStream = false
         streamTimelineOffsetSeconds = max(0, timelineOffsetSeconds)

@@ -1105,13 +1105,20 @@ final class AirPlayControllerTests: XCTestCase {
         }, "Never played on from 300 s")
         XCTAssertLessThan(controller.latestPositionTicks, 3_080_000_000)
 
-        controller.pause()
-        controller.replaceStream(
-            urlString: try makeTestVideoURL().absoluteString,
-            positionSeconds: 0,
-            timelineOffsetSeconds: 100.0
-        )
-        waitUntil(timeout: 5) { player?.currentItem?.status == .readyToPlay }
-        XCTAssertEqual(player?.rate ?? -1, 0)
+        // Paused in the player itself, as the Apple TV remote does it.
+        player?.pause()
+        for position in [0.0, 2.0] {
+            controller.replaceStream(
+                urlString: try makeTestVideoURL().absoluteString,
+                positionSeconds: position,
+                timelineOffsetSeconds: 100.0
+            )
+            XCTAssertTrue(waitUntil(timeout: 30) {
+                player?.currentItem?.status == .readyToPlay
+                    && abs((player?.currentTime().seconds ?? -1) - position) < 0.1
+            }, "Never loaded at \(position)")
+            waitUntil(timeout: 1) { (player?.rate ?? 0) > 0 }
+            XCTAssertEqual(player?.rate ?? -1, 0)
+        }
     }
 }
