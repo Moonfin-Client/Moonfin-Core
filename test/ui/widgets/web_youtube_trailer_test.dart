@@ -44,6 +44,33 @@ class _FakeController extends PlatformWebViewController {
 
   @override
   Future<void> runJavaScript(String javaScript) async {}
+
+  _FakeNavigationDelegate? navigation;
+
+  @override
+  Future<void> setPlatformNavigationDelegate(
+    PlatformNavigationDelegate handler,
+  ) async {
+    navigation = handler as _FakeNavigationDelegate;
+  }
+}
+
+class _FakeNavigationDelegate extends PlatformNavigationDelegate {
+  _FakeNavigationDelegate(super.params) : super.implementation();
+
+  NavigationRequestCallback? onRequest;
+
+  @override
+  Future<void> setOnNavigationRequest(
+    NavigationRequestCallback onNavigationRequest,
+  ) async {
+    onRequest = onNavigationRequest;
+  }
+
+  Future<NavigationDecision> request(String url, {bool isMainFrame = true}) =>
+      Future.value(
+        onRequest!(NavigationRequest(url: url, isMainFrame: isMainFrame)),
+      );
 }
 
 class _FakeWebViewWidget extends PlatformWebViewWidget {
@@ -63,6 +90,13 @@ class _FakeWebViewPlatform extends WebViewPlatform {
     PlatformWebViewControllerCreationParams params,
   ) {
     return controller = _FakeController(params)..failLoad = failLoad;
+  }
+
+  @override
+  PlatformNavigationDelegate createPlatformNavigationDelegate(
+    PlatformNavigationDelegateCreationParams params,
+  ) {
+    return _FakeNavigationDelegate(params);
   }
 
   @override
@@ -100,6 +134,74 @@ void main() {
 
   double maskOpacity(WidgetTester tester) =>
       tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+
+  group('youTubeLinkLeavingPlayer', () {
+    const page = 'https://www.youtube-nocookie.com';
+    Uri? leaving(String url, {bool isMainFrame = true}) =>
+        youTubeLinkLeavingPlayer(
+          url,
+          isMainFrame: isMainFrame,
+          pageOrigin: page,
+        );
+
+    test('lets the player page and its embed load', () {
+      expect(leaving(page), isNull);
+      expect(leaving('$page/'), isNull);
+      expect(leaving('about:blank'), isNull);
+      expect(
+        leaving('$page/embed/Way9Dexny3w?enablejsapi=1', isMainFrame: false),
+        isNull,
+      );
+      expect(
+        leaving('https://www.google.com/recaptcha/api', isMainFrame: false),
+        isNull,
+      );
+    });
+
+    test('hands the logo and the title over to YouTube', () {
+      expect(
+        leaving('https://www.youtube.com/watch?v=Way9Dexny3w'),
+        Uri.parse('https://www.youtube.com/watch?v=Way9Dexny3w'),
+      );
+      // The app only claims youtube.com, so the embed's own host is swapped.
+      expect(
+        leaving('$page/watch?v=Way9Dexny3w'),
+        Uri.parse('https://www.youtube.com/watch?v=Way9Dexny3w'),
+      );
+      expect(
+        leaving('https://youtu.be/Way9Dexny3w', isMainFrame: false),
+        Uri.parse('https://youtu.be/Way9Dexny3w'),
+      );
+      expect(
+        leaving('https://www.youtube.com/@channel', isMainFrame: false),
+        Uri.parse('https://www.youtube.com/@channel'),
+      );
+    });
+  });
+
+  testWidgets('a tap on the YouTube logo opens YouTube, not a page inside', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    final original = openYouTubeLink;
+    openYouTubeLink = (link) async {
+      opened.add(link);
+      return true;
+    };
+    addTearDown(() => openYouTubeLink = original);
+    await pumpTrailer(tester);
+    final navigation = platform.controller!.navigation!;
+
+    expect(
+      await navigation.request('https://www.youtube-nocookie.com'),
+      NavigationDecision.navigate,
+    );
+    expect(
+      await navigation.request('https://www.youtube.com/watch?v=Way9Dexny3w'),
+      NavigationDecision.prevent,
+    );
+    expect(opened, [Uri.parse('https://www.youtube.com/watch?v=Way9Dexny3w')]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('loads the player page on macOS', (tester) async {
     await pumpTrailer(tester);

@@ -3,11 +3,60 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:moonfin_native_video/moonfin_native_video.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../util/platform_detection.dart';
+
+/// Where a tap in the embedded player is taking the viewer away from it, such
+/// as the YouTube logo or the video's title, or null for a load the player
+/// needs. [pageOrigin] is what the player page was loaded under.
+@visibleForTesting
+Uri? youTubeLinkLeavingPlayer(
+  String url, {
+  required bool isMainFrame,
+  required String pageOrigin,
+}) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
+    return null;
+  }
+  final host = uri.host.toLowerCase();
+  final Uri link;
+  if (isMainFrame) {
+    final isPlayerPage =
+        host == Uri.parse(pageOrigin).host &&
+        (uri.path.isEmpty || uri.path == '/');
+    if (isPlayerPage) return null;
+    link = uri;
+  } else {
+    // A link meant for a new window can arrive as a frame load. Only one
+    // that points at a video or a channel is a tap, not the embed itself.
+    final isYouTube =
+        host == 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host.endsWith('youtube-nocookie.com');
+    final leaves =
+        host == 'youtu.be' ||
+        (isYouTube &&
+            ['/watch', '/shorts/', '/channel/', '/@'].any(uri.path.startsWith));
+    if (!leaves) return null;
+    link = uri;
+  }
+  // The YouTube app only claims youtube.com links, not the no-cookie host the
+  // embed runs on.
+  return host.endsWith('youtube-nocookie.com')
+      ? link.replace(host: 'www.youtube.com')
+      : link;
+}
+
+/// Opens a link the player let go of, in the YouTube app where there is one
+/// and in the browser otherwise. Swapped out in tests.
+@visibleForTesting
+Future<bool> Function(Uri link) openYouTubeLink = (link) =>
+    launchUrl(link, mode: LaunchMode.externalApplication);
 
 enum _EmbeddedPlayerMode {
   manualIframe,
@@ -232,6 +281,11 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
         ..addJavaScriptChannel(
           _jsChannelName,
           onMessageReceived: _onJavaScriptMessage,
+        )
+        // Tapping the YouTube logo or the title used to open YouTube's site
+        // inside this player, with no way back to the video.
+        ..setNavigationDelegate(
+          NavigationDelegate(onNavigationRequest: _onNavigationRequest),
         );
 
       // Android blocks autoplay until a user gesture unless disabled here.
@@ -258,6 +312,17 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
     } catch (_) {
       _reportEmbeddedUnavailable();
     }
+  }
+
+  NavigationDecision _onNavigationRequest(NavigationRequest request) {
+    final link = youTubeLinkLeavingPlayer(
+      request.url,
+      isMainFrame: request.isMainFrame,
+      pageOrigin: _origin,
+    );
+    if (link == null) return NavigationDecision.navigate;
+    unawaited(openYouTubeLink(link).catchError((_) => false));
+    return NavigationDecision.prevent;
   }
 
   Future<void> _loadHtml(WebViewController controller) async {

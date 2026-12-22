@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -16,6 +17,7 @@ import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/system_ui.dart';
 import '../../screensaver/screensaver_controller.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/web_youtube_trailer.dart';
@@ -30,7 +32,8 @@ class TrailerPlayerScreen extends StatefulWidget {
   State<TrailerPlayerScreen> createState() => _TrailerPlayerScreenState();
 }
 
-class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
+class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
+    with ImmersiveSystemUi {
   static const _openTimeout = Duration(seconds: 12);
   static const _resolveTimeout = Duration(seconds: 10);
 
@@ -65,6 +68,17 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     // Keep the screen awake and the screensaver disarmed while a trailer plays,
     // matching the other full-screen players.
     _screensaverController.setPlaybackActive(true);
+    // A phone held upright gave the trailer a thin band across the middle, so
+    // it turns sideways and drops the bars, like the video player.
+    if (PlatformDetection.isMobile) {
+      setImmersive(true);
+      unawaited(
+        SystemChrome.setPreferredOrientations([
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]),
+      );
+    }
     // Background music would otherwise keep playing under the trailer.
     final manager = GetIt.instance<PlaybackManager>();
     final current = manager.queueService.currentItem;
@@ -147,6 +161,9 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   @override
   void dispose() {
     _screensaverController.setPlaybackActive(false);
+    if (PlatformDetection.isMobile) {
+      unawaited(SystemChrome.setPreferredOrientations(const []));
+    }
     _sponsorBlockPositionSub?.cancel();
     _appleTvCompletedSub?.cancel();
     unawaited(_appleTvPlayer?.dispose());
@@ -416,6 +433,8 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
                         child: WebYouTubeTrailer(
                           videoId: _webVideoId!,
                           muted: false,
+                          // A finger has no other way to pause or seek it.
+                          showControls: PlatformDetection.isMobile,
                           showCaptions: _showCaptions,
                           loop: false,
                           onPlaybackStarted: _onEmbeddedPlaybackStarted,
