@@ -30,7 +30,7 @@ final class AppleTvThemeMusicChannel: NSObject {
                 result(nil)
                 return
             }
-            open(url: url, token: token)
+            open(url: url, token: token, loop: args["loop"] as? Bool ?? false)
             result(nil)
         case "setVolume":
             if token == currentToken {
@@ -46,15 +46,14 @@ final class AppleTvThemeMusicChannel: NSObject {
         }
     }
 
-    private func open(url: URL, token: Int) {
+    private func open(url: URL, token: Int, loop: Bool) {
         stop()
         currentToken = token
         let item = AVPlayerItem(url: url)
         let queue = AVQueuePlayer(playerItem: item)
         queue.volume = 0
-        let loop = AVPlayerLooper(player: queue, templateItem: item)
+        if loop { looper = AVPlayerLooper(player: queue, templateItem: item) }
         queuePlayer = queue
-        looper = loop
         queue.play()
     }
 

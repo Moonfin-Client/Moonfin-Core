@@ -6,7 +6,6 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../preference/user_preferences.dart';
-import '../../util/platform_detection.dart';
 import '../models/aggregated_item.dart';
 import 'theme_audio_player.dart';
 
@@ -171,7 +170,10 @@ class ThemeMusicService implements AudioOwnable {
         return;
       }
 
-      localPlayer = ThemeAudioPlayer.create();
+      localPlayer = ThemeAudioPlayer.create(
+        _prefs,
+        nextUrl: () => _audioUrl(ownerId, songId),
+      );
       _player = localPlayer;
 
       await localPlayer.setVolume(0);
@@ -180,18 +182,13 @@ class ThemeMusicService implements AudioOwnable {
         return;
       }
 
-      await localPlayer.open(url);
+      await localPlayer.open(
+        url,
+        loop: _prefs.get(UserPreferences.themeMusicLoop),
+      );
       if (generation != _playGeneration || _activeDetailScreens.isEmpty) {
         await _safeDispose(localPlayer);
         return;
-      }
-
-      if (_prefs.get(UserPreferences.themeMusicLoop)) {
-        await localPlayer.setLoop();
-        if (generation != _playGeneration || _activeDetailScreens.isEmpty) {
-          await _safeDispose(localPlayer);
-          return;
-        }
       }
 
       _fadeIn(generation);
@@ -227,16 +224,16 @@ class ThemeMusicService implements AudioOwnable {
       return items.themeSongStreamUrl(
         ownerId,
         songId,
-        accepts: PlatformDetection.useApplePreviewPlayer
+        accepts: ThemeAudioPlayer.onSystemPlayer(_prefs)
             ? _appleThemeFormats
-            : _mpvThemeFormats,
+            : _allThemeFormats,
       );
     }
     return _buildAudioUrl(songId);
   }
 
-  /// What libmpv (media_kit) plays: every usual theme format.
-  static const List<ThemeAudioFormat> _mpvThemeFormats = [
+  /// What libmpv and the Prismatic Engine play: every usual theme format.
+  static const List<ThemeAudioFormat> _allThemeFormats = [
     (container: 'mp3', codec: null),
     (container: 'mp4', codec: null),
     (container: 'm4a', codec: null),
