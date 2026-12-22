@@ -1722,7 +1722,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (PlatformDetection.isAndroid && !PlatformDetection.isTV) {
         _videoNeedsReattachAfterScreenOff = true;
       }
-      _positionBeforeScreenLock = _activeBackend?.position ?? _state.position;
+      // While a video opens, a player can still have the last one's position.
+      _positionBeforeScreenLock = _manager.bringupState.phase.isInProgress
+          ? null
+          : _activeBackend?.position ?? _state.position;
       _wasPlayingBeforeScreenLock = _state.isPlaying;
       _isRestoringPosition = true;
       if (_wasPlayingBeforeScreenLock) {

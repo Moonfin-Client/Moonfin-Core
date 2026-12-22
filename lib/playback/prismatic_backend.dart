@@ -289,10 +289,21 @@ class PrismaticBackend
         // And one that was taken down doesn't answer at all.
       }
       // Surfaces that came in the meantime are asked without a wait.
-      if (identical(asked, _surface)) {
-        await (_surfaceCame ??= Completer()).future.timeout(
-          const Duration(seconds: 10),
-        );
+      if (identical(asked, _surface)) await _nextSurface();
+    }
+  }
+
+  /// Waits for the view's surfaces, for up to 10 seconds of the app being in
+  /// front. None come up while it's behind, as with the screen locked.
+  Future<void> _nextSurface() async {
+    final came = (_surfaceCame ??= Completer()).future;
+    for (var left = 10; ;) {
+      try {
+        return await came.timeout(const Duration(seconds: 1));
+      } on TimeoutException {
+        final behind =
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused;
+        if (!behind && --left == 0) rethrow;
       }
     }
   }

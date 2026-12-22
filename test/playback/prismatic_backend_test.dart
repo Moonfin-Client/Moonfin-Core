@@ -1016,6 +1016,40 @@ void main() {
     expect(errors, isEmpty);
   });
 
+  test('on Android a video opened as the screen locks waits for the unlock', () async {
+    final (backend, view) = await surfaceBackend();
+    final states = TestWidgetsFlutterBinding.instance;
+    final time = FakeAsync();
+    states.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    time.run((_) => backend.play({'url': '/media/pulse.mp4'}));
+    // The engine's load answers outside the fake time.
+    await pumpEventQueue();
+    time.elapse(const Duration(minutes: 1));
+    states.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    time.elapse(const Duration(seconds: 5));
+    expect(api.windows, isEmpty);
+    view.onReady(() async => (window: 70, decoder: 90));
+    await pumpEventQueue();
+    time.flushMicrotasks();
+    expect(api.windows, [(window: 70, decoder: 90)]);
+  });
+
+  test("on Android a view that never comes up isn't waited for forever", () async {
+    final (backend, _) = await surfaceBackend();
+    final time = FakeAsync();
+    Object? failure;
+    time.run((_) {
+      backend
+          .play({'url': '/media/pulse.mp4'})
+          .catchError((Object e) => failure = e);
+    });
+    await pumpEventQueue();
+    time.elapse(const Duration(seconds: 9));
+    expect(failure, isNull);
+    time.elapse(const Duration(seconds: 2));
+    expect(failure, isA<TimeoutException>());
+  });
+
   test("on Android music doesn't wait for the player's view", () async {
     final (backend, _) = await surfaceBackend();
     await backend.play({'url': '/media/song.flac', 'mediaType': 'audio'});

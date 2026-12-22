@@ -156,7 +156,10 @@ class _Screensaver extends Fake implements ScreensaverController {
   void setPlaybackActive(bool active) {}
 }
 
-class _Lifecycle extends Fake implements PlaybackLifecycleHandler {}
+class _Lifecycle extends Fake implements PlaybackLifecycleHandler {
+  @override
+  void setScreenLocked(bool locked) {}
+}
 
 class _InParty extends SiloWatchPartyManager {
   _InParty(super.playbackManager);
@@ -168,6 +171,23 @@ class _InParty extends SiloWatchPartyManager {
 class _Users extends Fake implements UserRepository {
   @override
   User? get currentUser => null;
+}
+
+/// A player that only keeps a position and what it's asked to seek to.
+class _Player extends PrismaticBackend {
+  _Player(this.position)
+    : super(
+        GetIt.instance<UserPreferences>(),
+        ({bool useProgressiveTranscode = false}) => const {},
+      );
+
+  final seeks = <Duration>[];
+
+  @override
+  Duration position;
+
+  @override
+  Future<void> seekTo(Duration position) async => seeks.add(position);
 }
 
 class _Manager extends PlaybackManager {
@@ -1375,6 +1395,45 @@ void main() {
       );
     }
   });
+
+  for (final opening in [true, false]) {
+    testWidgets(
+      'an unlock ${opening ? 'leaves a video that was opening where it starts' : 'goes back to where the lock came'}',
+      (tester) async {
+        // Made again here, now that the platform it listens for is set.
+        pip.dispose();
+        pip = PipService();
+        await GetIt.instance.unregister<PipService>();
+        GetIt.instance.registerSingleton<PipService>(pip);
+        final player = _Player(const Duration(minutes: 45));
+        manager.setBackend(player);
+        await mountPlayer(tester);
+        manager.bringup = PlaybackBringupState(
+          phase: opening
+              ? PlaybackBringupPhase.opening
+              : PlaybackBringupPhase.ready,
+        );
+        Future<void> lock(bool locked) =>
+            tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+              'org.moonfin.androidtv/pip',
+              const StandardMethodCodec().encodeMethodCall(
+                MethodCall('onScreenLock', locked),
+              ),
+              (_) {},
+            );
+
+        await lock(true);
+        player.position = Duration.zero;
+        await lock(false);
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(player.seeks, opening ? isEmpty : [const Duration(minutes: 45)]);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
+  }
 
   // Issue #1688: a resume that takes longer than the hide delay to start
   // playing left the controls up until a key was pressed.
