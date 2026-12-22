@@ -17,6 +17,7 @@ import '../../../playback/appletv_preview_player.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/system_ui.dart';
 import '../../screensaver/screensaver_controller.dart';
@@ -38,6 +39,9 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     with ImmersiveSystemUi {
   static const _openTimeout = Duration(seconds: 12);
   static const _resolveTimeout = Duration(seconds: 10);
+  static const _seekStep = Duration(seconds: 10);
+  // A seek stops this far short of the end, which would close the trailer.
+  static const _endMargin = Duration(seconds: 1);
 
   Player? _player;
   VideoController? _controller;
@@ -54,6 +58,13 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
   bool _sponsorBlockSeekInFlight = false;
   int _sponsorBlockToken = 0;
   final _screensaverController = GetIt.instance<ScreensaverController>();
+  final _embeddedController = WebYouTubeTrailerController();
+  final _videoFocus = FocusNode(debugLabel: 'trailer video');
+  final _backFocus = FocusNode(debugLabel: 'trailer back');
+  final _youTubeFocus = FocusNode(debugLabel: 'trailer YouTube');
+  bool _paused = false;
+  Duration? _seekHint;
+  Timer? _seekHintTimer;
   final _showCaptions = GetIt.instance<UserPreferences>().get(
     UserPreferences.mediaBarTrailerCaptions,
   );
@@ -168,6 +179,10 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     }
     _sponsorBlockPositionSub?.cancel();
     _appleTvCompletedSub?.cancel();
+    _seekHintTimer?.cancel();
+    _videoFocus.dispose();
+    _backFocus.dispose();
+    _youTubeFocus.dispose();
     unawaited(_appleTvPlayer?.dispose());
     final player = _player;
     if (player != null) {
@@ -441,6 +456,89 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     if (opened && mounted) _close();
   }
 
+  bool get _showsEmbeddedPlayer =>
+      (kIsWeb || _useEmbeddedYouTube) && _webVideoId != null;
+
+  /// Whether the page answers the remote and the keyboard itself. The
+  /// embedded player has no controls they can reach, and neither has the
+  /// stream player on a TV, whose controls are for a finger. A computer's
+  /// stream player brings its own keys.
+  bool get _handlesKeys =>
+      _showsEmbeddedPlayer || (_player != null && PlatformDetection.isTV);
+
+  void _togglePause() {
+    if (_showsEmbeddedPlayer) {
+      _embeddedController.togglePause();
+      return;
+    }
+    final player = _player;
+    if (player == null) return;
+    unawaited(() async {
+      await player.playOrPause();
+      if (mounted) setState(() => _paused = !player.state.playing);
+    }());
+  }
+
+  void _seekBy(Duration offset) {
+    if (_showsEmbeddedPlayer) {
+      _embeddedController.seekBy(offset);
+    } else {
+      final player = _player;
+      if (player == null) return;
+      final duration = player.state.duration;
+      var target = player.state.position + offset;
+      if (duration > Duration.zero && target > duration - _endMargin) {
+        target = duration - _endMargin;
+      }
+      unawaited(player.seek(target < Duration.zero ? Duration.zero : target));
+    }
+    _seekHintTimer?.cancel();
+    setState(() => _seekHint = offset);
+    _seekHintTimer = Timer(const Duration(milliseconds: 800), () {
+      if (mounted) setState(() => _seekHint = null);
+    });
+  }
+
+  KeyEventResult _onVideoKey(FocusNode node, KeyEvent event) {
+    if (!_handlesKeys || !event.isActionable) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (isActivateKey(event) ||
+        (event is KeyDownEvent &&
+            (key == LogicalKeyboardKey.mediaPlayPause ||
+                (key == LogicalKeyboardKey.mediaPlay && _paused) ||
+                (key == LogicalKeyboardKey.mediaPause && !_paused)))) {
+      _togglePause();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.mediaRewind) {
+      _seekBy(-_seekStep);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.mediaFastForward) {
+      _seekBy(_seekStep);
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent && key == LogicalKeyboardKey.arrowUp) {
+      (_youTubeVideoId != null ? _youTubeFocus : _backFocus).requestFocus();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  /// Down from the top bar goes back to the video, where the keys play,
+  /// pause and seek it.
+  KeyEventResult _onBarKey(FocusNode node, KeyEvent event) {
+    if (!_handlesKeys ||
+        event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.arrowDown) {
+      return KeyEventResult.ignored;
+    }
+    _videoFocus.requestFocus();
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -448,57 +546,76 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: ColoredBox(
-              color: Colors.black,
-              child: ((kIsWeb || _useEmbeddedYouTube) && _webVideoId != null)
-                  ? Center(
-                      child: AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: WebYouTubeTrailer(
-                          videoId: _webVideoId!,
-                          muted: false,
-                          // A finger has no other way to pause or seek it.
-                          showControls: PlatformDetection.isMobile,
-                          showCaptions: _showCaptions,
-                          loop: false,
-                          onPlaybackStarted: _onEmbeddedPlaybackStarted,
-                          onOpenedOutside: _close,
-                          onEmbeddedUnavailable: _useEmbeddedYouTube
-                              ? _fallBackToStreamPlayback
-                              : null,
-                          onAutoplayFailed: _useEmbeddedYouTube
-                              ? _fallBackToStreamPlayback
-                              : null,
-                          autoplayTimeout: const Duration(seconds: 7),
+            child: Focus(
+              focusNode: _videoFocus,
+              // A remote starts on the video, so OK pauses it rather than
+              // leaving for YouTube.
+              autofocus: true,
+              canRequestFocus: _handlesKeys,
+              onKeyEvent: _onVideoKey,
+              child: ColoredBox(
+                color: Colors.black,
+                child: _showsEmbeddedPlayer
+                    ? Center(
+                        child: AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: WebYouTubeTrailer(
+                            videoId: _webVideoId!,
+                            muted: false,
+                            // A finger has no other way to pause or seek it.
+                            showControls: PlatformDetection.isMobile,
+                            showCaptions: _showCaptions,
+                            loop: false,
+                            onPlaybackStarted: _onEmbeddedPlaybackStarted,
+                            onOpenedOutside: _close,
+                            controller: _embeddedController,
+                            onPausedChanged: (paused) {
+                              if (mounted) setState(() => _paused = paused);
+                            },
+                            onEmbeddedUnavailable: _useEmbeddedYouTube
+                                ? _fallBackToStreamPlayback
+                                : null,
+                            onAutoplayFailed: _useEmbeddedYouTube
+                                ? _fallBackToStreamPlayback
+                                : null,
+                            autoplayTimeout: const Duration(seconds: 7),
+                          ),
                         ),
-                      ),
-                    )
-                  : PlatformDetection.useApplePreviewPlayer
-                  ? (_appleTvPlayer?.textureId != null
-                        ? FittedBox(
-                            fit: BoxFit.contain,
-                            clipBehavior: Clip.hardEdge,
-                            child: SizedBox(
-                              width: 1920,
-                              height: 1080,
-                              child: Texture(
-                                textureId: _appleTvPlayer!.textureId!,
+                      )
+                    : PlatformDetection.useApplePreviewPlayer
+                    ? (_appleTvPlayer?.textureId != null
+                          ? FittedBox(
+                              fit: BoxFit.contain,
+                              clipBehavior: Clip.hardEdge,
+                              child: SizedBox(
+                                width: 1920,
+                                height: 1080,
+                                child: Texture(
+                                  textureId: _appleTvPlayer!.textureId!,
+                                ),
                               ),
-                            ),
-                          )
-                        : const SizedBox.shrink())
-                  : (_controller != null
-                        ? Video(
-                            controller: _controller!,
-                            wakelock: false,
-                            controls: AdaptiveVideoControls,
-                            fit: BoxFit.contain,
-                            pauseUponEnteringBackgroundMode: false,
-                            fill: Colors.black,
-                          )
-                        : const SizedBox.shrink()),
+                            )
+                          : const SizedBox.shrink())
+                    : (_controller != null
+                          ? Video(
+                              controller: _controller!,
+                              wakelock: false,
+                              controls: AdaptiveVideoControls,
+                              fit: BoxFit.contain,
+                              pauseUponEnteringBackgroundMode: false,
+                              fill: Colors.black,
+                            )
+                          : const SizedBox.shrink()),
+              ),
             ),
           ),
+          if (_seekHint case final hint?)
+            _PlayerHint(
+              icon: hint.isNegative ? Icons.replay_10 : Icons.forward_10,
+            )
+          // A phone shows YouTube's own controls instead.
+          else if (_paused && !PlatformDetection.isMobile)
+            const _PlayerHint(icon: Icons.pause),
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null)
             Center(
@@ -511,22 +628,41 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
                 ),
               ),
             ),
+          // Each button sits in its own corner. A bar across the top, even an
+          // empty one, made the Android TV WebView draw the whole playing
+          // trailer shrunk into the bar's box.
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: _onBarKey,
+              child: Stack(
                 children: [
-                  IconButton(
-                    icon: const AdaptiveIcon(
-                      Icons.arrow_back,
-                      color: Colors.white,
+                  Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: IconButton(
+                        focusNode: _backFocus,
+                        icon: const AdaptiveIcon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                        ),
+                        onPressed: _close,
+                      ),
                     ),
-                    onPressed: _close,
                   ),
-                  const Spacer(),
                   if (_youTubeVideoId case final videoId?)
-                    _WatchOnYouTubeButton(onPressed: () => _openOnYouTube(videoId)),
+                    Align(
+                      alignment: AlignmentDirectional.topEnd,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: _WatchOnYouTubeButton(
+                          focusNode: _youTubeFocus,
+                          onPressed: () => _openOnYouTube(videoId),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -541,15 +677,18 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
 /// a mouse and a finger all reach it the same way, where YouTube's logo inside
 /// the video only answered a finger, and opened YouTube's site in the player.
 class _WatchOnYouTubeButton extends StatelessWidget {
+  final FocusNode focusNode;
   final VoidCallback onPressed;
 
-  const _WatchOnYouTubeButton({required this.onPressed});
+  const _WatchOnYouTubeButton({
+    required this.focusNode,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
     return FocusableWrapper(
-      // A remote has nothing else on the page to land on.
-      autofocus: PlatformDetection.isTV,
+      focusNode: focusNode,
       onSelect: onPressed,
       borderRadius: 22,
       disableScale: true,
@@ -582,6 +721,29 @@ class _WatchOnYouTubeButton extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What a remote or a keyboard just did to the trailer, in the middle of it.
+class _PlayerHint extends StatelessWidget {
+  final IconData icon;
+
+  const _PlayerHint({required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.55),
+            shape: BoxShape.circle,
+          ),
+          child: AdaptiveIcon(icon, size: 48, color: Colors.white),
         ),
       ),
     );

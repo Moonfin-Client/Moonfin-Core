@@ -21,6 +21,12 @@ class _PlaybackManager extends Mock implements PlaybackManager {}
 
 class _QueueService extends Mock implements QueueService {}
 
+/// The scripts the player page was asked to run, in order.
+final _scripts = <String>[];
+
+/// The channel the player page talks back through.
+JavaScriptChannelParams? _channel;
+
 class _FakeController extends PlatformWebViewController {
   _FakeController(super.params) : super.implementation();
 
@@ -31,7 +37,9 @@ class _FakeController extends PlatformWebViewController {
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {}
 
   @override
-  Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async {}
+  Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async {
+    _channel = params;
+  }
 
   @override
   Future<void> setPlatformNavigationDelegate(
@@ -42,7 +50,9 @@ class _FakeController extends PlatformWebViewController {
   Future<void> loadHtmlString(String html, {String? baseUrl}) async {}
 
   @override
-  Future<void> runJavaScript(String javaScript) async {}
+  Future<void> runJavaScript(String javaScript) async {
+    _scripts.add(javaScript);
+  }
 
   @override
   Future<void> loadRequest(LoadRequestParams params) async {}
@@ -89,6 +99,8 @@ void main() {
 
   setUp(() async {
     await GetIt.instance.reset();
+    _scripts.clear();
+    _channel = null;
     WebViewPlatform.instance = _FakeWebViewPlatform();
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
@@ -201,14 +213,67 @@ void main() {
     expect(find.text('Details'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('a remote starts on the YouTube button', (tester) async {
+  testWidgets('a remote plays, pauses and seeks the trailer from the video', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await pumpTrailer(tester);
+    expect(primaryFocus?.debugLabel, 'trailer video');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(_scripts.last, contains('togglePause()'));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(_scripts.last, contains('seekBy(10.0)'));
+    expect(find.byIcon(Icons.forward_10), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(_scripts.last, contains('seekBy(-10.0)'));
+    expect(find.byIcon(Icons.replay_10), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byIcon(Icons.replay_10), findsNothing);
+
+    // OK there pauses rather than leaving for YouTube.
+    expect(find.byType(TrailerPlayerScreen), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('up reaches the YouTube button, and down comes back', (
+    tester,
+  ) async {
     PlatformDetection.setTvMode(true);
     addTearDown(() => PlatformDetection.setTvMode(false));
     await pumpTrailer(tester);
 
-    expect(
-      Focus.of(tester.element(find.text('YouTube'))),
-      primaryFocus,
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(Focus.of(tester.element(find.text('YouTube'))), primaryFocus);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(primaryFocus?.debugLabel, 'trailer video');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('a paused trailer shows it on a TV', (tester) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await pumpTrailer(tester);
+
+    void playerSays(int state) => _channel!.onMessageReceived(
+      JavaScriptMessage(
+        message:
+            '{"event":"StateChange","data":$state,"videoId":"Way9Dexny3w"}',
+      ),
     );
+
+    playerSays(2);
+    await tester.pump();
+    expect(find.byIcon(Icons.pause), findsOneWidget);
+
+    playerSays(1);
+    await tester.pump();
+    expect(find.byIcon(Icons.pause), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

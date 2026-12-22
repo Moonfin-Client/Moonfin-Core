@@ -9,6 +9,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../util/detail_trailer.dart';
 import '../../util/platform_detection.dart';
+import 'web_youtube_trailer_controller.dart';
 
 /// Where a tap in the embedded player is taking the viewer away from it, such
 /// as the YouTube logo or the video's title, or null for a load the player
@@ -82,6 +83,12 @@ class WebYouTubeTrailer extends StatefulWidget {
   /// Runs once a tap in the player was handed over to YouTube, so the page
   /// can stop the trailer instead of playing it on behind the app.
   final VoidCallback? onOpenedOutside;
+
+  /// Lets the page pause and seek the trailer, for a remote or a keyboard.
+  final WebYouTubeTrailerController? controller;
+
+  /// Runs when the trailer pauses (true) or plays again (false).
+  final ValueChanged<bool>? onPausedChanged;
   final Duration autoplayTimeout;
 
   const WebYouTubeTrailer({
@@ -98,6 +105,8 @@ class WebYouTubeTrailer extends StatefulWidget {
     this.onAutoplayFailed,
     this.onEmbeddedUnavailable,
     this.onOpenedOutside,
+    this.controller,
+    this.onPausedChanged,
     this.autoplayTimeout = const Duration(seconds: 3),
   });
 
@@ -145,12 +154,42 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
   @override
   void initState() {
     super.initState();
+    _bindController(widget.controller);
     _initializePlayer();
+  }
+
+  void _bindController(WebYouTubeTrailerController? controller) {
+    if (controller == null) return;
+    bindWebYouTubeTrailerController(
+      controller,
+      owner: this,
+      togglePause: () => _runBridge('togglePause()'),
+      seekBy: (offset) => _runBridge('seekBy(${offset.inMilliseconds / 1000})'),
+    );
+  }
+
+  void _unbindController(WebYouTubeTrailerController? controller) {
+    if (controller == null) return;
+    unbindWebYouTubeTrailerController(controller, owner: this);
+  }
+
+  void _runBridge(String call) {
+    final controller = _controller;
+    if (controller == null) return;
+    unawaited(
+      controller
+          .runJavaScript('window.$_bridgeName?.$call;')
+          .catchError((_) {}),
+    );
   }
 
   @override
   void didUpdateWidget(covariant WebYouTubeTrailer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      _unbindController(oldWidget.controller);
+      _bindController(widget.controller);
+    }
 
     if (_playerMode == _EmbeddedPlayerMode.unsupported) {
       _reportEmbeddedUnavailable();
@@ -227,6 +266,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
 
   @override
   void dispose() {
+    _unbindController(widget.controller);
     _autoplayTimer?.cancel();
     _startupChromeMaskTimer?.cancel();
 
@@ -390,7 +430,11 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
 
       case 'StateChange':
         final state = _parseInt(data);
-        // 1 == YT.PlayerState.PLAYING, 0 == YT.PlayerState.ENDED
+        // 1 == YT.PlayerState.PLAYING, 0 == YT.PlayerState.ENDED,
+        // 2 == YT.PlayerState.PAUSED
+        if (state == 1 || state == 2) {
+          widget.onPausedChanged?.call(state == 2);
+        }
         if (state == 1) {
           _reportPlaybackStarted();
         } else if (state == 0 && !widget.loop) {
@@ -731,6 +775,32 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       // Mute first so audio dies immediately even if stopVideo lags.
       try { player.mute(); } catch (_) {}
       try { player.stopVideo(); } catch (_) {}
+    },
+    togglePause: function() {
+      if (!player) {
+        return;
+      }
+      try {
+        if (player.getPlayerState() === 1) {
+          player.pauseVideo();
+        } else {
+          player.playVideo();
+        }
+      } catch (_) {}
+    },
+    seekBy: function(seconds) {
+      if (!player) {
+        return;
+      }
+      try {
+        const duration = player.getDuration() || 0;
+        let target = (player.getCurrentTime() || 0) + seconds;
+        // Short of the very end, which would end the trailer.
+        if (duration > 0) {
+          target = Math.min(target, duration - 1);
+        }
+        player.seekTo(Math.max(0, target), true);
+      } catch (_) {}
     }
   };
 

@@ -8,6 +8,8 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
+import 'web_youtube_trailer_controller.dart';
+
 @JS('YT.Player')
 extension type _YTPlayer._(JSObject _) implements JSObject {
   external factory _YTPlayer(JSAny idOrElement, JSObject options);
@@ -16,6 +18,10 @@ extension type _YTPlayer._(JSObject _) implements JSObject {
   external void unMute();
   external void playVideo();
   external void pauseVideo();
+  external int getPlayerState();
+  external double getCurrentTime();
+  external double getDuration();
+  external void seekTo(double seconds, bool allowSeekAhead);
   external void loadModule(JSString module);
   external void unloadModule(JSString module);
   external JSObject getIframe();
@@ -36,6 +42,16 @@ class WebYouTubeTrailer extends StatefulWidget {
   final VoidCallback? onCompleted;
   final VoidCallback? onAutoplayFailed;
   final VoidCallback? onEmbeddedUnavailable;
+
+  /// Exists for API parity with the io implementation. A browser already
+  /// opens the player's YouTube links in a new tab.
+  final VoidCallback? onOpenedOutside;
+
+  /// Lets the page pause and seek the trailer, for a remote or a keyboard.
+  final WebYouTubeTrailerController? controller;
+
+  /// Runs when the trailer pauses (true) or plays again (false).
+  final ValueChanged<bool>? onPausedChanged;
   final Duration autoplayTimeout;
 
   const WebYouTubeTrailer({
@@ -51,6 +67,9 @@ class WebYouTubeTrailer extends StatefulWidget {
     this.onCompleted,
     this.onAutoplayFailed,
     this.onEmbeddedUnavailable,
+    this.onOpenedOutside,
+    this.controller,
+    this.onPausedChanged,
     this.autoplayTimeout = const Duration(seconds: 3),
   });
 
@@ -61,6 +80,7 @@ class WebYouTubeTrailer extends StatefulWidget {
 class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
   static const int _stateEnded = 0;
   static const int _statePlaying = 1;
+  static const int _statePaused = 2;
 
   // Rendered at this fixed size and CSS-scaled to the box; YouTube picks quality
   // from the player's pixel size, so a 1080p stage yields 1080p trailers.
@@ -102,6 +122,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
     _viewType =
         'moonfin-yt-trailer-${widget.videoId}-${widget.muted ? 'm' : 'u'}-${widget.showControls ? 'c1' : 'c0'}-${widget.showCaptions ? 'cc1' : 'cc0'}-${widget.ignorePointer ? 'p0' : 'p1'}-$id';
     _owners[_viewType] = this;
+    _bindController(widget.controller);
 
     _onReadyJs = ((JSObject _) => _onReady()).toJS;
     _onStateChangeJs = ((JSObject event) => _onStateChange(event)).toJS;
@@ -128,9 +149,48 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
     });
   }
 
+  void _bindController(WebYouTubeTrailerController? controller) {
+    if (controller == null) return;
+    bindWebYouTubeTrailerController(
+      controller,
+      owner: this,
+      togglePause: _togglePause,
+      seekBy: _seekBy,
+    );
+  }
+
+  void _togglePause() {
+    final player = _player;
+    if (player == null) return;
+    try {
+      if (player.getPlayerState() == _statePlaying) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    } catch (_) {}
+  }
+
+  void _seekBy(Duration offset) {
+    final player = _player;
+    if (player == null) return;
+    try {
+      final duration = player.getDuration();
+      var target = player.getCurrentTime() + offset.inMilliseconds / 1000;
+      // Short of the very end, which would end the trailer.
+      if (duration > 0) target = math.min(target, duration - 1);
+      player.seekTo(math.max(0.0, target), true);
+    } catch (_) {}
+  }
+
   @override
   void didUpdateWidget(covariant WebYouTubeTrailer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      final old = oldWidget.controller;
+      if (old != null) unbindWebYouTubeTrailerController(old, owner: this);
+      _bindController(widget.controller);
+    }
     if (oldWidget.muted != widget.muted && _player != null) {
       try {
         widget.muted ? _player!.mute() : _player!.unMute();
@@ -141,6 +201,10 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
   @override
   void dispose() {
     _disposed = true;
+    final controller = widget.controller;
+    if (controller != null) {
+      unbindWebYouTubeTrailerController(controller, owner: this);
+    }
     _autoplayTimer?.cancel();
     _resizeObserver?.disconnect();
     _resizeObserver = null;
@@ -370,6 +434,9 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
   }
 
   void _handleState(int? state) {
+    if (state == _statePlaying || state == _statePaused) {
+      widget.onPausedChanged?.call(state == _statePaused);
+    }
     if (state == _statePlaying) {
       _applyCaptions();
       _reportPlaybackStarted();
