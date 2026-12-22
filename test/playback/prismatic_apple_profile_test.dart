@@ -82,7 +82,7 @@ void main() {
         PlaybackEnginePreference.prismatic,
       );
       final aether = backend.getDeviceProfile();
-      final engine = prismaticAppleDeviceProfile(prefs);
+      final engine = prismaticHardwareDeviceProfile(prefs);
       for (final (codec, range) in [
         ('hevc', 'HDR10'),
         ('hevc', 'HDR10Plus'),
@@ -103,7 +103,7 @@ void main() {
         if (offer['Type'] == 'Video') ...'${offer['AudioCodec']}'.split(','),
     ];
     expect(streamed(backend.getDeviceProfile()), isNot(contains('dts')));
-    expect(streamed(prismaticAppleDeviceProfile(prefs)), contains('dts'));
+    expect(streamed(prismaticHardwareDeviceProfile(prefs)), contains('dts'));
   });
 
   test('profile 7 follows the viewer\'s setting', () async {
@@ -114,7 +114,7 @@ void main() {
         behavior,
       );
       expect(
-        _refuses(prismaticAppleDeviceProfile(prefs), 'hevc', 'DOVIWithEL'),
+        _refuses(prismaticHardwareDeviceProfile(prefs), 'hevc', 'DOVIWithEL'),
         behavior == DolbyVisionProfile7DirectPlayBehavior.disabled,
         reason: behavior.name,
       );

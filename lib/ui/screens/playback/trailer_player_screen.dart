@@ -13,6 +13,7 @@ import '../../../data/services/youtube_stream_resolver.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
+import '../../../playback/prismatic_backend.dart';
 import '../../../playback/prismatic_preview_player.dart';
 import '../../../playback/texture_preview_player.dart';
 import '../../../preference/user_preferences.dart';
@@ -53,8 +54,8 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   );
 
   bool get _supportsEmbeddedYouTubePlatform {
-    return PlatformDetection.isAndroid ||
-        PlatformDetection.isApple && !enginePlaysPreviews(_prefs);
+    return (PlatformDetection.isAndroid || PlatformDetection.isApple) &&
+        !PrismaticBackend.pickedIn(_prefs);
   }
 
   @override

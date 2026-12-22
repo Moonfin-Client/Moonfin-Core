@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
@@ -25,6 +24,7 @@ import 'hdr_video_window.dart';
 import 'letterbox_croppers.dart';
 import 'media3_letterbox_crop.dart';
 import 'playback_network_stats.dart';
+import 'prismatic_device_profile.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_clearance.dart';
 import 'subtitle_fonts.dart';
@@ -45,8 +45,7 @@ class PrismaticBackend
         Media3LetterboxHost,
         PlaybackNetworkStatsSource {
   PrismaticBackend(
-    this._prefs,
-    this._profile, {
+    this._prefs, {
     PrismaticController? controller,
     bool? inSurfaceView,
     bool? cropsBars,
@@ -55,16 +54,7 @@ class PrismaticBackend
        _inSurfaceView = inSurfaceView ?? Platform.isAndroid,
        _cropsBars = cropsBars ?? Platform.isWindows {
     _prefs.addListener(_onPreferencesChanged);
-    if (Platform.isAndroid && _androidSdk == null) {
-      DeviceInfoPlugin().androidInfo
-          .then((info) => _androidSdk = info.version.sdkInt)
-          .ignore();
-    }
   }
-
-  /// The Android version, once known. From Android 13 on, the engine plays
-  /// Dolby Vision profile 5 through the device's plain decoder.
-  static int? _androidSdk;
 
   /// Writes the engine's log lines into the diagnostic log on Android, where
   /// the surface view gets them once it's up.
@@ -76,9 +66,6 @@ class PrismaticBackend
 
   final UserPreferences _prefs;
 
-  /// The engine's own device profile, or that of the player that takes what the
-  /// engine refuses.
-  final Map<String, dynamic> Function({bool useProgressiveTranscode}) _profile;
   final PrismaticController? _injectedController;
 
   /// True on Android, where the picture is in surfaces of the engine's own
@@ -403,31 +390,12 @@ class PrismaticBackend
       refusal(resolution) == null;
 
   /// Why the engine leaves [resolution] to another player, in words for
-  /// playback information. Null when it can play it. On Windows and Apple
-  /// devices it takes everything but AirPlay video, and fails with a message
-  /// when it can't.
-  static String? refusal(StreamResolutionResult resolution) {
-    final type = resolution.mediaType.toLowerCase();
-    if (type == 'video' && airPlayTakesVideo) return 'AirPlay';
-    if (PlatformDetection.isWindows ||
-        PlatformDetection.isApple ||
-        PlatformDetection.isAppleTV) {
-      return null;
-    }
-    if (type != 'video' && type != 'audio') return 'not video';
-    final url = resolution.streamUrl;
-    final uri = Uri.tryParse(url);
-    // The server makes it as it plays, so only a playlist or the server itself
-    // can seek in it. A channel can't be sought in anyway.
-    if (resolution.playMethod != StreamPlayMethod.directPlay &&
-        !resolution.seeksThroughServer &&
-        !MediaStreamResolver.isHlsUrl(url) &&
-        !resolution.isLive) {
-      return 'not direct play';
-    }
-    if (_isRemote(url) && uri == null) return 'unreadable address';
-    return null;
-  }
+  /// playback information. Null when it plays it, which is everything but
+  /// AirPlay video, and it fails with a message when it can't.
+  static String? refusal(StreamResolutionResult resolution) =>
+      airPlayTakesVideo && resolution.mediaType.toLowerCase() == 'video'
+      ? 'AirPlay'
+      : null;
 
   @override
   bool canOpen(StreamResolutionResult resolution) => canPlay(resolution);
@@ -971,72 +939,12 @@ class PrismaticBackend
   @override
   bool? get playWhenReady => null;
 
-  /// Dolby Vision profile 5 is added on Android, where Media3's profile leaves
-  /// it out.
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) {
-    final profile = withoutRefFrameLimit(
-      _profile(useProgressiveTranscode: useProgressiveTranscode),
-    );
-    return (_androidSdk ?? 0) >= 33 ? withDolbyVisionProfile5(profile) : profile;
-  }
-
-  /// [profile] without the limit on H.264 reference frames. The engine has
-  /// none, and a live channel, whose reference frames the server doesn't know,
-  /// would never be within it.
-  @visibleForTesting
-  static Map<String, dynamic> withoutRefFrameLimit(
-    Map<String, dynamic> profile,
-  ) => {
-    ...profile,
-    if (profile['CodecProfiles'] case final List codecProfiles)
-      'CodecProfiles': [
-        for (final codecProfile in codecProfiles.cast<Map<String, dynamic>>())
-          if (!(codecProfile['Conditions'] as List? ?? const []).any(
-            (condition) => condition['Property'] == 'RefFrames',
-          ))
-            codecProfile,
-      ],
-  };
-
-  /// [profile] with HEVC that's Dolby Vision and nothing else, which is
-  /// profile 5, played as it is.
-  @visibleForTesting
-  static Map<String, dynamic> withDolbyVisionProfile5(
-    Map<String, dynamic> profile,
-  ) {
-    final codecProfiles = <Map<String, dynamic>>[];
-    for (final codecProfile
-        in (profile['CodecProfiles'] as List? ?? const []).cast<Map<String, dynamic>>()) {
-      if (codecProfile['Codec'] != 'hevc') {
-        codecProfiles.add(codecProfile);
-        continue;
-      }
-      var emptied = false;
-      List<Map<String, dynamic>>? lifted(Object? conditions) =>
-          (conditions as List?)?.cast<Map<String, dynamic>>().map((condition) {
-            if (condition['Property'] != 'VideoRangeType') return condition;
-            final kept = (condition['Value'] as String)
-                .split('|')
-                .where((range) => range != 'DOVI')
-                .join('|');
-            emptied |= kept.isEmpty;
-            return {...condition, 'Value': kept};
-          }).toList();
-      final conditions = lifted(codecProfile['Conditions']);
-      final applyConditions = lifted(codecProfile['ApplyConditions']);
-      // A profile that only held Dolby Vision back holds nothing back now.
-      if (emptied) continue;
-      codecProfiles.add({
-        ...codecProfile,
-        'Conditions': ?conditions,
-        'ApplyConditions': ?applyConditions,
-      });
-    }
-    return {...profile, 'CodecProfiles': codecProfiles};
-  }
+  }) => PlatformDetection.isWindows || PlatformDetection.isLinux
+      ? prismaticDesktopDeviceProfile(_prefs)
+      : prismaticHardwareDeviceProfile(_prefs);
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {

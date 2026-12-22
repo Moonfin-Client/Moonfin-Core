@@ -96,9 +96,12 @@ Map<String, dynamic> prismaticDesktopDeviceProfile(UserPreferences prefs) =>
       extraAudioCodecs: _olderAudioCodecs,
     );
 
-/// What the server is told the Prismatic Engine plays on Apple devices. HDR
-/// doesn't depend on the display, since the engine tone maps it.
-Map<String, dynamic> prismaticAppleDeviceProfile(UserPreferences prefs) {
+/// What the server is told the Prismatic Engine plays on Apple and Android
+/// devices, whose own decoders set the limits for newer codecs. HDR doesn't
+/// depend on the display on Apple's, since the engine tone maps it. Android's
+/// decoder draws it on the screen itself, so there it has to support HDR.
+Map<String, dynamic> prismaticHardwareDeviceProfile(UserPreferences prefs) {
+  final onAndroid = PlatformDetection.isAndroid;
   final softwareAv1Uhd =
       PlatformDetection.offersAv1SoftwareUhd &&
       prefs.get(UserPreferences.av1SoftwareUhdDirectPlay);
@@ -121,7 +124,8 @@ Map<String, dynamic> prismaticAppleDeviceProfile(UserPreferences prefs) {
     maxResolution: prefs.get(UserPreferences.maxVideoResolution),
     pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay),
     assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
-    supportsTtmlSubtitles: false,
+    supportsExternalPgsSubtitles: onAndroid,
+    supportsTtmlSubtitles: onAndroid,
     supportsAvc: PlatformDetection.supportsAvc,
     supportsAvcHigh10: PlatformDetection.supportsAvcHigh10,
     avcMainLevel: PlatformDetection.avcMainLevel,
@@ -131,19 +135,23 @@ Map<String, dynamic> prismaticAppleDeviceProfile(UserPreferences prefs) {
     supportsHevcMain10: PlatformDetection.supportsHevcMain10 || softwareHevc,
     transcodeHevcAllowed: serverAllowsHevcTranscode(),
     // A copy in MPEG-TS loses the record that marks it as Dolby Vision.
-    hevcRequiresFmp4Hls: true,
+    hevcRequiresFmp4Hls: !onAndroid,
+    hevcMainProfilesOnly: onAndroid && !softwareHevc,
+    hlsCopyPlaysAsPlainHevc: onAndroid,
     hevcDirectPlayOnly: softwareHevc,
     hevcMainLevel: PlatformDetection.hevcMainLevel,
-    supportsHevcDolbyVision: true,
-    supportsHevcHdr10: true,
-    supportsHevcHdr10Plus: true,
+    supportsHevcDolbyVision:
+        !onAndroid || PlatformDetection.supportsHevcDolbyVision,
+    supportsHevcHdr10: !onAndroid || PlatformDetection.supportsHevcHdr10,
+    supportsHevcHdr10Plus:
+        !onAndroid || PlatformDetection.supportsHevcHdr10Plus,
     supportsAv1: PlatformDetection.supportsAv1,
     supportsAv1Main10: PlatformDetection.supportsAv1Main10,
     supportsAv1DolbyVision: PlatformDetection.supportsAv1DolbyVision,
-    supportsAv1Hdr10: true,
-    supportsAv1Hdr10Plus: true,
+    supportsAv1Hdr10: !onAndroid || PlatformDetection.supportsAv1Hdr10,
+    supportsAv1Hdr10Plus: !onAndroid || PlatformDetection.supportsAv1Hdr10Plus,
     rendersAv1DoviViaHdr10BaseLayer: true,
-    supportsVc1: PlatformDetection.supportsVc1,
+    supportsVc1: onAndroid || PlatformDetection.supportsVc1,
     supportsMpeg4: true,
     directPlayVideoContainers: _containers,
     extraVideoCodecs: _olderVideoCodecs,
@@ -158,10 +166,21 @@ Map<String, dynamic> prismaticAppleDeviceProfile(UserPreferences prefs) {
     maxResolutionAv1Height: softwareAv1Uhd
         ? 2160
         : PlatformDetection.maxResolutionAv1Height,
-    maxResolutionVc1Width: PlatformDetection.maxResolutionVc1Width,
-    maxResolutionVc1Height: PlatformDetection.maxResolutionVc1Height,
-    supportsDvProfile5: true,
-    supportsDvProfile8: true,
+    // FFmpeg decodes this one on a single core. A Fire TV Stick 4K gets 78
+    // pictures a second from a DVD's size and 11 from 1080p.
+    maxResolutionVc1Width: onAndroid
+        ? 1024
+        : PlatformDetection.maxResolutionVc1Width,
+    maxResolutionVc1Height: onAndroid
+        ? 576
+        : PlatformDetection.maxResolutionVc1Height,
+    // From Android 13 on, the engine plays it through a plain decoder.
+    supportsDvProfile5:
+        !onAndroid ||
+        PlatformDetection.androidSdk >= 33 ||
+        PlatformDetection.supportsDoViProfile5,
+    supportsDvProfile8: !onAndroid || PlatformDetection.supportsDoViProfile8,
+    knownHevcDoviHdr10PlusBug: PlatformDetection.knownHevcDoviHdr10PlusBug,
     // Profile 7 is left to the viewer's setting, which counts for nothing once
     // it's listed as supported.
     allowDolbyVisionProfile7ElDirectPlay:

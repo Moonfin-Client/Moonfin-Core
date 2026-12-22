@@ -206,6 +206,15 @@ class SiloPlayerTraits {
     rendersEmbeddedSubtitles: true,
   );
 
+  /// The Prismatic Engine on Android: as libmpv there, except that a profile 8
+  /// file falls back to its base layer on a display without Dolby Vision. The
+  /// app adds what it does to profile 7 ([withDolbyVision7Transform]).
+  static const prismaticAndroid = SiloPlayerTraits(
+    playsDolbyVision8BaseLayer: true,
+    selectsAnyAudioTrack: true,
+    rendersEmbeddedSubtitles: true,
+  );
+
   /// Maps an original file's HDR or Dolby Vision to the screen itself
   /// ([siloClaimManagedDynamicRange]).
   final bool managesDynamicRange;

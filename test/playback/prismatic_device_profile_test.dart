@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/playback/prismatic_device_profile.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/platform_detection.dart';
 
 import '../util/media_segment_fakes.dart';
 
@@ -29,13 +32,18 @@ void main() {
 
   late UserPreferences prefs;
   setUp(() async => prefs = await testPrefs());
+  tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
+    PlatformDetection.setMediaCodecCapabilities(null);
+  });
 
-  for (final (device, build) in [
-    ('a desktop', prismaticDesktopDeviceProfile),
-    ('Apple devices', prismaticAppleDeviceProfile),
-  ]) {
-    test('older formats play as they are on $device', () {
-      final profile = build(prefs);
+  for (final platform in TargetPlatform.values) {
+    if (platform == TargetPlatform.fuchsia) continue;
+    test('older formats play as they are on ${platform.name}', () {
+      debugDefaultTargetPlatformOverride = platform;
+      final backend = PrismaticBackend(prefs);
+      addTearDown(backend.dispose);
+      final profile = backend.getDeviceProfile();
       expect(
         _video(profile, 'Container'),
         containsAll(['mkv', 'mp4', 'avi', 'flv', 'mpeg', 'ogg']),
@@ -57,6 +65,41 @@ void main() {
       expect(condition['IsRequired'], isFalse);
     });
   }
+
+  test('on Android the decoders set the limits, but not for older formats', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    Map<String, dynamic> on(int sdk, {bool hdr10 = false}) {
+      PlatformDetection.setMediaCodecCapabilities({
+        'sdkInt': sdk,
+        'supportsAvc': true,
+        'avcMainLevel': 51,
+        'supportsHevc': true,
+        'supportsHevcMain10': true,
+        'supportsHevcHdr10': hdr10,
+      });
+      return prismaticHardwareDeviceProfile(prefs);
+    }
+
+    String ranges(Map<String, dynamic> profile) => _conditions(profile, 'hevc')
+        .where((c) => c.$1 == 'VideoRangeType')
+        .map((c) => c.$2)
+        .last;
+
+    final old = on(25);
+    expect(_conditions(old, 'h264'), contains(('VideoLevel', '51')));
+    expect(_conditions(old, 'h264').map((c) => c.$1), isNot(contains('RefFrames')));
+    expect(_conditions(old, 'hevc'), contains(('VideoProfile', 'main|main 10')));
+    for (final codec in ['vc1', 'wmv3']) {
+      expect(_conditions(old, codec), contains(('Height', '576')));
+    }
+    expect(_conditions(old, 'mpeg4').map((c) => c.$1), ['VideoProfile']);
+    expect(_conditions(old, 'wmv2'), isEmpty);
+    expect(ranges(old).split('|'), containsAll(['HDR10', 'DOVI']));
+
+    final recent = ranges(on(33, hdr10: true)).split('|');
+    expect(recent, isNot(contains('HDR10')));
+    expect(recent, isNot(contains('DOVI')));
+  });
 
   test('no level, size, reference frame or range is held back', () {
     final profile = prismaticDesktopDeviceProfile(prefs);

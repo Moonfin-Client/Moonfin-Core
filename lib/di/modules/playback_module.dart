@@ -41,7 +41,6 @@ import '../../playback/media3_player_backend.dart';
 import '../../playback/offline_stream_resolver.dart';
 import '../../playback/playback_profile_diagnostics.dart';
 import '../../playback/prismatic_backend.dart';
-import '../../playback/prismatic_device_profile.dart';
 import '../../playback/server_playback.dart';
 import '../../playback/server_shuffle_queue.dart';
 import '../../playback/sleep_timer_controller.dart';
@@ -432,13 +431,14 @@ void registerPlaybackModule() {
   }
 
   final onApple = PlatformDetection.isApple || PlatformDetection.isAppleTV;
-  final PlayerBackend initialBackend = PlatformDetection.isAppleTV
+  PlayerBackend otherPlayer() => PlatformDetection.isAppleTV
       ? nativeApplePlayerBackend!
       : (PlatformDetection.isIOS || PlatformDetection.isMacOS)
       ? iosBackend!
       : PlatformDetection.isWeb
       ? (htmlBackend ?? backend!)
       : (Media3PlayerBackend.plays(prefs) ? media3Backend! : backend!);
+  final initialBackend = otherPlayer();
   _getIt.registerSingleton<PlayerBackend>(initialBackend);
   // The constructor loads no engine library, that happens on the first play
   // unless Android loads it ahead for a viewer who picked the engine.
@@ -446,16 +446,6 @@ void registerPlaybackModule() {
     _getIt.registerSingleton<PrismaticBackend>(
       PrismaticBackend(
         prefs,
-        // The engine has a list of its own on these. Elsewhere it goes by the
-        // list of the player that still takes what it refuses.
-        onApple
-            ? ({bool useProgressiveTranscode = false}) =>
-                  prismaticAppleDeviceProfile(prefs)
-            : PlatformDetection.isWindows
-            ? ({bool useProgressiveTranscode = false}) =>
-                  prismaticDesktopDeviceProfile(prefs)
-            : media3Backend?.getDeviceProfile ??
-                  (backend ?? initialBackend).getDeviceProfile,
         runnerWindow: PlatformDetection.isWindows ? videoWindow : null,
       ),
     );
@@ -466,9 +456,7 @@ void registerPlaybackModule() {
 
   // AirPlay video needs the system player, which AetherEngine runs.
   bool engineLeads() =>
-      (PlatformDetection.isAndroid || PlatformDetection.isWindows || onApple) &&
-      PrismaticBackend.pickedIn(prefs) &&
-      !PrismaticBackend.airPlayTakesVideo;
+      PrismaticBackend.pickedIn(prefs) && !PrismaticBackend.airPlayTakesVideo;
 
   final manager = PlaybackManager()
     // AetherEngine plays a live server playlist through AVPlayer, which shows
@@ -604,13 +592,13 @@ void registerPlaybackModule() {
   manager.setBackend(
     engineLeads() ? _getIt<PrismaticBackend>() : initialBackend,
   );
-  // The engine's profile differs from the other player's on these, and the
-  // player in use can still be the one from before the viewer switched.
+  // The engine's profile differs from the other player's, and the player in
+  // use can still be the one from before the viewer switched.
   manager.profileBackend = () => engineLeads()
       ? _getIt<PrismaticBackend>()
-      : onApple || PlatformDetection.isWindows
-      ? initialBackend
-      : null;
+      : PlatformDetection.isWeb
+      ? null
+      : otherPlayer();
   manager.setBackendSelector((resolution, currentBackend) {
     final isAudio = resolution.mediaType.toLowerCase().contains('audio');
     // The native player, when it's picked, shows its screen over the engine.

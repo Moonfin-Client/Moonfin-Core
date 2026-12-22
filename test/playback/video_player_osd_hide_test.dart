@@ -175,11 +175,7 @@ class _Users extends Fake implements UserRepository {
 
 /// A player that only keeps a position and what it's asked to seek to.
 class _Player extends PrismaticBackend {
-  _Player(this.position)
-    : super(
-        GetIt.instance<UserPreferences>(),
-        ({bool useProgressiveTranscode = false}) => const {},
-      );
+  _Player(this.position) : super(GetIt.instance<UserPreferences>());
 
   final seeks = <Duration>[];
 
@@ -431,10 +427,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(manager.speeds, isEmpty);
     manager.setBackend(
-      PrismaticBackend(
-        GetIt.instance<UserPreferences>(),
-        ({bool useProgressiveTranscode = false}) => const {},
-      ),
+      PrismaticBackend(GetIt.instance<UserPreferences>()),
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.period);
     await tester.pumpAndSettle();

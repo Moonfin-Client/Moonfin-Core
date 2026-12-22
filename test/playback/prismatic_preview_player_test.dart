@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/appletv_preview_player.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/playback/prismatic_preview_player.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -20,6 +21,19 @@ class _Engine extends PrismaticMockEngine {
       queueEvent(lastOpenedMedia, EngineEventKind.barsChecked);
 
   void fail() => queueEvent(lastOpenedMedia, EngineEventKind.failed);
+}
+
+/// A player whose texture has bars above and below the picture.
+class _Barred extends AppleTvPreviewPlayer {
+  _Barred() {
+    textureId = 3;
+  }
+
+  @override
+  Size get pictureSize => const Size(1280, 534);
+
+  @override
+  Size get textureSize => const Size(1280, 720);
 }
 
 void main() {
@@ -191,7 +205,7 @@ void main() {
 
   test('the engine plays previews once it is picked', () async {
     final prefs = await testPrefs();
-    expect(enginePlaysPreviews(prefs), isFalse);
+    expect(PrismaticBackend.pickedIn(prefs), isFalse);
     expect(usesTexturePreviewPlayer(prefs), isTrue);
     expect(createTexturePreviewPlayer(prefs), isA<AppleTvPreviewPlayer>());
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -200,11 +214,55 @@ void main() {
       UserPreferences.playbackEnginePreference,
       PlaybackEnginePreference.prismatic,
     );
-    expect(enginePlaysPreviews(prefs), isTrue);
+    expect(PrismaticBackend.pickedIn(prefs), isTrue);
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    expect(enginePlaysPreviews(prefs), isTrue);
+    expect(PrismaticBackend.pickedIn(prefs), isTrue);
+    for (final platform in [TargetPlatform.linux, TargetPlatform.android]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(usesTexturePreviewPlayer(prefs), isTrue, reason: platform.name);
+    }
+  });
+
+  test('on Android it draws on a window texture, which goes with it', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    expect(enginePlaysPreviews(prefs), isFalse);
+    const windows = MethodChannel('dev.prismaticengine/window');
+    final asked = <String>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(windows, (call) async {
+      asked.add(call.method);
+      if (call.method == 'create') {
+        expect(call.arguments, {'width': 1280, 'height': 720});
+      }
+      return call.method == 'release' ? null : 9;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(windows, null));
+    final otherApi = _Engine()..checked = api.checked;
+    final other = PrismaticPreviewPlayer(
+      await testPrefs(),
+      maxHeight: 720,
+      engine: PrismaticController(otherApi),
+    );
+    await show(other, otherApi);
+    await show(other, otherApi);
+    expect(asked, ['create', 'window', 'window']);
+    expect(other.textureId, 9);
+    expect(other.pictureSize, const Size(1280, 534));
+    expect(other.textureSize, const Size(1280, 720));
+    await other.dispose();
+    expect(asked.last, 'release');
+
+    final gone = PrismaticPreviewPlayer(
+      await testPrefs(),
+      maxHeight: 720,
+      engine: PrismaticController(_Engine()),
+    );
+    asked.clear();
+    final opening = gone.open(url);
+    await gone.dispose();
+    await opening;
+    await later();
+    expect(asked, isEmpty, reason: 'it was let go of before it had one');
   });
 
   testWidgets('the picture keeps its shape', (tester) async {
@@ -212,8 +270,22 @@ void main() {
     final avPlayer = AppleTvPreviewPlayer();
     expect(avPlayer.buildView(fit: BoxFit.cover), isA<SizedBox>());
     avPlayer.textureId = 3;
-    await tester.pumpWidget(avPlayer.buildView(fit: BoxFit.contain));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: avPlayer.buildView(fit: BoxFit.contain),
+      ),
+    );
     expect(tester.widget<Texture>(find.byType(Texture)).textureId, 3);
     expect(tester.getSize(find.byType(Texture)), const Size(1920, 1080));
+
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: _Barred().buildView(fit: BoxFit.contain),
+      ),
+    );
+    expect(tester.getSize(find.byType(ClipRect).last), const Size(1280, 534));
+    expect(tester.getSize(find.byType(Texture)), const Size(1280, 720));
   });
 }

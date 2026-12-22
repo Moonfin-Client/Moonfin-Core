@@ -8,6 +8,10 @@ abstract class TexturePreviewPlayer {
   /// The size the picture is laid out at.
   Size get pictureSize => const Size(1920, 1080);
 
+  /// The size of the whole texture, larger where it has bars around the
+  /// picture. Those are cut off.
+  Size get textureSize => pictureSize;
+
   /// The picture, or nothing until there is one.
   Widget buildView({required BoxFit fit}) {
     final id = textureId;
@@ -15,9 +19,14 @@ abstract class TexturePreviewPlayer {
     return FittedBox(
       fit: fit,
       clipBehavior: Clip.hardEdge,
-      child: SizedBox.fromSize(
-        size: pictureSize,
-        child: Texture(textureId: id),
+      child: ClipRect(
+        child: SizedOverflowBox(
+          size: pictureSize,
+          child: SizedBox.fromSize(
+            size: textureSize,
+            child: Texture(textureId: id),
+          ),
+        ),
       ),
     );
   }

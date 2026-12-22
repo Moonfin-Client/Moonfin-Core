@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 import 'package:prismatic_texture/prismatic_texture.dart';
+import 'package:prismatic_texture/prismatic_window_texture.dart';
 
 import '../data/services/youtube_stream_resolver.dart';
 import '../preference/user_preferences.dart';
@@ -11,22 +13,16 @@ import 'appletv_preview_player.dart';
 import 'prismatic_backend.dart';
 import 'texture_preview_player.dart';
 
-/// Whether previews and trailers play on the Prismatic Engine, which they do
-/// once the viewer picked it, on systems where it can show more than one video.
-bool enginePlaysPreviews(UserPreferences prefs) =>
-    (PlatformDetection.useApplePreviewPlayer || PlatformDetection.isWindows) &&
-    PrismaticBackend.pickedIn(prefs);
-
 /// Whether previews and trailers play in a [TexturePreviewPlayer].
 bool usesTexturePreviewPlayer(UserPreferences prefs) =>
-    PlatformDetection.useApplePreviewPlayer || enginePlaysPreviews(prefs);
+    PlatformDetection.useApplePreviewPlayer || PrismaticBackend.pickedIn(prefs);
 
 /// The player for a preview or trailer where [usesTexturePreviewPlayer]. On the
 /// engine a YouTube video plays in a variant no taller than [maxHeight].
 TexturePreviewPlayer createTexturePreviewPlayer(
   UserPreferences prefs, {
   int maxHeight = 1080,
-}) => enginePlaysPreviews(prefs)
+}) => PrismaticBackend.pickedIn(prefs)
     ? PrismaticPreviewPlayer(prefs, maxHeight: maxHeight)
     : AppleTvPreviewPlayer();
 
@@ -37,7 +33,7 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     this.maxHeight = 1080,
     PrismaticController? engine,
   }) : _engine = PrismaticBackend.loadEngine(engine) {
-    // iOS and tvOS leave the engine playing behind other apps.
+    // Phones and TVs leave the engine playing behind other apps.
     if (!PlatformDetection.isDesktop) {
       _lifecycle = AppLifecycleListener(
         onHide: () => _hold(true),
@@ -54,6 +50,13 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
   final int maxHeight;
   final PrismaticController _engine;
   PrismaticTextureHandle? _texture;
+
+  /// Android's texture, which the engine draws on through a window, and the
+  /// window for the next video.
+  // shortcut: a window asked for right before [dispose] is never given back,
+  // add a call for that once previews are let go of that often.
+  PrismaticWindowTexture? _windowTexture;
+  Future<int>? _window;
   Size _pictureSize = Size.zero;
   Completer<void>? _opening;
   bool _hasSound = false;
@@ -63,6 +66,14 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
 
   @override
   Size get pictureSize => _pictureSize;
+
+  /// A window texture is always 16:9, with the picture as large as fits.
+  @override
+  Size get textureSize {
+    if (_windowTexture == null) return _pictureSize;
+    final Size(:width, :height) = _pictureSize;
+    return Size(math.max(width, height * 16 / 9), math.max(height, width * 9 / 16));
+  }
 
   Duration get position => _engine.position;
 
@@ -131,22 +142,46 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
       audioLanguage: audioLanguage,
     );
     if (opening.isCompleted) return;
-    var texture = _texture;
-    if (texture == null) {
-      texture = _spareTextures.isEmpty
-          ? await PrismaticTexture.create()
-          : _spareTextures.removeLast();
-      if (opening.isCompleted) {
-        _spareTextures.add(texture);
-        return;
+    final int id;
+    int? window;
+    if (PlatformDetection.isAndroid) {
+      var texture = _windowTexture;
+      if (texture == null) {
+        texture = await PrismaticWindowTexture.create(
+          width: maxHeight * 16 ~/ 9,
+          height: maxHeight,
+        );
+        if (opening.isCompleted) {
+          await texture.release();
+          return;
+        }
+        _windowTexture = texture;
       }
-      _texture = texture;
+      window = await (_window ??= texture.window());
+      if (opening.isCompleted) return;
+      _window = null;
+      id = texture.id;
+    } else {
+      var texture = _texture;
+      if (texture == null) {
+        texture = _spareTextures.isEmpty
+            ? await PrismaticTexture.create()
+            : _spareTextures.removeLast();
+        if (opening.isCompleted) {
+          _spareTextures.add(texture);
+          return;
+        }
+        _texture = texture;
+      }
+      id = texture.id;
     }
+    final sink = _texture;
     _playing = false;
     _hasSound = volume > 0;
     _engine.open(
       PrismaticBackend.remoteSource(address, headers),
-      videoSink: (texture: texture.texture, push: texture.push),
+      videoSink: sink == null ? null : (texture: sink.texture, push: sink.push),
+      videoWindow: window,
       start: start,
       allowHardwareDecoding: _prefs.get(
         UserPreferences.prismaticHardwareDecoding,
@@ -161,7 +196,7 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
       throw StateError("Prismatic Engine couldn't open the preview");
     }
     _pictureSize = Size(picture.width.toDouble(), picture.height.toDouble());
-    textureId = texture.id;
+    textureId = id;
   }
 
   void _giveUpOpening() {
@@ -231,5 +266,6 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     _engine.dispose();
     final texture = _texture;
     if (texture != null) _spareTextures.add(texture);
+    await _windowTexture?.release();
   }
 }

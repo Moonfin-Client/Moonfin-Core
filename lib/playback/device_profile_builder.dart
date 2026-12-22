@@ -215,6 +215,10 @@ class DeviceProfileBuilder {
     // the TS profile and encode H264, which renders. It also limits HLS copies
     // to what AVFoundation can decode.
     bool hevcRequiresFmp4Hls = false,
+    // Leaves HEVC beyond Main and Main 10 (4:2:2, 4:4:4 or 12 bit) to the
+    // server, for a device with no decoder for it and too slow a processor to
+    // do without one.
+    bool hevcMainProfilesOnly = false,
     // Keeps profile 5 Dolby Vision out of HLS copies, for a player that reads
     // the copied video as plain HEVC and would show it green and purple.
     bool hlsCopyPlaysAsPlainHevc = false,
@@ -575,6 +579,7 @@ class DeviceProfileBuilder {
       allowDolbyVisionProfile7ElDirectPlay:
           allowDolbyVisionProfile7ElDirectPlay,
       hevcRequiresFmp4Hls: hevcRequiresFmp4Hls,
+      hevcMainProfilesOnly: hevcMainProfilesOnly,
       hlsCopyPlaysAsPlainHevc: hlsCopyPlaysAsPlainHevc,
       mpegTsSplitsEac3Substreams: mpegTsSplitsEac3Substreams,
       webCapabilities: webCapabilities,
@@ -1217,6 +1222,7 @@ class DeviceProfileBuilder {
     required bool knownHevcDoviHdr10PlusBug,
     required bool allowDolbyVisionProfile7ElDirectPlay,
     required bool hevcRequiresFmp4Hls,
+    required bool hevcMainProfilesOnly,
     required bool hlsCopyPlaysAsPlainHevc,
     required bool mpegTsSplitsEac3Substreams,
     required WebPlaybackCapabilities? webCapabilities,
@@ -1397,13 +1403,13 @@ class DeviceProfileBuilder {
           ],
         ),
       );
-    } else if (hevcRequiresFmp4Hls) {
-      // Most Apple decoders only handle Main and Main 10, so Rext sources
+    } else if (hevcRequiresFmp4Hls || hevcMainProfilesOnly) {
+      // Most hardware decoders only handle Main and Main 10, so Rext sources
       // (4:2:2, 4:4:4 or 12 bit) get encoded instead of copied.
       profiles.add(
         _codecProfile(
           type: 'Video',
-          container: 'hls',
+          container: hevcMainProfilesOnly ? null : 'hls',
           codec: 'hevc',
           conditions: <Map<String, dynamic>>[
             _condition(
@@ -1518,7 +1524,8 @@ class DeviceProfileBuilder {
     );
     _addResolutionProfile(
       profiles: profiles,
-      codec: 'vc1',
+      // The same decoder takes both.
+      codec: 'vc1,wmv3',
       maxResolution: maxResolution,
       detectedWidth: maxResolutionVc1Width,
       detectedHeight: maxResolutionVc1Height,
@@ -1575,7 +1582,6 @@ class DeviceProfileBuilder {
       }
 
       if (!supportsHevcDolbyVision) {
-        unsupportedRangeTypesHevc.add('DOVI');
         unsupportedRangeTypesHevc.add('DOVI_WITH_SDR');
         unsupportedRangeTypesHevc.add('DOVI_WITH_HLG');
         if (!supportsHevcHdr10) {

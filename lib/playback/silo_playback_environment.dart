@@ -77,8 +77,8 @@ Map<String, dynamic>? siloDisplayHdr({
 
 /// The main player's traits: AetherEngine on macOS, iOS and tvOS, libmpv
 /// on Windows and Linux, the engine the viewer picked on Android (Media3 by
-/// default, else libmpv), and a browser's media element on the web, which
-/// sends no headers.
+/// default), and a browser's media element on the web, which sends no headers.
+/// The Prismatic Engine shares those of the first two.
 SiloPlayerTraits _traits() {
   // Web goes first, since a browser on a phone also reports its platform.
   if (PlatformDetection.isWeb) return SiloPlayerTraits.web;
@@ -97,7 +97,7 @@ SiloPlayerTraits _traits() {
         PlaybackEnginePreference.media3;
     return siloAndroidTraits(
       engine,
-      doviMode: prefs == null || engine != PlaybackEnginePreference.media3
+      doviMode: prefs == null
           ? Media3DoviCompatMode.off
           : siloMedia3DoviMode(prefs),
     );
@@ -105,30 +105,34 @@ SiloPlayerTraits _traits() {
   return const SiloPlayerTraits();
 }
 
-/// [engine]'s traits. Media3 also says what its compat chain does to a
-/// Dolby Vision profile 7 file ([doviMode]): converted to 8.1 or stripped to
-/// HDR10 on the device, Silo can send the original file instead of
+/// [engine]'s traits. Media3 and the Prismatic Engine also say what they do to
+/// a Dolby Vision profile 7 file ([doviMode]). When the device converts it to
+/// 8.1 or strips it to HDR10, Silo can send the original file instead of
 /// converting it over HLS, which re-encodes TrueHD and DTS audio.
 SiloPlayerTraits siloAndroidTraits(
   PlaybackEnginePreference engine, {
   Media3DoviCompatMode doviMode = Media3DoviCompatMode.off,
-}) => switch (engine) {
-  PlaybackEnginePreference.media3 => switch (doviMode) {
-    Media3DoviCompatMode.convert => SiloPlayerTraits.media3
-        .withDolbyVision7Transform(SiloDolbyVision7Transform.toProfile81),
-    Media3DoviCompatMode.strip => SiloPlayerTraits.media3
-        .withDolbyVision7Transform(SiloDolbyVision7Transform.toHdr10),
+}) {
+  if (engine == PlaybackEnginePreference.mpv) {
+    return SiloPlayerTraits.mpvAndroid;
+  }
+  final player = engine == PlaybackEnginePreference.prismatic
+      ? SiloPlayerTraits.prismaticAndroid
+      : SiloPlayerTraits.media3;
+  return switch (doviMode) {
+    Media3DoviCompatMode.convert => player.withDolbyVision7Transform(
+      SiloDolbyVision7Transform.toProfile81,
+    ),
+    Media3DoviCompatMode.strip => player.withDolbyVision7Transform(
+      SiloDolbyVision7Transform.toHdr10,
+    ),
     // No client transformation describes a player that decodes profile 7
-    // as it is, so Silo still converts it itself; off converts nothing.
-    Media3DoviCompatMode.native ||
-    Media3DoviCompatMode.off => SiloPlayerTraits.media3,
-  },
-  PlaybackEnginePreference.mpv => SiloPlayerTraits.mpvAndroid,
-  // Media3 plays whatever the Prismatic Engine leaves alone.
-  PlaybackEnginePreference.prismatic => SiloPlayerTraits.media3,
-};
+    // as it is, so Silo still converts it itself. Off converts nothing.
+    Media3DoviCompatMode.native || Media3DoviCompatMode.off => player,
+  };
+}
 
-/// What Media3 does to a profile 7 file, as far as Silo should be told. An
+/// What the player does to a profile 7 file, as far as Silo should be told. An
 /// Android TV whose display has no Dolby Vision and whose viewer chose a
 /// transcode over the HDR10 fallback gets no strip offered, so Silo keeps
 /// serving it a stream of its own.

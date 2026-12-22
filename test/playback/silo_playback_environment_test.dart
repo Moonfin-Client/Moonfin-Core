@@ -130,6 +130,15 @@ void main() {
     expect(converting.selectsAnyAudioTrack, isTrue);
     expect(converting.drawsAssStyling, isFalse);
     expect(converting.loadsFontAttachments, isFalse);
+    // The Prismatic Engine converts it the same way, and draws ASS itself.
+    final engine = siloAndroidTraits(
+      PlaybackEnginePreference.prismatic,
+      doviMode: Media3DoviCompatMode.convert,
+    );
+    expect(engine.dolbyVision7Transform, SiloDolbyVision7Transform.toProfile81);
+    expect(engine.playsDolbyVision8BaseLayer, isTrue);
+    expect(engine.drawsAssStyling, isTrue);
+    expect(engine.loadsFontAttachments, isTrue);
     // libmpv has no compat chain.
     expect(
       siloAndroidTraits(

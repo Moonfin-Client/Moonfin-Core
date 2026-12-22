@@ -317,6 +317,7 @@ object MediaCodecCapabilities {
                 "width" to maxResolutionVc1.width,
                 "height" to maxResolutionVc1.height,
             ),
+            "sdkInt" to Build.VERSION.SDK_INT,
             "deviceModel" to Build.MODEL,
             "deviceBoard" to Build.BOARD,
             "deviceHardware" to Build.HARDWARE,

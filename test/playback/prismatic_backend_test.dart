@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/data/services/log_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
-import 'package:moonfin/playback/device_profile_builder.dart';
 import 'package:moonfin/playback/hdr_video_window.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
 import 'package:moonfin/playback/playback_info_sections.dart';
@@ -395,7 +393,6 @@ void main() {
   }) async {
     return PrismaticBackend(
       prefs ?? await testPrefs(),
-      ({bool useProgressiveTranscode = false}) => const {'Name': 'other'},
       controller: controller,
       inSurfaceView: inSurfaceView,
       cropsBars: cropsBars,
@@ -417,50 +414,6 @@ void main() {
     return (backend, view.child as PrismaticSurfaceView);
   }
 
-  test('the server gets the profile the engine was given', () async {
-    final backend = await makeBackend(controller);
-    addTearDown(backend.dispose);
-    expect(backend.getDeviceProfile(), {'Name': 'other'});
-  });
-
-  test('Dolby Vision profile 5 is lifted from the HEVC range types alone', () {
-    Map<String, dynamic> ranges(String value) => {
-      'Type': 'Video',
-      'Codec': 'hevc',
-      'Conditions': [
-        {'Condition': 'NotEquals', 'Property': 'VideoRangeType', 'Value': value, 'IsRequired': false},
-      ],
-      'ApplyConditions': [
-        {'Condition': 'EqualsAny', 'Property': 'VideoRangeType', 'Value': value, 'IsRequired': false},
-      ],
-    };
-    final av1 = {...ranges('DOVI|HDR10'), 'Codec': 'av1'};
-    final lifted = PrismaticBackend.withDolbyVisionProfile5({
-      'Name': 'Moonfin',
-      'CodecProfiles': [av1, ranges('DOVI|DOVI_WITH_EL'), ranges('DOVI')],
-    });
-    final profiles = lifted['CodecProfiles'] as List;
-    expect(lifted['Name'], 'Moonfin');
-    expect(profiles, hasLength(2));
-    expect(profiles.first, av1);
-    final hevc = profiles.last as Map<String, dynamic>;
-    expect((hevc['Conditions'] as List).single['Value'], 'DOVI_WITH_EL');
-    expect((hevc['ApplyConditions'] as List).single['Value'], 'DOVI_WITH_EL');
-  });
-
-  test('the limit on reference frames is not sent for the engine', () {
-    Map<String, dynamic> profile({required bool limited}) =>
-        DeviceProfileBuilder.build(
-          supportsAvc: true,
-          avcMainLevel: 51,
-          capsAvcRefFrames: limited,
-        );
-    expect(
-      PrismaticBackend.withoutRefFrameLimit(profile(limited: true)),
-      profile(limited: false),
-    );
-  });
-
   test('an audio track is switched by its place among the audio tracks', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
@@ -469,168 +422,33 @@ void main() {
     expect(api.audioTrackNumber, 1);
   });
 
-  test('canPlay takes video that is sent as it is or as a playlist', () {
+  test('only AirPlay takes video from the engine', () {
+    addTearDown(() => PrismaticBackend.airPlayTakesVideo = false);
     StreamResolutionResult resolution({
-      String url = '/media/pulse.mp4',
-      StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
-      String? videoRangeType,
+      String url = 'http://host/stream.mp4',
+      StreamPlayMethod playMethod = StreamPlayMethod.transcode,
       String mediaType = 'video',
-      String? liveStreamId,
       bool isLive = false,
-      bool seeksThroughServer = false,
-      Duration? declaredDuration,
-      List<Map<String, dynamic>> mediaStreams = const [],
-      List<ExternalSubtitle> externalSubtitles = const [],
     }) => StreamResolutionResult(
       streamUrl: url,
       mediaSourceId: 'src1',
       playMethod: playMethod,
-      videoRangeType: videoRangeType,
-      mediaType: mediaType,
-      liveStreamId: liveStreamId,
-      isLive: isLive,
-      seeksThroughServer: seeksThroughServer,
-      declaredDuration: declaredDuration,
-      mediaStreams: mediaStreams,
-      externalSubtitles: externalSubtitles,
-    );
-
-    expect(PrismaticBackend.canPlay(resolution()), isTrue);
-    expect(PrismaticBackend.canPlay(resolution(videoRangeType: 'SDR')), isTrue);
-    expect(
-      PrismaticBackend.canPlay(resolution(url: 'http://host/x.mp4')),
-      isTrue,
-    );
-    const playlist = 'https://host/x/main.m3u8?a=1';
-    for (final playMethod in StreamPlayMethod.values) {
-      expect(
-        PrismaticBackend.canPlay(
-          resolution(url: playlist, playMethod: playMethod),
-        ),
-        isTrue,
-        reason: playMethod.name,
-      );
-    }
-    for (final range in [
-      'HDR10',
-      'HDR10Plus',
-      'HLG',
-      'DOVI',
-      'DOVIWithHDR10',
-      'DOVIWithHLG',
-    ]) {
-      expect(
-        PrismaticBackend.canPlay(resolution(videoRangeType: range)),
-        isTrue,
-        reason: range,
-      );
-    }
-    for (final url in ['/media/pulse.mp4', 'http://host/stream.mp4']) {
-      expect(
-        PrismaticBackend.refusal(
-          resolution(url: url, playMethod: StreamPlayMethod.transcode),
-        ),
-        'not direct play',
-        reason: url,
-      );
-    }
-    expect(
-      PrismaticBackend.canPlay(
-        resolution(
-          url: 'http://host/stream.mp4',
-          playMethod: StreamPlayMethod.directStream,
-          seeksThroughServer: true,
-        ),
-      ),
-      isTrue,
-    );
-    expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isTrue);
-    expect(
-      PrismaticBackend.canPlay(
-        resolution(
-          url: playlist,
-          playMethod: StreamPlayMethod.transcode,
-          liveStreamId: 'live1',
-        ),
-      ),
-      isTrue,
-    );
-    expect(
-      PrismaticBackend.canPlay(
-        resolution(
-          url: 'http://host/LiveTv/LiveStreamFiles/1/stream.ts',
-          playMethod: StreamPlayMethod.directStream,
-          liveStreamId: 'live1',
-        ),
-      ),
-      isTrue,
-    );
-    for (final recording in [
-      resolution(
-        url: playlist,
-        isLive: true,
-        declaredDuration: const Duration(hours: 1),
-      ),
-      resolution(url: 'http://host/original.mpegts', isLive: true),
-    ]) {
-      expect(PrismaticBackend.canPlay(recording), isTrue);
-    }
-    expect(
-      PrismaticBackend.canPlay(
-        resolution(mediaStreams: [
-          {'Type': 'Video', 'Index': 0},
-          {'Type': 'Subtitle', 'Index': 1},
-        ]),
-      ),
-      isTrue,
-    );
-    expect(
-      PrismaticBackend.canPlay(
-        resolution(
-          externalSubtitles: [
-            const ExternalSubtitle(deliveryUrl: '/x.srt', codec: 'srt'),
-          ],
-        ),
-      ),
-      isTrue,
-    );
-    expect(PrismaticBackend.refusal(resolution()), isNull);
-  });
-
-  test('on Windows and Apple devices only AirPlay takes video from the engine', () {
-    addTearDown(() {
-      debugDefaultTargetPlatformOverride = null;
-      PrismaticBackend.airPlayTakesVideo = false;
-    });
-    StreamResolutionResult resolution({
-      String url = 'http://host/stream.mp4',
-      String mediaType = 'video',
-      bool isLive = false,
-    }) => StreamResolutionResult(
-      streamUrl: url,
-      mediaSourceId: 'src1',
-      playMethod: StreamPlayMethod.transcode,
       mediaType: mediaType,
       isLive: isLive,
     );
-    final conversion = resolution();
     for (final taken in [
-      conversion,
+      for (final playMethod in StreamPlayMethod.values)
+        resolution(playMethod: playMethod),
+      resolution(url: '/media/pulse.mp4'),
+      resolution(url: 'https://host/x/main.m3u8?a=1'),
       resolution(url: 'http://host/original.mpegts', isLive: true),
       resolution(url: 'http://host:port/x.mkv'),
       resolution(mediaType: 'audio'),
     ]) {
-      for (final platform in [TargetPlatform.windows, TargetPlatform.iOS]) {
-        debugDefaultTargetPlatformOverride = platform;
-        expect(
-          PrismaticBackend.refusal(taken),
-          isNull,
-          reason: '${platform.name} ${taken.streamUrl}',
-        );
-      }
+      expect(PrismaticBackend.refusal(taken), isNull, reason: taken.streamUrl);
     }
     PrismaticBackend.airPlayTakesVideo = true;
-    expect(PrismaticBackend.refusal(conversion), 'AirPlay');
+    expect(PrismaticBackend.refusal(resolution()), 'AirPlay');
     expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isTrue);
   });
 
@@ -665,28 +483,26 @@ void main() {
 
   test('the player row says why the chosen engine stood aside', () async {
     final prefs = await testPrefs();
+    addTearDown(() => PrismaticBackend.airPlayTakesVideo = false);
     final mpv = _FakeMpvBackend();
-    StreamResolutionResult resolution(StreamPlayMethod playMethod) =>
-        StreamResolutionResult(
-          streamUrl: 'http://host/x.mkv',
-          mediaSourceId: 'src1',
-          playMethod: playMethod,
-          mediaType: 'video',
-        );
-    final transcode = resolution(StreamPlayMethod.transcode);
-    expect(playerEngineName(mpv, prefs, transcode), 'media_kit (libmpv)');
+    const video = StreamResolutionResult(
+      streamUrl: 'http://host/x.mkv',
+      mediaSourceId: 'src1',
+      playMethod: StreamPlayMethod.directPlay,
+      mediaType: 'video',
+    );
+    PrismaticBackend.airPlayTakesVideo = true;
+    expect(playerEngineName(mpv, prefs, video), 'media_kit (libmpv)');
     await prefs.set(
       UserPreferences.playbackEnginePreference,
       PlaybackEnginePreference.prismatic,
     );
     expect(
-      playerEngineName(mpv, prefs, transcode),
-      'media_kit (libmpv) (Prismatic Engine not used: not direct play)',
+      playerEngineName(mpv, prefs, video),
+      'media_kit (libmpv) (Prismatic Engine not used: AirPlay)',
     );
-    expect(
-      playerEngineName(mpv, prefs, resolution(StreamPlayMethod.directPlay)),
-      'media_kit (libmpv)',
-    );
+    PrismaticBackend.airPlayTakesVideo = false;
+    expect(playerEngineName(mpv, prefs, video), 'media_kit (libmpv)');
     expect(playerEngineName(mpv, prefs, null), 'media_kit (libmpv)');
   });
 

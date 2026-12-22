@@ -44,6 +44,7 @@ import '../../../playback/inline_preview_engine.dart';
 import '../../../playback/media3_player_backend.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
+import '../../../playback/prismatic_backend.dart';
 import '../../../playback/prismatic_preview_player.dart';
 import '../../../playback/server_playback.dart';
 import '../../../playback/texture_preview_player.dart';
@@ -2057,7 +2058,7 @@ class HomeRowListState extends State<HomeRowList>
       final useMedia3 = _useMedia3InlinePreview();
       final backend = useMedia3
           ? 'Media3'
-          : enginePlaysPreviews(widget.prefs)
+          : PrismaticBackend.pickedIn(widget.prefs)
           ? 'Prismatic Engine'
           : PlatformDetection.useApplePreviewPlayer
           ? 'AVPlayer'

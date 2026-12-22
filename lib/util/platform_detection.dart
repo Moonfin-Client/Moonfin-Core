@@ -249,6 +249,8 @@ class PlatformDetection {
   static bool get knownHevcDoviHdr10PlusBug =>
       _capabilityBool('knownHevcDoviHdr10PlusBug');
 
+  /// Android's API level, or 0 elsewhere.
+  static int get androidSdk => _capabilityInt('sdkInt');
   static String? get deviceModel => _capabilityString('deviceModel');
   static String? get clientVersion => _capabilityString('clientVersion');
   static String? get deviceBoard => _capabilityString('deviceBoard');

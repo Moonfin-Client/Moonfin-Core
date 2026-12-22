@@ -735,7 +735,7 @@ class _MediaBarState extends State<MediaBar>
   /// What a trailer player is made for, so a change needs another one.
   (bool, bool) get _trailerDecoding => (
     widget.prefs.get(UserPreferences.hardwareDecoding),
-    enginePlaysPreviews(widget.prefs),
+    PrismaticBackend.pickedIn(widget.prefs),
   );
 
   void _onPrefsChanged() {
@@ -1526,10 +1526,10 @@ class _MediaBarState extends State<MediaBar>
   }
 
   bool _supportsEmbeddedYouTubePreview() {
-    // Prefer the iframe on every WebView platform (Android incl. TV); when no
+    // Prefer the iframe on every WebView platform, Android TV included. When no
     // WebView is available it reports unavailable and the resolved stream plays.
     return _embeddedYouTubeAvailable &&
-        !enginePlaysPreviews(widget.prefs) &&
+        !PrismaticBackend.pickedIn(widget.prefs) &&
         (PlatformDetection.isWeb ||
             PlatformDetection.isAndroid ||
             PlatformDetection.isIOS ||
@@ -1659,7 +1659,7 @@ class _MediaBarState extends State<MediaBar>
     // Reuse the real profile from the active backend so the preview advertises
     // the codecs, resolution, and bitrate the device supports instead of a bare
     // profile that makes the server fall back to a tiny transcode.
-    final PlayerBackend backend = enginePlaysPreviews(widget.prefs)
+    final PlayerBackend backend = PrismaticBackend.pickedIn(widget.prefs)
         ? GetIt.instance<PrismaticBackend>()
         : GetIt.instance<PlayerBackend>();
     return backend.getDeviceProfile();
