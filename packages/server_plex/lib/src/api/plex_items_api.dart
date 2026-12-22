@@ -320,7 +320,13 @@ class PlexItemsApi implements ItemsApi {
     // Plex lists nothing here for a smart collection, and no leaves for any
     // collection, so an empty answer is asked again as a collection.
     if (path.startsWith('/library/metadata/') && _listsNothing(container)) {
-      final expand = path.endsWith('/allLeaves');
+      // Only a request for everything playable opens up the shows. One for
+      // episodes alone gets none from them, which tells the media bar to list
+      // the shows instead.
+      final expand =
+          path.endsWith('/allLeaves') &&
+          includeItemTypes != null &&
+          includeItemTypes.contains('Movie');
       final members = await _collectionMembers(parent!, {
         ...query,
         if (pagedByPlex && !expand) ...paging,
@@ -331,7 +337,7 @@ class PlexItemsApi implements ItemsApi {
           container = {
             'Metadata': await _playableMembers(
               members['Metadata'],
-              includeItemTypes!,
+              includeItemTypes,
               {if (_wantsGuids(fields)) 'includeGuids': 1},
             ),
           };
@@ -381,41 +387,53 @@ class PlexItemsApi implements ItemsApi {
       _collections.add(id);
       return container;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404) return null;
+      // A 404 for a known collection means it was deleted.
+      if (e.response?.statusCode == 404 && !_collections.remove(id)) {
+        return null;
+      }
       rethrow;
     }
   }
 
   /// A collection's [members] with each show, season, artist or album replaced
-  /// by its episodes or tracks when [types] asks for them, in the collection's
-  /// order.
+  /// by its episodes or tracks, in the collection's order, unless [types] asks
+  /// for it as it is.
   Future<List<Object?>> _playableMembers(
     Object? members,
     List<String> types,
     Map<String, dynamic> query,
   ) async {
-    final playable = <Object?>[];
-    for (final member in members as List? ?? const []) {
-      if (member is! Map<String, dynamic>) continue;
-      final (type, list) = switch (member['type']) {
-        'show' => ('Episode', 'allLeaves'),
-        'season' => ('Episode', 'children'),
-        'artist' => ('Audio', 'allLeaves'),
-        'album' => ('Audio', 'children'),
-        _ => (null, null),
+    Future<List<Object?>> playable(Object? member) async {
+      if (member is! Map) return const [];
+      final (own, inside, list) = switch (member['type']) {
+        'show' => ('Series', 'Episode', 'allLeaves'),
+        'season' => ('Season', 'Episode', 'children'),
+        'artist' => ('MusicArtist', 'Audio', 'allLeaves'),
+        'album' => ('MusicAlbum', 'Audio', 'children'),
+        _ => (null, null, null),
       };
-      if (type == null || !types.contains(type)) {
-        playable.add(member);
-        continue;
+      if (own == null || types.contains(own) || !types.contains(inside)) {
+        return [member];
       }
       final container = await plexContainer(
         _dio,
         '/library/metadata/${member['ratingKey']}/$list',
         query,
       );
-      playable.addAll(container['Metadata'] as List? ?? const []);
+      return container['Metadata'] as List? ?? const [];
     }
-    return playable;
+
+    // A few at a time, so a big collection neither waits on each show in turn
+    // nor asks for all of them at once.
+    const batch = 6;
+    final all = members as List? ?? const [];
+    return [
+      for (var i = 0; i < all.length; i += batch)
+        for (final items in await Future.wait(
+          all.skip(i).take(batch).map(playable),
+        ))
+          ...items,
+    ];
   }
 
   /// One level of a library's folders. Plex lists the subfolders ahead of the

@@ -1066,6 +1066,7 @@ void main() {
     // Answers the way Plex does: nothing under metadata for a smart
     // collection, no leaves for any collection, and a 404 for anything else
     // asked for as one.
+    late Map<String, List<Map<String, dynamic>>> lists;
     (PlexItemsApi, List<RequestOptions>) server() {
       final requests = <RequestOptions>[];
       const smart = [
@@ -1074,7 +1075,7 @@ void main() {
         {'ratingKey': '30', 'type': 'season', 'title': 'Season 1'},
         {'ratingKey': '2', 'type': 'movie', 'title': 'Zodiac'},
       ];
-      final lists = <String, List<Map<String, dynamic>>>{
+      lists = {
         '/library/metadata/10/children': const [],
         '/library/metadata/10/allLeaves': const [],
         '/library/collections/10/children': smart,
@@ -1200,6 +1201,30 @@ void main() {
       );
       expect(names(page), ['Kassa', 'Reckoning']);
       expect(page['TotalRecordCount'], 5);
+    });
+
+    test('asked for episodes alone, its shows give none', () async {
+      final (api, requests) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: ['Episode'],
+      );
+
+      expect(result['Items'], isEmpty);
+      expect(paths(requests), [
+        '/library/metadata/10/allLeaves',
+        '/library/collections/10/children',
+      ]);
+    });
+
+    test('a deleted one is missing, not empty', () async {
+      final (api, _) = server();
+      await api.getItems(parentId: '10');
+      lists.remove('/library/collections/10/children');
+
+      expect(api.getItems(parentId: '10'), throwsA(isA<DioException>()));
     });
 
     test('a regular one has playable items too', () async {
