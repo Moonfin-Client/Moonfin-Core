@@ -32,7 +32,13 @@ void main() {
       picture(0.25, picture: 4 / 3, fit: BoxFit.cover),
       closeTo((0.25 + 1 / 6) * 3 / 4, 1e-9),
     );
-    expect(picture(0, picture: 4 / 3, fit: BoxFit.cover), 0);
+    // Without the controls, only what's cut off counts.
+    expect(
+      picture(0, picture: 4 / 3, fit: BoxFit.cover),
+      closeTo(1 / 8, 1e-9),
+    );
+    expect(picture(0, picture: 64 / 27, fit: BoxFit.cover), 0);
+    expect(picture(0, picture: 64 / 27), 0);
     expect(picture(0.25, picture: 4 / 3, fit: BoxFit.fill), 0.25);
   });
 }

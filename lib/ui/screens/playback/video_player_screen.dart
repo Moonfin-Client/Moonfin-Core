@@ -4528,6 +4528,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                           child: ColoredBox(color: Colors.black),
                         ),
                       _buildPausedDescriptionOverlay(),
+                      SubtitleLift(
+                        setClearance: _activeBackend?.setSubtitleClearance,
+                        controls: _subtitleDelayOpen ? null : _bottomOverlayKey,
+                        pictureBottomInset: _pictureBottomInset,
+                      ),
                       if (_controlsVisible &&
                           !_isOsdLocked &&
                           !hideOsdForPreroll)
@@ -4544,13 +4549,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               maintainFocusability: true,
                               child: Stack(
                                 children: [
-                                  if (!_subtitleDelayOpen)
-                                    SubtitleLift(
-                                      setClearance:
-                                          _activeBackend?.setSubtitleClearance,
-                                      controls: _bottomOverlayKey,
-                                      pictureBottomInset: _pictureBottomInset,
-                                    ),
                                   const Positioned.fill(
                                     child: IgnorePointer(
                                       child: ColoredBox(

@@ -9,13 +9,14 @@ import '../../l10n/app_localizations.dart';
 import '../../playback/player_key_bindings.dart';
 import '../../playback/prismatic_preview_player.dart';
 import '../../util/fullscreen_helper.dart';
+import '../../util/platform_detection.dart';
 import '../../util/playback_time_label.dart';
 import 'adaptive/sf_symbol.dart';
 import 'playback/subtitle_lift.dart';
 import 'player_volume_control.dart';
 
-/// Play, seek, volume and fullscreen for a trailer on a computer. They hide
-/// while it plays and the mouse rests.
+/// Play and seek for a trailer, and volume and fullscreen on a computer. They
+/// hide while it plays and nobody touches it or moves the mouse.
 class TrailerControls extends StatefulWidget {
   const TrailerControls({super.key, required this.player});
 
@@ -43,6 +44,13 @@ class _TrailerControlsState extends State<TrailerControls> {
     _hideTimer?.cancel();
     if (_wentFullscreen) unawaited(FullscreenHelper.setFullscreen(false));
     super.dispose();
+  }
+
+  /// A tap shows and hides them on a touchscreen, which has no mouse to do it.
+  void _onTap() {
+    if (!_visible || !widget.player.isPlaying) return _show();
+    _hideTimer?.cancel();
+    setState(() => _visible = false);
   }
 
   void _show() {
@@ -143,7 +151,8 @@ class _TrailerControlsState extends State<TrailerControls> {
           },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onDoubleTap: _toggleFullscreen,
+            onTap: PlatformDetection.isDesktop ? null : _onTap,
+            onDoubleTap: PlatformDetection.isDesktop ? _toggleFullscreen : null,
             child: Align(
               alignment: Alignment.bottomCenter,
               child: IgnorePointer(
@@ -153,7 +162,9 @@ class _TrailerControlsState extends State<TrailerControls> {
                   duration: const Duration(milliseconds: 150),
                   // Every button has a key, and a focused slider would take
                   // the arrows.
-                  child: ExcludeFocus(child: _buildBar(context)),
+                  child: ExcludeFocus(
+                    child: SafeArea(child: _buildBar(context)),
+                  ),
                 ),
               ),
             ),
@@ -226,16 +237,18 @@ class _TrailerControlsState extends State<TrailerControls> {
               },
             ),
           ),
-          PlayerVolumeControl(
-            volume: _volume,
-            onChanged: _setVolume,
-            onToggleMute: _toggleMute,
-          ),
-          IconButton(
-            tooltip: l10n.fullscreen,
-            icon: AdaptiveIcon(Icons.fullscreen_rounded, color: color),
-            onPressed: _toggleFullscreen,
-          ),
+          if (PlatformDetection.isDesktop) ...[
+            PlayerVolumeControl(
+              volume: _volume,
+              onChanged: _setVolume,
+              onToggleMute: _toggleMute,
+            ),
+            IconButton(
+              tooltip: l10n.fullscreen,
+              icon: AdaptiveIcon(Icons.fullscreen_rounded, color: color),
+              onPressed: _toggleFullscreen,
+            ),
+          ],
         ],
       ),
     );

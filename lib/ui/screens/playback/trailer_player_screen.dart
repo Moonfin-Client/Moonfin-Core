@@ -399,7 +399,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
             ),
           ),
           if (_texturePlayer case final PrismaticPreviewPlayer player
-              when !_loading && _error == null && PlatformDetection.isDesktop)
+              when !_loading && _error == null && !PlatformDetection.isTV)
             Positioned.fill(child: TrailerControls(player: player)),
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null)

@@ -111,6 +111,7 @@ class _FakeEngineApi implements EngineApi {
     width: 1920,
     height: 1080,
     inside: (x: 0, y: 138, width: 1920, height: 804),
+    hdr: false,
   );
   double volume = 1;
   SubtitleStyle? subtitleStyle;
@@ -581,7 +582,7 @@ void main() {
 
       // A black picture says nothing about the bars.
       const none = (x: 0, y: 0, width: 0, height: 0);
-      api.checked = (width: 1920, height: 1080, inside: none);
+      api.checked = (width: 1920, height: 1080, inside: none, hdr: false);
       watch(5);
       expect(api.crop, isNotNull);
 
@@ -595,7 +596,7 @@ void main() {
       expect(backend.texture.value?.size, const Size(1920, 804));
 
       const all = (x: 0, y: 0, width: 1920, height: 1080);
-      api.checked = (width: 1920, height: 1080, inside: all);
+      api.checked = (width: 1920, height: 1080, inside: all, hdr: false);
       watch(5);
       expect(api.crop, isNull);
       expect(backend.texture.value?.size, const Size(1920, 1080));
@@ -826,6 +827,33 @@ void main() {
       expect(api.subtitleClearance, 0.25);
 
       await backend.setSubtitleClearance(0);
+      expect(api.subtitleClearance, 0);
+    });
+
+    test('subtitles stay in a zoomed picture without the controls', () async {
+      const narrow = LetterboxCropRect(w: 1440, h: 1080, x: 240, y: 0);
+      final backend = await makeBackend(controller);
+      addTearDown(backend.dispose);
+      api.hardwareDecodes = true;
+      backend.underFit = BoxFit.cover;
+      await backend.play({'url': '/media/pulse.mp4'});
+      await backend.setLetterboxCrop(narrow);
+      expect(api.subtitleClearance, closeTo(1 / 8, 1e-6));
+    });
+
+    test('on Android a zoom only cuts subtitles off in software', () async {
+      const narrow = LetterboxCropRect(w: 1440, h: 1080, x: 240, y: 0);
+      final (backend, view) = await surfaceBackend();
+      view.onReady(() async => (window: 7, decoder: 8));
+      backend.underFit = BoxFit.cover;
+      await backend.play({'url': '/media/pulse.mp4'});
+      await backend.setLetterboxCrop(narrow);
+      expect(api.subtitleClearance, closeTo(1 / 8, 1e-6));
+
+      api.hardwareDecodes = true;
+      api.queue(EngineEventKind.firstPresented);
+      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 60));
       expect(api.subtitleClearance, 0);
     });
 

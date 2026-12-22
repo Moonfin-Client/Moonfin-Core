@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 abstract class TexturePreviewPlayer {
   int? textureId;
 
+  /// Shows the video under [textureId] when that one only has the subtitles.
+  int? underTextureId;
+
   /// The size the picture is laid out at.
   Size get pictureSize => const Size(1920, 1080);
 
@@ -16,15 +19,26 @@ abstract class TexturePreviewPlayer {
   Widget buildView({required BoxFit fit}) {
     final id = textureId;
     if (id == null) return const SizedBox.shrink();
+    final under = underTextureId;
     return FittedBox(
       fit: fit,
       clipBehavior: Clip.hardEdge,
       child: ClipRect(
         child: SizedOverflowBox(
           size: pictureSize,
-          child: SizedBox.fromSize(
-            size: textureSize,
-            child: Texture(textureId: id),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (under != null)
+                SizedBox.fromSize(
+                  size: pictureSize,
+                  child: Texture(textureId: under),
+                ),
+              SizedBox.fromSize(
+                size: textureSize,
+                child: Texture(textureId: id),
+              ),
+            ],
           ),
         ),
       ),

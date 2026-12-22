@@ -714,6 +714,8 @@ class PrismaticBackend
         }
       case EngineEventKind.firstPresented:
         _firstPresented = true;
+        // Only now is it known which decoder plays the video.
+        _writeSubtitleClearance();
         texture.value = _nextTexture;
         // The view stays opaque until the surface under it has a picture.
         // The runner's window clears the app's own when it's claimed.
@@ -1093,7 +1095,10 @@ class PrismaticBackend
 
   /// How much of the player its controls cover, kept because every new video
   /// starts at zero.
-  ({double share, double aspectRatio}) _clearance = (share: 0, aspectRatio: 1);
+  ({double share, double aspectRatio}) _clearance = (
+    share: 0,
+    aspectRatio: 16 / 9,
+  );
 
   @override
   Future<void> setSubtitleClearance(
@@ -1107,12 +1112,16 @@ class PrismaticBackend
   void _writeSubtitleClearance() {
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
+    // Android's own decoder draws on a surface to itself. The subtitles are on
+    // another one, and a zoom doesn't cut anything off that.
+    final uncut =
+        _clearance.share == 0 && _inSurfaceView && engine.hardwareDecoding;
     engine.setSubtitleClearance(
       pictureSubtitleClearance(
         _clearance.share,
         playerAspectRatio: _clearance.aspectRatio,
         pictureAspectRatio: _pictureSize.aspectRatio,
-        fit: _underFit,
+        fit: uncut ? BoxFit.contain : _underFit,
       ),
     );
   }

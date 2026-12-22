@@ -1457,6 +1457,11 @@ void main() {
       );
 
       expect(_subtitleMethodsFor(profile, 'vtt'), contains('External'));
+      expect(
+        _subtitleMethodsFor(profile, 'webvtt'),
+        isNot(contains('External')),
+        reason: 'the server then sends the file as it is',
+      );
       expect(_subtitleMethodsFor(profile, 'ass'), contains('External'));
     });
 

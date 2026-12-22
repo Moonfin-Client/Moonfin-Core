@@ -17,6 +17,15 @@ class _Engine extends PrismaticMockEngine {
   @override
   void checkBars(int media) {}
 
+  @override
+  int seek(int media, int targetUs) {
+    queueEvent(media, seeks);
+    return super.seek(media, targetUs);
+  }
+
+  /// What a seek ends in.
+  var seeks = EngineEventKind.seekSettled;
+
   void showPicture() =>
       queueEvent(lastOpenedMedia, EngineEventKind.barsChecked);
 
@@ -69,6 +78,7 @@ void main() {
         width: 1280,
         height: 534,
         inside: (x: 0, y: 0, width: 1280, height: 534),
+        hdr: false,
       );
     engine = PrismaticController(api);
     player = PrismaticPreviewPlayer(await testPrefs(), engine: engine);
@@ -265,6 +275,52 @@ void main() {
     expect(asked, isEmpty, reason: 'it was let go of before it had one');
   });
 
+  test('on Android the decoder draws a large picture on its own', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    const windows = MethodChannel('dev.prismaticengine/window');
+    final open = <int>{};
+    var last = 0;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(windows, (call) async {
+      if (call.method == 'create') open.add(++last);
+      if (call.method == 'release') open.remove(call.arguments['id']);
+      return call.method == 'release' ? null : last;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(windows, null));
+    final otherApi = _Engine();
+    final other = PrismaticPreviewPlayer(
+      await testPrefs(),
+      engine: PrismaticController(otherApi),
+    );
+    Future<void> showOne(int width, int height, {bool hdr = false}) {
+      otherApi.checked = (
+        width: width,
+        height: height,
+        inside: (x: 0, y: 0, width: width, height: height),
+        hdr: hdr,
+      );
+      return show(other, otherApi);
+    }
+
+    await showOne(3840, 1600);
+    expect((other.textureId, other.underTextureId), (1, 2));
+    expect(other.textureSize, const Size(3840, 2160));
+    await showOne(3840, 1600);
+    expect((other.textureId, other.underTextureId), (1, 3));
+    expect(open, {1, 3}, reason: 'the one before was given up');
+    await showOne(3840, 1600, hdr: true);
+    expect((other.textureId, other.underTextureId), (1, null));
+    expect(open, {1}, reason: 'a large texture is only kept while it shows');
+    await showOne(1920, 1080);
+    expect((other.textureId, other.underTextureId), (1, null));
+    otherApi.seeks = EngineEventKind.failed;
+    await expectLater(showOne(3840, 1600), throwsStateError);
+    expect(other.textureId, isNull);
+    await other.dispose();
+    expect(open, isEmpty);
+  });
+
   testWidgets('the picture keeps its shape', (tester) async {
     debugDefaultTargetPlatformOverride = null;
     final avPlayer = AppleTvPreviewPlayer();
@@ -287,5 +343,18 @@ void main() {
     );
     expect(tester.getSize(find.byType(ClipRect).last), const Size(1280, 534));
     expect(tester.getSize(find.byType(Texture)), const Size(1280, 720));
+
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: (_Barred()..underTextureId = 4).buildView(fit: BoxFit.contain),
+      ),
+    );
+    expect(
+      tester.widgetList<Texture>(find.byType(Texture)).map((t) => t.textureId),
+      [4, 3],
+    );
+    expect(tester.getSize(find.byType(ClipRect).last), const Size(1280, 534));
+    expect(tester.getSize(find.byType(Texture).first), const Size(1280, 534));
   });
 }

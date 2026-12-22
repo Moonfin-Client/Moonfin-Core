@@ -11,7 +11,6 @@ double pictureSubtitleClearance(
   required double pictureAspectRatio,
   required BoxFit fit,
 }) {
-  if (share <= 0) return 0;
   final ratio = playerAspectRatio / pictureAspectRatio;
   final height = switch (fit) {
     BoxFit.cover => math.max(1.0, ratio),

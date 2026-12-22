@@ -67,7 +67,7 @@ void main() {
     await tester.pump();
     expect(volume(tester), closeTo(0.95, 0.001));
     await close(tester);
-  });
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('the captions stay above them while they show', (tester) async {
     final mock = PrismaticMockEngine();
@@ -105,5 +105,26 @@ void main() {
     expect(opacity(tester), 1);
     await mouse.removePointer();
     await close(tester);
-  });
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('a tap shows and hides them on a phone', (tester) async {
+    await show(tester);
+    await tester.tapAt(const Offset(200, 200));
+    await tester.pump();
+    expect(opacity(tester), 1);
+    expect(find.byType(PlayerVolumeControl), findsNothing);
+    await tester.tapAt(const Offset(200, 200));
+    await tester.pump();
+    expect(opacity(tester), 0);
+
+    await tester.tapAt(const Offset(200, 200));
+    await tester.pump();
+    await tester.tap(find.byType(IconButton));
+    await tester.pump();
+    expect(engine.isPaused, isTrue);
+    await tester.tapAt(const Offset(200, 200));
+    await tester.pump(const Duration(seconds: 4));
+    expect(opacity(tester), 1, reason: 'a paused trailer keeps them');
+    await close(tester);
+  }, variant: TargetPlatformVariant.mobile());
 }

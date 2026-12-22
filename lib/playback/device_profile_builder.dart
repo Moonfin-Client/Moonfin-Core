@@ -2015,7 +2015,11 @@ class DeviceProfileBuilder {
       if (supportsEmbeddedSubtitles) {
         add(format, 'Embed');
       }
-      add(format, 'External');
+      // Asked for as webvtt, Jellyfin rewrites the file with a header that mpv
+      // stops reading at. Asked for as vtt, it sends the file as it is.
+      if (format == 'vtt') {
+        add(format, 'External');
+      }
       add(format, 'Hls');
     }
 

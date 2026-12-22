@@ -25,6 +25,7 @@ void main() {
     PlayerBackend? backend, {
     double height = 150,
     double pictureBottomInset = 0,
+    bool shown = true,
   }) => Directionality(
     textDirection: TextDirection.ltr,
     child: MediaQuery.fromView(
@@ -32,12 +33,13 @@ void main() {
       child: Stack(
         children: [
           if (backend != null) ...[
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: SizedBox(key: controls, height: height),
-            ),
+            if (shown)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: SizedBox(key: controls, height: height),
+              ),
             SubtitleLift(
               setClearance: backend.setSubtitleClearance,
               controls: controls,
@@ -70,7 +72,23 @@ void main() {
   ) async {
     final backend = _Backend();
     await tester.pumpWidget(player(backend, pictureBottomInset: 300));
-    expect(backend.shares, isEmpty);
+    expect(backend.shares, [0]);
+  });
+
+  testWidgets('says what shape the player has while its controls are hidden', (
+    tester,
+  ) async {
+    final backend = _Backend();
+    await tester.pumpWidget(player(backend));
+    await tester.pumpWidget(player(backend, shown: false));
+    expect(backend.shares, [0.25, 0]);
+    expect(backend.aspectRatio, 800 / 600);
+
+    tester.view.physicalSize = const Size(2400, 1200);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(player(backend, shown: false));
+    expect(backend.shares, [0.25, 0, 0]);
+    expect(backend.aspectRatio, 2);
   });
 
   testWidgets('hands over to the next player', (tester) async {

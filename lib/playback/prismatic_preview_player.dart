@@ -54,10 +54,13 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
 
   /// Android's texture, which the engine draws on through a window, and the
   /// window for the next video.
-  // shortcut: a window asked for right before [dispose] is never given back,
-  // add a call for that once previews are let go of that often.
+  // shortcut: a window asked for just as a preview is let go of can be left
+  // behind, add a call to give one back once that happens often.
   PrismaticWindowTexture? _windowTexture;
   Future<int>? _window;
+
+  /// The one under it for a large video, which the device's decoder draws on.
+  PrismaticWindowTexture? _decoderTexture;
   Size _pictureSize = Size.zero;
   Completer<void>? _opening;
   bool _hasSound = false;
@@ -109,7 +112,7 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
   }) {
     if (_closed) return Future.value();
     _giveUpOpening();
-    textureId = null;
+    textureId = underTextureId = null;
     final opening = _opening = Completer<void>();
     _open(
       opening,
@@ -193,11 +196,54 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     unawaited(setVolume(volume));
     final picture = await _engine.checkBars();
     if (opening.isCompleted) return;
-    if (picture == null) {
-      throw StateError("Prismatic Engine couldn't open the preview");
-    }
+    if (picture == null) _couldNotOpen();
     _pictureSize = Size(picture.width.toDouble(), picture.height.toDouble());
-    textureId = id;
+    final unused = _decoderTexture;
+    _decoderTexture = null;
+    await unused?.release();
+    final windowTexture = _windowTexture;
+    if (windowTexture != null &&
+        !picture.hdr &&
+        picture.width * picture.height > 1920 * 1080) {
+      await _leaveToDecoder(opening, windowTexture);
+    }
+    if (!opening.isCompleted) textureId = id;
+  }
+
+  Never _couldNotOpen() =>
+      throw StateError("Prismatic Engine couldn't open the preview");
+
+  /// Has the device's decoder draw the open video on a texture under [top].
+  /// Above 1080p, a TV stick can't copy pictures to the engine as fast as they
+  /// play. HDR stays with the engine, since Flutter doesn't tone map a texture.
+  Future<void> _leaveToDecoder(
+    Completer<void> opening,
+    PrismaticWindowTexture top,
+  ) async {
+    if (opening.isCompleted) return;
+    final under = await PrismaticWindowTexture.create(
+      width: _pictureSize.width.toInt(),
+      height: _pictureSize.height.toInt(),
+    );
+    if (opening.isCompleted) return under.release();
+    _decoderTexture = under;
+    final window = await (_window ??= top.window());
+    if (opening.isCompleted) return;
+    final decoder = await under.window();
+    if (opening.isCompleted) return;
+    _window = null;
+    final shown = _engine.events.firstWhere(
+      (event) =>
+          event.kind == EngineEventKind.seekSettled ||
+          event.kind == EngineEventKind.failed,
+    );
+    _engine.showOnWindow(window, decoderWindow: decoder);
+    final event = await Future.any<EngineEvent?>([
+      shown,
+      opening.future.then((_) => null),
+    ]);
+    if (event?.kind == EngineEventKind.failed) _couldNotOpen();
+    if (!opening.isCompleted) underTextureId = under.id;
   }
 
   void _giveUpOpening() {
@@ -285,5 +331,6 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     final texture = _texture;
     if (texture != null) _spareTextures.add(texture);
     await _windowTexture?.release();
+    await _decoderTexture?.release();
   }
 }
