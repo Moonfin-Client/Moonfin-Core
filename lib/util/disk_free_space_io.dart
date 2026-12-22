@@ -10,12 +10,15 @@ import 'package:ffi/ffi.dart';
 Future<int?> availableDiskSpaceBytes(String path) async {
   try {
     if (Platform.isWindows) return _windowsAvailableBytes(path);
-    if (Platform.isLinux || Platform.isMacOS || Platform.isAndroid) {
+    if (Platform.isLinux || Platform.isAndroid || _isApple) {
       return _statvfsAvailableBytes(path);
     }
   } catch (_) {}
   return null;
 }
+
+/// [Platform.isIOS] is true on Apple TV as well.
+final bool _isApple = Platform.isMacOS || Platform.isIOS;
 
 // statvfs writes into a raw buffer sized well past any libc's struct. These
 // structs are read views over that buffer, so they only model the leading
@@ -36,9 +39,9 @@ final class _StatVfs64 extends Struct {
   external int fBavail;
 }
 
-/// macOS, where f_bsize and f_frsize are 64-bit but the block counts are
-/// fsblkcnt_t, which Darwin defines as 32-bit.
-final class _StatVfsMacos extends Struct {
+/// Apple's systems, where f_bsize and f_frsize are 64-bit but the block counts
+/// are fsblkcnt_t, which Darwin defines as 32-bit.
+final class _StatVfsApple extends Struct {
   @Uint64()
   external int fBsize;
   @Uint64()
@@ -66,8 +69,8 @@ int? _statvfsAvailableBytes(String path) {
   final buf = calloc<Uint8>(512);
   try {
     if (statvfs(pathPtr, buf.cast()) != 0) return null;
-    if (Platform.isMacOS) {
-      final s = buf.cast<_StatVfsMacos>().ref;
+    if (_isApple) {
+      final s = buf.cast<_StatVfsApple>().ref;
       return s.fBavail * s.fFrsize;
     }
     final s = buf.cast<_StatVfs64>().ref;
