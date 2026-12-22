@@ -81,6 +81,17 @@ void main() {
       expect(text, contains(expectedSubstring));
     }
 
+    test('redacts a signed token wherever the address carries it', () {
+      assertRedacted(
+        '/transcode/9e/st/eyJhbGc.eyJzaWQ-_.s1g-_/master.m3u8',
+        '/transcode/9e/st/[REDACTED]/master.m3u8',
+      );
+      assertRedacted(
+        '/stream/9e?st=eyJhbGc.eyJzaWQ-_.s1g-_&a=b',
+        '/stream/9e?st=[REDACTED]&a=b',
+      );
+    });
+
     test('redacts logCrash entries (message and error)', () async {
       logs.clear();
       logs.logCrash(

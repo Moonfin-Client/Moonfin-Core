@@ -17,9 +17,6 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:logger/logger.dart';
 import 'package:playback_core/playback_core.dart';
-import 'package:playback_emby/playback_emby.dart';
-import 'package:playback_jellyfin/playback_jellyfin.dart';
-import 'package:playback_plex/playback_plex.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../data/models/media_bar_slide_item.dart';
@@ -48,8 +45,8 @@ import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
 import '../../playback/prismatic_backend.dart';
 import '../../playback/prismatic_preview_player.dart';
+import '../../playback/server_playback.dart';
 import '../../playback/texture_preview_player.dart';
-import '../../playback/silo_plugin_for.dart';
 import 'fullscreen_backdrop_switcher.dart';
 import 'home_row_spacing.dart';
 import 'navigation_layout.dart';
@@ -1099,7 +1096,7 @@ class _MediaBarState extends State<MediaBar>
 
       final trailer = _preferredLocalTrailer(trailers);
       if (trailer != null) {
-        localRes = await _resolverForClient(client)
+        localRes = await serverPlaybackFor(client).resolver
             .resolve(
               trailer,
               deviceProfile: _trailerDeviceProfile(),
@@ -1457,6 +1454,8 @@ class _MediaBarState extends State<MediaBar>
         hwdec: _trailerHwdecSetting(),
       ),
     );
+    // The controller waits for the next frame, which a still page never draws.
+    WidgetsBinding.instance.ensureVisualUpdate();
 
     try {
       final native = player.platform;
@@ -1651,15 +1650,6 @@ class _MediaBarState extends State<MediaBar>
     }
 
     return firstWithId;
-  }
-
-  MediaStreamResolver _resolverForClient(MediaServerClient client) {
-    return switch (client.serverType) {
-      ServerType.jellyfin => JellyfinPlugin(client).createStreamResolver(),
-      ServerType.emby => EmbyPlugin(client).createStreamResolver(),
-      ServerType.plex => PlexMediaStreamResolver(client),
-      ServerType.silo => siloPluginFor(client).createStreamResolver(),
-    };
   }
 
   Map<String, dynamic> _trailerDeviceProfile() {

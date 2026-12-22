@@ -112,6 +112,9 @@ class LogService extends ChangeNotifier {
     caseSensitive: false,
   );
 
+  // Silo signs its stream addresses with one of these, some in the path.
+  static final _jwtRegex = RegExp(r'\beyJ[\w-]+\.[\w-]+\.[\w-]+');
+
   // A real address ends in a letters-only domain, so a display mode like
   // 1920x1080@23.976 stays.
   static final _emailRegex = RegExp(
@@ -442,6 +445,10 @@ class LogService extends ChangeNotifier {
       result = result.replaceAllMapped(_credentialRegex, (match) {
         return '${match.group(1)}${match.group(2)}[REDACTED]';
       });
+    }
+
+    if (result.contains('eyJ')) {
+      result = result.replaceAll(_jwtRegex, '[REDACTED]');
     }
 
     if (result.contains('@')) {

@@ -45,6 +45,7 @@ import '../../../playback/media3_player_backend.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
 import '../../../playback/prismatic_preview_player.dart';
+import '../../../playback/server_playback.dart';
 import '../../../playback/texture_preview_player.dart';
 import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
@@ -874,8 +875,7 @@ class HomeRowListState extends State<HomeRowList>
   StreamSubscription<void>? _texturePreviewCompletedSub;
   StreamSubscription<bool>? _previewCompletedSub;
   String? _endedPreviewKey;
-  MediaServerClient? _previewEncodingClient;
-  String? _previewPlaySessionId;
+  Future<void> Function()? _releasePreviewStream;
   int _previewRequestId = 0;
   bool _mainPlaybackActive = false;
   bool _previewUsingMedia3 = false;
@@ -1968,19 +1968,12 @@ class HomeRowListState extends State<HomeRowList>
   /// same device is left alone. Waits for [after], so a player that's still
   /// shutting down can't ask for the transcode again.
   void _stopPreviewEncoding({Future<void>? after}) {
-    final client = _previewEncodingClient;
-    final playSessionId = _previewPlaySessionId;
-    _previewEncodingClient = null;
-    _previewPlaySessionId = null;
-    if (client == null || playSessionId == null) return;
+    final release = _releasePreviewStream;
+    _releasePreviewStream = null;
+    if (release == null) return;
     unawaited(
       (after ?? Future<void>.value())
-          .then(
-            (_) => client.playbackApi.stopActiveEncodings(
-              deviceId: client.deviceInfo.id,
-              playSessionId: playSessionId,
-            ),
-          )
+          .then((_) => release())
           .catchError((_) {}),
     );
   }
@@ -2028,30 +2021,32 @@ class HomeRowListState extends State<HomeRowList>
         _finishSharedPreview();
         return;
       }
-      final playSessionId = '${DateTime.now().microsecondsSinceEpoch}';
       final source = outsideTitle != null
           ? await _resolveOutsideTrailer(outsideTitle)
           : widget.prefs.resolveMediaPreviewMode() ==
                 UserPreferences.mediaPreviewTrailer
-          ? await _resolvePreviewTrailer(client!, item, playSessionId)
-          : await _resolvePreviewClip(client!, item, playSessionId);
-      if (!_isPreviewRequestActive(requestId, null) || source == null) {
+          ? await _resolvePreviewTrailer(client!, item)
+          : await _resolvePreviewClip(client!, item);
+      if (source == null) return;
+      if (!_isPreviewRequestActive(requestId, null)) {
+        // Silo opens a session with the address. The others have nothing to
+        // stop until the player asks for the stream.
+        if (client?.serverType == ServerType.silo) {
+          unawaited(source.stream.release().catchError((_) {}));
+        }
         return;
       }
-      final previewUri = Uri.tryParse(source.url);
+      final previewUrl = source.stream.url;
+      final previewUri = Uri.tryParse(previewUrl);
       if (previewUri == null ||
           !previewUri.hasScheme ||
           previewUri.host.isEmpty) {
         _finishSharedPreview();
         return;
       }
-      final previewUrl = source.url;
-      if (!source.youTube) {
-        // Remembered so every finish path can tell the server to stop this
-        // transcode instead of leaving the job to the idle reaper.
-        _previewEncodingClient = client;
-        _previewPlaySessionId = playSessionId;
-      }
+      // Remembered so every finish path can tell the server to stop this
+      // transcode instead of leaving the job to the idle reaper.
+      _releasePreviewStream = source.stream.release;
 
       final previewAudioEnabled = widget.prefs.get(
         UserPreferences.previewAudioEnabled,
@@ -2091,9 +2086,8 @@ class HomeRowListState extends State<HomeRowList>
               'url': previewUrl,
               'mediaType': 'video',
               'preview': true,
-              if (source.youTube)
-                'headers': YouTubeStreamResolver.youtubeHeaders,
-            })
+              'headers': source.stream.headers,
+            }, startPosition: source.stream.start)
             .timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           await _media3PreviewBackend.stop();
@@ -2106,11 +2100,9 @@ class HomeRowListState extends State<HomeRowList>
         await player
             .open(
               previewUrl,
-              headers: source.youTube
-                  ? YouTubeStreamResolver.youtubeHeaders
-                  : null,
+              headers: source.stream.headers,
               volume: previewVolume,
-              startPosition: source.start,
+              startPosition: source.stream.start,
               audioLanguage: source.audioLanguage,
             )
             .timeout(_previewOpenTimeout);
@@ -2136,6 +2128,8 @@ class HomeRowListState extends State<HomeRowList>
           player,
           previewUrl,
           youTube: source.youTube,
+          headers: source.stream.headers,
+          start: source.stream.start,
           maxHeight: 720,
           audioLanguage: source.audioLanguage,
         );
@@ -2284,21 +2278,61 @@ class HomeRowListState extends State<HomeRowList>
   Future<_PreviewSource?> _resolvePreviewClip(
     MediaServerClient client,
     AggregatedItem item,
-    String playSessionId,
   ) async {
     final target = await _resolvePreviewTargetItem(client, item);
     if (target == null) return null;
     final seekPosition = _previewSeekPosition(target);
     final protocol = target.mediaSources.firstOrNull?['Protocol'];
-    return (
-      url: _buildPreviewUrl(client, target, seekPosition, playSessionId),
-      start: seekPosition,
-      youTube: false,
+    return _serverPreview(
+      client,
+      target,
+      position: seekPosition,
       trailer: false,
-      audioLanguage: null,
       label:
           'item ${target.id}, ${protocol ?? 'unknown'} source, start at '
           '${seekPosition.inSeconds}s',
+    );
+  }
+
+  /// [item] at card size from its own server. Jellyfin and Emby take an address
+  /// put together here, and the others have to be asked for one.
+  Future<_PreviewSource> _serverPreview(
+    MediaServerClient client,
+    AggregatedItem item, {
+    Duration position = Duration.zero,
+    required bool trailer,
+    required String label,
+  }) async {
+    final stream = switch (client.serverType) {
+      ServerType.jellyfin ||
+      ServerType.emby => _jellyfinPreviewStream(client, item, position),
+      ServerType.plex ||
+      ServerType.silo => await openCardStream(client, item, position: position),
+    };
+    return (
+      stream: stream,
+      youTube: false,
+      trailer: trailer,
+      audioLanguage: null,
+      label: label,
+    );
+  }
+
+  CardStream _jellyfinPreviewStream(
+    MediaServerClient client,
+    AggregatedItem item,
+    Duration position,
+  ) {
+    final playSessionId = '${DateTime.now().microsecondsSinceEpoch}';
+    return (
+      url: _buildPreviewUrl(client, item, position, playSessionId),
+      headers: const {},
+      // Only HLS leaves the start to the player, the other addresses carry it.
+      start: usesTexturePreviewPlayer(widget.prefs) ? position : Duration.zero,
+      release: () => client.playbackApi.stopActiveEncodings(
+        deviceId: client.deviceInfo.id,
+        playSessionId: playSessionId,
+      ),
     );
   }
 
@@ -2308,7 +2342,6 @@ class HomeRowListState extends State<HomeRowList>
   Future<_PreviewSource?> _resolvePreviewTrailer(
     MediaServerClient client,
     AggregatedItem item,
-    String playSessionId,
   ) async {
     final ownerId = _trailerOwnerId(item);
     if (ownerId == null) return null;
@@ -2323,16 +2356,16 @@ class HomeRowListState extends State<HomeRowList>
           serverId: item.serverId,
           rawData: local,
         );
-        return (
-          url: _buildPreviewUrl(client, trailer, Duration.zero, playSessionId),
-          start: Duration.zero,
-          youTube: false,
+        return await _serverPreview(
+          client,
+          trailer,
           trailer: true,
-          audioLanguage: null,
           label: 'local trailer $localId for $ownerId',
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      _logPreview('no local trailer for $ownerId', error: e);
+    }
     if (kIsWeb) return null;
 
     var remote = ownerId == item.id ? item.rawData['RemoteTrailers'] : null;
@@ -2371,8 +2404,12 @@ class HomeRowListState extends State<HomeRowList>
     final stream = await YouTubeStreamResolver.resolveFromUrl(url);
     if (stream == null) return null;
     return (
-      url: stream.url,
-      start: Duration.zero,
+      stream: (
+        url: stream.url,
+        headers: YouTubeStreamResolver.youtubeHeaders,
+        start: Duration.zero,
+        release: () async {},
+      ),
       youTube: true,
       trailer: true,
       audioLanguage: stream.audioLanguage,
@@ -7917,11 +7954,10 @@ class _PreviewCardShell extends StatelessWidget {
 }
 
 /// Where a card's preview comes from. A YouTube trailer isn't a server
-/// transcode, so it has no encoding to stop and needs YouTube's headers, and a
-/// trailer of either kind plays to its end where a clip stops at 30 seconds.
+/// transcode, so it has nothing to release, and a trailer of either kind plays
+/// to its end where a clip stops at 30 seconds.
 typedef _PreviewSource = ({
-  String url,
-  Duration start,
+  CardStream stream,
   bool youTube,
   bool trailer,
   String? audioLanguage,

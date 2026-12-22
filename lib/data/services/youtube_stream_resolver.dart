@@ -249,6 +249,7 @@ class YouTubeStreamResolver {
     String url, {
     required bool youTube,
     Map<String, String> headers = const {},
+    Duration start = Duration.zero,
     int maxHeight = 1080,
     String? audioLanguage,
   }) async {
@@ -264,6 +265,14 @@ class YouTubeStreamResolver {
       try {
         final dynamic mpv = platform;
         await mpv.setProperty('hls-bitrate', youTube ? '5000000' : 'max');
+        // Silo's copied video is a playlist that still grows, which FFmpeg
+        // would otherwise open near its end.
+        await mpv.command([
+          'change-list',
+          'demuxer-lavf-o',
+          'append',
+          'live_start_index=0',
+        ]);
         // A path list splits on colons, so a URL goes in through change-list.
         await mpv.command(['change-list', 'audio-files', 'clr', '']);
         final audio = variant?.audio;
@@ -279,9 +288,11 @@ class YouTubeStreamResolver {
     }
     final mediaUrl = variant?.video ?? url;
     final mediaHeaders = youTube ? youtubeHeaders : headers;
-    return mediaHeaders.isEmpty
-        ? Media(mediaUrl)
-        : Media(mediaUrl, httpHeaders: mediaHeaders);
+    return Media(
+      mediaUrl,
+      httpHeaders: mediaHeaders.isEmpty ? null : mediaHeaders,
+      start: start > Duration.zero ? start : null,
+    );
   }
 
   /// What the Prismatic Engine opens for [url]. It plays the first variant of a

@@ -3,9 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
-import 'package:playback_jellyfin/playback_jellyfin.dart';
-import 'package:playback_emby/playback_emby.dart';
-import 'package:playback_plex/playback_plex.dart';
 import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:server_core/server_core.dart';
 
@@ -45,9 +42,8 @@ import '../../playback/offline_stream_resolver.dart';
 import '../../playback/playback_profile_diagnostics.dart';
 import '../../playback/prismatic_backend.dart';
 import '../../playback/prismatic_device_profile.dart';
-import '../../playback/silo_playback_environment.dart';
+import '../../playback/server_playback.dart';
 import '../../playback/server_shuffle_queue.dart';
-import '../../playback/silo_plugin_for.dart';
 import '../../playback/sleep_timer_controller.dart';
 import '../../platform/pip_service.dart';
 import '../../preference/preference_constants.dart';
@@ -837,27 +833,9 @@ void setActiveStreamResolver(MediaServerClient client) {
     _getIt.unregister<PlayerService>();
   }
 
-  final (
-    MediaStreamResolver serverResolver,
-    PlayerService serverService,
-  ) = switch (client.serverType) {
-    ServerType.jellyfin => () {
-      final p = JellyfinPlugin(client);
-      return (p.createStreamResolver(), p.createPlaySessionService());
-    }(),
-    ServerType.emby => () {
-      final p = EmbyPlugin(client);
-      return (p.createStreamResolver(), p.createPlaySessionService());
-    }(),
-    ServerType.plex => (
-      PlexMediaStreamResolver(client),
-      PlexPlaySessionService(client),
-    ),
-    ServerType.silo => () {
-      final p = siloPluginFor(client, environment: siloPlaybackEnvironment);
-      return (p.createStreamResolver(), p.createPlaySessionService());
-    }(),
-  };
+  final (resolver: serverResolver, service: serverService) = serverPlaybackFor(
+    client,
+  );
 
   // Local-first: completed downloads play from disk instead of streaming,
   // with progress mirrored to the downloads DB (and to the server when

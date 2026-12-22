@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:playback_core/playback_core.dart';
-import 'package:playback_emby/playback_emby.dart';
-import 'package:playback_jellyfin/playback_jellyfin.dart';
-import 'package:playback_plex/playback_plex.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../util/platform_detection.dart';
+import '../../../playback/server_playback.dart';
 import '../../../playback/silo_playback_environment.dart';
 import '../../../ui/navigation/destinations.dart';
 import '../../../playback/silo_plugin_for.dart';
@@ -158,18 +156,12 @@ class DlnaProvider
     return playback;
   }
 
-  MediaStreamResolver _resolverForClient(MediaServerClient client) {
-    return switch (client.serverType) {
-      ServerType.jellyfin => JellyfinPlugin(client).createStreamResolver(),
-      ServerType.emby => EmbyPlugin(client).createStreamResolver(),
-      ServerType.plex => PlexMediaStreamResolver(client),
-      // The renderer loads the stream itself.
-      ServerType.silo => siloPluginFor(
+  // The renderer loads the stream itself.
+  MediaStreamResolver _resolverForClient(MediaServerClient client) =>
+      serverPlaybackFor(
         client,
-        environment: () => siloReceiverEnvironment('dlna'),
-      ).createStreamResolver(),
-    };
-  }
+        siloEnvironment: () => siloReceiverEnvironment('dlna'),
+      ).resolver;
 
   @override
   Set<CastTargetKind> get supportedKinds => {CastTargetKind.dlna};
