@@ -24,8 +24,6 @@ import 'hdr_stream_capability.dart';
 import 'hdr_video_window.dart';
 import 'letterbox_croppers.dart';
 import 'media3_letterbox_crop.dart';
-import 'media_kit_player_backend.dart';
-import 'mpv_letterbox_crop.dart';
 import 'playback_network_stats.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_clearance.dart';
@@ -1166,7 +1164,7 @@ class PrismaticBackend
     final size = _secondFontSize;
     return SubtitleStyle(
       font: first.font,
-      size: size == null ? first.size : mpvSubtitleFontSize(size),
+      size: size == null ? first.size : subtitleCanvasFontSize(size),
       bold: first.bold,
       color: _secondColor ?? first.color,
       outlineColor: first.outlineColor,
@@ -1175,7 +1173,7 @@ class PrismaticBackend
       boxed: first.boxed,
       shadow: first.shadow,
       blur: first.blur,
-      margin: (mpvSecondarySubtitleGap + _secondOffset) * 720,
+      margin: (secondarySubtitleGap + _secondOffset) * 720,
     );
   }
 
@@ -1246,7 +1244,7 @@ class PrismaticBackend
   Set<CodedSound> get _passthrough {
     if (_prefs.get(UserPreferences.downmixToStereo)) return const {};
     return {
-      for (final codec in MediaKitPlayerBackend.passthroughCodecsFor(_prefs))
+      for (final codec in _prefs.resolvedPassthroughCodecs())
         switch (codec) {
           PassthroughCodec.ac3 => CodedSound.ac3,
           PassthroughCodec.eac3 => CodedSound.eac3,
@@ -1374,7 +1372,7 @@ class PrismaticBackend
     bool scaleScripts = true,
   }) {
     const base = SubtitleStyle();
-    final size = mpvSubtitleFontSize(fontSize);
+    final size = subtitleCanvasFontSize(fontSize);
     final boxed =
         backgroundColor != null && (backgroundColor >> 24) & 0xff != 0;
     final shadowed = !boxed && shadowColor != 0;
@@ -1575,7 +1573,7 @@ class PrismaticBackend
   }
 
   bool cropFillsWindow({required double width, required double height}) =>
-      MpvLetterboxCrop.fillsWindow(crop.value, width: width, height: height);
+      LetterboxCrop.fillsWindow(crop.value, width: width, height: height);
 
   /// Ends the engine's session before the app closes. Its threads draw into
   /// the window's display and decode on the GPU, and neither survives the

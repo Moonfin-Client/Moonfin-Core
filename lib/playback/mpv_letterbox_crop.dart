@@ -72,48 +72,6 @@ class MpvLetterboxCrop {
   static String metadataProperty(String key) =>
       'vf-metadata/$filterLabel/$_lavfiPrefix$key';
 
-  /// How far to zoom a fitted crop so vertical bars disappear.
-  ///
-  /// A 2:1 picture in a 16:9 window is letterboxed again by fit, which hides
-  /// the crop. Zooming by the aspect ratio fills the height and clips the
-  /// sides. A wider window already has no vertical bars, so it stays at 1
-  /// and keeps the side space.
-  static double fillScale({
-    required int cropWidth,
-    required int cropHeight,
-    required double windowWidth,
-    required double windowHeight,
-  }) {
-    if (cropWidth <= 0 ||
-        cropHeight <= 0 ||
-        windowWidth <= 0 ||
-        windowHeight <= 0) {
-      return 1;
-    }
-    final cropAspect = cropWidth / cropHeight;
-    final windowAspect = windowWidth / windowHeight;
-    if (cropAspect <= windowAspect) return 1;
-    return cropAspect / windowAspect;
-  }
-
-  /// Whether a crop to [rect] is wider than the window, so fit would show bars
-  /// again and the picture has to be zoomed to fill it. An ultrawide window
-  /// already fits the crop's height, so zooming there would cut off the top
-  /// and bottom instead.
-  static bool fillsWindow(
-    LetterboxCropRect? rect, {
-    required double width,
-    required double height,
-  }) =>
-      rect != null &&
-      fillScale(
-            cropWidth: rect.w,
-            cropHeight: rect.h,
-            windowWidth: width,
-            windowHeight: height,
-          ) >
-          1;
-
   /// Non-copy hwdec cannot feed cropdetect. Same exceptions as autocrop.lua.
   static bool mustDisableHwdec(String? hwdecCurrent) {
     if (hwdecCurrent == null || hwdecCurrent.isEmpty) return false;
@@ -320,7 +278,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
 
   bool fillsWindow({required double width, required double height}) =>
       _applied &&
-      MpvLetterboxCrop.fillsWindow(
+      LetterboxCrop.fillsWindow(
         _geometry?.rect,
         width: width,
         height: height,

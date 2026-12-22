@@ -144,6 +144,21 @@ abstract final class LetterboxCrop {
     return sample.kind == LetterboxSampleKind.crop ? sample.rect : null;
   }
 
+  /// Whether a crop to [rect] is wider than the window, so fit would show bars
+  /// again and the picture has to be zoomed to fill it. An ultrawide window
+  /// already fits the crop's height, so zooming there would cut off the top
+  /// and bottom instead.
+  static bool fillsWindow(
+    LetterboxCropRect? rect, {
+    required double width,
+    required double height,
+  }) =>
+      rect != null &&
+      rect.h > 0 &&
+      width > 0 &&
+      height > 0 &&
+      rect.w / rect.h > width / height;
+
   /// Sort a raw detect the way `dynamic-crop.lua` does: ignore dark / inner
   /// blobs, treat a full-frame as uncrop, keep letterbox that hugs an edge.
   static LetterboxSample classify({

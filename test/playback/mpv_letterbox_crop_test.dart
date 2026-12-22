@@ -570,25 +570,14 @@ void main() {
       );
     });
 
-    test('16:9 window zooms a wider crop; a wider window does not', () {
-      expect(
-        MpvLetterboxCrop.fillScale(
-          cropWidth: 3840,
-          cropHeight: 1920,
-          windowWidth: 3840,
-          windowHeight: 2160,
-        ),
-        closeTo(3840 / 1920 / (3840 / 2160), 0.0001),
-      );
-      expect(
-        MpvLetterboxCrop.fillScale(
-          cropWidth: 3840,
-          cropHeight: 1920,
-          windowWidth: 3440,
-          windowHeight: 1440,
-        ),
-        1,
-      );
+    test('a wider crop fills a 16:9 window and not a wider one', () {
+      const crop = LetterboxCropRect(w: 3840, h: 1920, x: 0, y: 120);
+      bool fills(double width, double height, [LetterboxCropRect? of = crop]) =>
+          LetterboxCrop.fillsWindow(of, width: width, height: height);
+      expect(fills(3840, 2160), isTrue);
+      expect(fills(3440, 1440), isFalse);
+      expect(fills(3840, 0), isFalse);
+      expect(fills(3840, 2160, null), isFalse);
     });
 
     test('10-bit hardware frames download as p010le only', () {

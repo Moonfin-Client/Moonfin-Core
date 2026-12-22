@@ -23,8 +23,8 @@ void main() {
       offset: 0,
     );
     final gap = 0.96 - primaryHeight - (top + secondaryHeight);
-    expect(gap, closeTo(mpvSecondarySubtitleGap, 0.000001));
-    expect(mpvSecondarySubtitleGap, closeTo(8 / 720, 0.000001));
+    expect(gap, closeTo(secondarySubtitleGap, 0.000001));
+    expect(secondarySubtitleGap, closeTo(8 / 720, 0.000001));
   });
 
   test('overlay primaries use a stable top fallback with relative spacing', () {

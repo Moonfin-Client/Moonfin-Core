@@ -4095,7 +4095,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     final backgroundColor = _lastBackgroundColor;
     if (backgroundColor != null) {
       // The shadow is sized on the same 720 line canvas as the text.
-      final textSize = mpvSubtitleFontSize(
+      final textSize = subtitleCanvasFontSize(
         _lastFontSize ?? UserPreferences.subtitlesTextSize.defaultValue,
       );
       for (final entry in subtitleBackgroundMpvProperties(
@@ -4156,7 +4156,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     // sub-scale reaches plain text too, a secondary SRT included, so its base
     // size is divided back down.
     final mpvSize =
-        mpvSubtitleFontSize(fontSize) * _textSubtitleScale / assScale;
+        subtitleCanvasFontSize(fontSize) * _textSubtitleScale / assScale;
     await _nativeSetProperty(
       native,
       'sub-font-size',

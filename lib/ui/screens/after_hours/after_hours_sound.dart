@@ -7,7 +7,10 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:media_kit/media_kit.dart';
 
 import '../../../playback/mpv_player_registry.dart';
+import '../../../playback/prismatic_backend.dart';
+import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
+import 'after_hours_engine_sound.dart';
 import 'after_hours_game.dart';
 
 /// The arcade's effects and menu music. Each effect keeps its own player
@@ -33,6 +36,8 @@ class AfterHoursSound {
   bool _enabled = true;
   final Map<ArcadeSound, Player> _fx = {};
   Player? _music;
+  final Map<ArcadeSound, ArcadeClip> _clips = {};
+  ArcadeMusic? _engineMusic;
   bool _musicOn = false;
   int _users = 0;
   Timer? _unload;
@@ -55,15 +60,22 @@ class AfterHoursSound {
       }
       return;
     }
-    if (_fx.isNotEmpty) return;
+    if (_fx.isNotEmpty || _clips.isNotEmpty) return;
     try {
+      if (PrismaticBackend.pickedIn(GetIt.instance<UserPreferences>())) {
+        for (final s in ArcadeSound.values) {
+          final clip = _clips[s] = ArcadeClip();
+          unawaited(clip.load(arcadeSource(_fxAsset(s))));
+        }
+        return;
+      }
       for (final s in ArcadeSound.values) {
         final player = _create();
         _fx[s] = player;
         unawaited(player.open(Media('asset:///${_fxAsset(s)}'), play: false));
       }
     } catch (e) {
-      // Without libmpv the arcade still plays, only silently.
+      // Without the player's library the arcade still plays, only silently.
       debugPrint('[AfterHours] sound unavailable: $e');
     }
   }
@@ -115,11 +127,13 @@ class AfterHoursSound {
     _music = null;
     _musicOn = false;
     if (music != null) unawaited(MpvPlayerRegistry.instance.dispose(music));
+    _engineMusic?.dispose();
+    _engineMusic = null;
     if (_nativeMusic) {
       _nativeMusic = false;
       _nativeCall('unload', 'music');
     }
-    if (_fx.isNotEmpty || _nativeFx) {
+    if (_fx.isNotEmpty || _clips.isNotEmpty || _nativeFx) {
       _unload = Timer(const Duration(seconds: 30), _disposeEffects);
     }
   }
@@ -136,6 +150,10 @@ class AfterHoursSound {
       unawaited(MpvPlayerRegistry.instance.dispose(p));
     }
     _fx.clear();
+    for (final clip in _clips.values) {
+      clip.dispose();
+    }
+    _clips.clear();
   }
 
   void play(ArcadeSound s) {
@@ -144,6 +162,7 @@ class AfterHoursSound {
       _nativeCall('play', s.name);
       return;
     }
+    _clips[s]?.play();
     final p = _fx[s];
     if (p == null) return;
     unawaited(_restart(p));
@@ -171,6 +190,10 @@ class AfterHoursSound {
       _applyNativeMusic(want);
       return;
     }
+    if (_clips.isNotEmpty) {
+      _applyEngineMusic(want);
+      return;
+    }
     var player = _music;
     if (want && player == null) {
       if (_fx.isEmpty) return;
@@ -184,6 +207,19 @@ class AfterHoursSound {
     }
     if (player == null) return;
     unawaited(want ? player.play() : player.pause());
+  }
+
+  void _applyEngineMusic(bool want) {
+    if (!want) {
+      _engineMusic?.pause();
+    } else if (_engineMusic case final music?) {
+      music.play();
+    } else {
+      final music = _engineMusic = ArcadeMusic();
+      unawaited(
+        music.load(arcadeSource(_musicAsset)).then((_) => _applyMusic()),
+      );
+    }
   }
 
   void _applyNativeMusic(bool want) {

@@ -12,12 +12,11 @@ double mpvPrimaryStackingAnchor(int alignment, {double margin = 0.04}) =>
       _ => 1 - margin,
     };
 
-/// Match Media3's 8 px/dp inter-subtitle clearance on mpv's 720-line
-/// subtitle layout canvas.
-const double mpvSecondarySubtitleGap = 8 / 720;
+/// The gap between two subtitles, on the 720 line canvas they're laid out on.
+const double secondarySubtitleGap = 8 / 720;
 
-/// mpv's text size for a saved [fontSize], on the same 720-line canvas.
-double mpvSubtitleFontSize(double fontSize) =>
+/// The text size for a saved [fontSize] on the same canvas.
+double subtitleCanvasFontSize(double fontSize) =>
     (fontSize / 24.0 * 55.0).clamp(24.0, 120.0);
 
 /// Returns the secondary subtitle's top edge as a fraction of the height. Place it
@@ -29,7 +28,7 @@ double stackedSecondaryTop({
   required double primaryHeight,
   required double secondaryHeight,
   required double offset,
-  double gap = mpvSecondarySubtitleGap,
+  double gap = secondarySubtitleGap,
 }) {
   final row = (alignment - 1) ~/ 3;
   final top = switch (row) {

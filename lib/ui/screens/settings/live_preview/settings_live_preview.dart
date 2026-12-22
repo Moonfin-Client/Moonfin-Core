@@ -1151,7 +1151,7 @@ class _PlayerSubtitles extends StatelessWidget {
         ? (style.fontSize / 24 * 0.06 * height, style.verticalOffset * height)
         : mpv
         ? (
-            mpvSubtitleFontSize(style.fontSize) / 720 * height,
+            subtitleCanvasFontSize(style.fontSize) / 720 * height,
             style.verticalOffset * height,
           )
         : (view.style.fontSize!, view.padding.bottom);
@@ -1207,7 +1207,7 @@ class _PlayerSubtitles extends StatelessWidget {
 
     final secondaryColor = read(UserPreferences.secondarySubtitleTextColor);
     final secondaryGap =
-        (mpv ? mpvSecondarySubtitleGap * height : 8) +
+        (mpv ? secondarySubtitleGap * height : 8) +
         read(UserPreferences.secondarySubtitleOffsetPosition).clamp(
               secondarySubtitleMinOffset,
               secondarySubtitleMaxOffset,
