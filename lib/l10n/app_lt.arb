@@ -13613,5 +13613,35 @@
     "readerThemePaper": "Popierius",
     "@readerThemePaper": {
         "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "contextMenuGoToSeason": "Eiti į sezoną",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "searchStillSearching": "Vis dar ieškoma {sources}",
+    "@searchStillSearching": {
+        "description": "Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as \"Seerr · Games\"",
+        "placeholders": {
+            "sources": {
+                "type": "String"
+            }
+        }
+    },
+    "playerSubtitlesOff": "Subtitrai: Išjungti",
+    "@playerSubtitlesOff": {
+        "description": "Player toast shown when subtitles are toggled off"
+    },
+    "playerSubtitlesOn": "Subtitrai: {track}",
+    "@playerSubtitlesOn": {
+        "description": "Player toast shown when subtitles are toggled on",
+        "placeholders": {
+            "track": {
+                "type": "String"
+            }
+        }
+    },
+    "marqueeNowShowing": "Dabar rodoma",
+    "@marqueeNowShowing": {
+        "description": "Small spaced-out label over the title on the Marquee details page, like a cinema sign"
     }
 }
