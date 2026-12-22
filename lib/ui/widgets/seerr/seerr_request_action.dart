@@ -96,16 +96,20 @@ String? seerrCancelLabelFor(SeerrQualityStatus q, AppLocalizations l10n) {
 /// aren't there and request the wrong ones. The count is only a fallback for
 /// when that leaves nothing to list.
 ///
-/// A season with no episodes yet is left out, as Seerr does, unless it's the
-/// [opened] one the viewer picked by hand.
+/// [skipEmpty] leaves out a season with no episodes yet, as Seerr does for a
+/// request, unless it's the [opened] one the viewer picked by hand.
 List<int> seerrSeasonNumbersOf(
   List<SeerrSeason> seasons,
   int fallbackCount, {
+  bool skipEmpty = false,
   int? opened,
 }) {
   final reported = seasons
       .where((s) => s.seasonNumber > 0)
-      .where((s) => s.episodeCount != 0 || s.seasonNumber == opened)
+      .where(
+        (s) =>
+            !skipEmpty || s.episodeCount != 0 || s.seasonNumber == opened,
+      )
       .map((s) => s.seasonNumber)
       .toList();
   if (reported.isNotEmpty) return reported;

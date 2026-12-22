@@ -261,6 +261,7 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
   late final List<int> _seasonNumbers = seerrSeasonNumbersOf(
     widget.seasons,
     widget.numberOfSeasons,
+    skipEmpty: true,
     opened: widget.season,
   );
 

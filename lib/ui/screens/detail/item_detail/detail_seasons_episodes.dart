@@ -23,6 +23,7 @@ Widget? _seerrRequestButton(
   final seasonNumbers = seerrSeasonNumbersOf(
     seerr.state.tv?.seasons ?? const [],
     seerr.state.numberOfSeasons ?? 0,
+    skipEmpty: true,
   );
   final hasUnrequestedSeasons = seasonNumbers.isEmpty
       ? null
