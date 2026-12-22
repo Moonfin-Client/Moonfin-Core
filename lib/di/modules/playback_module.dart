@@ -44,6 +44,7 @@ import '../../playback/media3_player_backend.dart';
 import '../../playback/offline_stream_resolver.dart';
 import '../../playback/playback_profile_diagnostics.dart';
 import '../../playback/prismatic_backend.dart';
+import '../../playback/prismatic_device_profile.dart';
 import '../../playback/silo_playback_environment.dart';
 import '../../playback/server_shuffle_queue.dart';
 import '../../playback/silo_plugin_for.dart';
@@ -449,8 +450,13 @@ void registerPlaybackModule() {
     _getIt.registerSingleton<PrismaticBackend>(
       PrismaticBackend(
         prefs,
-        media3Backend?.getDeviceProfile ??
-            (backend ?? initialBackend).getDeviceProfile,
+        // Only Windows has a list of the engine's own. Elsewhere it goes by
+        // the list of the player it stands in for.
+        PlatformDetection.isWindows
+            ? ({bool useProgressiveTranscode = false}) =>
+                  prismaticDesktopDeviceProfile(prefs)
+            : media3Backend?.getDeviceProfile ??
+                  (backend ?? initialBackend).getDeviceProfile,
         runnerWindow: PlatformDetection.isWindows ? videoWindow : null,
       ),
     );
@@ -589,16 +595,21 @@ void registerPlaybackModule() {
     );
   };
 
-  bool engineOnAndroid() =>
-      PlatformDetection.isAndroid && PrismaticBackend.pickedIn(prefs);
-  // Starting on the engine keeps the first play from mounting Media3's view,
-  // which builds a whole player the engine then replaces.
+  bool engineLeads() =>
+      (PlatformDetection.isAndroid || PlatformDetection.isWindows) &&
+      PrismaticBackend.pickedIn(prefs);
+  // Starting on the engine keeps the first play on Android from mounting
+  // Media3's view, which builds a whole player the engine then replaces.
   manager.setBackend(
-    engineOnAndroid() ? _getIt<PrismaticBackend>() : initialBackend,
+    engineLeads() ? _getIt<PrismaticBackend>() : initialBackend,
   );
-  // Only the engine's profile carries Dolby Vision profile 5 on Android.
-  manager.profileBackend = () =>
-      engineOnAndroid() ? _getIt<PrismaticBackend>() : null;
+  // The engine's profile differs from the other player's on these, and the
+  // player in use can still be the one from before the viewer switched.
+  manager.profileBackend = () => engineLeads()
+      ? _getIt<PrismaticBackend>()
+      : PlatformDetection.isWindows
+      ? initialBackend
+      : null;
   manager.setBackendSelector((resolution, currentBackend) {
     final isAudio = resolution.mediaType.toLowerCase().contains('audio');
     // Beta: only opted-in video that plays directly goes to the engine. The

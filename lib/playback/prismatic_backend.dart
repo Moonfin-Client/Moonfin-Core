@@ -47,7 +47,7 @@ class PrismaticBackend
         PlaybackNetworkStatsSource {
   PrismaticBackend(
     this._prefs,
-    this._otherProfile, {
+    this._profile, {
     PrismaticController? controller,
     bool? inSurfaceView,
     bool? cropsBars,
@@ -77,9 +77,8 @@ class PrismaticBackend
 
   final UserPreferences _prefs;
 
-  /// The device profile of the player that takes what the engine refuses.
-  final Map<String, dynamic> Function({bool useProgressiveTranscode})
-  _otherProfile;
+  /// The engine's own device profile, or that of the player it stands in for.
+  final Map<String, dynamic> Function({bool useProgressiveTranscode}) _profile;
   final PrismaticController? _injectedController;
 
   /// True on Android, where the picture is in surfaces of the engine's own
@@ -942,16 +941,13 @@ class PrismaticBackend
   @override
   bool? get playWhenReady => null;
 
-  /// The server is told what the other player plays, since a shorter list of
-  /// the engine's own would have it convert streams that player plays as they
-  /// are. Dolby Vision profile 5 is added where the engine plays it.
+  /// Dolby Vision profile 5 is added on Android, where Media3's profile leaves
+  /// it out.
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
   }) {
-    final profile = _otherProfile(
-      useProgressiveTranscode: useProgressiveTranscode,
-    );
+    final profile = _profile(useProgressiveTranscode: useProgressiveTranscode);
     return (_androidSdk ?? 0) >= 33 ? withDolbyVisionProfile5(profile) : profile;
   }
 

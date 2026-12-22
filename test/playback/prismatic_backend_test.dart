@@ -408,7 +408,7 @@ void main() {
     return (backend, view.child as PrismaticSurfaceView);
   }
 
-  test('the server is told what the other player plays', () async {
+  test('the server gets the profile the engine was given', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
     expect(backend.getDeviceProfile(), {'Name': 'other'});

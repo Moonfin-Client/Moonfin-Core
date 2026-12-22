@@ -262,6 +262,9 @@ class DeviceProfileBuilder {
     // matches what the mpv backends demux. Players with a narrower demuxer
     // pass their own list so unreadable containers route to a server remux.
     String directPlayVideoContainers = defaultDirectPlayVideoContainers,
+    // Codecs a player direct plays beyond the shared lists.
+    List<String> extraVideoCodecs = const [],
+    List<String> extraAudioCodecs = const [],
     // Known-defect exclusions protect this app's own decoders. A profile
     // built for an external player must skip them, since the external app
     // decodes with its own pipeline and a needless exclusion downgrades an
@@ -359,9 +362,13 @@ class DeviceProfileBuilder {
       forceStereo: forceStereo,
     );
 
+    final supportedAudioCodecs = [
+      ..._supportedAudioCodecs,
+      ...extraAudioCodecs,
+    ];
     final baseAllowedAudioCodecs = limitStereoDirectPlay
         ? _downmixSupportedAudioCodecs
-        : _supportedAudioCodecs
+        : supportedAudioCodecs
               .where(
                 (codec) => _isAudioCodecAllowed(
                   codec: codec,
@@ -451,7 +458,10 @@ class DeviceProfileBuilder {
               <String, dynamic>{
                 'Type': 'Video',
                 'Container': directPlayVideoContainers,
-                'VideoCodec': 'av1,h264,hevc,mpeg,mpeg2video,mpeg4,vc1,vp8,vp9',
+                'VideoCodec': [
+                  'av1,h264,hevc,mpeg,mpeg2video,mpeg4,vc1,vp8,vp9',
+                  ...extraVideoCodecs,
+                ].join(','),
                 'AudioCodec': videoAudioCodecs.join(','),
               },
             <String, dynamic>{
@@ -526,6 +536,8 @@ class DeviceProfileBuilder {
       forceStereo: limitStereoDirectPlay,
       directPlayAudioCodecs: effectiveAllowedAudioCodecs,
       maxResolution: maxResolution,
+      extraVideoCodecs: extraVideoCodecs,
+      supportedAudioCodecs: supportedAudioCodecs,
       supportsAvc: effectiveSupportsAvc,
       supportsAvcHigh10: effectiveSupportsAvcHigh10,
       avcMainLevel: effectiveAvcMainLevel,
@@ -1169,6 +1181,8 @@ class DeviceProfileBuilder {
     required bool forceStereo,
     required List<String> directPlayAudioCodecs,
     required MaxVideoResolution maxResolution,
+    required List<String> extraVideoCodecs,
+    required List<String> supportedAudioCodecs,
     required bool supportsAvc,
     required bool supportsAvcHigh10,
     required int avcMainLevel,
@@ -1473,6 +1487,9 @@ class DeviceProfileBuilder {
             condition: supportsMpeg4 ? 'NotEquals' : 'Equals',
             property: 'VideoProfile',
             value: 'none',
+            // Many DivX files name no profile, which a required condition
+            // turns away.
+            isRequired: !supportsMpeg4,
           ),
         ],
       ),
@@ -1510,7 +1527,7 @@ class DeviceProfileBuilder {
     // so the viewer's Max Resolution is the only cap they get.
     _addResolutionProfile(
       profiles: profiles,
-      codec: 'mpeg,mpeg2video,mpeg4,vp8,vp9',
+      codec: ['mpeg,mpeg2video,mpeg4,vp8,vp9', ...extraVideoCodecs].join(','),
       maxResolution: maxResolution,
       detectedWidth: 0,
       detectedHeight: 0,
@@ -1714,7 +1731,7 @@ class DeviceProfileBuilder {
     // speakers than the track declares.
     final channelCappedAudioCodecs = passthroughAudioCodecs.isEmpty
         ? null
-        : _supportedAudioCodecs
+        : supportedAudioCodecs
               .where((codec) => !passthroughAudioCodecs.contains(codec))
               .join(',');
 
