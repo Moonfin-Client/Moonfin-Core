@@ -1271,6 +1271,22 @@ void main() {
       expect(requests.single.queryParameters['sort'], 'year');
     });
 
+    test('a fully watched regular one still sorts after an unplayed read',
+        () async {
+      final (api, requests) = server();
+      lists['/library/metadata/11/children'] = const [];
+      final unplayed = await api.getItems(
+        parentId: '11',
+        filters: ['IsUnplayed'],
+      );
+      expect(unplayed['Items'], isEmpty);
+      requests.clear();
+
+      await api.getItems(parentId: '11', sortBy: 'ProductionYear');
+
+      expect(requests.first.path, '/library/metadata/11/children');
+    });
+
     test('a regular one has playable items too', () async {
       final (api, _) = server();
 

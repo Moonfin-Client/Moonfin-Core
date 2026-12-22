@@ -343,7 +343,8 @@ class PlexItemsApi implements ItemsApi {
         if (pagedByPlex && !whole) ...paging,
       });
       if (members != null) {
-        if (!_listsNothing(members)) _collectionPaths.add(path);
+        // With everything watched, the unplayed filter alone empties the path.
+        if (!unplayed && !_listsNothing(members)) _collectionPaths.add(path);
         asCollection = true;
         container = members;
         if (whole) pagedByPlex = false;
