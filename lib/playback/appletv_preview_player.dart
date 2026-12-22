@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
 import '../data/services/log_service.dart';
@@ -41,6 +41,23 @@ class AppleTvPreviewPlayer {
         'Preview player ${e['playerId']}: ${e['message']}',
       );
     });
+  }
+
+  /// The size the picture is laid out at.
+  Size get pictureSize => const Size(1920, 1080);
+
+  /// The picture, or nothing until there is one.
+  Widget buildView({required BoxFit fit}) {
+    final id = textureId;
+    if (id == null) return const SizedBox.shrink();
+    return FittedBox(
+      fit: fit,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox.fromSize(
+        size: pictureSize,
+        child: Texture(textureId: id),
+      ),
+    );
   }
 
   Stream<void> get completedStream => _eventStream

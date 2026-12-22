@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/playback/aether_backend.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
+import 'package:moonfin/playback/prismatic_device_profile.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -73,22 +74,50 @@ void main() {
     (TargetPlatform.iOS, 'the Flutter player', AetherBackend.new),
     (TargetPlatform.iOS, 'the native player', NativeApplePlayerBackend.new),
   ]) {
-    test('$player on ${platform.name} without an HDR display asks for HDR '
-        'files as they are only with the engine picked', () async {
+    test('on ${platform.name} without an HDR display $player leaves HDR files '
+        'to the server and the engine does not', () async {
       await start(platform, create);
-      final before = backend.getDeviceProfile();
-      expect(_refuses(before, 'hevc', 'HDR10'), isTrue);
-      expect(_refuses(before, 'hevc', 'DOVI'), isTrue);
-      expect(_refuses(before, 'av1', 'HDR10'), isTrue);
-
       await prefs.set(
         UserPreferences.playbackEnginePreference,
         PlaybackEnginePreference.prismatic,
       );
-      final picked = backend.getDeviceProfile();
-      expect(_refuses(picked, 'hevc', 'HDR10'), isFalse);
-      expect(_refuses(picked, 'hevc', 'DOVI'), isFalse);
-      expect(_refuses(picked, 'av1', 'HDR10'), isFalse);
+      final aether = backend.getDeviceProfile();
+      final engine = prismaticAppleDeviceProfile(prefs);
+      for (final (codec, range) in [
+        ('hevc', 'HDR10'),
+        ('hevc', 'HDR10Plus'),
+        ('hevc', 'DOVI'),
+        ('av1', 'HDR10'),
+      ]) {
+        expect(_refuses(aether, codec, range), isTrue, reason: '$codec $range');
+        expect(_refuses(engine, codec, range), isFalse, reason: '$codec $range');
+      }
     });
   }
+
+  test('the engine is sent sound AVPlayer has no decoder for', () async {
+    await start(TargetPlatform.iOS, AetherBackend.new);
+    List<String> streamed(Map<String, dynamic> profile) => [
+      for (final offer
+          in (profile['TranscodingProfiles'] as List).cast<Map>())
+        if (offer['Type'] == 'Video') ...'${offer['AudioCodec']}'.split(','),
+    ];
+    expect(streamed(backend.getDeviceProfile()), isNot(contains('dts')));
+    expect(streamed(prismaticAppleDeviceProfile(prefs)), contains('dts'));
+  });
+
+  test('profile 7 follows the viewer\'s setting', () async {
+    await start(TargetPlatform.iOS, AetherBackend.new);
+    for (final behavior in DolbyVisionProfile7DirectPlayBehavior.values) {
+      await prefs.set(
+        UserPreferences.dolbyVisionProfile7DirectPlayBehavior,
+        behavior,
+      );
+      expect(
+        _refuses(prismaticAppleDeviceProfile(prefs), 'hevc', 'DOVIWithEL'),
+        behavior == DolbyVisionProfile7DirectPlayBehavior.disabled,
+        reason: behavior.name,
+      );
+    }
+  });
 }

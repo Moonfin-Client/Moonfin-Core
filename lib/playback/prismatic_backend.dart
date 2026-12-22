@@ -77,7 +77,8 @@ class PrismaticBackend
 
   final UserPreferences _prefs;
 
-  /// The engine's own device profile, or that of the player it stands in for.
+  /// The engine's own device profile, or that of the player that takes what the
+  /// engine refuses.
   final Map<String, dynamic> Function({bool useProgressiveTranscode}) _profile;
   final PrismaticController? _injectedController;
 
@@ -348,25 +349,27 @@ class PrismaticBackend
                 ),
         );
 
-  PrismaticController get _engine {
-    final current = _controller;
-    if (current != null) return current;
-    final controller = _controller = _injectedController ?? _loadNative();
-    controller.logs.listen(_log);
-    return controller;
-  }
+  PrismaticController get _engine =>
+      _controller ??= loadEngine(_injectedController);
 
-  PrismaticController _loadNative() {
+  /// An engine whose log lines go to the diagnostic log, which is [injected]
+  /// in tests.
+  static PrismaticController loadEngine([PrismaticController? injected]) {
+    final PrismaticController controller;
     try {
-      // iOS and tvOS apps carry their libraries as frameworks.
-      return PrismaticController.native(
-        libraryPath: PlatformDetection.isIOS || PlatformDetection.isAppleTV
-            ? 'PrismaticEngine.framework/PrismaticEngine'
-            : null,
-      );
+      controller =
+          injected ??
+          // iOS and tvOS apps carry their libraries as frameworks.
+          PrismaticController.native(
+            libraryPath: PlatformDetection.isIOS || PlatformDetection.isAppleTV
+                ? 'PrismaticEngine.framework/PrismaticEngine'
+                : null,
+          );
     } on Object catch (error) {
       throw StateError('Prismatic Engine library unavailable: $error');
     }
+    controller.logs.listen(_log);
+    return controller;
   }
 
   /// Whether this build of the app carries the engine.
@@ -388,11 +391,13 @@ class PrismaticBackend
       refusal(resolution) == null;
 
   /// Why the engine leaves [resolution] to another player, in words for
-  /// playback information. Null when it can play it.
+  /// playback information. Null when it can play it. On Apple devices it takes
+  /// everything but AirPlay video, and fails with a message when it can't.
   static String? refusal(StreamResolutionResult resolution) {
     final type = resolution.mediaType.toLowerCase();
-    if (type != 'video' && type != 'audio') return 'not video';
     if (type == 'video' && airPlayTakesVideo) return 'AirPlay';
+    if (PlatformDetection.isApple || PlatformDetection.isAppleTV) return null;
+    if (type != 'video' && type != 'audio') return 'not video';
     final url = resolution.streamUrl;
     final uri = Uri.tryParse(url);
     final playlist = _isPlaylist(url);
@@ -514,7 +519,13 @@ class PrismaticBackend
           ? null
           : (texture: handle.texture, push: handle.push),
       videoUnder: window,
-      start: startPosition,
+      // At zero the engine joins a growing playlist at its live edge, and a
+      // recording that's still being written is watched from its beginning.
+      start:
+          payload['declaredDurationMs'] != null &&
+              startPosition == Duration.zero
+          ? const Duration(microseconds: 1)
+          : startPosition,
       audioTrack: track is int ? track : -1,
       allowHardwareDecoding: _prefs.get(
         UserPreferences.prismaticHardwareDecoding,
@@ -617,6 +628,14 @@ class PrismaticBackend
     String url,
     Map<String, String> headers, {
     required bool endless,
+  }) => remoteSource(url, headers, endless: endless, onExpired: _renewSource);
+
+  /// What the engine opens for [url], on the terms the viewer set for its host.
+  static HttpMediaSource remoteSource(
+    String url,
+    Map<String, String> headers, {
+    bool endless = false,
+    Future<HttpMediaSource?> Function()? onExpired,
   }) {
     final host = Uri.tryParse(url)?.host ?? '';
     final certificate = clientCertificateFor(host);
@@ -629,7 +648,7 @@ class PrismaticBackend
           ? null
           : (chain: certificate.chainPem, key: certificate.keyPem),
       endless: endless,
-      onExpired: _renewSource,
+      onExpired: onExpired,
     );
   }
 

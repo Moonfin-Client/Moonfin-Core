@@ -271,7 +271,7 @@ class PlaybackManager implements AudioOwnable {
   bool _isManualNexting = false;
   bool suppressAutoNext = false;
   bool autoAdvanceEnabled = true;
-  bool deinterlaceLiveTvOnServer = false;
+  bool Function() deinterlaceLiveTvOnServer = () => false;
   bool _isOfflinePlayback = false;
   bool _forceTranscodeForQueue = false;
   // What playItems was asked to allow for this queue. A recovery re-resolve
@@ -3413,7 +3413,7 @@ class PlaybackManager implements AudioOwnable {
     if (withholdExternalPgs) {
       withholdExternalPgsSubtitles(profile);
     }
-    if (deinterlaceLiveTvOnServer && _isLiveTvItem(item)) {
+    if (deinterlaceLiveTvOnServer() && _isLiveTvItem(item)) {
       profile['CodecProfiles'] = [
         ...?profile['CodecProfiles'] as List?,
         ...deinterlaceCodecProfiles(),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -587,6 +588,50 @@ void main() {
       isTrue,
     );
     expect(PrismaticBackend.refusal(resolution()), isNull);
+  });
+
+  test('on Apple devices only AirPlay takes video from the engine', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      PrismaticBackend.airPlayTakesVideo = false;
+    });
+    StreamResolutionResult resolution({
+      String url = 'http://host/stream.mp4',
+      String mediaType = 'video',
+      bool isLive = false,
+    }) => StreamResolutionResult(
+      streamUrl: url,
+      mediaSourceId: 'src1',
+      playMethod: StreamPlayMethod.transcode,
+      mediaType: mediaType,
+      isLive: isLive,
+    );
+    final conversion = resolution();
+    for (final taken in [
+      conversion,
+      resolution(url: 'http://host/original.mpegts', isLive: true),
+      resolution(url: 'http://host:port/x.mkv'),
+      resolution(mediaType: 'audio'),
+    ]) {
+      expect(PrismaticBackend.refusal(taken), isNull, reason: taken.streamUrl);
+    }
+    PrismaticBackend.airPlayTakesVideo = true;
+    expect(PrismaticBackend.refusal(conversion), 'AirPlay');
+    expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isTrue);
+  });
+
+  test('a recording still being written starts at its beginning', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    const url = 'https://host/recording/main.m3u8';
+    await backend.play({'url': url, 'isLive': true});
+    expect(api._positionUs, 0);
+    final recording = {'url': url, 'declaredDurationMs': 3600000};
+    await backend.play(recording);
+    expect(api._positionUs, 1);
+    await backend.play(recording, startPosition: const Duration(minutes: 1));
+    expect(api._positionUs, 60000000);
   });
 
   test('the player row says why the chosen engine stood aside', () async {

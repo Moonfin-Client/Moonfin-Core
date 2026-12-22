@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:media_kit/media_kit.dart';
@@ -280,6 +282,38 @@ class YouTubeStreamResolver {
         : Media(mediaUrl, httpHeaders: mediaHeaders);
   }
 
+  /// What the Prismatic Engine opens for [url]. It plays the first variant of a
+  /// master, which is YouTube's smallest, so a YouTube one becomes an address
+  /// that holds a master with only the variant picked here. Anything else, or a
+  /// master that can't be read, stays as it is.
+  static Future<String> singleVariantAddress(
+    String url, {
+    int maxHeight = 1080,
+    String? audioLanguage,
+  }) async {
+    final variant = await _singleVariant(
+      url,
+      maxHeight: maxHeight,
+      audioLanguage: audioLanguage,
+    );
+    return variant == null ? url : variantAddress(variant);
+  }
+
+  @visibleForTesting
+  static String variantAddress(({String video, String? audio}) variant) {
+    final audio = variant.audio;
+    return Uri.dataFromString(
+      [
+        '#EXTM3U',
+        if (audio != null)
+          '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="a",DEFAULT=YES,URI="$audio"',
+        '#EXT-X-STREAM-INF:BANDWIDTH=1${audio == null ? '' : ',AUDIO="a"'}',
+        variant.video,
+      ].join('\n'),
+      encoding: utf8,
+    ).toString();
+  }
+
   /// One H.264 variant of a YouTube HLS master no taller than [maxHeight], and
   /// the audio that goes with it. Null when [url] isn't a master or can't be
   /// read.
@@ -340,6 +374,13 @@ class YouTubeStreamResolver {
     }
     if (variants.isEmpty) return null;
 
+    bool isOpen(({Map<String, String> attrs, String uri}) variant) =>
+        !_protectedFormat.hasMatch(variant.uri) &&
+        !(audioGroups[variant.attrs['AUDIO']] ?? const []).any(
+          (track) => _protectedFormat.hasMatch(track['URI']!),
+        );
+    if (variants.any(isOpen)) variants.removeWhere((v) => !isOpen(v));
+
     int height(Map<String, String> attrs) =>
         int.tryParse(attrs['RESOLUTION']?.split('x').last ?? '') ?? 0;
     int bandwidth(Map<String, String> attrs) =>
@@ -378,6 +419,10 @@ class YouTubeStreamResolver {
       audio: audioUri == null ? null : base.resolve(audioUri).toString(),
     );
   }
+
+  /// The formats YouTube encrypts with FairPlay. It lists them beside open ones
+  /// of the same sizes.
+  static final _protectedFormat = RegExp(r'/itag/(28[1-9]|29[0-5])/');
 
   static final _hlsAttribute = RegExp(r'([A-Z0-9-]+)=("[^"]*"|[^,]*)');
 

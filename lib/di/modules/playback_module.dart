@@ -410,8 +410,7 @@ void registerPlaybackModule() {
     _getIt.registerSingleton<AetherBackend>(iosBackend);
   } else if (PlatformDetection.isIOS || PlatformDetection.isMacOS) {
     // AetherEngine serves main playback on iOS and macOS: video, live TV,
-    // music, audiobooks and offline. The media_kit backend isn't constructed,
-    // though on macOS media_kit itself stays for trailers and theme music.
+    // music, audiobooks and offline. The media_kit backend isn't constructed.
     iosBackend = AetherBackend(prefs);
     _getIt.registerSingleton<AetherBackend>(iosBackend);
     // Backs the native player. It sits idle until a video picks it.
@@ -436,6 +435,7 @@ void registerPlaybackModule() {
     _getIt.registerSingleton<HtmlVideoBackend>(htmlBackend);
   }
 
+  final onApple = PlatformDetection.isApple || PlatformDetection.isAppleTV;
   final PlayerBackend initialBackend = PlatformDetection.isAppleTV
       ? nativeApplePlayerBackend!
       : (PlatformDetection.isIOS || PlatformDetection.isMacOS)
@@ -450,9 +450,12 @@ void registerPlaybackModule() {
     _getIt.registerSingleton<PrismaticBackend>(
       PrismaticBackend(
         prefs,
-        // Only Windows has a list of the engine's own. Elsewhere it goes by
-        // the list of the player it stands in for.
-        PlatformDetection.isWindows
+        // The engine has a list of its own on these. Elsewhere it goes by the
+        // list of the player that still takes what it refuses.
+        onApple
+            ? ({bool useProgressiveTranscode = false}) =>
+                  prismaticAppleDeviceProfile(prefs)
+            : PlatformDetection.isWindows
             ? ({bool useProgressiveTranscode = false}) =>
                   prismaticDesktopDeviceProfile(prefs)
             : media3Backend?.getDeviceProfile ??
@@ -465,11 +468,16 @@ void registerPlaybackModule() {
     }
   }
 
+  // AirPlay video needs the system player, which AetherEngine runs.
+  bool engineLeads() =>
+      (PlatformDetection.isAndroid || PlatformDetection.isWindows || onApple) &&
+      PrismaticBackend.pickedIn(prefs) &&
+      !PrismaticBackend.airPlayTakesVideo;
+
   final manager = PlaybackManager()
-    // Apple plays a live server playlist through AVPlayer, which shows
+    // AetherEngine plays a live server playlist through AVPlayer, which shows
     // interlaced video as a black picture.
-    ..deinterlaceLiveTvOnServer =
-        PlatformDetection.isApple || PlatformDetection.isAppleTV;
+    ..deinterlaceLiveTvOnServer = () => onApple && !engineLeads();
   // A launch that hangs goes quiet in the network log, since the stall sits
   // between requests. The bringup phases bracket every stage of a start, so
   // the last phase in a report names the stage that never finished.
@@ -595,9 +603,6 @@ void registerPlaybackModule() {
     );
   };
 
-  bool engineLeads() =>
-      (PlatformDetection.isAndroid || PlatformDetection.isWindows) &&
-      PrismaticBackend.pickedIn(prefs);
   // Starting on the engine keeps the first play on Android from mounting
   // Media3's view, which builds a whole player the engine then replaces.
   manager.setBackend(
@@ -607,13 +612,12 @@ void registerPlaybackModule() {
   // player in use can still be the one from before the viewer switched.
   manager.profileBackend = () => engineLeads()
       ? _getIt<PrismaticBackend>()
-      : PlatformDetection.isWindows
+      : onApple || PlatformDetection.isWindows
       ? initialBackend
       : null;
   manager.setBackendSelector((resolution, currentBackend) {
     final isAudio = resolution.mediaType.toLowerCase().contains('audio');
-    // Beta: only opted-in video that plays directly goes to the engine. The
-    // native player, when it's picked, shows its screen over the engine.
+    // The native player, when it's picked, shows its screen over the engine.
     if (PrismaticBackend.pickedIn(prefs) &&
         PrismaticBackend.canPlay(resolution)) {
       final engine = _getIt<PrismaticBackend>();

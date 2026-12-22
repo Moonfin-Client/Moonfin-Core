@@ -47,6 +47,8 @@ import '../../playback/appletv_preview_player.dart';
 import '../../playback/html_video_backend_profile.dart';
 import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
+import '../../playback/prismatic_backend.dart';
+import '../../playback/prismatic_preview_player.dart';
 import '../../playback/silo_plugin_for.dart';
 import 'fullscreen_backdrop_switcher.dart';
 import 'home_row_spacing.dart';
@@ -306,7 +308,7 @@ class _MediaBarState extends State<MediaBar>
   // _trailerFailureRetryDelay because timeouts there are usually transient.
   // Other platforms stay blocked for the rest of the session.
   final Map<String, DateTime> _failedTrailerAt = <String, DateTime>{};
-  late bool _lastHardwareDecodingEnabled;
+  late (bool, bool) _lastTrailerDecoding;
 
   // The left sidebar is drawn over the media bar, so content starts past it.
   double get _sidebarInset =>
@@ -355,9 +357,7 @@ class _MediaBarState extends State<MediaBar>
   @override
   void initState() {
     super.initState();
-    _lastHardwareDecodingEnabled = widget.prefs.get(
-      UserPreferences.hardwareDecoding,
-    );
+    _lastTrailerDecoding = _trailerDecoding;
     _mainPlaybackActive = _playbackManager.state.isPlaying;
     _mainPlaybackSub = _playbackManager.state.playingStream.listen(
       _onMainPlaybackChanged,
@@ -739,6 +739,12 @@ class _MediaBarState extends State<MediaBar>
     });
   }
 
+  /// What a trailer player is made for, so a change needs another one.
+  (bool, bool) get _trailerDecoding => (
+    widget.prefs.get(UserPreferences.hardwareDecoding),
+    enginePlaysPreviews(widget.prefs),
+  );
+
   void _onPrefsChanged() {
     if (!mounted) return;
     SettingsPanel.rebuildWhenVisible(context);
@@ -750,20 +756,18 @@ class _MediaBarState extends State<MediaBar>
 
     final trailerPreviewEnabled = widget.prefs.resolveMediaBarTrailerPreview();
 
-    final hardwareDecodingEnabled = widget.prefs.get(
-      UserPreferences.hardwareDecoding,
-    );
-    final hardwareDecodingChanged =
-        hardwareDecodingEnabled != _lastHardwareDecodingEnabled;
+    final decoding = _trailerDecoding;
+    final decodingChanged = decoding != _lastTrailerDecoding;
 
-    if (hardwareDecodingChanged) {
-      _lastHardwareDecodingEnabled = hardwareDecodingEnabled;
+    if (decodingChanged) {
+      _lastTrailerDecoding = decoding;
+      _failedTrailerAt.clear();
       _cancelTrailerPreview();
       unawaited(_disposeTrailerPlayer());
     }
 
     if (!trailerPreviewEnabled) {
-      if (!hardwareDecodingChanged) {
+      if (!decodingChanged) {
         _cancelTrailerPreview();
       }
     } else if (_trailerUsingAppleTv) {
@@ -1431,7 +1435,7 @@ class _MediaBarState extends State<MediaBar>
   AppleTvPreviewPlayer _ensureAppleTvTrailerPlayer() {
     final existing = _appleTvTrailerPlayer;
     if (existing != null) return existing;
-    final player = AppleTvPreviewPlayer();
+    final player = createApplePreviewPlayer(widget.prefs);
     _appleTvTrailerPlayer = player;
     _appleTvTrailerCompletedSub = player.completedStream.listen(
       (_) => _onTrailerCompleted(true),
@@ -1589,6 +1593,7 @@ class _MediaBarState extends State<MediaBar>
     // Prefer the iframe on every WebView platform (Android incl. TV); when no
     // WebView is available it reports unavailable and the resolved stream plays.
     return _embeddedYouTubeAvailable &&
+        !enginePlaysPreviews(widget.prefs) &&
         (PlatformDetection.isWeb ||
             PlatformDetection.isAndroid ||
             PlatformDetection.isIOS ||
@@ -1727,7 +1732,10 @@ class _MediaBarState extends State<MediaBar>
     // Reuse the real profile from the active backend so the preview advertises
     // the codecs, resolution, and bitrate the device supports instead of a bare
     // profile that makes the server fall back to a tiny transcode.
-    return GetIt.instance<PlayerBackend>().getDeviceProfile();
+    final PlayerBackend backend = enginePlaysPreviews(widget.prefs)
+        ? GetIt.instance<PrismaticBackend>()
+        : GetIt.instance<PlayerBackend>();
+    return backend.getDeviceProfile();
   }
 
   List<Map<String, dynamic>> _audioStreamsFromRawTrailer(
@@ -3447,17 +3455,7 @@ class _MediaBarState extends State<MediaBar>
               opacity: _trailerVideoOpacity,
               duration: const Duration(milliseconds: 800),
               child: _trailerUsingAppleTv
-                  ? FittedBox(
-                      fit: BoxFit.cover,
-                      clipBehavior: Clip.hardEdge,
-                      child: SizedBox(
-                        width: 1920,
-                        height: 1080,
-                        child: Texture(
-                          textureId: _appleTvTrailerPlayer!.textureId!,
-                        ),
-                      ),
-                    )
+                  ? _appleTvTrailerPlayer!.buildView(fit: BoxFit.cover)
                   : Video(
                       controller: _trailerController!,
                       wakelock: false,

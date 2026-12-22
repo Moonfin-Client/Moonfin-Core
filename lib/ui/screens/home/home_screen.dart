@@ -45,6 +45,7 @@ import '../../../playback/inline_preview_engine.dart';
 import '../../../playback/media3_player_backend.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
+import '../../../playback/prismatic_preview_player.dart';
 import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
@@ -2061,6 +2062,8 @@ class HomeRowListState extends State<HomeRowList>
       final useMedia3 = _useMedia3InlinePreview();
       final backend = useMedia3
           ? 'Media3'
+          : enginePlaysPreviews(widget.prefs)
+          ? 'Prismatic Engine'
           : PlatformDetection.useApplePreviewPlayer
           ? 'AVPlayer'
           : 'media_kit';
@@ -2212,7 +2215,8 @@ class HomeRowListState extends State<HomeRowList>
     if (existing != null) {
       return existing;
     }
-    final player = AppleTvPreviewPlayer();
+    // Cards are small, so a YouTube trailer gets a 720p variant.
+    final player = createApplePreviewPlayer(widget.prefs, maxHeight: 720);
     _appleTvPreviewPlayer = player;
     _appleTvPreviewCompletedSub = player.completedStream.listen((_) {
       if (_previewUsingAppleTv) {
@@ -6866,8 +6870,8 @@ class HomeRowListState extends State<HomeRowList>
                           showVideo: showPreviewVideo,
                           useMedia3: showPreviewVideo && _previewUsingMedia3,
                           controller: _previewController,
-                          appleTvTextureId: showPreviewVideo && _previewUsingAppleTv
-                              ? _appleTvPreviewPlayer?.textureId
+                          appleTvPlayer: showPreviewVideo && _previewUsingAppleTv
+                              ? _appleTvPreviewPlayer
                               : null,
                           isFocused: isFocused,
                           focusColor: focusColor,
@@ -7820,7 +7824,7 @@ class _PreviewCardShell extends StatelessWidget {
   final bool showVideo;
   final bool useMedia3;
   final VideoController? controller;
-  final int? appleTvTextureId;
+  final AppleTvPreviewPlayer? appleTvPlayer;
   final bool isFocused;
   final Color focusColor;
 
@@ -7831,7 +7835,7 @@ class _PreviewCardShell extends StatelessWidget {
     required this.showVideo,
     required this.useMedia3,
     required this.controller,
-    this.appleTvTextureId,
+    this.appleTvPlayer,
     required this.isFocused,
     required this.focusColor,
   });
@@ -7845,16 +7849,8 @@ class _PreviewCardShell extends StatelessWidget {
     final Widget? previewSurface;
     if (useMedia3) {
       previewSurface = const Media3VideoView(fill: Colors.black, role: 'preview');
-    } else if (appleTvTextureId != null) {
-      previewSurface = FittedBox(
-        fit: BoxFit.cover,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: 1920,
-          height: 1080,
-          child: Texture(textureId: appleTvTextureId!),
-        ),
-      );
+    } else if (appleTvPlayer?.textureId != null) {
+      previewSurface = appleTvPlayer!.buildView(fit: BoxFit.cover);
     } else if (controller != null) {
       previewSurface = Video(
         controller: controller!,

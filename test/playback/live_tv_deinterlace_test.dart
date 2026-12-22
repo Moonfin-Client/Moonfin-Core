@@ -87,7 +87,7 @@ Future<List<dynamic>> _codecProfilesSentFor(
 }) async {
   final resolver = _CapturingResolver();
   final manager = PlaybackManager()
-    ..deinterlaceLiveTvOnServer = deinterlaceLiveTvOnServer
+    ..deinterlaceLiveTvOnServer = (() => deinterlaceLiveTvOnServer)
     ..setBackend(_Backend())
     ..setResolver(resolver);
   await manager.playItems(<dynamic>[

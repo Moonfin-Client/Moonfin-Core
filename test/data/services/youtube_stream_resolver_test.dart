@@ -464,5 +464,35 @@ https://cdn/v/2160
       expect(YouTubeStreamResolver.pickVariant(master, base, maxHeight: 100)?.video, 'https://cdn/v/240');
       expect(YouTubeStreamResolver.pickVariant('#EXTM3U\n#EXTINF:5,\nseg.ts', base, maxHeight: 1080), isNull);
     });
+
+    test('leaves out the protected copies while an open one is there', () {
+      const video = '#EXT-X-STREAM-INF:CODECS="avc1.640028,mp4a.40.2",RESOLUTION=1920x1080';
+      const protected = """#EXTM3U
+#EXT-X-MEDIA:URI="https://cdn/itag/234/a",TYPE=AUDIO,GROUP-ID="234",NAME="Default"
+#EXT-X-MEDIA:URI="https://cdn/itag/294/a",TYPE=AUDIO,GROUP-ID="294",NAME="Default"
+$video,BANDWIDTH=6112066,AUDIO="234"
+https://cdn/itag/287/v
+$video,BANDWIDTH=4789291,AUDIO="294"
+https://cdn/itag/270/v
+""";
+      String? pick(String master) =>
+          YouTubeStreamResolver.pickVariant(master, base, maxHeight: 1080)?.video;
+      expect(pick(protected), 'https://cdn/itag/287/v');
+      expect(pick('$protected$video,BANDWIDTH=4733927,AUDIO="234"\nhttps://cdn/itag/270/open'), 'https://cdn/itag/270/open');
+    });
+
+    test('goes to the engine as a master with nothing else in it', () {
+      final picked = YouTubeStreamResolver.pickVariant(master, base, maxHeight: 1080)!;
+      final address = YouTubeStreamResolver.variantAddress(picked);
+      expect(address, startsWith('data:'));
+      expect(address, isNot(contains('\n')));
+      final list = UriData.parse(address).contentAsString().split('\n');
+      expect(list, hasLength(4));
+      expect(list[1], contains('URI="https://cdn/a/en"'));
+      expect(list[2], endsWith(',AUDIO="a"'));
+      expect(list[3], 'https://cdn/v/1080');
+      final silent = YouTubeStreamResolver.variantAddress((video: 'https://cdn/v/1080', audio: null));
+      expect(UriData.parse(silent).contentAsString(), isNot(contains('AUDIO')));
+    });
   });
 }

@@ -2,7 +2,6 @@ import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'device_profile_builder.dart';
 import 'known_defects.dart';
-import 'prismatic_backend.dart';
 import 'server_transcode_capabilities.dart';
 
 /// What the server is told both Apple players play, since AetherEngine runs
@@ -18,9 +17,6 @@ Map<String, dynamic> appleDeviceProfile(
       PlatformDetection.offersAv1SoftwareUhd &&
       prefs.get(UserPreferences.av1SoftwareUhdDirectPlay);
   final audioCapabilityProfile = prefs.detectedAudioCapabilities;
-  // The Prismatic Engine shows HDR on a display without it, so with the
-  // engine picked the server is asked for those files as they are.
-  final engineHdr = PrismaticBackend.pickedIn(prefs);
 
   return DeviceProfileBuilder.build(
     maxBitrateMbps: maxBitrate,
@@ -55,18 +51,15 @@ Map<String, dynamic> appleDeviceProfile(
     hevcDirectPlayOnly: softwareHevc,
     hlsAudioForAvFoundation: true,
     hevcMainLevel: PlatformDetection.hevcMainLevel,
-    supportsHevcDolbyVision:
-        PlatformDetection.supportsHevcDolbyVision || engineHdr,
+    supportsHevcDolbyVision: PlatformDetection.supportsHevcDolbyVision,
     supportsHevcDolbyVisionEl: PlatformDetection.supportsHevcDolbyVisionEl,
-    supportsHevcHdr10: PlatformDetection.supportsHevcHdr10 || engineHdr,
-    supportsHevcHdr10Plus:
-        PlatformDetection.supportsHevcHdr10Plus || engineHdr,
+    supportsHevcHdr10: PlatformDetection.supportsHevcHdr10,
+    supportsHevcHdr10Plus: PlatformDetection.supportsHevcHdr10Plus,
     supportsAv1: PlatformDetection.supportsAv1,
     supportsAv1Main10: PlatformDetection.supportsAv1Main10,
     supportsAv1DolbyVision: PlatformDetection.supportsAv1DolbyVision,
     supportsAv1Hdr10:
         PlatformDetection.supportsAv1Hdr10 ||
-        engineHdr ||
         (softwareAv1Uhd && PlatformDetection.supportsHevcHdr10),
     supportsAv1Hdr10Plus: PlatformDetection.supportsAv1Hdr10Plus,
     rendersAv1DoviViaHdr10BaseLayer: true,
@@ -87,7 +80,7 @@ Map<String, dynamic> appleDeviceProfile(
         : PlatformDetection.maxResolutionAv1Height,
     maxResolutionVc1Width: PlatformDetection.maxResolutionVc1Width,
     maxResolutionVc1Height: PlatformDetection.maxResolutionVc1Height,
-    supportsDvProfile5: PlatformDetection.supportsDoViProfile5 || engineHdr,
+    supportsDvProfile5: PlatformDetection.supportsDoViProfile5,
     // AetherEngine converts P7 (dual-layer) to P8.1 per-packet via libdovi.
     supportsDvProfile7: PlatformDetection.supportsDoViProfile7,
     supportsDvProfile8: PlatformDetection.supportsDoViProfile8,

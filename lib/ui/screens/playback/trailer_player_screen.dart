@@ -14,6 +14,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../playback/appletv_preview_player.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
+import '../../../playback/prismatic_preview_player.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/platform_detection.dart';
 import '../../screensaver/screensaver_controller.dart';
@@ -49,14 +50,14 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   bool _sponsorBlockSeekInFlight = false;
   int _sponsorBlockToken = 0;
   final _screensaverController = GetIt.instance<ScreensaverController>();
-  final _showCaptions = GetIt.instance<UserPreferences>().get(
+  final _prefs = GetIt.instance<UserPreferences>();
+  late final _showCaptions = _prefs.get(
     UserPreferences.mediaBarTrailerCaptions,
   );
 
   bool get _supportsEmbeddedYouTubePlatform {
     return PlatformDetection.isAndroid ||
-        PlatformDetection.isIOS ||
-        PlatformDetection.isMacOS;
+        PlatformDetection.isApple && !enginePlaysPreviews(_prefs);
   }
 
   @override
@@ -224,7 +225,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     }
 
     try {
-      final player = AppleTvPreviewPlayer();
+      final player = createApplePreviewPlayer(_prefs);
       _appleTvPlayer = player;
       _appleTvCompletedSub = player.completedStream.listen((_) {
         if (mounted) Navigator.of(context).maybePop();
@@ -307,9 +308,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
       await YouTubeStreamResolver.showCaptions(
         _player!,
         _showCaptions,
-        language: GetIt.instance<UserPreferences>().get(
-          UserPreferences.defaultSubtitleLanguage,
-        ),
+        language: _prefs.get(UserPreferences.defaultSubtitleLanguage),
       );
       await applyMpvClientCertificate(_player!, streamUrl);
       await _player!.open(media).timeout(_openTimeout);
@@ -430,19 +429,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
                       ),
                     )
                   : PlatformDetection.useApplePreviewPlayer
-                  ? (_appleTvPlayer?.textureId != null
-                        ? FittedBox(
-                            fit: BoxFit.contain,
-                            clipBehavior: Clip.hardEdge,
-                            child: SizedBox(
-                              width: 1920,
-                              height: 1080,
-                              child: Texture(
-                                textureId: _appleTvPlayer!.textureId!,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink())
+                  ? _appleTvPlayer?.buildView(fit: BoxFit.contain)
                   : (_controller != null
                         ? Video(
                             controller: _controller!,
