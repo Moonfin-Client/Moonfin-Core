@@ -199,7 +199,11 @@ void main() {
   });
 
   test('an album keeps Plex track order over a title sort', () async {
-    final (dio, requests) = _recordingDio(const {'Metadata': []});
+    final (dio, requests) = _recordingDio(const {
+      'Metadata': [
+        {'ratingKey': '1', 'type': 'track', 'title': 'One'},
+      ],
+    });
 
     await PlexItemsApi(dio).getItems(
       parentId: '22999',
@@ -329,7 +333,11 @@ void main() {
   });
 
   test('an artist lists its albums and all its tracks', () async {
-    final (dio, requests) = _recordingDio(const {'Metadata': []});
+    final (dio, requests) = _recordingDio(const {
+      'Metadata': [
+        {'ratingKey': '1', 'type': 'album', 'title': 'One'},
+      ],
+    });
     final api = PlexItemsApi(dio);
 
     await api.getItems(
@@ -1051,6 +1059,159 @@ void main() {
         '6',
       ]);
       expect(unknown['Items'], isEmpty);
+    });
+  });
+
+  group("a collection's items", () {
+    // Answers the way Plex does: nothing under metadata for a smart
+    // collection, no leaves for any collection, and a 404 for anything else
+    // asked for as one.
+    (PlexItemsApi, List<RequestOptions>) server() {
+      final requests = <RequestOptions>[];
+      const smart = [
+        {'ratingKey': '1', 'type': 'movie', 'title': 'Alien'},
+        {'ratingKey': '20', 'type': 'show', 'title': 'Andor'},
+        {'ratingKey': '30', 'type': 'season', 'title': 'Season 1'},
+        {'ratingKey': '2', 'type': 'movie', 'title': 'Zodiac'},
+      ];
+      final lists = <String, List<Map<String, dynamic>>>{
+        '/library/metadata/10/children': const [],
+        '/library/metadata/10/allLeaves': const [],
+        '/library/collections/10/children': smart,
+        '/library/metadata/11/children': [smart.first],
+        '/library/metadata/11/allLeaves': const [],
+        '/library/collections/11/children': [smart.first],
+        '/library/metadata/20/allLeaves': [
+          _episode('21', 'Kassa'),
+          _episode('22', 'Reckoning'),
+        ],
+        '/library/metadata/30/children': [_episode('31', 'Pilot')],
+        '/library/metadata/40/children': const [],
+      };
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, handler) {
+            requests.add(options);
+            final list = lists[options.path];
+            if (list == null) {
+              handler.reject(
+                DioException.badResponse(
+                  statusCode: 404,
+                  requestOptions: options,
+                  response: Response(
+                    requestOptions: options,
+                    statusCode: 404,
+                  ),
+                ),
+              );
+              return;
+            }
+            final start =
+                options.queryParameters['X-Plex-Container-Start'] as int?;
+            final size =
+                options.queryParameters['X-Plex-Container-Size'] as int?;
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {
+                  'MediaContainer': {
+                    if (size != null) 'totalSize': list.length,
+                    'Metadata': list
+                        .skip(start ?? 0)
+                        .take(size ?? list.length)
+                        .toList(),
+                  },
+                },
+              ),
+            );
+          }),
+        );
+      return (PlexItemsApi(dio), requests);
+    }
+
+    List<Object?> names(Map<String, dynamic> result) => [
+      for (final item in result['Items'] as List) (item as Map)['Name'],
+    ];
+    List<String> paths(List<RequestOptions> requests) => [
+      for (final request in requests) request.path,
+    ];
+    const playable = ['Episode', 'Movie', 'Video', 'Audio'];
+
+    test('a smart one is read as a collection, first try after that', () async {
+      final (api, requests) = server();
+
+      final first = await api.getItems(parentId: '10', startIndex: 0, limit: 3);
+      expect(names(first), ['Alien', 'Andor', 'Season 1']);
+      expect(first['TotalRecordCount'], 4);
+
+      final next = await api.getItems(parentId: '10', startIndex: 3, limit: 3);
+      expect(names(next), ['Zodiac']);
+      expect(next['TotalRecordCount'], 4);
+      expect(paths(requests), [
+        '/library/metadata/10/children',
+        '/library/collections/10/children',
+        '/library/collections/10/children',
+      ]);
+    });
+
+    test('a regular one takes one request, past its end too', () async {
+      final (api, requests) = server();
+
+      expect(names(await api.getItems(parentId: '11')), ['Alien']);
+      final past = await api.getItems(parentId: '11', startIndex: 5, limit: 5);
+      expect(names(past), isEmpty);
+      expect(paths(requests), [
+        '/library/metadata/11/children',
+        '/library/metadata/11/children',
+      ]);
+    });
+
+    test('an empty item that is no collection stays empty', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(parentId: '40');
+
+      expect(result['Items'], isEmpty);
+      expect(result['TotalRecordCount'], 0);
+    });
+
+    test('its playable items hold the episodes of its shows', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+      expect(names(result), [
+        'Alien',
+        'Kassa',
+        'Reckoning',
+        'Pilot',
+        'Zodiac',
+      ]);
+
+      final page = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+        startIndex: 1,
+        limit: 2,
+      );
+      expect(names(page), ['Kassa', 'Reckoning']);
+      expect(page['TotalRecordCount'], 5);
+    });
+
+    test('a regular one has playable items too', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '11',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+
+      expect(names(result), ['Alien']);
     });
   });
 
