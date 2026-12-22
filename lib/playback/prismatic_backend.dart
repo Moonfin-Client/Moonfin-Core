@@ -531,6 +531,7 @@ class PrismaticBackend
           : _prefs.get(UserPreferences.maxAudioChannels),
     );
     engine.setNightMode(_prefs.get(UserPreferences.audioNightMode));
+    if (PlatformDetection.isAppleTV) engine.setAtmosSpeakers(_atmosSpeakers);
     engine.setPassthrough(_passthrough);
     _writeSubtitleStyles(engine);
     _writeSubtitleClearance();
@@ -1169,6 +1170,11 @@ class PrismaticBackend
   /// here.
   Set<CodedSound> get _passthrough {
     if (_prefs.get(UserPreferences.downmixToStereo)) return const {};
+    // An Apple TV sends nothing on still coded. It decodes the Atmos in E-AC-3
+    // itself, which the engine also hands over that way.
+    if (PlatformDetection.isAppleTV) {
+      return {if (_atmosSpeakers != 0) CodedSound.eac3};
+    }
     return {
       for (final codec in _prefs.resolvedPassthroughCodecs())
         switch (codec) {
@@ -1180,6 +1186,14 @@ class PrismaticBackend
         },
     };
   }
+
+  /// The Atmos speaker layout the way the engine counts it, 714 for 7.1.4, and
+  /// 0 while it's off.
+  int get _atmosSpeakers =>
+      int.tryParse(
+        _prefs.get(UserPreferences.atmosSpeakerLayout).replaceAll('.', ''),
+      ) ??
+      0;
 
   /// Whether a receiver decodes the current track, which picks the passthrough
   /// saved delay over the decoded one.

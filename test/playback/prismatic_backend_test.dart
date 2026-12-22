@@ -15,6 +15,7 @@ import 'package:moonfin/playback/playback_info_sections.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
@@ -105,6 +106,7 @@ class _FakeEngineApi implements EngineApi {
   int audioDelayUs = 0;
   int audioChannels = -1;
   Set<CodedSound> passthrough = const {};
+  int? atmosSpeakers;
   bool? nightMode;
   bool passesThrough = false;
   PictureArea? crop;
@@ -211,6 +213,9 @@ class _FakeEngineApi implements EngineApi {
   @override
   void setPassthrough(int media, Set<CodedSound> codecs) =>
       passthrough = codecs;
+
+  @override
+  void setAtmosSpeakers(int speakers) => atmosSpeakers = speakers;
 
   @override
   void setNightMode(int media, bool on) => nightMode = on;
@@ -1563,6 +1568,24 @@ void main() {
     await backend.play({'url': '/media/pulse.mp4'});
     expect(api.passthrough, isEmpty);
   });
+
+  test('an Apple TV decodes Atmos for the speakers picked', () async {
+    final prefs = await testPrefs();
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.atmosSpeakers, 0);
+    expect(api.passthrough, isEmpty);
+
+    await prefs.set(UserPreferences.atmosSpeakerLayout, '7.1.4');
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.atmosSpeakers, 714);
+    expect(api.passthrough, {CodedSound.eac3});
+
+    await prefs.set(UserPreferences.downmixToStereo, true);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.passthrough, isEmpty);
+  }, skip: !PlatformDetection.isAppleTV);
 
   test('a receiver decoding the sound brings its own saved delay', () async {
     final prefs = await testPrefs();
