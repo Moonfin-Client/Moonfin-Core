@@ -2791,7 +2791,7 @@
     "@maxResolution": {
         "description": "Setting for max resolution"
     },
-    "playerZoomMode": "Grotuvo mastelio keitimo režimas",
+    "playerZoomMode": "Leistuvo mastelio keitimo režimas",
     "@playerZoomMode": {
         "description": "Setting for player zoom mode"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Atsisiųsta medija bus išsaugota jūsų įrenginio aplanke „Atsisiuntimai/Moonfin“. Šiuos failus matys kitos programos, pvz., galerija ar muzikos grotuvas.\n\nEsami atsisiuntimai liks dabartinėje vietoje.",
+    "saveToDownloadsFolderDescription": "Atsisiųsta medija bus išsaugota jūsų įrenginio aplanke „Atsisiuntimai/Moonfin“. Šiuos failus matys kitos programos, pvz., galerija ar muzikos leistuvas.\n\nEsami atsisiuntimai liks dabartinėje vietoje.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -7034,7 +7034,7 @@
     "cardSize": "Kortelės dydis",
     "externalPlayerApp": "Išorinio leistuvo programėlė",
     "externalPlayerAskEachTimeSubtitle": "Pradedant atkūrimą rodyti programėlių pasirinkimo langą.",
-    "loadingInstalledPlayers": "Įkeliami įdiegti grotuvai...",
+    "loadingInstalledPlayers": "Įkeliami įdiegti leistuvai...",
     "connection": "Ryšys",
     "audioTranscodeTarget": "Garso perkodavimo tikslas",
     "passthrough": "Praėjimas",
@@ -7043,7 +7043,7 @@
     "settingsAudioDtsXPassthrough": "DTS:X (DTS UHD) pralaidumas",
     "settingsAudioBitstreamDtsXToExternalDecoder": "Bitų srautas DTS:X (DTS UHD) į išorinį dekoderį.",
     "settingsAudioTrueHdJocPassthrough": "„TrueHD“ su „Atmos“ (JOC) pralaidumu",
-    "mediaPlayerBehavior": "Media Player elgsena",
+    "mediaPlayerBehavior": "Medija leistuvo elgsena",
     "playbackEnhancements": "Atkūrimo patobulinimai",
     "alwaysOn": "Visada įjungta.",
     "replaceSkipOutroWithNextUpDisplay": "„Praleisti pabaigos titrus“ pakeisti „Toliau“ rodymu",
@@ -8011,7 +8011,7 @@
             }
         }
     },
-    "partOfCollectionName": "Iš „{name}“",
+    "partOfCollectionName": "Dalis iš {name}",
     "@partOfCollectionName": {
         "description": "Banner on a movie that belongs to a collection",
         "placeholders": {
@@ -8250,7 +8250,7 @@
     "adminLibPathSubstitution": "Įjungti NFO vaizdų kelių pakeitimą",
     "adminLibExtraThumbs": "Kopijuoti extrafanart vaizdus į extrathumbs aplanką",
     "adminLibNone": "Nėra",
-    "adminLibRefreshDays": "{days} dienų",
+    "adminLibRefreshDays": "{days} dienos",
     "@adminLibRefreshDays": {
         "placeholders": {
             "days": {
@@ -9566,7 +9566,7 @@
             }
         }
     },
-    "transcodeAudioChannelsExceeded": "Garso kanalų skaičius ({channels} kan.) viršija grotuvo limitą.",
+    "transcodeAudioChannelsExceeded": "Garso kanalų skaičius ({channels} kan.) viršija leistuvo limitą.",
     "@transcodeAudioChannelsExceeded": {
         "placeholders": {
             "channels": {
@@ -10232,7 +10232,7 @@
     "@hideMediaDescriptionEpisode": {
         "description": "Setting title to hide descriptions on episode pages"
     },
-    "hideMediaDescriptionEpisodeSubtitle": "Slėpti aprašus epizodų informacijos puslapiuose, sezonų epizodų sąrašuose ir grotuvo šoniniame meniu",
+    "hideMediaDescriptionEpisodeSubtitle": "Slėpti aprašus epizodų informacijos puslapiuose, sezonų epizodų sąrašuose ir leistuvo šoniniame meniu",
     "@hideMediaDescriptionEpisodeSubtitle": {
         "description": "Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer"
     },
@@ -11174,11 +11174,11 @@
     "@playbackStreamLost": {
         "description": "Shown in place of an internal sentinel error code when playback gives up trying to recover a stalled or starved stream"
     },
-    "playbackVideoUnsupported": "Šis įrenginys negali atkurti šio vaizdo įrašo formato. Pabandykite išorinį grotuvą.",
+    "playbackVideoUnsupported": "Šis įrenginys negali atkurti šio vaizdo įrašo formato. Pabandykite išorinį leistuvą.",
     "@playbackVideoUnsupported": {
         "description": "Shown when the player can't show an item's video and no transcode is left to try, instead of playing the audio over a black screen"
     },
-    "settingsCropBlackBarsDescription": "Aptikti užkoduotas juodas juostas (letterbox) po atkūrimo pradžios, jas apkarpyti ir užpildyti ekraną. Iš naujo apkarpyti galima grotuvo mastelio mygtuku.",
+    "settingsCropBlackBarsDescription": "Aptikti užkoduotas juodas juostas (letterbox) po atkūrimo pradžios, jas apkarpyti ir užpildyti ekraną. Iš naujo apkarpyti galima leistuvo mastelio mygtuku.",
     "@settingsCropBlackBarsDescription": {
         "description": "Description for the crop black bars playback setting"
     },
@@ -11205,8 +11205,8 @@
     "@videoRendererInApp": {
         "description": "Video renderer option that draws every title inside the app and converts HDR to SDR"
     },
-    "cadenceSlowdown": "Sklandus 24 kadrų/s 60 Hz televizoriuje",
-    "cadenceTipSlowdownHint": "Arba Moonfin skiltyje Atkūrimas > Kokybė ir dekodavimas įjunkite „Sklandus 24 kadrų/s 60 Hz televizoriuje“.",
+    "cadenceSlowdown": "Sklandus 24 kadr./sek. 60 Hz televizoriuje",
+    "cadenceTipSlowdownHint": "Arba Moonfin skiltyje Atkūrimas > Kokybė ir dekodavimas įjunkite „Sklandus 24 kadr./sek. 60 Hz televizoriuje“.",
     "goToAlbum": "Eiti į albumą",
     "@goToAlbum": {
         "description": "Now Playing menu entry that opens the album of the playing track"
@@ -11399,14 +11399,14 @@
     "@playerSwipeSeek": {
         "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
     },
-    "playerSwipeSeekDescription": "Braukite kairėn ar dešinėn per grotuvą, kad prasuktumėte atgal ar pirmyn, kai valdikliai paslėpti",
+    "playerSwipeSeekDescription": "Braukite kairėn ar dešinėn per leistuvą, kad prasuktumėte atgal ar pirmyn, kai valdikliai paslėpti",
     "@playerSwipeSeekDescription": {
         "description": "Description for the swipe to seek setting"
     },
     "adminTranscodingAudioSeek": "Garso prasukimo būdas",
     "adminTranscodingAudioSeekHelp": "Kaip serveris tvarko garsą, kai prasukate HLS srautą.",
     "adminPageDescTrickplay": "Prasukimo peržiūros miniatiūros",
-    "playerSettingsSubtitle": "Valdikliai, prasukimas, grotuvo mygtukai ir „trickplay“",
+    "playerSettingsSubtitle": "Valdikliai, prasukimas, leistuvo mygtukai ir „trickplay“",
     "@playerSettingsSubtitle": {
         "description": "Subtitle for the Player entry on the Playback settings screen"
     },
@@ -12691,7 +12691,7 @@
     "@keyboardClose": {
         "description": "On-screen keyboard hint next to a Back button cap, lowercase like the hold for accents hint: Back closes the keyboard"
     },
-    "keyboardShortcutsSubtitle": "Programėlės, vaizdo grotuvo ir skaitytuvo klavišai",
+    "keyboardShortcutsSubtitle": "Programėlės, vaizdo leistuvo ir skaitytuvo klavišai",
     "@keyboardShortcutsSubtitle": {
         "description": "Subtitle of the About tile that opens the keyboard shortcut list"
     },
@@ -12703,7 +12703,7 @@
     "@keyboardShortcutsSectionAppScope": {
         "description": "Under the Everywhere section title: when those keys apply"
     },
-    "keyboardShortcutsPlayerHint": "Paspauskite ? arba F1 atkūrimo metu, kad pamatytumėte šį sąrašą neišėję iš grotuvo.",
+    "keyboardShortcutsPlayerHint": "Paspauskite ? arba F1 atkūrimo metu, kad pamatytumėte šį sąrašą neišėję iš leistuvo.",
     "@keyboardShortcutsPlayerHint": {
         "description": "Footnote on the keyboard shortcuts settings screen"
     },
@@ -13714,7 +13714,7 @@
     "@playerNoSubtitlesAvailable": {
         "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
     },
-    "playerQueue": "Leidimo eilė",
+    "playerQueue": "Atkūrimo eilė",
     "@playerQueue": {
         "description": "Video player control and dialog title for the queue of a playlist that's playing"
     },
@@ -13725,5 +13725,491 @@
     "seerrTestNotification": "Siųsti bandomąjį pranešimą",
     "@seerrTestNotification": {
         "description": "Title for the button that sends a test notification from the server"
+    },
+    "notificationHistoryEmpty": "Pranešimų dar nėra",
+    "@notificationHistoryEmpty": {
+        "description": "Shown when the notification history is empty"
+    },
+    "kidsMoviesEmpty": "Čia dar nėra filmų",
+    "@kidsMoviesEmpty": {
+        "description": "Shown on the Kids Mode My Movies screen when there are no movies to show"
+    },
+    "kidsShowsEmpty": "Čia dar nėra serialų",
+    "@kidsShowsEmpty": {
+        "description": "Shown on the Kids Mode My Shows screen when there are no shows to show"
+    },
+    "kidsGamesEmpty": "Čia dar nėra žaidimų",
+    "@kidsGamesEmpty": {
+        "description": "Shown on the Kids Mode My Games screen when there are no games to show"
+    },
+    "kidsSpellPickLetter": "Pasirinkite raidę",
+    "@kidsSpellPickLetter": {
+        "description": "Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child"
+    },
+    "kidsSpellNoMatch": "Nieko nerasta pagal „{letters}“",
+    "@kidsSpellNoMatch": {
+        "description": "Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child",
+        "placeholders": {
+            "letters": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsSpellTryAnother": "Pabandykite kitą raidę arba pasirinkite vieną iš šių",
+    "@kidsSpellTryAnother": {
+        "description": "Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child"
+    },
+    "kidsModeAsk": "Paklausti {names}",
+    "@kidsModeAsk": {
+        "description": "Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskOr": "{first} arba {last}",
+    "@kidsModeAskOr": {
+        "description": "Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "last": {
+                "type": "String"
+            }
+        }
+    },
+    "guestStarWithRole": "{role} (Kviestinė žvaigždė)",
+    "@guestStarWithRole": {
+        "description": "Role label formatting a character role as a guest star",
+        "placeholders": {
+            "role": {
+                "type": "String"
+            }
+        }
+    },
+    "framerateFps": "{rate} kadr./sek.",
+    "@framerateFps": {
+        "description": "Framerate of a remote subtitle, shown in its detail line",
+        "placeholders": {
+            "rate": {
+                "type": "String"
+            }
+        }
+    },
+    "bitrateValueKbps": "{kbps} kbps",
+    "@bitrateValueKbps": {
+        "description": "Bitrate label in kilobits per second, like 500 kbps",
+        "placeholders": {
+            "kbps": {
+                "type": "int"
+            }
+        }
+    },
+    "seasonEpisodeRangeLabel": "S{season}:E{first}-{last}",
+    "@seasonEpisodeRangeLabel": {
+        "description": "Season and episode label for one file holding several episodes, like S1:E1-2",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "episodeRangeLabel": "Epizodas {first}-{last}",
+    "@episodeRangeLabel": {
+        "description": "Episode label for one file holding several episodes, like Episode 1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "savedMediaDeleteSeason": "Ištrinti {season}",
+    "@savedMediaDeleteSeason": {
+        "description": "Menu action that removes every saved episode of one season",
+        "placeholders": {
+            "season": {
+                "type": "String"
+            }
+        }
+    },
+    "decreaseValue": "Sumažinti {setting}",
+    "@decreaseValue": {
+        "description": "Tooltip for the button that lowers a setting's value",
+        "placeholders": {
+            "setting": {
+                "type": "String"
+            }
+        }
+    },
+    "increaseValue": "Padidinti {setting}",
+    "@increaseValue": {
+        "description": "Tooltip for the button that raises a setting's value",
+        "placeholders": {
+            "setting": {
+                "type": "String"
+            }
+        }
+    },
+    "resetProfileTitle": "Atstatyti {profile}?",
+    "@resetProfileTitle": {
+        "description": "Title of the dialog confirming a profile reset",
+        "placeholders": {
+            "profile": {
+                "type": "String"
+            }
+        }
+    },
+    "daysValue": "{days} dienos",
+    "@daysValue": {
+        "description": "A number of days",
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "resetNamedProfile": "Atstatyti profilį: {profile}",
+    "@resetNamedProfile": {
+        "description": "Button that resets the chosen settings profile, for example Reset TV Profile",
+        "placeholders": {
+            "profile": {
+                "type": "String"
+            }
+        }
+    },
+    "profileReset": "Atstatyti numatytuosius {profile} profilio nustatymus.",
+    "@profileReset": {
+        "description": "Message after a profile was reset",
+        "placeholders": {
+            "profile": {
+                "type": "String"
+            }
+        }
+    },
+    "failedToResetProfile": "Nepavyko atstatyti {profile} profilio.",
+    "@failedToResetProfile": {
+        "description": "Message when a profile reset failed",
+        "placeholders": {
+            "profile": {
+                "type": "String"
+            }
+        }
+    },
+    "mergedCopiesNotChanged": "Nepakeista {servers}",
+    "@mergedCopiesNotChanged": {
+        "description": "Message shown after marking a title watched, unwatched or favorite when the change couldn't be made on some of the servers that hold the title. servers is a comma separated list of server names",
+        "placeholders": {
+            "servers": {
+                "type": "String"
+            }
+        }
+    },
+    "pluginConnectedVersion": "Prisijungta, versija {version}",
+    "@pluginConnectedVersion": {
+        "description": "Status line on the Settings Sync screen with the server plugin's version",
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrPercentValue": "{percent}%",
+    "@seerrPercentValue": {
+        "description": "Standalone percentage shown at the end of the Seerr download bar label",
+        "placeholders": {
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "adminEmbyBackupServerVersion": "Emby {version}",
+    "@adminEmbyBackupServerVersion": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "adminActivityCount": "{shown} iš {total}",
+    "@adminActivityCount": {
+        "placeholders": {
+            "shown": {
+                "type": "String"
+            },
+            "total": {
+                "type": "String"
+            }
+        }
+    },
+    "adminTaskMinutesValue": "{minutes} min.",
+    "@adminTaskMinutesValue": {
+        "placeholders": {
+            "minutes": {
+                "type": "String"
+            }
+        }
+    },
+    "adminTaskHoursValue": "{hours} val.",
+    "@adminTaskHoursValue": {
+        "placeholders": {
+            "hours": {
+                "type": "String"
+            }
+        }
+    },
+    "syncPlayGroupSubtitle": "{participants} · {detail}",
+    "@syncPlayGroupSubtitle": {
+        "description": "Second line under the group name on the SyncPlay screen: the participant count, then what is playing or that nothing is queued",
+        "placeholders": {
+            "participants": {
+                "type": "String",
+                "example": "3 participants"
+            },
+            "detail": {
+                "type": "String",
+                "example": "nothing queued yet"
+            }
+        }
+    },
+    "kidsModeAskYes": "{title} pasakė: Taip",
+    "@kidsModeAskYes": {
+        "description": "Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskNo": "{title} pasakė: Ne dabar",
+    "@kidsModeAskNo": {
+        "description": "Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskWaiting": "Laukiama, kol {names} atsakys",
+    "@kidsModeAskWaiting": {
+        "description": "Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "removeFromPlaylistConfirm": "Pašalinti {item} iš {playlist}?",
+    "@removeFromPlaylistConfirm": {
+        "description": "Confirmation shown before removing an item from a playlist",
+        "placeholders": {
+            "item": {
+                "type": "String"
+            },
+            "playlist": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsMediaSegmentTypeAction": "{segment} segmentai",
+    "@settingsMediaSegmentTypeAction": {
+        "description": "Setting label for what to do with one type of media segment",
+        "placeholders": {
+            "segment": {
+                "type": "String"
+            }
+        }
+    },
+    "achievementsPoints": "{points} tašk.",
+    "@achievementsPoints": {
+        "description": "Points a badge is worth",
+        "placeholders": {
+            "points": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsUnlockedOn": "Atrakinta {date}",
+    "@achievementsUnlockedOn": {
+        "description": "When a badge was unlocked",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "achievementsScore": "{score} taškai",
+    "@achievementsScore": {
+        "description": "The score a user has earned",
+        "placeholders": {
+            "score": {
+                "type": "int"
+            }
+        }
+    },
+    "friendsOpenItem": "Atidaryti {title}",
+    "@friendsOpenItem": {
+        "description": "Action that opens what a friend is watching",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "personalRatingOutOfTen": "{rating} / 10",
+    "@personalRatingOutOfTen": {
+        "description": "Numeric personal rating displayed on a scale out of ten.",
+        "placeholders": {
+            "rating": {
+                "type": "String"
+            }
+        }
+    },
+    "personalRatingOutOfFive": "{rating} / 5",
+    "@personalRatingOutOfFive": {
+        "description": "Personal rating displayed on a five-star scale.",
+        "placeholders": {
+            "rating": {
+                "type": "String"
+            }
+        }
+    },
+    "marqueeEpisodeRange": "E{first}-{last}",
+    "@marqueeEpisodeRange": {
+        "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeSeriesBook": "{series}, knyga {number}",
+    "@marqueeSeriesBook": {
+        "description": "Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'",
+        "placeholders": {
+            "series": {
+                "type": "String"
+            },
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "downloadNotificationStarting": "{name}...",
+    "@downloadNotificationStarting": {
+        "description": "System notification body before the size of a download is known",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadNotificationFailedBody": "{name}: {error}",
+    "@downloadNotificationFailedBody": {
+        "description": "System notification body for a failed download",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoFrameRateFrom": "{rate} kadr./sek. ({source})",
+    "@playbackInfoFrameRateFrom": {
+        "description": "Playback information frame rate with where the player got it",
+        "placeholders": {
+            "rate": {
+                "type": "String"
+            },
+            "source": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoDisplayMode": "{width}×{height} @ {rate} Hz",
+    "@playbackInfoDisplayMode": {
+        "description": "Playback information display mode, for example 1920×1080 @ 59.94 Hz",
+        "placeholders": {
+            "width": {
+                "type": "String"
+            },
+            "height": {
+                "type": "String"
+            },
+            "rate": {
+                "type": "String"
+            }
+        }
+    },
+    "incompleteRecordingMinutes": "{recorded} iš {expected} min.",
+    "@incompleteRecordingMinutes": {
+        "description": "How many minutes of an incomplete Live TV recording were written, out of its scheduled length with padding",
+        "placeholders": {
+            "recorded": {
+                "type": "int",
+                "example": "23"
+            },
+            "expected": {
+                "type": "int",
+                "example": "37"
+            }
+        }
+    },
+    "bookSeriesPosition": "Knyga {index} iš {total}",
+    "@bookSeriesPosition": {
+        "description": "Series screen: where the reader is in a series, the next unread book's number and how many books it has",
+        "placeholders": {
+            "index": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "calendarDayAtTime": "{day} {time}",
+    "@calendarDayAtTime": {
+        "description": "When an episode airs, like Today at 9:00 PM",
+        "placeholders": {
+            "day": {
+                "type": "String",
+                "example": "Today"
+            },
+            "time": {
+                "type": "String",
+                "example": "9:00 PM"
+            }
+        }
+    },
+    "shufflePickAnd": "{first} ir {second}",
+    "@shufflePickAnd": {
+        "description": "Help me pick shuffle: joins two ignored answers in the note",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "setupPlaybackLanguages": "Atkūrimo kalbos",
+    "@setupPlaybackLanguages": {
+        "description": "Heading of the optional audio and subtitle language section on the last setup wizard screen"
     }
 }
