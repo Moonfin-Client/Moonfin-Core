@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/data/services/log_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
+import 'package:moonfin/playback/device_profile_builder.dart';
 import 'package:moonfin/playback/hdr_video_window.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
 import 'package:moonfin/playback/playback_info_sections.dart';
@@ -437,6 +438,19 @@ void main() {
     final hevc = profiles.last as Map<String, dynamic>;
     expect((hevc['Conditions'] as List).single['Value'], 'DOVI_WITH_EL');
     expect((hevc['ApplyConditions'] as List).single['Value'], 'DOVI_WITH_EL');
+  });
+
+  test('the limit on reference frames is not sent for the engine', () {
+    Map<String, dynamic> profile({required bool limited}) =>
+        DeviceProfileBuilder.build(
+          supportsAvc: true,
+          avcMainLevel: 51,
+          capsAvcRefFrames: limited,
+        );
+    expect(
+      PrismaticBackend.withoutRefFrameLimit(profile(limited: true)),
+      profile(limited: false),
+    );
   });
 
   test('an audio track is switched by its place among the audio tracks', () async {

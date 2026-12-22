@@ -947,9 +947,29 @@ class PrismaticBackend
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
   }) {
-    final profile = _profile(useProgressiveTranscode: useProgressiveTranscode);
+    final profile = withoutRefFrameLimit(
+      _profile(useProgressiveTranscode: useProgressiveTranscode),
+    );
     return (_androidSdk ?? 0) >= 33 ? withDolbyVisionProfile5(profile) : profile;
   }
+
+  /// [profile] without the limit on H.264 reference frames. The engine has
+  /// none, and a live channel, whose reference frames the server doesn't know,
+  /// would never be within it.
+  @visibleForTesting
+  static Map<String, dynamic> withoutRefFrameLimit(
+    Map<String, dynamic> profile,
+  ) => {
+    ...profile,
+    if (profile['CodecProfiles'] case final List codecProfiles)
+      'CodecProfiles': [
+        for (final codecProfile in codecProfiles.cast<Map<String, dynamic>>())
+          if (!(codecProfile['Conditions'] as List? ?? const []).any(
+            (condition) => condition['Property'] == 'RefFrames',
+          ))
+            codecProfile,
+      ],
+  };
 
   /// [profile] with HEVC that's Dolby Vision and nothing else, which is
   /// profile 5, played as it is.
