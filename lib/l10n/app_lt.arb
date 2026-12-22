@@ -13647,5 +13647,71 @@
     "marqueeComingSoon": "Greitai pasirodys",
     "@marqueeComingSoon": {
         "description": "Kicker over a title on the Marquee details page when it is not out yet"
+    },
+    "marqueePartOf": "Dalis",
+    "@marqueePartOf": {
+        "description": "Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page"
+    },
+    "marqueeEpisodeDetails": "Epizodo išsami informacija",
+    "@marqueeEpisodeDetails": {
+        "description": "Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check"
+    },
+    "marqueeNotInLibrary": "Nėra jūsų bibliotekoje",
+    "@marqueeNotInLibrary": {
+        "description": "On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file"
+    },
+    "marqueeRequestedOn": "Pateikta užklausa {date}",
+    "@marqueeRequestedOn": {
+        "description": "On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "marqueeEpisodeNumber": "E{episode}",
+    "@marqueeEpisodeNumber": {
+        "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
+        "placeholders": {
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeNowReading": "Dabar skaitoma",
+    "@marqueeNowReading": {
+        "description": "Kicker above a book's title on the Marquee details page, like 'Now showing' for a film"
+    },
+    "issueReported": "Pranešta apie problemą",
+    "@issueReported": {
+        "description": "Message after a Silo issue report was sent"
+    },
+    "issueStatusDismissed": "Atmesta",
+    "@issueStatusDismissed": {
+        "description": "Status of a Silo issue the admins closed without a fix"
+    },
+    "personalRatingIntervalQuarter": "Ketvirtis (0,25)",
+    "@personalRatingIntervalQuarter": {
+        "description": "Short label for quarter-step (0.25) personal rating intervals."
+    },
+    "personalRatingIntervalHalf": "Pusė (0,5)",
+    "@personalRatingIntervalHalf": {
+        "description": "Short label for half-step (0.5) personal rating intervals."
+    },
+    "personalRatingIntervalWhole": "Visas (1)",
+    "@personalRatingIntervalWhole": {
+        "description": "Short label for whole-number personal rating steps."
+    },
+    "personalRatingIntervals": "Įvertinimų intervalai",
+    "@personalRatingIntervals": {
+        "description": "Selects the step granularity for personal ratings and their display precision."
+    },
+    "quickSubtitleToggle": "Greitas subtitrų perjungimas",
+    "@quickSubtitleToggle": {
+        "description": "Setting title for one-press subtitle toggling"
+    },
+    "playerNoSubtitlesAvailable": "Subtitrų nėra",
+    "@playerNoSubtitlesAvailable": {
+        "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
     }
 }
