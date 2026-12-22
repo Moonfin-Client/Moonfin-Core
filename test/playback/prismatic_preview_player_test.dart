@@ -78,7 +78,7 @@ void main() {
         width: 1280,
         height: 534,
         inside: (x: 0, y: 0, width: 1280, height: 534),
-        hdr: false,
+        hdr: PictureHdr.none,
       );
     engine = PrismaticController(api);
     player = PrismaticPreviewPlayer(await testPrefs(), engine: engine);
@@ -283,7 +283,7 @@ void main() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(windows, (call) async {
-      if (call.method == 'create') open.add(++last);
+      if (call.method.startsWith('create')) open.add(++last);
       if (call.method == 'release') open.remove(call.arguments['id']);
       return call.method == 'release' ? null : last;
     });
@@ -293,7 +293,11 @@ void main() {
       await testPrefs(),
       engine: PrismaticController(otherApi),
     );
-    Future<void> showOne(int width, int height, {bool hdr = false}) {
+    Future<void> showOne(
+      int width,
+      int height, [
+      PictureHdr hdr = PictureHdr.none,
+    ]) {
       otherApi.checked = (
         width: width,
         height: height,
@@ -309,7 +313,13 @@ void main() {
     await showOne(3840, 1600);
     expect((other.textureId, other.underTextureId), (1, 3));
     expect(open, {1, 3}, reason: 'the one before was given up');
-    await showOne(3840, 1600, hdr: true);
+    expect(other.underFilter, isNull);
+    await showOne(3840, 1600, PictureHdr.pq);
+    expect((other.textureId, other.underTextureId), (1, 4));
+    expect(other.underFilter, isNotNull);
+    await showOne(3840, 1600);
+    expect(other.underFilter, isNull);
+    await showOne(3840, 1600, PictureHdr.other);
     expect((other.textureId, other.underTextureId), (1, null));
     expect(open, {1}, reason: 'a large texture is only kept while it shows');
     await showOne(1920, 1080);

@@ -112,7 +112,7 @@ class _FakeEngineApi implements EngineApi {
     width: 1920,
     height: 1080,
     inside: (x: 0, y: 138, width: 1920, height: 804),
-    hdr: false,
+    hdr: PictureHdr.none,
   );
   double volume = 1;
   SubtitleStyle? subtitleStyle;
@@ -583,7 +583,7 @@ void main() {
 
       // A black picture says nothing about the bars.
       const none = (x: 0, y: 0, width: 0, height: 0);
-      api.checked = (width: 1920, height: 1080, inside: none, hdr: false);
+      api.checked = (width: 1920, height: 1080, inside: none, hdr: PictureHdr.none);
       watch(5);
       expect(api.crop, isNotNull);
 
@@ -597,7 +597,7 @@ void main() {
       expect(backend.texture.value?.size, const Size(1920, 804));
 
       const all = (x: 0, y: 0, width: 1920, height: 1080);
-      api.checked = (width: 1920, height: 1080, inside: all, hdr: false);
+      api.checked = (width: 1920, height: 1080, inside: all, hdr: PictureHdr.none);
       watch(5);
       expect(api.crop, isNull);
       expect(backend.texture.value?.size, const Size(1920, 1080));

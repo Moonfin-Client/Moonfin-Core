@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
@@ -42,6 +43,16 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
       );
     }
   }
+
+  /// Makes an HDR10 picture look about right on an SDR screen. It's a straight
+  /// line close to the engine's own tone mapping, as Flutter has none for a
+  /// texture.
+  static const _hdr10AsSdr = ColorFilter.matrix([
+    1.9, 0, 0, 0, -71, //
+    0, 1.9, 0, 0, -71,
+    0, 0, 1.9, 0, -71,
+    0, 0, 0, 1, 0,
+  ]);
 
   /// Textures no preview is using. The engine writes to one from a thread of
   /// its own, so they are kept and used again.
@@ -202,9 +213,12 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     _decoderTexture = null;
     await unused?.release();
     final windowTexture = _windowTexture;
+    // Impeller on Vulkan showed the decoder's texture black.
     if (windowTexture != null &&
-        !picture.hdr &&
+        !ImageFilter.isShaderFilterSupported &&
+        picture.hdr != PictureHdr.other &&
         picture.width * picture.height > 1920 * 1080) {
+      underFilter = picture.hdr == PictureHdr.pq ? _hdr10AsSdr : null;
       await _leaveToDecoder(opening, windowTexture);
     }
     if (!opening.isCompleted) textureId = id;
@@ -215,16 +229,13 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
 
   /// Has the device's decoder draw the open video on a texture under [top].
   /// Above 1080p, a TV stick can't copy pictures to the engine as fast as they
-  /// play. HDR stays with the engine, since Flutter doesn't tone map a texture.
+  /// play.
   Future<void> _leaveToDecoder(
     Completer<void> opening,
     PrismaticWindowTexture top,
   ) async {
     if (opening.isCompleted) return;
-    final under = await PrismaticWindowTexture.create(
-      width: _pictureSize.width.toInt(),
-      height: _pictureSize.height.toInt(),
-    );
+    final under = await PrismaticWindowTexture.forDecoder();
     if (opening.isCompleted) return under.release();
     _decoderTexture = under;
     final window = await (_window ??= top.window());

@@ -8,6 +8,9 @@ abstract class TexturePreviewPlayer {
   /// Shows the video under [textureId] when that one only has the subtitles.
   int? underTextureId;
 
+  /// What the video under there is drawn through.
+  ColorFilter? underFilter;
+
   /// The size the picture is laid out at.
   Size get pictureSize => const Size(1920, 1080);
 
@@ -20,6 +23,7 @@ abstract class TexturePreviewPlayer {
     final id = textureId;
     if (id == null) return const SizedBox.shrink();
     final under = underTextureId;
+    final filter = underFilter;
     return FittedBox(
       fit: fit,
       clipBehavior: Clip.hardEdge,
@@ -32,7 +36,12 @@ abstract class TexturePreviewPlayer {
               if (under != null)
                 SizedBox.fromSize(
                   size: pictureSize,
-                  child: Texture(textureId: under),
+                  child: filter == null
+                      ? Texture(textureId: under)
+                      : ColorFiltered(
+                          colorFilter: filter,
+                          child: Texture(textureId: under),
+                        ),
                 ),
               SizedBox.fromSize(
                 size: textureSize,
