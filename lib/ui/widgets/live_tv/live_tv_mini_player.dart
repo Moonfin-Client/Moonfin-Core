@@ -10,7 +10,6 @@ import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../../../playback/media_kit_player_backend.dart';
-import '../../../playback/media3_player_backend.dart';
 import '../../../playback/prismatic_backend.dart';
 import '../aether_video_view.dart';
 import '../prismatic_video_view.dart';
@@ -55,12 +54,6 @@ class LiveTvMiniPlayer extends StatefulWidget {
 
 class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
   final _manager = GetIt.instance<PlaybackManager>();
-  // media_kit isn't registered on platforms that run a different backend, so
-  // ask the container rather than listing them.
-  final MediaKitPlayerBackend? _fallbackMediaKitBackend =
-      GetIt.instance.isRegistered<MediaKitPlayerBackend>()
-      ? GetIt.instance<MediaKitPlayerBackend>()
-      : null;
   final _prefs = GetIt.instance<UserPreferences>();
 
   late FocusNode _effectiveFocusNode;
@@ -71,11 +64,6 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
   MediaKitPlayerBackend? get _activeMediaKitBackend {
     final backend = _manager.backend;
     return backend is MediaKitPlayerBackend ? backend : null;
-  }
-
-  Media3PlayerBackend? get _activeMedia3Backend {
-    final backend = _manager.backend;
-    return backend is Media3PlayerBackend ? backend : null;
   }
 
   @override
@@ -291,14 +279,7 @@ class _LiveTvMiniPlayerState extends State<LiveTvMiniPlayer> {
       return const AetherVideoView();
     }
 
-    // Live TV never plays on the engine, so Media3 takes it even while the
-    // engine is current.
-    if (_activeMedia3Backend != null ||
-        (_activeMediaKitBackend == null && Media3PlayerBackend.plays(_prefs))) {
-      return null;
-    }
-
-    final mediaKitBackend = _activeMediaKitBackend ?? _fallbackMediaKitBackend;
+    final mediaKitBackend = _activeMediaKitBackend;
     if (mediaKitBackend == null) {
       return null;
     }

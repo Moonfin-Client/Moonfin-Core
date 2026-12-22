@@ -25,6 +25,7 @@ import 'letterbox_croppers.dart';
 import 'media3_letterbox_crop.dart';
 import 'media_kit_player_backend.dart';
 import 'mpv_letterbox_crop.dart';
+import 'playback_network_stats.dart';
 import 'secondary_subtitle_position.dart';
 import 'subtitle_fonts.dart';
 
@@ -41,7 +42,8 @@ class PrismaticBackend
         SecondarySubtitleBackend,
         SecondarySubtitleAppearanceBackend,
         SubtitleLoadingBackend,
-        Media3LetterboxHost {
+        Media3LetterboxHost,
+        PlaybackNetworkStatsSource {
   PrismaticBackend(
     this._prefs,
     this._otherProfile, {
@@ -65,8 +67,8 @@ class PrismaticBackend
   /// Dolby Vision profile 5 through the device's plain decoder.
   static int? _androidSdk;
 
-  /// Writes what the engine says about how playback is going into the
-  /// diagnostic log, from the first session on.
+  /// Writes the engine's log lines into the diagnostic log on Android, where
+  /// the surface view gets them once it's up.
   static StreamSubscription<String>? _engineLog;
 
   /// Windows only: the runner's window behind the app's own, where the picture
@@ -98,6 +100,16 @@ class PrismaticBackend
   bool _firstPresented = false;
   bool _stalled = false;
   bool _ended = false;
+
+  /// Set from a seek until it settles, buffering included.
+  bool _seeking = false;
+  int _rebuffers = 0;
+
+  /// What was read from the server by the last sample, how long ago that was,
+  /// and the rate since the one before.
+  int _sampledBytes = 0;
+  final _sinceSample = Stopwatch();
+  int? _activityBps;
 
   /// Whether the open item is music or an audiobook, which has no picture.
   bool _soundOnly = false;
@@ -342,7 +354,10 @@ class PrismaticBackend
         );
 
   PrismaticController get _engine {
-    final controller = _controller ??= _injectedController ?? _loadNative();
+    final current = _controller;
+    if (current != null) return current;
+    final controller = _controller = _injectedController ?? _loadNative();
+    controller.logs.listen(_log);
     return controller;
   }
 
@@ -681,6 +696,13 @@ class PrismaticBackend
     texture.value = null;
     _stalled = false;
     _ended = false;
+    _seeking = false;
+    _rebuffers = 0;
+    _sampledBytes = 0;
+    _sinceSample
+      ..reset()
+      ..start();
+    _activityBps = null;
     _freshSource = null;
     _renewal = null;
     _lastPlaying = false;
@@ -767,6 +789,7 @@ class PrismaticBackend
         });
       case EngineEventKind.buffering:
         _stalled = event.code == 1;
+        if (_stalled && _firstPresented && !_seeking) _rebuffers++;
         _buffering.add(isBuffering);
       case EngineEventKind.captionsFound:
         _hasCaptions = true;
@@ -777,9 +800,10 @@ class PrismaticBackend
         if (event.code.isEven) {
           _log("a subtitle file couldn't be read", level: LogLevel.warning);
         }
+      case EngineEventKind.seekSettled:
+        _seeking = false;
       case EngineEventKind.created ||
           EngineEventKind.cancelled ||
-          EngineEventKind.seekSettled ||
           EngineEventKind.expired ||
           EngineEventKind.barsChecked ||
           null:
@@ -795,6 +819,7 @@ class PrismaticBackend
       if (engine == null || !engine.isOpen) return;
       _position.add(engine.position);
       _buffer.add(engine.buffered);
+      _sampleActivity(engine);
       if (engine.passingThrough != _passingThrough) {
         _passingThrough = !_passingThrough;
         _writeAudioDelay(engine);
@@ -805,6 +830,27 @@ class PrismaticBackend
         _playing.add(playing);
       }
     });
+  }
+
+  void _sampleActivity(PrismaticController engine) {
+    final elapsedMs = _sinceSample.elapsedMilliseconds;
+    if (elapsedMs < 1000) return;
+    final bytes = engine.receivedBytes;
+    _activityBps = (bytes - _sampledBytes) * 8000 ~/ elapsedMs;
+    _sampledBytes = bytes;
+    _sinceSample.reset();
+  }
+
+  @override
+  PlaybackNetworkStats? get networkStats {
+    final engine = _controller;
+    if (engine == null || !engine.isOpen) return null;
+    final ahead = engine.buffered - engine.position;
+    return PlaybackNetworkStats(
+      bufferAhead: ahead.isNegative ? Duration.zero : ahead,
+      activityBitsPerSecond: _isRemote(currentUrl ?? '') ? _activityBps : null,
+      rebuffers: _rebuffers,
+    );
   }
 
   @override
@@ -840,6 +886,7 @@ class PrismaticBackend
   Future<void> seekTo(Duration position) async {
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
+    _seeking = true;
     engine.seek(position);
   }
 

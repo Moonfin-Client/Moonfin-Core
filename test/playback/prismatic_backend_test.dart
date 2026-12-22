@@ -5,6 +5,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:moonfin/data/services/log_service.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/playback/hdr_output_controller.dart';
 import 'package:moonfin/playback/hdr_video_window.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
@@ -21,6 +24,8 @@ import 'package:server_core/server_core.dart';
 import '../util/media_segment_fakes.dart';
 
 class _FakeMpvBackend extends Fake implements MediaKitPlayerBackend {}
+
+class _FakeClientFactory extends Fake implements MediaServerClientFactory {}
 
 /// Answers with a direct stream, or a converted one when that's all it may.
 class _Resolver extends MediaStreamResolver {
@@ -85,6 +90,8 @@ class _FakeEngineApi implements EngineApi {
   MediaSource? lastSource;
   bool hardwareDecodes = false;
   bool hardwareAllowed = true;
+  int received = 0;
+  final List<String> logLines = [];
   final List<int?> readAhead = [];
   int liveAtUs = 0;
   int trackSwitches = 0;
@@ -247,6 +254,16 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   int bufferedUs(int media) => (_positionUs + 5000000).clamp(0, 12000000);
+
+  @override
+  int receivedBytes(int media) => received;
+
+  @override
+  List<String> takeLog() {
+    final lines = List.of(logLines);
+    logLines.clear();
+    return lines;
+  }
 
   @override
   bool isPaused(int media) => _paused;
@@ -1318,6 +1335,68 @@ void main() {
     api.queue(EngineEventKind.ended);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(completed, [true]);
+  });
+
+  test('the stats overlay gets the buffer, the network and the stalls', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    const settle = Duration(milliseconds: 100);
+    expect(backend.networkStats, isNull);
+
+    await backend.play({'url': 'https://host/film.mkv'});
+    api.queue(EngineEventKind.buffering, code: 1);
+    api.queue(EngineEventKind.buffering);
+    api.queue(EngineEventKind.firstPresented);
+    await Future<void>.delayed(settle);
+    var stats = backend.networkStats!;
+    expect(stats.bufferAhead, const Duration(seconds: 5));
+    expect(stats.activityBitsPerSecond, isNull);
+    expect(stats.rebuffers, 0);
+
+    api.received = 1000000;
+    api.queue(EngineEventKind.buffering, code: 1);
+    api.queue(EngineEventKind.buffering);
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    stats = backend.networkStats!;
+    expect(stats.activityBitsPerSecond, inInclusiveRange(4000000, 8000000));
+    expect(stats.rebuffers, 1);
+
+    await backend.seekTo(const Duration(seconds: 3));
+    api.queue(EngineEventKind.buffering, code: 1);
+    api.queue(EngineEventKind.buffering);
+    api.queue(EngineEventKind.seekSettled);
+    await Future<void>.delayed(settle);
+    expect(backend.networkStats!.rebuffers, 1);
+
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(backend.networkStats!.activityBitsPerSecond, isNull);
+    expect(backend.networkStats!.rebuffers, 0);
+  });
+
+  test("the engine's lines go into the diagnostic log", () async {
+    final prefs = await testPrefs();
+    await prefs.set(UserPreferences.diagnosticLoggingEnabled, true);
+    final log = LogService(
+      prefs,
+      _FakeClientFactory(),
+      const DeviceInfo(
+        id: 'dev-1',
+        name: 'Test Device',
+        appName: 'Moonfin',
+        appVersion: '0.0.0',
+      ),
+    );
+    GetIt.instance.registerSingleton<LogService>(log);
+    addTearDown(GetIt.instance.reset);
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    api.logLines.add('opened, 12.0 s long, from 0.0 s');
+    await backend.play({'url': '/media/pulse.mp4'});
+    await pumpEventQueue();
+    expect(
+      log.entries.map((entry) => entry.message),
+      contains('Prismatic: opened, 12.0 s long, from 0.0 s'),
+    );
   });
 
   test('each failure says whether another try can help', () async {

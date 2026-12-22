@@ -254,12 +254,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   PlayerKeyBindings get _keyBindings => PlayerKeyBindings.defaults;
 
   /// The backend whose mpv statistics overlay this screen can toggle, or null
-  /// where that libmpv build has none. Resolved like [_hdrBackend].
+  /// where that libmpv build has none or another engine is playing.
   MediaKitPlayerBackend? get _mpvStatsBackend {
-    final backend = _activeMediaKitBackend ?? _backend;
-    return backend is MediaKitPlayerBackend && backend.supportsMpvStats
-        ? backend
-        : null;
+    final backend = _activeMediaKitBackend;
+    return backend != null && backend.supportsMpvStats ? backend : null;
   }
 
   bool _playbackStatsVisible = false;
@@ -301,11 +299,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   /// The backend whose HDR output this screen presents, or null on platforms
-  /// without the native window.
+  /// without the native window. mpv owns that window whichever engine plays,
+  /// and the screen claims it before one is chosen.
   MediaKitPlayerBackend? get _hdrBackend =>
-      PlatformDetection.supportsNativeHdrWindow
-      ? (_activeMediaKitBackend ?? _backend)
-      : null;
+      PlatformDetection.supportsNativeHdrWindow ? _backend : null;
 
   /// Whether mpv currently renders into its own native window.
   bool get _nativeHdrEngaged => _hdrBackend?.hdrOutput.isEngaged ?? false;
@@ -4838,7 +4835,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       );
     }
 
-    final mediaKitBackend = _activeMediaKitBackend ?? _backend;
+    final mediaKitBackend = _activeMediaKitBackend;
     if (mediaKitBackend == null) {
       return const Positioned.fill(child: ColoredBox(color: Colors.black));
     }
