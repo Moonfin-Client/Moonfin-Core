@@ -181,6 +181,38 @@ void main() {
     },
   );
 
+  test('Media3 honors a mute while the preview is opening', () async {
+    final calls = <MethodCall>[];
+    final entered = Completer<void>();
+    final proceed = Completer<void>();
+    final backend = await media3Backend(
+      calls,
+      onCall: (call) async {
+        if (call.method == 'setClientCertificates') {
+          entered.complete();
+          await proceed.future;
+        }
+      },
+    );
+    addTearDown(() {
+      if (!proceed.isCompleted) proceed.complete();
+    });
+
+    final opening = backend.play({
+      'url': 'https://server/trailer',
+      'preview': true,
+      'previewVolume': 60.0,
+    });
+    await entered.future;
+    await backend.setPreviewVolume(0);
+    proceed.complete();
+    await opening;
+
+    final source = calls.singleWhere((call) => call.method == 'setSource');
+    expect(source.arguments, containsPair('previewVolume', 0.0));
+    expect(calls.where((call) => call.method == 'setVolume'), isEmpty);
+  });
+
   for (final previewFirst in [false, true]) {
     test(
       'Media3 keeps the main load when preview starts ${previewFirst ? "first" : "last"}',
