@@ -725,21 +725,37 @@ class PrismaticBackend
           unawaited(play(opened.item, startPosition: opened.start));
           return;
         }
+        _ended = true;
         _setSubtitleLoading(false);
         _playing.add(false);
+        _buffering.add(false);
+        final item = opened?.item;
+        final isLive = item is Map && item['isLive'] == true;
+        final message = failure == MediaFailure.untrusted
+            ? "Prismatic Engine doesn't trust the server's certificate."
+            : 'Prismatic Engine failed while playing (code ${event.code}).';
+        final kind = switch (failure) {
+          // The app opens the same stream again for these. A channel that
+          // doesn't open often only needs a moment.
+          MediaFailure.network => 'network',
+          MediaFailure.open when isLive => 'network',
+          MediaFailure.expired => 'source_refused',
+          // The server may still be able to convert it.
+          MediaFailure.open ||
+          MediaFailure.unsupported ||
+          MediaFailure.decoder ||
+          MediaFailure.internal => 'unsupported_container',
+          _ => null,
+        };
         _errors.add({
           'event': 'playerError',
-          'message': failure == MediaFailure.untrusted
-              ? "Prismatic Engine doesn't trust the server's certificate."
-              : 'Prismatic Engine failed while playing (code ${event.code}).',
-          // These two are what the app reconnects on.
-          'kind': switch (failure) {
-            MediaFailure.network => 'network',
-            MediaFailure.expired => 'source_refused',
-            _ => null,
-          },
-          'recoverable': false,
+          'message': message,
+          'kind': kind,
+          'recoverable': kind != null,
         });
+        // This one retries a channel or shows the message, unless the first
+        // already led to another try.
+        _errors.add({'event': 'error', 'message': message});
       case EngineEventKind.outputLost:
         // Android takes the surfaces whenever the app goes behind.
         if (_inSurfaceView) break;
@@ -815,6 +831,9 @@ class PrismaticBackend
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     engine.stop();
+    // The next video would get this one's position from it.
+    _pump?.cancel();
+    _playing.add(false);
   }
 
   @override

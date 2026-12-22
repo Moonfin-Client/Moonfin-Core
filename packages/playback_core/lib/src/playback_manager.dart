@@ -4299,6 +4299,12 @@ class PlaybackManager implements AudioOwnable {
       _closeLiveStreamOnce(resolution);
     }
 
+    // A stream that failed while it was starting isn't ready.
+    if (_bringupState.phase == PlaybackBringupPhase.failed &&
+        _bringupState.sessionToken == sessionToken) {
+      return;
+    }
+
     _startProgressTimer();
     _setBringupState(
       PlaybackBringupState(

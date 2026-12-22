@@ -22,6 +22,37 @@ import '../util/media_segment_fakes.dart';
 
 class _FakeMpvBackend extends Fake implements MediaKitPlayerBackend {}
 
+/// Answers with a direct stream, or a converted one when that's all it may.
+class _Resolver extends MediaStreamResolver {
+  final List<bool> directPlay = [];
+
+  @override
+  Future<StreamResolutionResult> resolve(
+    dynamic mediaItem, {
+    Map<String, dynamic>? deviceProfile,
+    int? maxStreamingBitrate,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    int? startTimeTicks,
+    String? mediaSourceId,
+    bool pinMediaSource = false,
+    bool enableDirectPlay = true,
+    bool enableDirectStream = true,
+    bool enableTranscoding = true,
+  }) async {
+    directPlay.add(enableDirectPlay);
+    return StreamResolutionResult(
+      streamUrl: enableDirectPlay ? 'https://host/x' : 'https://host/x.m3u8',
+      mediaSourceId: 'x',
+      liveStreamId: (mediaItem as Map)['Type'] == 'TvChannel' ? 'live' : null,
+      playMethod: enableDirectPlay
+          ? StreamPlayMethod.directPlay
+          : StreamPlayMethod.transcode,
+      mediaStreams: const [],
+    );
+  }
+}
+
 final _player = Object();
 
 /// Stands in for the runner's window behind the app's own.
@@ -1289,31 +1320,120 @@ void main() {
     expect(completed, [true]);
   });
 
-  test('failed reports a player error event', () async {
+  test('each failure says whether another try can help', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
     final errors = <Map<String, dynamic>>[];
     backend.errorStream!.listen(errors.add);
-    await backend.play({'url': '/media/pulse.mp4'});
-    api.queue(EngineEventKind.failed, code: 3);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(errors, hasLength(1));
-    expect(errors.single['event'], 'playerError');
-    expect(errors.single['recoverable'], false);
-    expect(errors.single['kind'], isNull);
-  });
-
-  test('a lost connection and a refused stream are named for reconnecting', () async {
-    final backend = await makeBackend(controller);
-    addTearDown(backend.dispose);
-    final kinds = <Object?>[];
-    backend.errorStream!.listen((error) => kinds.add(error['kind']));
-    for (final failure in [MediaFailure.network, MediaFailure.expired]) {
-      await backend.play({'url': 'https://host/x.mkv'});
+    Future<(Object?, Object?)> failWith(
+      MediaFailure failure, {
+      bool isLive = false,
+    }) async {
+      errors.clear();
+      await backend.play({'url': 'https://host/x', 'isLive': isLive});
       api.queue(EngineEventKind.failed, code: failure.wireValue);
       await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(errors.map((error) => error['event']), ['playerError', 'error']);
+      expect(errors.last['message'], isNotEmpty);
+      return (errors.first['kind'], errors.first['recoverable']);
     }
-    expect(kinds, ['network', 'source_refused']);
+
+    expect(await failWith(MediaFailure.network), ('network', true));
+    expect(await failWith(MediaFailure.expired), ('source_refused', true));
+    expect(
+      await failWith(MediaFailure.open),
+      ('unsupported_container', true),
+    );
+    expect(await failWith(MediaFailure.open, isLive: true), ('network', true));
+    expect(
+      await failWith(MediaFailure.decoder, isLive: true),
+      ('unsupported_container', true),
+    );
+    expect(await failWith(MediaFailure.output), (null, false));
+    expect(await failWith(MediaFailure.untrusted), (null, false));
+  });
+
+  test('a failure ends the loading', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final buffering = <bool>[];
+    backend.bufferingStream.listen(buffering.add);
+    await backend.play({'url': 'https://host/x.mkv'});
+    expect(backend.isBuffering, isTrue);
+    api.queue(EngineEventKind.failed, code: MediaFailure.open.wireValue);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.isBuffering, isFalse);
+    expect(buffering.last, isFalse);
+    await backend.play({'url': 'https://host/x.mkv'});
+    expect(backend.isBuffering, isTrue);
+  });
+
+  test('a stopped video stops telling where it is', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final playing = <bool>[];
+    backend.playingStream.listen(playing.add);
+    await backend.play({'url': 'https://host/x.mkv'});
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(playing, [true]);
+
+    await backend.stop();
+    final positions = <Duration>[];
+    backend.positionStream.listen(positions.add);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(positions, isEmpty);
+    expect(playing, [true, false]);
+  });
+
+  group('a stream that fails to open', () {
+    Future<(PlaybackManager, _Resolver)> playing(List<Map> items) async {
+      final backend = await makeBackend(controller);
+      final resolver = _Resolver();
+      final manager = PlaybackManager()
+        ..setBackend(backend)
+        ..setResolver(resolver);
+      addTearDown(manager.dispose);
+      await manager.playItems(items);
+      return (manager, resolver);
+    }
+
+    Future<void> failOpen() async {
+      api.queue(EngineEventKind.failed, code: MediaFailure.open.wireValue);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+
+    test('is asked for once more converted when it is a film', () async {
+      final (manager, resolver) = await playing([
+        {'Id': 'x', 'Type': 'Movie'},
+      ]);
+      await failOpen();
+      expect(resolver.directPlay, [true, false]);
+      expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+
+      await failOpen();
+      expect(resolver.directPlay, hasLength(2));
+      expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    });
+
+    test('is asked for again as it was when it is a channel', () async {
+      final (manager, resolver) = await playing([
+        {'Id': 'x', 'Type': 'TvChannel'},
+      ]);
+      await failOpen();
+      expect(resolver.directPlay, [true, true]);
+      expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+    });
+
+    test('is skipped once when it is an intro', () async {
+      final (manager, _) = await playing([
+        {'Id': 'intro', 'Type': 'Video', '__moonfinIsPreroll': true},
+        {'Id': 'x', 'Type': 'Movie'},
+        {'Id': 'y', 'Type': 'Movie'},
+      ]);
+      await failOpen();
+      expect(manager.queueService.currentIndex, 1);
+      expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+    });
   });
 
   test('the volume percent reaches the engine as a gain', () async {

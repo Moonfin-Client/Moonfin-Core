@@ -202,10 +202,13 @@ class NativeApplePlayerBackend
   void _sendEngineState() {
     final engine = _hosted;
     if (engine == null) return;
+    final failed =
+        GetIt.instance<PlaybackManager>().bringupState.phase ==
+        PlaybackBringupPhase.failed;
     unawaited(
       _invoke<void>('engineState', {
         'state': !engine.hasPicture
-            ? 'opening'
+            ? (failed ? 'error' : 'opening')
             : engine.isBuffering
             ? 'buffering'
             : engine.isPlaying

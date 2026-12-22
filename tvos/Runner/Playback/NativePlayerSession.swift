@@ -122,6 +122,7 @@ final class PrismaticPlayer: NativePlayerSession {
             case "opening": .opening
             case "buffering": .buffering(0)
             case "playing": .playing
+            case "error": .error
             default: .paused
             }
     }

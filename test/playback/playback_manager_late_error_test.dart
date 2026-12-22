@@ -8,6 +8,7 @@ import 'package:playback_core/playback_core.dart';
 class _ErrorBackend extends Fake implements PlayerBackend {
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
   bool playing = false;
+  Map<String, dynamic>? failsWhileStarting;
 
   void emit(Map<String, dynamic> payload) => _errors.add(payload);
 
@@ -74,6 +75,10 @@ class _ErrorBackend extends Fake implements PlayerBackend {
     Duration startPosition = Duration.zero,
   }) async {
     playing = true;
+    if (failsWhileStarting case final error?) {
+      emit(error);
+      await pumpEventQueue();
+    }
   }
 
   @override
@@ -232,6 +237,21 @@ void main() {
       expect(h.manager.bringupState.phase, PlaybackBringupPhase.failed);
       expect(h.manager.bringupState.error, 'Unexpected runtime error');
       expect(h.drops, isEmpty);
+    } finally {
+      await h.dispose();
+    }
+  });
+
+  test('a start that fails before it is done never becomes ready', () async {
+    final h = _Harness();
+    try {
+      h.backend.failsWhileStarting = _lateError;
+      await h.manager.playItems(<dynamic>[_item]);
+      expect(h.manager.bringupState.phase, PlaybackBringupPhase.failed);
+
+      h.backend.failsWhileStarting = null;
+      await h.manager.playItems(<dynamic>[_item]);
+      expect(h.manager.bringupState.phase, PlaybackBringupPhase.ready);
     } finally {
       await h.dispose();
     }
