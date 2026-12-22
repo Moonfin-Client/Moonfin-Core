@@ -662,6 +662,27 @@ void main() {
       verifyNotStarted();
     });
 
+    testWidgets('closes after half an hour when the stop moved on to the next '
+        'item', (tester) async {
+      final first = item('Episode');
+      final second = item('Episode');
+      final stop = Completer<bool>();
+      when(
+        () => manager.stopForBackground(first),
+      ).thenAnswer((_) => stop.future);
+      queue.setQueue(<dynamic>[first, second]);
+      away();
+      await tester.pump(const Duration(milliseconds: 1));
+      queue.next();
+      // Suspended before the stop could try again.
+      await tester.pump(const Duration(minutes: 31));
+      await back(tester);
+      stop.complete(false);
+      await tester.pump(const Duration(milliseconds: 200));
+      verifyNotStarted();
+      expect(staleReturns, 1);
+    });
+
     testWidgets('a picked episode keeps its resume point', (tester) async {
       final first = item('Movie');
       final picked = item('Episode');
