@@ -16,6 +16,7 @@ import 'package:server_core/server_core.dart';
 import '../data/services/log_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
+import '../util/auto_hdr_switcher.dart';
 import '../util/platform_detection.dart';
 import 'buffer_ahead.dart';
 import 'hdr_composition.dart';
@@ -889,6 +890,14 @@ class PrismaticBackend
   Duration get position => _controller?.position ?? Duration.zero;
 
   bool get hardwareDecoding => _controller?.hardwareDecoding ?? false;
+
+  /// Whether HDR video reaches the screen as HDR, or null where that isn't
+  /// known. The texture is always SDR.
+  Future<bool?> showsHdr() async {
+    if (_inSurfaceView) return null;
+    if (!underlay.value) return false;
+    return _runnerWindow == null ? null : AutoHdrSwitcher.displayHdrState();
+  }
 
   @override
   Duration get duration => _controller?.duration ?? Duration.zero;

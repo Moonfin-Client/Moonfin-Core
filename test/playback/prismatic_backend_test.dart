@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -832,7 +833,7 @@ void main() {
 
     test('subtitles stay in a zoomed picture without the controls', () async {
       const narrow = LetterboxCropRect(w: 1440, h: 1080, x: 240, y: 0);
-      final backend = await makeBackend(controller);
+      final backend = await makeBackend(controller, cropsBars: false);
       addTearDown(backend.dispose);
       api.hardwareDecodes = true;
       backend.underFit = BoxFit.cover;
@@ -1010,6 +1011,30 @@ void main() {
     await backend.stop();
     expect(window.log, ['release', 'claim 1920', 'destroy', 'release']);
     expect(backend.underlay.value, isFalse);
+  });
+
+  test("HDR shows in the runner's window when its screen has it on", () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    const display = MethodChannel('moonfin/hdr_display');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    bool? on = true;
+    messenger.setMockMethodCallHandler(
+      display,
+      (_) async => on == null ? null : {'supported': true, 'enabled': on},
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(display, null));
+
+    final backend = await makeBackend(controller, runnerWindow: _FakeWindow());
+    addTearDown(backend.dispose);
+    expect(await backend.showsHdr(), isFalse, reason: 'nothing in the window');
+    await backend.play({'url': '/media/hdr.mp4', 'videoRangeType': 'HDR10'});
+    expect(await backend.showsHdr(), isTrue);
+    on = false;
+    expect(await backend.showsHdr(), isFalse);
+    on = null;
+    expect(await backend.showsHdr(), isNull, reason: 'the screen said nothing');
   });
 
   test('a video the renderer setting keeps in the app stays on the texture', () async {

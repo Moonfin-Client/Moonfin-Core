@@ -289,6 +289,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   /// Null unless this display gets an HDR title as SDR.
   String? _hdrOutputRange({bool hdrTonemapped = false}) {
+    if (_activePrismaticBackend != null) return hdrTonemapped ? 'SDR' : null;
     final backend = _hdrBackend;
     if (backend == null || !backend.isPlayingHdrContent) return null;
     return switch (backend.hdrOutput.status.value) {
@@ -9030,7 +9031,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // Live display state: the session stays "active" on an SDR monitor, so
     // the row must not claim HDR while the screen shows SDR.
     final (live, transcodingInfo, device) = await (
-      _hdrBackend?.isCurrentOutputHdr() ?? Future<bool?>.value(),
+      _activePrismaticBackend?.showsHdr() ??
+          _hdrBackend?.isCurrentOutputHdr() ??
+          Future<bool?>.value(),
       item is AggregatedItem
           ? fetchOwnTranscodingInfo(
               _clientForQueueItem(item),
