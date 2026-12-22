@@ -2293,16 +2293,14 @@ class PlaybackManager implements AudioOwnable {
   /// the recovery and every later resolve of the item get it re-encoded.
   /// H.264 stays: it is what servers transcode to.
   void _vetoSourceVideoCodec(StreamResolutionResult resolution) {
-    for (final stream in resolution.mediaStreams) {
-      if (stream['Type'] != 'Video') continue;
-      final codec = (stream['Codec'] as String?)?.trim().toLowerCase();
-      if (codec == null || codec.isEmpty || codec == 'h264') return;
-      _vetoedVideoCodecs.add(codec);
-      // The profile names HEVC under both of its labels.
-      if (codec == 'hevc' || codec == 'h265') {
-        _vetoedVideoCodecs.addAll(const ['hevc', 'h265']);
-      }
-      return;
+    final codec =
+        (_sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase())
+            ?.trim();
+    if (codec == null || codec.isEmpty || codec == 'h264') return;
+    _vetoedVideoCodecs.add(codec);
+    // The profile names HEVC under both of its labels.
+    if (codec == 'hevc' || codec == 'h265') {
+      _vetoedVideoCodecs.addAll(const ['hevc', 'h265']);
     }
   }
 

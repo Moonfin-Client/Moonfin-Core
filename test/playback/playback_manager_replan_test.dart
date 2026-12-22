@@ -138,6 +138,8 @@ class _ReplanningResolver extends MediaStreamResolver
   Completer<void>? replanGate;
   bool replans = true;
   bool refuse = false;
+  // A local Silo extra has no streams, only the codec the plan names.
+  bool knowsStreams = true;
   int resolves = 0;
   final List<ReplanRequest> requests = <ReplanRequest>[];
   final List<String?> replannedFrom = <String?>[];
@@ -165,9 +167,10 @@ class _ReplanningResolver extends MediaStreamResolver
       mediaSourceId: 'source',
       playSessionId: 'session-$resolves',
       playMethod: StreamPlayMethod.directStream,
-      mediaStreams: const [
-        {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+      mediaStreams: [
+        if (knowsStreams) const {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
       ],
+      videoCodec: 'hevc',
     );
   }
 
@@ -436,6 +439,21 @@ void main() {
     final transcoding =
         resolver.resolveProfiles.last!['TranscodingProfiles'] as List;
     expect((transcoding.single as Map)['VideoCodec'], 'h264');
+  });
+
+  test('decoder recovery drops the codec of a file with unknown streams',
+      () async {
+    resolver.knowsStreams = false;
+    await manager.playItems(<dynamic>[
+      <String, dynamic>{'Id': 'extra', 'Type': 'Video'},
+    ]);
+    backend.errors.add(<String, dynamic>{
+      'event': 'playerError',
+      'recoverable': true,
+      'kind': 'video_decoder_failure',
+    });
+    await pumpEventQueue(times: 10);
+    expect(_directVideo(resolver.requests.single.deviceProfile), 'h264');
   });
 
   test('the next item offers the codec the last one vetoed again', () async {
