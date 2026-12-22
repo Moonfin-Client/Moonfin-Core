@@ -5645,6 +5645,7 @@ class PlaybackManager implements AudioOwnable {
     // spurious source error. The flag stays set through the whole teardown
     // because the dying player's error events arrive asynchronously.
     final teardownEpoch = _itemEpoch;
+    final teardownToken = _playbackSessionToken;
     _teardownEpoch = teardownEpoch;
     _reResolveStoppingOldPlayer = true;
     try {
@@ -5677,7 +5678,10 @@ class PlaybackManager implements AudioOwnable {
     }
 
     _reResolveStoppingOldPlayer = false;
-    if (shouldProceed != null && !shouldProceed()) {
+    // A stop or another item came in during the teardown. Going on would open
+    // the stream again after it, in the background when Home was that stop.
+    final overtaken = teardownToken != _playbackSessionToken;
+    if (overtaken || (shouldProceed != null && !shouldProceed())) {
       if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
       return;
     }
