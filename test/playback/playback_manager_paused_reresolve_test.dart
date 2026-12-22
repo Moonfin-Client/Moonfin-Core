@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -96,8 +98,14 @@ class _TestBackend extends Fake implements PlayerBackend {
     playing = true;
   }
 
+  /// Holds the next stop until completed.
+  Completer<void>? stopGate;
+
   @override
   Future<void> stop() async {
+    final gate = stopGate;
+    stopGate = null;
+    await gate?.future;
     playing = false;
   }
 
@@ -267,5 +275,21 @@ void main() {
     await manager.startQueuedPlayback(freshResolution: true, autoPlay: false);
     expect(backend.autoPlayValues.last, isFalse);
     expect(manager.viewerPaused, isTrue);
+  });
+
+  test('a background stop during a quality change is not undone by it', () async {
+    await startPlayback();
+    final gate = backend.stopGate = Completer<void>();
+    final change = manager.changeBitrate(8);
+    await pumpEventQueue();
+    final stopped = manager.stopForBackground(manager.queueService.currentItem);
+    await pumpEventQueue();
+    gate.complete();
+    await stopped;
+    await change;
+    expect(resolver.calls, 1);
+
+    await manager.startQueuedPlayback(freshResolution: true);
+    expect(resolver.calls, 2);
   });
 }

@@ -91,6 +91,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       }
     }
     if (isAudio) {
+      // Music took over from the video while away, so nothing reopens.
+      if (state == AppLifecycleState.resumed) _staleVideoClaim = null;
       return;
     }
     switch (state) {
@@ -187,7 +189,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       for (var i = 0; i < _maxStopRetries; i++) {
         await Future<void>.delayed(_stopRetryDelay);
         final item = _manager.queueService.currentItem;
-        if (item is! AggregatedItem) return false;
+        if (item is! AggregatedItem ||
+            item.isAudioLike ||
+            _manager.playbackDeferredToExternalPlayer) {
+          return false;
+        }
         if (!identical(item, claim.item)) {
           claim
             ..item = item
@@ -205,7 +211,10 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   }
 
   bool _isLiveTv(AggregatedItem item) =>
-      item.type == 'TvChannel' || item.type == 'LiveTvChannel';
+      item.type == 'TvChannel' ||
+      item.type == 'LiveTvChannel' ||
+      ((item.type == 'Program' || item.type == 'LiveTvProgram') &&
+          item.channelId != null);
 
   void _cancelVideoStop() {
     _videoStopTimer?.cancel();
@@ -218,8 +227,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     final state = _manager.state;
     if (state.isPlaying) return true;
     return isAppleTv &&
-        (_manager.bringupState.phase.isInProgress ||
-            state.isBuffering && !_manager.viewerPaused);
+        !_manager.viewerPaused &&
+        (_manager.bringupState.phase.isInProgress || state.isBuffering);
   }
 
   void _saveState() {
@@ -308,7 +317,9 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       _savedPosition = null;
       _wasPlaying = null;
       _savedStateItem = null;
+      final current = _manager.queueService.currentItem;
       if (isAppleTv &&
+          (current == null || identical(current, staleClaim.item)) &&
           !_isLiveTv(staleClaim.item) &&
           clock.now().difference(staleClaim.stoppedAt) >= staleAfter) {
         _staleReturnController.add(null);

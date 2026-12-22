@@ -606,6 +606,62 @@ void main() {
       verifyStarted(Duration.zero);
     });
 
+    testWidgets('a paused video changing its stream comes back paused', (
+      tester,
+    ) async {
+      playerState.setPlaying(false);
+      when(() => manager.viewerPaused).thenReturn(true);
+      when(() => manager.bringupState).thenReturn(
+        const PlaybackBringupState(phase: PlaybackBringupPhase.resolving),
+      );
+      queue.setQueue(<dynamic>[item('Movie')]);
+      away();
+      await tester.pump(const Duration(seconds: 1));
+      await back(tester);
+      verifyStarted(Duration.zero, playing: false);
+    });
+
+    testWidgets('a live program starts again however long it was', (
+      tester,
+    ) async {
+      queue.setQueue(<dynamic>[
+        AggregatedItem(
+          id: 'program',
+          serverId: 'server',
+          rawData: const {'Type': 'Program', 'ChannelId': 'channel'},
+        ),
+      ]);
+      away();
+      await tester.pump(const Duration(hours: 2));
+      await back(tester);
+      verifyStarted(Duration.zero);
+      expect(staleReturns, 0);
+    });
+
+    testWidgets('music that took over while stopping plays on', (tester) async {
+      final movie = item('Movie');
+      final song = item('Audio');
+      when(
+        () => manager.stopForBackground(movie),
+      ).thenAnswer((_) async => false);
+      queue.setQueue(<dynamic>[movie]);
+      away();
+      await tester.pump(const Duration(milliseconds: 1));
+      queue.setQueue(<dynamic>[song]);
+      await tester.pump(const Duration(seconds: 2));
+      verifyNever(() => manager.stopForBackground(song));
+
+      // The movie's claim is gone, so it can't close a later one.
+      await back(tester);
+      queue.setQueue(<dynamic>[item('Episode')]);
+      await tester.pump(const Duration(minutes: 31));
+      handler.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(staleReturns, 0);
+      verifyNotStarted();
+    });
+
     testWidgets('a picked episode keeps its resume point', (tester) async {
       final first = item('Movie');
       final picked = item('Episode');

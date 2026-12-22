@@ -5713,6 +5713,7 @@ class PlaybackManager implements AudioOwnable {
     // and the resolve after it, until the new source opens, because the
     // dying player's error events arrive asynchronously.
     final teardownEpoch = _itemEpoch;
+    final teardownToken = _playbackSessionToken;
     _teardownEpoch = teardownEpoch;
     _reResolveStoppingOldPlayer = true;
     try {
@@ -5744,7 +5745,10 @@ class PlaybackManager implements AudioOwnable {
       }
     }
 
-    if (shouldProceed != null && !shouldProceed()) {
+    // A stop or another item came in during the teardown. Going on would open
+    // the stream again after it, in the background when Home was that stop.
+    final overtaken = teardownToken != _playbackSessionToken;
+    if (overtaken || (shouldProceed != null && !shouldProceed())) {
       _reResolveStoppingOldPlayer = false;
       if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
       return;
