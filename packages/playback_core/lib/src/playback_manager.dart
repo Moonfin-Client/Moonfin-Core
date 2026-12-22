@@ -469,6 +469,10 @@ class PlaybackManager implements AudioOwnable {
   /// viewer's own last pause/resume call and falls back to it.
   bool _viewerPaused = false;
 
+  /// Counts background stops, so a stream change queued before one doesn't
+  /// open the stream again after it.
+  int _backgroundStops = 0;
+
   /// Whether the viewer's last pause or resume call was a pause. On an engine
   /// that reports no `playWhenReady`, this is what tells a pause from a stall.
   bool get viewerPaused => _viewerPaused;
@@ -656,6 +660,8 @@ class PlaybackManager implements AudioOwnable {
   void _beginNewPlaybackSource(String reason) {
     _abandonLiveRecovery(reason);
     _videoDecoderRecoveryAttemptedQueueItem = null;
+    // The pause was the item before's.
+    _viewerPaused = false;
   }
 
   /// Clears the live recovery attempt count, its timestamp, and any held
@@ -4657,6 +4663,7 @@ class PlaybackManager implements AudioOwnable {
     // retry waiting to fire would pass its own checks and reopen the stream
     // in the background.
     _endReconnect();
+    _backgroundStops++;
     return _stopAndReportCurrent(
       skipQueueChange: true,
       expectedItem: expectedItem,
@@ -4711,9 +4718,12 @@ class PlaybackManager implements AudioOwnable {
     _seekReplanTarget = position;
     if (_seekReplanRunning) return;
     _seekReplanRunning = true;
+    final backgroundStops = _backgroundStops;
     try {
       Duration? served;
-      while (_seekReplanTarget != null && _seekReplanTarget != served) {
+      while (_seekReplanTarget != null &&
+          _seekReplanTarget != served &&
+          backgroundStops == _backgroundStops) {
         // The server ended the session, and its stop is under way.
         if (_endedByServerItem != null &&
             identical(queueService.currentItem, _endedByServerItem)) {
@@ -5549,6 +5559,7 @@ class PlaybackManager implements AudioOwnable {
     bool Function()? autoPlayIntent,
   }) {
     final previous = _reResolveQueue;
+    final backgroundStops = _backgroundStops;
 
     final run = () async {
       if (previous != null) {
@@ -5557,6 +5568,7 @@ class PlaybackManager implements AudioOwnable {
         } catch (_) {}
       }
 
+      if (backgroundStops != _backgroundStops) return;
       if (shouldProceed != null && !shouldProceed()) return;
 
       final autoPlayAfterResolve =

@@ -188,6 +188,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       // starts its item once that is over, so that item is the one to stop.
       for (var i = 0; i < _maxStopRetries; i++) {
         await Future<void>.delayed(_stopRetryDelay);
+        // Dropped for music that took over.
+        if (!identical(_staleVideoClaim, claim) &&
+            !identical(_staleRestoreClaim, claim)) {
+          return false;
+        }
         final item = _manager.queueService.currentItem;
         if (item is! AggregatedItem ||
             item.isAudioLike ||
@@ -318,10 +323,12 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       _wasPlaying = null;
       _savedStateItem = null;
       final current = _manager.queueService.currentItem;
-      if (isAppleTv &&
-          (current == null || identical(current, staleClaim.item)) &&
+      bool expired() =>
+          isAppleTv &&
           !_isLiveTv(staleClaim.item) &&
-          clock.now().difference(staleClaim.stoppedAt) >= staleAfter) {
+          clock.now().difference(staleClaim.stoppedAt) >= staleAfter;
+      if ((current == null || identical(current, staleClaim.item)) &&
+          expired()) {
         _staleReturnController.add(null);
         return;
       }
@@ -336,6 +343,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
         }
         if (!cleanupSucceeded ||
             !identical(_manager.queueService.currentItem, staleClaim.item)) {
+          return;
+        }
+        // The cleanup can have moved the claim on to the item after it.
+        if (expired()) {
+          _staleReturnController.add(null);
           return;
         }
         await _manager.startQueuedPlayback(
