@@ -95,9 +95,9 @@ class DetailActionButtons extends StatefulWidget {
   /// take a lighter platter when focused, with the label floating above.
   final bool frosted;
 
-  /// Whether "Leaving in N days" goes under the row. Frost's wide layout
-  /// shows it with the year and runtime instead, as here it would make the
-  /// toolbar taller and cover the credits.
+  /// Whether "Leaving in N days" and the deletion request's state go under the
+  /// row. Frost's wide layout shows them with the year and runtime instead, as
+  /// here they would make the toolbar taller and cover the credits.
   final bool showLeavingSoonLabel;
 
   /// Marquee's strip: Play is a ticket with [marqueeStub] on its stub and the
@@ -1534,26 +1534,6 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  /// What the viewer's own deletion request says, null when there is nothing
-  /// to tell.
-  String? _requestStateLabel(AppLocalizations l10n) {
-    final state = viewModel.leavingSoon?.requestState;
-    return switch (state?.status) {
-      LeavingSoonRequestStatus.pending => l10n.requestDeletionPending,
-      LeavingSoonRequestStatus.scheduled =>
-        state?.deleteAt == null
-            ? l10n.requestDeletionScheduledNoDate
-            : l10n.requestDeletionScheduled(
-                formatMediumDate(
-                  state!.deleteAt!.toLocal(),
-                  locale: Localizations.localeOf(context).toString(),
-                ),
-              ),
-      LeavingSoonRequestStatus.rejected => l10n.requestDeletionRejected,
-      _ => null,
-    };
-  }
-
   /// A button that has done its job leaves the row, which would take the
   /// remote's focus with it.
   void _returnFocusToPlay(FocusNode? pressed) {
@@ -1572,7 +1552,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final label = widget.showLeavingSoonLabel
         ? leavingSoonLabel(viewModel.leavingSoon, l10n)
         : null;
-    final requestLabel = _requestStateLabel(l10n);
+    final requestLabel = widget.showLeavingSoonLabel
+        ? leavingSoonRequestLabel(context, viewModel.leavingSoon)
+        : null;
     if (label == null && requestLabel == null) return row;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1587,13 +1569,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         ],
         if (requestLabel != null) ...[
           const SizedBox(height: 12),
-          Text(
-            requestLabel,
-            style: TextStyle(
-              color: AppColorScheme.onSurface.withValues(alpha: 0.75),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          requestLabel,
         ],
       ],
     );
@@ -6470,6 +6446,39 @@ Widget? leavingSoonLabel(
     l10n.leavingSoonIn(days),
     style: (style ?? const TextStyle(fontWeight: FontWeight.w600)).copyWith(
       color: color,
+    ),
+  );
+}
+
+/// Where the viewer's own deletion request stands. Null when there is nothing
+/// to tell, or once the day set for a scheduled title has passed.
+Widget? leavingSoonRequestLabel(
+  BuildContext context,
+  LeavingSoonStatus? status, {
+  TextStyle? style,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final deleteAt = status?.requestState?.deleteAt;
+  if (deleteAt != null && !deleteAt.isAfter(DateTime.now())) return null;
+  final text = switch (status?.requestState?.status) {
+    LeavingSoonRequestStatus.pending => l10n.requestDeletionPending,
+    LeavingSoonRequestStatus.scheduled =>
+      deleteAt == null
+          ? l10n.requestDeletionScheduledNoDate
+          : l10n.requestDeletionScheduled(
+              formatMediumDate(
+                deleteAt.toLocal(),
+                locale: Localizations.localeOf(context).toString(),
+              ),
+            ),
+    LeavingSoonRequestStatus.rejected => l10n.requestDeletionRejected,
+    _ => null,
+  };
+  if (text == null) return null;
+  return Text(
+    text,
+    style: (style ?? const TextStyle(fontWeight: FontWeight.w600)).copyWith(
+      color: AppColorScheme.onSurface.withValues(alpha: 0.75),
     ),
   );
 }

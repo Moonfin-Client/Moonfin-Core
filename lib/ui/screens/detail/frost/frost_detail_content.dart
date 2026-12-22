@@ -947,7 +947,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       autoPlay: widget.autoPlay,
       modernStyle: true,
       frosted: true,
-      // The wide layout puts it with the year and runtime instead.
+      // The wide layout puts them with the year and runtime instead.
       showLeavingSoonLabel: phone,
       fullWidthPrimary: phone,
       centerRow: true,
@@ -1630,6 +1630,13 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                   )
                   case final label?)
                 label,
+              ?leavingSoonRequestLabel(
+                context,
+                _vm.leavingSoon,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ],
           ),
           IncompleteRecordingDetailLine(itemId: item.id),
