@@ -1070,7 +1070,7 @@ void main() {
     (PlexItemsApi, List<RequestOptions>) server() {
       final requests = <RequestOptions>[];
       const smart = [
-        {'ratingKey': '1', 'type': 'movie', 'title': 'Alien'},
+        {'ratingKey': '1', 'type': 'movie', 'title': 'Alien', 'viewCount': 1},
         {'ratingKey': '20', 'type': 'show', 'title': 'Andor'},
         {'ratingKey': '30', 'type': 'season', 'title': 'Season 1'},
         {'ratingKey': '2', 'type': 'movie', 'title': 'Zodiac'},
@@ -1232,6 +1232,43 @@ void main() {
           throwsA(isA<DioException>()),
         );
       }
+    });
+
+    test('a filter that matches nothing stays empty', () async {
+      final (api, requests) = server();
+
+      final result = await api.getItems(parentId: '10', years: [1800]);
+
+      expect(result['Items'], isEmpty);
+      expect(paths(requests), ['/library/metadata/10/children']);
+    });
+
+    test('watched ones are left out when asked, before paging', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        filters: ['IsUnplayed'],
+        limit: 2,
+      );
+
+      expect(names(result), ['Andor', 'Season 1']);
+      expect(result['TotalRecordCount'], 3);
+    });
+
+    test('a regular one still sorts after its playable items', () async {
+      final (api, requests) = server();
+      await api.getItems(
+        parentId: '11',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+      requests.clear();
+
+      await api.getItems(parentId: '11', sortBy: 'ProductionYear');
+
+      expect(requests.single.path, '/library/metadata/11/children');
+      expect(requests.single.queryParameters['sort'], 'year');
     });
 
     test('a regular one has playable items too', () async {

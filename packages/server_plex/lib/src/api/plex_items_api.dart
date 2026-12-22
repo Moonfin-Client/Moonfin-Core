@@ -16,9 +16,10 @@ class PlexItemsApi implements ItemsApi {
   /// again.
   (String, List<Map<String, dynamic>>)? _lastFolder;
 
-  /// Collections that were only listed through their own path, asked there
-  /// from then on.
-  final _collections = <String>{};
+  /// Item paths Plex lists nothing under because the item is a collection, so
+  /// the collection is asked right away from then on. The path is kept and not
+  /// the id, since a regular collection's children sort and filter.
+  final _collectionPaths = <String>{};
 
   PlexItemsApi(this._dio, {bool Function()? mayDeleteMedia})
     : _mayDeleteMedia = mayDeleteMedia ?? (() => false);
@@ -310,7 +311,8 @@ class PlexItemsApi implements ItemsApi {
       if (_wantsGuids(fields)) 'includeGuids': 1,
     };
     final paging = _paging(startIndex, limit);
-    var container = _collections.contains(parent)
+    final known = _collectionPaths.contains(path);
+    var container = known
         ? const <String, dynamic>{}
         : await plexContainer(_dio, path, {
             ...query,
@@ -318,17 +320,33 @@ class PlexItemsApi implements ItemsApi {
           });
 
     // Plex lists nothing here for a smart collection, and no leaves for any
-    // collection, so an empty answer is asked again as a collection.
-    if (path.startsWith('/library/metadata/') && _listsNothing(container)) {
+    // collection, so an empty answer is asked again as a collection. That list
+    // takes no filters, so a filtered one stays empty, apart from the unplayed
+    // filter, which is applied below.
+    final unplayed = filters?.contains('IsUnplayed') ?? false;
+    final filtered = query.keys.any(
+      (key) =>
+          key != 'sort' &&
+          key != 'includeGuids' &&
+          !(key == 'unwatched' && query[key] == '1'),
+    );
+    var asCollection = false;
+    if (path.startsWith('/library/metadata/') &&
+        !filtered &&
+        _listsNothing(container)) {
       final leaves = path.endsWith('/allLeaves');
-      final members = await _collectionMembers(parent!, {
-        ...query,
-        if (pagedByPlex && !leaves) ...paging,
+      // Items are dropped below, so the page is cut after.
+      final whole = leaves || unplayed;
+      final guids = {if (_wantsGuids(fields)) 'includeGuids': 1};
+      final members = await _collectionMembers(parent!, known: known, {
+        ...guids,
+        if (pagedByPlex && !whole) ...paging,
       });
       if (members != null) {
+        if (!_listsNothing(members)) _collectionPaths.add(path);
+        asCollection = true;
         container = members;
-        // Members of other types are dropped below, so the page is cut after.
-        if (leaves) pagedByPlex = false;
+        if (whole) pagedByPlex = false;
         // A request for episodes alone gets none from the shows, which tells
         // the media bar's Recently Released to list the shows instead.
         if (leaves &&
@@ -339,7 +357,7 @@ class PlexItemsApi implements ItemsApi {
             'Metadata': await _playableMembers(
               members['Metadata'],
               includeItemTypes,
-              {if (_wantsGuids(fields)) 'includeGuids': 1},
+              guids,
             ),
           };
         }
@@ -347,7 +365,13 @@ class PlexItemsApi implements ItemsApi {
     }
 
     // Children and leaves come back unfiltered, so the type check happens here.
-    final typed = _ofTypes(_items(container['Metadata']), includeItemTypes);
+    var typed = _ofTypes(_items(container['Metadata']), includeItemTypes);
+    if (asCollection && unplayed) {
+      typed = [
+        for (final item in typed)
+          if ((item['UserData'] as Map?)?['Played'] != true) item,
+      ];
+    }
     final items = minPremiereDate == null
         ? typed
         : [
@@ -376,19 +400,18 @@ class PlexItemsApi implements ItemsApi {
   /// What Plex lists for [id] as a collection, or null when it isn't one.
   Future<Map<String, dynamic>?> _collectionMembers(
     String id,
-    Map<String, dynamic> query,
-  ) async {
+    Map<String, dynamic> query, {
+    required bool known,
+  }) async {
     try {
-      final container = await plexContainer(
+      return await plexContainer(
         _dio,
         '/library/collections/$id/children',
         query,
       );
-      _collections.add(id);
-      return container;
     } on DioException catch (e) {
       // A 404 for a known collection means it was deleted.
-      if (e.response?.statusCode == 404 && !_collections.contains(id)) {
+      if (e.response?.statusCode == 404 && !known) {
         return null;
       }
       rethrow;
