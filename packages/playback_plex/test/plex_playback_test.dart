@@ -141,6 +141,32 @@ void main() {
     expect(result.transcodingReasons, ['App cannot direct play this item.']);
   });
 
+  test('home preview requests HLS and retains the actual Plex session', () async {
+    final api = _FakePlaybackApi(_info(directPlay: false));
+    final result = await PlexMediaStreamResolver(_FakeClient(api))
+        .resolveHomePreview({'Id': '85234'});
+
+    expect(api.request?['EnableDirectPlay'], isFalse);
+    expect(api.request?['EnableDirectStream'], isFalse);
+    expect(api.request?['MaxStreamingBitrate'], 4000000);
+    expect(api.request?['AudioStreamIndex'], isNull);
+    expect(api.request?['SubtitleStreamIndex'], isNull);
+    expect(api.request?['DeviceProfile']['PlexTranscodingProfile'], {
+      'Protocol': 'hls',
+      'Container': 'mpegts',
+      'VideoCodec': 'h264',
+      'AudioCodec': 'aac',
+      'MaxAudioChannels': 2,
+    });
+    final url = Uri.parse(result.streamUrl);
+    expect(url.path, '/video/:/transcode/universal/start.m3u8');
+    expect(url.queryParameters['session'], result.playSessionId);
+    expect(url.queryParameters['X-Plex-Token'], 'tok');
+    expect(result.playMethod, StreamPlayMethod.transcode);
+    await PlexPlaySessionService(_FakeClient(api)).stopTranscoding(result);
+    expect(api.stoppedSession, result.playSessionId);
+  });
+
   test('the session reports carry the runtime Plex needs', () async {
     final api = _FakePlaybackApi(_info(directPlay: false));
     final service = PlexPlaySessionService(_FakeClient(api));

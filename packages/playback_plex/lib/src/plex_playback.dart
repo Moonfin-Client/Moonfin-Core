@@ -6,6 +6,26 @@ class PlexMediaStreamResolver implements MediaStreamResolver {
 
   PlexMediaStreamResolver(this._client);
 
+  /// Home previews need a small, broadly compatible stream, not the main
+  /// player's full-quality playback profile. Keep stream selection unchanged
+  /// so browsing a title does not alter the viewer's audio/subtitle choices.
+  Future<StreamResolutionResult> resolveHomePreview(dynamic mediaItem) =>
+      resolve(
+        mediaItem,
+        deviceProfile: const {
+          'PlexTranscodingProfile': {
+            'Protocol': 'hls',
+            'Container': 'mpegts',
+            'VideoCodec': 'h264',
+            'AudioCodec': 'aac',
+            'MaxAudioChannels': 2,
+          },
+        },
+        maxStreamingBitrate: 4000000,
+        enableDirectPlay: false,
+        enableDirectStream: false,
+      );
+
   @override
   Future<StreamResolutionResult> resolve(
     dynamic mediaItem, {

@@ -18,6 +18,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:playback_plex/playback_plex.dart';
 import 'package:server_core/server_core.dart' hide ImageType;
 import 'package:window_manager/window_manager.dart';
 
@@ -2034,8 +2035,30 @@ class HomeRowListState extends State<HomeRowList>
                 UserPreferences.mediaPreviewTrailer
           ? await _resolvePreviewTrailer(client!, item, playSessionId)
           : await _resolvePreviewClip(client!, item, playSessionId);
-      if (!_isPreviewRequestActive(requestId, null) || source == null) {
+      if (!_isPreviewRequestActive(requestId, null)) {
+        // Plex creates its own session during resolution. A focus change may
+        // have canceled this preview while the request was in flight.
+        if (client != null && client.serverType == ServerType.plex &&
+            source?.encodingSessionId != null) {
+          unawaited(
+            client.playbackApi
+                .stopActiveEncodings(
+                  deviceId: client.deviceInfo.id,
+                  playSessionId: source!.encodingSessionId,
+                )
+                .catchError((_) {}),
+          );
+        }
         return;
+      }
+      if (source == null) {
+        _finishSharedPreview();
+        return;
+      }
+      if (source.encodingSessionId != null) {
+        // Use the actual server session, not the provisional UI session.
+        _previewEncodingClient = client;
+        _previewPlaySessionId = source.encodingSessionId;
       }
       final previewUri = Uri.tryParse(source.url);
       if (previewUri == null ||
@@ -2045,12 +2068,6 @@ class HomeRowListState extends State<HomeRowList>
         return;
       }
       final previewUrl = source.url;
-      if (!source.youTube) {
-        // Remembered so every finish path can tell the server to stop this
-        // transcode instead of leaving the job to the idle reaper.
-        _previewEncodingClient = client;
-        _previewPlaySessionId = playSessionId;
-      }
 
       final previewAudioEnabled = widget.prefs.get(
         UserPreferences.previewAudioEnabled,
@@ -2084,13 +2101,18 @@ class HomeRowListState extends State<HomeRowList>
         }
 
         await _media3PreviewBackend
-            .play(<String, dynamic>{
-              'url': previewUrl,
-              'mediaType': 'video',
-              'preview': true,
-              if (source.youTube)
-                'headers': YouTubeStreamResolver.youtubeHeaders,
-            })
+            .play(
+              <String, dynamic>{
+                'url': previewUrl,
+                'mediaType': 'video',
+                'preview': true,
+                if (source.youTube)
+                  'headers': YouTubeStreamResolver.youtubeHeaders,
+              },
+              startPosition: client?.serverType == ServerType.plex
+                  ? source.start
+                  : Duration.zero,
+            )
             .timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           await _media3PreviewBackend.stop();
@@ -2140,7 +2162,16 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
         await applyMpvClientCertificate(player, previewUrl);
-        await player.open(media).timeout(_previewOpenTimeout);
+        // Plex's HLS URL starts at the beginning, where Jellyfin's carries
+        // StartTimeTicks. The start goes in with the file because open returns
+        // before mpv has loaded it, and a seek sent that early is dropped.
+        final startInPlayer =
+            client?.serverType == ServerType.plex &&
+            !source.youTube &&
+            source.start > Duration.zero;
+        await player
+            .open(startInPlayer ? media.copyWith(start: source.start) : media)
+            .timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           await player.stop();
           return;
@@ -2163,16 +2194,16 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
 
-        // mpv reports a YouTube stream as playing a few seconds before any of
-        // it arrives, so the card waits for it to move rather than go black.
-        if (source.youTube) {
+        // Keep the artwork until playback advances, rather than revealing a
+        // black video surface if YouTube or a Plex preview cannot start.
+        if (source.youTube || client?.serverType == ServerType.plex) {
           final started = await player.stream.position
-              .firstWhere((position) => position > Duration.zero)
+              .firstWhere((position) => position > source.start)
               .timeout(_previewOpenTimeout)
               .then((_) => true, onError: (_) => false);
           if (!_isPreviewRequestActive(requestId, previewKey)) return;
           if (!started) {
-            _logPreview('trailer never started');
+            _logPreview('preview never started');
             _finishSharedPreview();
             return;
           }
@@ -2286,8 +2317,12 @@ class HomeRowListState extends State<HomeRowList>
     if (target == null) return null;
     final seekPosition = _previewSeekPosition(target);
     final protocol = target.mediaSources.firstOrNull?['Protocol'];
+    if (client.serverType == ServerType.plex) {
+      return _resolvePlexPreview(client, target, seekPosition, trailer: false);
+    }
     return (
       url: _buildPreviewUrl(client, target, seekPosition, playSessionId),
+      encodingSessionId: playSessionId,
       start: seekPosition,
       youTube: false,
       trailer: false,
@@ -2319,8 +2354,17 @@ class HomeRowListState extends State<HomeRowList>
           serverId: item.serverId,
           rawData: local,
         );
+        if (client.serverType == ServerType.plex) {
+          return await _resolvePlexPreview(
+            client,
+            trailer,
+            Duration.zero,
+            trailer: true,
+          );
+        }
         return (
           url: _buildPreviewUrl(client, trailer, Duration.zero, playSessionId),
+          encodingSessionId: playSessionId,
           start: Duration.zero,
           youTube: false,
           trailer: true,
@@ -2343,6 +2387,26 @@ class HomeRowListState extends State<HomeRowList>
       if (source != null) return source;
     }
     return null;
+  }
+
+  /// Plex previews must use the Plex playback API, not /Videos/{id}/stream.
+  Future<_PreviewSource> _resolvePlexPreview(
+    MediaServerClient client,
+    AggregatedItem item,
+    Duration start, {
+    required bool trailer,
+  }) async {
+    final resolution = await PlexMediaStreamResolver(client)
+        .resolveHomePreview(item);
+    return (
+      url: resolution.streamUrl,
+      encodingSessionId: resolution.playSessionId,
+      start: start,
+      youTube: false,
+      trailer: trailer,
+      audioLanguage: null,
+      label: 'Plex ${trailer ? 'trailer' : 'clip'} ${item.id}',
+    );
   }
 
   /// An outside title's trailer, as Moonbase finds it on TMDB.
@@ -2368,6 +2432,7 @@ class HomeRowListState extends State<HomeRowList>
     if (stream == null) return null;
     return (
       url: stream.url,
+      encodingSessionId: null,
       start: Duration.zero,
       youTube: true,
       trailer: true,
@@ -7925,6 +7990,7 @@ class _PreviewCardShell extends StatelessWidget {
 /// trailer of either kind plays to its end where a clip stops at 30 seconds.
 typedef _PreviewSource = ({
   String url,
+  String? encodingSessionId,
   Duration start,
   bool youTube,
   bool trailer,
