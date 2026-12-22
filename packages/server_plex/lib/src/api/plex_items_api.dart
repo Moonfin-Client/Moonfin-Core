@@ -311,7 +311,14 @@ class PlexItemsApi implements ItemsApi {
       if (_wantsGuids(fields)) 'includeGuids': 1,
     };
     final paging = _paging(startIndex, limit);
-    final known = _collectionPaths.contains(path);
+    final filtered = query.keys.any(
+      (key) =>
+          key != 'sort' &&
+          key != 'includeGuids' &&
+          !(key == 'unwatched' && query[key] == '1'),
+    );
+    // A filtered request always asks Plex, which also tells of a deleted one.
+    final known = !filtered && _collectionPaths.contains(path);
     var container = known
         ? const <String, dynamic>{}
         : await plexContainer(_dio, path, {
@@ -324,12 +331,6 @@ class PlexItemsApi implements ItemsApi {
     // takes no filters, so a filtered one stays empty, apart from the unplayed
     // filter, which is applied below.
     final unplayed = filters?.contains('IsUnplayed') ?? false;
-    final filtered = query.keys.any(
-      (key) =>
-          key != 'sort' &&
-          key != 'includeGuids' &&
-          !(key == 'unwatched' && query[key] == '1'),
-    );
     var asCollection = false;
     if (path.startsWith('/library/metadata/') &&
         !filtered &&

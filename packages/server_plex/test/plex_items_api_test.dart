@@ -1155,6 +1155,16 @@ void main() {
       ]);
     });
 
+    test('a filtered read of a known one still asks Plex', () async {
+      final (api, requests) = server();
+
+      await api.getItems(parentId: '10');
+      requests.clear();
+      final played = await api.getItems(parentId: '10', filters: ['IsPlayed']);
+      expect(names(played), isEmpty);
+      expect(paths(requests), ['/library/metadata/10/children']);
+    });
+
     test('a regular one takes one request, past its end too', () async {
       final (api, requests) = server();
 
