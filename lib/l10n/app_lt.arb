@@ -13643,5 +13643,9 @@
     "marqueeNowShowing": "Dabar rodoma",
     "@marqueeNowShowing": {
         "description": "Small spaced-out label over the title on the Marquee details page, like a cinema sign"
+    },
+    "marqueeComingSoon": "Greitai pasirodys",
+    "@marqueeComingSoon": {
+        "description": "Kicker over a title on the Marquee details page when it is not out yet"
     }
 }
