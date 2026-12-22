@@ -226,7 +226,6 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
 
   void _onScroll() {
     if (!mounted) return;
-    if (PlatformDetection.isTV) return;
 
     // hide navbar if applicable
     final scrolledDown = _scrollController.offset > 24.0;
