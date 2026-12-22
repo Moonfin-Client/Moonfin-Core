@@ -130,6 +130,61 @@ void main() {
     expect(calls, ['pause', 'play']);
   });
 
+  test('only an accepted Media3 preview can change the player', () async {
+    final prefs = await testPrefs();
+    final calls = <MethodCall>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const control = MethodChannel('moonfin/media3_video_control');
+    const events = MethodChannel('moonfin/media3_video_events');
+    var allowPreview = false;
+    messenger.setMockMethodCallHandler(control, (call) async {
+      calls.add(call);
+      if (call.method == 'setSource' &&
+          (call.arguments as Map)['preview'] == true) {
+        return allowPreview;
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    final backend = Media3PlayerBackend(prefs);
+    addTearDown(() {
+      backend.dispose();
+      prefs.dispose();
+      messenger.setMockMethodCallHandler(control, null);
+      messenger.setMockMethodCallHandler(events, null);
+    });
+
+    const trailer = {'url': 'https://server/preview', 'preview': true};
+    // Android Auto can own the audio host before Dart opens anything.
+    await backend.play(trailer);
+    expect(calls.map((call) => call.method), isNot(contains('play')));
+    expect(calls.map((call) => call.method), isNot(contains('setVolume')));
+
+    await backend.setVolume(65);
+    await backend.play({
+      'url': 'https://server/movie',
+      'initialPlaybackSpeed': 2.0,
+      'autoPlay': false,
+    }, startPosition: const Duration(minutes: 4));
+    calls.clear();
+    await backend.play(trailer);
+    expect(backend.position, const Duration(minutes: 4));
+    expect(backend.playbackSpeed, 2.0);
+    expect(calls.map((call) => call.method), isNot(contains('play')));
+
+    // The native view can go away without a Dart stop.
+    allowPreview = true;
+    calls.clear();
+    await backend.play(trailer);
+    final source = calls.singleWhere((call) => call.method == 'setSource');
+    expect((source.arguments as Map)['speed'], 1.0);
+    await backend.release(previewOnly: true);
+    await backend.play('https://server/next');
+    final volume = calls.lastWhere((call) => call.method == 'setVolume');
+    expect((volume.arguments as Map)['volume'], 65);
+  });
+
   for (final previewFirst in [false, true]) {
     test(
       'Media3 keeps the main load when preview starts ${previewFirst ? "first" : "last"}',
