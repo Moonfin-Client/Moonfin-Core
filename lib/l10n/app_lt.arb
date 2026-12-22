@@ -13721,5 +13721,9 @@
     "notificationHistory": "Pranešimų istorija",
     "@notificationHistory": {
         "description": "Title of the screen listing past notifications"
+    },
+    "seerrTestNotification": "Siųsti bandomąjį pranešimą",
+    "@seerrTestNotification": {
+        "description": "Title for the button that sends a test notification from the server"
     }
 }
