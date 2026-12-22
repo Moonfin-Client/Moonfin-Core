@@ -66,6 +66,7 @@ class _FakeEngineApi implements EngineApi {
   int audioDelayUs = 0;
   int audioChannels = -1;
   Set<CodedSound> passthrough = const {};
+  bool? nightMode;
   bool passesThrough = false;
   PictureArea? crop;
   CheckedPicture checked = (
@@ -170,6 +171,9 @@ class _FakeEngineApi implements EngineApi {
   @override
   void setPassthrough(int media, Set<CodedSound> codecs) =>
       passthrough = codecs;
+
+  @override
+  void setNightMode(int media, bool on) => nightMode = on;
 
   @override
   bool passingThrough(int media) => passesThrough;
@@ -1394,6 +1398,17 @@ void main() {
     await prefs.set(UserPreferences.downmixToStereo, true);
     await backend.play({'url': '/media/pulse.mp4'});
     expect(api.audioChannels, 2);
+  });
+
+  test('the night mode setting reaches the engine', () async {
+    final prefs = await testPrefs();
+    final backend = await makeBackend(controller, prefs: prefs);
+    addTearDown(backend.dispose);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.nightMode, isFalse);
+    await prefs.set(UserPreferences.audioNightMode, true);
+    await backend.play({'url': '/media/pulse.mp4'});
+    expect(api.nightMode, isTrue);
   });
 
   test('playback speed mirrors the engine rate reset', () async {

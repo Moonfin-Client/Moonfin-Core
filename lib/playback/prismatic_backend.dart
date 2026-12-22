@@ -534,6 +534,7 @@ class PrismaticBackend
           ? 2
           : _prefs.get(UserPreferences.maxAudioChannels),
     );
+    engine.setNightMode(_prefs.get(UserPreferences.audioNightMode));
     engine.setPassthrough(_passthrough);
     _writeSubtitleStyles(engine);
     await setSecondarySubtitle(
