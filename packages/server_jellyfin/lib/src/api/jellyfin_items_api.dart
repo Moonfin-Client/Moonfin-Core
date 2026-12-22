@@ -191,7 +191,10 @@ class JellyfinItemsApi
     );
     final items = (response.data as Map<String, dynamic>)['Items'] as List?;
     final item = items?.firstOrNull as Map<String, dynamic>?;
-    return item?['Trickplay'] as Map<String, dynamic>?;
+    // Jellyfin lists every version's previews. Another version's sheets don't
+    // exist for this file, so only its own entry counts.
+    final previews = (item?['Trickplay'] as Map?)?[mediaSourceId];
+    return previews == null ? null : {mediaSourceId: previews};
   }
 
   @override

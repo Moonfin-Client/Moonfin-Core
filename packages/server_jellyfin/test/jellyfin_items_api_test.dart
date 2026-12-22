@@ -409,6 +409,9 @@ void main() {
       'source-1': {
         '320': {'Width': 320, 'Height': 180},
       },
+      'source-2': {
+        '320': {'Width': 320, 'Height': 134},
+      },
     };
     final dio = Dio()
       ..interceptors.add(
@@ -427,16 +430,22 @@ void main() {
         }),
       );
 
-    final manifest = await JellyfinItemsApi(
-      dio,
-      () => 'user-1',
-    ).getTrickplayManifest('movie-1', mediaSourceId: 'source-1');
+    final api = JellyfinItemsApi(dio, () => 'user-1');
+    final manifest = await api.getTrickplayManifest(
+      'movie-1',
+      mediaSourceId: 'source-1',
+    );
 
     expect(request?.path, '/Items');
     expect(request?.queryParameters['UserId'], 'user-1');
     expect(request?.queryParameters['Ids'], 'movie-1');
     expect(request?.queryParameters['Fields'], 'Trickplay');
-    expect(manifest, trickplay);
+    expect(manifest, {'source-1': trickplay['source-1']});
+    // A version without previews doesn't get another version's.
+    expect(
+      await api.getTrickplayManifest('movie-1', mediaSourceId: 'source-3'),
+      isNull,
+    );
   });
 
   test('an item the server no longer lists has no trickplay', () async {
