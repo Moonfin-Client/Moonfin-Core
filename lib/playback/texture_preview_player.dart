@@ -1,0 +1,51 @@
+import 'package:flutter/widgets.dart';
+
+/// Plays a trailer or preview into a Flutter texture, so it sits inside the
+/// app's own layout.
+abstract class TexturePreviewPlayer {
+  int? textureId;
+
+  /// The size the picture is laid out at.
+  Size get pictureSize => const Size(1920, 1080);
+
+  /// The picture, or nothing until there is one.
+  Widget buildView({required BoxFit fit}) {
+    final id = textureId;
+    if (id == null) return const SizedBox.shrink();
+    return FittedBox(
+      fit: fit,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox.fromSize(
+        size: pictureSize,
+        child: Texture(textureId: id),
+      ),
+    );
+  }
+
+  Stream<void> get completedStream;
+
+  /// Where playback is, or null from a player that doesn't tell and can't
+  /// [seek].
+  Stream<Duration>? get positionStream => null;
+
+  /// [audioLanguage] picks the soundtrack when the stream carries several.
+  Future<void> open(
+    String url, {
+    Map<String, String>? headers,
+    double volume = 0,
+    Duration startPosition = Duration.zero,
+    String? audioLanguage,
+  });
+
+  Future<void> resume();
+
+  Future<void> pause();
+
+  Future<void> stop();
+
+  Future<void> seek(Duration position) async {}
+
+  Future<void> setVolume(double volume);
+
+  Future<void> dispose();
+}

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -182,41 +183,82 @@ class SponsorBlockSkipSession {
     _activeSegment = null;
   }
 
-  SponsorBlockSkipDecision checkPosition(Duration position) {
-    if (_segments.isEmpty) {
-      _activeSegment = null;
-      return SponsorBlockSkipDecision.none;
-    }
-
+  /// Where to jump to from [position], or null to play on.
+  Duration? checkPosition(Duration position) {
     for (final segment in _segments) {
       if (position >= segment.start && position < segment.end) {
         if (segment.duration < _minSegmentDuration) {
-          return SponsorBlockSkipDecision.none;
+          return null;
         }
 
         if (_activeSegment?.id == segment.id) {
-          return SponsorBlockSkipDecision.none;
+          return null;
         }
 
         _activeSegment = segment;
-        return SponsorBlockSkipDecision(skipTo: segment.end, segment: segment);
+        return segment.end;
       }
     }
 
     _activeSegment = null;
-    return SponsorBlockSkipDecision.none;
+    return null;
   }
 }
 
-class SponsorBlockSkipDecision {
-  final Duration? skipTo;
-  final SponsorBlockSegment? segment;
+/// Jumps over the parts SponsorBlock lists for a trailer while it plays.
+class SponsorBlockSkipper {
+  SponsorBlockSkipper({SponsorBlockService? service})
+    : _service = service ?? SponsorBlockService();
 
-  const SponsorBlockSkipDecision({this.skipTo, this.segment});
+  final SponsorBlockService _service;
+  final _session = SponsorBlockSkipSession();
+  StreamSubscription<Duration>? _positionSub;
+  bool _seeking = false;
 
-  static const none = SponsorBlockSkipDecision();
+  /// Follows [positions] through [videoId] and jumps with [seek]. The trailer
+  /// followed before is dropped, even when there is nothing to follow now.
+  Future<void> start(
+    String? videoId,
+    Stream<Duration>? positions,
+    Future<void> Function(Duration position) seek,
+  ) async {
+    stop();
+    if (videoId == null || videoId.isEmpty || positions == null) return;
+    final sub = _positionSub = positions.listen(
+      (position) => _onPosition(position, seek),
+    );
+    final segments = await _service.fetchSegments(
+      videoId,
+      categories: sponsorBlockDefaultCategories,
+    );
+    if (identical(sub, _positionSub)) _session.setSegments(segments);
+  }
 
-  bool get shouldSkip => skipTo != null;
+  void stop() {
+    _positionSub?.cancel();
+    _positionSub = null;
+    _seeking = false;
+    _session.clear();
+  }
+
+  Future<void> _onPosition(
+    Duration position,
+    Future<void> Function(Duration position) seek,
+  ) async {
+    if (_seeking) return;
+    final skipTo = _session.checkPosition(position);
+    if (skipTo == null ||
+        skipTo <= position + const Duration(milliseconds: 500)) {
+      return;
+    }
+    _seeking = true;
+    try {
+      await seek(skipTo);
+    } catch (_) {
+    } finally {
+      _seeking = false;
+    }
+  }
 }
 
 class _CacheEntry {

@@ -9,15 +9,21 @@ import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'appletv_preview_player.dart';
 import 'prismatic_backend.dart';
+import 'texture_preview_player.dart';
 
-/// Whether previews and trailers play on the Prismatic Engine, which they do on
-/// Apple devices once the viewer picked it.
+/// Whether previews and trailers play on the Prismatic Engine, which they do
+/// once the viewer picked it, on systems where it can show more than one video.
 bool enginePlaysPreviews(UserPreferences prefs) =>
-    PlatformDetection.useApplePreviewPlayer && PrismaticBackend.pickedIn(prefs);
+    (PlatformDetection.useApplePreviewPlayer || PlatformDetection.isWindows) &&
+    PrismaticBackend.pickedIn(prefs);
 
-/// The player for a preview or trailer on Apple devices. On the engine a
-/// YouTube video plays in a variant no taller than [maxHeight].
-AppleTvPreviewPlayer createApplePreviewPlayer(
+/// Whether previews and trailers play in a [TexturePreviewPlayer].
+bool usesTexturePreviewPlayer(UserPreferences prefs) =>
+    PlatformDetection.useApplePreviewPlayer || enginePlaysPreviews(prefs);
+
+/// The player for a preview or trailer where [usesTexturePreviewPlayer]. On the
+/// engine a YouTube video plays in a variant no taller than [maxHeight].
+TexturePreviewPlayer createTexturePreviewPlayer(
   UserPreferences prefs, {
   int maxHeight = 1080,
 }) => enginePlaysPreviews(prefs)
@@ -25,14 +31,14 @@ AppleTvPreviewPlayer createApplePreviewPlayer(
     : AppleTvPreviewPlayer();
 
 /// Plays previews on the Prismatic Engine, each in a texture of its own.
-class PrismaticPreviewPlayer extends AppleTvPreviewPlayer {
+class PrismaticPreviewPlayer extends TexturePreviewPlayer {
   PrismaticPreviewPlayer(
     this._prefs, {
     this.maxHeight = 1080,
     PrismaticController? engine,
   }) : _engine = PrismaticBackend.loadEngine(engine) {
     // iOS and tvOS leave the engine playing behind other apps.
-    if (!PlatformDetection.isMacOS) {
+    if (!PlatformDetection.isDesktop) {
       _lifecycle = AppLifecycleListener(
         onHide: () => _hold(true),
         onShow: () => _hold(false),
@@ -58,6 +64,18 @@ class PrismaticPreviewPlayer extends AppleTvPreviewPlayer {
   @override
   Size get pictureSize => _pictureSize;
 
+  Duration get position => _engine.position;
+
+  Duration get duration => _engine.duration;
+
+  bool get isPlaying => _playing;
+
+  @override
+  Stream<Duration> get positionStream => Stream.periodic(
+    const Duration(milliseconds: 250),
+    (_) => _engine.position,
+  );
+
   /// A trailer that breaks off counts as over, so whoever waits for its end
   /// moves on.
   @override
@@ -74,7 +92,6 @@ class PrismaticPreviewPlayer extends AppleTvPreviewPlayer {
     String url, {
     Map<String, String>? headers,
     double volume = 0,
-    bool live = false,
     Duration startPosition = Duration.zero,
     String? audioLanguage,
   }) {
@@ -180,6 +197,18 @@ class PrismaticPreviewPlayer extends AppleTvPreviewPlayer {
     _engine.stop();
   }
 
+  @override
+  Future<void> seek(Duration position) async {
+    if (_engine.isOpen) _engine.seek(position);
+  }
+
+  /// Shows the subtitle file at [url] over the video that is open.
+  void showSubtitles(String url, Map<String, String> headers) {
+    if (_engine.isOpen) {
+      _engine.openSubtitle(PrismaticBackend.remoteSource(url, headers));
+    }
+  }
+
   /// A silent preview has no sound output, since opening one stops what other
   /// apps play on a phone.
   @override
@@ -202,6 +231,5 @@ class PrismaticPreviewPlayer extends AppleTvPreviewPlayer {
     _engine.dispose();
     final texture = _texture;
     if (texture != null) _spareTextures.add(texture);
-    await super.dispose();
   }
 }

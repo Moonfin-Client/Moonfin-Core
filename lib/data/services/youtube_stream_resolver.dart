@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:media_kit/media_kit.dart';
 
+import '../../util/language_matching.dart';
+
 class YouTubeStream {
   final String url;
 
@@ -324,21 +326,63 @@ class YouTubeStreamResolver {
   }) async {
     if (!url.contains('/hls_variant/')) return null;
     try {
-      final response = await _dio
-          .get<String>(
-            url,
-            options: Options(
-              headers: youtubeHeaders,
-              responseType: ResponseType.plain,
-            ),
-          )
-          .timeout(_requestTimeout);
       return pickVariant(
-        response.data ?? '',
+        await _readPlaylist(url),
         Uri.parse(url),
         maxHeight: maxHeight,
         audioLanguage: audioLanguage,
       );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String> _readPlaylist(String url) async {
+    final response = await _dio
+        .get<String>(
+          url,
+          options: Options(
+            headers: youtubeHeaders,
+            responseType: ResponseType.plain,
+          ),
+        )
+        .timeout(_requestTimeout);
+    return response.data ?? '';
+  }
+
+  /// The WebVTT file with the captions of the YouTube master at [url], in
+  /// [language] when there are some and else in the first one listed. Null when
+  /// it has none.
+  static Future<String?> captionsAddress(String url, {String? language}) async {
+    if (!url.contains('/hls_variant/')) return null;
+    final wanted = normalizeLanguage(language);
+    try {
+      final tracks = (await _readPlaylist(url))
+          .split('\n')
+          .where((line) => line.startsWith('#EXT-X-MEDIA:'))
+          .map(_hlsAttributes)
+          .where((track) => track['TYPE'] == 'SUBTITLES' && track['URI'] != null);
+      final track =
+          tracks
+              .where(
+                (track) => languageMatchesPreferred(
+                  track['LANGUAGE'],
+                  wanted,
+                  toIso3Language(wanted),
+                ),
+              )
+              .firstOrNull ??
+          tracks.firstOrNull;
+      if (track == null) return null;
+      final list = Uri.parse(url).resolve(track['URI']!);
+      // shortcut: only the first file of the list, which YouTube cuts at ten
+      // minutes. Join them all if trailers get that long.
+      final file = (await _readPlaylist('$list'))
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty && !line.startsWith('#'))
+          .firstOrNull;
+      return file == null ? null : '${list.resolve(file)}';
     } catch (_) {
       return null;
     }

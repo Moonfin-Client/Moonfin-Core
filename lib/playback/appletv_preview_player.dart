@@ -5,12 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
 import '../data/services/log_service.dart';
+import 'texture_preview_player.dart';
 
 /// Inline preview player for Apple TV backed by a native AVPlayer rendering
 /// into a Flutter texture, so previews composite inside the Flutter UI
 /// (media bar trailers, episode focus previews) without presenting the
 /// full-screen native player.
-class AppleTvPreviewPlayer {
+class AppleTvPreviewPlayer extends TexturePreviewPlayer {
   AppleTvPreviewPlayer() : _playerId = _nextPlayerId++;
 
   static const _control = MethodChannel('moonfin/appletv_preview');
@@ -20,7 +21,6 @@ class AppleTvPreviewPlayer {
   static int _nextPlayerId = 1;
 
   final int _playerId;
-  int? textureId;
   final ValueNotifier<int?> textureIdListenable = ValueNotifier<int?>(null);
   bool _disposed = false;
 
@@ -43,23 +43,7 @@ class AppleTvPreviewPlayer {
     });
   }
 
-  /// The size the picture is laid out at.
-  Size get pictureSize => const Size(1920, 1080);
-
-  /// The picture, or nothing until there is one.
-  Widget buildView({required BoxFit fit}) {
-    final id = textureId;
-    if (id == null) return const SizedBox.shrink();
-    return FittedBox(
-      fit: fit,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox.fromSize(
-        size: pictureSize,
-        child: Texture(textureId: id),
-      ),
-    );
-  }
-
+  @override
   Stream<void> get completedStream => _eventStream
       .where(
         (e) => e['playerId'] == _playerId && e['event'] == 'completed',
@@ -70,7 +54,7 @@ class AppleTvPreviewPlayer {
       .where((e) => e['playerId'] == _playerId && e['event'] == 'error')
       .map((_) {});
 
-  /// [audioLanguage] picks the soundtrack when the stream carries several.
+  @override
   Future<void> open(
     String url, {
     Map<String, String>? headers,
@@ -100,12 +84,16 @@ class AppleTvPreviewPlayer {
     }
   }
 
+  @override
   Future<void> resume() => _invoke('resume');
 
+  @override
   Future<void> pause() => _invoke('pause');
 
+  @override
   Future<void> stop() => _invoke('stop');
 
+  @override
   Future<void> setVolume(double volume) async {
     if (_disposed) return;
     try {
@@ -116,6 +104,7 @@ class AppleTvPreviewPlayer {
     } catch (_) {}
   }
 
+  @override
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;

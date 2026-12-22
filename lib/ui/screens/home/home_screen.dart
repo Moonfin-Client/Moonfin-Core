@@ -40,12 +40,12 @@ import '../../../data/services/connectivity_service.dart';
 import '../../../data/services/log_service.dart';
 import '../../../data/utils/media_type_badges.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../playback/appletv_preview_player.dart';
 import '../../../playback/inline_preview_engine.dart';
 import '../../../playback/media3_player_backend.dart';
 import '../../../playback/mpv_client_certificate.dart';
 import '../../../playback/mpv_player_registry.dart';
 import '../../../playback/prismatic_preview_player.dart';
+import '../../../playback/texture_preview_player.dart';
 import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
@@ -870,8 +870,8 @@ class HomeRowListState extends State<HomeRowList>
   StreamSubscription<bool>? _mainPlaybackSub;
   Player? _previewPlayer;
   VideoController? _previewController;
-  AppleTvPreviewPlayer? _appleTvPreviewPlayer;
-  StreamSubscription<void>? _appleTvPreviewCompletedSub;
+  TexturePreviewPlayer? _texturePreviewPlayer;
+  StreamSubscription<void>? _texturePreviewCompletedSub;
   StreamSubscription<bool>? _previewCompletedSub;
   String? _endedPreviewKey;
   MediaServerClient? _previewEncodingClient;
@@ -879,7 +879,7 @@ class HomeRowListState extends State<HomeRowList>
   int _previewRequestId = 0;
   bool _mainPlaybackActive = false;
   bool _previewUsingMedia3 = false;
-  bool _previewUsingAppleTv = false;
+  bool _previewUsingTexture = false;
   final ValueNotifier<double> _scrollOffsetNotifier = ValueNotifier<double>(0);
 
   /// Everything [_buildShiftedRow] reads that changes with no row rebuilt.
@@ -1930,17 +1930,17 @@ class HomeRowListState extends State<HomeRowList>
       unawaited(_media3PreviewBackend!.release(previewOnly: true));
       _media3PreviewBackend.resetVolumeState();
     }
-    Future<void>? appleTvReleased;
-    if (_previewUsingAppleTv) {
-      _previewUsingAppleTv = false;
-      appleTvReleased = _releaseAppleTvPreviewPlayer();
+    Future<void>? textureReleased;
+    if (_previewUsingTexture) {
+      _previewUsingTexture = false;
+      textureReleased = _releaseTexturePreviewPlayer();
     }
     if (releaseResources || kIsWeb) {
       _previewCompletedSub?.cancel();
       _previewCompletedSub = null;
       _disposePreviewPlayer();
       _previewController = null;
-      unawaited(_releaseAppleTvPreviewPlayer());
+      unawaited(_releaseTexturePreviewPlayer());
     }
 
     if (_activePreviewKey != null || _previewReady || _pendingPreviewKey != null) {
@@ -1948,18 +1948,18 @@ class HomeRowListState extends State<HomeRowList>
       _previewReady = false;
       _pendingPreviewKey = null;
     }
-    _stopPreviewEncoding(after: appleTvReleased);
+    _stopPreviewEncoding(after: textureReleased);
     _themeMusicService.setExternalAudioActive(false);
   }
 
   /// Disposes the player instead of stopping it. A stopped player keeps its
   /// stream loaded and rewinds to the start, and the requests that follow
   /// make the server start the transcode again right after it was told to stop.
-  Future<void> _releaseAppleTvPreviewPlayer() {
-    _appleTvPreviewCompletedSub?.cancel();
-    _appleTvPreviewCompletedSub = null;
-    final player = _appleTvPreviewPlayer;
-    _appleTvPreviewPlayer = null;
+  Future<void> _releaseTexturePreviewPlayer() {
+    _texturePreviewCompletedSub?.cancel();
+    _texturePreviewCompletedSub = null;
+    final player = _texturePreviewPlayer;
+    _texturePreviewPlayer = null;
     return player?.dispose() ?? Future<void>.value();
   }
 
@@ -2014,9 +2014,9 @@ class HomeRowListState extends State<HomeRowList>
       await _media3PreviewBackend!.stop();
       _previewUsingMedia3 = false;
     }
-    if (_previewUsingAppleTv) {
-      await _releaseAppleTvPreviewPlayer();
-      _previewUsingAppleTv = false;
+    if (_previewUsingTexture) {
+      await _releaseTexturePreviewPlayer();
+      _previewUsingTexture = false;
     }
     _stopPreviewEncoding();
     _themeMusicService.setExternalAudioActive(true);
@@ -2099,10 +2099,10 @@ class HomeRowListState extends State<HomeRowList>
           await _media3PreviewBackend.stop();
           return;
         }
-      } else if (PlatformDetection.useApplePreviewPlayer) {
+      } else if (usesTexturePreviewPlayer(widget.prefs)) {
         _previewUsingMedia3 = false;
-        _previewUsingAppleTv = true;
-        final player = _ensureAppleTvSharedPreviewPlayer();
+        _previewUsingTexture = true;
+        final player = _ensureTexturePreviewPlayer();
         await player
             .open(
               previewUrl,
@@ -2210,16 +2210,16 @@ class HomeRowListState extends State<HomeRowList>
     );
   }
 
-  AppleTvPreviewPlayer _ensureAppleTvSharedPreviewPlayer() {
-    final existing = _appleTvPreviewPlayer;
+  TexturePreviewPlayer _ensureTexturePreviewPlayer() {
+    final existing = _texturePreviewPlayer;
     if (existing != null) {
       return existing;
     }
     // Cards are small, so a YouTube trailer gets a 720p variant.
-    final player = createApplePreviewPlayer(widget.prefs, maxHeight: 720);
-    _appleTvPreviewPlayer = player;
-    _appleTvPreviewCompletedSub = player.completedStream.listen((_) {
-      if (_previewUsingAppleTv) {
+    final player = createTexturePreviewPlayer(widget.prefs, maxHeight: 720);
+    _texturePreviewPlayer = player;
+    _texturePreviewCompletedSub = player.completedStream.listen((_) {
+      if (_previewUsingTexture) {
         _onPreviewCompleted();
       }
     });
@@ -2488,8 +2488,8 @@ class HomeRowListState extends State<HomeRowList>
     // AVPlayer never reaches readyToPlay on a growing progressive transcode,
     // so the preview stays blank until the open times out. HLS is the form
     // AVFoundation reads natively, so the Apple preview player asks for the
-    // segmented version of the same request.
-    final usesHlsPreview = !kIsWeb && PlatformDetection.useApplePreviewPlayer;
+    // segmented version of the same request, and so does the Prismatic Engine.
+    final usesHlsPreview = usesTexturePreviewPlayer(widget.prefs);
     final streamPath = kIsWeb
         ? 'stream.mp4'
         : usesHlsPreview
@@ -2514,8 +2514,8 @@ class HomeRowListState extends State<HomeRowList>
       if (kIsWeb) 'container': 'mp4',
       if (kIsWeb) 'TranscodingContainer': 'mp4',
       // The server copies this into the segment urls it writes and then refuses
-      // its own segment for carrying it, so every segment fails. The Apple
-      // player seeks to the same offset after it opens instead.
+      // its own segment for carrying it, so every segment fails. The player
+      // seeks to the same offset after it opens instead.
       if (startTicks > 0 && !usesHlsPreview) 'StartTimeTicks': '$startTicks',
       'MediaSourceId': ?mediaSourceId,
       'AudioStreamIndex': ?audioIndex?.toString(),
@@ -6870,8 +6870,8 @@ class HomeRowListState extends State<HomeRowList>
                           showVideo: showPreviewVideo,
                           useMedia3: showPreviewVideo && _previewUsingMedia3,
                           controller: _previewController,
-                          appleTvPlayer: showPreviewVideo && _previewUsingAppleTv
-                              ? _appleTvPreviewPlayer
+                          texturePlayer: showPreviewVideo && _previewUsingTexture
+                              ? _texturePreviewPlayer
                               : null,
                           isFocused: isFocused,
                           focusColor: focusColor,
@@ -7824,7 +7824,7 @@ class _PreviewCardShell extends StatelessWidget {
   final bool showVideo;
   final bool useMedia3;
   final VideoController? controller;
-  final AppleTvPreviewPlayer? appleTvPlayer;
+  final TexturePreviewPlayer? texturePlayer;
   final bool isFocused;
   final Color focusColor;
 
@@ -7835,7 +7835,7 @@ class _PreviewCardShell extends StatelessWidget {
     required this.showVideo,
     required this.useMedia3,
     required this.controller,
-    this.appleTvPlayer,
+    this.texturePlayer,
     required this.isFocused,
     required this.focusColor,
   });
@@ -7849,8 +7849,8 @@ class _PreviewCardShell extends StatelessWidget {
     final Widget? previewSurface;
     if (useMedia3) {
       previewSurface = const Media3VideoView(fill: Colors.black, role: 'preview');
-    } else if (appleTvPlayer?.textureId != null) {
-      previewSurface = appleTvPlayer!.buildView(fit: BoxFit.cover);
+    } else if (texturePlayer?.textureId != null) {
+      previewSurface = texturePlayer!.buildView(fit: BoxFit.cover);
     } else if (controller != null) {
       previewSurface = Video(
         controller: controller!,

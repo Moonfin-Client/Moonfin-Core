@@ -43,12 +43,12 @@ import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../l10n/app_localizations.dart';
 import '../util/error_message.dart';
-import '../../playback/appletv_preview_player.dart';
 import '../../playback/html_video_backend_profile.dart';
 import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
 import '../../playback/prismatic_backend.dart';
 import '../../playback/prismatic_preview_player.dart';
+import '../../playback/texture_preview_player.dart';
 import '../../playback/silo_plugin_for.dart';
 import 'fullscreen_backdrop_switcher.dart';
 import 'home_row_spacing.dart';
@@ -206,8 +206,7 @@ class _MediaBarState extends State<MediaBar>
   final _playbackManager = GetIt.instance<PlaybackManager>();
   final _audioArbiter = GetIt.instance<PlaybackArbiter>();
   final _screensaverController = GetIt.instance<ScreensaverController>();
-  final _sponsorBlockService = SponsorBlockService();
-  final _sponsorBlockSession = SponsorBlockSkipSession();
+  final _sponsorBlock = SponsorBlockSkipper();
   bool _isHomeRouteActive = true;
   bool _isHomeRouteTopmost = true;
 
@@ -225,12 +224,11 @@ class _MediaBarState extends State<MediaBar>
 
   Player? _trailerPlayer;
   VideoController? _trailerController;
-  AppleTvPreviewPlayer? _appleTvTrailerPlayer;
-  StreamSubscription<void>? _appleTvTrailerCompletedSub;
-  bool _trailerUsingAppleTv = false;
+  TexturePreviewPlayer? _textureTrailerPlayer;
+  StreamSubscription<void>? _textureTrailerCompletedSub;
+  bool _trailerUsingTexture = false;
   StreamSubscription<bool>? _mainPlaybackSub;
   StreamSubscription<bool>? _trailerCompletedSub;
-  StreamSubscription<Duration>? _trailerPositionSub;
   Timer? _trailerRevealTimer;
   Timer? _trailerPrepareTimer;
   Timer? _mainPlaybackInactiveTimer;
@@ -294,8 +292,6 @@ class _MediaBarState extends State<MediaBar>
   String? _pendingWebTrailerUrl;
   bool _embeddedYouTubeAvailable = true;
   int _embedFailuresInARow = 0;
-  bool _sponsorBlockSeekInFlight = false;
-  int _sponsorBlockToken = 0;
   bool _makdFocused = false;
   bool _makdHovered = false;
   int _makdButton = 0;
@@ -411,7 +407,7 @@ class _MediaBarState extends State<MediaBar>
     // and frame pump stay resident. Fine across an ambient handoff, but main
     // playback is about to build its own pipeline, so release the player
     // outright. A new one is created per trailer anyway.
-    if (PlatformDetection.useApplePreviewPlayer &&
+    if (usesTexturePreviewPlayer(widget.prefs) &&
         reason != RevokeReason.ambientHandoff) {
       await _disposeTrailerPlayer();
       return;
@@ -420,7 +416,7 @@ class _MediaBarState extends State<MediaBar>
       await _trailerPlayer?.stop();
     } catch (_) {}
     try {
-      await _appleTvTrailerPlayer?.stop();
+      await _textureTrailerPlayer?.stop();
     } catch (_) {}
   }
 
@@ -770,8 +766,8 @@ class _MediaBarState extends State<MediaBar>
       if (!decodingChanged) {
         _cancelTrailerPreview();
       }
-    } else if (_trailerUsingAppleTv) {
-      unawaited(_appleTvTrailerPlayer?.setVolume(_trailerVolume));
+    } else if (_trailerUsingTexture) {
+      unawaited(_textureTrailerPlayer?.setVolume(_trailerVolume));
     } else if (_trailerPlayer != null) {
       _trailerPlayer?.setVolume(_trailerVolume);
     }
@@ -1031,7 +1027,7 @@ class _MediaBarState extends State<MediaBar>
     bool retainYouTubePlayer = false,
   }) {
     final wasTrailerPlaying = _isTrailerPlaying;
-    final wasUsingAppleTv = _trailerUsingAppleTv;
+    final wasUsingTexture = _trailerUsingTexture;
     _trailerRevealTimer?.cancel();
     _trailerPrepareTimer?.cancel();
     _youTubeRevealTimer?.cancel();
@@ -1039,23 +1035,23 @@ class _MediaBarState extends State<MediaBar>
     _trailerResolveId++;
     _trailerRevealArmed = false;
     _isTrailerPlaying = false;
-    _trailerUsingAppleTv = false;
+    _trailerUsingTexture = false;
     // Stop both media-bar-owned players unconditionally: the flags can desync
     // from what is actually playing.
     _trailerPlayer?.stop();
-    unawaited(_appleTvTrailerPlayer?.stop());
+    unawaited(_textureTrailerPlayer?.stop());
     _activeTrailerItemId = null;
     _pendingTrailerItemId = null;
     _pendingYouTubeVideoId = null;
     _pendingWebTrailerUrl = null;
-    _clearSponsorBlockTracking();
+    _sponsorBlock.stop();
     final releaseRetainedYouTube =
         !retainYouTubePlayer && _retainedYouTubeVideoId != null;
     if (_activeYouTubeVideoId != null ||
         _activeWebTrailerUrl != null ||
         releaseRetainedYouTube ||
         _trailerVideoOpacity != 0.0 ||
-        wasUsingAppleTv) {
+        wasUsingTexture) {
       _activeYouTubeVideoId = null;
       _activeWebTrailerUrl = null;
       if (releaseRetainedYouTube) {
@@ -1196,11 +1192,6 @@ class _MediaBarState extends State<MediaBar>
         _activeTrailerItemId = item.itemId;
         _pendingTrailerItemId = null;
         _pendingWebTrailerUrl = streamUrl;
-        if (sponsorBlockVideoId != null && sponsorBlockVideoId.isNotEmpty) {
-          _startSponsorBlockTracking(sponsorBlockVideoId, resolveId);
-        } else {
-          _clearSponsorBlockTracking();
-        }
         await _tryRevealPreparedTrailer(item, resolveId);
       } else if (_pendingTrailerItemId == item.itemId) {
         _pendingTrailerItemId = null;
@@ -1220,9 +1211,9 @@ class _MediaBarState extends State<MediaBar>
         : (localRes?.requestHeaders ?? const <String, String>{});
 
     try {
-      if (PlatformDetection.useApplePreviewPlayer) {
-        _trailerUsingAppleTv = true;
-        final player = _ensureAppleTvTrailerPlayer();
+      if (usesTexturePreviewPlayer(widget.prefs)) {
+        _trailerUsingTexture = true;
+        final player = _ensureTextureTrailerPlayer();
         await player
             .open(
               streamUrl,
@@ -1235,6 +1226,13 @@ class _MediaBarState extends State<MediaBar>
           await player.stop();
           return;
         }
+        unawaited(
+          _sponsorBlock.start(
+            sponsorBlockVideoId,
+            player.positionStream?.where((_) => _isTrailerPlaying),
+            player.seek,
+          ),
+        );
         if (mounted) setState(() {});
       } else {
         final player = _ensureTrailerPlayer();
@@ -1259,6 +1257,13 @@ class _MediaBarState extends State<MediaBar>
           await player.stop();
           return;
         }
+        unawaited(
+          _sponsorBlock.start(
+            sponsorBlockVideoId,
+            player.stream.position.where((_) => _isTrailerPlaying),
+            player.seek,
+          ),
+        );
       }
 
       setState(() {
@@ -1266,12 +1271,6 @@ class _MediaBarState extends State<MediaBar>
         _pendingTrailerItemId = null;
         _trailerVideoOpacity = 0;
       });
-
-      if (sponsorBlockVideoId != null && sponsorBlockVideoId.isNotEmpty) {
-        _startSponsorBlockTracking(sponsorBlockVideoId, resolveId);
-      } else {
-        _clearSponsorBlockTracking();
-      }
 
       await _tryRevealPreparedTrailer(item, resolveId);
     } catch (error, stack) {
@@ -1354,8 +1353,8 @@ class _MediaBarState extends State<MediaBar>
       return;
     }
 
-    if (_trailerUsingAppleTv) {
-      final player = _appleTvTrailerPlayer;
+    if (_trailerUsingTexture) {
+      final player = _textureTrailerPlayer;
       if (player == null) return;
       try {
         await player.setVolume(_trailerVolume);
@@ -1432,12 +1431,12 @@ class _MediaBarState extends State<MediaBar>
     }
   }
 
-  AppleTvPreviewPlayer _ensureAppleTvTrailerPlayer() {
-    final existing = _appleTvTrailerPlayer;
+  TexturePreviewPlayer _ensureTextureTrailerPlayer() {
+    final existing = _textureTrailerPlayer;
     if (existing != null) return existing;
-    final player = createApplePreviewPlayer(widget.prefs);
-    _appleTvTrailerPlayer = player;
-    _appleTvTrailerCompletedSub = player.completedStream.listen(
+    final player = createTexturePreviewPlayer(widget.prefs);
+    _textureTrailerPlayer = player;
+    _textureTrailerCompletedSub = player.completedStream.listen(
       (_) => _onTrailerCompleted(true),
     );
     return player;
@@ -1482,17 +1481,15 @@ class _MediaBarState extends State<MediaBar>
   }
 
   Future<void> _disposeTrailerPlayer() async {
-    _clearSponsorBlockTracking();
+    _sponsorBlock.stop();
     _trailerCompletedSub?.cancel();
     _trailerCompletedSub = null;
-    _appleTvTrailerCompletedSub?.cancel();
-    _appleTvTrailerCompletedSub = null;
-    if (_trailerUsingAppleTv) {
-      _trailerUsingAppleTv = false;
-    }
-    final appleTvPlayer = _appleTvTrailerPlayer;
-    _appleTvTrailerPlayer = null;
-    unawaited(appleTvPlayer?.dispose());
+    _textureTrailerCompletedSub?.cancel();
+    _textureTrailerCompletedSub = null;
+    _trailerUsingTexture = false;
+    final texturePlayer = _textureTrailerPlayer;
+    _textureTrailerPlayer = null;
+    unawaited(texturePlayer?.dispose());
     // Capture and null fields before the await so any code that wakes during
     // the async pause (e.g. a concurrent _loadTrailer call) sees null and
     // creates a fresh player rather than grabbing this half-disposed one.
@@ -1504,66 +1501,6 @@ class _MediaBarState extends State<MediaBar>
     if (player != null) {
       unawaited(MpvPlayerRegistry.instance.dispose(player));
     }
-  }
-
-  void _clearSponsorBlockTracking() {
-    _sponsorBlockToken++;
-    _trailerPositionSub?.cancel();
-    _trailerPositionSub = null;
-    _sponsorBlockSeekInFlight = false;
-    _sponsorBlockSession.clear();
-  }
-
-  void _startSponsorBlockTracking(String videoId, int resolveId) {
-    _clearSponsorBlockTracking();
-    final token = ++_sponsorBlockToken;
-
-    final player = _trailerPlayer;
-    if (player == null) {
-      return;
-    }
-    _trailerPositionSub = player.stream.position.listen((position) {
-      _handleSponsorBlockPosition(position);
-    });
-
-    unawaited(() async {
-      final segments = await _sponsorBlockService.fetchSegments(
-        videoId,
-        categories: sponsorBlockDefaultCategories,
-      );
-      if (!mounted ||
-          resolveId != _trailerResolveId ||
-          token != _sponsorBlockToken) {
-        return;
-      }
-      _sponsorBlockSession.setSegments(segments);
-    }());
-  }
-
-  void _handleSponsorBlockPosition(Duration position) {
-    if (_sponsorBlockSeekInFlight || !_isTrailerPlaying) {
-      return;
-    }
-
-    final decision = _sponsorBlockSession.checkPosition(position);
-    if (!decision.shouldSkip || decision.skipTo == null) {
-      return;
-    }
-
-    final skipTo = decision.skipTo!;
-    if (skipTo <= position + const Duration(milliseconds: 500)) {
-      return;
-    }
-
-    _sponsorBlockSeekInFlight = true;
-    unawaited(() async {
-      try {
-        await _trailerPlayer?.seek(skipTo);
-      } catch (_) {
-      } finally {
-        _sponsorBlockSeekInFlight = false;
-      }
-    }());
   }
 
   void _onTrailerCompleted(bool completed) {
@@ -3448,14 +3385,14 @@ class _MediaBarState extends State<MediaBar>
   List<Widget> _buildVideoOverlays() {
     return [
       if (_trailerController != null ||
-          (_trailerUsingAppleTv && _appleTvTrailerPlayer?.textureId != null))
+          (_trailerUsingTexture && _textureTrailerPlayer?.textureId != null))
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedOpacity(
               opacity: _trailerVideoOpacity,
               duration: const Duration(milliseconds: 800),
-              child: _trailerUsingAppleTv
-                  ? _appleTvTrailerPlayer!.buildView(fit: BoxFit.cover)
+              child: _trailerUsingTexture
+                  ? _textureTrailerPlayer!.buildView(fit: BoxFit.cover)
                   : Video(
                       controller: _trailerController!,
                       wakelock: false,

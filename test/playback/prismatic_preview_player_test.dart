@@ -140,6 +140,33 @@ void main() {
     expect(engine.isPaused, isFalse);
   });
 
+  test('one on a computer plays on while the window is hidden', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    final otherApi = _Engine();
+    final otherEngine = PrismaticController(otherApi);
+    final other = PrismaticPreviewPlayer(await testPrefs(), engine: otherEngine);
+    await show(other, otherApi);
+    await other.resume();
+    final binding = TestWidgetsFlutterBinding.instance;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    expect(otherEngine.isPaused, isFalse);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await other.dispose();
+  });
+
+  test('it tells its position, seeks and takes a subtitle file', () async {
+    await player.seek(const Duration(seconds: 5));
+    player.showSubtitles('https://host/captions', const {});
+    expect(api.subtitleFiles, isEmpty, reason: 'nothing is open');
+    await show(player, api);
+    await player.seek(const Duration(seconds: 5));
+    expect(await player.positionStream.first, const Duration(seconds: 5));
+    player.showSubtitles('https://host/captions', const {});
+    expect(api.subtitleFiles, hasLength(1));
+  });
+
   test('two previews at once have a texture each, and one is used again', () async {
     final prefs = await testPrefs();
     final otherApi = _Engine();
@@ -162,17 +189,19 @@ void main() {
     await next.dispose();
   });
 
-  test('the engine plays previews on Apple devices once it is picked', () async {
+  test('the engine plays previews once it is picked', () async {
     final prefs = await testPrefs();
     expect(enginePlaysPreviews(prefs), isFalse);
-    expect(
-      createApplePreviewPlayer(prefs),
-      isNot(isA<PrismaticPreviewPlayer>()),
-    );
+    expect(usesTexturePreviewPlayer(prefs), isTrue);
+    expect(createTexturePreviewPlayer(prefs), isA<AppleTvPreviewPlayer>());
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    expect(usesTexturePreviewPlayer(prefs), isFalse);
     await prefs.set(
       UserPreferences.playbackEnginePreference,
       PlaybackEnginePreference.prismatic,
     );
+    expect(enginePlaysPreviews(prefs), isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     expect(enginePlaysPreviews(prefs), isTrue);
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     expect(enginePlaysPreviews(prefs), isFalse);

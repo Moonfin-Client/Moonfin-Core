@@ -422,6 +422,46 @@ void main() {
     );
   });
 
+  group('captionsAddress', () {
+    const tracks = '#EXTM3U\n'
+        '#EXT-X-MEDIA:URI="https://cdn/a",TYPE=AUDIO,GROUP-ID="a",LANGUAGE="de"\n'
+        '#EXT-X-MEDIA:URI="https://cdn/en",TYPE=SUBTITLES,GROUP-ID="vtt",LANGUAGE="en"\n'
+        '#EXT-X-MEDIA:URI="https://cdn/de",TYPE=SUBTITLES,GROUP-ID="vtt",LANGUAGE="de"\n';
+
+    Future<String?> find(String master, {String? language}) {
+      YouTubeStreamResolver.setDioForTesting(
+        Dio()
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, handler) => handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: options.path == _hlsUrl
+                      ? master
+                      : '#EXTM3U\n#EXTINF:146,\n${options.path}/captions.vtt\n#EXT-X-ENDLIST\n',
+                ),
+              ),
+            ),
+          ),
+      );
+      return YouTubeStreamResolver.captionsAddress(_hlsUrl, language: language);
+    }
+
+    test('is the file in the asked language, or the first one', () async {
+      expect(await find(tracks, language: 'ger'), 'https://cdn/de/captions.vtt');
+      expect(await find(tracks, language: 'fr'), 'https://cdn/en/captions.vtt');
+      expect(await find(tracks), 'https://cdn/en/captions.vtt');
+    });
+
+    test('is null for a video without captions', () async {
+      expect(await find('#EXTM3U\n'), isNull);
+      expect(
+        await YouTubeStreamResolver.captionsAddress('https://host/a.mp4'),
+        isNull,
+      );
+    });
+  });
+
   test('passes a trailer that isnt on YouTube through untouched', () async {
     final stream = await YouTubeStreamResolver.resolveFromUrl(
       'https://example.com/trailer.mp4',
