@@ -33,19 +33,25 @@ class SeerrRequestAction {
 /// [hasUnrequestedSeasons] says a season is still there for the asking. The
 /// track status only describes what was already requested, so on its own it
 /// hides the button once any request is open, even for a season nobody has
-/// touched. The flag relaxes that one gate and nothing else, since a season
+/// touched. True relaxes that one gate and nothing else, since a season
 /// left to ask for says nothing about whether the show is complete.
+///
+/// False means every season is spoken for, so a series that isn't continuing
+/// has nothing to offer. Null means the server sent no seasons to tell from.
 SeerrRequestAction seerrRequestActionFor(
   SeerrQualityStatus q,
   AppLocalizations l10n, {
   required bool allowed,
   bool isTv = false,
   bool isContinuing = false,
-  bool hasUnrequestedSeasons = false,
+  bool? hasUnrequestedSeasons,
 }) {
   final continuingFullyAvailable = isTv && isContinuing && q.isFullyAvailable;
-  final seasonsLeftToAsk = isTv && hasUnrequestedSeasons;
+  final seasonsLeftToAsk = isTv && hasUnrequestedSeasons == true;
+  final nothingLeftToAsk =
+      isTv && !isContinuing && hasUnrequestedSeasons == false;
   final canShowRequest = allowed &&
+      !nothingLeftToAsk &&
       (!q.isFullyAvailable || continuingFullyAvailable) &&
       (!q.hasExistingRequest ||
           q.isPartiallyAvailable ||
@@ -87,14 +93,19 @@ String? seerrCancelLabelFor(SeerrQualityStatus q, AppLocalizations l10n) {
 ///
 /// A provider that splits a run differently, like TVDB for anime, reports its
 /// own season numbers, so counting off from one would offer seasons that
-/// aren't there and request the wrong ones. The count is only a fallback for a
-/// server that sends no season list.
+/// aren't there and request the wrong ones. The count is only a fallback for
+/// when that leaves nothing to list.
+///
+/// A season with no episodes yet is left out, as Seerr does, unless it's the
+/// [opened] one the viewer picked by hand.
 List<int> seerrSeasonNumbersOf(
   List<SeerrSeason> seasons,
-  int fallbackCount,
-) {
+  int fallbackCount, {
+  int? opened,
+}) {
   final reported = seasons
       .where((s) => s.seasonNumber > 0)
+      .where((s) => s.episodeCount != 0 || s.seasonNumber == opened)
       .map((s) => s.seasonNumber)
       .toList();
   if (reported.isNotEmpty) return reported;
