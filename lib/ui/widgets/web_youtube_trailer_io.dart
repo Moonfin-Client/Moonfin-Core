@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:moonfin_native_video/moonfin_native_video.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
+import '../../util/detail_trailer.dart';
 import '../../util/platform_detection.dart';
 
 /// Where a tap in the embedded player is taking the viewer away from it, such
@@ -52,11 +52,10 @@ Uri? youTubeLinkLeavingPlayer(
       : link;
 }
 
-/// Opens a link the player let go of, in the YouTube app where there is one
-/// and in the browser otherwise. Swapped out in tests.
-@visibleForTesting
+/// Opens a YouTube link in the YouTube app where there is one, and in the
+/// browser otherwise. Swapped out in tests.
 Future<bool> Function(Uri link) openYouTubeLink = (link) =>
-    launchUrl(link, mode: LaunchMode.externalApplication);
+    launchTrailerExternally(link.toString());
 
 enum _EmbeddedPlayerMode {
   manualIframe,
@@ -79,6 +78,10 @@ class WebYouTubeTrailer extends StatefulWidget {
   final VoidCallback? onCompleted;
   final VoidCallback? onAutoplayFailed;
   final VoidCallback? onEmbeddedUnavailable;
+
+  /// Runs once a tap in the player was handed over to YouTube, so the page
+  /// can stop the trailer instead of playing it on behind the app.
+  final VoidCallback? onOpenedOutside;
   final Duration autoplayTimeout;
 
   const WebYouTubeTrailer({
@@ -94,6 +97,7 @@ class WebYouTubeTrailer extends StatefulWidget {
     this.onCompleted,
     this.onAutoplayFailed,
     this.onEmbeddedUnavailable,
+    this.onOpenedOutside,
     this.autoplayTimeout = const Duration(seconds: 3),
   });
 
@@ -321,7 +325,10 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       pageOrigin: _origin,
     );
     if (link == null) return NavigationDecision.navigate;
-    unawaited(openYouTubeLink(link).catchError((_) => false));
+    unawaited(() async {
+      final opened = await openYouTubeLink(link).catchError((_) => false);
+      if (opened && mounted) widget.onOpenedOutside?.call();
+    }());
     return NavigationDecision.prevent;
   }
 

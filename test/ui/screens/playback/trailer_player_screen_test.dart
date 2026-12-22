@@ -122,13 +122,25 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: TrailerPlayerScreen(videoId: 'Way9Dexny3w'),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    const TrailerPlayerScreen(videoId: 'Way9Dexny3w'),
+              ),
+            ),
+            child: const Text('Details'),
+          ),
+        ),
       ),
     );
+    await tester.tap(find.text('Details'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   testWidgets('a phone plays the trailer sideways, with its controls', (
@@ -166,5 +178,37 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox.shrink());
     expect(orientations, isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('the YouTube button hands the trailer over and leaves', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    final original = openYouTubeLink;
+    openYouTubeLink = (link) async {
+      opened.add(link);
+      return true;
+    };
+    addTearDown(() => openYouTubeLink = original);
+    await pumpTrailer(tester);
+
+    await tester.tap(find.text('YouTube'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(opened, [Uri.parse('https://www.youtube.com/watch?v=Way9Dexny3w')]);
+    expect(find.byType(TrailerPlayerScreen), findsNothing);
+    expect(find.text('Details'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('a remote starts on the YouTube button', (tester) async {
+    PlatformDetection.setTvMode(true);
+    addTearDown(() => PlatformDetection.setTvMode(false));
+    await pumpTrailer(tester);
+
+    expect(
+      Focus.of(tester.element(find.text('YouTube'))),
+      primaryFocus,
+    );
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -20,6 +21,7 @@ import '../../../util/platform_detection.dart';
 import '../../../util/system_ui.dart';
 import '../../screensaver/screensaver_controller.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
+import '../../widgets/focus/focusable_wrapper.dart';
 import '../../widgets/web_youtube_trailer.dart';
 
 class TrailerPlayerScreen extends StatefulWidget {
@@ -417,6 +419,28 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
     }());
   }
 
+  void _close() {
+    _player?.stop();
+    unawaited(_appleTvPlayer?.stop());
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  /// The trailer's YouTube id, for the button that hands it to YouTube. Null
+  /// for one that isn't on YouTube.
+  String? get _youTubeVideoId {
+    final id = _resolvedVideoId();
+    return id == null || id.isEmpty ? null : id;
+  }
+
+  /// Hands the trailer to the YouTube app, or the browser where there's none,
+  /// and leaves the page so it doesn't play on behind.
+  Future<void> _openOnYouTube(String videoId) async {
+    final opened = await openYouTubeLink(
+      Uri.https('www.youtube.com', '/watch', {'v': videoId}),
+    ).catchError((_) => false);
+    if (opened && mounted) _close();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -438,6 +462,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
                           showCaptions: _showCaptions,
                           loop: false,
                           onPlaybackStarted: _onEmbeddedPlaybackStarted,
+                          onOpenedOutside: _close,
                           onEmbeddedUnavailable: _useEmbeddedYouTube
                               ? _fallBackToStreamPlayback
                               : null,
@@ -487,22 +512,77 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen>
               ),
             ),
           SafeArea(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: IconButton(
-                  icon: const AdaptiveIcon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () {
-                    _player?.stop();
-                    unawaited(_appleTvPlayer?.stop());
-                    Navigator.of(context).pop();
-                  },
-                ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    icon: const AdaptiveIcon(
+                      Icons.arrow_back,
+                      color: Colors.white,
+                    ),
+                    onPressed: _close,
+                  ),
+                  const Spacer(),
+                  if (_youTubeVideoId case final videoId?)
+                    _WatchOnYouTubeButton(onPressed: () => _openOnYouTube(videoId)),
+                ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens the trailer in YouTube. It sits in the page's own bar, so a remote,
+/// a mouse and a finger all reach it the same way, where YouTube's logo inside
+/// the video only answered a finger, and opened YouTube's site in the player.
+class _WatchOnYouTubeButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _WatchOnYouTubeButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return FocusableWrapper(
+      // A remote has nothing else on the page to land on.
+      autofocus: PlatformDetection.isTV,
+      onSelect: onPressed,
+      borderRadius: 22,
+      disableScale: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white24),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset(
+              'assets/icons/social/youtube.svg',
+              width: 22,
+              height: 22,
+              colorFilter: const ColorFilter.mode(
+                Color(0xFFFF0000),
+                BlendMode.srcIn,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Text(
+              'YouTube',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
