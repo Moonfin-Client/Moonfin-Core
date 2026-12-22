@@ -12,12 +12,12 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/media_bar_style.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
-import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/media_bar.dart';
 import 'package:moonfin/ui/widgets/mediabar/aya_media_bar.dart';
 import 'package:moonfin/ui/widgets/mediabar/makd_classic.dart';
 import 'package:moonfin/ui/widgets/mediabar/media_bar_layout.dart';
 import 'package:moonfin/ui/widgets/mediabar/media_bar_nav_arrow.dart';
+import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -89,7 +89,7 @@ void main() {
       UserPreferences.mediaBarMode,
       UserPreferences.mediaBarModeMakd,
     );
-    await prefs.set(UserPreferences.themeScreenLayouts, true);
+    await prefs.set(UserPreferences.themeMediaBarLayout, true);
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
     final manager = PlaybackManager();
     GetIt.instance
@@ -290,7 +290,7 @@ void main() {
     );
     expect(mediaBarArtImage(prefs), 'thumb');
     final art = tester
-        .widgetList<BoundedNetworkImage>(find.byType(BoundedNetworkImage))
+        .widgetList<OfflineAwareImage>(find.byType(OfflineAwareImage))
         .where((image) => image.imageUrl.contains('server/'));
     expect(art.single.imageUrl, 'http://server/thumb');
     expect(art.single.alignment, Alignment.topCenter);
@@ -298,11 +298,11 @@ void main() {
   });
 
   testWidgets('without the theme layout the picked mode draws', (tester) async {
-    await prefs.set(UserPreferences.themeScreenLayouts, false);
+    await prefs.set(UserPreferences.themeMediaBarLayout, false);
     ThemeRegistry.setActiveSpec(_withBar(_withButtons));
     expect(activeMediaBarLayout(prefs), isNull);
     expect(drawnMediaBarStyle(prefs), MediaBarStyle.makd);
-    await prefs.set(UserPreferences.themeScreenLayouts, true);
+    await prefs.set(UserPreferences.themeMediaBarLayout, true);
     await prefs.set(
       UserPreferences.mediaBarMode,
       UserPreferences.mediaBarModeOff,

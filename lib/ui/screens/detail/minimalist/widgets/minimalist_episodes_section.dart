@@ -23,6 +23,7 @@ import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/sliding_pill_tabs.dart';
 import '../../detail_episode_images.dart';
 import '../../detail_layout_metrics.dart';
+import '../../open_season_page.dart';
 import '../../play_item_on_screen.dart';
 import 'minimalist_episode_card.dart';
 
@@ -69,6 +70,10 @@ class MinimalistEpisodesSection extends StatefulWidget {
   /// something to its left.
   final VoidCallback? onLeftEdge;
 
+  /// Right off the last tab or the last episode, for a layout that has
+  /// something to its right.
+  final VoidCallback? onRightEdge;
+
   const MinimalistEpisodesSection({
     super.key,
     required this.viewModel,
@@ -80,6 +85,7 @@ class MinimalistEpisodesSection extends StatefulWidget {
     this.episodesFocusNode,
     this.onVerticalNavigation,
     this.onLeftEdge,
+    this.onRightEdge,
   });
 
   @override
@@ -90,6 +96,7 @@ class MinimalistEpisodesSection extends StatefulWidget {
 class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
   final _railKey = GlobalKey<LockedFocusRowState<AggregatedItem>>();
   final _railController = ScrollController();
+  final _oneSeasonTabNode = FocusNode(debugLabel: 'minimalist-one-season-tab');
   int? _selectedSeason;
   bool _loadStarted = false;
   bool _startedOnEpisode = false;
@@ -123,6 +130,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
   @override
   void dispose() {
     _railController.dispose();
+    _oneSeasonTabNode.dispose();
     super.dispose();
   }
 
@@ -353,6 +361,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
               controller: _railController,
               focusNode: widget.episodesFocusNode,
               onLeftEdge: widget.onLeftEdge,
+              onRightEdge: widget.onRightEdge,
               clipBehavior: Clip.none,
               onTap: (_, season) => request(season),
               onVerticalNavigation: (isUp) =>
@@ -400,7 +409,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
       final seasonCount = _vm.seasonsLoaded
           ? _vm.seasons.length
           : (_vm.item?.childCount ?? 0);
-      final showTabs = seasonCount > 1;
+      final showTabs = seasonCount > (_isSeason ? 1 : 0);
       return LayoutBuilder(
         builder: (context, constraints) {
           final cardWidth = _cardWidth(context, constraints, showTabs);
@@ -437,9 +446,13 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
             ..sort(ItemDetailViewModel.compareEpisodes));
     final hubKey = _hubKey(selected);
 
-    // One season is no choice at all, so the strip only earns its space when
-    // there's somewhere else to go, and the rail takes over as the way in.
-    final showTabs = seasons.length > 1;
+    // OK on a show's tab opens that season's page, so a show with one season
+    // still gets its tab. A season page's tab would only lead back to itself.
+    final showTabs = seasons.length > (_isSeason ? 1 : 0);
+    // One tab is no choice at all, so the rail stays the way in and Up from
+    // it reaches the tab.
+    final tabsLead = seasons.length > 1;
+    final tabsNode = tabsLead ? widget.episodesFocusNode : _oneSeasonTabNode;
 
     // Sized from the width the rail actually has, after whatever insets the
     // layout put either side of it, rather than the width of the screen.
@@ -466,8 +479,10 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                 labels: [for (final n in seasons) _seasonLabel(l10n, n)],
                 selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
                 onChanged: (index) => _selectSeason(seasons[index]),
-                focusNode: widget.episodesFocusNode,
+                onSelectCurrent: () => openSeasonPage(context, _vm, selected),
+                focusNode: tabsNode,
                 onExitLeft: widget.onLeftEdge,
+                onExitRight: widget.onRightEdge,
                 onVerticalNavigation: (isUp) {
                   if (!isUp) {
                     _railKey.currentState?.requestFocusFromMemory();
@@ -494,7 +509,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                   ),
                   height: railHeight,
                   controller: _railController,
-                  focusNode: showTabs ? null : widget.episodesFocusNode,
+                  focusNode: tabsLead ? null : widget.episodesFocusNode,
                   // Once the viewer is in the rail, a late next up leaves it
                   // alone.
                   onFocusChange: (has) {
@@ -503,6 +518,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                     _openedIn = selected;
                   },
                   onLeftEdge: widget.onLeftEdge,
+                  onRightEdge: widget.onRightEdge,
                   clipBehavior: Clip.none,
                   // The row handles the remote's select and hold. The card
                   // below handles the pointer, so both have to agree.
@@ -511,7 +527,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                       _showEpisodeMenu(context, episode),
                   onVerticalNavigation: (isUp) {
                     if (isUp && showTabs) {
-                      widget.episodesFocusNode?.requestFocus();
+                      tabsNode?.requestFocus();
                       return true;
                     }
                     return widget.onVerticalNavigation?.call(isUp) ?? false;

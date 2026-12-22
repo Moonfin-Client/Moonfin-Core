@@ -179,7 +179,7 @@ RemoteMediaSession _remoteSession({
     castKind: castKind,
     itemId: itemId,
     title: 'The Beast in the Jungle',
-    subtitle: 'The Haunting of Bly Manor • S1E9',
+    subtitle: 'The Haunting of Bly Manor • S1:E9',
     activityLabel: 'Watching on Moonfin',
     serverId: 'server-1',
     artUrl: 'https://server.test/Items/$itemId/Images/Primary?maxHeight=300',
@@ -258,7 +258,7 @@ void main() {
     expect(handler.mediaItem.value?.title, 'The Beast in the Jungle');
     expect(
       handler.mediaItem.value?.artist,
-      'The Haunting of Bly Manor • S1E9',
+      'The Haunting of Bly Manor • S1:E9',
     );
     expect(handler.mediaItem.value?.album, 'Watching on Moonfin');
     expect(handler.playbackState.value.playing, isTrue);
@@ -480,7 +480,7 @@ void main() {
       itemId: 'ep-1',
       activityLabel: 'Watching on Moonfin',
       title: 'The Beast in the Jungle',
-      subtitle: 'The Haunting of Bly Manor • S1E9',
+      subtitle: 'The Haunting of Bly Manor • S1:E9',
       position: Duration.zero,
       duration: null,
       isPlaying: true,
@@ -495,7 +495,7 @@ void main() {
       itemId: 'ep-1',
       activityLabel: 'Watching on Moonfin',
       title: 'The Beast in the Jungle',
-      subtitle: 'The Haunting of Bly Manor • S1E9',
+      subtitle: 'The Haunting of Bly Manor • S1:E9',
       position: const Duration(seconds: 5),
       duration: const Duration(minutes: 50),
       isPlaying: true,

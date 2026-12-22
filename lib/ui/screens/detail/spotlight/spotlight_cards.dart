@@ -231,6 +231,14 @@ class _SpotlightCardsBuilder {
     l10n,
   );
 
+  // The pieces only turn chips and stats on once Seerr has answered.
+  late final int _seerrTagCount = _seerrPieces.chips
+      ? SeerrTagsContent.chipCount(_seerrState!)
+      : 0;
+  late final int _seerrFactCount = _seerrPieces.stats
+      ? SeerrStatsCard.factCount(_seerrState!, l10n)
+      : 0;
+
   /// Which cards this item gets and in what order, each still unbuilt so a
   /// caller after one card doesn't pay for the rest.
   Map<String, SpotlightCardSpec? Function()> _cardFactories() {
@@ -580,51 +588,31 @@ class _SpotlightCardsBuilder {
     if (state == null) return null;
 
     final pieces = _seerrPieces;
-    final tagCount = pieces.chips ? SeerrTagsContent.chipCount(state) : 0;
-    final factCount = pieces.stats ? SeerrStatsCard.factCount(state, l10n) : 0;
     final collection = pieces.collection ? state.movie?.collection : null;
-    if (tagCount == 0 &&
-        factCount == 0 &&
+    if (_seerrTagCount == 0 &&
+        _seerrFactCount == 0 &&
         !pieces.streaming &&
         collection == null) {
       return null;
     }
 
-    final subtitle = [
-      if (factCount > 0) l10n.spotlightFactsCount(factCount),
-      if (tagCount > 0) l10n.spotlightTagsCount(tagCount),
-    ].join(' · ');
-
     return SpotlightCardSpec(
       id: 'seerr_details',
       title: l10n.details,
-      subtitle: subtitle,
+      subtitle: _seerrFactsSubtitle,
       imageUrl: fallbackImageUrl,
       icon: Icons.info_outline,
       sections: [
         // The modal hands its opening d-pad focus to the first section that
         // can take it. That's the chips, or the banner once the chips are
         // hidden, since the stats in between have nothing to focus.
-        if (tagCount > 0)
-          SpotlightModalSection(
-            title: l10n.genresAndTags,
-            count: tagCount,
-            builder: (context, firstFocusNode) => SeerrTagsContent(
-              state: state,
-              firstFocusNode: firstFocusNode,
-              onTagTap: actions.openSeerrBrowse,
-            ),
-          ),
+        if (_seerrTagCount > 0) _seerrTagsSection(state),
         for (final part in SeerrFacts.shown(pieces, const {
           SeerrFactsPart.facts,
           SeerrFactsPart.streaming,
         }))
-          if (part != SeerrFactsPart.facts || factCount > 0)
-            SpotlightModalSection(
-              focusable: false,
-              builder: (context, _) =>
-                  SeerrFacts(state: state, pieces: pieces, parts: {part}),
-            ),
+          if (part != SeerrFactsPart.facts || _seerrFactCount > 0)
+            _seerrFactSection(state, part),
         if (collection != null)
           SpotlightModalSection(
             builder: (context, firstFocusNode) => SeerrCollectionBanner(
@@ -638,6 +626,39 @@ class _SpotlightCardsBuilder {
     );
   }
 
+  String get _seerrFactsSubtitle {
+    final counted = [
+      if (_seerrFactCount > 0) l10n.spotlightFactsCount(_seerrFactCount),
+      if (_seerrTagCount > 0) l10n.spotlightTagsCount(_seerrTagCount),
+    ];
+    if (counted.isNotEmpty) return counted.join(' · ');
+    // The card can show for its streaming services alone.
+    if (_seerrPieces.streaming) return l10n.streaming;
+    return '';
+  }
+
+  /// What Seerr files a title under. A tap closes the card before Seerr's
+  /// browse opens.
+  SpotlightModalSection _seerrTagsSection(SeerrMediaDetailState state) =>
+      SpotlightModalSection(
+        title: l10n.genresAndTags,
+        count: _seerrTagCount,
+        builder: (context, firstFocusNode) => SeerrTagsContent(
+          state: state,
+          firstFocusNode: firstFocusNode,
+          onTagTap: actions.openSeerrBrowse,
+        ),
+      );
+
+  SpotlightModalSection _seerrFactSection(
+    SeerrMediaDetailState state,
+    SeerrFactsPart part,
+  ) => SpotlightModalSection(
+    focusable: false,
+    builder: (context, _) =>
+        SeerrFacts(state: state, pieces: _seerrPieces, parts: {part}),
+  );
+
   SpotlightCardSpec? _similarCard() {
     final similar = _shows(DetailSection.moreLikeThis)
         ? vm.similar
@@ -648,11 +669,15 @@ class _SpotlightCardsBuilder {
         ? seerrState!.recommendations
         : const <SeerrDiscoverItem>[];
     final seerrSimilar = pieces.similarItems;
-    if (similar.isEmpty &&
-        seerrRecommendations.isEmpty &&
-        seerrSimilar.isEmpty) {
-      return null;
-    }
+    // What Seerr knows about the title itself, ahead of the lists. A
+    // Seerr-only title carries these on its own Details card, so folding
+    // them in here too would show them twice.
+    final facts = !vm.isSeerrOnly && seerrState != null
+        ? SeerrFacts.shown(pieces)
+        : const <SeerrFactsPart>{};
+    final titleCount =
+        similar.length + seerrRecommendations.length + seerrSimilar.length;
+    if (titleCount == 0 && facts.isEmpty) return null;
     final imageUrl = similar.isNotEmpty
         ? spotlightLandscapeImageUrl(
             _imageApi,
@@ -674,30 +699,22 @@ class _SpotlightCardsBuilder {
       SimilarSource.moonfin => l10n.recommendationSystemMoonfin,
       SimilarSource.tmdb => l10n.recommendationSystemTmdb,
     };
+    // With every list hidden, Seerr's facts are all that's left.
+    final factsOnly = titleCount == 0;
     return SpotlightCardSpec(
       id: 'similar',
-      title: l10n.recommendations,
-      subtitle: l10n.spotlightTitlesCount(
-        similar.length + seerrRecommendations.length + seerrSimilar.length,
-      ),
+      title: factsOnly ? l10n.details : l10n.recommendations,
+      subtitle: factsOnly
+          ? _seerrFactsSubtitle
+          : l10n.spotlightTitlesCount(titleCount),
       imageUrl: imageUrl ?? fallbackImageUrl,
-      icon: Icons.auto_awesome_outlined,
+      icon: factsOnly ? Icons.info_outline : Icons.auto_awesome_outlined,
       sections: [
-        // What Seerr knows about the title itself, ahead of the lists. A
-        // Seerr-only title carries these on its own Details card, so folding
-        // them in here too would show them twice.
-        if (!vm.isSeerrOnly && seerrState != null) ...[
-          for (final part in SeerrFacts.shown(pieces))
-            SpotlightModalSection(
-              focusable: part == SeerrFactsPart.tags,
-              builder: (context, firstFocusNode) => SeerrFacts(
-                state: seerrState,
-                pieces: pieces,
-                parts: {part},
-                tagsFocusNode: firstFocusNode,
-              ),
-            ),
-        ],
+        for (final part in facts)
+          if (part == SeerrFactsPart.tags)
+            _seerrTagsSection(seerrState!)
+          else
+            _seerrFactSection(seerrState!, part),
         if (similar.isNotEmpty) _mediaSection(librarySectionTitle, similar),
         if (seerrRecommendations.isNotEmpty)
           _seerrSection(

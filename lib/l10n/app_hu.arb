@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Könyvtárak megjelenítése az eszköztárban",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Könyvtárak megjelenítése az eszköztárban",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navigációs sáv átlátszósága",
@@ -11393,5 +11393,45 @@
     "notificationChannelRecordings": "Felvételek",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Személyek",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Most",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "favoriteMoviesRow": "Kedvenc filmek",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Kedvenc sorozatok",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Kedvenc epizódok",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Kedvenc személyek",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Kedvenc előadók",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Kedvenc zenei videók",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Kedvenc albumok",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Kedvenc dalok",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }

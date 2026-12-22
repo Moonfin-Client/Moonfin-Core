@@ -203,6 +203,40 @@ class AppLocalizationsSv extends AppLocalizations {
   String get profilePictureFailed => 'Det gick inte att uppdatera profilbilden';
 
   @override
+  String get avatarPickerTitle => 'Välj en profilbild';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'Detta blir din profilbild på den här servern.';
+
+  @override
+  String get avatarPickerPeople => 'Personer';
+
+  @override
+  String get avatarPickerAnimals => 'Djur';
+
+  @override
+  String get avatarPickerUse => 'Använd den här profilbilden';
+
+  @override
+  String get avatarPickerUpdated => 'Profilbild uppdaterad';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Ladda upp ett foto';
+
+  @override
+  String get avatarPickerNow => 'Nu';
+
+  @override
+  String get avatarPickerNew => 'Ny';
+
+  @override
+  String get avatarPickerYourPicture => 'Din bild nu';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Behåll din nuvarande bild';
+
+  @override
   String get addUser => 'Lägg till användare';
 
   @override
@@ -276,6 +310,11 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Hur en film eller serie ser ut när man öppnar den.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klassisk';
@@ -2282,6 +2321,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get unknown => 'Okänd';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Okänd kodek';
+
+  @override
   String get playbackInformation => 'Uppspelningsinformation';
 
   @override
@@ -3094,7 +3139,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season:E$first-$last';
   }
 
   @override
@@ -5017,7 +5062,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get showDownloadsButton => 'Visa knappen Nedladdningar';
 
   @override
-  String get showLibrariesInToolbar => 'Visa bibliotek i verktygsfältet';
+  String get showLibrariesInButton => 'Visa bibliotek i verktygsfältet';
 
   @override
   String get showLibrariesIndividually =>
@@ -12486,6 +12531,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Ta bort från favoriter';
 
   @override
+  String get contextMenuGoToSeason => 'Go to Season';
+
+  @override
   String get contextMenuGoToSeries => 'Gå till serien';
 
   @override
@@ -16288,6 +16336,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playlistSortOptions => 'Sorteringsalternativ för spellistor';
 
   @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
+
+  @override
   String get resetSort => 'Återställ sortering';
 
   @override
@@ -16896,16 +16954,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get marqueePartOf => 'Del av';
-
-  @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · A$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -17687,6 +17735,21 @@ class AppLocalizationsSv extends AppLocalizations {
       'Val av spelare, externa spelare och mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Inloggning, PIN-kod, barnläge, föräldrakontroll och synkronisering av inställningar';
 
@@ -18250,10 +18313,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'Videospelare';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'Apples inbyggda spelare har ingen knapp för casting eller PiP, och rotationslåset fungerar endast i Live TV';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standard';
@@ -20456,4 +20515,28 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'The server is still syncing. The new timing shows the next time the subtitles load.';
+
+  @override
+  String get favoriteMoviesRow => 'Favoritfilmer';
+
+  @override
+  String get favoriteSeriesRow => 'Favoritserier';
+
+  @override
+  String get favoriteEpisodesRow => 'Favoritavsnitt';
+
+  @override
+  String get favoritePeopleRow => 'Favoritpersoner';
+
+  @override
+  String get favoriteArtistsRow => 'Favoritartister';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favoritmusikvideor';
+
+  @override
+  String get favoriteAlbumsRow => 'Favoritalbum';
+
+  @override
+  String get favoriteSongsRow => 'Favoritlåtar';
 }

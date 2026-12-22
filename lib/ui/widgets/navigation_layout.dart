@@ -157,7 +157,6 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _bottomMinimized = ValueNotifier<bool>(false);
   bool _userScrolling = false;
   double _scrollTravel = 0;
-  ModalRoute<dynamic>? _observedRoute;
   final _playbackManager = GetIt.instance<PlaybackManager>();
   StreamSubscription? _playSub;
   StreamSubscription? _queueSub;
@@ -182,16 +181,6 @@ class _NavigationLayoutState extends State<NavigationLayout>
     _queueSub = _playbackManager.queueService.queueChangedStream.listen((_) {
       if (mounted) setState(() {});
     });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _observedRoute) return;
-    if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
-    _observedRoute = route;
-    routeLifecycleObserver.subscribe(this, route);
   }
 
   @override
@@ -248,7 +237,6 @@ class _NavigationLayoutState extends State<NavigationLayout>
 
   @override
   void dispose() {
-    if (_observedRoute != null) routeLifecycleObserver.unsubscribe(this);
     _bottomMinimized.dispose();
     _prefs.removeListener(_onPrefsChanged);
     NavigationLayout.positionNotifier.removeListener(_onPositionNotified);
@@ -325,23 +313,31 @@ class _NavigationLayoutState extends State<NavigationLayout>
     };
     // Grouping only pays off when the tier draws real backdrop blurs, the
     // sheen tier never does.
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerHover: (_) => NavigationLayout._wakeTrailerChrome(),
-      child: AppColorScheme.isGlass && GlassSettings.blursBackdrop
-          ? BackdropGroup(child: layout)
-          : layout,
+    return RouteListener(
+      listener: this,
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerHover: (_) => NavigationLayout._wakeTrailerChrome(),
+        child: AppColorScheme.isGlass && GlassSettings.blursBackdrop
+            ? BackdropGroup(child: layout)
+            : layout,
+      ),
     );
   }
 
   /// Keyed so moving the navbar reparents the page that is already on screen
-  /// instead of tearing it down and building it again.
+  /// instead of tearing it down and building it again. No page has a [Hero],
+  /// and Flutter would go through every widget on it to find that out each
+  /// time a screen opens or closes.
   Widget get _content => KeyedSubtree(
     key: _contentKey,
-    child: Focus(
-      focusNode: _contentFocusNode,
-      skipTraversal: true,
-      child: widget.child,
+    child: HeroMode(
+      enabled: false,
+      child: Focus(
+        focusNode: _contentFocusNode,
+        skipTraversal: true,
+        child: widget.child,
+      ),
     ),
   );
 

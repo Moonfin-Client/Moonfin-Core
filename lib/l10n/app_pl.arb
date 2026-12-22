@@ -180,7 +180,7 @@
     "@themeMoonfinSubtitle": {
         "description": "Preview description for the Moonfin theme"
     },
-    "themeNeonPulse": "Neon Pulse",
+    "themeNeonPulse": "Neonowy Puls",
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
@@ -986,7 +986,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "Nie znaleziono książek tego autora.",
+    "noBooksFound": "Nie znaleziono książek",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -1254,7 +1254,7 @@
     "@downloadSubtitlesLabel": {
         "description": "Label for the download subtitles option"
     },
-    "searchOpenSubtitlesPlugin": "Szukaj z wtyczką OpenSubtitles",
+    "searchOpenSubtitlesPlugin": "Szukaj w OpenSubtitles",
     "@searchOpenSubtitlesPlugin": {
         "description": "Subtitle for the download subtitles option"
     },
@@ -1309,7 +1309,7 @@
     "@downloadQuality": {
         "description": "Title for download quality picker for a single item"
     },
-    "originalFileNoReencoding": "Oryginalny plik",
+    "originalFileNoReencoding": "Oryginalny plik, bez ponownego kodowania",
     "@originalFileNoReencoding": {
         "description": "Subtitle for original quality download option"
     },
@@ -1718,7 +1718,7 @@
     "@auto": {
         "description": "Label for automatic bitrate selection"
     },
-    "bitrateValueMbps": "{mbps} Mbps",
+    "bitrateValueMbps": "{mbps} Mb/s",
     "@bitrateValueMbps": {
         "description": "Bitrate option label in Mbps",
         "placeholders": {
@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Pokaż biblioteki na pasku narzędzi",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Pokaż biblioteki na pasku narzędzi",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Nieprzezroczystość paska nawigacyjnego",
@@ -6506,7 +6506,7 @@
     "settingsPluginScreenDescription": "Moonbase obsługuje integrację po stronie serwera, w tym dodatkowe źródła ocen, prośby Seerr i synchronizację preferencji.",
     "settingsOfflineDownloads": "Pobieranie offline",
     "settingsHigh": "Wysoki",
-    "settingsLow": "Niski",
+    "settingsLow": "Niska",
     "settingsCustomPath": "Niestandardowa ścieżka",
     "settingsEnterDownloadFolderPath": "Wprowadź ścieżkę folderu pobierania",
     "settingsConcurrentDownloads": "Równoczesne pobieranie",
@@ -7288,7 +7288,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Klasyczny to oryginalny, wyśrodkowany układ Moonfin. Nowoczesny to responsywny układ w stylu kinowym. Spotlight to układ z dużą grafiką na pierwszym planie i wyskakującymi kartami treści. Nouveau to pełnoekranowy układ z sekcjami ułożonymi jedna pod drugą. Minimalistyczny to układ z grafiką, jednym przyciskiem odtwarzania i odcinkami.",
+    "detailScreenStyleSubtitle": "Wygląd strony filmów i seriali po otwarciu.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7312,7 +7312,7 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Użyj algorytmu „Moonfin poleca” działającego na lokalnej bibliotece, silnika „Jellyfin poleca” na serwerze lub internetowych metryk podobieństwa TMDb. Uwaga: rekomendacje online wymagają integracji z Seerr.",
+    "recommendationSystemSubtitle": "Użyj algorytmu „Moonfin poleca” działającego na lokalnej bibliotece, silnika „Serwer poleca” z Twojego serwera multimediów lub internetowych metryk podobieństwa TMDb. Uwaga: rekomendacje internetowe wymagają integracji z Seerr.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
@@ -13863,7 +13863,7 @@
     "@playbackInfoDevice": {
         "description": "Playback information row label: this device's model and operating system"
     },
-    "keyboardStyleClassic": "Klasyczny",
+    "keyboardStyleClassic": "Klasyczna",
     "@keyboardStyleClassic": {
         "description": "Keyboard style option: the original in-app keyboard"
     },
@@ -14000,7 +14000,7 @@
     "@seriesRecordingAllEpisodes": {
         "description": "Series recording choice that records every showing, repeats included"
     },
-    "keyboardStyleGlass": "Szklany",
+    "keyboardStyleGlass": "Szklana",
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
@@ -14097,11 +14097,11 @@
     "@recommendationSystemHybrid": {
         "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
     },
-    "downloadQualityMedium": "Średnie",
+    "downloadQualityMedium": "Średnia",
     "@downloadQualityMedium": {
         "description": "Download quality preset between High and Low, shown before its bitrate, like Medium • 2 Mbps"
     },
-    "downloadQualityMobile": "Przenośny",
+    "downloadQualityMobile": "Mobilna",
     "@downloadQualityMobile": {
         "description": "Download quality preset with the smallest converted file, for phones, shown before its bitrate, like Mobile • 500 kbps"
     },
@@ -14208,5 +14208,406 @@
     "mediaBarOverlayOpacity": "Krycie nakładki",
     "@mediaBarOverlayOpacity": {
         "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Osoby",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Teraz",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "animeMarkerDubbedShort": "Dubbing",
+    "@animeMarkerDubbedShort": {
+        "description": "Short form of the Dubbed badge"
+    },
+    "animeMarkerSubbedAndDubbedShort": "Napisy/Dubbing",
+    "@animeMarkerSubbedAndDubbedShort": {
+        "description": "Short form of the Subbed/Dubbed badge"
+    },
+    "quickConnectScanHint": "Lub zeskanuj ten kod telefonem zalogowanym na Twoim serwerze",
+    "@quickConnectScanHint": {
+        "description": "Caption under the Quick Connect QR code that opens the server's web page with the code filled in"
+    },
+    "quickConnectTapOrScanHint": "Dotknij, aby zatwierdzić w przeglądarce, lub zeskanuj ten kod innym urządzeniem",
+    "@quickConnectTapOrScanHint": {
+        "description": "Caption under the Quick Connect QR code on a phone or tablet, where tapping the code opens the server's web page with the code filled in"
+    },
+    "timesUpTitle": "Czas minął",
+    "@timesUpTitle": {
+        "description": "Title of the screen that covers the app when the user's access schedule doesn't allow the current time"
+    },
+    "timesUpMessage": "To konto jest teraz niedostępne.",
+    "@timesUpMessage": {
+        "description": "Explanation on the Time's up screen"
+    },
+    "favoriteMoviesRow": "Ulubione filmy",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Ulubione seriale",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Ulubione odcinki",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Ulubione osoby",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Ulubieni artyści",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Ulubione teledyski",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Ulubione albumy",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Ulubione utwory",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "timesUpMessageNamed": "Konto użytkownika {name} nie jest teraz dostępne.",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesToday": "Możesz korzystać ponownie dzisiaj o {time}.",
+    "@timesUpResumesToday": {
+        "description": "When access returns, on the Time's up screen, for a time later today",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesTomorrow": "Możesz korzystać ponownie jutro o {time}.",
+    "@timesUpResumesTomorrow": {
+        "description": "When access returns, on the Time's up screen, for a time tomorrow",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesOn": "Możesz korzystać ponownie {day} o {time}.",
+    "@timesUpResumesOn": {
+        "description": "When access returns, on the Time's up screen, for a time on a later day",
+        "placeholders": {
+            "day": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "loginForbidden": "W tej chwili nie można się zalogować na to konto. Może to być spowodowane próbą logowania poza dozwolonymi godzinami, blokadą konta lub jego wyłączeniem. Spróbuj ponownie później lub zapytaj administratora.",
+    "@loginForbidden": {
+        "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
+    },
+    "signedInOnThisDevice": "Zalogowano na tym urządzeniu",
+    "@signedInOnThisDevice": {
+        "description": "Status under a user on the Who's watching screen when this device already has their session"
+    },
+    "pinRequired": "PIN wymagany",
+    "@pinRequired": {
+        "description": "Status under a user or account that asks for a PIN before signing in"
+    },
+    "passwordRequired": "Hasło wymagane",
+    "@passwordRequired": {
+        "description": "Status under a user on the Who's watching screen who needs a password to sign in"
+    },
+    "continueAsUser": "Kontynuuj jako {name}",
+    "@continueAsUser": {
+        "description": "Phone button that signs in as the selected user on the Who's watching screen",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "signedInAsOnServer": "Zalogowano jako {user} na {server}",
+    "@signedInAsOnServer": {
+        "description": "Line at the top of the Switch User screen naming the current account and its server",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            },
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "profilePictureChange": "Zmień zdjęcie",
+    "@profilePictureChange": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+    },
+    "profilePictureRemove": "Usuń zdjęcie",
+    "@profilePictureRemove": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+    },
+    "profilePictureEditHint": "Zmień zdjęcie profilowe",
+    "@profilePictureEditHint": {
+        "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+    },
+    "profilePictureUnsupported": "Tego obrazu nie można użyć jako zdjęcie profilowe na {server}",
+    "@profilePictureUnsupported": {
+        "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "Jellyfin"
+            }
+        }
+    },
+    "profilePictureFailed": "Nie udało się zaktualizować zdjęcia profilowego",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "avatarPickerSubtitle": "To zostanie Twoim zdjęciem profilowym na tym serwerze.",
+    "@avatarPickerSubtitle": {
+        "description": "Line under the title of the avatar picker"
+    },
+    "avatarPickerAnimals": "Zwierzęta",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUpdated": "Zaktualizowano zdjęcie profilowe",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerUploadPhoto": "Prześlij zdjęcie",
+    "@avatarPickerUploadPhoto": {
+        "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+    },
+    "avatarPickerNew": "Nowe",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "avatarPickerYourPicture": "Twoje obecne zdjęcie",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "quickLookSeasonPlayed": "{played} z {total}",
+    "@quickLookSeasonPlayed": {
+        "description": "How many of a season's episodes have been watched, on a season card in the Quick Look drawer",
+        "placeholders": {
+            "played": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "detailShowFullDate": "Pokaż pełną datę",
+    "@detailShowFullDate": {
+        "description": "Label for the detail screen setting to show full release or air dates instead of only the year"
+    },
+    "detailShowFullDateSubtitle": "Wyświetlaj pełną datę premiery lub emisji zamiast samego roku na stronach szczegółowych",
+    "@detailShowFullDateSubtitle": {
+        "description": "Explanation under the show full date setting"
+    },
+    "appIcon": "Ikona aplikacji",
+    "@appIcon": {
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+    },
+    "appIconDeepSea": "Głębokie morze",
+    "@appIconDeepSea": {
+        "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+    },
+    "appIconPearl": "Perła",
+    "@appIconPearl": {
+        "description": "Name of an app icon with the logo on white, named after the gem"
+    },
+    "appIconDusk": "Zmierzch",
+    "@appIconDusk": {
+        "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+    },
+    "appIconEmber": "Żar",
+    "@appIconEmber": {
+        "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+    },
+    "appIconLagoon": "Laguna",
+    "@appIconLagoon": {
+        "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+    },
+    "appIconGilded": "Pozłacana",
+    "@appIconGilded": {
+        "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+    },
+    "appIconNeon": "Neonowa",
+    "@appIconNeon": {
+        "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+    },
+    "appIconGraphite": "Grafitowa",
+    "@appIconGraphite": {
+        "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+    },
+    "appIconBlossom": "Kwitnąca",
+    "@appIconBlossom": {
+        "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+    },
+    "appIconStarlight": "Gwiaździsta",
+    "@appIconStarlight": {
+        "description": "Name of an app icon with a white logo under a navy night sky with stars"
+    },
+    "appIconAndroidCloses": "Aplikacja Moonfin zostanie zamknięta, aby zmienić ikonę. Otwórz ją ponownie za pomocą nowej ikony.",
+    "@appIconAndroidCloses": {
+        "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
+    },
+    "keyboardStyle": "Styl klawiatury",
+    "@keyboardStyle": {
+        "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
+    },
+    "switchToUser": "Zmień na {name}",
+    "@switchToUser": {
+        "description": "Phone button in the Switch User sheet that switches to the selected account",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "detailScreenStyleStage": "Scena",
+    "@detailScreenStyleStage": {
+        "description": "Detail screen style option: the poster leads, with play under it and the details beside it"
+    },
+    "quickLookOpenFullPage": "Otwórz pełną stronę",
+    "@quickLookOpenFullPage": {
+        "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
+    },
+    "keyboardStyleNative": "Systemowa",
+    "@keyboardStyleNative": {
+        "description": "Keyboard style option: the TV or device's own system keyboard"
+    },
+    "keyboardStyleDocked": "Zadokowana",
+    "@keyboardStyleDocked": {
+        "description": "Keyboard style option: a full-width keyboard docked to the bottom of the screen"
+    },
+    "keyboardSpace": "spacja",
+    "@keyboardSpace": {
+        "description": "Label on the on-screen keyboard's space bar, lowercase like a printed key"
+    },
+    "keyboardClose": "zamknij",
+    "@keyboardClose": {
+        "description": "On-screen keyboard hint next to a Back button cap, lowercase like the hold for accents hint: Back closes the keyboard"
+    },
+    "keyboardStyleDescription": "Systemowa korzysta z wbudowanej klawiatury telewizora. Klasyczna to oryginalna klawiatura Moonfin. Szklana to półprzezroczysty panel z większymi klawiszami. Zadockowana zajmuje dolną część ekranu i wyświetla wpisywany tekst nad klawiszami.",
+    "@keyboardStyleDescription": {
+        "description": "Explanation under the keyboard style setting"
+    },
+    "signInWithPlex": "Zaloguj się przez Plex",
+    "@signInWithPlex": {
+        "description": "Plex sign-in option label and title of the Plex sign-in screen"
+    },
+    "plexLinkInstructions": "Przejdź na stronę plex.tv/link na dowolnym urządzeniu i wpisz ten kod",
+    "@plexLinkInstructions": {
+        "description": "Instructions above the code on the Plex sign-in screen"
+    },
+    "plexOpenLink": "Otwórz plex.tv/link",
+    "@plexOpenLink": {
+        "description": "Button that opens plex.tv/link in the browser with the code filled in"
+    },
+    "plexWaitingForApproval": "Oczekiwanie na zatwierdzenie kodu...",
+    "@plexWaitingForApproval": {
+        "description": "Status shown while the app waits for the Plex code to be approved"
+    },
+    "plexSignInWithPassword": "Zaloguj się za pomocą hasła",
+    "@plexSignInWithPassword": {
+        "description": "Button on the Plex sign-in screen that swaps the code for an email or username and password form"
+    },
+    "plexVerificationCode": "Kod weryfikacyjny",
+    "@plexVerificationCode": {
+        "description": "Field for the account's two-step verification code, shown once Plex asks for it"
+    },
+    "plexNoServers": "Nie znaleziono serwerów Plex na tym koncie",
+    "@plexNoServers": {
+        "description": "Shown when the Plex account has no servers"
+    },
+    "gameOrientation": "Orientacja gry",
+    "@gameOrientation": {
+        "description": "Setting and in-game menu row for how the device is held while playing games"
+    },
+    "gameOrientationSubtitle": "Orientacja ekranu podczas grania",
+    "@gameOrientationSubtitle": {
+        "description": "Subtitle of the game orientation setting"
+    },
+    "landscape": "Pozioma",
+    "@landscape": {
+        "description": "Orientation choice: the device held sideways"
+    },
+    "portrait": "Pionowa",
+    "@portrait": {
+        "description": "Orientation choice: the device held upright"
+    },
+    "gameKeepPlaying": "Graj dalej",
+    "@gameKeepPlaying": {
+        "description": "Exit confirmation choice that returns to the game"
+    },
+    "gameSaveAndExit": "Zapisz i wyjdź",
+    "@gameSaveAndExit": {
+        "description": "Exit confirmation choice that saves the game state and then leaves, staying in the game if the save fails"
+    },
+    "gameExitGame": "Wyjdź z gry",
+    "@gameExitGame": {
+        "description": "Exit confirmation choice that leaves the game"
+    },
+    "gameSavingBeforeExit": "Zapisywanie…",
+    "@gameSavingBeforeExit": {
+        "description": "Shown over the paused game while it saves on the way out"
+    },
+    "goToAlbumOrArtist": "Idź do albumu lub artysty",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "noOtherAudioTracks": "Brak innych ścieżek audio",
+    "@noOtherAudioTracks": {
+        "description": "Shown when the remote's Audio button is pressed and the channel has one audio track or none"
+    },
+    "downloadQualityHigh": "Wysoka",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "Niska",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "timesUpBackIn": "{minutes, plural, one{Wróć za {minutes} minutę} few{Wróć za {minutes} minuty} many{Wróć za {minutes} minut} other{Wróć za {minutes} minuty}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "avatarPickerKeepCurrent": "Zachowaj obecne zdjęcie",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "detailScreenStyleTreeDescription": "Używane dla muzyki, książek i list odtwarzania, gdy układ {themeName} jest aktywny",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "detailScreenStyleQuickLook": "Szybki podgląd",
+    "@detailScreenStyleQuickLook": {
+        "description": "Detail screen style option: a drawer over the screen the title was picked on, instead of a full page"
     }
 }

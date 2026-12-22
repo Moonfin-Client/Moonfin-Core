@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "ツールバーにライブラリを表示",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "ツールバーにライブラリを表示",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "ナビゲーションバーの不透明度",
@@ -9538,5 +9538,13 @@
     "notificationChannelRecordings": "録画",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "人々",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "今",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

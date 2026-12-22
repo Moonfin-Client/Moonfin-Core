@@ -426,6 +426,7 @@ class _DirectPlayChipState extends State<_DirectPlayChip> {
           );
       final info = await fetchDetailPlaybackInfo(
         itemId: widget.item.id,
+        serverId: widget.item.serverId,
         mediaSourceId: widget.source['Id']?.toString(),
         audioStreamIndex: audioIndex,
         subtitleStreamIndex: subtitleIndex,

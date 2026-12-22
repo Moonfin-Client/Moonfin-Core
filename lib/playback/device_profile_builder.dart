@@ -1,3 +1,5 @@
+import 'package:playback_core/playback_core.dart' show deinterlaceCodecProfiles;
+
 import 'audio_capability_profile.dart';
 import '../platform/web_runtime_config.dart';
 import '../preference/preference_constants.dart';
@@ -1666,22 +1668,7 @@ class DeviceProfileBuilder {
     );
 
     if (isWebProfile) {
-      for (final codec in const <String>['h264', 'hevc', 'av1']) {
-        profiles.add(
-          _codecProfile(
-            type: 'Video',
-            codec: codec,
-            conditions: <Map<String, dynamic>>[
-              _condition(
-                condition: 'NotEquals',
-                property: 'IsInterlaced',
-                value: 'true',
-                isRequired: false,
-              ),
-            ],
-          ),
-        );
-      }
+      profiles.addAll(deinterlaceCodecProfiles());
 
       // The web player always plays a file's first audio track, so picking
       // any other one has the server remux the stream with it.

@@ -381,7 +381,7 @@ void main() {
           differ ? findsOneWidget : findsNothing,
         );
         expect(
-          find.text('Same episode (S4E2)'),
+          find.text('Same episode (S4:E2)'),
           differ ? findsNothing : findsOneWidget,
         );
         // A doubtful match defaults to recording only the airing now.
@@ -440,7 +440,7 @@ void main() {
       );
       expect(tester.getBottomLeft(question).dy, lessThanOrEqualTo(647));
       expect(
-        tester.getBottomLeft(find.text('Same episode (S9E37)')).dy,
+        tester.getBottomLeft(find.text('Same episode (S9:E37)')).dy,
         lessThan(tester.getTopLeft(question).dy),
       );
       expect(
@@ -526,7 +526,7 @@ void main() {
           answered ? findsOneWidget : findsNothing,
         );
         expect(
-          find.text('Same episode (S1E2)'),
+          find.text('Same episode (S1:E2)'),
           answered ? findsNothing : findsOneWidget,
         );
         await tester.ensureVisible(find.text('Record Now Only'));
@@ -707,7 +707,7 @@ void main() {
           expect(find.textContaining('WPTODT'), findsOneWidget);
           expect(find.textContaining('Matched by title'), findsNothing);
           expect(
-            find.text('Same episode (S1E2)'),
+            find.text('Same episode (S1:E2)'),
             action == 'known episode' ? findsOneWidget : findsNothing,
           );
         } else if (action == 'movie') {

@@ -43,17 +43,18 @@ void main() {
     GetIt.instance.registerSingleton<UserPreferences>(prefs);
     HubFocusMemory.clearAll();
     vm = _ViewModel();
+    // A season's own page, so no season tab takes a share of the height.
     when(() => vm.item).thenReturn(
       AggregatedItem(
-        id: 'show',
+        id: 'season',
         serverId: 'srv1',
-        rawData: {'Id': 'show', 'Type': 'Series'},
+        rawData: {'Id': 'season', 'Type': 'Season'},
       ),
     );
     when(() => vm.nextUp).thenReturn(null);
     when(() => vm.imageApi).thenReturn(_ImageApi());
     when(() => vm.isSeerrOnly).thenReturn(false);
-    when(() => vm.seriesEpisodes)
+    when(() => vm.episodes)
         .thenReturn([for (var i = 1; i <= 8; i++) _episode(i)]);
   });
 

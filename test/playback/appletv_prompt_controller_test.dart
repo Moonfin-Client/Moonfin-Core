@@ -45,6 +45,13 @@ class _FakeCommands implements AppleTvPromptCommands {
   }
 
   @override
+  Future<void> showNextAirDate({
+    required bool isMinimal,
+    required String countdownStyle,
+    required int timeoutMs,
+  }) async => calls.add('showNextAirDate');
+
+  @override
   Future<void> hideNextUp() async => calls.add('hideNextUp');
 
   @override
@@ -113,6 +120,7 @@ AppleTvQueueSnapshot _snapshot({
   bool currentIsPreroll = false,
   String nextTitle = 'Episode 2',
   String nextImageUrl = 'http://image/2',
+  bool knowsNextAirDate = false,
 }) {
   return AppleTvQueueSnapshot(
     currentIndex: currentIndex,
@@ -126,6 +134,7 @@ AppleTvQueueSnapshot _snapshot({
     nextTitle: nextTitle,
     nextEpisodeInfo: 'S1:E2',
     nextImageUrl: nextImageUrl,
+    knowsNextAirDate: knowsNextAirDate,
   );
 }
 
@@ -197,6 +206,27 @@ void main() {
 
       h.tick(remainingMs: 800);
       expect(h.commands.lastCountdownStyle, 'timer');
+    });
+  });
+
+  group('Next air date', () {
+    test('shows only with nothing next, and closing it leaves', () async {
+      final h = _Harness(await testPrefs());
+      h.snapshot = _snapshot(knowsNextAirDate: true);
+      h.tick(remainingMs: 900);
+      expect(h.commands.count('showNextAirDate'), 0);
+
+      final last = _Harness(await testPrefs());
+      last.snapshot = _snapshot(hasNext: false, knowsNextAirDate: true);
+      last.tick(remainingMs: 1001);
+      expect(last.commands.count('showNextAirDate'), 0);
+      last.tick(remainingMs: 900);
+      last.tick(remainingMs: 800);
+      expect(last.commands.count('showNextAirDate'), 1);
+      expect(last.commands.suppressAutoNext, isTrue);
+
+      last.controller.handleNextUpDismiss();
+      expect(last.commands.count('exitPlayback:finished'), 1);
     });
   });
 

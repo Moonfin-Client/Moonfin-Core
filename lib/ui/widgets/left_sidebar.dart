@@ -218,20 +218,6 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     });
   }
 
-  ModalRoute<dynamic>? _observedRoute;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _observedRoute) return;
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-    }
-    _observedRoute = route;
-    routeLifecycleObserver.subscribe(this, route);
-  }
-
   @override
   void didPopNext() {
     // Our route is current again. An out of order route teardown can leave
@@ -245,10 +231,6 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
 
   @override
   void dispose() {
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-      _observedRoute = null;
-    }
     if (identical(
       NavigationLayout.focusNavbarNotifier.value,
       _focusNavbarCallback,
@@ -310,7 +292,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     if (!mounted) return;
     _updateClock();
     _scheduleLibrariesReload();
-    setState(() {});
+    SettingsPanel.rebuildWhenVisible(context);
   }
 
   void _onUserViewsChanged() {
@@ -377,18 +359,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
             )
           : libs;
 
-      if (mounted && !_librariesEqual(_libraries, filtered)) {
+      if (mounted && !sameLibraries(_libraries, filtered)) {
         setState(() => _libraries = filtered);
       }
     } catch (_) {}
-  }
-
-  bool _librariesEqual(List<AggregatedLibrary> a, List<AggregatedLibrary> b) {
-    if (a.length != b.length) return false;
-    for (int i = 0; i < a.length; i++) {
-      if (a[i].id != b[i].id) return false;
-    }
-    return true;
   }
 
   // Kids Mode sends /live-tv back to home, so the guide button would only be a
@@ -686,8 +660,12 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final style = _style;
-    if (style == SidebarStyle.classic) return _buildDrawerLayout();
-    return _buildStyledLayout(style);
+    return RouteListener(
+      listener: this,
+      child: style == SidebarStyle.classic
+          ? _buildDrawerLayout()
+          : _buildStyledLayout(style),
+    );
   }
 
   SidebarStyle get _style => _prefs.get(UserPreferences.sidebarStyle);

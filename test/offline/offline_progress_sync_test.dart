@@ -306,13 +306,26 @@ void main() {
       expect(await localTicks('m'), 0);
     });
 
-    test('finished offline beats a partial server position', () async {
+    test('a position of 0 never marks the item played', () async {
       await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
 
       await reconnect();
 
-      expect(server.markedPlayed, ['m']);
-      expect(server.played('m'), isTrue);
+      expect(server.markedPlayed, isEmpty);
+      expect(server.stopReports, isEmpty);
+      expect(server.played('m'), isFalse);
+      expect(await localTicks('m'), 20 * _min);
+    });
+
+    test('a position of 0 the server has no answer for sends nothing', () async {
+      await watchedOffline('m', server, serverTicks: 20 * _min, ticks: 0);
+      server.userData.remove('m');
+
+      await reconnect();
+
+      expect(server.stopReports, isEmpty);
+      expect(server.markedPlayed, isEmpty);
+      expect(await localSynced('m'), isTrue);
     });
 
     test('nothing watched offline: newer server progress comes down', () async {
@@ -374,7 +387,12 @@ void main() {
         serverTicks: 10 * _min,
         ticks: 40 * _min,
       );
-      await watchedOffline('b', server, serverTicks: 20 * _min, ticks: 0);
+      await watchedOffline(
+        'b',
+        server,
+        serverTicks: 20 * _min,
+        ticks: 95 * _min,
+      );
 
       final result = await push();
 
@@ -386,8 +404,7 @@ void main() {
       expect(entries[0].position, const Duration(minutes: 40));
       expect(entries[0].runtime, const Duration(minutes: 100));
       expect(entries[0].played, isFalse);
-      // Finished offline: sent as played.
-      expect(entries[1].played, isTrue);
+      expect(entries[1].position, const Duration(minutes: 95));
       expect(await localSynced('a'), isTrue);
       expect(await localSynced('b'), isTrue);
     });
@@ -440,25 +457,13 @@ void main() {
       expect(await localTicks('a'), 5 * _min);
     });
 
-    test('played without a known runtime is marked played instead', () async {
-      await repo.upsertItem(
-        DownloadedItemsCompanion(
-          itemId: const Value('m'),
-          serverId: const Value('server-a'),
-          type: const Value('Movie'),
-          name: const Value('m'),
-          metadataJson: Value(jsonEncode({'Id': 'm'})),
-          downloadStatus: const Value(2),
-        ),
-      );
-      server.set('m', ticks: 10 * _min);
-      when(() => bulk.markPlayed(any())).thenAnswer((_) async {});
-      await repo.updatePlaybackPosition('m', 0);
+    test('a position of 0 is left out of the bulk push', () async {
+      await watchedOffline('m', server, serverTicks: 0, ticks: 0);
 
       await push();
 
       expect(bulk.calls, isEmpty);
-      verify(() => bulk.markPlayed('m')).called(1);
+      verifyNever(() => bulk.markPlayed(any()));
       expect(await localSynced('m'), isTrue);
     });
   });

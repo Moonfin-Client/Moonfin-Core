@@ -203,6 +203,40 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profilePictureFailed => 'Profil resmi güncellenemedi';
 
   @override
+  String get avatarPickerTitle => 'Bir avatar seçin';
+
+  @override
+  String get avatarPickerSubtitle =>
+      'Bu sunucudaki profil resminiz olarak kullanılacak.';
+
+  @override
+  String get avatarPickerPeople => 'İnsanlar';
+
+  @override
+  String get avatarPickerAnimals => 'Hayvanlar';
+
+  @override
+  String get avatarPickerUse => 'Bu avatarı kullan';
+
+  @override
+  String get avatarPickerUpdated => 'Profil resmi güncellendi';
+
+  @override
+  String get avatarPickerUploadPhoto => 'Fotoğraf yükle';
+
+  @override
+  String get avatarPickerNow => 'Şimdi';
+
+  @override
+  String get avatarPickerNew => 'Yeni';
+
+  @override
+  String get avatarPickerYourPicture => 'Şimdiki resminiz';
+
+  @override
+  String get avatarPickerKeepCurrent => 'Mevcut resminizi koruyun';
+
+  @override
   String get addUser => 'Kullanıcı Ekle';
 
   @override
@@ -276,6 +310,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get detailScreenStyleSubtitle =>
       'Bir film veya dizinin açıldığında nasıl göründüğü.';
+
+  @override
+  String detailScreenStyleTreeDescription(String themeName) {
+    return 'Used for music, books and playlists while $themeName\'s layout is on';
+  }
 
   @override
   String get detailScreenStyleMoonfin => 'Klasik';
@@ -2278,6 +2317,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unknown => 'Bilinmiyor';
 
   @override
+  String get unknownSize => 'Unknown Size';
+
+  @override
+  String get unknownCodec => 'Unknown Codec';
+
+  @override
   String get playbackInformation => 'Oynatma Bilgileri';
 
   @override
@@ -3076,7 +3121,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first-$last';
+    return 'S$season B$first-$last';
   }
 
   @override
@@ -3086,7 +3131,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Bölüm $first-$last';
   }
 
   @override
@@ -4994,7 +5039,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get showDownloadsButton => 'İndirilenler Butonunu Göster';
 
   @override
-  String get showLibrariesInToolbar => 'Kitaplıkları Araç Çubuğunda Göster';
+  String get showLibrariesInButton => 'Kitaplıkları Araç Çubuğunda Göster';
 
   @override
   String get showLibrariesIndividually => 'Kütüphaneleri Tek Tek Göster';
@@ -5017,10 +5062,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navbarColor => 'Gezinti Çubuğu Rengi';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Kaplama Rengi';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Kaplama Opaklığı';
 
   @override
   String get gray => 'Gri';
@@ -12112,10 +12157,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Ekrandaki yazılar';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Neredeyse bitti!';
 
   @override
   String get pinIncorrect => 'Yanlış PIN';
@@ -12431,6 +12476,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get contextMenuRemoveFromFavorites => 'Favorilerden kaldır';
+
+  @override
+  String get contextMenuGoToSeason => 'Sezona Git';
 
   @override
   String get contextMenuGoToSeries => 'Diziye git';
@@ -13301,22 +13349,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get themeLayoutRestore => 'Önceki düzenimi geri yükle';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Ayrıntı Sayfası Düzeni';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Medya Çubuğu Düzeni';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Temanın Düzenini Kullan';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return '$themeName, medya çubuğunu kendi düzenine göre yerleştirir; yukarıdaki mod yerine geçer';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return '$themeName, bu sayfayı kendi düzenine göre yerleştirir; yukarıdaki stil yerine geçer';
   }
 
   @override
@@ -16055,7 +16103,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get transcodeContainerBitrateExceedsLimit =>
-      'Dosya bit hızı, oynatıcının akış sınırını aşıyor.';
+      'Dosya bit hızı, akış sınırını aşıyor.';
 
   @override
   String get transcodeVideoBitrateExceedsLimit =>
@@ -16122,12 +16170,12 @@ class AppLocalizationsTr extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Dosyanın bit hızı ($fileBitrate), sunucuda ayarlanan akış sınırını ($maxBitrate) aşıyor.';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'İpucu: Doğrudan akışa izin vermek için Oynatma ayarlarında \'Maksimum Bit Hızı\'nı artırın.';
+      'İpucu: Doğrudan akışa izin vermek için Oynatma ayarlarında \'Maksimum Akış Bit Hızı\'nı artırın.';
 
   @override
   String get transcodeResolutionHint =>
@@ -16211,6 +16259,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get playlistSortOptions => 'Oynatma Listesi Sıralama Seçenekleri';
+
+  @override
+  String playlistSortPill(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String playlistFilterPill(String filter) {
+    return 'Filter: $filter';
+  }
 
   @override
   String get resetSort => 'Sıralamayı Sıfırla';
@@ -16673,11 +16731,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Klasik ayrıntılar sayfasındaki tüm küçük resimleri dizi küçük resmiyle değiştir';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Minimalist Bölüm Ayrıntıları';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Minimalist stilinin bölüm kartlarında her bölümün açıklamasını, süresini ve ilerlemesini göster.';
 
   @override
   String get hideHomeMediaDescription => 'Medya Açıklamasını Gizle';
@@ -16823,23 +16881,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get marqueePartOf => 'Dahil olduğu koleksiyonlar';
 
   @override
-  String marqueeSeasonEpisode(int season, int episode) {
-    return 'S$season · B$episode';
-  }
-
-  @override
-  String marqueeSeasonEpisodeRange(int season, int first, int last) {
-    return 'S$season · E$first-$last';
-  }
-
-  @override
   String marqueeEpisodeNumber(int episode) {
     return 'B$episode';
   }
 
   @override
   String marqueeEpisodeRange(int first, int last) {
-    return 'E$first-$last';
+    return 'B$first-$last';
   }
 
   @override
@@ -17605,6 +17653,21 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oynatıcı yönlendirme, harici oynatıcılar ve mpv';
 
   @override
+  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+
+  @override
+  String get advancedPlaybackTranscodeHigh =>
+      'Transcode Stream: High Quality (1080p)';
+
+  @override
+  String get advancedPlaybackTranscodeMedium =>
+      'Transcode Stream: Medium Quality (720p)';
+
+  @override
+  String get advancedPlaybackTranscodeLow =>
+      'Transcode Stream: Low Quality (480p)';
+
+  @override
   String get settingsAccountSubtitle =>
       'Oturum açma, PIN kodu, Çocuk Modu, ebeveyn denetimleri ve ayar eşitleme';
 
@@ -18015,19 +18078,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Sunucu, akış sınırının altında kalmak için videoyu dönüştürüyor.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Sunucu, akış sınırının altında kalmak için sesi dönüştürüyor.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Sunucu, akış sınırının altında kalmak için videoyu ve sesi dönüştürüyor.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Sunucu, akış sınırının altında kalmak için bu dosyayı dönüştürüyor.';
 
   @override
   String get playbackInfoNoteOffline => 'İndirilmiş bir kopya oynatılıyor.';
@@ -18158,10 +18221,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsApplePlayerUi => 'Video oynatıcı';
-
-  @override
-  String get settingsApplePlayerUiDescription =>
-      'Apple\'ın yerel stilindeki oynatıcıda yayınlama veya ekran içinde ekran düğmesi yoktur ve döndürme kilidi yalnızca Canlı TV\'de bulunur';
 
   @override
   String get settingsApplePlayerUiStandard => 'Standart';
@@ -20351,4 +20410,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get subtitleSyncStillRunning =>
       'Sunucu hâlâ eşitliyor. Yeni zamanlama, altyazılar bir sonraki yüklendiğinde görünür.';
+
+  @override
+  String get favoriteMoviesRow => 'Favorite Movies';
+
+  @override
+  String get favoriteSeriesRow => 'Favorite Series';
+
+  @override
+  String get favoriteEpisodesRow => 'Favorite Episodes';
+
+  @override
+  String get favoritePeopleRow => 'Favorite People';
+
+  @override
+  String get favoriteArtistsRow => 'Favorite Artists';
+
+  @override
+  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+
+  @override
+  String get favoriteAlbumsRow => 'Favorite Albums';
+
+  @override
+  String get favoriteSongsRow => 'Favorite Songs';
 }

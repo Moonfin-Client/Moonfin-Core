@@ -33,6 +33,7 @@ import 'package:moonfin/ui/screens/search/search_screen.dart';
 import 'package:moonfin/ui/screens/seerr/seerr_discover_screen.dart';
 import 'package:moonfin/ui/screens/settings/settings_side_panel.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -183,13 +184,17 @@ void main() {
       ))!;
       expect(scenes.available, PreviewScenes.ids);
 
-      for (final scene in scenes.available) {
+      Future<void> open(String scene) async {
         final opening = scenes.open(appRouter, scene);
         for (var i = 0; i < 8; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
         await opening;
         await tester.pump(const Duration(milliseconds: 500));
+      }
+
+      for (final scene in scenes.available) {
+        await open(scene);
         expect(
           find.byType(_screens[scene]!),
           findsWidgets,
@@ -203,18 +208,36 @@ void main() {
 
       // A scene opened again builds afresh, so a setting it reads once shows.
       Future<State> openGuide() async {
-        final opening = scenes.open(appRouter, 'livetv');
-        for (var i = 0; i < 8; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        await opening;
-        await tester.pump(const Duration(milliseconds: 500));
+        await open('livetv');
         return tester.state(find.byType(LiveTvGuideScreen));
       }
 
       final guide = await openGuide();
       expect(await openGuide(), isNot(same(guide)));
       expect(tester.takeException(), isNull);
+
+      if (profile == 'tv') {
+        await open('settings');
+        Future<String> pageAfter(LogicalKeyboardKey key) async {
+          await tester.sendKeyEvent(key);
+          await tester.pump(const Duration(milliseconds: 20));
+          await tester.pump(const Duration(milliseconds: 20));
+          return tester
+              .widget<SettingsPreviewPath>(find.byType(SettingsPreviewPath))
+              .path
+              .single;
+        }
+
+        // A page waits for the pill to rest, unless Down asks for it first.
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Account');
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Account');
+        expect(await pageAfter(LogicalKeyboardKey.arrowDown), 'Appearance');
+        expect(await pageAfter(LogicalKeyboardKey.arrowUp), 'Appearance');
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Appearance');
+        await tester.pump(const Duration(milliseconds: 150));
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Playback');
+        expect(tester.takeException(), isNull);
+      }
 
       // Lets the screens' own timers run out before the tree goes.
       await tester.pumpWidget(const SizedBox.shrink());

@@ -46,12 +46,14 @@ List the key changes included in this PR.
 - [ ] Not server-specific
 
 ## Testing
-Describe how this change was tested.
+Describe how this change was tested. Every pull request has to be tested before it's submitted, see CONTRIBUTING.md.
+
+Tested on (device and OS version):
 
 - [ ] Tested on emulator / simulator
 - [ ] Tested on physical device
 - [ ] Manual testing completed
-- [ ] Not tested (explain why):
+- [ ] Not tested (pull requests marked this way are closed automatically)
 
 ### Test Steps
 1.

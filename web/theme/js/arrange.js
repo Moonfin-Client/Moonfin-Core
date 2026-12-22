@@ -85,7 +85,7 @@ const AR_PIECES={
   mediaBar:{
     backdrop:{name:'Backdrop',short:"The slide's art, and its trailer",icon:'backdrop',h:0,w:1,
       what:"The slide's art, and its trailer. Right under the top Layers box it covers the whole bar, in a nested Layers box it fills that box, and anywhere else it's a 16:9 picture. Left out, it covers the whole bar behind the layout.",
-      notes:['A trailer only plays while the art covers the whole bar.',"The darkening uses the viewer's Media Bar Overlay Color and Opacity.",
+      notes:['A trailer only plays while the art covers the whole bar.',"The darkening uses the viewer's Media Bar Overlay Color and Opacity. The board draws it at their defaults, gray at 50%.",
         'With a look, it draws the way that bar draws its art.',
         "Thumbnail shows each title's landscape thumbnail, and Banner its wide banner art, which suits a short bar. A title without the picture asked for uses its backdrop. Titles from outside the library always do."]},
     logo:{name:'Title logo',short:"The title's logo, or its name",icon:'logo',h:64,w:.4,what:"The title's logo, or its name when there's no logo.",
@@ -124,21 +124,21 @@ const AR_BOXES={
 const AR_PRESETS={
   details:{
     stacked:{label:'Stacked',tree:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview']}},
-    beside:{label:'Poster beside',tree:{type:'column',gap:'large',children:[
+    beside:{label:'Poster beside',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','tracks','facts','episodes']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:[
         {type:'column',flex:1,children:['poster','actions']},
         {type:'column',flex:3,gap:'small',children:['title','info','overview','tracks','facts','episodes']}]}]}},
     hero:{label:'Hero banner',tree:{type:'column',gap:'large',children:[
       {type:'overlay',height:0.55,gap:'large',children:['backdrop',{type:'column',align:'bottomStart',gap:'small',children:['title','info','actions']}]},
       'overview','tracks']}},
-    right:{label:'Poster on the right',tree:{type:'column',gap:'large',children:[
+    right:{label:'Poster on the right',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','tracks']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:[
         {type:'column',flex:3,gap:'small',children:['title','info','actions','overview','tracks']},
         {block:'poster',align:'end'}]}]}},
-    grid:{label:'Rows in a grid',tree:{type:'column',gap:'large',children:[
+    grid:{label:'Rows in a grid',phone:{type:'column',children:[{block:'poster',align:'center'},'title','info','actions','overview','cast','similar','extras','collections']},tree:{type:'column',gap:'large',children:[
       {type:'row',gap:'large',children:['poster',{type:'column',flex:3,gap:'small',children:['title','info','actions','overview']}]},
       {type:'grid',columns:2,children:['cast','similar','extras','collections']}]}},
-    rail:{label:'Rows side by side',tree:{type:'column',gap:'large',children:[
+    rail:{label:'Rows side by side',phone:{type:'column',children:['title','info','actions','overview','cast','similar','extras']},tree:{type:'column',gap:'large',children:[
       'title','info','actions','overview',{type:'rail',itemWidth:0.6,children:['cast','similar','extras']}]}},
   },
   person:{
@@ -304,7 +304,9 @@ function arPlain(msg){
   if(/is nested deeper than \d+ levels$/.test(msg)) return `Boxes go more than ${TREE_LIMITS.depth} levels deep.`;
   if(/has more than \d+ nodes$/.test(msg)&&!/children has/.test(msg)) return `The layout has more than ${TREE_LIMITS.nodes} pieces and boxes.`;
   if(/children has more than \d+ nodes$/.test(msg)) return `A box holds more than ${TREE_LIMITS.children} things.`;
-  if(/children must be a list with at least one node$/.test(msg)) return 'This box is empty. Drop a piece in it or remove it.';
+  if(/children must be a list with at least one node$/.test(msg)) return arErrorPath(msg).length
+    ?'This box is empty. Drop a piece in it or remove it.'
+    :`${AR.screen==='mediaBar'?'The bar':'The page'} is empty. Drop a piece in it.`;
   if(/must be a (column|overlay)$/.test(msg)||/\.type must be (column|overlay) at the top of a tree$/.test(msg))
     return `The outermost box on ${screen} has to be a ${arBoxName(arCatalog().root)}.`;
   if(/has both a block and a type$/.test(msg)) return 'One node is both a piece and a box.';
@@ -700,8 +702,9 @@ function arWireHtml(){
     return `<div class="wf-page wf-bar"><div class="wf-barbox" style="height:calc(var(--fh) * ${h})">${body}${edges}
       ${typeof tree.height==='number'?'':'<span class="wf-note">Moonfin style height</span>'}</div>${tray}${arHomeRows()}</div>`;
   }
-  const backNote=!placed.has('backdrop')?'<span class="wf-note top">Backdrop: drawn behind the whole page</span>':'';
-  return `<div class="wf-page${!placed.has('backdrop')?' wf-backed':''}">${backNote}${body}${tray}</div>`;
+  const backed=!placed.has('backdrop');
+  const backNote=backed?'<span class="wf-note top">Backdrop: drawn behind the whole page</span>':'';
+  return `<div class="wf-page"${backed?` style="${arArtCss('flat')}"`:''}>${backNote}${body}${tray}</div>`;
 }
 
 function arHomeRows(){
@@ -720,6 +723,34 @@ function arAlignCss(align,inOverlay){
   const v=/^top/.test(align)?'start':/^bottom/.test(align)?'end':'center';
   if(inOverlay) return `justify-self:${h};align-self:${v};`;
   return `align-self:${h==='center'?'center':'flex-'+h};`;
+}
+
+// A stand-in picture under the darkening, so the board shows what the scrim does to art.
+const AR_ART='linear-gradient(135deg,#7d9cc0 0%,#d49a6a 55%,#3b4d63 100%)';
+// The darkening the way the app's scrimLayer draws it: even, from the bottom, or from the start side.
+function arScrimCss(scrim,r,g,b,a){
+  const c=`rgba(${r},${g},${b},${a})`, clear=`rgba(${r},${g},${b},0)`;
+  if(scrim==='flat') return `linear-gradient(${c},${c})`;
+  if(scrim==='bottom') return `linear-gradient(to bottom,${clear} 20%,${c} 100%)`;
+  if(scrim==='start') return `linear-gradient(to right,${c} 0%,${clear} 75%)`;
+  return '';
+}
+// Details and person pages darken in the theme's scrim color, as strong as the layout's Details blur, or the app's default of 10.
+// The app skips a blur that isn't a whole number, so the board does too.
+// The media bar darkens in the viewer's Overlay Color and Opacity, drawn here at their defaults, gray at 50%.
+function arArtCss(scrim){
+  const screen=AR.screen;
+  if(!TREE_SCRIMS.includes(scrim)) scrim=(AR_BLOCK_DEFAULTS[screen]||{}).scrim||'none';
+  let dark;
+  if(screen==='mediaBar') dark=arScrimCss(scrim,107,114,128,0.5);
+  else{
+    const set=arLayoutValue('detailsScreenBlur');
+    const blur=/^-?\d+$/.test(String(set))?Math.min(25,Math.max(0,Number(set))):10;
+    const h=argb(ST.colors&&ST.colors.scrim), ok=/^[0-9a-f]{8}$/i.test(h);
+    const ch=i=>ok?parseInt(h.slice(i,i+2),16):0;
+    dark=arScrimCss(scrim,ch(2),ch(4),ch(6),(0.55+blur/25*0.3).toFixed(3));
+  }
+  return `background:${dark?dark+',':''}${AR_ART};`;
 }
 
 function arNodeHtml(n,path,parentType,errs){
@@ -746,7 +777,8 @@ function arNodeHtml(n,path,parentType,errs){
     if(known&&aligned&&!fill&&id!=='poster') size+=`width:${Math.round(p.w*100)}%;`;
     const focus=cat.focusable.includes(id), need=cat.required.includes(id);
     const opts=isObj(n)?Object.keys(n).filter(k=>k!=='block').map(k=>`${k}: ${n[k]}`).join(', '):'';
-    return `<div class="wn wn-block${fill?' fill':''}${isSel?' sel':''}${myErrs.length?' bad':''}${known?'':' unknown'}" style="${style.join('')}${size}"
+    const art=id==='backdrop'?arArtCss(isObj(n)?n.scrim:undefined):'';
+    return `<div class="wn wn-block${fill?' fill':''}${art?' art':''}${isSel?' sel':''}${myErrs.length?' bad':''}${known?'':' unknown'}" style="${style.join('')}${size}${art}"
       data-path="${key}" data-block="${esc(id)}" data-k="n-${esc(id)}" draggable="true" tabindex="-1"
       onclick="event.stopPropagation();arPickBlock(this.dataset.block)" ondragstart="arDragStart(event,{path:'${key}'})" ondragend="arDragEnd()"
       title="${esc(known?p.name:id)}${myErrs.length?': '+esc(arPlain(myErrs[0])):''}">

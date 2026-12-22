@@ -1,11 +1,15 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/idiom/app_ui_idiom.dart';
+import '../../util/platform_detection.dart';
 
 class AppTheme {
   const AppTheme._();
@@ -135,9 +139,9 @@ class AppTheme {
         cursorColor: c.accent,
       ),
       cardTheme: CardThemeData(
-        // From the spec so OLED Mode reaches Cards instead of leaving them as
-        // grey slabs on a black scaffold.
-        color: c.card,
+        // Blended from the spec, so OLED Mode reaches it and a see-through
+        // Glass color can't show the page behind a dialog or sheet.
+        color: Color.alphaBlend(c.surfaceVariant, c.background),
         shape: buttonShape,
       ),
       appBarTheme: AppBarTheme(
@@ -331,8 +335,94 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
       opacity: curved,
       child: ScaleTransition(
         scale: scaleTween.animate(curved),
-        child: child,
+        child: PlatformDetection.isTV
+            ? _ClosingPicture(animation: animation, child: child)
+            : child,
       ),
+    );
+  }
+}
+
+/// Fades a closing page out as one picture of its last frame. A TV's GPU can't
+/// blend a page full of artwork fast enough for every frame of the fade.
+class _ClosingPicture extends SingleChildRenderObjectWidget {
+  const _ClosingPicture({required this.animation, super.child});
+
+  final Animation<double> animation;
+
+  @override
+  _RenderClosingPicture createRenderObject(BuildContext context) =>
+      _RenderClosingPicture(
+        animation,
+        MediaQuery.devicePixelRatioOf(context),
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderClosingPicture renderObject,
+  ) => renderObject
+    ..animation = animation
+    ..pixelRatio = MediaQuery.devicePixelRatioOf(context);
+}
+
+class _RenderClosingPicture extends RenderRepaintBoundary {
+  _RenderClosingPicture(this._animation, this.pixelRatio);
+
+  double pixelRatio;
+  ui.Image? _picture;
+
+  Animation<double> _animation;
+  set animation(Animation<double> value) {
+    if (value == _animation) return;
+    if (attached) {
+      _animation.removeStatusListener(_onStatus);
+      value.addStatusListener(_onStatus);
+    }
+    _animation = value;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _animation.addStatusListener(_onStatus);
+  }
+
+  @override
+  void detach() {
+    _animation.removeStatusListener(_onStatus);
+    _drop();
+    super.detach();
+  }
+
+  void _drop() {
+    _picture?.dispose();
+    _picture = null;
+  }
+
+  // Runs as the page is popped, before focus leaves it. Painting it again
+  // later would catch its buttons halfway through losing their highlight.
+  void _onStatus(AnimationStatus status) {
+    _drop();
+    final last = layer as OffsetLayer?;
+    // A platform view can't be part of a picture.
+    if (status == AnimationStatus.reverse &&
+        last != null &&
+        last.supportsRasterization()) {
+      _picture = last.toImageSync(Offset.zero & size, pixelRatio: pixelRatio);
+    }
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final picture = _picture;
+    if (picture == null) return super.paint(context, offset);
+    paintImage(
+      canvas: context.canvas,
+      rect: offset & size,
+      image: picture,
+      fit: BoxFit.fill,
     );
   }
 }

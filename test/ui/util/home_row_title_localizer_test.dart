@@ -52,6 +52,27 @@ void main() {
     expect(_englishTitles.keys.toSet(), SeerrRowType.values.toSet());
   });
 
+  test('a favorites row is titled by its id, whatever title it carries', () {
+    const titles = {
+      'favorites_movies': 'Favorite Movies',
+      'favorites_series': 'Favorite Series',
+      'favorites_episodes': 'Favorite Episodes',
+      'favorites_people': 'Favorite People',
+      'favorites_artists': 'Favorite Artists',
+      'favorites_musicvideos': 'Favorite Music Videos',
+      'favorites_albums': 'Favorite Albums',
+      'favorites_songs': 'Favorite Songs',
+    };
+    for (final entry in titles.entries) {
+      final row = HomeRow(
+        id: entry.key,
+        title: 'Favorites',
+        rowType: HomeRowType.favorites,
+      );
+      expect(localizeHomeRowTitle(row: row, l10n: _l10n), entry.value);
+    }
+  });
+
   group('a Since You Watched row', () {
     String titleOf(String rowTitle, {bool english = false}) =>
         localizeHomeRowTitle(

@@ -158,6 +158,14 @@ void main() {
       'range': [0, 25],
       'scenes': ['details-movie', 'details-series'],
     });
+    expect(options['mediaBarOpacity'], {
+      'range': [0, 100],
+      'scenes': ['home'],
+    });
+    expect(
+      (options['mediaBarOverlayColor'] as Map)['values'],
+      containsAll(['gray', 'navy', 'moonfinCyan']),
+    );
     expect(options['detailsBackdropEnabled'], containsPair('bool', true));
     expect(
       (options['navbarPosition'] as Map)['values'],
@@ -289,6 +297,8 @@ void main() {
           'options': {
             'detailScreenStyle': 'frost',
             'detailsScreenBlur': 12,
+            'mediaBarOpacity': 30,
+            'mediaBarOverlayColor': 'navy',
             'trickplayMode': 'strip',
             'sidebarStyle': 'sideways',
             'madeUp': true,
@@ -298,6 +308,9 @@ void main() {
       await settle();
       expect(prefs.get(UserPreferences.detailScreenStyle), DetailScreenStyle.frost);
       expect(prefs.get(UserPreferences.detailsBackgroundBlurAmount), 12);
+      // The opacity syncs as a number and the blur as text, and each lands.
+      expect(prefs.get(UserPreferences.mediaBarOverlayOpacity), 30);
+      expect(prefs.get(UserPreferences.mediaBarOverlayColor), 'navy');
       expect(prefs.get(UserPreferences.trickPlayMode), TrickplayMode.strip);
       expect(prefs.get(UserPreferences.sidebarStyle), SidebarStyle.classic);
 
@@ -329,11 +342,13 @@ void main() {
       bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': true}));
       await settle();
       expect(prefs.get(UserPreferences.themeScreenLayouts), isTrue);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isTrue);
       expect(opened, ['details-movie']);
 
       bridge.receive(_origin, true, _cmd('layout', {'layout': empty, 'use': false}));
       await settle();
       expect(prefs.get(UserPreferences.themeScreenLayouts), isFalse);
+      expect(prefs.get(UserPreferences.themeMediaBarLayout), isFalse);
       expect(opened, ['details-movie', 'details-movie']);
     });
 
@@ -395,7 +410,7 @@ void main() {
             'title': SizedBox(height: 10),
             'actions': SizedBox(height: 10),
           },
-          reportBounds: report,
+          previewScreen: report ? 'details' : null,
         ),
       );
 
@@ -424,6 +439,7 @@ void main() {
             child: Padding(
               padding: EdgeInsets.fromLTRB(10, 20, 0, 0),
               child: PreviewBlockBounds(
+                screen: 'mediaBar',
                 id: 'logo',
                 child: SizedBox(width: 100.4, height: 50),
               ),
@@ -453,6 +469,7 @@ void main() {
         'size': [800, 600],
         'blocks': [
           {
+            'screen': 'mediaBar',
             'id': 'logo',
             'rect': [10, 20, 100, 50],
           },
@@ -462,16 +479,21 @@ void main() {
       expect(events('blocks'), hasLength(1), reason: 'nothing moved');
 
       // A page over Home covers Home's blocks, which stay mounted under it.
+      // Opened from inside the app, it's still Home's scene, so its blocks
+      // say which screen they're from.
       await open(
         const Center(
           child: PreviewBlockBounds(
+            screen: 'details',
             id: 'title',
             child: SizedBox(width: 200, height: 40),
           ),
         ),
       );
+      expect(events('blocks').last['scene'], 'home');
       expect(events('blocks').last['blocks'], [
         {
+          'screen': 'details',
           'id': 'title',
           'rect': [300, 280, 200, 40],
         },

@@ -837,7 +837,8 @@ class _DetailContentState extends State<_DetailContent> {
         itemId: viewModel.item?.id,
         selectedMediaSourceId: selectedMediaSourceId,
         onSelectedMediaSourceChanged: onSelectedMediaSourceChanged,
-        tvPlayFocusNode: _sectionFocusNode('detailActionButtons'),
+        tvPlayFocusNode:
+            widget.initialFocusNode ?? _sectionFocusNode('detailActionButtons'),
         upTarget: _headerOverviewFocusNode(item),
         onRequestFocus: _requestSectionFocus,
         autoPlay: widget.autoPlay,
@@ -929,7 +930,7 @@ class _DetailContentState extends State<_DetailContent> {
     final similarFocusNode = showSimilar
         ? _sectionFocusNode('detailBookSimilar')
         : null;
-    final bookFocusNode = isSeries
+    final bookFocusNode = booksInSeries.isNotEmpty
         ? _sectionFocusNode('detailSeriesBook')
         : null;
     final coverTag = item.primaryImageTag;
@@ -1043,7 +1044,7 @@ class _DetailContentState extends State<_DetailContent> {
         selectedMediaSourceId: selectedMediaSourceId,
         onSelectedMediaSourceChanged: onSelectedMediaSourceChanged,
         tvPlayFocusNode: actionButtonsFocusNode,
-        downTarget: overviewFocusNode ?? similarFocusNode,
+        downTarget: overviewFocusNode ?? bookFocusNode ?? similarFocusNode,
         onRequestFocus: _requestSectionFocus,
         autoPlay: widget.autoPlay,
       ),
@@ -1097,6 +1098,7 @@ class _DetailContentState extends State<_DetailContent> {
             onItemKeyEvent: _buildVerticalRowHandler(
               sourceFocusNode: bookFocusNode,
               upTarget: overviewFocusNode ?? actionButtonsFocusNode,
+              downTarget: similarFocusNode,
               itemCount: booksInSeries.length,
               consumeDownWhenNoTarget: true,
             ),
@@ -1158,7 +1160,8 @@ class _DetailContentState extends State<_DetailContent> {
             scrollController: ctrl,
             onItemKeyEvent: _buildVerticalRowHandler(
               sourceFocusNode: similarFocusNode,
-              upTarget: overviewFocusNode ?? actionButtonsFocusNode,
+              upTarget:
+                  bookFocusNode ?? overviewFocusNode ?? actionButtonsFocusNode,
               itemCount: viewModel.similar.length,
               consumeDownWhenNoTarget: true,
             ),
@@ -1622,7 +1625,8 @@ class _DetailContentState extends State<_DetailContent> {
         itemId: viewModel.item?.id,
         selectedMediaSourceId: selectedMediaSourceId,
         onSelectedMediaSourceChanged: onSelectedMediaSourceChanged,
-        tvPlayFocusNode: _sectionFocusNode('detailActionButtons'),
+        tvPlayFocusNode:
+            widget.initialFocusNode ?? _sectionFocusNode('detailActionButtons'),
         upTarget: _headerOverviewFocusNode(item),
         onRequestFocus: _requestSectionFocus,
         autoPlay: widget.autoPlay,
@@ -1839,10 +1843,7 @@ class _DetailContentState extends State<_DetailContent> {
     final biography = detailBiography(item, _visibility);
     final hasBio = biography != null;
 
-    final hasSeerrButton =
-        item.tmdbId != null &&
-        item.tmdbId!.isNotEmpty &&
-        GetIt.instance<PluginSyncService>().seerrAvailable;
+    final hasSeerrButton = viewModel.canOpenSeerrPersonPage;
     final seerrFocusNode = hasSeerrButton
         ? _sectionFocusNode('detailPersonSeerrButton')
         : null;

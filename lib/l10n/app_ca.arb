@@ -2393,7 +2393,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "T{season} E{episode}",
+    "seasonEpisodeLabel": "T{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Mostra les biblioteques a la barra d'eines",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Mostra el botó de biblioteques",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Opacitat de la barra de navegació",
@@ -6597,7 +6597,7 @@
     "settingsOpenGroupsSubtitle": "Inicia'n una o uneix-te a una que ja hagi començat",
     "settingsSyncplayEnabled": "Watch Parties",
     "settingsSyncplayEnabledSubtitle": "Mira contingut amb amics d'aquest servidor, tots sincronitzats",
-    "settingsSyncplayButton": "Botó de Watch Parties",
+    "settingsSyncplayButton": "Mostra el botó de Watch Parties",
     "settingsSyncplayButtonSubtitle": "Mostra el botó de Watch Parties a la barra de navegació",
     "settingsSyncplayAdvancedCorrection": "Correcció avançada",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Retards i desplaçament addicional",
@@ -8870,7 +8870,7 @@
     "transcodeVideoResolutionNotSupported": "Aquest dispositiu no admet la resolució del vídeo.",
     "transcodeVideoBitDepthNotSupported": "La profunditat de bits del vídeo no és compatible.",
     "transcodeVideoFramerateNotSupported": "La velocitat de fotogrames del vídeo no és compatible.",
-    "transcodeContainerBitrateExceedsLimit": "La taxa de bits del fitxer supera el límit de transmissió del reproductor.",
+    "transcodeContainerBitrateExceedsLimit": "La taxa de bits del fitxer supera el límit de transmissió.",
     "transcodeVideoBitrateExceedsLimit": "La taxa de bits del vídeo supera el límit de transmissió.",
     "transcodeAudioBitrateExceedsLimit": "La taxa de bits de l'àudio supera el límit de transmissió.",
     "transcodeAudioChannelsNotSupported": "El nombre de canals d'àudio no és compatible.",
@@ -11346,7 +11346,7 @@
             }
         }
     },
-    "transcodeBitrateHint": "Consell: augmenta «Taxa de bits màxima» a la configuració de Reproducció per permetre la reproducció directa en línia.",
+    "transcodeBitrateHint": "Consell: augmenta «Taxa de bits de transmissió màxima» a la configuració de Reproducció per permetre la reproducció directa en línia.",
     "transcodeResolutionHint": "Consell: augmenta «Resolució màxima» a la configuració de Reproducció per permetre la reproducció directa en línia.",
     "transcodeVideoRangeNotSupported": "Aquesta pantalla no admet el rang dinàmic del vídeo (per exemple, Dolby Vision / HDR).",
     "transcodeDolbyVisionProfile7ElDisabled": "La reproducció nativa de la capa de millora del Dolby Vision Perfil 7 està desactivada.",
@@ -15294,10 +15294,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone and iPad for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "El reproductor natiu d'estil Apple no té enviament a altres dispositius ni botó de PiP, i el bloqueig de la rotació només hi és a TV en directe",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Estàndard",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"
@@ -15607,7 +15603,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Mateix episodi (T{season}E{episode})",
+    "recordPromptSameEpisode": "Mateix episodi (T{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -21431,5 +21427,218 @@
     "mediaBarOverlayOpacity": "Opacitat de la superposició",
     "@mediaBarOverlayOpacity": {
         "description": "Media bar setting for how strong the overlay color is"
+    },
+    "avatarPickerPeople": "Gent",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Ara",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "transcodeServerBitrateExceededWithValues": "La taxa de bits del fitxer ({fileBitrate}) supera el límit de transmissió definit al servidor ({maxBitrate}).",
+    "@transcodeServerBitrateExceededWithValues": {
+        "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+        "placeholders": {
+            "fileBitrate": {
+                "type": "String"
+            },
+            "maxBitrate": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoNoteTranscodeVideoBitrate": "El servidor està convertint el vídeo per no superar el límit de transmissió.",
+    "@playbackInfoNoteTranscodeVideoBitrate": {
+        "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeAudioBitrate": "El servidor està convertint l'àudio per no superar el límit de transmissió.",
+    "@playbackInfoNoteTranscodeAudioBitrate": {
+        "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeBothBitrate": "El servidor està convertint el vídeo i l'àudio per no superar el límit de transmissió.",
+    "@playbackInfoNoteTranscodeBothBitrate": {
+        "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeUnknownBitrate": "El servidor està convertint aquest fitxer per no superar el límit de transmissió.",
+    "@playbackInfoNoteTranscodeUnknownBitrate": {
+        "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
+    },
+    "avatarPickerTitle": "Tria un avatar",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerSubtitle": "Aquesta serà la teva imatge de perfil en aquest servidor.",
+    "@avatarPickerSubtitle": {
+        "description": "Line under the title of the avatar picker"
+    },
+    "avatarPickerAnimals": "Animals",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "Fes servir aquest avatar",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "Imatge de perfil actualitzada",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerUploadPhoto": "Puja una foto",
+    "@avatarPickerUploadPhoto": {
+        "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+    },
+    "avatarPickerNew": "Nova",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "avatarPickerYourPicture": "La teva imatge actual",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "Conserva la teva imatge actual",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "seasonEpisodeRangeLabel": "S{season} E{first}-{last}",
+    "@seasonEpisodeRangeLabel": {
+        "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "episodeRangeLabel": "Episodis {first}-{last}",
+    "@episodeRangeLabel": {
+        "description": "Episode label for one file holding several episodes, like Episode 1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeSeasonEpisodeRange": "S{season} · E{first}-{last}",
+    "@marqueeSeasonEpisodeRange": {
+        "description": "Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeEpisodeRange": "E{first}-{last}",
+    "@marqueeEpisodeRange": {
+        "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "contextMenuGoToSeason": "Ves a la temporada",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "detailScreenStyleTreeDescription": "S'utilitza per a la música, els llibres i les llistes de reproducció mentre el disseny de {themeName} està activat",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "unknownCodec": "Còdec desconegut",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "favoriteMoviesRow": "Pel·lícules preferides",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Sèries preferides",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episodis preferits",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Persones preferides",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistes preferits",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Vídeos musicals preferits",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Àlbums preferits",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Cançons preferides",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "unknownSize": "Mida desconeguda",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "playlistSortPill": "Ordre: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filtre: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Obre al reproductor extern",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Flux de transcodificació: qualitat alta (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Flux de transcodificació: qualitat mitjana (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Flux de transcodificació: qualitat baixa (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
     }
 }

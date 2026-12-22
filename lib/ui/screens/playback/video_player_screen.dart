@@ -12,11 +12,6 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:playback_core/playback_core.dart';
-import 'package:playback_silo/playback_silo.dart'
-    show
-        siloEndedOnServerMessage,
-        siloPlaybackUnavailableMessage,
-        siloUpgradeRequiredMessage;
 import 'package:server_core/server_core.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 import 'package:volume_controller/volume_controller.dart';
@@ -55,8 +50,6 @@ import '../../../playback/playback_network_stats.dart';
 import '../../../playback/hdr_stream_capability.dart';
 import '../../../playback/cinema_skip_controller.dart';
 import '../../../data/models/aggregated_item.dart';
-import '../../../data/models/calendar_entry.dart';
-import '../../../data/models/upcoming_episode_info.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
 import '../../../data/models/media_segment.dart';
 import '../../../data/models/trickplay_info.dart';
@@ -69,14 +62,13 @@ import '../../../data/services/cast/native_cast_channel.dart';
 import '../../../data/services/cast/native_dlna_channel.dart';
 import '../../../data/services/media_segment_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
-import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/theme_music_service.dart';
-import '../../../data/services/upcoming_episode_service.dart';
 import '../../../platform/pip_service.dart';
 import '../../widgets/video_mini_player.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/episode_playability.dart';
+import '../../../util/episode_labels.dart';
 import '../../../util/player_edge_drag.dart';
 import '../../../util/remote_subtitle_labels.dart';
 import '../../../util/player_surface_taps.dart';
@@ -98,7 +90,6 @@ import '../../../data/services/cast/playback_selection.dart';
 import '../../widgets/remote_play_to_session_dialog.dart';
 import '../../widgets/track_selector_dialog.dart';
 import '../../widgets/playback/player_loading_overlay.dart';
-import '../../widgets/playback/loading_animation_widget.dart';
 import '../../widgets/playback/chapter_marker_track.dart';
 import '../../widgets/playback/skip_segment_overlay.dart';
 import '../../widgets/playback/next_up_overlay.dart';
@@ -107,6 +98,8 @@ import '../../widgets/playback/stream_info_dialog.dart';
 import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
+import '../../../playback/next_air_date.dart';
+import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../util/audio_track_logic.dart';
 import '../../../util/language_matching.dart';
@@ -193,8 +186,6 @@ class VideoPlayerScreen extends StatefulWidget {
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     with WidgetsBindingObserver, WindowListener, ImmersiveSystemUi, HingeAware {
-  static const _streamLoadingLabel = 'Loading Stream...';
-
   /// How long away counts as having moved on rather than stepped out.
   static const _staleSuspendExit = Duration(minutes: 30);
   static const _temporarySpeed = 2.0;
@@ -298,7 +289,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final backend = _hdrBackend;
     if (backend == null || !backend.isPlayingHdrContent) return null;
     return switch (backend.hdrOutput.status.value) {
-      HdrOutputStatus.disabledByPreference || HdrOutputStatus.failed => 'SDR',
+      HdrOutputStatus.disabledByPreference ||
+      HdrOutputStatus.noHdrOutput ||
+      HdrOutputStatus.failed => 'SDR',
       HdrOutputStatus.active when hdrTonemapped => 'SDR',
       _ => null,
     };
@@ -379,7 +372,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final GlobalKey _bottomOverlayKey = GlobalKey();
   late ZoomMode _zoomMode;
   bool _subtitleActive = false;
-  int? _subtitleIndexBeforeQuickOff;
+  late final _quickSubtitles = QuickSubtitleToggle(_manager, _prefs);
   Timer? _ccLongPressTimer;
   bool _subtitleReapplyRetryScheduled = false;
   bool _isStopping = false;
@@ -469,9 +462,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// When the series' next episode airs, for the end card of an episode the
   /// library has nothing after yet. The card shows while [_showNextUp] is set
   /// and [_nextUpItem] is null.
-  UpcomingEpisodeInfo? _nextAirDate;
-  String _nextAirDateTitle = '';
-  CalendarEntry? _nextAirDateReminder;
+  NextAirDate? _nextAirDate;
   int _nextAirDateLookup = 0;
   bool _nextUpDismissed = false;
   String? _lastOutroMarkedItemId;
@@ -1103,7 +1094,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _skipSegment = null;
         // Stream indexes belong to the file they came from, so the next item
         // must not have a track from the last one put back on it.
-        _subtitleIndexBeforeQuickOff = null;
+        _quickSubtitles.indexBeforeOff = null;
         _rewindSubtitles.reset();
         if (isPreroll) {
           _controlsVisible = false;
@@ -1444,36 +1435,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _showBringupFailureIfAny(PlaybackBringupState state) {
-    if (state.phase != PlaybackBringupPhase.failed) {
-      return;
-    }
-    final error = state.error?.trim();
-    if (error == null || error.isEmpty) {
-      return;
-    }
-    // These are internal sentinels the manager uses to tag why it gave up,
-    // not viewer-facing text.
-    if (error == liveStreamLostError || error == streamStarvedError) {
-      _showThrottledPlaybackError(
-        AppLocalizations.of(context).playbackStreamLost,
-      );
-      return;
-    }
-    if (error == unsupportedVideoError) {
-      _showThrottledPlaybackError(
-        AppLocalizations.of(context).playbackVideoUnsupported,
-      );
-      return;
-    }
-    // Silo's fixed refusals come from playback_silo in English.
-    final l10n = AppLocalizations.of(context);
-    final siloText = switch (error) {
-      siloPlaybackUnavailableMessage => l10n.siloPlaybackUnavailable,
-      siloUpgradeRequiredMessage => l10n.siloPlaybackUpdateRequired,
-      siloEndedOnServerMessage => l10n.siloPlaybackEndedOnServer,
-      _ => null,
-    };
-    _showThrottledPlaybackError(siloText ?? error);
+    final message = playbackFailureText(context, state);
+    if (message != null) _showThrottledPlaybackError(message);
   }
 
   Future<void> _refreshRemoteVolume() async {
@@ -2085,9 +2048,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     String topTitle = '';
     String topSubtitle = '';
     if (item is AggregatedItem) {
-      final episodeInfo = item.indexNumber != null
-          ? 'S${item.parentIndexNumber ?? '?'}:E${item.episodeNumberText}'
-          : null;
+      final episodeInfo = item.seasonEpisodeText(l10n);
       topSubtitle = item.seriesName ?? '';
       topTitle = [
         ?episodeInfo,
@@ -2096,19 +2057,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     } else if (item is Map) {
       final title = (item['Name'] as String?) ?? '';
       final series = (item['SeriesName'] as String?) ?? '';
-      final idx = item['IndexNumber'];
-      final episodeInfo = idx != null
-          ? 'S${item['ParentIndexNumber'] ?? '?'}:E$idx'
-          : null;
+      final episodeInfo = mapEpisodeText(l10n, item);
       topSubtitle = series;
       topTitle = [?episodeInfo, title].where((s) => s.isNotEmpty).join(' - ');
     } else if (item is String) {
       final meta = _manager.currentOfflineMetadata;
       final title = (meta?['Name'] as String?) ?? item.split('/').last;
       final series = (meta?['SeriesName'] as String?) ?? '';
-      final idx = meta?['IndexNumber'] as int?;
-      final parentIdx = meta?['ParentIndexNumber'] as int?;
-      final episodeInfo = idx != null ? 'S${parentIdx ?? '?'}:E$idx' : null;
+      final episodeInfo = mapEpisodeText(l10n, meta);
       topSubtitle = series;
       topTitle = [?episodeInfo, title].where((s) => s.isNotEmpty).join(' - ');
     }
@@ -2125,7 +2081,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       showClock: false,
       zoomModeLabel: _letterboxCropOsd
           ? l10n.shortcutRecropBlackBars
-          : _zoomModeLabel(l10n, _zoomMode),
+          : zoomModeLabel(l10n, _zoomMode),
       streamInfoSections: streamInfoSections,
       hasCastCrew: hasCastCrew,
       castPeople: castPeople,
@@ -2557,27 +2513,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     if (!dismissVisiblePrompts || !mounted) return;
 
-    final hadSkipPrompt = _skipSegment != null;
-    final hadNextUpPrompt = _showNextUp;
-    if (!hadSkipPrompt && !hadNextUpPrompt) return;
-
-    if (hadSkipPrompt) {
-      _resetSkipSegmentAutoHide();
-    }
-    setState(() {
-      if (hadSkipPrompt) {
-        _skipSegment = null;
-        _skipTo = null;
-      }
-      if (hadNextUpPrompt) {
+    if (_showNextUp) {
+      setState(() {
         _showNextUp = false;
         _nextUpItem = null;
-      }
-    });
-
-    if (hadNextUpPrompt) {
+      });
       _manager.suppressAutoNext = false;
     }
+    if (_skipSegment != null) _clearSkipSegment();
   }
 
   void _checkSegments(Duration position) {
@@ -2670,51 +2613,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   Future<void> _loadNextAirDate() async {
     final lookup = ++_nextAirDateLookup;
     _nextAirDate = null;
-    _nextAirDateReminder = null;
     final item = _queue.currentItem;
-    if (item is! AggregatedItem || item.type != 'Episode') return;
-    final seriesId = item.seriesId;
-    if (seriesId == null ||
-        _hasDistinctQueueNextItem() ||
-        !_prefs.get(UserPreferences.showNextAirDate) ||
-        !GetIt.instance.isRegistered<UpcomingEpisodeService>()) {
-      return;
-    }
-    try {
-      final series = AggregatedItem(
-        id: seriesId,
-        serverId: item.serverId,
-        rawData: await _clientForItem(
-          item,
-        ).itemsApi.getItem(seriesId, fields: 'ProviderIds'),
-      );
-      final info = await GetIt.instance<UpcomingEpisodeService>()
-          .resolveUpcomingEpisode(
-            seriesId: seriesId,
-            providerIds: series.providerIds,
-          );
-      if (!mounted || lookup != _nextAirDateLookup || info == null) return;
-      if (info.hasAired ||
-          !info.follows(item.parentIndexNumber, item.indexNumber)) {
-        return;
-      }
-      final sync = GetIt.instance.isRegistered<PluginSyncService>()
-          ? GetIt.instance<PluginSyncService>()
-          : null;
-      final offerReminder =
-          PlatformDetection.useMobileUi &&
-          _prefs.get(UserPreferences.calendarReminders) &&
-          (sync?.calendarRemindersAvailable ?? false);
-      _nextAirDate = info;
-      _nextAirDateTitle = info.title == null || info.title == 'TBA'
-          ? (item.seriesName ?? series.name)
-          : info.title!;
-      _nextAirDateReminder = offerReminder
-          ? upcomingEpisodeReminder(series, info)
-          : null;
-    } catch (e) {
-      debugPrint('[VideoPlayer] Next air date lookup failed: $e');
-    }
+    if (item is! AggregatedItem || _hasDistinctQueueNextItem()) return;
+    final next = await lookUpNextAirDate(
+      item,
+      client: _clientForItem(item),
+      prefs: _prefs,
+    );
+    if (mounted && lookup == _nextAirDateLookup) _nextAirDate = next;
   }
 
   bool _shouldShowNextAirDate() =>
@@ -2983,11 +2889,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _clearSkipSegment() {
+    final hadFocus = _tvSkipSegmentFocus.hasFocus;
     _resetSkipSegmentAutoHide();
     setState(() {
       _skipSegment = null;
       _skipTo = null;
     });
+    // Focus would be lost along with the button, so the controls take it.
+    if (hadFocus && _controlsVisible) _focusPreferredTvOverlayTarget();
   }
 
   void _resetSkipSegmentAutoHide() {
@@ -3540,7 +3449,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       from,
       to,
       streams: _currentPlaybackMediaStreams(),
-      preferredIndex: _subtitleIndexBeforeQuickOff,
+      preferredIndex: _quickSubtitles.indexBeforeOff,
     );
   }
 
@@ -4722,9 +4631,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                         )
                       else if (_showNextUp && _nextAirDate != null)
                         NextUpOverlay.airDate(
-                          airDate: _nextAirDate!,
-                          airDateTitle: _nextAirDateTitle,
-                          reminder: _nextAirDateReminder,
+                          airDate: _nextAirDate!.info,
+                          airDateTitle: _nextAirDate!.title,
+                          reminder: _nextAirDate!.reminder,
                           isMinimal:
                               _prefs.get(UserPreferences.nextUpBehavior) ==
                               NextUpBehavior.minimal,
@@ -4922,7 +4831,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           if (controller == null) {
             return const ColoredBox(color: Colors.black);
           }
-          return Video(
+          final video = Video(
             key: _videoSurfaceKey,
             controller: controller,
             wakelock: false,
@@ -4934,6 +4843,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             pauseUponEnteringBackgroundMode:
                 !PlatformDetection.isIOS && !PlatformDetection.isAndroid,
             subtitleViewConfiguration: _buildSubtitleConfig(),
+          );
+          final window = mediaKitBackend.hdrOutput.window;
+          return HdrTextureGeometry(
+            onGeometry: (rect) => window.textureShown(this, rect),
+            onDetached: () => window.textureGone(this),
+            child: video,
           );
         },
       ),
@@ -4968,17 +4883,17 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
     switch (_bringupState.phase) {
       case PlaybackBringupPhase.preparing:
-        return _streamLoadingLabel;
+        return streamLoadingLabel;
       case PlaybackBringupPhase.stoppingPrevious:
         return 'Stopping previous playback...';
       case PlaybackBringupPhase.resolving:
       case PlaybackBringupPhase.opening:
       case PlaybackBringupPhase.waitingForReady:
-        return _streamLoadingLabel;
+        return streamLoadingLabel;
       case PlaybackBringupPhase.seekingResume:
         return 'Restoring position...';
       default:
-        return _streamLoadingLabel;
+        return streamLoadingLabel;
     }
   }
 
@@ -4986,8 +4901,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (!_isBringupInProgress(_bringupState.phase)) {
       return const SizedBox.shrink();
     }
-
-    final pos = _prefs.get(UserPreferences.loadingAnimationPosition);
 
     return _withDisplayMatchFps((fps) {
       final label = fps == null
@@ -5001,22 +4914,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.45),
             ),
-            child: pos == LoadingAnimationPosition.bouncing
-                ? BouncingPositionWrapper(
-                    speed: _prefs.get(UserPreferences.loadingAnimationSpeed),
-                    safePadding: const EdgeInsets.all(40.0),
-                    builder: (context, movingLeft) => PlayerLoadingOverlay(
-                      label: label,
-                      flipHorizontal: movingLeft,
-                    ),
-                  )
-                : Align(
-                    alignment: pos.alignment,
-                    child: Padding(
-                      padding: pos.safePadding,
-                      child: PlayerLoadingOverlay(label: label),
-                    ),
-                  ),
+            child: PlacedPlayerLoadingOverlay(label: label),
           ),
         ),
       );
@@ -5036,7 +4934,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         }
         final label = _reconnecting
             ? AppLocalizations.of(context).watchPartyReconnecting
-            : _streamLoadingLabel;
+            : streamLoadingLabel;
         final hasTrickplay = _trickplayInfo != null && _trickplayInfo!.isValid;
         final recentlySought =
             _lastSeekTime != null &&
@@ -5045,7 +4943,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         if (hasTrickplay && (_isSeeking || recentlySought)) {
           return const SizedBox.shrink();
         }
-        final pos = _prefs.get(UserPreferences.loadingAnimationPosition);
         return Positioned.fill(
           child: _withDisplayMatchFps((fps) {
             // While the TV switches to the video's rate, say so instead.
@@ -5054,22 +4951,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 : AppLocalizations.of(
                     context,
                   ).playerMatchingDisplayRate(frameRateLabel(fps));
-            return pos == LoadingAnimationPosition.bouncing
-                ? BouncingPositionWrapper(
-                    speed: _prefs.get(UserPreferences.loadingAnimationSpeed),
-                    safePadding: const EdgeInsets.all(40.0),
-                    builder: (context, movingLeft) => PlayerLoadingOverlay(
-                      label: shown,
-                      flipHorizontal: movingLeft,
-                    ),
-                  )
-                : Align(
-                    alignment: pos.alignment,
-                    child: Padding(
-                      padding: pos.safePadding,
-                      child: PlayerLoadingOverlay(label: shown),
-                    ),
-                  );
+            return PlacedPlayerLoadingOverlay(label: shown);
           }),
         );
       },
@@ -5333,11 +5215,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // TVs can overscan, so it keeps to the margins the TV top bar uses.
     final tv = PlatformDetection.useLeanbackUi;
     final top = MediaQuery.of(context).padding.top;
-    final resolution = _manager.currentResolution;
-    final source = resolution?.sourceBitrate;
-    // The URL only names a cap, which says nothing once it's at or above the
-    // file's own rate.
-    final cap = resolution?.deliveredBitrate;
     return AnimatedPositioned(
       duration: const Duration(milliseconds: 200),
       left: tv ? 48 : AppSpacing.spaceLg,
@@ -5359,9 +5236,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 _itemIdForQueueItem(_queue.currentItem) ?? _queue.currentItem,
               )),
               read: () => statsSource.networkStats,
-              serverBitrate: cap != null && (source == null || cap < source)
-                  ? cap
-                  : source,
+              serverBitrate: _manager.currentResolution?.servedBitrate,
             ),
           ),
         ),
@@ -5446,6 +5321,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   Widget _buildTitleInfo() {
     final item = _queue.currentItem;
     if (item == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
 
     final String title;
     final String? seriesName;
@@ -5453,22 +5329,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (item is AggregatedItem) {
       title = item.name;
       seriesName = item.seriesName;
-      episodeInfo = item.indexNumber != null
-          ? 'S${item.parentIndexNumber ?? '?'}:E${item.episodeNumberText}'
-          : null;
+      episodeInfo = item.seasonEpisodeText(l10n);
     } else if (item is Map) {
       title = (item['Name'] ?? '') as String;
       seriesName = item['SeriesName'] as String?;
-      episodeInfo = item['IndexNumber'] != null
-          ? 'S${item['ParentIndexNumber'] ?? '?'}:E${item['IndexNumber']}'
-          : null;
+      episodeInfo = mapEpisodeText(l10n, item);
     } else if (item is String) {
       final meta = _manager.currentOfflineMetadata;
       title = (meta?['Name'] as String?) ?? item.split('/').last;
       seriesName = meta?['SeriesName'] as String?;
-      final idx = meta?['IndexNumber'] as int?;
-      final parentIdx = meta?['ParentIndexNumber'] as int?;
-      episodeInfo = idx != null ? 'S${parentIdx ?? '?'}:E$idx' : null;
+      episodeInfo = mapEpisodeText(l10n, meta);
     } else {
       title = item.toString();
       seriesName = null;
@@ -8081,10 +7951,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _showControls();
   }
 
-  /// One key that puts the subtitles out and back. Turning them off remembers
-  /// the track and turning them on brings it back. With Quick Subtitle Toggle
-  /// on, the best track for the viewer's languages stands in when there's
-  /// nothing to bring back and a notification replaces the controls. The
+  /// With Quick Subtitle Toggle on, a notification replaces the controls. The
   /// selector opens when no track can be picked, so a press always shows
   /// something.
   Future<void> _toggleSubtitlesQuick() async {
@@ -8098,52 +7965,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       }
     }
 
-    final activeIndex = _manager.subtitleStreamIndex ?? -1;
-    if (activeIndex >= 0) {
-      _subtitleIndexBeforeQuickOff = activeIndex;
-      if (await _runSinglePlayerMutation(
-        'subtitles_off',
-        _manager.disableSubtitles,
-      )) {
-        notify(l10n.playerSubtitlesOff);
-      }
-    } else {
-      final secondary = _manager.secondarySubtitleStreamIndex;
-      final usable = _currentPlaybackMediaStreams()
-          .where(
-            (s) =>
-                s['Type'] == 'Subtitle' &&
-                s['Index'] is int &&
-                s['Index'] != secondary,
-          )
-          .toList();
-      final remembered = _subtitleIndexBeforeQuickOff;
-      final target = usable.any((s) => s['Index'] == remembered)
-          ? remembered
-          : quick
-          ? selectRewindSubtitleIndex(subtitleStreams: usable, prefs: _prefs)
-          : null;
-      if (target == null || target < 0) {
+    final streams = _currentPlaybackMediaStreams();
+    var picking = false;
+    final shown = await _quickSubtitles.press(
+      streams: streams,
+      run: _runSinglePlayerMutation,
+      onNothingToPick: () {
+        picking = true;
         if (quick && !_hasSubtitleChoices) {
           notify(l10n.playerNoSubtitlesAvailable);
         } else {
           _showTrackSelector(audio: false);
         }
-        return;
-      }
-      if (await _runSinglePlayerMutation(
-        'subtitles_on_$target',
-        () => _manager.changeSubtitleTrack(target),
-      )) {
-        final stream = usable.firstWhere((s) => s['Index'] == target);
-        final label =
-            [stream['DisplayTitle'], stream['Title'], stream['Language']]
-                .whereType<String>()
-                .map((s) => s.trim())
-                .firstWhere((s) => s.isNotEmpty, orElse: () => l10n.subtitles);
-        notify(l10n.playerSubtitlesOn(label));
-      }
-    }
+      },
+    );
+    if (picking) return;
+    if (shown != null) notify(subtitleToggleMessage(l10n, streams, shown));
     _syncSubtitleActive();
     if (!quick) _showControls();
   }
@@ -8382,7 +8219,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   void _showZoomModeToast(ZoomMode mode) {
     final l10n = AppLocalizations.of(context);
-    _showPlayerToast('${l10n.playerZoomMode}: ${_zoomModeLabel(l10n, mode)}');
+    _showPlayerToast('${l10n.playerZoomMode}: ${zoomModeLabel(l10n, mode)}');
   }
 
   void _showPlayerToast(String message) {
@@ -8445,13 +8282,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _zoomModeToastOverlay?.remove();
     _zoomModeToastOverlay = null;
   }
-
-  String _zoomModeLabel(AppLocalizations l10n, ZoomMode mode) =>
-      switch (mode) {
-        ZoomMode.fit => l10n.fit,
-        ZoomMode.autoCrop => l10n.autoCrop,
-        ZoomMode.stretch => l10n.stretch,
-      };
 
   String _tooltipMessage(String label, {String? shortcut}) {
     if (shortcut == null || shortcut.isEmpty || PlatformDetection.isTV) {

@@ -331,13 +331,7 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
             send([
                 "event": "tracksChanged",
                 "textTrackCount": textCount,
-                "closedCaptionTracks": p.closedCaptionTracks.map { track in
-                    [
-                        "id": Int(track.id),
-                        "label": track.name,
-                        "language": track.language ?? "",
-                    ]
-                },
+                "closedCaptionTracks": p.closedCaptionTracks.map(\.captionPayload),
             ])
         }
 

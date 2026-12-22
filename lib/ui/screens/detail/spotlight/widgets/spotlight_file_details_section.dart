@@ -113,6 +113,7 @@ class _SpotlightFileDetailsSectionState
 
       final parsed = await fetchDetailPlaybackInfo(
         itemId: widget.item.id,
+        serverId: widget.item.serverId,
         mediaSourceId: widget.mediaSource['Id']?.toString(),
         audioStreamIndex: widget.vm.selectedAudioIndex ?? effectiveAudio,
         subtitleStreamIndex:

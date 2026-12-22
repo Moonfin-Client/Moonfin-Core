@@ -402,6 +402,7 @@ void main() {
         fields: any(named: 'fields'),
         enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
         userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
       ),
     ).thenAnswer(
       (_) async => const <String, dynamic>{

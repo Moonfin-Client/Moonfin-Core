@@ -290,6 +290,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
     AggregatedItem item, {
     required bool landscape,
     VoidCallback? onLeftEdge,
+    VoidCallback? onRightEdge,
     bool clipLeft = false,
   }) {
     final node = pageNode('episodes');
@@ -301,6 +302,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
       // screen rail would give the stills.
       maxHeight: landscape ? MediaQuery.sizeOf(context).height * 0.36 : null,
       onLeftEdge: onLeftEdge,
+      onRightEdge: onRightEdge,
     );
     return DetailPageSection(
       node: node,
@@ -604,7 +606,7 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
 
   /// The full width rows under the poster: an episode's run of episodes, a
   /// collection's own titles, the cast, extras, chapters, the collections the
-  /// title belongs to, more like it and Seerr's rows.
+  /// title belongs to, more like it, its reviews and Seerr's rows.
   List<DetailPageSection> _belowSections(
     AggregatedItem item,
     DetailSectionVisibility sections,
@@ -626,6 +628,8 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
     if (cast != null) out.add(cast);
 
     out.addAll(libraryRows(sections, l10n));
+    final reviews = reviewsSection(sections, l10n);
+    if (reviews != null) out.add(reviews);
     out.addAll(seerrSections(sections, l10n));
     return out;
   }

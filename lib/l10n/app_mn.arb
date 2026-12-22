@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Хэрэгслийн самбарт номын санг харуулах",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Хэрэгслийн самбарт номын санг харуулах",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Navbar-ийн тунгалаг байдал",
@@ -9528,5 +9528,13 @@
     "notificationChannelRecordings": "Бичлэгүүд",
     "@notificationChannelRecordings": {
         "description": "Android notification channel for Live TV recordings"
+    },
+    "avatarPickerPeople": "Хүмүүс",
+    "@avatarPickerPeople": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn people"
+    },
+    "avatarPickerNow": "Одоо",
+    "@avatarPickerNow": {
+        "description": "Caption under the current profile picture in the avatar picker, beside the new one"
     }
 }

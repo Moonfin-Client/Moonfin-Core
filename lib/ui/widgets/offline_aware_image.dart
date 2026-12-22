@@ -76,6 +76,11 @@ class OfflineAwareImage extends StatelessWidget {
   /// Which lane the fetch goes in. See [ImageFetchPriority].
   final ImageFetchPriority priority;
 
+  /// Scales the image inside its own picture. With a [ScaleTransition] around
+  /// this widget instead, art that loads late zooms as a layer, and Skia moves
+  /// layers by whole pixels, which makes a slow zoom shake.
+  final Animation<double>? zoom;
+
   const OfflineAwareImage({
     super.key,
     required this.imageUrl,
@@ -109,7 +114,8 @@ class OfflineAwareImage extends StatelessWidget {
     this.minDecodeWidth = 64,
     this.maxDecodeWidth = ArtworkDecode.maxSourceWidth,
     this.priority = ImageFetchPriority.normal,
-  });
+    this.zoom,
+  }) : assert(zoom == null || imageBuilder == null);
 
   @override
   Widget build(BuildContext context) {
@@ -148,9 +154,9 @@ class OfflineAwareImage extends StatelessWidget {
       headers: headers,
       cacheManager: cacheManager,
     );
-    if (local) {
-      if (imageBuilder != null) return imageBuilder!(context, bounded);
-      return Image(
+    final zoom = this.zoom;
+    Widget picture() {
+      final image = Image(
         image: bounded,
         width: width,
         height: height,
@@ -165,7 +171,10 @@ class OfflineAwareImage extends StatelessWidget {
             ? null
             : (c, error, stack) => errorWidget!(c, imageUrl, error),
       );
+      return zoom == null ? image : ScaleTransition(scale: zoom, child: image);
     }
+
+    if (local) return imageBuilder?.call(context, bounded) ?? picture();
     return CachedNetworkImage(
       imageUrl: imageUrl,
       httpHeaders: headers,
@@ -174,9 +183,9 @@ class OfflineAwareImage extends StatelessWidget {
       // resized one it decoded. Painting that would start a second decode at
       // the full source size, so the builder gets the bounded provider, which
       // is the entry already in the cache.
-      imageBuilder: imageBuilder == null
+      imageBuilder: imageBuilder == null && zoom == null
           ? null
-          : (c, _) => imageBuilder!(c, bounded),
+          : (c, _) => imageBuilder?.call(c, bounded) ?? picture(),
       placeholder: placeholder,
       progressIndicatorBuilder: progressIndicatorBuilder,
       errorWidget: errorWidget,

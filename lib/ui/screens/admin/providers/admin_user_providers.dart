@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
@@ -34,11 +35,39 @@ final adminTasksProvider = StreamProvider.autoDispose<List<TaskInfo>>((ref) {
           .getTasks(isHidden: false);
       return data.map(TaskInfo.fromJson).toList();
     },
-    onPush: (event, _) => event is ScheduledTasksInfoMessage
-        ? event.tasks.map(TaskInfo.fromJson).toList()
+    onPush: (event, current) => event is ScheduledTasksInfoMessage
+        ? _keepNames(event.tasks.map(TaskInfo.fromJson).toList(), current)
         : null,
+    merge: (loaded, pushed) => _keepNames(pushed, loaded),
   );
 });
+
+/// [pushed], with the name, description, category and order of each task
+/// taken from [known]. Tasks [known] doesn't have go last, in pushed order.
+List<TaskInfo> _keepNames(List<TaskInfo> pushed, List<TaskInfo> known) {
+  final position = {for (final (i, task) in known.indexed) task.id: i};
+  final byId = {for (final task in known) task.id: task};
+  final merged = [
+    for (final task in pushed)
+      if (byId[task.id] case final earlier?)
+        TaskInfo(
+          id: task.id,
+          name: earlier.name,
+          key: task.key,
+          description: earlier.description,
+          category: earlier.category,
+          state: task.state,
+          currentProgressPercentage: task.currentProgressPercentage,
+          lastExecutionResult: task.lastExecutionResult,
+          triggers: task.triggers,
+        )
+      else
+        task,
+  ];
+  int rank(TaskInfo task) => position[task.id] ?? known.length;
+  mergeSort(merged, compare: (a, b) => rank(a).compareTo(rank(b)));
+  return merged;
+}
 
 /// One task out of the live list, so its progress moves without polling.
 final adminTaskProvider =

@@ -329,6 +329,35 @@ void main() {
     verifyNever(episodes);
   });
 
+  testWidgets('a show with one season still gets its season picker', (
+    tester,
+  ) async {
+    final vm = viewModel('Series');
+    addTearDown(vm.dispose);
+    when(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (var i = 1; i <= 2; i++)
+            {
+              'Id': 'episode-$i',
+              'Name': 'Episode $i',
+              'Type': 'Episode',
+              'IndexNumber': i,
+              'ParentIndexNumber': 1,
+            },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.tap(find.text('Episodes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Episode 1'), findsOneWidget);
+    expect(find.text('Season 1'), findsOneWidget);
+  });
+
   testWidgets('the Extras tab adds the extras of the season it opens on before '
       'the Episodes tab loads anything', (tester) async {
     final vm = viewModel('Series');
@@ -438,6 +467,45 @@ void main() {
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Details'), findsOneWidget);
     expect(find.text('English TrueHD 7.1'), findsOneWidget);
+  });
+
+  testWidgets('an episode names its show and number above its title', (
+    tester,
+  ) async {
+    final data = {
+      ...itemData('Episode'),
+      'Name': 'Pilot',
+      'SeriesName': 'The Show',
+      'ParentIndexNumber': 1,
+      'IndexNumber': 2,
+    };
+    await pumpContent(tester, viewModel('Episode', data: data));
+    await tester.pump();
+
+    expect(find.text('The Show · S1:E2'), findsOneWidget);
+    expect(find.text('Pilot'), findsOneWidget);
+  });
+
+  testWidgets('a season names its show and a movie names nothing above', (
+    tester,
+  ) async {
+    final data = {
+      ...itemData('Season'),
+      'Name': 'Season 1',
+      'SeriesName': 'The Show',
+      'IndexNumber': 1,
+    };
+    await pumpContent(
+      tester,
+      viewModel('Season', data: data),
+      size: const Size(390, 844),
+    );
+    await tester.pump();
+    expect(find.text('The Show'), findsOneWidget);
+
+    await pumpContent(tester, viewModel('Movie'));
+    await tester.pump();
+    expect(find.text('The Show'), findsNothing);
   });
 
   testWidgets('a TV draws its toolbar with All picked, six at most', (

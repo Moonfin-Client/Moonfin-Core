@@ -55,6 +55,10 @@
 		C0A1E10300000000000000A3 /* ChannelCarouselOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1E10400000000000000A4 /* ChannelCarouselOverlay.swift */; };
 		C0A1E10100000000000000A1 /* ChannelCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1E10200000000000000A2 /* ChannelCarousel.swift */; };
 		E0B5E10100000000000000B1 /* EpisodeBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10200000000000000B2 /* EpisodeBrowser.swift */; };
+		E0B5E10700000000000000B1 /* PlayerPanelModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10800000000000000B2 /* PlayerPanelModels.swift */; };
+		E0B5E10900000000000000B1 /* NextUpCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10A00000000000000B2 /* NextUpCard.swift */; };
+		E0B5E10500000000000000B1 /* PlaybackStatsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10600000000000000B2 /* PlaybackStatsOverlay.swift */; };
+		E0B5E10300000000000000B1 /* PlayerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B5E10400000000000000B2 /* PlayerShared.swift */; };
 		57A7C9A100000000000000C1 /* WatchPartyOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A7C9A200000000000000C2 /* WatchPartyOverlay.swift */; };
 		DFD4D95C3B71D467770180E3 /* fceumm_libretro.framework in Embed Libretro Cores */ = {isa = PBXBuildFile; fileRef = EBDE8DF681CD2620EB749A48 /* fceumm_libretro.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E86325A97B10B11E8E226CFE /* SubtitleFontLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 147184DF7C5FC0873513C3FA /* SubtitleFontLocator.swift */; };
@@ -155,6 +159,10 @@
 		C0A1E10400000000000000A4 /* ChannelCarouselOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChannelCarouselOverlay.swift; sourceTree = "<group>"; };
 		C0A1E10200000000000000A2 /* ChannelCarousel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChannelCarousel.swift; sourceTree = "<group>"; };
 		E0B5E10200000000000000B2 /* EpisodeBrowser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EpisodeBrowser.swift; sourceTree = "<group>"; };
+		E0B5E10800000000000000B2 /* PlayerPanelModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerPanelModels.swift; sourceTree = "<group>"; };
+		E0B5E10A00000000000000B2 /* NextUpCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NextUpCard.swift; sourceTree = "<group>"; };
+		E0B5E10600000000000000B2 /* PlaybackStatsOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaybackStatsOverlay.swift; sourceTree = "<group>"; };
+		E0B5E10400000000000000B2 /* PlayerShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerShared.swift; sourceTree = "<group>"; };
 		57A7C9A200000000000000C2 /* WatchPartyOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchPartyOverlay.swift; sourceTree = "<group>"; };
 		DDC62E8B96B51BBBCBA1EC23 /* EngineTrustPolicy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EngineTrustPolicy.swift; path = Aether/EngineTrustPolicy.swift; sourceTree = "<group>"; };
 		81BEA439F41D2A8701F2EC3E /* ClientIdentityStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ClientIdentityStore.swift; path = Aether/ClientIdentityStore.swift; sourceTree = "<group>"; };
@@ -265,6 +273,10 @@
 				C0A1E10400000000000000A4 /* ChannelCarouselOverlay.swift */,
 				C0A1E10200000000000000A2 /* ChannelCarousel.swift */,
 				E0B5E10200000000000000B2 /* EpisodeBrowser.swift */,
+				E0B5E10800000000000000B2 /* PlayerPanelModels.swift */,
+				E0B5E10A00000000000000B2 /* NextUpCard.swift */,
+				E0B5E10600000000000000B2 /* PlaybackStatsOverlay.swift */,
+				E0B5E10400000000000000B2 /* PlayerShared.swift */,
 				57A7C9A200000000000000C2 /* WatchPartyOverlay.swift */,
 				D59C7B5CE2E844F445D8B72B /* NativeApplePlayerChannel.swift */,
 				7B47F49C774D38D5782E3CF3 /* MoonfinTvosStubs.swift */,
@@ -604,6 +616,10 @@
 				C0A1E10300000000000000A3 /* ChannelCarouselOverlay.swift in Sources */,
 				C0A1E10100000000000000A1 /* ChannelCarousel.swift in Sources */,
 				E0B5E10100000000000000B1 /* EpisodeBrowser.swift in Sources */,
+				E0B5E10700000000000000B1 /* PlayerPanelModels.swift in Sources */,
+				E0B5E10900000000000000B1 /* NextUpCard.swift in Sources */,
+				E0B5E10500000000000000B1 /* PlaybackStatsOverlay.swift in Sources */,
+				E0B5E10300000000000000B1 /* PlayerShared.swift in Sources */,
 				57A7C9A100000000000000C1 /* WatchPartyOverlay.swift in Sources */,
 				69A64DCAF44C6CBA903F3BC4 /* NativeApplePlayerChannel.swift in Sources */,
 				0520DB98CE279F2BA3B6E562 /* MoonfinTvosStubs.swift in Sources */,
@@ -686,7 +702,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-DeepSea AppIcon-Pearl AppIcon-Aurora AppIcon-Dusk AppIcon-Ember AppIcon-Lagoon AppIcon-Gilded AppIcon-Neon AppIcon-Graphite AppIcon-Blossom AppIcon-Starlight";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -828,7 +843,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-DeepSea AppIcon-Pearl AppIcon-Aurora AppIcon-Dusk AppIcon-Ember AppIcon-Lagoon AppIcon-Gilded AppIcon-Neon AppIcon-Graphite AppIcon-Blossom AppIcon-Starlight";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -911,7 +925,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-DeepSea AppIcon-Pearl AppIcon-Aurora AppIcon-Dusk AppIcon-Ember AppIcon-Lagoon AppIcon-Gilded AppIcon-Neon AppIcon-Graphite AppIcon-Blossom AppIcon-Starlight";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;

@@ -103,7 +103,7 @@ final class AetherVideoPlatformView: NSObject, FlutterPlatformView {
 
         wrapper.attachVideoView(container)
         if let zoom = arguments["zoomMode"] as? String,
-            let mode = Self.zoomMode(fromWire: zoom)
+            let mode = ZoomMode(wire: zoom)
         {
             wrapper.setZoomMode(mode)
         }
@@ -125,23 +125,12 @@ final class AetherVideoPlatformView: NSObject, FlutterPlatformView {
             container.keepsClearOfHousing = (args["value"] as? Bool) ?? false
         case "setZoomMode":
             if let zoom = args["mode"] as? String,
-                let mode = Self.zoomMode(fromWire: zoom)
+                let mode = ZoomMode(wire: zoom)
             {
                 wrapper?.setZoomMode(mode)
             }
         default:
             break
-        }
-    }
-
-    /// Accepts the Dart enum names (fit/autoCrop/stretch) and the native raw
-    /// values (Fit/Zoom to Fill/Stretch).
-    private static func zoomMode(fromWire value: String) -> ZoomMode? {
-        switch value {
-        case "fit", "Fit": return .fit
-        case "autoCrop", "Zoom to Fill": return .zoomToFill
-        case "stretch", "Stretch": return .stretch
-        default: return nil
         }
     }
 

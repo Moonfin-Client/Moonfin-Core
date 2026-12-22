@@ -900,12 +900,9 @@ class _CardImage extends StatelessWidget {
               children: [
                 Container(
                   color: (itemType == 'Network' || itemType == 'Studio')
-                      ? Theme.of(context).colorScheme.surfaceContainerHighest
+                      ? AppColorScheme.card
                       : (imageUrl != null
-                            ? Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest
-                                  .withValues(alpha: 0.2)
+                            ? AppColorScheme.card.withValues(alpha: 0.2)
                             : Colors.transparent),
                   padding: (itemType == 'Network' || itemType == 'Studio')
                       ? const EdgeInsets.all(8.0)

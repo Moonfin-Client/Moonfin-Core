@@ -31,57 +31,60 @@ class _DetailSectionsScreen extends StatelessWidget {
         context,
         Scaffold(
           appBar: buildSettingsAppBar(context, Text(l10n.detailSections)),
-          body: ListenableBuilder(
-            listenable: prefs,
-            builder: (context, _) {
-              final style = detailSettingsStyle(prefs);
-              final musicOnAnyServer = musicOnAnySignedInServer();
-              final offered = DetailSection.values
-                  .where(
-                    (s) =>
-                        s.isOffered &&
-                        (s.isAvailableIn(style) ||
-                            detailSectionInTree(s, prefs)),
-                  )
-                  // Lyrics belong to songs: not offered when no signed-in
-                  // server has music (all Silo, say).
-                  .where((s) => s != DetailSection.lyrics || musicOnAnyServer)
-                  .toList();
-              return ListView(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                    child: Text(
-                      l10n.detailSectionsScreenDescription,
-                      style: hint,
-                    ),
-                  ),
-                  for (final group in DetailSectionGroup.values)
-                    if (offered.any((s) => s.group == group)) ...[
-                      _SectionHeader(_groupTitle(group, l10n)),
-                      ButtonLayoutList(
-                        key: ValueKey('detailSections:${group.name}'),
-                        layout: detailSectionLayout,
-                        entries: [
-                          for (final section in offered.where(
-                            (s) => s.group == group,
-                          ))
-                            ButtonLayoutEntry(
-                              id: section.id,
-                              title: section.label(l10n),
-                              subtitle:
-                                  style == DetailScreenStyle.minimalist &&
-                                      !section.styles.contains(style)
-                                  ? l10n.detailSectionMinimalistFallbackSubtitle
-                                  : section.subtitle(l10n),
-                              icon: section.icon,
-                            ),
-                        ],
+          body: SettingsPreviewReporter(
+            describe: () => SettingsPreviewEntry(
+              prefKey: detailSectionLayout.hiddenPreference.key,
+              title: l10n.detailSections,
+              description: l10n.detailSectionsDescription,
+            ),
+            child: ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) {
+                final style = detailSettingsStyle(prefs);
+                final musicOnAnyServer = musicOnAnySignedInServer();
+                final offered = DetailSection.values
+                    .where(
+                      (s) => s.isOffered && detailSectionOffered(s, prefs),
+                    )
+                    // Lyrics belong to songs, so they need a server with music.
+                    .where((s) => s != DetailSection.lyrics || musicOnAnyServer)
+                    .toList();
+                return ListView(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                      child: Text(
+                        l10n.detailSectionsScreenDescription,
+                        style: hint,
                       ),
-                    ],
-                ],
-              );
-            },
+                    ),
+                    for (final group in DetailSectionGroup.values)
+                      if (offered.any((s) => s.group == group)) ...[
+                        _SectionHeader(_groupTitle(group, l10n)),
+                        ButtonLayoutList(
+                          key: ValueKey('detailSections:${group.name}'),
+                          layout: detailSectionLayout,
+                          entries: [
+                            for (final section in offered.where(
+                              (s) => s.group == group,
+                            ))
+                              ButtonLayoutEntry(
+                                id: section.id,
+                                title: section.label(l10n),
+                                subtitle:
+                                    style == DetailScreenStyle.minimalist &&
+                                        !section.styles.contains(style)
+                                    ? l10n.detailSectionMinimalistFallbackSubtitle
+                                    : section.subtitle(l10n),
+                                icon: section.icon,
+                              ),
+                          ],
+                        ),
+                      ],
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

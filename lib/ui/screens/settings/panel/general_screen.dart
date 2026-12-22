@@ -142,7 +142,8 @@ class _GeneralScreenState extends State<_GeneralScreen> {
                 ],
               ),
             ],
-            if (!PlatformDetection.isWeb) ...[
+            // Both settings here are unused on Apple TV.
+            if (!PlatformDetection.isWeb && !PlatformDetection.isAppleTV) ...[
               _SectionHeader(l10n.behavior),
               adaptiveListSection(
                 children: [
