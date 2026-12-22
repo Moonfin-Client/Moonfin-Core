@@ -373,6 +373,80 @@ void main() {
     expect(seerr.requestedSeasons, [3]);
   });
 
+  testWidgets('a season with no episodes yet is still named with the others', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(
+      tester,
+      seerr,
+      seasons: _thirdSeasonWith(0),
+      season: 3,
+    );
+    await _tap(tester, 'Season 1');
+    await _tap(tester, 'Season 2');
+    expect(_isTicked(tester, 'Season 3'), isTrue);
+
+    // Seerr drops a season with no episodes when asked for all of them.
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [1, 2, 3]);
+    expect(seerr.requestedAll, isFalse);
+  });
+
+  testWidgets('All Seasons keeps the empty season a sheet opened on', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(
+      tester,
+      seerr,
+      seasons: [
+        ..._thirdSeasonWith(0),
+        const SeerrSeason(seasonNumber: 4, episodeCount: 0),
+      ],
+      season: 3,
+    );
+    expect(find.text('Season 4'), findsNothing);
+
+    await _tap(tester, 'All Seasons');
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [1, 2, 3]);
+    expect(seerr.requestedAll, isFalse);
+  });
+
+  testWidgets('a series with no episodes at all is still asked for whole', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(
+      tester,
+      seerr,
+      seasons: const [SeerrSeason(seasonNumber: 1, episodeCount: 0)],
+    );
+
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedAll, isTrue);
+    expect(seerr.requestedSeasons, isNull);
+  });
+
+  testWidgets('opened on a season with episodes, the rest makes it all', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(
+      tester,
+      seerr,
+      seasons: _thirdSeasonWith(8),
+      season: 3,
+    );
+    await _tap(tester, 'Season 1');
+    await _tap(tester, 'Season 2');
+
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedAll, isTrue);
+    expect(seerr.requestedSeasons, isNull);
+  });
+
   testWidgets('opened on the only season left, 4K keeps to that season', (
     tester,
   ) async {

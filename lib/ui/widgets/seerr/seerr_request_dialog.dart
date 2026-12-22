@@ -318,6 +318,14 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     return _allSeasons && ticked == 0 ? 1 : ticked;
   }
 
+  /// Whether the season the sheet opened on is ticked and has no episodes yet.
+  /// Asking for all of them would drop it, so it has to be named.
+  bool get _openedOnEmptySeason =>
+      _tickedSeasons.contains(widget.season) &&
+      widget.seasons.any(
+        (s) => s.seasonNumber == widget.season && s.episodeCount == 0,
+      );
+
   bool get _quotaBlocked {
     final detail = _quotaDetail;
     if (detail == null || detail.isUnlimited) return false;
@@ -335,7 +343,8 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     }
 
     List<int>? seasons;
-    if (widget.isTv && !_allSeasons) {
+    final allSeasons = _allSeasons && !_openedOnEmptySeason;
+    if (widget.isTv && !allSeasons) {
       seasons = _tickedSeasons.toList()..sort();
     }
 
@@ -344,7 +353,7 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     widget.vm.submitRequest(
       is4k: _is4k,
       seasons: seasons,
-      allSeasons: widget.isTv && _allSeasons,
+      allSeasons: widget.isTv && allSeasons,
       profileId: _advanced.effectiveProfileId,
       rootFolder: _advanced.effectiveRootFolderPath,
       serverId: _advanced.effectiveServerId,
