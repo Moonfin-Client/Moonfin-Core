@@ -180,7 +180,7 @@
     "@themeMoonfinSubtitle": {
         "description": "Preview description for the Moonfin theme"
     },
-    "themeNeonPulse": "Neoninis pulsas",
+    "themeNeonPulse": "Neon Pulse",
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
@@ -1639,7 +1639,7 @@
     "@unavailable": {
         "description": "Label when a feature is unavailable"
     },
-    "pause": "Pauzė",
+    "pause": "Pristabdyti",
     "@pause": {
         "description": "Pause action label"
     },
@@ -2693,7 +2693,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "TV serialams naudokite pagrindinį serialo paveikslėlį, o ne epizodo miniatiūrą.",
+    "seriesThumbnailsDescription": "TV serialams naudoti pagrindinę serialo iliustraciją, o ne epizodo miniatiūrą.",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -2737,7 +2737,7 @@
     "@fallingLeaves": {
         "description": "Seasonal effect: falling leaves"
     },
-    "themeMusic": "Tema muzika",
+    "themeMusic": "Teminė muzika",
     "@themeMusic": {
         "description": "Setting for theme music"
     },
@@ -6653,7 +6653,7 @@
     "@nextUpDisplay": {
         "description": "Setting for next up behavior"
     },
-    "settingsNextUpDisplayDescription": "Išplėstinis rodo pilną kortelę su epizodo paveikslėliu ir aprašu. Minimalus rodo kompaktišką atgalinio skaičiavimo kortelę. Išjungta visiškai paslepia raginimą.",
+    "settingsNextUpDisplayDescription": "Išplėstinis rodo pilną kortelę su epizodo iliustracija ir aprašu. Minimalus rodo kompaktišką atgalinio skaičiavimo kortelę. Išjungta visiškai paslepia raginimą.",
     "playerTooltipFloatOnTop": "Plūduriuoti ant viršaus",
     "@playerTooltipFloatOnTop": {
         "description": "Tooltip label for enabling always-on-top in desktop player"
@@ -7963,7 +7963,7 @@
     "@requestErrorNoSeasons": {
         "description": "Error when every season is already requested or available"
     },
-    "requestErrorPermission": "Neturite teisės pateikti šios užklausos",
+    "requestErrorPermission": "Neturite leidimo pateikti šios užklausos",
     "@requestErrorPermission": {
         "description": "Error when the user lacks request permission"
     },
@@ -8222,7 +8222,7 @@
     "adminLibRealtimeMonitorHint": "Aptikti failų pakeitimus ir apdoroti juos automatiškai.",
     "adminLibArchiveMediaFiles": "Laikyti archyvus medijos failais",
     "adminLibEnablePhotos": "Rodyti nuotraukas",
-    "adminLibSaveLocalMetadata": "Saugoti paveikslėlius medijos aplankuose",
+    "adminLibSaveLocalMetadata": "Saugoti iliustracijas medijos aplankuose",
     "adminLibRefreshInterval": "Automatinis metaduomenų atnaujinimas",
     "adminLibRefreshNever": "Niekada",
     "adminLibDefault": "Numatytasis",
@@ -8578,10 +8578,10 @@
     "mpvConfiguration": "MPV konfigūracija",
     "externalPlayerAppDescription": "Nustatykite išorinę leistuvę, kad įjungtumėte paleidimą ilgai spaudžiant",
     "crewContributionsSeerr": "Kūrybinės grupės darbai (Seerr)",
-    "changeArtwork": "Keisti paveikslėlį",
+    "changeArtwork": "Keisti iliustraciją",
     "missing": "Trūksta",
-    "clearAllArtworkButton": "Išvalyti visus paveikslėlius?",
-    "clearAllArtworkWarning": "Ar tikrai norite išvalyti visus atsisiųstus paveikslėlius?",
+    "clearAllArtworkButton": "Išvalyti visas iliustracijas?",
+    "clearAllArtworkWarning": "Ar tikrai norite išvalyti visas atsisiųstas iliustracijas?",
     "confirmClear": "Patvirtinti išvalymą",
     "confirmClearMessage": "Ar tikrai norite išvalyti šį elementą: {itemType}?",
     "@confirmClearMessage": {
@@ -8594,7 +8594,7 @@
     },
     "uploadButton": "Įkelti?",
     "resolutionLabel": "Raiška: ",
-    "onlyShowInterfaceLanguage": "Rodyti tik sąsajos kalba pateiktus paveikslėlius",
+    "onlyShowInterfaceLanguage": "Rodyti tik sąsajos kalba pateiktas iliustracijas",
     "confirmClearAll": "Patvirtinti visų išvalymą",
     "imageUploadSuccess": "Paveikslėlis sėkmingai įkeltas!",
     "imageUploadFailed": "Nepavyko įkelti paveikslėlio: {error}",
@@ -8621,7 +8621,7 @@
             }
         }
     },
-    "clearAllArtworkFailed": "Nepavyko išvalyti visus paveikslėlius: {error}",
+    "clearAllArtworkFailed": "Nepavyko išvalyti visas iliustracijas: {error}",
     "@clearAllArtworkFailed": {
         "placeholders": {
             "error": {
@@ -8806,7 +8806,7 @@
     "@libraryWriteAccessHowToFix": {
         "description": "Section header for write access troubleshooting"
     },
-    "libraryWriteAccessFixSteps": "1. Suteikite Jellyfin paslaugos naudotojui (pvz., jellyfin arba Docker PUID/PGID) rašymo teises į savo medijos bibliotekos aplankus serveryje.\n\n2. Arba eikite į Jellyfin valdymo skydelį → Bibliotekos, redaguokite šią biblioteką ir išjunkite parinktį „Saugoti paveikslėlius medijos aplankuose“, kad paveikslėliai būtų saugomi Jellyfin vidinėje duomenų bazėje.",
+    "libraryWriteAccessFixSteps": "1. Suteikite Jellyfin paslaugos naudotojui (pvz., jellyfin arba Docker PUID/PGID) rašymo leidimą į savo medijos bibliotekos aplankus serveryje.\n\n2. Arba eikite į Jellyfin valdymo skydelį → Bibliotekos, redaguokite šią biblioteką ir išjunkite parinktį „Saugoti iliustracijas medijos aplankuose“, kad iliustracijos būtų saugomos Jellyfin vidinėje duomenų bazėje.",
     "@libraryWriteAccessFixSteps": {
         "description": "Troubleshooting steps for write access issues"
     },
@@ -8814,7 +8814,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Jūsų bibliotekoje „{libraryName}“ nustatyta saugoti paveikslėlius tiesiai medijos aplankuose (įjungta parinktis „Saugoti paveikslėlius medijos aplankuose“). Tačiau Jellyfin patikrino rašymo prieigą ir neturi leidimo rašyti failų į šį aplanką:\n\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Jūsų bibliotekoje „{libraryName}“ nustatyta saugoti iliustracijas tiesiai medijos aplankuose (įjungta parinktis „Saugoti iliustracijas medijos aplankuose“). Tačiau Jellyfin patikrino rašymo prieigą ir neturi leidimo rašyti failų į šį aplanką:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -8826,7 +8826,7 @@
             }
         }
     },
-    "libraryWriteAccessReactiveBody": "Atrodo, kad Jellyfin nepavyko atnaujinti paveikslėlių. Jūsų bibliotekoje nustatyta saugoti paveikslėlius tiesiai medijos aplankuose (įjungta parinktis „Saugoti paveikslėlius medijos aplankuose“). Ši klaida dažniausiai kyla, kai Jellyfin serverio procesas neturi leidimo rašyti failų į jūsų medijos aplankus.",
+    "libraryWriteAccessReactiveBody": "Atrodo, kad Jellyfin nepavyko atnaujinti iliustracijų. Jūsų bibliotekoje nustatyta saugoti iliustracijas tiesiai medijos aplankuose (įjungta parinktis „Saugoti iliustracijas medijos aplankuose“). Ši klaida dažniausiai kyla, kai Jellyfin serverio procesas neturi leidimo rašyti failų į jūsų medijos aplankus.",
     "@libraryWriteAccessReactiveBody": {
         "description": "Reactive error warning message when artwork update fails"
     },
@@ -9346,7 +9346,7 @@
     "@screensaverGeneralSettings": {
         "description": "Section header for screensaver general settings"
     },
-    "screensaverBackdropNeonPulse": "Neoninis pulsas",
+    "screensaverBackdropNeonPulse": "Neon Pulse",
     "@screensaverBackdropNeonPulse": {
         "description": "Screensaver backdrop: Neon Pulse"
     },
@@ -10240,31 +10240,31 @@
     "@hideHomeUnwatchedCountSubtitle": {
         "description": "Description for setting to hide the unwatched episode count badge on home screen and library posters"
     },
-    "setupDetailMinimalistHint": "Paveikslėliai, vienas atkūrimo mygtukas ir epizodai.",
+    "setupDetailMinimalistHint": "Iliustracija, vienas atkūrimo mygtukas ir epizodai.",
     "@setupDetailMinimalistHint": {
         "description": "What the minimalist detail screen style gives you"
     },
-    "oledModeSubtitle": "Gilina juodą spalvą ir sodrina paveikslėlius. Geriausiai tinka OLED ekranams.",
+    "oledModeSubtitle": "Gilina juodą spalvą ir sodrina iliustracijas. Geriausiai tinka OLED ekranams.",
     "@oledModeSubtitle": {
         "description": "Explanation under the OLED Mode setting"
     },
-    "libraryCardTitlesDescription": "Bibliotekų tinkleliuose rodyti kiekvieno elemento pavadinimą ir išsamią informaciją po jo paveikslėliu.",
+    "libraryCardTitlesDescription": "Bibliotekų tinkleliuose rodyti kiekvieno elemento pavadinimą ir išsamią informaciją po jo iliustracijos.",
     "@libraryCardTitlesDescription": {
         "description": "Description of the Titles Under Posters setting"
     },
-    "setupMediaBarMoonfinHint": "Didelis paveikslėlis, ant kurio uždėtas pavadinimas, išsami informacija ir aprašas.",
+    "setupMediaBarMoonfinHint": "Didelė iliustracija, ant kurios uždėtas pavadinimas, išsami informacija ir aprašas.",
     "@setupMediaBarMoonfinHint": {
         "description": "What the Moonfin media bar style looks like"
     },
-    "setupMediaBarMakdHint": "Didelis paveikslėlis, kuriame pagrindinę vietą užima didelis pavadinimo logotipas.",
+    "setupMediaBarMakdHint": "Didelė iliustracija, kurioje pagrindinę vietą užima didelis pavadinimo logotipas.",
     "@setupMediaBarMakdHint": {
         "description": "What the MakD media bar style looks like"
     },
-    "setupMediaBarAyaHint": "Pirmiausia paveikslėlis įrėmintame skydelyje, o tiesiai po juo jūsų eilutės.",
+    "setupMediaBarAyaHint": "Pirmiausia iliustracija įrėmintame skydelyje, o tiesiai po ja jūsų eilutės.",
     "@setupMediaBarAyaHint": {
         "description": "What the Aya media bar style looks like"
     },
-    "calendarSettingsImageTypeDescription": "Paveikslėlis „Atgalinio skaičiavimo“ eilutėse",
+    "calendarSettingsImageTypeDescription": "Iliustracija „Atgalinio skaičiavimo“ eilutėse",
     "@calendarSettingsImageTypeDescription": {
         "description": "Description of the Card image calendar setting"
     },
@@ -13504,5 +13504,114 @@
         "description": "Option showing theme default number of action buttons"
     },
     "settingsAudioPassthroughModeAuto": "Auto (pagal aptikto įrenginio palaikymą)",
-    "adminTranscodingFontExtraction": "Leisti šrifto išgavimą atkūrimo metu"
+    "adminTranscodingFontExtraction": "Leisti šrifto išgavimą atkūrimo metu",
+    "issueTypeMetadata": "Išsami informacija arba iliustracija",
+    "@issueTypeMetadata": {
+        "description": "Issue type option on Silo: wrong title details or artwork"
+    },
+    "detailSectionBirthplace": "Gimimo vieta",
+    "@detailSectionBirthplace": {
+        "description": "Details screen section: a person's place of birth"
+    },
+    "achievementsStatsBests": "Geriausi",
+    "@achievementsStatsBests": {
+        "description": "Section of a user's highest counters"
+    },
+    "achievementsBestStreak": "Geriausia: {days} d.",
+    "@achievementsBestStreak": {
+        "description": "The best watch streak",
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsStatBestLoginStreak": "Geriausia prisijungimų serija",
+    "@achievementsStatBestLoginStreak": {
+        "description": "Counter label"
+    },
+    "achievementsStatBestCombo": "Geriausias derinys",
+    "@achievementsStatBestCombo": {
+        "description": "Counter label"
+    },
+    "achievementsStatBestWatchStreak": "Geriausia žiūrėjimų serija",
+    "@achievementsStatBestWatchStreak": {
+        "description": "Counter label"
+    },
+    "settingsAudioDtsHdIncludesDtsX": "DTS-HD bitų srautas, įskaitant DTS:X.",
+    "settingsAudioEac3IncludesAtmos": "Bitų srautas E-AC-3, įskaitant Dolby Atmos (JOC).",
+    "settingsAudioTrueHdIncludesAtmos": "Bitų srautas TrueHD, įskaitant Dolby Atmos.",
+    "friendsBlock": "Užblokuoti",
+    "@friendsBlock": {
+        "description": "Action that blocks a user from messaging"
+    },
+    "blue": "Mėlyna",
+    "@blue": {
+        "description": "Color: blue"
+    },
+    "readerBold": "Paryškintas",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "bookPlaylistsSection": "Knygų grojaraščiai",
+    "@bookPlaylistsSection": {
+        "description": "Section header above book playlists when Group by Type is enabled"
+    },
+    "shortcutPlayPause": "Leisti arba pristabdyti",
+    "@shortcutPlayPause": {
+        "description": "Player shortcut action"
+    },
+    "watchPartyToastPaused": "{name} pristabdė",
+    "@watchPartyToastPaused": {
+        "description": "Toast in a watch party",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "watchPartyReplyPausePlease": "Prašau, pristabdyti",
+    "@watchPartyReplyPausePlease": {
+        "description": "TV quick reply in a watch party chat"
+    },
+    "setupDetailQuickLookHint": "Šoninis skydelis virš ekrano, kuriame buvote, su atkūrimo mygtuku ir svarbiausiais veiksmais; pilnas puslapis yra vienu paspaudimu toliau.",
+    "@setupDetailQuickLookHint": {
+        "description": "What the Quick Look detail screen style gives you"
+    },
+    "setupMediaBarBannerHint": "Žemesnė reklaminė juosta virš eilučių, kad ekrane tilptų daugiau eilučių.",
+    "@setupMediaBarBannerHint": {
+        "description": "What the Banner media bar style looks like"
+    },
+    "actionButtonsOnScreenAll": "Visi (slinkimas horizontaliai)",
+    "@actionButtonsOnScreenAll": {
+        "description": "Option showing all action buttons in a horizontal scrollable row"
+    },
+    "watchPartyStatusBuffering": "Buferizavimas",
+    "@watchPartyStatusBuffering": {
+        "description": "Member status in a watch party"
+    },
+    "achievementsBuyConfirm": "Pirkti tai?",
+    "@achievementsBuyConfirm": {
+        "description": "Title of the dialog confirming a purchase"
+    },
+    "readerThemeQuiet": "Tyla",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeCalm": "Rami",
+    "@readerThemeCalm": {
+        "description": "Book reader page color, a soft warm tone"
+    },
+    "screensaverBackdropCalm": "Ramus",
+    "@screensaverBackdropCalm": {
+        "description": "Screensaver backdrop: Calm"
+    },
+    "readerThemeNight": "Naktis",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerThemePaper": "Popierius",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    }
 }
