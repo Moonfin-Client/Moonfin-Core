@@ -4737,11 +4737,16 @@ class PlaybackManager implements AudioOwnable {
   /// true`), so `_lastKnownPosition` updates immediately. In SyncPlay or Watch
   /// Party (`playerMoved: false`), the native player deferred the seek to the
   /// group coordinator, so `_lastKnownPosition` is left untouched until the
-  /// group seek actually lands. If no coordinator intercepts a deferred seek,
-  /// falls back to seeking the local player so the seek is never dropped.
+  /// group seek actually lands. When `fallbackToLocalSeek` is true (no active
+  /// group coordinator owns playback, e.g. SyncPlay was just disabled or a
+  /// party ended while the event was in flight), an unintercepted deferred seek
+  /// falls back to `_applySeek`; when a coordinator is active (including while
+  /// applying a remote command), `fallbackToLocalSeek` stays false so local
+  /// skips cannot bypass the room.
   Future<void> notifyExternalSeek(
     Duration playerPosition, {
     bool playerMoved = true,
+    bool fallbackToLocalSeek = false,
   }) async {
     final position = _mediaPosition(playerPosition);
     if (playerMoved) {
@@ -4751,7 +4756,7 @@ class PlaybackManager implements AudioOwnable {
       TransportAction.seek,
       position: position,
     );
-    if (!playerMoved && !intercepted) {
+    if (!playerMoved && !intercepted && fallbackToLocalSeek) {
       await _applySeek(position);
     }
   }

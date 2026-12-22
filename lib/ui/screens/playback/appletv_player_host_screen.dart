@@ -2303,9 +2303,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         if (seekedToMs != null) {
           final to = Duration(milliseconds: seekedToMs);
           final fromMs = (action['fromMs'] as num?)?.toInt();
+          final isGroupCoordinated = _syncPlayActive || _followingParty;
           final playerMoved =
-              (action['playerMoved'] as bool?) ??
-              !(_syncPlayActive || _followingParty);
+              (action['playerMoved'] as bool?) ?? !isGroupCoordinated;
           final isDeferredGroupSeek = !playerMoved;
           if (fromMs != null) {
             final mediaFrom = manager.mediaPositionForPlayer(
@@ -2332,7 +2332,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
             _pendingGroupSeek = null;
           }
           unawaited(
-            manager.notifyExternalSeek(to, playerMoved: playerMoved),
+            manager.notifyExternalSeek(
+              to,
+              playerMoved: playerMoved,
+              fallbackToLocalSeek: !isGroupCoordinated,
+            ),
           );
         }
         _prompts?.onUserSeeked();
