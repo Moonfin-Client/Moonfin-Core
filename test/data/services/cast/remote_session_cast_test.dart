@@ -196,11 +196,16 @@ class _NoSkipProvider implements CastProvider, CastTransportControls {
 
 class _GatedSeekProvider extends _FakeRemoteProvider {
   final firstSeek = Completer<void>();
+  bool failLater = false;
   int _seeks = 0;
 
   @override
   Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
-    if (++_seeks == 1) await firstSeek.future;
+    if (++_seeks == 1) {
+      await firstSeek.future;
+    } else if (failLater) {
+      throw Exception('seek refused');
+    }
   }
 }
 
@@ -382,6 +387,25 @@ void main() {
     provider.firstSeek.complete();
     await first;
     expect(service.remotePositionNotifier.value, 50);
+  });
+
+  test('a failed seek leaves the older one under way its own target', () async {
+    final provider = _GatedSeekProvider()..failLater = true;
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    await service.playToTarget(target, _selection(track1));
+
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 100,
+    );
+    await expectLater(
+      service.seek(CastTargetKind.jellyfinSession, positionTicks: 50),
+      throwsException,
+    );
+    provider.firstSeek.complete();
+    await first;
+    expect(service.remotePositionNotifier.value, 100);
   });
 
   test('a player transport action reaches the receiver, but stop stays local',

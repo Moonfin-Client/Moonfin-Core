@@ -21,6 +21,8 @@ final class AirPlayController {
     private var pendingInitialSeekSeconds: Double = 0
     private var isSeekingInitialPosition = false
     private var isReplacingStream = false
+    /// Counts replacements, so an older one's check doesn't end a newer one.
+    private var streamReplacement = 0
     private var isPlayerPresented = false
     private var pendingTitle: String = ""
     private var pendingPositionSeconds: Double = 0
@@ -199,10 +201,12 @@ final class AirPlayController {
     /// cast ending. One that hasn't come back shortly after has ended.
     private func endStreamReplacement() {
         guard isReplacingStream else { return }
-        isReplacingStream = false
+        let replacement = streamReplacement
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak player = avPlayer] in
             guard let self, let player, self.avPlayer === player,
-                  !player.isExternalPlaybackActive else { return }
+                  self.streamReplacement == replacement else { return }
+            self.isReplacingStream = false
+            guard !player.isExternalPlaybackActive else { return }
             self.onVideoAirPlayDeactivated()
         }
     }
@@ -322,6 +326,7 @@ final class AirPlayController {
             playbackState = player.timeControlStatus == .paused ? "paused" : "playing"
         }
         isReplacingStream = true
+        streamReplacement += 1
         currentStreamURL = url
         hasRetriedCurrentStream = false
         streamTimelineOffsetSeconds = max(0, timelineOffsetSeconds)

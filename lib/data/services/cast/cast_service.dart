@@ -380,9 +380,17 @@ class CastService {
   /// that starts there.
   Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
     final sessionId = _castSessionId;
+    final previousTicks = _seekTicks;
     _seekTicks = positionTicks;
-    final provider = _controlProviderForKind(kind);
-    await provider.seek(kind, positionTicks: positionTicks);
+    try {
+      await _controlProviderForKind(
+        kind,
+      ).seek(kind, positionTicks: positionTicks);
+    } catch (_) {
+      // An older seek still under way mustn't publish this one's target.
+      if (_seekTicks == positionTicks) _seekTicks = previousTicks;
+      rethrow;
+    }
     if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
       // Only a seek the receiver took, on the cast it was meant for.
       sessionReporter.seeked();

@@ -26,6 +26,7 @@ import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/cast/cast_service.dart';
 import '../../../data/services/cast/cast_target.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/repositories/anime_marker_repository.dart';
 import '../../../data/repositories/calendar_repository.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
@@ -2048,13 +2049,22 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         .whereType<AggregatedItem>()
         .toList(growable: false);
     try {
+      // As in VideoPlayerScreen: only a version the viewer picked is pinned.
+      final mediaSourceId =
+          manager.currentResolution?.mediaSourceId ??
+          manager.pendingMediaSourceId;
       await showRemotePlayToSessionDialog(
         context,
-        item: item,
-        queueItems: queueItems.length > 1 ? queueItems : null,
-        startPositionTicks: manager.state.position.inMicroseconds * 10,
-        audioStreamIndex: manager.audioStreamIndex,
-        subtitleStreamIndex: manager.subtitleStreamIndex,
+        PlaybackSelection(
+          item: item,
+          queueItems: queueItems.length > 1 ? queueItems : null,
+          startPositionTicks: manager.state.position.inMicroseconds * 10,
+          mediaSourceId: mediaSourceId,
+          pinMediaSource:
+              mediaSourceId != null && manager.pendingMediaSourcePinned,
+          audioStreamIndex: manager.audioStreamIndex,
+          subtitleStreamIndex: manager.subtitleStreamIndex,
+        ),
       );
       await pauseLocalPlaybackForCastHandoff();
     } finally {
