@@ -433,7 +433,7 @@ void main() {
       'ratingKey': '10',
       'type': 'collection',
       'title': 'Recent',
-      if (smart != null) 'smart': smart,
+      'smart': ?smart,
     });
 
     expect(collection('1')['IsSmart'], isTrue);
