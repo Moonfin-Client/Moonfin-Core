@@ -142,7 +142,7 @@ object Media3Bridge {
     }
 
     private fun slotOf(view: Media3VideoView?): Media3SlotPolicy.Slot = when {
-        view == null -> Media3SlotPolicy.Slot.NONE
+        view == null -> synchronized(pendingCalls) { Media3SlotPolicy.slotWithoutView(pendingCalls) }
         view === headlessHost -> Media3SlotPolicy.Slot.HOST
         view.role == "preview" -> Media3SlotPolicy.Slot.PREVIEW
         else -> Media3SlotPolicy.Slot.MAIN
@@ -155,19 +155,19 @@ object Media3Bridge {
         // dispatched, and the incoming view would otherwise own the surface
         // with nothing loaded.
         var carriedSource: Map<*, *>? = null
-        if (oldView != null && oldView !== view) {
+        if (oldView !== view) {
             val action = Media3SlotPolicy.attach(
                 incomingIsPreview = view.role == "preview",
                 slot = slotOf(oldView),
-                slotPlayerLive = oldView.isPlayerLive(),
-                slotHasLiveSource = oldView.hasLiveSource(),
+                slotPlayerLive = oldView?.isPlayerLive() == true,
+                slotHasLiveSource = oldView?.hasLiveSource() == true,
             )
             // A declined view stays registered so activateView or its own
             // source can promote it later.
             if (action == Media3SlotPolicy.AttachAction.DECLINE) return
-            if (oldView === headlessHost) {
+            if (oldView != null && oldView === headlessHost) {
                 destroyHeadlessHost()
-            } else {
+            } else if (oldView != null) {
                 oldView.forceReleasePlayer()
                 if (action == Media3SlotPolicy.AttachAction.TAKE_CARRY) {
                     carriedSource = oldView.handoverSourceArguments()

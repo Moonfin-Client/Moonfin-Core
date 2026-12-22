@@ -176,11 +176,8 @@ class Media3PlayerBackend extends PlayerBackend
   bool _isBuffering = false;
   double _playbackSpeed = 1.0;
   int _sourceGeneration = 0;
-  bool _mainSourceActive = false;
-
-  // A paused or opening source still owns the shared Android player.
-  bool get canPlayPreview => !_disposed && !_mainSourceActive;
-
+  int? _preparingMainSource;
+  int _previewGeneration = 0;
   double _openingSpeed = 1.0;
   Duration? _liveEdge;
   double _volume = 100.0;
@@ -1372,10 +1369,34 @@ class Media3PlayerBackend extends PlayerBackend
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (_disposed || url.isEmpty) return;
-    final isPreview = payload['preview'] == true;
-    if (isPreview && !canPlayPreview) return;
-    _mainSourceActive = !isPreview;
+    final headers = payload['headers'] is Map
+        ? (payload['headers'] as Map).map(
+            (key, value) => MapEntry(key.toString(), value.toString()),
+          )
+        : <String, String>{};
+    if (payload['preview'] == true) {
+      // Android can't see the main request while Dart prepares it. Once
+      // setSource is sent, Media3SlotPolicy decides where a preview goes.
+      if (_preparingMainSource != null) return;
+      final generation = ++_previewGeneration;
+      bool isCurrent() => !_disposed && generation == _previewGeneration;
+      await _configureSourceTransport(isCurrent);
+      if (!isCurrent()) return;
+      final volume = (payload['previewVolume'] as num?)?.toDouble() ?? 0.0;
+      await _invoke<void>('setSource', {
+        'url': url,
+        'headers': headers,
+        'mediaType': 'video',
+        'speed': 1.0,
+        'preview': true,
+        'autoPlay': autoPlay,
+        'startPositionMs': startPosition.inMilliseconds,
+        'previewVolume': volume.clamp(0.0, 100.0),
+      });
+      return;
+    }
 
+    _previewGeneration++;
     _setSubtitleLoading(false);
     _currentUrl = url;
     final mediaType = payload['mediaType']?.toString() ?? 'video';
@@ -1383,11 +1404,6 @@ class Media3PlayerBackend extends PlayerBackend
     final videoRangeType = payload['videoRangeType']?.toString();
     final normalizationGainDb = (payload['normalizationGainDb'] as num?)
         ?.toDouble();
-    final headers = payload['headers'] is Map
-        ? (payload['headers'] as Map).map(
-            (key, value) => MapEntry(key.toString(), value.toString()),
-          )
-        : <String, String>{};
 
     // A state tick during setSource can still report the previous speed.
     final generation = ++_sourceGeneration;
@@ -1412,18 +1428,10 @@ class Media3PlayerBackend extends PlayerBackend
     _tracksReadyCompleter = null;
     _discontinuityTimestamps.clear();
     _audioSinkErrorTimestamps.clear();
-    if (isPreview) {
-      // Muted previews/trailers are routinely canceled mid-load; disarm the
-      // never-started watchdog instead of re-arming it and logging warnings.
-      _loadRequestedAtMs = 0;
-    } else {
-      _resetPlaybackWatchdogs(
-        payload['itemName']?.toString() ??
-            payload['title']?.toString() ??
-            'item',
-      );
-      _watchdogItemIsAudio = mediaType == 'audio';
-    }
+    _resetPlaybackWatchdogs(
+      payload['itemName']?.toString() ?? payload['title']?.toString() ?? 'item',
+    );
+    _watchdogItemIsAudio = mediaType == 'audio';
     _skipSilenceEnabled = _prefs.get(UserPreferences.media3SkipSilence);
     _volumeBoostLevel = 0;
     final preferredAudioLanguage = _normalizeTrackLanguagePref(
@@ -1453,28 +1461,27 @@ class Media3PlayerBackend extends PlayerBackend
       'DoVi display ${PlatformDetection.supportsDolbyVision})',
     );
 
-    // media3 opens the stream itself rather than through the Dart client, so
-    // the trust settings have to reach it separately.
-    if (_disposed || generation != _sourceGeneration) return;
-    await _invoke<void>('setAllowUntrustedTls', {
-      'enabled': _prefs.get(UserPreferences.allowSelfSignedCerts),
-    });
-    await _invoke<void>('setClientCertificates', {
-      'certificates': nativeClientCertificates(pkcs12: false),
-    });
-    await _invoke<void>('setDecoderPreferences', {
-      'preferFfmpeg': _prefs.get(UserPreferences.preferExoPlayerFfmpeg),
-      'tunnelingDisabled': _sessionTunnelingDisabled,
-      'doviCompatMode': doviMode.name,
-      'allowExternalAudioEffects': _prefs.get(
-        UserPreferences.media3AllowExternalAudioEffects,
-      ),
-      'frameRateSwitchingBehavior': _prefs
-          .get(UserPreferences.refreshRateSwitchingBehavior)
-          .name,
-      ...audioDecoderPreferencesPayload(_prefs),
-    });
-    if (_disposed || generation != _sourceGeneration) return;
+    bool isCurrent() => !_disposed && generation == _sourceGeneration;
+    _preparingMainSource = generation;
+    try {
+      await _configureSourceTransport(isCurrent);
+      if (!isCurrent()) return;
+      await _invoke<void>('setDecoderPreferences', {
+        'preferFfmpeg': _prefs.get(UserPreferences.preferExoPlayerFfmpeg),
+        'tunnelingDisabled': _sessionTunnelingDisabled,
+        'doviCompatMode': doviMode.name,
+        'allowExternalAudioEffects': _prefs.get(
+          UserPreferences.media3AllowExternalAudioEffects,
+        ),
+        'frameRateSwitchingBehavior': _prefs
+            .get(UserPreferences.refreshRateSwitchingBehavior)
+            .name,
+        ...audioDecoderPreferencesPayload(_prefs),
+      });
+    } finally {
+      if (_preparingMainSource == generation) _preparingMainSource = null;
+    }
+    if (!isCurrent()) return;
     _lastFrameRateLine = null;
     playbackStatus.reset();
     _networkStats = null;
@@ -1482,10 +1489,10 @@ class Media3PlayerBackend extends PlayerBackend
     _liveEdge = null;
     _sourceIsLive = payload['isLive'] == true;
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
-    if (!isPreview) _playbackSpeed = _openingSpeed;
+    _playbackSpeed = _openingSpeed;
     await _invoke<void>('setSource', {
       'url': url,
-      'speed': isPreview ? 1.0 : _openingSpeed,
+      'speed': _openingSpeed,
       'headers': headers,
       'autoPlay': autoPlay,
       'startPositionMs': startPosition.inMilliseconds,
@@ -1545,9 +1552,9 @@ class Media3PlayerBackend extends PlayerBackend
       ),
       'subtitleDelayMs': (subtitleDelaySeconds * 1000).round(),
       'volumeBoostLevel': _volumeBoostLevel,
-      'preview': isPreview,
+      'preview': false,
     });
-    if (_disposed || generation != _sourceGeneration) return;
+    if (!isCurrent()) return;
     await _invoke<void>('setRepeatMode', {
       'mode': _repeatModeToWire(_repeatMode),
     });
@@ -1561,11 +1568,11 @@ class Media3PlayerBackend extends PlayerBackend
     await _invoke<void>('setSubtitleRendererMode', {
       'mode': _modeToWire(_requestedSubtitleRendererMode),
     });
-    if (_disposed || generation != _sourceGeneration) return;
+    if (!isCurrent()) return;
     if (autoPlay) {
       await _invoke<void>('play');
     }
-    if (isPreview || mediaType == 'audio') {
+    if (mediaType == 'audio') {
       unawaited(_letterboxCropper.reset());
     } else {
       unawaited(() async {
@@ -1573,6 +1580,17 @@ class Media3PlayerBackend extends PlayerBackend
         await _letterboxCropper.onSourceOpened(url);
       }());
     }
+  }
+
+  Future<void> _configureSourceTransport(bool Function() isCurrent) async {
+    // Media3 opens the stream itself, so pass trust settings to it separately.
+    await _invoke<void>('setAllowUntrustedTls', {
+      'enabled': _prefs.get(UserPreferences.allowSelfSignedCerts),
+    });
+    if (!isCurrent()) return;
+    await _invoke<void>('setClientCertificates', {
+      'certificates': nativeClientCertificates(pkcs12: false),
+    });
   }
 
   @override
@@ -1630,8 +1648,12 @@ class Media3PlayerBackend extends PlayerBackend
   }
 
   Future<void> _teardown(String command, {required bool previewOnly}) async {
-    if (previewOnly && !canPlayPreview) return;
-    _mainSourceActive = false;
+    _previewGeneration++;
+    if (previewOnly) {
+      await _invoke<void>(command, const {'previewOnly': true});
+      return;
+    }
+    _preparingMainSource = null;
     final generation = ++_sourceGeneration;
     _setSubtitleLoading(false);
     // The watchdogs guard a single item's bring-up, so stopping has to stop
@@ -1641,7 +1663,7 @@ class Media3PlayerBackend extends PlayerBackend
     _loadRequestedAtMs = 0;
     // Ticks between this stop and the next load still carry this position.
     _previousItemPosition = _position;
-    await _invoke<void>(command, previewOnly ? const {'previewOnly': true} : null);
+    await _invoke<void>(command);
     if (_disposed || generation != _sourceGeneration) return;
     if (_isPlaying) {
       _isPlaying = false;
@@ -1932,9 +1954,10 @@ class Media3PlayerBackend extends PlayerBackend
     await _invoke<void>('setVolume', {'volume': _volume});
   }
 
-  void resetVolumeState() {
-    _volume = 100.0;
-  }
+  Future<void> setPreviewVolume(double volume) => _invoke<void>('setVolume', {
+    'volume': volume.clamp(0.0, 100.0),
+    'previewOnly': true,
+  });
 
   @override
   Future<void> setAudioDelay(double seconds) async {

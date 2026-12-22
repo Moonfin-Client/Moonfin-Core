@@ -12,13 +12,13 @@ import org.moonfin.nativevideo.Media3SlotPolicy.SourceRoute
 class Media3SlotPolicyTest {
 
     @Test
-    fun `only a preview-only release on the main source is stray`() {
-        assertTrue(Media3SlotPolicy.isStrayPreviewRelease(previewOnly = true, currentIsPreview = false))
-        assertFalse(Media3SlotPolicy.isStrayPreviewRelease(previewOnly = true, currentIsPreview = true))
-        assertFalse(Media3SlotPolicy.isStrayPreviewRelease(previewOnly = null, currentIsPreview = false))
-        assertFalse(Media3SlotPolicy.isStrayPreviewRelease(previewOnly = null, currentIsPreview = true))
-        assertFalse(Media3SlotPolicy.isStrayPreviewRelease(previewOnly = false, currentIsPreview = false))
-        assertFalse(Media3SlotPolicy.isStrayPreviewRelease(previewOnly = false, currentIsPreview = true))
+    fun `preview controls leave the main source alone`() {
+        assertTrue(Media3SlotPolicy.isStrayPreviewControl(previewOnly = true, currentIsPreview = false))
+        assertFalse(Media3SlotPolicy.isStrayPreviewControl(previewOnly = true, currentIsPreview = true))
+        assertFalse(Media3SlotPolicy.isStrayPreviewControl(previewOnly = null, currentIsPreview = false))
+        assertFalse(Media3SlotPolicy.isStrayPreviewControl(previewOnly = null, currentIsPreview = true))
+        assertFalse(Media3SlotPolicy.isStrayPreviewControl(previewOnly = false, currentIsPreview = false))
+        assertFalse(Media3SlotPolicy.isStrayPreviewControl(previewOnly = false, currentIsPreview = true))
     }
 
     private fun route(
@@ -92,8 +92,13 @@ class Media3SlotPolicyTest {
     }
 
     @Test
-    fun `a trailer never interrupts a live main player`() {
-        assertEquals(SourceRoute.DROP, route(isPreview = true, slot = Slot.MAIN, playerLive = true))
+    fun `a trailer never interrupts a live main player even before it has a source`() {
+        for (hasLiveSource in listOf(false, true)) {
+            assertEquals(
+                SourceRoute.DROP,
+                route(isPreview = true, slot = Slot.MAIN, playerLive = true, hasLiveSource = hasLiveSource),
+            )
+        }
     }
 
     @Test
@@ -144,6 +149,39 @@ class Media3SlotPolicyTest {
         slotPlayerLive = playerLive,
         slotHasLiveSource = hasLiveSource,
     )
+
+    @Test
+    fun `a queued main source reserves the slot for a main view`() {
+        val pendingCalls = listOf(
+            "setSource" to mapOf("url" to "movie"),
+            "setVolume" to mapOf("volume" to 100),
+        )
+        val slot = Media3SlotPolicy.slotWithoutView(pendingCalls)
+        assertEquals(Slot.PENDING_MAIN, slot)
+        assertEquals(SourceRoute.DROP, route(isPreview = true, slot = slot, playerLive = false))
+        assertEquals(SourceRoute.QUEUE, route(slot = slot, playerLive = false))
+        assertEquals(AttachAction.DECLINE, attach(incomingIsPreview = true, slot = slot, playerLive = false))
+        assertEquals(AttachAction.TAKE, attach(slot = slot, playerLive = false))
+    }
+
+    @Test
+    fun `only a main stop gives up a queued movie's slot`() {
+        val movie = "setSource" to mapOf("preview" to false)
+        val closeTrailer = "stop" to mapOf("previewOnly" to true)
+        val stop = "stop" to null
+        assertEquals(Slot.PENDING_MAIN, Media3SlotPolicy.slotWithoutView(listOf(movie, closeTrailer)))
+        assertEquals(Slot.NONE, Media3SlotPolicy.slotWithoutView(listOf(movie, stop)))
+        assertEquals(Slot.PENDING_MAIN, Media3SlotPolicy.slotWithoutView(listOf(movie, stop, movie)))
+    }
+
+    @Test
+    fun `a queued preview leaves the slot available to preview views`() {
+        val pendingCalls = listOf("setSource" to mapOf("url" to "trailer", "preview" to true))
+        val slot = Media3SlotPolicy.slotWithoutView(pendingCalls)
+        assertEquals(Slot.NONE, slot)
+        assertEquals(SourceRoute.QUEUE, route(isPreview = true, slot = slot, playerLive = false))
+        assertEquals(AttachAction.TAKE, attach(incomingIsPreview = true, slot = slot, playerLive = false))
+    }
 
     @Test
     fun `a main view declines while music plays and takes an idle host's slot`() {

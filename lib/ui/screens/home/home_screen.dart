@@ -1336,9 +1336,7 @@ class HomeRowListState extends State<HomeRowList>
         : (previewAudioEnabled ? _previewAudioLevel : 0.0);
 
     if (_previewUsingMedia3) {
-      if (_media3PreviewBackend!.canPlayPreview) {
-        unawaited(_media3PreviewBackend.setVolume(previewVolume));
-      }
+      unawaited(_media3PreviewBackend!.setPreviewVolume(previewVolume));
       return;
     }
 
@@ -1929,7 +1927,6 @@ class HomeRowListState extends State<HomeRowList>
     if (_previewUsingMedia3) {
       _previewUsingMedia3 = false;
       unawaited(_media3PreviewBackend!.release(previewOnly: true));
-      _media3PreviewBackend.resetVolumeState();
     }
     Future<void>? appleTvReleased;
     if (_previewUsingAppleTv) {
@@ -2073,11 +2070,6 @@ class HomeRowListState extends State<HomeRowList>
         return;
       }
 
-      if (useMedia3 && !_media3PreviewBackend!.canPlayPreview) {
-        _finishSharedPreview();
-        return;
-      }
-
       // Mount the preview only after acquiring audio.
       _activePreviewKey = previewKey;
       _pendingPreviewKey = null;
@@ -2085,16 +2077,12 @@ class HomeRowListState extends State<HomeRowList>
 
       if (useMedia3) {
         _previewUsingMedia3 = true;
-        await _media3PreviewBackend!.setVolume(previewVolume);
-        if (!_isPreviewRequestActive(requestId, previewKey)) {
-          return;
-        }
-
-        await _media3PreviewBackend
+        await _media3PreviewBackend!
             .play(<String, dynamic>{
               'url': previewUrl,
               'mediaType': 'video',
               'preview': true,
+              'previewVolume': previewVolume,
               if (source.youTube)
                 'headers': YouTubeStreamResolver.youtubeHeaders,
             })

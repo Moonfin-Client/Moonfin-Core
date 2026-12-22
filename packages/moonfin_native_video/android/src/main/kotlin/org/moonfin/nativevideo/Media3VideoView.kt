@@ -3356,15 +3356,6 @@ class Media3VideoView(
     // keep the player for the next setSource. playerHasLoadedSource stays true
     // so the next setSource still takes the fresh-player/fresh-surface rebuild
     // path that works around decoder-reuse hangs on some TVs.
-    // Previews and trailers share the Media3 backend with main playback, so
-    // their release reaches whichever view is active. One meant for a
-    // preview must not stop a main source, and restore the display with it.
-    private fun isStrayPreviewRelease(arguments: Any?): Boolean =
-        Media3SlotPolicy.isStrayPreviewRelease(
-            previewOnly = (arguments as? Map<*, *>)?.get("previewOnly") as? Boolean,
-            currentIsPreview = currentIsPreview,
-        )
-
     private fun releaseActivePlayer() {
         if (isDisposed) return
         cancelRateStartup()
@@ -3385,6 +3376,34 @@ class Media3VideoView(
         disableCapabilityReselection()
         firstFrameCover.visibility = View.VISIBLE
         emitState()
+    }
+
+    private fun applyTeardown(method: String, arguments: Any?) {
+        if (isStrayPreviewControl(arguments)) return
+        if (method == "stop") stopPlaybackAndRestoreDisplayMode() else releaseActivePlayer()
+        if (isDisposedByFlutter && currentMediaType != "audio") {
+            forceReleasePlayer()
+            Media3Bridge.detachView(this)
+        }
+    }
+
+    // Preview controls travel over the same channel as main playback.
+    private fun isStrayPreviewControl(arguments: Any?): Boolean =
+        Media3SlotPolicy.isStrayPreviewControl(
+            previewOnly = (arguments as? Map<*, *>)?.get("previewOnly") as? Boolean,
+            currentIsPreview = currentIsPreview,
+        )
+
+    private fun applyVolume(arguments: Any?) {
+        if (isStrayPreviewControl(arguments)) return
+        val volumePercent = when (arguments) {
+            is Number -> arguments.toFloat()
+            is Map<*, *> -> (arguments["volume"] as? Number)?.toFloat() ?: 100f
+            else -> 100f
+        }
+        if (!volumePercent.isFinite()) return
+        surrenderVolumeNudge()
+        player.volume = (volumePercent / 100f).coerceIn(0f, 1f)
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -3422,23 +3441,8 @@ class Media3VideoView(
                     result.success(null)
                 }
 
-                "stop" -> {
-                    stopPlaybackAndRestoreDisplayMode()
-                    if (isDisposedByFlutter && currentMediaType != "audio") {
-                        forceReleasePlayer()
-                        Media3Bridge.detachView(this)
-                    }
-                    result.success(null)
-                }
-
-                "release" -> {
-                    if (!isStrayPreviewRelease(call.arguments)) {
-                        releaseActivePlayer()
-                        if (isDisposedByFlutter && currentMediaType != "audio") {
-                            forceReleasePlayer()
-                            Media3Bridge.detachView(this)
-                        }
-                    }
+                "stop", "release" -> {
+                    applyTeardown(call.method, call.arguments)
                     result.success(null)
                 }
 
@@ -3469,13 +3473,7 @@ class Media3VideoView(
                 }
 
                 "setVolume" -> {
-                    val volumePercent = when (val args = call.arguments) {
-                        is Number -> args.toFloat()
-                        is Map<*, *> -> (args["volume"] as? Number)?.toFloat() ?: 100f
-                        else -> 100f
-                    }
-                    surrenderVolumeNudge()
-                    player.volume = (volumePercent / 100f).coerceIn(0f, 1f)
+                    applyVolume(call.arguments)
                     result.success(null)
                 }
 
@@ -3649,23 +3647,7 @@ class Media3VideoView(
 
                 "updateRequestHeaders" -> updateRequestHeaders(args)
 
-                "stop" -> {
-                    stopPlaybackAndRestoreDisplayMode()
-                    if (isDisposedByFlutter && currentMediaType != "audio") {
-                        forceReleasePlayer()
-                        Media3Bridge.detachView(this)
-                    }
-                }
-
-                "release" -> {
-                    if (!isStrayPreviewRelease(args)) {
-                        releaseActivePlayer()
-                        if (isDisposedByFlutter && currentMediaType != "audio") {
-                            forceReleasePlayer()
-                            Media3Bridge.detachView(this)
-                        }
-                    }
-                }
+                "stop", "release" -> applyTeardown(method, args)
 
                 "seek" -> {
                     val positionMs = when (args) {
@@ -3678,15 +3660,7 @@ class Media3VideoView(
                     emitState()
                 }
 
-                "setVolume" -> {
-                    val volumePercent = when (args) {
-                        is Number -> args.toFloat()
-                        is Map<*, *> -> (args["volume"] as? Number)?.toFloat() ?: 100f
-                        else -> 100f
-                    }
-                    surrenderVolumeNudge()
-                    player.volume = (volumePercent / 100f).coerceIn(0f, 1f)
-                }
+                "setVolume" -> applyVolume(args)
 
                 "setSpeed" -> {
                     applyPlaybackSpeed(args)
@@ -4048,6 +4022,9 @@ class Media3VideoView(
         // it after a possible player rebuild and before prepare can autoplay.
         if (isPreview || args.containsKey("speed")) {
             applyPlaybackSpeed(if (isPreview) 1f else args["speed"])
+        }
+        if (isPreview) {
+            (args["previewVolume"] as? Number)?.let(::applyVolume)
         }
         emitSyncDelayState()
         emitVolumeBoostState()
