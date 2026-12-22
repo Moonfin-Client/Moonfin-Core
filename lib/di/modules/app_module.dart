@@ -211,6 +211,7 @@ void registerAppModule() {
     () => AirPlayCommandBridge(
       _getIt<NativeAirPlayChannel>(),
       _getIt<PlaybackManager>(),
+      _getIt<UserPreferences>(),
     ),
     dispose: (bridge) => bridge.dispose(),
   );

@@ -92,6 +92,21 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                 Task { @MainActor in self?.suspend(result: result) }
                 return
             }
+            if call.method == "present" {
+                // Dart sends the video right after this, so it waits until
+                // there's a player to take it.
+                Task { @MainActor in
+                    guard let self else { return result(nil) }
+                    let args = call.arguments as? [String: Any] ?? [:]
+                    Self.lastCommand = call.method
+                    self.present(
+                        audioOnly: (args["audioOnly"] as? Bool) ?? false,
+                        engine: (args["engine"] as? Bool) ?? false,
+                        subtitleDelay: self.ms(args["subtitleDelayMs"])
+                    ) { result(nil) }
+                }
+                return
+            }
             if call.method == "setVolume" {
                 Task { @MainActor in
                     guard let player = self?.player else {
@@ -135,11 +150,6 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         let args = call.arguments as? [String: Any] ?? [:]
         Self.lastCommand = call.method
         switch call.method {
-        case "present":
-            present(
-                audioOnly: (args["audioOnly"] as? Bool) ?? false,
-                engine: (args["engine"] as? Bool) ?? false,
-                subtitleDelay: ms(args["subtitleDelayMs"]))
         case "engineState":
             prismatic?.update(args)
         case "dismiss":
@@ -394,14 +404,20 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     }
 
     /// With `engine` set the screen shows the Prismatic Engine that Dart plays,
-    /// and a screen up for the other engine is swapped for a new one.
-    private func present(audioOnly: Bool, engine: Bool, subtitleDelay: TimeInterval) {
+    /// and a screen up for the other engine is swapped for a new one. `ready`
+    /// runs once the player is there.
+    private func present(
+        audioOnly: Bool, engine: Bool, subtitleDelay: TimeInterval, ready: @escaping () -> Void
+    ) {
         if engine ? player != nil : prismatic != nil {
             dismiss { [weak self] in
-                self?.present(audioOnly: audioOnly, engine: engine, subtitleDelay: subtitleDelay)
+                guard let self else { return ready() }
+                self.present(
+                    audioOnly: audioOnly, engine: engine, subtitleDelay: subtitleDelay, ready: ready)
             }
             return
         }
+        defer { ready() }
         if player != nil || prismatic != nil {
             send(["event": "presented"])
             return

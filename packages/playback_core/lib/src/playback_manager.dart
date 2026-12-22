@@ -5536,6 +5536,14 @@ class PlaybackManager implements AudioOwnable {
     await _backend?.disableSubtitleTrack();
   });
 
+  /// Opens the current item again where it is, on the backend that the
+  /// selector picks now. It plays after that if it plays now, unless
+  /// [autoPlay] says otherwise.
+  Future<void> reselectBackend({required String reason, bool? autoPlay}) {
+    _backendSelectionLockedForSession = false;
+    return _reResolveAtCurrentPosition(reason: reason, autoPlay: autoPlay);
+  }
+
   Future<void> changeBitrate(int? mbps) async {
     _maxBitrateOverrideMbps = mbps;
     await _reResolveAtCurrentPosition(

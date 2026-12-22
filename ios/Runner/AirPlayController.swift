@@ -3,9 +3,21 @@ import AVKit
 import MediaPlayer
 import UIKit
 
+extension AVRoutePickerView {
+    /// There's no API to open the list, so this taps the picker's button. That
+    /// only works on a visible view, so it's nearly transparent, not hidden.
+    func open() {
+        alpha = 0.02
+        isUserInteractionEnabled = false
+        subviews.compactMap { $0 as? UIButton }.first?.sendActions(for: .touchUpInside)
+    }
+}
+
 final class AirPlayController {
     private var eventSink: FlutterEventSink?
     private(set) var isActive = false
+    /// The AirPlay output the player in the app uses, nil without one.
+    private var route: String?
     private var playbackState = "idle"
     private var latestPositionTicks: Int64 = 0
 
@@ -123,20 +135,15 @@ final class AirPlayController {
         openRoutePicker(in: pvc)
     }
 
-    /// There is no API to open the picker directly, so host an
-    /// `AVRoutePickerView` and tap its button. It has to be in the hierarchy
-    /// and visible to work, hence the near transparent single point frame.
     private func openRoutePicker(in host: UIViewController) {
         let picker = routePickerView ?? AVRoutePickerView(
             frame: CGRect(x: 0, y: 0, width: 1, height: 1))
-        picker.alpha = 0.02
         if picker.superview !== host.view {
             picker.removeFromSuperview()
             host.view.addSubview(picker)
         }
         routePickerView = picker
-        picker.subviews.compactMap { $0 as? UIButton }.first?
-            .sendActions(for: .touchUpInside)
+        picker.open()
     }
 
     private func onVideoAirPlayActivated() {
@@ -236,6 +243,12 @@ final class AirPlayController {
         return components.url ?? url
     }
 
+    /// Whether a TV shows the video of the player in the app. Every AirPlay
+    /// output looks the same until one takes the picture.
+    @MainActor var showsVideo: Bool {
+        AetherPlayerWrapper.sharedEngine()?.currentAVPlayer?.isExternalPlaybackActive ?? false
+    }
+
     func setEventSink(_ sink: FlutterEventSink?) {
         eventSink = sink
         guard sink != nil else { return }
@@ -302,20 +315,19 @@ final class AirPlayController {
 
     // MARK: - Private
 
-    private func detectAirPlay() -> Bool {
-        return AVAudioSession.sharedInstance().currentRoute.outputs.contains {
-            $0.portType == .airPlay
-        }
+    private func airPlayRoute() -> String? {
+        AVAudioSession.sharedInstance().currentRoute.outputs
+            .first { $0.portType == .airPlay }?.uid
     }
 
     private func refreshRouteStatus() {
-        let nextActive = detectAirPlay()
-        let wasActive = isActive
+        let nextRoute = airPlayRoute()
 
         guard avPlayer == nil else { return }
 
-        isActive = nextActive
-        guard wasActive != isActive else { return }
+        guard nextRoute != route || (nextRoute != nil) != isActive else { return }
+        isActive = nextRoute != nil
+        route = nextRoute
 
         DispatchQueue.main.async {
             self.emitEvent(state: self.isActive ? "connected" : "disconnected")
@@ -389,6 +401,7 @@ final class AirPlayController {
             "kind": "airPlay",
             "state": state,
         ]
+        if state == "connected" { event["route"] = route }
         if let command { event["command"] = command }
         if let positionTicks, positionTicks > 0 { event["positionTicks"] = positionTicks }
         eventSink?(event)

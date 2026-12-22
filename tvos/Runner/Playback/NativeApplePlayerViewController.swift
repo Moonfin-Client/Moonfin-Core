@@ -3832,8 +3832,20 @@ extension NativeApplePlayerViewController {
         airPlay.tintColor = .white
         airPlay.activeTintColor = themeAccent
         airPlay.prioritizesVideoDevices = true
+        // This only shows whether AirPlay is on. The button over it opens the list.
+        airPlay.isUserInteractionEnabled = false
+        airPlay.accessibilityElementsHidden = true
+        let openAirPlay = UIButton(type: .system)
+        openAirPlay.translatesAutoresizingMaskIntoConstraints = false
+        openAirPlay.accessibilityLabel = "AirPlay"
+        openAirPlay.addAction(
+            UIAction { [weak self, weak airPlayGlass] _ in
+                guard let airPlayGlass else { return }
+                (self?.parent as? IosNativePlayerHostController)?.openRoutePicker(from: airPlayGlass)
+            }, for: .primaryActionTriggered)
         topContainer.addSubview(airPlayGlass)
         airPlayGlass.contentView.addSubview(airPlay)
+        airPlayGlass.contentView.addSubview(openAirPlay)
 
         NSLayoutConstraint.activate([
             closeGlass.leadingAnchor.constraint(
@@ -3866,6 +3878,10 @@ extension NativeApplePlayerViewController {
             airPlay.centerYAnchor.constraint(equalTo: airPlayGlass.contentView.centerYAnchor),
             airPlay.widthAnchor.constraint(equalToConstant: 84),
             airPlay.heightAnchor.constraint(equalToConstant: 84),
+            openAirPlay.leadingAnchor.constraint(equalTo: airPlayGlass.contentView.leadingAnchor),
+            openAirPlay.trailingAnchor.constraint(equalTo: airPlayGlass.contentView.trailingAnchor),
+            openAirPlay.topAnchor.constraint(equalTo: airPlayGlass.contentView.topAnchor),
+            openAirPlay.bottomAnchor.constraint(equalTo: airPlayGlass.contentView.bottomAnchor),
         ])
     }
 

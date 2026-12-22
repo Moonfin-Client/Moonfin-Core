@@ -65,6 +65,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get nativelyHandlesStartPosition => true;
 
   @override
+  bool canOpen(StreamResolutionResult resolution) => true;
+
+  @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
   }) => <String, dynamic>{};
@@ -226,6 +229,22 @@ void main() {
     expect(resolver.calls, 2);
     expect(backend.autoPlayValues, [true, true]);
     expect(backend.isPlaying, isTrue);
+  });
+
+  test('picking the backend again moves the item over where it is', () async {
+    final other = _TestBackend();
+    var pick = backend;
+    manager.setBackendSelector((_, _) => pick);
+    await startPlayback();
+    pick = other;
+    await manager.changeAudioTrack(3);
+    expect(manager.backend, same(backend));
+
+    await manager.reselectBackend(reason: 'test');
+    expect(manager.backend, same(other));
+    expect(other.currentPosition, const Duration(seconds: 90));
+    expect(backend.isPlaying, isFalse);
+    expect(other.isPlaying, isTrue);
   });
 
   test('subtitle session survives track, quality and background reloads', () async {

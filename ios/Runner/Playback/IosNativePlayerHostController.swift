@@ -1,3 +1,4 @@
+import AVKit
 import UIKit
 
 /// Presents the Apple TV player and its panels on iPhone and iPad.
@@ -8,6 +9,7 @@ import UIKit
 /// where it's drawn.
 final class IosNativePlayerHostController: UIViewController {
     private static let canvasWidth: CGFloat = 1920
+    private static let routePicker = AVRoutePickerView()
 
     /// The rotation lock a live player carries, true while it holds landscape.
     /// Nil keeps the default: landscape on a phone, any way round on a tablet.
@@ -76,6 +78,19 @@ final class IosNativePlayerHostController: UIViewController {
             !scene.interfaceOrientation.isLandscape
         else { return }
         scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+    }
+
+    /// Opens the AirPlay list from `source`, a view on the canvas. The list stays
+    /// invisible for a picker that's scaled down, so this one sits on the window
+    /// in the same place. It also outlives this host there, which is replaced
+    /// when picking a TV moves the video to another player.
+    func openRoutePicker(from source: UIView) {
+        guard let window = view.window else { return }
+        let picker = Self.routePicker
+        picker.prioritizesVideoDevices = true
+        window.addSubview(picker)
+        picker.frame = source.convert(source.bounds, to: window)
+        picker.open()
     }
 
     @objc private func handleOutsideTap(_ recognizer: UITapGestureRecognizer) {

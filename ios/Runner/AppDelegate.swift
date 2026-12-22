@@ -860,6 +860,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         result(nil)
       case "isAirPlayRoutePickerAvailable":
         result(!Self.isSimulator)
+      case "isAirPlayShowingVideo":
+        result(self.airPlayController.showsVideo)
       case "pauseGoogleCast":
         self.withGoogleCastRemoteClient(result: result) { remoteClient in
           remoteClient.pause()

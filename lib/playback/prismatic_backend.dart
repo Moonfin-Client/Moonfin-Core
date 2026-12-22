@@ -369,6 +369,10 @@ class PrismaticBackend
       prefs.get(UserPreferences.playbackEnginePreference) ==
           PlaybackEnginePreference.prismatic;
 
+  /// Whether video goes to an AirPlay TV. It only takes the system player's, so
+  /// the engine leaves video to another player for that long.
+  static bool airPlayTakesVideo = false;
+
   /// Whether [resolution] is video the engine can play.
   static bool canPlay(StreamResolutionResult resolution) =>
       refusal(resolution) == null;
@@ -378,6 +382,7 @@ class PrismaticBackend
   static String? refusal(StreamResolutionResult resolution) {
     final type = resolution.mediaType.toLowerCase();
     if (type != 'video' && type != 'audio') return 'not video';
+    if (type == 'video' && airPlayTakesVideo) return 'AirPlay';
     final url = resolution.streamUrl;
     final uri = Uri.tryParse(url);
     final playlist = _isPlaylist(url);
