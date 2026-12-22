@@ -129,41 +129,7 @@ StreamResolutionResult dlnaServerTimeline(
       resolution.streamUrl.toLowerCase().contains('/livetv/')) {
     return resolution;
   }
-  final r = resolution;
-  final start = startTicks ?? 0;
-  final hasStart =
-      Uri.tryParse(r.streamUrl)?.queryParameters.keys
-          .any((k) => k.toLowerCase() == 'starttimeticks') ??
-      false;
-  final streamUrl = start > 0 && !hasStart
-      ? '${r.streamUrl}${r.streamUrl.contains('?') ? '&' : '?'}StartTimeTicks=$start'
-      : r.streamUrl;
-  return StreamResolutionResult(
-    streamUrl: streamUrl,
-    mediaSourceId: r.mediaSourceId,
-    liveStreamId: r.liveStreamId,
-    playSessionId: r.playSessionId,
-    requestHeaders: r.requestHeaders,
-    playMethod: r.playMethod,
-    container: r.container,
-    videoRangeType: r.videoRangeType,
-    mediaType: r.mediaType,
-    normalizationGainDb: r.normalizationGainDb,
-    externalSubtitles: r.externalSubtitles,
-    embeddedTextSubtitles: r.embeddedTextSubtitles,
-    mediaStreams: r.mediaStreams,
-    selectedAudioStreamIndex: r.selectedAudioStreamIndex,
-    selectedSubtitleStreamIndex: r.selectedSubtitleStreamIndex,
-    transcodingReasons: r.transcodingReasons,
-    hybridAudioUrl: r.hybridAudioUrl,
-    serverOfferedDirectPlay: r.serverOfferedDirectPlay,
-    directPlayRequested: r.directPlayRequested,
-    sourceBitrate: r.sourceBitrate,
-    isLocalMedia: r.isLocalMedia,
-    timelineOffset: Duration(microseconds: start ~/ 10),
-    seeksThroughServer: true,
-    reopenAfterPause: r.reopenAfterPause,
-  );
+  return resolution.startingAt(startTicks);
 }
 
 class DlnaProvider

@@ -185,7 +185,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     final normalizationGainDb =
         MediaStreamResolver.extractNormalizationGainDb(source.mediaStreams);
 
-    return StreamResolutionResult(
+    final result = StreamResolutionResult(
       streamUrl: url,
       mediaSourceId: source.id,
       liveStreamId: source.liveStreamId,
@@ -223,6 +223,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
             )
           : null,
     );
+    return result.isFileConversion ? result.startingAt(startTimeTicks) : result;
   }
 
   static bool _hlsCarriesStreams(List<Map<String, dynamic>> streams) {

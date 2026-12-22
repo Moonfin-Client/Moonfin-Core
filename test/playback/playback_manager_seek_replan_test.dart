@@ -283,6 +283,23 @@ void main() {
     expect(backend.seeks.single, const Duration(minutes: 30));
   });
 
+  test('without a replanner a seek asks for the stream again', () async {
+    manager.setResolver(_PlainResolver(conversion: true));
+    await start();
+    expect(backend.playStarts.single, Duration.zero);
+    backend.emitPosition(const Duration(seconds: 5));
+    expect(manager.state.position, const Duration(minutes: 10, seconds: 5));
+
+    await manager.seekTo(const Duration(minutes: 30));
+    expect(backend.seeks, isEmpty);
+    expect(backend.playStarts.last, Duration.zero);
+    expect(service.stops.single, endsWith('StartTimeTicks=6000000000'));
+    expect(
+      manager.currentResolution?.streamUrl,
+      endsWith('StartTimeTicks=18000000000'),
+    );
+  });
+
   test('a long pause resumes on a stream opened again', () async {
     await start();
     backend.emitPosition(const Duration(seconds: 3));
@@ -323,6 +340,10 @@ void main() {
 }
 
 class _PlainResolver extends MediaStreamResolver {
+  _PlainResolver({this.conversion = false});
+
+  final bool conversion;
+
   @override
   Future<StreamResolutionResult> resolve(
     dynamic mediaItem, {
@@ -336,9 +357,12 @@ class _PlainResolver extends MediaStreamResolver {
     bool enableDirectPlay = true,
     bool enableDirectStream = true,
     bool enableTranscoding = true,
-  }) async => const StreamResolutionResult(
-    streamUrl: 'https://example.test/file',
-    mediaSourceId: 'source',
-    playMethod: StreamPlayMethod.directPlay,
-  );
+  }) async {
+    const file = StreamResolutionResult(
+      streamUrl: 'https://example.test/file',
+      mediaSourceId: 'source',
+      playMethod: StreamPlayMethod.directPlay,
+    );
+    return conversion ? file.startingAt(startTimeTicks) : file;
+  }
 }

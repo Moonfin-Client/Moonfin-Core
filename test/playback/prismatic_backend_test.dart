@@ -590,8 +590,7 @@ void main() {
     expect(PrismaticBackend.refusal(resolution()), isNull);
   });
 
-  test('on Apple devices only AirPlay takes video from the engine', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  test('on Windows and Apple devices only AirPlay takes video from the engine', () {
     addTearDown(() {
       debugDefaultTargetPlatformOverride = null;
       PrismaticBackend.airPlayTakesVideo = false;
@@ -614,7 +613,14 @@ void main() {
       resolution(url: 'http://host:port/x.mkv'),
       resolution(mediaType: 'audio'),
     ]) {
-      expect(PrismaticBackend.refusal(taken), isNull, reason: taken.streamUrl);
+      for (final platform in [TargetPlatform.windows, TargetPlatform.iOS]) {
+        debugDefaultTargetPlatformOverride = platform;
+        expect(
+          PrismaticBackend.refusal(taken),
+          isNull,
+          reason: '${platform.name} ${taken.streamUrl}',
+        );
+      }
     }
     PrismaticBackend.airPlayTakesVideo = true;
     expect(PrismaticBackend.refusal(conversion), 'AirPlay');

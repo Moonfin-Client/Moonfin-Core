@@ -1,3 +1,5 @@
+import 'media_stream_resolver.dart';
+
 enum StreamPlayMethod { directPlay, directStream, transcode }
 
 class ExternalSubtitle {
@@ -74,9 +76,9 @@ class StreamResolutionResult {
   /// What to add to the player's position to get the position in the media.
   ///
   /// Zero when the stream starts at the start of the file, which is every
-  /// Jellyfin and Emby stream: their transcodes keep the source timeline. A
-  /// server can also cut a stream at the resume point (Silo's remuxes start
-  /// at the keyframe before it), and the player then counts from that cut.
+  /// Jellyfin and Emby playlist: they keep the source timeline. A server can
+  /// also cut a stream at the resume point (Silo's remuxes start at the
+  /// keyframe before it), and the player then counts from that cut.
   /// The playback manager adds the offset to everything it reads from the
   /// player (position, duration) and takes it off every seek, so progress
   /// reports, the seek bar, chapters and trickplay stay on the media's own
@@ -84,10 +86,10 @@ class StreamResolutionResult {
   final Duration timelineOffset;
 
   /// The player can't seek this stream on its own: a seek goes to the server
-  /// as a replan (see [StreamReplanner]), which answers a stream starting
-  /// there. Silo's remuxes are produced as they play, so they have no bytes
-  /// past what is produced and no ranges to seek in. False for every
-  /// Jellyfin and Emby stream.
+  /// as a replan (see [StreamReplanner]) or as a new request, which answers a
+  /// stream starting there. Silo's remuxes and what [startingAt] makes are
+  /// produced as they play, so they have no bytes past what is produced and
+  /// no ranges to seek in.
   final bool seeksThroughServer;
 
   /// How long the viewer can pause before the server drops the stream. A
@@ -129,6 +131,51 @@ class StreamResolutionResult {
     this.reopenAfterPause,
     this.declaredDuration,
   }) : isLive = isLive || liveStreamId != null;
+
+  /// Whether the server sends this conversion as one file while it makes it,
+  /// which no player can seek in.
+  bool get isFileConversion =>
+      playMethod == StreamPlayMethod.transcode &&
+      mediaType == 'video' &&
+      !isLive &&
+      !MediaStreamResolver.isHlsUrl(streamUrl);
+
+  /// This Jellyfin or Emby conversion made from [startTicks] on, so a seek
+  /// asks for a new one. The start is added to the URL when it isn't there.
+  StreamResolutionResult startingAt(int? startTicks) {
+    final start = startTicks ?? 0;
+    final hasStart = streamUrl.toLowerCase().contains('starttimeticks=');
+    return StreamResolutionResult(
+      streamUrl: start > 0 && !hasStart
+          ? '$streamUrl${streamUrl.contains('?') ? '&' : '?'}StartTimeTicks=$start'
+          : streamUrl,
+      mediaSourceId: mediaSourceId,
+      liveStreamId: liveStreamId,
+      isLive: isLive,
+      playSessionId: playSessionId,
+      requestHeaders: requestHeaders,
+      playMethod: playMethod,
+      container: container,
+      videoRangeType: videoRangeType,
+      mediaType: mediaType,
+      normalizationGainDb: normalizationGainDb,
+      externalSubtitles: externalSubtitles,
+      embeddedTextSubtitles: embeddedTextSubtitles,
+      mediaStreams: mediaStreams,
+      selectedAudioStreamIndex: selectedAudioStreamIndex,
+      selectedSubtitleStreamIndex: selectedSubtitleStreamIndex,
+      transcodingReasons: transcodingReasons,
+      hybridAudioUrl: hybridAudioUrl,
+      serverOfferedDirectPlay: serverOfferedDirectPlay,
+      directPlayRequested: directPlayRequested,
+      sourceBitrate: sourceBitrate,
+      isLocalMedia: isLocalMedia,
+      timelineOffset: Duration(microseconds: start ~/ 10),
+      seeksThroughServer: true,
+      reopenAfterPause: reopenAfterPause,
+      declaredDuration: declaredDuration,
+    );
+  }
 
   /// What the server said it would send, read off the transcode URL.
   ///

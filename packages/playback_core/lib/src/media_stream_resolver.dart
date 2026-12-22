@@ -116,6 +116,9 @@ abstract class MediaStreamResolver {
     };
   }
 
+  static bool isHlsUrl(String url) =>
+      Uri.tryParse(url)?.path.toLowerCase().endsWith('.m3u8') == true;
+
   static bool _isVideoHls(dynamic entry) =>
       entry is Map &&
       entry['Type']?.toString() == 'Video' &&

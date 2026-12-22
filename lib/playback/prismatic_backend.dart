@@ -391,16 +391,21 @@ class PrismaticBackend
       refusal(resolution) == null;
 
   /// Why the engine leaves [resolution] to another player, in words for
-  /// playback information. Null when it can play it. On Apple devices it takes
-  /// everything but AirPlay video, and fails with a message when it can't.
+  /// playback information. Null when it can play it. On Windows and Apple
+  /// devices it takes everything but AirPlay video, and fails with a message
+  /// when it can't.
   static String? refusal(StreamResolutionResult resolution) {
     final type = resolution.mediaType.toLowerCase();
     if (type == 'video' && airPlayTakesVideo) return 'AirPlay';
-    if (PlatformDetection.isApple || PlatformDetection.isAppleTV) return null;
+    if (PlatformDetection.isWindows ||
+        PlatformDetection.isApple ||
+        PlatformDetection.isAppleTV) {
+      return null;
+    }
     if (type != 'video' && type != 'audio') return 'not video';
     final url = resolution.streamUrl;
     final uri = Uri.tryParse(url);
-    final playlist = _isPlaylist(url);
+    final playlist = MediaStreamResolver.isHlsUrl(url);
     // A recording that's still being written would start at its live edge or
     // never end, so only a channel plays live.
     if (resolution.isLive &&
@@ -453,9 +458,6 @@ class PrismaticBackend
 
   static bool _isRemote(String url) =>
       url.startsWith('http://') || url.startsWith('https://');
-
-  static bool _isPlaylist(String url) =>
-      Uri.tryParse(url)?.path.toLowerCase().endsWith('.m3u8') == true;
 
   @override
   Future<void> play(
@@ -512,7 +514,8 @@ class PrismaticBackend
     _streamHeaders = headers is Map
         ? Map<String, String>.from(headers)
         : const {};
-    _streamEndless = payload['isLive'] == true && !_isPlaylist(url);
+    _streamEndless =
+        payload['isLive'] == true && !MediaStreamResolver.isHlsUrl(url);
     engine.open(
       _source(url, _streamHeaders, endless: _streamEndless),
       videoSink: handle == null
@@ -598,7 +601,7 @@ class PrismaticBackend
         _soundOnly ||
         payload['isLive'] == true ||
         !_isRemote(url) ||
-        _isPlaylist(url)) {
+        MediaStreamResolver.isHlsUrl(url)) {
       return;
     }
     final events = _events;

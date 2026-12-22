@@ -212,7 +212,7 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
     final recordingInProgress =
         MediaStreamResolver.isRecordingInProgress(mediaItem);
 
-    return StreamResolutionResult(
+    final result = StreamResolutionResult(
       streamUrl: url,
       mediaSourceId: source.id,
       liveStreamId: source.liveStreamId,
@@ -241,6 +241,7 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
           ? MediaStreamResolver.recordingLength(mediaItem)
           : null,
     );
+    return result.isFileConversion ? result.startingAt(startTimeTicks) : result;
   }
 
   String? _buildHybridAudioRemuxUrl(

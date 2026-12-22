@@ -2296,9 +2296,9 @@ class PlaybackManager implements AudioOwnable {
     StreamResolutionResult resolution,
   ) {
     final container = resolution.container?.toLowerCase() ?? '';
-    if (container.contains('hls') || container.contains('m3u8')) return true;
-    final path = Uri.tryParse(resolution.streamUrl)?.path.toLowerCase() ?? '';
-    return path.endsWith('.m3u8');
+    return container.contains('hls') ||
+        container.contains('m3u8') ||
+        MediaStreamResolver.isHlsUrl(resolution.streamUrl);
   }
 
   /// Hands the player the account's current credentials once they differ
@@ -4720,9 +4720,7 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
     final current = _currentResolution;
-    if (current != null &&
-        current.seeksThroughServer &&
-        _replannerFor(current) != null) {
+    if (current != null && current.seeksThroughServer) {
       state.setPosition(position);
       await _seekThroughServer(position);
       return;
