@@ -372,32 +372,37 @@ class CastService {
     }
   }
 
-  /// Where the latest seek went.
-  int _seekTicks = 0;
+  /// Seeks under way or done, oldest first, without the failed ones. The last
+  /// is where playback is headed.
+  final List<({Object id, int ticks})> _seeks = [];
 
   /// Seeks to [positionTicks] on the item's timeline; a provider whose
   /// stream starts later maps it onto its stream, or asks the server for one
   /// that starts there.
   Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
     final sessionId = _castSessionId;
-    final previousTicks = _seekTicks;
-    _seekTicks = positionTicks;
+    final seek = (id: Object(), ticks: positionTicks);
+    _seeks.add(seek);
     try {
       await _controlProviderForKind(
         kind,
       ).seek(kind, positionTicks: positionTicks);
     } catch (_) {
       // An older seek still under way mustn't publish this one's target.
-      if (_seekTicks == positionTicks) _seekTicks = previousTicks;
+      _seeks.remove(seek);
       rethrow;
     }
+    final target = _seeks.last.ticks;
+    // Older ones no longer matter. A newer one may have cleared this already.
+    final index = _seeks.indexOf(seek);
+    if (index > 0) _seeks.removeRange(0, index);
     if (sessionId == _castSessionId && activeKindNotifier.value == kind) {
       // Only a seek the receiver took, on the cast it was meant for.
       sessionReporter.seeked();
       _appliedPollSeq = _nextPollSeq;
       // Not [positionTicks]: a newer seek the provider queued has returned
       // already, and this one served it.
-      remotePositionNotifier.value = _seekTicks;
+      remotePositionNotifier.value = target;
     }
   }
 

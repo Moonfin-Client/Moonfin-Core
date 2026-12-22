@@ -194,6 +194,16 @@ class _NoSkipProvider implements CastProvider, CastTransportControls {
   Future<void> setVolume(CastTargetKind kind, {required double volume}) async {}
 }
 
+class _HeldSeekProvider extends _FakeRemoteProvider {
+  final seeks = <Completer<void>>[];
+
+  @override
+  Future<void> seek(CastTargetKind kind, {required int positionTicks}) {
+    seeks.add(Completer<void>());
+    return seeks.last.future;
+  }
+}
+
 class _GatedSeekProvider extends _FakeRemoteProvider {
   final firstSeek = Completer<void>();
   bool failLater = false;
@@ -406,6 +416,47 @@ void main() {
     provider.firstSeek.complete();
     await first;
     expect(service.remotePositionNotifier.value, 100);
+  });
+
+  group('overlapping seeks', () {
+    late _HeldSeekProvider provider;
+    late CastService service;
+
+    setUp(() async {
+      provider = _HeldSeekProvider();
+      service = CastService([provider]);
+      addTearDown(service.dispose);
+      await service.playToTarget(target, _selection(track1));
+    });
+
+    Future<void> seek(int ticks) =>
+        service.seek(CastTargetKind.jellyfinSession, positionTicks: ticks);
+
+    test('two failed ones leave the older one its own target', () async {
+      final first = seek(100);
+      final second = expectLater(seek(50), throwsException);
+      final third = expectLater(seek(30), throwsException);
+      provider.seeks[1].completeError(Exception('refused'));
+      await second;
+      provider.seeks[2].completeError(Exception('refused'));
+      await third;
+      provider.seeks[0].complete();
+      await first;
+      expect(service.remotePositionNotifier.value, 100);
+    });
+
+    test('a failed one does not undo a newer one to the same place', () async {
+      final first = seek(100);
+      final second = expectLater(seek(50), throwsException);
+      final third = seek(50);
+      provider.seeks[2].complete();
+      await third;
+      provider.seeks[1].completeError(Exception('refused'));
+      await second;
+      provider.seeks[0].complete();
+      await first;
+      expect(service.remotePositionNotifier.value, 50);
+    });
   });
 
   test('a player transport action reaches the receiver, but stop stays local',
