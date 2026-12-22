@@ -115,6 +115,7 @@ Future<SeerrMediaDetailViewModel> _pumpDialog(
   int? season,
   bool qualityToggle = false,
   int count = 5,
+  List<SeerrSeason>? seasons,
 }) async {
   final vm = SeerrMediaDetailViewModel(seerr, _FakePrefs());
   await vm.load('66732', 'tv');
@@ -133,11 +134,11 @@ Future<SeerrMediaDetailViewModel> _pumpDialog(
               isTv: true,
               is4k: false,
               qualityToggle: qualityToggle,
-              seasons: [
+              seasons: seasons ?? [
                 for (var n = 0; n <= count; n++)
                   SeerrSeason(seasonNumber: n, episodeCount: n.isOdd ? 8 : 9),
               ],
-              numberOfSeasons: count,
+              numberOfSeasons: seasons?.length ?? count,
               season: season,
             ),
           ),
@@ -148,6 +149,13 @@ Future<SeerrMediaDetailViewModel> _pumpDialog(
   await tester.pumpAndSettle();
   return vm;
 }
+
+/// Two seasons out and a third with [episodes] in it, null for unknown.
+List<SeerrSeason> _thirdSeasonWith(int? episodes) => [
+  const SeerrSeason(seasonNumber: 1, episodeCount: 8),
+  const SeerrSeason(seasonNumber: 2, episodeCount: 8),
+  SeerrSeason(seasonNumber: 3, episodeCount: episodes),
+];
 
 /// The rows shown ticked, with the one for the whole run left out.
 List<String> _ticked(WidgetTester tester) => [
@@ -324,6 +332,45 @@ void main() {
 
     expect(_allTicked(tester), isFalse);
     expect(_ticked(tester), ['S3']);
+  });
+
+  testWidgets('a season with no episodes yet is neither listed nor sent', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(tester, seerr, seasons: _thirdSeasonWith(0));
+    expect(find.text('Season 2'), findsOneWidget);
+    expect(find.text('Season 3'), findsNothing);
+
+    await _tap(tester, 'Season 1');
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [2]);
+  });
+
+  testWidgets('a season with an unknown episode count is still listed', (
+    tester,
+  ) async {
+    await _pumpDialog(tester, _FakeSeerr(), seasons: _thirdSeasonWith(null));
+
+    expect(_isTicked(tester, 'Season 3'), isTrue);
+  });
+
+  testWidgets('opened on a season with no episodes yet, that one is sent', (
+    tester,
+  ) async {
+    final seerr = _FakeSeerr();
+    await _pumpDialog(
+      tester,
+      seerr,
+      seasons: _thirdSeasonWith(0),
+      season: 3,
+    );
+    expect(_isTicked(tester, 'Season 1'), isFalse);
+    expect(_isTicked(tester, 'Season 2'), isFalse);
+    expect(_isTicked(tester, 'Season 3'), isTrue);
+
+    await _tap(tester, 'Submit Request');
+    expect(seerr.requestedSeasons, [3]);
   });
 
   testWidgets('opened on the only season left, 4K keeps to that season', (

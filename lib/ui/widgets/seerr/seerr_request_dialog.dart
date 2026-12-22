@@ -258,8 +258,11 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     return widget.isTv ? quota.tv : quota.movie;
   }
 
-  late final List<int> _seasonNumbers =
-      seerrSeasonNumbersOf(widget.seasons, widget.numberOfSeasons);
+  late final List<int> _seasonNumbers = seerrSeasonNumbersOf(
+    widget.seasons,
+    widget.numberOfSeasons,
+    opened: widget.season,
+  );
 
   /// The seasons this track can still ask for.
   Set<int> get _openSeasons =>
