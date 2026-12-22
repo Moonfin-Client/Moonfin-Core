@@ -9,15 +9,16 @@ import 'native_apple_player_backend.dart';
 import 'prismatic_backend.dart';
 
 /// Keeps the tvOS system Now Playing card (and Siri Remote / Control Center
-/// transport) fed for MUSIC.
+/// transport) fed for music, and for everything the Prismatic Engine plays.
 ///
 /// Video host screens push their own `setUiMetadata`, but audio-only playback on
 /// tvOS presents no native view controller and the full audio screen is popped
-/// while browsing, so nothing else feeds the card for music. This listens to the
-/// PlaybackManager and pushes the current audio track's metadata to the native
+/// while browsing, so nothing else feeds the card for music. The engine plays
+/// outside the native player, so its video needs this too. This listens to the
+/// PlaybackManager and pushes the current item's metadata to the native
 /// NowPlayingController (via the backend's setUiMetadata channel, or
-/// setEngineNowPlaying when the Prismatic Engine plays it) whenever the track
-/// or play state changes.
+/// setEngineNowPlaying when the engine plays it) whenever the item or play
+/// state changes.
 class AppleTvAudioNowPlayingFeeder {
   AppleTvAudioNowPlayingFeeder({
     required PlaybackManager manager,
@@ -32,7 +33,7 @@ class AppleTvAudioNowPlayingFeeder {
   final NativeApplePlayerBackend _backend;
   final _subs = <StreamSubscription>[];
 
-  /// Where the card was last told the engine's music was, so a seek or a new
+  /// Where the card was last told the engine was, so a seek or a new
   /// speed can be told apart from playing on.
   bool _engineCardShown = false;
   Duration _cardPosition = Duration.zero;
@@ -57,15 +58,21 @@ class AppleTvAudioNowPlayingFeeder {
     _subs.clear();
   }
 
-  AggregatedItem? get _currentMusic {
+  bool get _onEngine => _manager.backend is PrismaticBackend;
+
+  /// What the card is filled with from here. The native player's own video
+  /// screens feed theirs.
+  AggregatedItem? get _currentItem {
     final raw = _manager.queueService.currentItem;
-    return raw is AggregatedItem && raw.isAudioLike ? raw : null;
+    return raw is AggregatedItem && (raw.isAudioLike || _onEngine) ? raw : null;
   }
 
-  // Video presses go to its player screen, but music has no screen of its own
-  // to take them, so they're handled here.
+  // Presses during video go to the native player's screen when it's up. Nothing
+  // else takes them, so the rest are handled here.
   void _handleCommand(Map<String, dynamic> command) {
-    if (_currentMusic == null) return;
+    final item = _currentItem;
+    if (item == null) return;
+    if (!item.isAudioLike && _backend.hosts(_manager.backend)) return;
     switch (command['event']) {
       case 'play':
         unawaited(_manager.resume());
@@ -84,23 +91,20 @@ class AppleTvAudioNowPlayingFeeder {
   }
 
   void _push() {
-    final raw = _currentMusic;
-    final onEngine = raw != null && _manager.backend is PrismaticBackend;
+    final raw = _currentItem;
+    final onEngine = raw != null && _onEngine;
     if (_engineCardShown && !onEngine) {
       _engineCardShown = false;
       unawaited(_backend.clearEngineNowPlaying());
     }
-    // Video host screens feed their own Now Playing metadata; only handle audio.
     if (raw == null) return;
 
     final artist = raw.artists.isNotEmpty
         ? raw.artists.join(', ')
-        : (raw.albumArtist ?? raw.album ?? '');
+        : (raw.albumArtist ?? raw.album ?? raw.seriesName ?? '');
     final artworkUrl = _artUrl(raw) ?? '';
 
     if (onEngine) {
-      // The engine plays outside the native player, so the card's position
-      // comes from here.
       final state = _manager.state;
       _engineCardShown = true;
       _cardPosition = state.position;
@@ -112,6 +116,7 @@ class AppleTvAudioNowPlayingFeeder {
         title: raw.name,
         artist: artist,
         artworkUrl: artworkUrl,
+        audio: raw.isAudioLike,
         hasNext: _manager.queueService.hasNext,
         isPlaying: state.isPlaying,
         position: state.position,

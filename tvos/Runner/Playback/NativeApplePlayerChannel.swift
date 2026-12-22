@@ -52,8 +52,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private var lastWatchParty: [String: Any]?
     static var lastCommand = "-"
     #if os(tvOS)
-    /// The Now Playing card for music the Prismatic Engine plays, which has no
-    /// player here to feed it.
+    /// The Now Playing card for what the Prismatic Engine plays, which Dart fills.
     private lazy var engineNowPlaying = makeEngineNowPlaying()
     private var enginePlaying = false
     #endif
@@ -335,6 +334,9 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         nowPlaying.onSeek = { [weak self] seconds in
             self?.send(["event": "seek", "positionMs": Int((seconds * 1000).rounded())])
         }
+        nowPlaying.onSkip = { [weak self] seconds in
+            self?.send(["event": "skip", "deltaMs": Int((seconds * 1000).rounded())])
+        }
         nowPlaying.onNext = { [weak self] in self?.send(["event": "next"]) }
         nowPlaying.onPrevious = { [weak self] in self?.send(["event": "previous"]) }
         return nowPlaying
@@ -342,9 +344,12 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
 
     private func showEngineNowPlaying(_ args: [String: Any]) {
         let duration = ms(args["durationMs"])
+        let audio = (args["audio"] as? Bool) ?? false
         enginePlaying = (args["isPlaying"] as? Bool) ?? false
         engineNowPlaying.registerCommands()
-        engineNowPlaying.setIntervalSkipsEnabled(false)
+        engineNowPlaying.setIntervalSkipsEnabled(!audio)
+        engineNowPlaying.setSkipIntervals(
+            forward: ms(args["skipForwardMs"]), backward: ms(args["skipBackMs"]))
         engineNowPlaying.setQueueCapabilities(
             hasNext: (args["hasNext"] as? Bool) ?? false, hasPrevious: true)
         engineNowPlaying.updateMetadata(
@@ -352,7 +357,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             subtitle: (args["artist"] as? String) ?? "",
             durationSeconds: duration,
             artworkURL: args["artworkUrl"] as? String,
-            audio: true)
+            audio: audio)
         engineNowPlaying.updatePlaybackState(
             isPlaying: enginePlaying, elapsed: ms(args["positionMs"]), duration: duration,
             rate: Float((args["rate"] as? NSNumber)?.doubleValue ?? 1))
@@ -424,7 +429,13 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         }
         let session: any NativePlayerSession
         if engine {
+            #if os(tvOS)
+            let nowPlaying: NowPlayingController? = engineNowPlaying
+            #else
+            let nowPlaying: NowPlayingController? = nil
+            #endif
             let created = PrismaticPlayer(
+                nowPlaying: nowPlaying,
                 send: { [weak self] in self?.send($0) },
                 flutterView: { [weak self] in self?.rootProvider()?.view })
             created.setSubtitleDelay(subtitleDelay)
@@ -450,7 +461,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         #if !os(macOS)
         vc.modalPresentationStyle = .overFullScreen
         #endif
-        player?.nowPlaying.onSelectSubtitle = { [weak vc] index in
+        session.remoteNowPlaying?.onSelectSubtitle = { [weak vc] index in
             vc?.selectSubtitleFromRemote(index) ?? false
         }
         vc.onEvent = { [weak self] event in

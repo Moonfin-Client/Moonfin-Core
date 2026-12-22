@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -180,8 +181,12 @@ class NativeApplePlayerBackend
       return null;
     }
     final native = GetIt.instance<NativeApplePlayerBackend>();
-    return identical(native._hosted, backend) ? native : null;
+    return native.hosts(backend) ? native : null;
   }
+
+  /// Whether this player's screen is up over [backend].
+  bool hosts(PlayerBackend? backend) =>
+      backend != null && identical(_hosted, backend);
 
   void _stopHosting() {
     _hostTicker?.cancel();
@@ -392,6 +397,15 @@ class NativeApplePlayerBackend
         _userExitStream.add(null);
       case 'engine':
         _onEngineRequest(map.cast<String, dynamic>());
+      case 'skip':
+        // The engine's Now Playing card, which only knows how far to go.
+        final delta = _toInt(map['deltaMs']);
+        final at = GetIt.instance<PlaybackManager>().state.position;
+        _uiActionStream.add({
+          'event': 'seek',
+          'positionMs': max(0, at.inMilliseconds + delta),
+          'isForwardSkip': delta > 0,
+        });
       case 'setZoomMode':
         _hosted?.underFit = zoomModeToBoxFit(
           ZoomMode.values.asNameMap()[map['mode']] ?? ZoomMode.fit,
@@ -910,12 +924,13 @@ class NativeApplePlayerBackend
     });
   }
 
-  /// Fills the tvOS Now Playing card for music the Prismatic Engine plays.
-  /// Its remote presses come back on [uiActionStream].
+  /// Fills the tvOS Now Playing card for what the Prismatic Engine plays. Its
+  /// remote presses come back on [uiActionStream].
   Future<void> setEngineNowPlaying({
     required String title,
     required String artist,
     required String artworkUrl,
+    required bool audio,
     required bool hasNext,
     required bool isPlaying,
     required Duration position,
@@ -925,6 +940,9 @@ class NativeApplePlayerBackend
     'title': title,
     'artist': artist,
     'artworkUrl': artworkUrl,
+    'audio': audio,
+    'skipForwardMs': _prefs.get(UserPreferences.skipForwardLength),
+    'skipBackMs': _prefs.get(UserPreferences.skipBackLength),
     'hasNext': hasNext,
     'isPlaying': isPlaying,
     'positionMs': position.inMilliseconds,

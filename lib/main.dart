@@ -1079,8 +1079,8 @@ void main() async {
     unawaited(_initDeferredStartupServices(prefs));
   });
 
-  // tvOS: keep the system Now Playing card fed for music (the native
-  // NowPlayingController handles video; audio has no view controller to feed it).
+  // tvOS: keep the system Now Playing card fed for music and for what the
+  // Prismatic Engine plays.
   if (PlatformDetection.isAppleTV &&
       !GetIt.instance.isRegistered<AppleTvAudioNowPlayingFeeder>()) {
     try {

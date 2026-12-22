@@ -4,6 +4,46 @@ import 'device_profile_builder.dart';
 import 'known_defects.dart';
 import 'server_transcode_capabilities.dart';
 
+const _containers =
+    '${DeviceProfileBuilder.defaultDirectPlayVideoContainers},'
+    '3gp,avi,flv,m2ts,mpeg,mpg,mxf,ogg,rm,wtv';
+
+const _olderVideoCodecs = [
+  'dnxhd',
+  'dvvideo',
+  'ffv1',
+  'flv1',
+  'h263',
+  'mjpeg',
+  'mpeg1video',
+  'msmpeg4v2',
+  'msmpeg4v3',
+  'prores',
+  'theora',
+  'wmv1',
+  'wmv2',
+  'wmv3',
+];
+
+const _olderAudioCodecs = [
+  'adpcm_ima_wav',
+  'adpcm_ms',
+  'amr_nb',
+  'amr_wb',
+  'pcm_bluray',
+  'pcm_dvd',
+  'pcm_f32le',
+  'pcm_s16be',
+  'pcm_s24be',
+  'pcm_s32le',
+  'pcm_u8',
+  'tta',
+  'wavpack',
+  'wmapro',
+  'wmav1',
+  'wmav2',
+];
+
 /// What the server is told the Prismatic Engine plays on a desktop. FFmpeg
 /// decodes what the graphics card can't, so no level or size is held back, and
 /// HDR doesn't depend on the display, since the engine tone maps it.
@@ -51,43 +91,9 @@ Map<String, dynamic> prismaticDesktopDeviceProfile(UserPreferences prefs) =>
             ),
             hasDoviCompat: true,
           ),
-      directPlayVideoContainers:
-          '${DeviceProfileBuilder.defaultDirectPlayVideoContainers},'
-          '3gp,avi,flv,m2ts,mpeg,mpg,mxf,ogg,rm,wtv',
-      extraVideoCodecs: const [
-        'dnxhd',
-        'dvvideo',
-        'ffv1',
-        'flv1',
-        'h263',
-        'mjpeg',
-        'mpeg1video',
-        'msmpeg4v2',
-        'msmpeg4v3',
-        'prores',
-        'theora',
-        'wmv1',
-        'wmv2',
-        'wmv3',
-      ],
-      extraAudioCodecs: const [
-        'adpcm_ima_wav',
-        'adpcm_ms',
-        'amr_nb',
-        'amr_wb',
-        'pcm_bluray',
-        'pcm_dvd',
-        'pcm_f32le',
-        'pcm_s16be',
-        'pcm_s24be',
-        'pcm_s32le',
-        'pcm_u8',
-        'tta',
-        'wavpack',
-        'wmapro',
-        'wmav1',
-        'wmav2',
-      ],
+      directPlayVideoContainers: _containers,
+      extraVideoCodecs: _olderVideoCodecs,
+      extraAudioCodecs: _olderAudioCodecs,
     );
 
 /// What the server is told the Prismatic Engine plays on Apple devices. HDR
@@ -139,8 +145,9 @@ Map<String, dynamic> prismaticAppleDeviceProfile(UserPreferences prefs) {
     rendersAv1DoviViaHdr10BaseLayer: true,
     supportsVc1: PlatformDetection.supportsVc1,
     supportsMpeg4: true,
-    directPlayVideoContainers:
-        '${DeviceProfileBuilder.defaultDirectPlayVideoContainers},avi',
+    directPlayVideoContainers: _containers,
+    extraVideoCodecs: _olderVideoCodecs,
+    extraAudioCodecs: _olderAudioCodecs,
     maxResolutionAvcWidth: PlatformDetection.maxResolutionAvcWidth,
     maxResolutionAvcHeight: PlatformDetection.maxResolutionAvcHeight,
     maxResolutionHevcWidth: PlatformDetection.maxResolutionHevcWidth,

@@ -42,6 +42,7 @@ import '../../widgets/playback/trickplay_tile_image.dart';
 
 import '../../../playback/html_video_backend.dart';
 import '../../../playback/aether_backend.dart';
+import '../../../playback/native_apple_player_backend.dart';
 import '../../../playback/media_kit_player_backend.dart';
 import '../../../playback/mpv_letterbox_crop.dart';
 import '../../widgets/aether_video_view.dart';
@@ -507,6 +508,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   StreamSubscription<Map<String, dynamic>>? _airPlayEventsSub;
   StreamSubscription<Map<String, dynamic>>? _media3ActivityActionSub;
   StreamSubscription<Map<String, dynamic>>? _aetherRemoteCommandSub;
+  StreamSubscription<Map<String, dynamic>>? _engineRemoteCommandSub;
   final Map<String, List<Map<String, dynamic>>> _media3CastPeopleCache = {};
 
   TrickplayInfo? _trickplayInfo;
@@ -1134,7 +1136,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         GetIt.instance.isRegistered<AetherBackend>()) {
       _aetherRemoteCommandSub = GetIt.instance<AetherBackend>()
           .remoteCommandStream
-          .listen(_onAetherRemoteCommand, onError: (_) {});
+          .listen(_onAppleRemoteCommand, onError: (_) {});
+    }
+    // Presses during the Prismatic Engine's video come in through the native
+    // player.
+    if (PlatformDetection.isAppleTV) {
+      _engineRemoteCommandSub = GetIt.instance<NativeApplePlayerBackend>()
+          .uiActionStream
+          .listen(_onAppleRemoteCommand, onError: (_) {});
     }
 
     final isMobilePlayback =
@@ -1300,6 +1309,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _airPlayEventsSub?.cancel();
     _media3ActivityActionSub?.cancel();
     _aetherRemoteCommandSub?.cancel();
+    _engineRemoteCommandSub?.cancel();
     _screenLockSub?.cancel();
     _completedSub?.cancel();
     _endedByServerSub?.cancel();
@@ -2114,8 +2124,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
   }
 
-  void _onAetherRemoteCommand(Map<String, dynamic> command) {
-    if (!mounted || _activeBackend is! AetherBackend) return;
+  void _onAppleRemoteCommand(Map<String, dynamic> command) {
+    final backend = _activeBackend;
+    if (!mounted ||
+        backend is! AetherBackend && backend is! PrismaticBackend) {
+      return;
+    }
     final wantsPlay = switch (command['event']) {
       'play' => true,
       'pause' => false,

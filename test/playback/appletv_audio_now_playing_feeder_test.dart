@@ -10,7 +10,7 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
 // On tvOS music has no player screen, so the feeder takes the presses that
-// reach the engine's music session.
+// reach its session, and those for the engine's video in the Flutter player.
 
 class _RecordingManager extends PlaybackManager {
   final calls = <String>[];
@@ -41,6 +41,10 @@ class _FakeBackend implements NativeApplePlayerBackend {
   final metadata = <Map<Symbol, dynamic>>[];
   final engineCards = <Map<Symbol, dynamic>>[];
   var cleared = 0;
+  PlayerBackend? shown;
+
+  @override
+  bool hosts(PlayerBackend? backend) => backend != null && backend == shown;
 
   @override
   Stream<Map<String, dynamic>> get uiActionStream => actions.stream;
@@ -95,6 +99,12 @@ const _movie = AggregatedItem(
   id: 'movie',
   serverId: 'server',
   rawData: {'Type': 'Movie', 'Name': 'Movie'},
+);
+
+const _episode = AggregatedItem(
+  id: 'episode',
+  serverId: 'server',
+  rawData: {'Type': 'Episode', 'Name': 'Episode', 'SeriesName': 'Series'},
 );
 
 void main() {
@@ -152,18 +162,51 @@ void main() {
     expect(last[#logoUrl] ?? '', isEmpty);
   });
 
-  test('music on the engine fills the card itself and clears it after', () async {
+  test('the engine gets a card for music and video, cleared after', () async {
     manager.playing = _Engine();
     manager.queueService.setQueue([_song]);
     await pumpEventQueue();
 
     final card = backend.engineCards.last;
     expect(card[#title], 'Song');
+    expect(card[#audio], isTrue);
     expect(card[#artworkUrl], 'Primary/album/cover');
-    expect(backend.metadata, isEmpty);
 
-    manager.queueService.setQueue([_movie]);
+    manager.queueService.setQueue([_episode]);
+    await pumpEventQueue();
+    expect(backend.engineCards.last[#title], 'Episode');
+    expect(backend.engineCards.last[#artist], 'Series');
+    expect(backend.engineCards.last[#audio], isFalse);
+    expect(backend.metadata, isEmpty);
+    expect(backend.cleared, 0);
+
+    manager.queueService.setQueue([]);
     await pumpEventQueue();
     expect(backend.cleared, 1);
+  });
+
+  group('presses during engine video', () {
+    setUp(() async {
+      manager.playing = _Engine();
+      manager.queueService.setQueue([_episode]);
+      await pumpEventQueue();
+    });
+
+    test('drive playback in the Flutter player', () async {
+      await press([
+        {'event': 'pause'},
+        {'event': 'seek', 'positionMs': 42000},
+      ]);
+      expect(manager.calls, ['pause', 'seek 42000']);
+    });
+
+    test('are left to the native screen that shows it', () async {
+      backend.shown = manager.playing;
+      await press([
+        {'event': 'pause'},
+        {'event': 'seek', 'positionMs': 42000},
+      ]);
+      expect(manager.calls, isEmpty);
+    });
   });
 }

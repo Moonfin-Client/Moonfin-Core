@@ -473,9 +473,7 @@ final class NowPlayingController {
         info[MPMediaItemPropertyTitle] = title
         info[MPMediaItemPropertyArtist] = subtitle
         info[MPMediaItemPropertyAlbumTitle] = subtitle
-        if durationSeconds > 0 {
-            info[MPMediaItemPropertyPlaybackDuration] = durationSeconds
-        }
+        info[MPMediaItemPropertyPlaybackDuration] = durationSeconds > 0 ? durationSeconds : nil
         info[MPNowPlayingInfoPropertyMediaType] =
             (audio ? MPNowPlayingInfoMediaType.audio : .video).rawValue
         let artworkURL = artworkURL?.isEmpty == false ? artworkURL : nil

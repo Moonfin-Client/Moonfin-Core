@@ -93,7 +93,7 @@ final class PrismaticPlayer: NativePlayerSession {
     let rebufferCount = 0
     let networkActivityBps: Int? = nil
     let droppedFrameCount: Int? = nil
-    let remoteNowPlaying: NowPlayingController? = nil
+    let remoteNowPlaying: NowPlayingController?
     private(set) var videoView: PlatformView?
 
     private let send: ([String: Any]) -> Void
@@ -101,7 +101,11 @@ final class PrismaticPlayer: NativePlayerSession {
     private var anchor: PictureAnchor?
     private var placed: CGRect?
 
-    init(send: @escaping ([String: Any]) -> Void, flutterView: @escaping () -> PlatformView?) {
+    init(
+        nowPlaying: NowPlayingController?, send: @escaping ([String: Any]) -> Void,
+        flutterView: @escaping () -> PlatformView?
+    ) {
+        remoteNowPlaying = nowPlaying
         self.send = send
         self.flutterView = flutterView
     }

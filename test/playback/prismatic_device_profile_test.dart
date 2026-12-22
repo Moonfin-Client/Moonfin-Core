@@ -30,28 +30,33 @@ void main() {
   late UserPreferences prefs;
   setUp(() async => prefs = await testPrefs());
 
-  test('older formats play as they are', () {
-    final profile = prismaticDesktopDeviceProfile(prefs);
-    expect(
-      _video(profile, 'Container'),
-      containsAll(['mkv', 'mp4', 'avi', 'flv', 'mpeg', 'ogg']),
-    );
-    expect(
-      _video(profile, 'VideoCodec'),
-      containsAll(['hevc', 'mpeg1video', 'msmpeg4v3', 'wmv3', 'prores']),
-    );
-    expect(
-      _video(profile, 'AudioCodec'),
-      containsAll(['truehd', 'wmav2', 'wavpack', 'pcm_bluray']),
-    );
-    final mpeg4 = _entries(
-      profile,
-      'CodecProfiles',
-    ).firstWhere((entry) => entry['Codec'] == 'mpeg4');
-    final condition = _entries(mpeg4, 'Conditions').single;
-    expect(condition['Condition'], 'NotEquals');
-    expect(condition['IsRequired'], isFalse);
-  });
+  for (final (device, build) in [
+    ('a desktop', prismaticDesktopDeviceProfile),
+    ('Apple devices', prismaticAppleDeviceProfile),
+  ]) {
+    test('older formats play as they are on $device', () {
+      final profile = build(prefs);
+      expect(
+        _video(profile, 'Container'),
+        containsAll(['mkv', 'mp4', 'avi', 'flv', 'mpeg', 'ogg']),
+      );
+      expect(
+        _video(profile, 'VideoCodec'),
+        containsAll(['hevc', 'mpeg1video', 'msmpeg4v3', 'wmv3', 'prores']),
+      );
+      expect(
+        _video(profile, 'AudioCodec'),
+        containsAll(['truehd', 'wmav2', 'wavpack', 'pcm_bluray']),
+      );
+      final mpeg4 = _entries(
+        profile,
+        'CodecProfiles',
+      ).firstWhere((entry) => entry['Codec'] == 'mpeg4');
+      final condition = _entries(mpeg4, 'Conditions').single;
+      expect(condition['Condition'], 'NotEquals');
+      expect(condition['IsRequired'], isFalse);
+    });
+  }
 
   test('no level, size, reference frame or range is held back', () {
     final profile = prismaticDesktopDeviceProfile(prefs);
