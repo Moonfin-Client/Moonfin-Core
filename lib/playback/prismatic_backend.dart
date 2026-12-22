@@ -122,6 +122,7 @@ class PrismaticBackend
   HttpMediaSource? _freshSource;
   Completer<HttpMediaSource?>? _renewal;
   bool _lastPlaying = false;
+  Duration _lastDuration = Duration.zero;
 
   /// The stream's host and headers, which a subtitle file on that host is
   /// asked for with too.
@@ -416,20 +417,11 @@ class PrismaticBackend
     if (type != 'video' && type != 'audio') return 'not video';
     final url = resolution.streamUrl;
     final uri = Uri.tryParse(url);
-    final playlist = MediaStreamResolver.isHlsUrl(url);
-    // A recording that's still being written would start at its live edge or
-    // never end, so only a channel plays live.
-    if (resolution.isLive &&
-        (playlist
-            ? resolution.declaredDuration != null
-            : resolution.liveStreamId == null)) {
-      return 'live stream';
-    }
     // The server makes it as it plays, so only a playlist or the server itself
     // can seek in it. A channel can't be sought in anyway.
     if (resolution.playMethod != StreamPlayMethod.directPlay &&
         !resolution.seeksThroughServer &&
-        !playlist &&
+        !MediaStreamResolver.isHlsUrl(url) &&
         !resolution.isLive) {
       return 'not direct play';
     }
@@ -734,6 +726,7 @@ class PrismaticBackend
     _freshSource = null;
     _renewal = null;
     _lastPlaying = false;
+    _lastDuration = Duration.zero;
     _hasCaptions = false;
   }
 
@@ -741,7 +734,7 @@ class PrismaticBackend
     final engine = _controller;
     switch (event.kind) {
       case EngineEventKind.opened:
-        _duration.add(engine?.duration ?? Duration.zero);
+        _duration.add(_lastDuration = engine?.duration ?? Duration.zero);
         _buffer.add(Duration.zero);
         final ready = _tracksReady;
         if (ready != null && !ready.isCompleted) ready.complete();
@@ -847,6 +840,9 @@ class PrismaticBackend
       if (engine == null || !engine.isOpen) return;
       _position.add(engine.position);
       _buffer.add(engine.buffered);
+      // A recording that's still being written gets longer as it plays.
+      final duration = engine.duration;
+      if (duration != _lastDuration) _duration.add(_lastDuration = duration);
       _sampleActivity(engine);
       if (engine.passingThrough != _passingThrough) {
         _passingThrough = !_passingThrough;

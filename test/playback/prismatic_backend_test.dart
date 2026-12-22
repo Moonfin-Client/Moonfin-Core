@@ -86,6 +86,7 @@ class _FakeEngineApi implements EngineApi {
   double _rate = 1.0;
   bool _paused = false;
   int _positionUs = 0;
+  int lengthUs = 12000000;
   final List<EngineEvent> _queued = [];
 
   MediaSource? lastSource;
@@ -251,10 +252,10 @@ class _FakeEngineApi implements EngineApi {
   int liveEdgeUs(int media) => liveAtUs;
 
   @override
-  int durationUs(int media) => 12000000;
+  int durationUs(int media) => lengthUs;
 
   @override
-  int bufferedUs(int media) => (_positionUs + 5000000).clamp(0, 12000000);
+  int bufferedUs(int media) => (_positionUs + 5000000).clamp(0, lengthUs);
 
   @override
   int receivedBytes(int media) => received;
@@ -566,7 +567,7 @@ void main() {
       ),
       resolution(url: 'http://host/original.mpegts', isLive: true),
     ]) {
-      expect(PrismaticBackend.refusal(recording), 'live stream');
+      expect(PrismaticBackend.canPlay(recording), isTrue);
     }
     expect(
       PrismaticBackend.canPlay(
@@ -638,6 +639,22 @@ void main() {
     expect(api._positionUs, 1);
     await backend.play(recording, startPosition: const Duration(minutes: 1));
     expect(api._positionUs, 60000000);
+  });
+
+  test('the length of a recording grows while it is still being written', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final durations = <Duration>[];
+    backend.durationStream.listen(durations.add);
+    await backend.play({
+      'url': 'https://host/recording/main.m3u8',
+      'declaredDurationMs': 3600000,
+    });
+    api.queue(EngineEventKind.opened);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    api.lengthUs = 15000000;
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    expect(durations, const [Duration(seconds: 12), Duration(seconds: 15)]);
   });
 
   test('the player row says why the chosen engine stood aside', () async {
