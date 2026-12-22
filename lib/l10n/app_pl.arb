@@ -14596,5 +14596,18 @@
     "avatarPickerKeepCurrent": "Zachowaj obecne zdjęcie",
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "detailScreenStyleTreeDescription": "Używane dla muzyki, książek i list odtwarzania, gdy układ {themeName} jest aktywny",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "detailScreenStyleQuickLook": "Szybki podgląd",
+    "@detailScreenStyleQuickLook": {
+        "description": "Detail screen style option: a drawer over the screen the title was picked on, instead of a full page"
     }
 }
