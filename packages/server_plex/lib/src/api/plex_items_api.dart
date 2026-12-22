@@ -17,7 +17,7 @@ class PlexItemsApi implements ItemsApi {
   (String, List<Map<String, dynamic>>)? _lastFolder;
 
   /// Collections that were only listed through their own path, asked there
-  /// first from then on.
+  /// from then on.
   final _collections = <String>{};
 
   PlexItemsApi(this._dio, {bool Function()? mayDeleteMedia})
@@ -320,20 +320,21 @@ class PlexItemsApi implements ItemsApi {
     // Plex lists nothing here for a smart collection, and no leaves for any
     // collection, so an empty answer is asked again as a collection.
     if (path.startsWith('/library/metadata/') && _listsNothing(container)) {
-      // Only a request for everything playable opens up the shows. One for
-      // episodes alone gets none from them, which tells the media bar to list
-      // the shows instead.
-      final expand =
-          path.endsWith('/allLeaves') &&
-          includeItemTypes != null &&
-          includeItemTypes.contains('Movie');
+      final leaves = path.endsWith('/allLeaves');
       final members = await _collectionMembers(parent!, {
         ...query,
-        if (pagedByPlex && !expand) ...paging,
+        if (pagedByPlex && !leaves) ...paging,
       });
       if (members != null) {
         container = members;
-        if (expand) {
+        // Members of other types are dropped below, so the page is cut after.
+        if (leaves) pagedByPlex = false;
+        // A request for episodes alone gets none from the shows, which tells
+        // the media bar's Recently Released to list the shows instead.
+        if (leaves &&
+            includeItemTypes != null &&
+            (includeItemTypes.contains('Movie') ||
+                includeItemTypes.contains('Audio'))) {
           container = {
             'Metadata': await _playableMembers(
               members['Metadata'],
@@ -341,7 +342,6 @@ class PlexItemsApi implements ItemsApi {
               {if (_wantsGuids(fields)) 'includeGuids': 1},
             ),
           };
-          pagedByPlex = false;
         }
       }
     }
@@ -388,7 +388,7 @@ class PlexItemsApi implements ItemsApi {
       return container;
     } on DioException catch (e) {
       // A 404 for a known collection means it was deleted.
-      if (e.response?.statusCode == 404 && !_collections.remove(id)) {
+      if (e.response?.statusCode == 404 && !_collections.contains(id)) {
         return null;
       }
       rethrow;

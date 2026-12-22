@@ -1210,9 +1210,11 @@ void main() {
         parentId: '10',
         recursive: true,
         includeItemTypes: ['Episode'],
+        limit: 2,
       );
 
       expect(result['Items'], isEmpty);
+      expect(result['TotalRecordCount'], 0);
       expect(paths(requests), [
         '/library/metadata/10/allLeaves',
         '/library/collections/10/children',
@@ -1224,7 +1226,12 @@ void main() {
       await api.getItems(parentId: '10');
       lists.remove('/library/collections/10/children');
 
-      expect(api.getItems(parentId: '10'), throwsA(isA<DioException>()));
+      for (var i = 0; i < 2; i++) {
+        await expectLater(
+          api.getItems(parentId: '10'),
+          throwsA(isA<DioException>()),
+        );
+      }
     });
 
     test('a regular one has playable items too', () async {
