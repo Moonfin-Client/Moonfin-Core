@@ -803,6 +803,14 @@ class PlaybackManager implements AudioOwnable {
     return duration > Duration.zero ? _mediaPosition(duration) : duration;
   }
 
+  /// The item's length as the server has it, or the player's when the server
+  /// has none.
+  Duration get _effectiveDuration {
+    if (_itemKnownDuration > Duration.zero) return _itemKnownDuration;
+    final backendDuration = _backendMediaDuration;
+    return backendDuration > Duration.zero ? backendDuration : state.duration;
+  }
+
   Duration get currentPlaybackPosition {
     final backendPos = _mediaPosition(_backend?.position ?? Duration.zero);
     return Duration(
@@ -1732,11 +1740,36 @@ class PlaybackManager implements AudioOwnable {
       _logCompletion('suppressed');
       return;
     }
+    final pos = _lastKnownPosition > state.position
+        ? _lastKnownPosition
+        : state.position;
+    final effectiveDuration = _effectiveDuration;
+    final endsEarly = effectiveDuration - pos > const Duration(seconds: 5);
+    // A growing recording only ends early when it stopped recording, and
+    // reopening it would play the same end again.
+    final isGrowing =
+        (_currentResolution ?? _lastPlaybackResolution)?.declaredDuration !=
+        null;
+    // Only the player's own duration can tell whether the media is spent,
+    // because library metadata often overstates a file's real length.
+    final backendDuration = _backendMediaDuration;
+    final hasMoreToPlay = backendDuration - pos > const Duration(seconds: 30);
+    // Reported as finished, or the item would keep a resume point at its real
+    // end.
+    final isShorterThanKnown =
+        endsEarly &&
+        !isGrowing &&
+        !hasMoreToPlay &&
+        backendDuration > Duration.zero;
+
     if (!autoAdvanceEnabled && !_isPreroll(queueService.currentItem)) {
       _logCompletion('stop');
       _isAutoNexting = true;
       _forgetMediaSource();
-      _stopAndReportCurrent(skipQueueChange: true).whenComplete(() {
+      _stopAndReportCurrent(
+        skipQueueChange: true,
+        finished: isShorterThanKnown,
+      ).whenComplete(() {
         _isAutoNexting = false;
         _notifySessionEnded();
       });
@@ -1747,41 +1780,15 @@ class PlaybackManager implements AudioOwnable {
       _logCompletion('too-soon');
       return;
     }
-    final pos = _lastKnownPosition > state.position
-        ? _lastKnownPosition
-        : state.position;
-    final backendDuration = _backendMediaDuration;
-    final effectiveDuration = _itemKnownDuration > Duration.zero
-        ? _itemKnownDuration
-        : (backendDuration > Duration.zero ? backendDuration : state.duration);
-
     if (effectiveDuration <= Duration.zero) {
       _logCompletion('no-duration', effectiveDuration: effectiveDuration);
       return;
     }
 
-    final remaining = effectiveDuration - pos;
-    if (remaining > const Duration(seconds: 5)) {
-      // A growing recording only ends early when it stopped recording, and
-      // reopening it would play the same end again.
-      if ((_currentResolution ?? _lastPlaybackResolution)?.declaredDuration !=
-          null) {
-        _logCompletion('not-near-end', effectiveDuration: effectiveDuration);
-        return;
-      }
-      // The player ran out of media early. That is starvation -- a server
-      // transcode the client outran -- and it used to return here and do
-      // nothing at all, parking the player on its last frame with no way back.
-      //
-      // But only the PLAYER's own duration may decide that. `effectiveDuration`
-      // prefers library metadata, which routinely overstates a file's real
-      // length, and believing it would turn an ordinary end-of-file into
-      // retries, server churn and a failure card. When the player's own
-      // duration says the media is spent, the file simply ended.
-      final playerRemaining = backendDuration > Duration.zero
-          ? backendDuration - pos
-          : Duration.zero;
-      if (playerRemaining > const Duration(seconds: 30)) {
+    if (endsEarly && !isShorterThanKnown) {
+      // A player that ran out with more to play outran the server's
+      // transcode, and would stay on its last frame without a recovery.
+      if (!isGrowing && hasMoreToPlay) {
         _logCompletion('starved', effectiveDuration: effectiveDuration);
         unawaited(_recoverStalledStream(trigger: 'starved', live: false));
       } else {
@@ -1792,7 +1799,9 @@ class PlaybackManager implements AudioOwnable {
 
     _logCompletion('auto-next', effectiveDuration: effectiveDuration);
     _isAutoNexting = true;
-    _autoNext().whenComplete(() => _isAutoNexting = false);
+    _autoNext(
+      finished: isShorterThanKnown,
+    ).whenComplete(() => _isAutoNexting = false);
   }
 
   /// Which branch of [_onTrackCompleted] ran, and the state it decided on.
@@ -3002,13 +3011,16 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  Future<void> _autoNext() async {
-    if (await _maybeIntercept(TransportAction.next)) return;
+  Future<void> _autoNext({bool finished = false}) async {
+    final action = finished
+        ? TransportAction.nextAsFinished
+        : TransportAction.next;
+    if (await _maybeIntercept(action)) return;
     _beginNewPlaybackSource('the queue advanced to another item');
     _requestReplacement(_queuedNextItem);
     _forgetMediaSource();
     if (_isOfflinePlayback) {
-      await _stopAndReportCurrent(skipQueueChange: true);
+      await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
       final hadNext = queueService.next();
       if (hadNext) {
         final item = queueService.currentItem as String?;
@@ -3020,7 +3032,7 @@ class PlaybackManager implements AudioOwnable {
       }
       return;
     }
-    await _stopAndReportCurrent(skipQueueChange: true);
+    await _stopAndReportCurrent(skipQueueChange: true, finished: finished);
     _resetBackendSelectionLock();
     final hadNext = queueService.next();
     if (hadNext) {
@@ -6140,14 +6152,9 @@ class PlaybackManager implements AudioOwnable {
         ].reduce((a, b) => a > b ? a : b),
       );
       if (finished) {
-        // Skipping the rest counts as playing to the end, judged by the same
-        // duration as [_onTrackCompleted]. With none known, nothing changes.
-        final backendDuration = _backendMediaDuration;
-        final end = _itemKnownDuration > Duration.zero
-            ? _itemKnownDuration
-            : (backendDuration > Duration.zero
-                  ? backendDuration
-                  : state.duration);
+        // Skipping the rest counts as playing to the end. With no duration
+        // known, nothing changes.
+        final end = _effectiveDuration;
         if (end > pos) pos = end;
       }
       final progressGeneration = _progressGeneration;

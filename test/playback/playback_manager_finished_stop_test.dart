@@ -8,6 +8,7 @@ import 'package:moonfin/data/models/aggregated_item.dart';
 /// A backend whose position and duration the test drives.
 class _TestBackend extends Fake implements PlayerBackend {
   final positions = StreamController<Duration>.broadcast(sync: true);
+  final completions = StreamController<bool>.broadcast(sync: true);
   bool playing = false;
   Duration currentPosition = Duration.zero;
   Duration currentDuration = Duration.zero;
@@ -54,7 +55,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get bufferingStream => const Stream<bool>.empty();
 
   @override
-  Stream<bool> get completedStream => const Stream<bool>.empty();
+  Stream<bool> get completedStream => completions.stream;
 
   @override
   Stream<Map<String, dynamic>>? get errorStream => null;
@@ -217,6 +218,19 @@ void main() {
     <String, dynamic>{'Id': 'episode', 'Type': 'Episode'},
   ]);
 
+  /// An episode the server has a length of [end] for.
+  AggregatedItem timedEpisode(String id) => AggregatedItem(
+    id: id,
+    serverId: 'server',
+    rawData: {
+      'Id': id,
+      'Type': 'Episode',
+      'MediaSources': [
+        {'Id': 'source', 'RunTimeTicks': end.inMicroseconds * 10},
+      ],
+    },
+  );
+
   test('a finished stop reports the end of the item', () async {
     manager = managerWith();
     await playEpisode();
@@ -228,19 +242,7 @@ void main() {
 
   test('the runtime the server knows wins over the player duration', () async {
     manager = managerWith();
-    await manager.playItems(<dynamic>[
-      AggregatedItem(
-        id: 'episode',
-        serverId: 'server',
-        rawData: {
-          'Id': 'episode',
-          'Type': 'Episode',
-          'MediaSources': [
-            {'Id': 'source', 'RunTimeTicks': end.inMicroseconds * 10},
-          ],
-        },
-      ),
-    ]);
+    await manager.playItems(<dynamic>[timedEpisode('episode')]);
     backend.currentDuration = end - const Duration(seconds: 1);
     backend.emitPosition(credits);
     await manager.stopAsFinished();
@@ -350,6 +352,85 @@ void main() {
       expect(finishedItems.map((e) => e['Id']), ['episode1']);
     },
   );
+
+  group('a file shorter than the server says', () {
+    const fileEnd = Duration(minutes: 10);
+
+    Future<void> playToItsEnd({
+      required Duration playerDuration,
+      bool autoAdvance = true,
+      Future<bool> Function(TransportAction, {Duration? position})? interceptor,
+    }) async {
+      var now = DateTime(2026);
+      manager = managerWith()
+        ..clock = (() => now)
+        ..autoAdvanceEnabled = autoAdvance
+        ..setTransportInterceptor(interceptor);
+      await manager.playItems(<dynamic>[
+        timedEpisode('episode1'),
+        timedEpisode('episode2'),
+      ]);
+      now = now.add(fileEnd);
+      backend.currentDuration = playerDuration;
+      backend.emitPosition(fileEnd);
+      backend.completions.add(true);
+      await pumpEventQueue();
+    }
+
+    test('goes on to the next episode and counts as watched', () async {
+      await playToItsEnd(playerDuration: fileEnd);
+      expect(manager.queueService.currentIndex, 1);
+      expect(service.stops, [end]);
+    });
+
+    test('counts as watched with autoplay off too', () async {
+      await playToItsEnd(playerDuration: fileEnd, autoAdvance: false);
+      expect(manager.queueService.currentIndex, 0);
+      expect(service.stops, [end]);
+    });
+
+    test('asks a watch group to go on and count it as watched', () async {
+      final actions = <TransportAction>[];
+      await playToItsEnd(
+        playerDuration: fileEnd,
+        interceptor: (action, {position}) async {
+          actions.add(action);
+          return true;
+        },
+      );
+      expect(actions, [TransportAction.nextAsFinished]);
+      expect(service.stops, isEmpty);
+    });
+
+    test('does not go on while the player has more to play', () async {
+      await playToItsEnd(playerDuration: end);
+      expect(manager.queueService.currentIndex, 0);
+      expect(service.stops, isNot(contains(end)));
+    });
+
+    test('does not go on when the player has no length', () async {
+      await playToItsEnd(playerDuration: Duration.zero);
+      expect(manager.queueService.currentIndex, 0);
+      expect(service.stops, isEmpty);
+    });
+  });
+
+  test('a normal end is reported where playback is', () async {
+    var now = DateTime(2026);
+    manager = managerWith()..clock = (() => now);
+    final finishedItems = <dynamic>[];
+    final sub = manager.finishedItemStopStream.listen(finishedItems.add);
+    addTearDown(sub.cancel);
+    await playEpisode();
+    now = now.add(const Duration(minutes: 24));
+    backend.currentDuration = end;
+    final nearEnd = end - const Duration(seconds: 1);
+    backend.emitPosition(nearEnd);
+    backend.completions.add(true);
+    await pumpEventQueue();
+    expect(service.stops, [nearEnd]);
+    expect(finishedItems, isEmpty);
+  });
 
   test(
     'finishedItemStopStream emits on committed finish and stays silent when intercepted',
