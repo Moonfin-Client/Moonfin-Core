@@ -683,6 +683,10 @@ final class ScrubSession {
     /// commit still waiting to land can't resume playback under the new one.
     private var commitId = 0
     private var landingTimer: Timer?
+    /// Target of the last group-coordinated jump while waiting for the host
+    /// seek to move the player, so rapid skips accumulate instead of repeatedly
+    /// requesting the same offset.
+    private var pendingJumpTarget: (ms: Int, deadline: TimeInterval)?
 
     var isLive: () -> Bool = { false }
     /// A party moves the room, and the room moves this player.
@@ -702,6 +706,20 @@ final class ScrubSession {
 
     var shownMs: Int? { targetMs ?? frozenMs }
     var positionMs: Int { Int(player.currentTime * 1000) }
+    /// Base position for relative jumps: uses an active scrub preview, a
+    /// still-pending group jump, or the player's current time.
+    var stepBaseMs: Int {
+        if let shown = shownMs { return shown }
+        if inParty(), let pending = pendingJumpTarget {
+            if ProcessInfo.processInfo.systemUptime < pending.deadline {
+                return pending.ms
+            }
+            pendingJumpTarget = nil
+        } else {
+            pendingJumpTarget = nil
+        }
+        return positionMs
+    }
 
     /// How far it may move, nil while there's nothing to scrub.
     var bounds: ClosedRange<Int>? {
@@ -716,6 +734,7 @@ final class ScrubSession {
         commitId += 1
         stopWaiting()
         frozenMs = nil
+        pendingJumpTarget = nil
         guard pausesVideo, !resumesAfter else { return }
         resumesAfter = player.state != .paused
         if resumesAfter { player.pause() }
@@ -765,6 +784,7 @@ final class ScrubSession {
     /// session knows nothing about, so the session is dropped rather than left
     /// to commit its stale target the next time play is pressed.
     func abandon() {
+        pendingJumpTarget = nil
         guard shownMs != nil || resumesAfter else { return }
         commitId += 1
         stopWaiting()
@@ -782,12 +802,24 @@ final class ScrubSession {
         // Live playback can run a little past the edge it reports, and holding
         // a skip forward to that edge would go back.
         guard ms <= fromMs || clamped > fromMs else { return }
+        if inParty() {
+            pendingJumpTarget = (
+                ms: clamped,
+                deadline: ProcessInfo.processInfo.systemUptime + 2.0
+            )
+        }
         seek(toMs: clamped, fromMs: fromMs)
     }
 
     private func seek(toMs: Int, fromMs: Int) {
-        if !inParty() { player.seek(to: Double(toMs) / 1000.0) }
-        send(["event": "userSeeked", "positionMs": toMs, "fromMs": fromMs])
+        let playerMoved = !inParty()
+        if playerMoved { player.seek(to: Double(toMs) / 1000.0) }
+        send([
+            "event": "userSeeked",
+            "positionMs": toMs,
+            "fromMs": fromMs,
+            "playerMoved": playerMoved,
+        ])
     }
 
     func stopWaiting() {

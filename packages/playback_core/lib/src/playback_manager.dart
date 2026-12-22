@@ -779,6 +779,11 @@ class PlaybackManager implements AudioOwnable {
   Duration _mediaPosition(Duration playerPosition) =>
       playerPosition + _timelineOffset;
 
+  /// Converts a backend/player-relative timestamp to the media timeline by
+  /// applying the active stream's [StreamResolutionResult.timelineOffset].
+  Duration mediaPositionForPlayer(Duration playerPosition) =>
+      _mediaPosition(playerPosition);
+
   /// A position on the media's timeline, as the player counts it. A position
   /// before the stream's start is the stream's start.
   Duration _playerPosition(Duration mediaPosition) {
@@ -4657,6 +4662,10 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> seekTo(Duration position) async {
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
+    await _applySeek(position);
+  }
+
+  Future<void> _applySeek(Duration position) async {
     _lastKnownPosition = position;
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
@@ -4728,7 +4737,8 @@ class PlaybackManager implements AudioOwnable {
   /// true`), so `_lastKnownPosition` updates immediately. In SyncPlay or Watch
   /// Party (`playerMoved: false`), the native player deferred the seek to the
   /// group coordinator, so `_lastKnownPosition` is left untouched until the
-  /// group seek actually lands.
+  /// group seek actually lands. If no coordinator intercepts a deferred seek,
+  /// falls back to seeking the local player so the seek is never dropped.
   Future<void> notifyExternalSeek(
     Duration playerPosition, {
     bool playerMoved = true,
@@ -4737,7 +4747,13 @@ class PlaybackManager implements AudioOwnable {
     if (playerMoved) {
       _lastKnownPosition = position;
     }
-    await _maybeIntercept(TransportAction.seek, position: position);
+    final intercepted = await _maybeIntercept(
+      TransportAction.seek,
+      position: position,
+    );
+    if (!playerMoved && !intercepted) {
+      await _applySeek(position);
+    }
   }
 
   Future<void> setPlaybackSpeed(double speed) async {

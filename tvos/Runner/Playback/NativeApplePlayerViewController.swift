@@ -1410,6 +1410,9 @@ final class NativeApplePlayerViewController: UIViewController {
         splitAtFold = (args["splitAtFold"] as? Bool) ?? false
         #endif
         syncPlay = SyncPlayGroup(args["syncPlay"])
+        #if os(iOS)
+        if isGroupCoordinated { cancelSpeedHoldIfNeeded() }
+        #endif
         castPeople = PlayerPerson.parse(args["castPeople"])
         chapters = PlayerChapter.parse(args["chapters"])
 
@@ -2430,6 +2433,9 @@ final class NativeApplePlayerViewController: UIViewController {
         let wasActive = party != nil
         let wasHolding = partyHolding
         party = args.map(WatchPartyState.init)
+        #if os(iOS)
+        if isGroupCoordinated { cancelSpeedHoldIfNeeded() }
+        #endif
         partyOverlay.accent = themeAccent
         partyOverlay.apply(party)
         // Dismissed like Back does, so a paused player doesn't keep them up.
@@ -2705,7 +2711,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func step(byMs deltaMs: Int) {
         guard !isLive || rewindRange != nil else { return }
-        scrub.jump(toMs: scrub.positionMs + deltaMs)
+        scrub.jump(toMs: scrub.stepBaseMs + deltaMs)
     }
 
     func seekFromHost(toSeconds seconds: TimeInterval) {
@@ -3970,6 +3976,15 @@ extension NativeApplePlayerViewController {
         presentedViewController == nil && !nextUpVisible && !cinemaSkipActive && !isLive
             && !isOsdOnScreen && scrub.targetMs == nil && player.state == .playing
             && !isGroupCoordinated
+    }
+
+    /// Ends an active 2x speed hold and restores the prior rate, e.g. when
+    /// SyncPlay or Watch Party becomes active mid-hold.
+    private func cancelSpeedHoldIfNeeded() {
+        guard let speed = speedBeforeHold else { return }
+        speedBeforeHold = nil
+        send(["event": "setSpeed", "speed": speed])
+        UIView.animate(withDuration: 0.2) { self.speedHoldIndicator.alpha = 0 }
     }
 
     @objc private func handleSpeedHold(_ recognizer: UILongPressGestureRecognizer) {

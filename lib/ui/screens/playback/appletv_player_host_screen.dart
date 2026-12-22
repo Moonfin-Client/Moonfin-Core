@@ -161,7 +161,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         (_manager?.state.isPaused ?? false) &&
         !(GetIt.instance.isRegistered<PipService>() &&
             GetIt.instance<PipService>().isInPiP) &&
-        _syncPlay?.state.enabled != true &&
+        !_syncPlayActive &&
         !_followingParty,
     close: () => unawaited(_closeInBackground()),
   );
@@ -739,6 +739,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     prefs.get(UserPreferences.trickPlayFollowScrubPosition),
     prefs.get(UserPreferences.trickPlayPauseWhileScrubbing),
     prefs.get(UserPreferences.appleTvClickpadSeekMode).name,
+    prefs.get(UserPreferences.syncPlayEnabled),
     // A track is saved when it changes, which a session remote can do too.
     _manager?.subtitleStreamIndex,
     _manager?.audioStreamIndex,
@@ -1527,7 +1528,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool _canBrowseEpisodes(dynamic item) => canBrowseEpisodes(
     item,
     offline: _manager?.isOfflinePlayback ?? false,
-    inSyncPlay: _syncPlay?.state.enabled == true || _followingParty,
+    inSyncPlay: _syncPlayActive || _followingParty,
   );
 
   void _openEpisodeBrowser() {
@@ -1652,7 +1653,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool _canBrowseQueue() {
     final manager = _manager;
     if (manager == null ||
-        _syncPlay?.state.enabled == true ||
+        _syncPlayActive ||
         _followingParty) {
       return false;
     }
@@ -1744,9 +1745,12 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     };
   }
 
+  bool get _syncPlayActive =>
+      _syncPlay?.state.enabled == true && _syncPlay?.syncPlayEnabled == true;
+
   Map<String, dynamic>? _syncPlayPayload() {
     final sync = _syncPlay;
-    if (sync == null || !sync.state.enabled) return null;
+    if (sync == null || !_syncPlayActive) return null;
     return {
       'groupName': sync.state.groupName ?? 'SyncPlay',
       'participants': sync.state.participants,
@@ -1968,7 +1972,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   /// Steps back by the configured amount before playing again. A group's
   /// unpause carries the position anyway.
   Future<void> _resumeWithRewind(PlaybackManager manager) async {
-    final rewindMs = _followingParty || _syncPlay?.state.enabled == true
+    final rewindMs = _followingParty || _syncPlayActive
         ? 0
         : _prefInt(UserPreferences.unpauseRewindDuration, defaultValue: 0);
     if (rewindMs > 0) {
@@ -2283,6 +2287,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         }
         final positionMs = (action['positionMs'] as num?)?.toInt();
         if (positionMs != null) {
+          _pendingGroupSeek = null;
           final to = Duration(milliseconds: positionMs);
           _noteSeekForSubtitles(manager.state.position, to);
           unawaited(manager.seekTo(to));
@@ -2298,24 +2303,36 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         if (seekedToMs != null) {
           final to = Duration(milliseconds: seekedToMs);
           final fromMs = (action['fromMs'] as num?)?.toInt();
-          final isGroupCoordinated =
-              _syncPlay?.state.enabled == true || _followingParty;
+          final playerMoved =
+              (action['playerMoved'] as bool?) ??
+              !(_syncPlayActive || _followingParty);
+          final isDeferredGroupSeek = !playerMoved;
           if (fromMs != null) {
-            final from = Duration(milliseconds: fromMs);
-            if (isGroupCoordinated) {
-              _pendingGroupSeek = to < from
+            final mediaFrom = manager.mediaPositionForPlayer(
+              Duration(milliseconds: fromMs),
+            );
+            final mediaTo = manager.mediaPositionForPlayer(to);
+            if (isDeferredGroupSeek) {
+              final seekTimeout =
+                  (manager.backend?.maxSeekLatency ??
+                      const Duration(seconds: 8)) +
+                  const Duration(seconds: 5);
+              _pendingGroupSeek = mediaTo < mediaFrom
                   ? (
-                      from: from,
-                      to: to,
-                      expiresAt: DateTime.now().add(const Duration(seconds: 5)),
+                      from: mediaFrom,
+                      to: mediaTo,
+                      expiresAt: DateTime.now().add(seekTimeout),
                     )
                   : null;
             } else {
-              _noteSeekForSubtitles(from, to);
+              _pendingGroupSeek = null;
+              _noteSeekForSubtitles(mediaFrom, mediaTo);
             }
+          } else {
+            _pendingGroupSeek = null;
           }
           unawaited(
-            manager.notifyExternalSeek(to, playerMoved: !isGroupCoordinated),
+            manager.notifyExternalSeek(to, playerMoved: playerMoved),
           );
         }
         _prompts?.onUserSeeked();
