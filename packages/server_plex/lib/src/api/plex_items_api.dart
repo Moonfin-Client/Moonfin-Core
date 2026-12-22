@@ -339,6 +339,33 @@ class PlexItemsApi implements ItemsApi {
       }
     }
 
+    // Plex lists no leaves for any collection, so an empty /allLeaves answer
+    // asking for playable items is read from the collection instead, and its
+    // shows, seasons, artists and albums are expanded to their episodes or
+    // tracks. A request for episodes alone stays empty so the media bar's
+    // Recently Released lists the shows instead.
+    if (path.startsWith('/library/metadata/') &&
+        path.endsWith('/allLeaves') &&
+        !filtered &&
+        !unplayed &&
+        includeItemTypes != null &&
+        (includeItemTypes.contains('Movie') ||
+            includeItemTypes.contains('Audio')) &&
+        _listsNothing(container)) {
+      final guids = {if (_wantsGuids(fields)) 'includeGuids': 1};
+      final members = await _collectionMembers(parent!, guids);
+      if (members != null) {
+        pagedByPlex = false;
+        container = {
+          'Metadata': await _playableMembers(
+            members['Metadata'],
+            includeItemTypes,
+            guids,
+          ),
+        };
+      }
+    }
+
     // Children and leaves come back unfiltered, so the type check happens here.
     var typed = _ofTypes(_items(container['Metadata']), includeItemTypes);
     if (asCollection && unplayed) {
@@ -389,6 +416,47 @@ class PlexItemsApi implements ItemsApi {
       }
       rethrow;
     }
+  }
+
+  /// A collection's [members] with each show, season, artist or album replaced
+  /// by its episodes or tracks, in the collection's order, unless [types] asks
+  /// for it as it is.
+  Future<List<Object?>> _playableMembers(
+    Object? members,
+    List<String> types,
+    Map<String, dynamic> query,
+  ) async {
+    Future<List<Object?>> playable(Object? member) async {
+      if (member is! Map) return const [];
+      final (own, inside, list) = switch (member['type']) {
+        'show' => ('Series', 'Episode', 'allLeaves'),
+        'season' => ('Season', 'Episode', 'children'),
+        'artist' => ('MusicArtist', 'Audio', 'allLeaves'),
+        'album' => ('MusicAlbum', 'Audio', 'children'),
+        _ => (null, null, null),
+      };
+      if (own == null || types.contains(own) || !types.contains(inside)) {
+        return [member];
+      }
+      final container = await plexContainer(
+        _dio,
+        '/library/metadata/${member['ratingKey']}/$list',
+        query,
+      );
+      return container['Metadata'] as List? ?? const [];
+    }
+
+    // A few at a time, so a big collection neither waits on each show in turn
+    // nor asks for all of them at once.
+    const batch = 6;
+    final all = members as List? ?? const [];
+    return [
+      for (var i = 0; i < all.length; i += batch)
+        for (final items in await Future.wait(
+          all.skip(i).take(batch).map(playable),
+        ))
+          ...items,
+    ];
   }
 
   /// One level of a library's folders. Plex lists the subfolders ahead of the
