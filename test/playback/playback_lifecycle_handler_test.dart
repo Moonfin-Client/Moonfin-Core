@@ -332,6 +332,26 @@ void main() {
       verify(() => manager.stopForBackground(any())).called(1);
     });
   });
+
+  testWidgets('the next item keeps its own position, hidden and on return', (
+    tester,
+  ) async {
+    queue.setQueue(<dynamic>[item('Episode'), item('Movie')]);
+    playerState.setPlaying(true);
+    playerState.setPosition(const Duration(minutes: 20));
+
+    handler.didChangeAppLifecycleState(AppLifecycleState.hidden);
+    queue.next();
+    playerState.setPosition(Duration.zero);
+    await tester.pump(const Duration(milliseconds: 600));
+    playerState.setPlaying(false);
+    handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 1));
+
+    verifyNever(() => manager.seekTo(any()));
+    verify(() => manager.resume()).called(1);
+  });
+
   group('under SyncPlay', () {
     // The shape of a group starting a new item while the web tab is hidden:
     // the position we saved on hide is far past where the new item begins.

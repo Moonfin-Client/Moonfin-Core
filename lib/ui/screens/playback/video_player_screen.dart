@@ -1805,6 +1805,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _applyMobileOrientations();
       }
       _showControls();
+    } else if (_showNextUp &&
+        _nextUpItem != null &&
+        _playsOnInPiP &&
+        !_stillWatchingDue) {
+      // The card goes away here, and its countdown with it.
+      _handleNextUpTimeout();
     }
   }
 
@@ -2640,8 +2646,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (mounted && lookup == _nextAirDateLookup) _nextAirDate = next;
   }
 
+  /// Whether picture in picture stays open for the next video. No card shows
+  /// there. AetherEngine closes it with each video, so its card waits for the
+  /// viewer to come back.
+  bool get _playsOnInPiP => _isInPiP && _activeBackend is! AetherBackend;
+
   bool _shouldShowNextAirDate() =>
       _nextAirDate != null &&
+      !_playsOnInPiP &&
       !_areSeekPromptsSuppressed() &&
       _prefs.get(UserPreferences.nextUpBehavior) != NextUpBehavior.disabled &&
       !_nextUpDismissed &&
@@ -2665,7 +2677,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   bool _shouldShowNextUpOverlay() {
     final nextUpBehavior = _prefs.get(UserPreferences.nextUpBehavior);
-    if (_areSeekPromptsSuppressed() ||
+    if ((_playsOnInPiP && !_stillWatchingDue) ||
+        _areSeekPromptsSuppressed() ||
         nextUpBehavior == NextUpBehavior.disabled ||
         _nextUpDismissed ||
         _showNextUp) {
@@ -2765,6 +2778,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
   }
 
+  void _handleNextUpTimeout() {
+    if (_prefs.get(UserPreferences.autoplayNextEpisode)) {
+      unawaited(_handleNextUpPlay());
+    } else {
+      _handleNextUpCancel();
+    }
+  }
+
   void _handleNextUpDismiss() {
     _suppressBackNavigation(duration: const Duration(milliseconds: 500));
     _manager.suppressAutoNext = false;
@@ -2805,12 +2826,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// A viewer reaching for the remote has answered the prompt's question.
   void _noteViewerActivity() => _consecutiveEpisodes = 0;
 
+  bool get _stillWatchingDue {
+    final behavior = _prefs.get(UserPreferences.stillWatchingBehavior);
+    return behavior != StillWatchingBehavior.disabled &&
+        _consecutiveEpisodes >= behavior.episodes;
+  }
+
   /// Returns false when the caller should drop the queue advance it was about
   /// to make, because the viewer chose to stop or the queue already moved.
   Future<bool> _checkStillWatching() async {
-    final behavior = _prefs.get(UserPreferences.stillWatchingBehavior);
-    if (behavior == StillWatchingBehavior.disabled) return true;
-    if (_consecutiveEpisodes < behavior.episodes) return true;
+    if (!_stillWatchingDue) return true;
 
     final pendingItem = _queue.currentItem;
     _manager.pause();
@@ -4639,10 +4664,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                           onDismiss: PlatformDetection.isTV
                               ? _handleNextUpCancel
                               : _handleNextUpDismiss,
-                          onTimeout:
-                              _prefs.get(UserPreferences.autoplayNextEpisode)
-                              ? _handleNextUpPlay
-                              : _handleNextUpCancel,
+                          onTimeout: _handleNextUpTimeout,
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
                         )

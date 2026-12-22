@@ -194,7 +194,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   Future<void> _bgCorrect() async {
     final saved = _savedPosition;
     if (saved == null) return;
-    if (_manager.queueService.currentItem == null) {
+    // The next item starts lower than the last one was, which is no regression.
+    if (!identical(_manager.queueService.currentItem, _savedStateItem)) {
       _stopBgCorrection();
       return;
     }
@@ -266,12 +267,14 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
     final savedPos = _savedPosition;
     final wasPlaying = _wasPlaying;
+    final savedItem = _savedStateItem;
     _savedPosition = null;
     _wasPlaying = null;
     _savedStateItem = null;
 
     if (savedPos == null || wasPlaying == null) return;
-    if (_manager.queueService.currentItem == null) return;
+    final currentItem = _manager.queueService.currentItem;
+    if (currentItem == null) return;
     // The group may well have unpaused or seeked while we were hidden;
     // restoring what we saved would pause or seek every member back.
     if (_manager.hasTransportInterceptor) return;
@@ -283,7 +286,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
       final currentPos = _manager.backend?.position ?? _manager.state.position;
       final regressedBy = savedPos - currentPos;
-      if (savedPos > const Duration(seconds: 1) &&
+      if (identical(currentItem, savedItem) &&
+          savedPos > const Duration(seconds: 1) &&
           regressedBy > const Duration(seconds: 2)) {
         await _manager.seekTo(savedPos);
 

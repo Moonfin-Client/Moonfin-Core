@@ -106,6 +106,9 @@ final class IosPiPController: NSObject {
             }
         case "dismissPiP":
             pipController?.stopPictureInPicture()
+            // The system ignores the stop while the app is in the background,
+            // so the engine lets go of a layer it kept there.
+            floatPrismatic(false)
             result(nil)
         case "updateTimeline", "updatePlaybackState":
             followPrismatic(call.arguments as? [String: Any])
@@ -192,9 +195,6 @@ final class IosPiPController: NSObject {
         configure(AVPictureInPictureController(contentSource: contentSource))
     }
 
-    // shortcut: the engine opens a new layer for each video, so the next
-    // episode ends picture in picture. Keep one layer across a queue if viewers
-    // ask for it.
     @objc private func prismaticClosed(_ note: Notification) {
         guard let layer = boundPrismaticLayer, note.object as AnyObject? === layer else { return }
         unbind()

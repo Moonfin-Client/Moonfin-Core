@@ -1286,6 +1286,96 @@ void main() {
     );
   });
 
+  group('in picture in picture', () {
+    Future<void> mountEpisodes(WidgetTester tester, {required int count}) async {
+      // Made again here, now that the platform it listens for is set.
+      pip.dispose();
+      pip = PipService();
+      await GetIt.instance.unregister<PipService>();
+      GetIt.instance.registerSingleton<PipService>(pip);
+      manager.queueService.setQueue([
+        for (var n = 0; n < count; n++) playlistEntry('ep$n', type: 'Episode'),
+      ]);
+      await mountRoutedPlayer(tester);
+    }
+
+    Future<void> enter(WidgetTester tester) async {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'org.moonfin.ios/pip',
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('onPiPChanged', true),
+        ),
+        (_) {},
+      );
+      await tester.pump();
+    }
+
+    Future<void> reachTheEnd(WidgetTester tester) async {
+      manager.state.setDuration(const Duration(minutes: 20));
+      manager.state.setPosition(const Duration(minutes: 20));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> unmount(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    for (final (stillWatching, held) in [
+      (StillWatchingBehavior.disabled, false),
+      (StillWatchingBehavior.short_, true),
+    ]) {
+      testWidgets(
+        'the end of an episode is '
+        '${held ? 'held for the still watching prompt' : 'left to go on by itself'}',
+        (tester) async {
+          await GetIt.instance<UserPreferences>().set(
+            UserPreferences.stillWatchingBehavior,
+            stillWatching,
+          );
+          await mountEpisodes(tester, count: stillWatching.episodes + 2);
+          await enter(tester);
+          for (var n = 0; n < stillWatching.episodes; n++) {
+            manager.queueService.next();
+          }
+          await tester.pump();
+
+          await reachTheEnd(tester);
+
+          expect(manager.suppressAutoNext, held);
+          await unmount(tester);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      );
+    }
+
+    for (final autoplay in [true, false]) {
+      testWidgets(
+        'a Next Up card that was up '
+        '${autoplay ? 'starts the next episode' : 'ends playback with autoplay off'}',
+        (tester) async {
+          final prefs = GetIt.instance<UserPreferences>();
+          await prefs.set(UserPreferences.autoplayNextEpisode, autoplay);
+          await prefs.set(
+            UserPreferences.stillWatchingBehavior,
+            StillWatchingBehavior.disabled,
+          );
+          await mountEpisodes(tester, count: 2);
+          await reachTheEnd(tester);
+          expect(find.byType(NextUpOverlay), findsOneWidget);
+
+          await enter(tester);
+
+          expect(manager.finishedNextInQueueCalls, autoplay ? 1 : 0);
+          expect(manager.finishedStopCalls, autoplay ? 0 : 1);
+          await unmount(tester);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      );
+    }
+  });
+
   // Issue #1688: a resume that takes longer than the hide delay to start
   // playing left the controls up until a key was pressed.
   testWidgets('controls hide after a start slower than the hide delay', (

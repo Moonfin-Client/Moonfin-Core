@@ -188,6 +188,8 @@ class NativeApplePlayerBackend
     _hostTicker = null;
     unawaited(_pipActionSub?.cancel());
     _pipActionSub = null;
+    // The engine's last picture would stay up in picture in picture.
+    if (_hosted != null) unawaited(_iosPip?.enableAutoPiP(false));
     _hosted?.placeUnder(null, by: this);
     _hosted = null;
   }
