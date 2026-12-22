@@ -18,7 +18,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../util/original_title.dart';
 import '../../../util/overview_text.dart';
 import '../../../util/playback_time_label.dart';
-import '../../../../util/platform_detection.dart';
+import '../../../util/platform_detection.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
