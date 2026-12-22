@@ -743,7 +743,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     final sectionsChanged = sections != _sectionVisibility;
     _sectionVisibility = sections;
     setState(() {
-      if (_viewModel.state == ItemDetailState.loading) _showNavbar = true;
+      _showNavbar = true;
     });
     _maybeLoadParentCollections();
     if (sectionsChanged) _recoverFocusAfterSectionChange();
