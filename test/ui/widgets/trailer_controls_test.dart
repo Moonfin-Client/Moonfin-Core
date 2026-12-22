@@ -22,8 +22,8 @@ void main() {
   double opacity(WidgetTester tester) =>
       tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
 
-  Future<void> show(WidgetTester tester) async {
-    engine = PrismaticController(PrismaticMockEngine());
+  Future<void> show(WidgetTester tester, [PrismaticMockEngine? mock]) async {
+    engine = PrismaticController(mock ?? PrismaticMockEngine());
     player = PrismaticPreviewPlayer(await testPrefs(), engine: engine);
     engine.open(const LocalMediaSource('trailer.mp4'));
     await player.resume();
@@ -66,6 +66,19 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyM);
     await tester.pump();
     expect(volume(tester), closeTo(0.95, 0.001));
+    await close(tester);
+  });
+
+  testWidgets('the captions stay above them while they show', (tester) async {
+    final mock = PrismaticMockEngine();
+    await show(tester, mock);
+    expect(mock.subtitleClearance, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    await tester.pump();
+    expect(mock.subtitleClearance, greaterThan(0));
+    await tester.pump(const Duration(seconds: 4));
+    expect(mock.subtitleClearance, 0);
     await close(tester);
   });
 

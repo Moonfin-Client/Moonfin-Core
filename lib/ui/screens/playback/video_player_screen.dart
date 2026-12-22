@@ -1346,7 +1346,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // whether to hand the queue to an external player. Keep that prepared
     // queue intact when the internal host is being replaced.
     if (!_isStopping && !_manager.playbackDeferredToExternalPlayer) {
-      _manager.stop(userInitiated: false);
+      unawaited(
+        _manager
+            .stop(userInitiated: false)
+            .whenComplete(_themeMusicService.playHeldBack),
+      );
     }
     unawaited(_restoreSystemUiForExit());
     super.dispose();
@@ -3029,9 +3033,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       });
     }
     unawaited(
-      finished && identical(_queue.currentItem, exitingItem)
-          ? _manager.stopAsFinished()
-          : _manager.stop(userInitiated: false),
+      (finished && identical(_queue.currentItem, exitingItem)
+              ? _manager.stopAsFinished()
+              : _manager.stop(userInitiated: false))
+          .whenComplete(_themeMusicService.playHeldBack),
     );
   }
 
@@ -4541,7 +4546,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                 children: [
                                   if (!_subtitleDelayOpen)
                                     SubtitleLift(
-                                      backend: _activeBackend,
+                                      setClearance:
+                                          _activeBackend?.setSubtitleClearance,
                                       controls: _bottomOverlayKey,
                                       pictureBottomInset: _pictureBottomInset,
                                     ),

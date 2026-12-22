@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:playback_core/playback_core.dart';
 
 import '../../screens/playback/hdr_overlay_capture.dart';
 
@@ -10,12 +9,13 @@ import '../../screens/playback/hdr_overlay_capture.dart';
 class SubtitleLift extends StatefulWidget {
   const SubtitleLift({
     super.key,
-    required this.backend,
+    required this.setClearance,
     required this.controls,
     this.pictureBottomInset = 0,
   });
 
-  final PlayerBackend? backend;
+  /// The player's `setSubtitleClearance`.
+  final Future<void> Function(double share, {double aspectRatio})? setClearance;
 
   /// The key of the controls along the bottom.
   final GlobalKey controls;
@@ -56,24 +56,21 @@ class _SubtitleLiftState extends State<SubtitleLift> {
     if (share == _share) return;
     _share = share;
     unawaited(
-      widget.backend?.setSubtitleClearance(
-        share,
-        aspectRatio: view.width / bottom,
-      ),
+      widget.setClearance?.call(share, aspectRatio: view.width / bottom),
     );
   }
 
   @override
   void didUpdateWidget(SubtitleLift oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (identical(oldWidget.backend, widget.backend)) return;
-    unawaited(oldWidget.backend?.setSubtitleClearance(0));
+    if (oldWidget.setClearance == widget.setClearance) return;
+    unawaited(oldWidget.setClearance?.call(0));
     _share = 0;
   }
 
   @override
   void dispose() {
-    unawaited(widget.backend?.setSubtitleClearance(0));
+    unawaited(widget.setClearance?.call(0));
     super.dispose();
   }
 

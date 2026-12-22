@@ -2237,7 +2237,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                     _buildTopOverlay(),
                     _buildBottomOverlay(),
                     SubtitleLift(
-                      backend: _manager.backend,
+                      setClearance: _manager.backend?.setSubtitleClearance,
                       controls: _bottomOverlayKey,
                     ),
                   ],

@@ -2514,12 +2514,12 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       final manager = GetIt.instance<PlaybackManager>();
       manager.autoAdvanceEnabled = true;
       if (!manager.playbackDeferredToExternalPlayer) {
-        if (_finishedExitItem != null &&
-            identical(manager.queueService.currentItem, _finishedExitItem)) {
-          manager.stopAsFinished();
-        } else {
-          manager.stop(userInitiated: true);
-        }
+        final stopped =
+            _finishedExitItem != null &&
+                identical(manager.queueService.currentItem, _finishedExitItem)
+            ? manager.stopAsFinished()
+            : manager.stop(userInitiated: true);
+        unawaited(stopped.whenComplete(() => _themeMusic?.playHeldBack()));
       }
     } catch (_) {}
     super.dispose();

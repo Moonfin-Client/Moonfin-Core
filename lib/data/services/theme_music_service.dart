@@ -24,6 +24,9 @@ class ThemeMusicService implements AudioOwnable {
   bool _fadingOut = false;
   bool _externalAudioActive = false;
   bool _playSuppressed = false;
+
+  /// The title [playForItem] turned down because something else was playing.
+  AggregatedItem? _heldBack;
   int _playGeneration = 0;
   StreamSubscription<bool>? _mainPlaybackSub;
   AppLifecycleListener? _lifecycleListener;
@@ -94,16 +97,25 @@ class ThemeMusicService implements AudioOwnable {
     _externalAudioActive = active;
     if (active) {
       fadeOutAndStop();
+    } else {
+      playHeldBack();
     }
+  }
+
+  /// Plays the theme a page asked for too early. The page is back before the
+  /// player above it has stopped, so the player calls this once it has.
+  void playHeldBack() {
+    if (_heldBack case final item?) unawaited(playForItem(item));
   }
 
   Future<void> playForItem(AggregatedItem item) async {
     if (!_prefs.get(UserPreferences.themeMusicEnabled)) return;
-    final activeItem = _playbackManager.queueService.currentItem;
-    if (activeItem != null) return;
-    if (_playbackManager.state.isPlaying) return;
-    if (_externalAudioActive) return;
-    if (_playSuppressed) return;
+    final busy =
+        _playbackManager.queueService.currentItem != null ||
+        _playbackManager.state.isPlaying ||
+        _externalAudioActive;
+    _heldBack = busy ? item : null;
+    if (busy || _playSuppressed) return;
     if (!_validTypes.contains(item.type)) {
       fadeOutAndStop();
       return;
@@ -297,6 +309,7 @@ class ThemeMusicService implements AudioOwnable {
   }
 
   Future<void> fadeOutAndStop() {
+    _heldBack = null;
     final player = _player;
     if (player == null || _fadingOut) return _fadeCompleter?.future ?? Future.value();
 
@@ -331,6 +344,7 @@ class ThemeMusicService implements AudioOwnable {
   }
 
   void stop() {
+    _heldBack = null;
     _fadeTimer?.cancel();
     _fadeTimer = null;
     _fadingOut = false;

@@ -11,6 +11,7 @@ import '../../playback/prismatic_preview_player.dart';
 import '../../util/fullscreen_helper.dart';
 import '../../util/playback_time_label.dart';
 import 'adaptive/sf_symbol.dart';
+import 'playback/subtitle_lift.dart';
 import 'player_volume_control.dart';
 
 /// Play, seek, volume and fullscreen for a trailer on a computer. They hide
@@ -29,6 +30,7 @@ class _TrailerControlsState extends State<TrailerControls> {
   static const _volumeStep = 0.05;
 
   late final _positions = widget.player.positionStream;
+  final _barKey = GlobalKey();
   Timer? _hideTimer;
   bool _visible = false;
   double _volume = 1;
@@ -166,6 +168,7 @@ class _TrailerControlsState extends State<TrailerControls> {
     final player = widget.player;
     final color = AppColorScheme.onSurface;
     return Container(
+      key: _barKey,
       height: 56,
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -175,6 +178,11 @@ class _TrailerControlsState extends State<TrailerControls> {
       ),
       child: Row(
         children: [
+          if (_visible)
+            SubtitleLift(
+              setClearance: player.setSubtitleClearance,
+              controls: _barKey,
+            ),
           IconButton(
             tooltip: player.isPlaying ? l10n.pause : l10n.play,
             icon: AdaptiveIcon(

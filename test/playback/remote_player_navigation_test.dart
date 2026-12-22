@@ -90,6 +90,9 @@ class _Cast extends Fake implements CastService {
 class _ThemeMusic extends Fake implements ThemeMusicService {
   @override
   void setExternalAudioActive(bool active) {}
+
+  @override
+  void playHeldBack() {}
 }
 
 class _Screensaver extends Fake implements ScreensaverController {

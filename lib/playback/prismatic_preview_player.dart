@@ -11,6 +11,7 @@ import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'appletv_preview_player.dart';
 import 'prismatic_backend.dart';
+import 'subtitle_clearance.dart';
 import 'texture_preview_player.dart';
 
 /// Whether previews and trailers play in a [TexturePreviewPlayer].
@@ -242,6 +243,23 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     if (_engine.isOpen) {
       _engine.openSubtitle(PrismaticBackend.remoteSource(url, headers));
     }
+  }
+
+  /// As [PrismaticBackend.setSubtitleClearance], for a view that shows the whole
+  /// picture.
+  Future<void> setSubtitleClearance(
+    double share, {
+    double aspectRatio = 16 / 9,
+  }) async {
+    if (!_engine.isOpen) return;
+    _engine.setSubtitleClearance(
+      pictureSubtitleClearance(
+        share,
+        playerAspectRatio: aspectRatio,
+        pictureAspectRatio: _pictureSize.aspectRatio,
+        fit: BoxFit.contain,
+      ),
+    );
   }
 
   /// A silent preview has no sound output, since opening one stops what other

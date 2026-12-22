@@ -39,7 +39,7 @@ void main() {
               child: SizedBox(key: controls, height: height),
             ),
             SubtitleLift(
-              backend: backend,
+              setClearance: backend.setSubtitleClearance,
               controls: controls,
               pictureBottomInset: pictureBottomInset,
             ),
