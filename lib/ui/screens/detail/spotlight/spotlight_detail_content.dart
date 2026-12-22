@@ -226,6 +226,8 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
 
   void _onScroll() {
     if (!mounted) return;
+    final navbarIsLeft = widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
+    if (PlatformDetection.isTV && navbarIsLeft) return;
 
     // hide navbar if applicable
     final scrolledDown = _scrollController.offset > 24.0;
