@@ -99,6 +99,7 @@ void main() {
   Future<Media3PlayerBackend> media3Backend(
     List<MethodCall> calls, {
     Future<void> Function(MethodCall)? onCall,
+    bool? previewAccepted = true,
   }) async {
     final prefs = await testPrefs();
     final messenger =
@@ -108,7 +109,10 @@ void main() {
     messenger.setMockMethodCallHandler(control, (call) async {
       calls.add(call);
       await onCall?.call(call);
-      // Media3Bridge acknowledges a dropped source like an accepted one.
+      if (call.method == 'setSource' &&
+          (call.arguments as Map)['preview'] == true) {
+        return previewAccepted;
+      }
       return null;
     });
     messenger.setMockMethodCallHandler(events, (_) async => null);
@@ -142,14 +146,10 @@ void main() {
     'a dropped Media3 preview leaves no commands for the main player',
     () async {
       final calls = <MethodCall>[];
-      final backend = await media3Backend(calls);
-      const trailer = {
-        'url': 'https://server/preview',
-        'preview': true,
-        'previewVolume': 15.0,
-      };
+      final backend = await media3Backend(calls, previewAccepted: false);
+      const trailer = 'https://server/preview';
       // Android Auto can own the audio host before Dart opens anything.
-      await backend.play(trailer);
+      expect(await backend.playPreview(trailer, volume: 15), isFalse);
       expect(calls.map((call) => call.method), [
         'setAllowUntrustedTls',
         'setClientCertificates',
@@ -164,7 +164,7 @@ void main() {
         'autoPlay': false,
       }, startPosition: const Duration(minutes: 4));
       calls.clear();
-      await backend.play(trailer);
+      expect(await backend.playPreview(trailer, volume: 15), isFalse);
       expect(backend.position, const Duration(minutes: 4));
       expect(backend.playbackSpeed, 2.0);
       // Android may already have released its view without a Dart stop.
@@ -173,8 +173,7 @@ void main() {
       expect(calls.last.arguments, containsPair('speed', 1.0));
       expect(calls.last.arguments, containsPair('preview', true));
       await backend.setPreviewVolume(20);
-      expect(calls.last.arguments, {'volume': 20.0, 'previewOnly': true});
-      await backend.release(previewOnly: true);
+      expect(calls.last.method, 'setSource');
       await backend.play('https://server/next');
       final volume = calls.lastWhere((call) => call.method == 'setVolume');
       expect((volume.arguments as Map)['volume'], 65);
@@ -198,19 +197,26 @@ void main() {
       if (!proceed.isCompleted) proceed.complete();
     });
 
-    final opening = backend.play({
-      'url': 'https://server/trailer',
-      'preview': true,
-      'previewVolume': 60.0,
-    });
+    final opening = backend.playPreview('https://server/trailer', volume: 60);
     await entered.future;
     await backend.setPreviewVolume(0);
     proceed.complete();
-    await opening;
+    expect(await opening, isTrue);
 
     final source = calls.singleWhere((call) => call.method == 'setSource');
     expect(source.arguments, containsPair('previewVolume', 0.0));
     expect(calls.where((call) => call.method == 'setVolume'), isEmpty);
+
+    await backend.setPreviewVolume(20);
+    expect(calls.last.arguments, {'volume': 20.0, 'previewOnly': true});
+  });
+
+  test('an absent Media3 reply declines the preview', () async {
+    final backend = await media3Backend([], previewAccepted: null);
+    expect(
+      await backend.playPreview('https://server/preview', volume: 0),
+      isFalse,
+    );
   });
 
   for (final previewFirst in [false, true]) {
@@ -241,11 +247,14 @@ void main() {
           'initialPlaybackSpeed': 2.0,
           'autoPlay': false,
         };
-        const preview = {'url': 'https://server/preview', 'preview': true};
-        final first = backend.play(previewFirst ? preview : movie);
+        Future<bool> preview() =>
+            backend.playPreview('https://server/preview', volume: 0);
+        final first = previewFirst ? preview() : backend.play(movie);
         await entered.future;
-        await backend.play(previewFirst ? movie : preview);
-        if (!previewFirst) {
+        if (previewFirst) {
+          await backend.play(movie);
+        } else {
+          expect(await preview(), isFalse);
           await backend.release(previewOnly: true);
           await backend.stop(previewOnly: true);
           for (final method in ['release', 'stop']) {
@@ -262,7 +271,7 @@ void main() {
         expect((sources.single.arguments as Map)['speed'], 2.0);
         expect(calls.where((call) => call.method == 'play'), isEmpty);
         await backend.stop();
-        await backend.play(preview);
+        expect(await preview(), isTrue);
         expect((sources.last.arguments as Map)['speed'], 1.0);
       },
     );

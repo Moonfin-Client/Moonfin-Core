@@ -3414,8 +3414,9 @@ class Media3VideoView(
         try {
             when (call.method) {
                 "setSource" -> {
+                    val isPreview = (call.arguments as? Map<*, *>)?.get("preview") == true
                     setSource(call.arguments)
-                    result.success(null)
+                    result.success(if (isPreview) true else null)
                 }
 
                 "play" -> {

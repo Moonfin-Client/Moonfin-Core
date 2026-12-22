@@ -50,7 +50,7 @@ object Media3SlotPolicy {
         /** Drop the slot and queue for the view that mounts next. */
         QUEUE,
 
-        /** Ignore the source and report success. */
+        /** Decline the preview and leave the slot unchanged. */
         DROP,
     }
 

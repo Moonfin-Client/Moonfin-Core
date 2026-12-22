@@ -177,7 +177,7 @@ class Media3PlayerBackend extends PlayerBackend
   double _playbackSpeed = 1.0;
   int _sourceGeneration = 0;
   int? _preparingMainSource;
-  int _previewGeneration = 0;
+  _PreviewRequest? _previewRequest;
   double _openingSpeed = 1.0;
   Duration? _liveEdge;
   double _volume = 100.0;
@@ -1370,33 +1370,22 @@ class Media3PlayerBackend extends PlayerBackend
         : payload['url']?.toString() ?? '';
     if (_disposed || url.isEmpty) return;
     final headers = payload['headers'] is Map
-        ? (payload['headers'] as Map).map(
+        ? (payload['headers'] as Map).map<String, String>(
             (key, value) => MapEntry(key.toString(), value.toString()),
           )
         : <String, String>{};
     if (payload['preview'] == true) {
-      // Android can't see the main request while Dart prepares it. Once
-      // setSource is sent, Media3SlotPolicy decides where a preview goes.
-      if (_preparingMainSource != null) return;
-      final generation = ++_previewGeneration;
-      bool isCurrent() => !_disposed && generation == _previewGeneration;
-      await _configureSourceTransport(isCurrent);
-      if (!isCurrent()) return;
-      final volume = (payload['previewVolume'] as num?)?.toDouble() ?? 0.0;
-      await _invoke<void>('setSource', {
-        'url': url,
-        'headers': headers,
-        'mediaType': 'video',
-        'speed': 1.0,
-        'preview': true,
-        'autoPlay': autoPlay,
-        'startPositionMs': startPosition.inMilliseconds,
-        'previewVolume': volume.clamp(0.0, 100.0),
-      });
+      await playPreview(
+        url,
+        volume: (payload['previewVolume'] as num?)?.toDouble() ?? 0.0,
+        headers: headers,
+        autoPlay: autoPlay,
+        startPosition: startPosition,
+      );
       return;
     }
 
-    _previewGeneration++;
+    _previewRequest = null;
     _setSubtitleLoading(false);
     _currentUrl = url;
     final mediaType = payload['mediaType']?.toString() ?? 'video';
@@ -1582,6 +1571,40 @@ class Media3PlayerBackend extends PlayerBackend
     }
   }
 
+  Future<bool> playPreview(
+    String url, {
+    required double volume,
+    Map<String, String>? headers,
+    Duration startPosition = Duration.zero,
+    bool autoPlay = true,
+  }) async {
+    // Once the main request reaches setSource, Android owns preview routing.
+    if (_disposed || url.isEmpty || _preparingMainSource != null) return false;
+    final request = _PreviewRequest(volume.clamp(0.0, 100.0));
+    _previewRequest = request;
+    bool isCurrent() => !_disposed && identical(_previewRequest, request);
+    var accepted = false;
+    try {
+      await _configureSourceTransport(isCurrent);
+      if (!isCurrent()) return false;
+      request.dispatched = true;
+      final result = await _invoke<bool>('setSource', {
+        'url': url,
+        'headers': headers ?? const <String, String>{},
+        'mediaType': 'video',
+        'speed': 1.0,
+        'preview': true,
+        'autoPlay': autoPlay,
+        'startPositionMs': startPosition.inMilliseconds,
+        'previewVolume': request.volume,
+      });
+      accepted = result == true;
+      return accepted && isCurrent();
+    } finally {
+      if (!accepted && isCurrent()) _previewRequest = null;
+    }
+  }
+
   Future<void> _configureSourceTransport(bool Function() isCurrent) async {
     // Media3 opens the stream itself, so pass trust settings to it separately.
     await _invoke<void>('setAllowUntrustedTls', {
@@ -1648,7 +1671,7 @@ class Media3PlayerBackend extends PlayerBackend
   }
 
   Future<void> _teardown(String command, {required bool previewOnly}) async {
-    _previewGeneration++;
+    _previewRequest = null;
     if (previewOnly) {
       await _invoke<void>(command, const {'previewOnly': true});
       return;
@@ -1954,10 +1977,16 @@ class Media3PlayerBackend extends PlayerBackend
     await _invoke<void>('setVolume', {'volume': _volume});
   }
 
-  Future<void> setPreviewVolume(double volume) => _invoke<void>('setVolume', {
-    'volume': volume.clamp(0.0, 100.0),
-    'previewOnly': true,
-  });
+  Future<void> setPreviewVolume(double volume) async {
+    final request = _previewRequest;
+    if (request == null) return;
+    request.volume = volume.clamp(0.0, 100.0);
+    if (!request.dispatched) return;
+    await _invoke<void>('setVolume', {
+      'volume': request.volume,
+      'previewOnly': true,
+    });
+  }
 
   @override
   Future<void> setAudioDelay(double seconds) async {
@@ -2106,6 +2135,7 @@ class Media3PlayerBackend extends PlayerBackend
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _previewRequest = null;
     _letterboxCropper.cancel();
     _prefs.removeListener(_onPreferencesChanged);
     _audioDelayDebounce?.cancel();
@@ -2124,6 +2154,13 @@ class Media3PlayerBackend extends PlayerBackend
     _tracksChangedController.close();
     _subtitleLoadingStream.close();
   }
+}
+
+class _PreviewRequest {
+  _PreviewRequest(this.volume);
+
+  double volume;
+  bool dispatched = false;
 }
 
 class _Media3LetterboxHost implements Media3LetterboxHost {

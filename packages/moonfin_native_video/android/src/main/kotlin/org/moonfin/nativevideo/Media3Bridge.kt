@@ -401,10 +401,11 @@ object Media3Bridge {
 
         if (call.method == "setSource") {
             val sourceArgs = call.arguments as? Map<*, *>
+            val isPreview = sourceArgs?.get("preview") == true
             val current = activeView
             val mounted = newestMountedMainView()
             val route = Media3SlotPolicy.routeSource(
-                isPreview = sourceArgs?.get("preview") as? Boolean ?: false,
+                isPreview = isPreview,
                 isAudio = sourceArgs?.get("mediaType")?.toString()?.lowercase() == "audio",
                 slot = slotOf(current),
                 slotReattachable = current?.isReattachable() == true,
@@ -418,7 +419,7 @@ object Media3Bridge {
                     return
                 }
                 Media3SlotPolicy.SourceRoute.REATTACH_MOUNTED -> {
-                    val target = mounted ?: return queueSourceForNextView(call, result)
+                    val target = mounted ?: return queueSourceForNextView(call, result, isPreview)
                     destroyHeadlessHost()
                     target.ensurePlayerAlive()
                     attachViewNow(target)
@@ -426,11 +427,11 @@ object Media3Bridge {
                     return
                 }
                 Media3SlotPolicy.SourceRoute.QUEUE -> {
-                    queueSourceForNextView(call, result)
+                    queueSourceForNextView(call, result, isPreview)
                     return
                 }
                 Media3SlotPolicy.SourceRoute.DROP -> {
-                    result.success(null)
+                    result.success(false)
                     return
                 }
                 Media3SlotPolicy.SourceRoute.TO_ACTIVE -> {
@@ -500,12 +501,12 @@ object Media3Bridge {
 
     // Drops the slot and queues the source so the flush lands on the view that
     // mounts next, rather than the one holding the slot now.
-    private fun queueSourceForNextView(call: MethodCall, result: MethodChannel.Result) {
+    private fun queueSourceForNextView(call: MethodCall, result: MethodChannel.Result, isPreview: Boolean) {
         val current = activeView
         if (current === headlessHost) destroyHeadlessHost() else current?.forceReleasePlayer()
         activeView = null
         queueCall(call.method, call.arguments)
-        result.success(null)
+        result.success(if (isPreview) true else null)
     }
 
     private fun queueCall(method: String, args: Any?) {
