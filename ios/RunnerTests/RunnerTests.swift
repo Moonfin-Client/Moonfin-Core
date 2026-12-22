@@ -396,14 +396,18 @@ final class RunnerTests: XCTestCase {
         }.cgImage!
         let (w, h) = (cg.width, cg.height)
         var pixels = [UInt8](repeating: 0, count: w * h * 4)
-        let bitmap = CGContext(data: &pixels, width: w, height: h, bitsPerComponent: 8,
-            bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        bitmap.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
-        for y in 0..<h {
-            for x in 0..<w where pixels[(y * w + x) * 4 + 3] > 64 { return y }
+        // The context writes to the buffer when it draws, so the pointer has to
+        // stay valid until the scan is done.
+        return pixels.withUnsafeMutableBytes { buffer -> Int? in
+            let bitmap = CGContext(data: buffer.baseAddress, width: w, height: h,
+                bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            bitmap.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            for y in 0..<h {
+                for x in 0..<w where buffer[(y * w + x) * 4 + 3] > 64 { return y }
+            }
+            return nil
         }
-        return nil
     }
 
     @MainActor
