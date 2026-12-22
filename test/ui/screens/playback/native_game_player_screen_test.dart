@@ -252,6 +252,7 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
 
   /// Sends a fatal error while load() is under way.
   String? failWhileLoading;
+  bool loadThrows = false;
   int startCount = 0;
 
   @override
@@ -271,6 +272,7 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
     if (failWhileLoading case final message?) {
       emitError(message);
       await Future<void>.delayed(const Duration(milliseconds: 1));
+      if (loadThrows) throw Exception('load failed');
     }
     return const GameLoadInfo(
       textureId: 7,
@@ -1034,6 +1036,29 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       try {
         player.failWhileLoading = 'core crashed';
+        await openZippedDisc(tester, {
+          'Crash Bandicoot (USA).cue': utf8.encode(
+            'FILE "Crash Bandicoot (USA).bin" BINARY\n',
+          ),
+          'Crash Bandicoot (USA).bin': List<int>.filled(4096, 7),
+        });
+        expect(find.text('core crashed'), findsOneWidget);
+        expect(find.byType(Texture), findsNothing);
+        expect(player.startCount, 0);
+        expect(player.stopCount, 1);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a fatal error stays on screen when loading then throws', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        player
+          ..failWhileLoading = 'core crashed'
+          ..loadThrows = true;
         await openZippedDisc(tester, {
           'Crash Bandicoot (USA).cue': utf8.encode(
             'FILE "Crash Bandicoot (USA).bin" BINARY\n',

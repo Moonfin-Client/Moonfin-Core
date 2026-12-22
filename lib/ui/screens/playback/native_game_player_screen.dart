@@ -1224,7 +1224,11 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           await _player.loadState(Uint8List.fromList(save));
         }
       }
-      if (await _stoppedByFatalError()) return;
+      // Checked without an await, so no error fits in before the texture.
+      if (_error != null) {
+        await _stoppedByFatalError();
+        return;
+      }
       if (mounted) setState(() => _textureId = info.textureId);
     } catch (e) {
       _releaseGameplayArtworkBlock();
@@ -1233,7 +1237,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       // idempotent, so calling it when nothing loaded is safe.
       await _player.stop();
       if (mounted) {
-        setState(() => _error = _startFailureMessage(e));
+        // A fatal error that came in first says more than what it broke.
+        setState(() => _error ??= _startFailureMessage(e));
         if (GameLoadError.of(e) == GameLoadError.loadFailed) {
           unawaited(_checkCoreOptionsAvailable());
         }
