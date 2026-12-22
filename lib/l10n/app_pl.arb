@@ -14312,7 +14312,7 @@
             }
         }
     },
-    "loginForbidden": "Aktualnie nie można zalogować się na to konto. Możliwe, że jest po za swoimi dozwolonymi godzinami, zablokowane albo wyłączone. Proszę spróbować ponownie później lub zapytać administratora.",
+    "loginForbidden": "W tej chwili nie można się zalogować na to konto. Może to być spowodowane próbą logowania poza dozwolonymi godzinami, blokadą konta lub jego wyłączeniem. Spróbuj ponownie później lub zapytaj administratora.",
     "@loginForbidden": {
         "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
     },
@@ -14592,5 +14592,9 @@
                 "type": "int"
             }
         }
+    },
+    "avatarPickerKeepCurrent": "Zachowaj obecne zdjęcie",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     }
 }
