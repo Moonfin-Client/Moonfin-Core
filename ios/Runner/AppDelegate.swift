@@ -997,6 +997,26 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           )
         }
         result(nil)
+      case "replaceAirPlayStream":
+        guard let args = call.arguments as? [String: Any],
+              let url = args["url"] as? String else {
+          result(
+            FlutterError(
+              code: "BAD_ARGS",
+              message: "Missing url for replaceAirPlayStream.",
+              details: nil
+            )
+          )
+          return
+        }
+        let positionTicks = (args["positionTicks"] as? NSNumber)?.int64Value ?? 0
+        let timelineOffsetTicks = (args["timelineOffsetTicks"] as? NSNumber)?.int64Value ?? 0
+        self.airPlayController.replaceStream(
+          urlString: url,
+          positionSeconds: Double(positionTicks) / 10_000_000.0,
+          timelineOffsetSeconds: Double(timelineOffsetTicks) / 10_000_000.0
+        )
+        result(nil)
       case "updateAirPlayPlaybackState":
         guard let args = call.arguments as? [String: Any],
               let isPlaying = args["isPlaying"] as? Bool,

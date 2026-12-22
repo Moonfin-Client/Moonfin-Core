@@ -46,6 +46,7 @@ class CastSessionReporter {
 
   _Reporting? _current;
   int _begins = 0;
+  bool _soughtWhileBeginning = false;
 
   /// Starts reporting [resolution] of [item] through [service]. A cast
   /// already reported is stopped first.
@@ -68,6 +69,7 @@ class CastSessionReporter {
     Duration startPosition = Duration.zero,
   }) async {
     final generation = ++_begins;
+    _soughtWhileBeginning = false;
     await _end();
     // A newer cast began while this one's Stop was sent; it reports.
     if (generation != _begins) return;
@@ -79,7 +81,7 @@ class CastSessionReporter {
       replacing,
       positionsOnMediaTimeline,
       startPosition,
-    );
+    )..sought = _soughtWhileBeginning;
     _current = reporting;
     reporting.timer = Timer.periodic(interval, (_) => unawaited(tick()));
   }
@@ -129,7 +131,11 @@ class CastSessionReporter {
 
   /// The viewer sought the receiver, so its next position stands even if
   /// it never got sampled playing.
-  void seeked() => _current?.sought = true;
+  void seeked() {
+    // Begun but still waiting for the last cast's Stop.
+    _soughtWhileBeginning = true;
+    _current?.sought = true;
+  }
 
   /// Stops the reported session, at the last position heard.
   Future<void> end() async {

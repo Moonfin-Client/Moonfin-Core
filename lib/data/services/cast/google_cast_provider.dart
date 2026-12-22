@@ -72,6 +72,9 @@ class GoogleCastProvider
         } else if (state == 'paused') {
           cast.paused = true;
         }
+        if (state == 'playing' || state == 'paused') {
+          _followTvRemote(cast, paused: state == 'paused');
+        }
         // A new stream goes idle or buffers before it plays; the old one's
         // last status, sent as the load goes out, doesn't.
         if (state == 'idle' || state == 'buffering') {
@@ -82,6 +85,18 @@ class GoogleCastProvider
       },
       onError: (Object e) => castDiag('cast events failed', error: e),
     );
+  }
+
+  /// Pause or Play pressed on the TV while the server prepares a seek holds
+  /// for the stream that seek loads. Only a change counts: the receiver
+  /// repeats its state, which may be older than the app's last press.
+  void _followTvRemote(_GoogleCast cast, {required bool paused}) {
+    if (paused == cast.receiverPaused) return;
+    cast.receiverPaused = paused;
+    if (!cast.seekRunning || cast.loading != null) return;
+    // Play pressed in the app, after the Pause this reports.
+    if (paused && cast.playWanted) return;
+    cast.pauseWanted = paused;
   }
 
   @override
@@ -419,6 +434,17 @@ class GoogleCastProvider
             );
           } catch (_) {
             cast.loaded();
+            // The session has moved on to the new stream, so its reports and
+            // Stop go there.
+            cast.resolution = next;
+            // With no newer seek to load, nothing plays what the server now
+            // sends.
+            if (identical(_cast, cast) && cast.seekTarget == target) {
+              _cast = null;
+              try {
+                await _native.stopGoogleCastSession();
+              } catch (_) {}
+            }
             rethrow;
           }
           // The receiver has the new stream; its positions count from where
@@ -567,6 +593,9 @@ class _GoogleCast {
 
   /// Paused, as the receiver last said or the app last asked.
   bool paused = false;
+
+  /// Paused, as the receiver itself last said.
+  bool receiverPaused = false;
 
   bool seekRunning = false;
   int? seekTarget;

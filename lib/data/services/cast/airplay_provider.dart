@@ -39,6 +39,9 @@ class AirPlayProvider
   /// The last cast's Silo session, for the cast service to report.
   CastServerPlayback? _serverPlayback;
 
+  /// The cast in the player, for a seek its stream can't do itself.
+  _AirPlayCast? _cast;
+
   @override
   CastServerPlayback? takeServerPlayback() {
     final playback = _serverPlayback;
@@ -107,7 +110,8 @@ class AirPlayProvider
     final hasTrackPick = selection.hasTrackPick;
     final startPositionTicks = selection.startPositionTicks;
     final isSilo = client.serverType == ServerType.silo;
-    final resolution = await _resolverForClient(client).resolve(
+    final resolver = _resolverForClient(client);
+    final resolution = await resolver.resolve(
       item,
       deviceProfile: airPlayDeviceProfile(),
       audioStreamIndex: selection.audioStreamIndex,
@@ -153,6 +157,9 @@ class AirPlayProvider
     final nativeStartTicks = requestedTicks > timelineOffsetTicks
         ? requestedTicks - timelineOffsetTicks
         : 0;
+    // Set first, so a seek still served for the last cast loads nothing over
+    // this one.
+    final cast = _cast = _AirPlayCast(resolver, selection, resolution);
     await _nativeAirPlay.loadAirPlay(
       url: streamUrl,
       title: item.name,
@@ -166,6 +173,7 @@ class AirPlayProvider
             service: siloPluginFor(client).createPlaySessionService(),
             item: item,
             resolution: resolution,
+            currentResolution: () => cast.resolution,
             positionsOnMediaTimeline: true,
           )
         : null;
@@ -192,7 +200,69 @@ class AirPlayProvider
     if (kind != CastTargetKind.airPlay) {
       throw UnsupportedError('Unsupported cast kind for AirPlayProvider.');
     }
+    final cast = _cast;
+    if (cast != null && await _replanAt(cast, positionTicks)) return;
     await _nativeAirPlay.seekAirPlay(positionTicks: positionTicks);
+  }
+
+  /// The cast's stream replaced by one Silo starts at [positionTicks], for a
+  /// point AVPlayer can't reach: before the stream starts, or anywhere in one
+  /// Silo makes as it plays. False when it can. Seeks made while one is being
+  /// served only move its target.
+  Future<bool> _replanAt(_AirPlayCast cast, int positionTicks) async {
+    if (cast.seekRunning) {
+      cast.seekTarget = positionTicks;
+      return true;
+    }
+    final before =
+        positionTicks < cast.resolution.timelineOffset.inMicroseconds * 10;
+    if (!cast.resolution.seeksThroughServer && !before) return false;
+    final resolver = cast.resolver;
+    if (resolver is! StreamReplanner) return false;
+    final replanner = resolver as StreamReplanner;
+    if (!replanner.canReplan(cast.resolution)) return false;
+    cast
+      ..seekTarget = positionTicks
+      ..seekRunning = true;
+    try {
+      int? served;
+      while (identical(_cast, cast) && cast.seekTarget != served) {
+        final target = served = cast.seekTarget!;
+        final selection = cast.selection;
+        final StreamResolutionResult next;
+        try {
+          next = await replanner.replan(
+            selection.item,
+            cast.resolution,
+            ReplanRequest(
+              reason: ReplanReason.seek,
+              position: Duration(microseconds: target ~/ 10),
+              deviceProfile: airPlayDeviceProfile(),
+              audioStreamIndex: selection.audioStreamIndex,
+              subtitleStreamIndex: selection.subtitleStreamIndex,
+              mediaSourceId: cast.resolution.mediaSourceId,
+              enableDirectPlay: !selection.hasTrackPick,
+              enableDirectStream: !selection.hasTrackPick,
+            ),
+          );
+        } catch (_) {
+          if (identical(_cast, cast) && cast.seekTarget != target) continue;
+          rethrow;
+        }
+        // Stopped, or another cast started, while Silo answered.
+        if (!identical(_cast, cast)) return true;
+        cast.resolution = next;
+        final offsetTicks = next.timelineOffset.inMicroseconds * 10;
+        await _nativeAirPlay.replaceAirPlayStream(
+          url: next.streamUrl,
+          positionTicks: target > offsetTicks ? target - offsetTicks : 0,
+          timelineOffsetTicks: offsetTicks,
+        );
+      }
+    } finally {
+      cast.seekRunning = false;
+    }
+    return true;
   }
 
   @override
@@ -200,6 +270,7 @@ class AirPlayProvider
     if (kind != CastTargetKind.airPlay) {
       throw UnsupportedError('Unsupported cast kind for AirPlayProvider.');
     }
+    _cast = null;
     await _nativeAirPlay.stopAirPlay();
   }
 
@@ -217,4 +288,17 @@ class AirPlayProvider
       throw UnsupportedError('Unsupported cast kind for AirPlayProvider.');
     }
   }
+}
+
+class _AirPlayCast {
+  _AirPlayCast(this.resolver, this.selection, this.resolution);
+
+  final MediaStreamResolver resolver;
+  final PlaybackSelection selection;
+
+  /// The stream in the player, replaced by a seek Silo serves.
+  StreamResolutionResult resolution;
+
+  bool seekRunning = false;
+  int? seekTarget;
 }

@@ -1074,4 +1074,44 @@ final class AirPlayControllerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(afterSeek, 3.5)
         XCTAssertLessThanOrEqual(afterSeek, 5.5)
     }
+
+    // A seek before the stream's start puts another stream in the same player,
+    // so the AirPlay route isn't lost.
+    func testReplaceStreamKeepsThePlayerAndPause() throws {
+        let (_, hostVC) = try makeHostWindow()
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        controller.presentPlayerForAirPlay(
+            urlString: try makeTestVideoURL().absoluteString,
+            title: "Rewind Test",
+            positionSeconds: 0,
+            timelineOffsetSeconds: 600.0,
+            from: hostVC
+        )
+        waitForPresentation(of: controller, in: hostVC)
+        let player = controller.avPlayer
+
+        controller.replaceStream(
+            urlString: try makeTestVideoURL().absoluteString,
+            positionSeconds: 2.0,
+            timelineOffsetSeconds: 298.0
+        )
+        XCTAssertTrue(controller.avPlayer === player)
+        XCTAssertEqual(controller.latestPositionTicks, 3_000_000_000)
+        XCTAssertTrue(waitUntil(timeout: 30) {
+            controller.latestPositionTicks >= 3_010_000_000
+        }, "Never played on from 300 s")
+        XCTAssertLessThan(controller.latestPositionTicks, 3_080_000_000)
+
+        controller.pause()
+        controller.replaceStream(
+            urlString: try makeTestVideoURL().absoluteString,
+            positionSeconds: 0,
+            timelineOffsetSeconds: 100.0
+        )
+        waitUntil(timeout: 5) { player?.currentItem?.status == .readyToPlay }
+        XCTAssertEqual(player?.rate ?? -1, 0)
+    }
 }

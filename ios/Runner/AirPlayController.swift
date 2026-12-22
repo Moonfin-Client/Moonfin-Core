@@ -293,6 +293,33 @@ final class AirPlayController {
         }
     }
 
+    /// Puts another stream of the same item in the player that's up, starting
+    /// at `positionSeconds` in it. The player stays, and the AirPlay route with
+    /// it, paused if it was.
+    func replaceStream(
+        urlString: String, positionSeconds: Double, timelineOffsetSeconds: Double
+    ) {
+        guard let player = avPlayer, let url = URL(string: urlString) else { return }
+        currentStreamURL = url
+        hasRetriedCurrentStream = false
+        streamTimelineOffsetSeconds = max(0, timelineOffsetSeconds)
+        pendingInitialSeekSeconds = max(0, positionSeconds)
+        isSeekingInitialPosition = false
+        latestPositionTicks = Self.ticks(
+            fromSeconds: streamTimelineOffsetSeconds + pendingInitialSeekSeconds
+        )
+        let item = AVPlayerItem(url: url)
+        attachPlayerItemDebugObservers(item)
+        // Held for the seek within the new stream, when there is one.
+        if pendingInitialSeekSeconds > 0 { player.pause() }
+        player.replaceCurrentItem(with: item)
+        if pendingInitialSeekSeconds <= 0, isPlayerPresented, playbackState != "paused" {
+            player.play()
+        }
+        updateNowPlayingElapsed(latestPositionTicks)
+        emitCurrentPlaybackEvent(force: true)
+    }
+
     private func retryCurrentStreamOnceIfNeeded() {
         guard !hasRetriedCurrentStream else { return }
         guard let player = avPlayer, let url = currentStreamURL else { return }
@@ -308,7 +335,8 @@ final class AirPlayController {
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self, weak player] in
-            guard let self, let player, self.avPlayer === player else { return }
+            guard let self, let player, self.avPlayer === player,
+                  self.currentStreamURL == url else { return }
             let retryItem = AVPlayerItem(url: retryURL)
             self.attachPlayerItemDebugObservers(retryItem)
             player.replaceCurrentItem(with: retryItem)

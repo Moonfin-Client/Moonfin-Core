@@ -194,6 +194,16 @@ class _NoSkipProvider implements CastProvider, CastTransportControls {
   Future<void> setVolume(CastTargetKind kind, {required double volume}) async {}
 }
 
+class _GatedSeekProvider extends _FakeRemoteProvider {
+  final firstSeek = Completer<void>();
+  int _seeks = 0;
+
+  @override
+  Future<void> seek(CastTargetKind kind, {required int positionTicks}) async {
+    if (++_seeks == 1) await firstSeek.future;
+  }
+}
+
 PlaybackSelection _selection(AggregatedItem item) =>
     PlaybackSelection.serverDefaults(item: item, startPositionTicks: null);
 
@@ -354,6 +364,24 @@ void main() {
 
     await service.seek(CastTargetKind.jellyfinSession, positionTicks: 420000000);
     expect(service.remotePositionNotifier.value, 420000000);
+  });
+
+  test('an older seek that finishes later leaves the seek bar on the newest',
+      () async {
+    final provider = _GatedSeekProvider();
+    final service = CastService([provider]);
+    addTearDown(service.dispose);
+    await service.playToTarget(target, _selection(track1));
+
+    final first = service.seek(
+      CastTargetKind.jellyfinSession,
+      positionTicks: 100,
+    );
+    // Queued by the provider, so it returns at once.
+    await service.seek(CastTargetKind.jellyfinSession, positionTicks: 50);
+    provider.firstSeek.complete();
+    await first;
+    expect(service.remotePositionNotifier.value, 50);
   });
 
   test('a player transport action reaches the receiver, but stop stays local',

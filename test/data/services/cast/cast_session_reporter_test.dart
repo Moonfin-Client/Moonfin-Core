@@ -314,6 +314,30 @@ void main() {
     expect(reporter.reporting, isTrue);
   });
 
+  test('a seek while the last cast\'s Stop is sent stands', () async {
+    await begin();
+    service.stopGate = Completer<void>();
+    final next = reporter.begin(
+      service: service,
+      item: _film,
+      resolution: _resolution,
+      startPosition: const Duration(minutes: 42),
+    );
+    reporter.seeked();
+    service.stopGate!.complete();
+    await next;
+    // Paused at the stream's start, before the 42 minutes it was cast at.
+    receiver = (
+      active: true,
+      itemId: _film.id,
+      state: 'paused',
+      positionTicks: 0,
+    );
+    await reporter.tick();
+    await reporter.end();
+    expect(service.calls.last, 'stop ${_film.id} 593');
+  });
+
   test('stops when the cast ends, at the last position', () async {
     await begin();
     receiver = (
