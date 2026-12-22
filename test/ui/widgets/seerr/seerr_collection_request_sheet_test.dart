@@ -22,6 +22,11 @@ class _FakeRequest extends Fake implements SeerrRequest {}
 
 class _SessionRepository extends Mock implements SessionRepository {}
 
+/// The selection switches whose knob sits at [side]: the end when on.
+Finder switchesAt(AlignmentDirectional side) => find.byWidgetPredicate(
+  (w) => w is AnimatedAlign && w.alignment == side,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -210,6 +215,42 @@ void main() {
     }
 
     expect(asked, [1, 2]);
+    expect(result?.requested, 2);
+    expect(result?.total, 2);
+  });
+
+  testWidgets('Select All stays put while the movies are sent', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.reset);
+    final answer = Completer<SeerrRequest>();
+    when(
+      () => seerr.createRequest(
+        mediaId: any(named: 'mediaId'),
+        mediaType: any(named: 'mediaType'),
+        is4k: any(named: 'is4k'),
+        profileId: any(named: 'profileId'),
+        rootFolder: any(named: 'rootFolder'),
+        serverId: any(named: 'serverId'),
+      ),
+    ).thenAnswer((_) => answer.future);
+    await pumpSheet(tester, has4k: false);
+
+    await tester.tap(find.text('Request 2 movies'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('Requesting 1 of 2'), findsOneWidget);
+
+    await tester.tap(find.text('Select All (2)'));
+    await tester.pump();
+
+    // Select All and both movies keep their switch on.
+    expect(switchesAt(AlignmentDirectional.centerEnd), findsNWidgets(3));
+    expect(switchesAt(AlignmentDirectional.centerStart), findsNothing);
+    expect(find.textContaining('Requesting 1 of 2'), findsOneWidget);
+
+    answer.complete(_FakeRequest());
+    await tester.pumpAndSettle();
     expect(result?.requested, 2);
     expect(result?.total, 2);
   });
