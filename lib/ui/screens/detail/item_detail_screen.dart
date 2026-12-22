@@ -556,7 +556,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       });
       return;
     }
-    setState(() {});
+    setState(() {
+      if (_viewModel.state == ItemDetailState.loading) _showNavbar = true;
+    });
     final item = _viewModel.item;
     if (item != null &&
         widget.quickLook &&
