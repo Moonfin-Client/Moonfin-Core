@@ -12,6 +12,7 @@ import 'package:moonfin/playback/playback_info_sections.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 import 'package:prismatic_texture/prismatic_surface_view.dart';
@@ -352,8 +353,8 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(engineLoad, null));
     final backend = await makeBackend(controller, inSurfaceView: true);
     addTearDown(backend.dispose);
-    final view = backend.buildView(fit: BoxFit.contain);
-    return (backend, view as PrismaticSurfaceView);
+    final view = backend.buildView(fit: BoxFit.contain) as UnscaledPlatformView;
+    return (backend, view.child as PrismaticSurfaceView);
   }
 
   test('the server is told what the other player plays', () async {
