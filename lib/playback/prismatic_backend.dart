@@ -260,33 +260,65 @@ class PrismaticBackend
     final shown = _shown;
     final engine = _controller;
     if (shown == null || engine == null) return;
-    final fresh = await windows();
-    if (identical(_shown, shown) && engine.isOpen) {
+    final fresh = await _askSurface();
+    if (fresh != null && identical(_shown, shown) && engine.isOpen) {
       engine.showOnWindow(fresh.window, decoderWindow: fresh.decoder);
     }
   }
+
+  /// The view's windows, or null while there's nothing to show a video on.
+  // shortcut: windows that end up unused aren't let go of, add a way to
+  // release them if that gets more than rare.
+  Future<PrismaticWindows?> _askSurface() async {
+    final asked = _surface;
+    try {
+      final windows = await asked?.call();
+      // A view replaced while it answered isn't shown on.
+      if (windows != null &&
+          windows.window != 0 &&
+          windows.decoder != 0 &&
+          identical(asked, _surface)) {
+        return windows;
+      }
+    } on PlatformException {
+      // A view that's gone answers with an error.
+    } on MissingPluginException {
+      // And one that was taken down doesn't answer at all.
+    }
+    return null;
+  }
+
+  /// Set once a crashed output was opened again, which each play gets once.
+  bool _outputReopened = false;
+
+  /// The system takes the surfaces whenever the app goes behind, and the video
+  /// goes on in the ones that come back. An output lost with them still there
+  /// has crashed.
+  Future<void> _onSurfaceOutputLost(int code) async {
+    final shown = _shown;
+    final engine = _controller;
+    if (shown == null || engine == null) return;
+    final windows = await _askSurface();
+    if (windows == null || !identical(_shown, shown) || !engine.isOpen) return;
+    if (_outputReopened) return _reportOutputLost(code);
+    _outputReopened = true;
+    _log('opening the video output again', level: LogLevel.warning);
+    engine.showOnWindow(windows.window, decoderWindow: windows.decoder);
+  }
+
+  void _reportOutputLost(int code) => _errors.add({
+    'event': 'playerError',
+    'message': 'Prismatic Engine lost its video output (code $code).',
+    'recoverable': false,
+  });
 
   /// The windows to open a video on, waited for while the player's view
   /// isn't up.
   Future<PrismaticWindows> _windows() async {
     while (true) {
       final asked = _surface;
-      try {
-        final windows = await asked?.call();
-        // A view replaced while it answered isn't shown on.
-        // shortcut: its windows aren't let go of, add a way to release
-        // them if views get replaced mid answer more than rarely.
-        if (windows != null &&
-            windows.window != 0 &&
-            windows.decoder != 0 &&
-            identical(asked, _surface)) {
-          return windows;
-        }
-      } on PlatformException {
-        // A view that's gone answers with an error.
-      } on MissingPluginException {
-        // And one that was taken down doesn't answer at all.
-      }
+      final windows = await _askSurface();
+      if (windows != null) return windows;
       // Surfaces that came in the meantime are asked without a wait.
       if (identical(asked, _surface)) await _nextSurface();
     }
@@ -514,6 +546,7 @@ class PrismaticBackend
         UserPreferences.prismaticHardwareDecoding,
       ),
     );
+    _outputReopened = false;
     _shownCrop = null;
     _writeCrop(engine);
     unawaited(_placeUnder());
@@ -781,14 +814,11 @@ class PrismaticBackend
         // already led to another try.
         _errors.add({'event': 'error', 'message': message});
       case EngineEventKind.outputLost:
-        // Android takes the surfaces whenever the app goes behind.
-        if (_inSurfaceView) break;
-        _errors.add({
-          'event': 'playerError',
-          'message':
-              'Prismatic Engine lost its video output (code ${event.code}).',
-          'recoverable': false,
-        });
+        if (_inSurfaceView) {
+          unawaited(_onSurfaceOutputLost(event.code));
+        } else {
+          _reportOutputLost(event.code);
+        }
       case EngineEventKind.buffering:
         _stalled = event.code == 1;
         if (_stalled && _firstPresented && !_seeking) _rebuffers++;

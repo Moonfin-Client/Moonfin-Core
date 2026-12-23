@@ -898,8 +898,10 @@ void main() {
     final errors = <Map<String, dynamic>>[];
     backend.errorStream!.listen(errors.add);
     var asked = 0;
-    Future<PrismaticWindows> windows() async =>
-        (window: 70 + asked++, decoder: 90);
+    var gone = false;
+    Future<PrismaticWindows> windows() async => gone
+        ? (window: 0, decoder: 0)
+        : (window: 70 + asked++, decoder: 90);
 
     final played = backend.play({'url': '/media/pulse.mp4'});
     await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -912,11 +914,39 @@ void main() {
 
     // The surfaces go while the app is behind and the video takes the ones
     // that come back.
+    gone = true;
     api.queue(EngineEventKind.outputLost);
-    view.onReady(windows);
     await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(api.windows, hasLength(1));
+    gone = false;
+    view.onReady(windows);
+    await pumpEventQueue();
     expect(api.windows.last, (window: 71, decoder: 90));
     expect(errors, isEmpty);
+  });
+
+  test('on Android a crashed video output is opened again once a play', () async {
+    final (backend, view) = await surfaceBackend();
+    final errors = <Map<String, dynamic>>[];
+    backend.errorStream!.listen(errors.add);
+    view.onReady(() async => (window: 70, decoder: 90));
+    Future<void> crash() async {
+      api.queue(EngineEventKind.outputLost);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+
+    await backend.play({'url': '/media/pulse.mp4'});
+    await crash();
+    expect(api.windows, hasLength(2));
+    expect(errors, isEmpty);
+    await crash();
+    expect(api.windows, hasLength(2));
+    expect(errors.single['recoverable'], isFalse);
+
+    await backend.play({'url': '/media/pulse.mp4'});
+    await crash();
+    expect(api.windows, hasLength(4));
+    expect(errors, hasLength(1));
   });
 
   test('on Android a video opened as the screen locks waits for the unlock', () async {
