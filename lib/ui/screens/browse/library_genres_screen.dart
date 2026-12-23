@@ -15,12 +15,14 @@ import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../navigation/destinations.dart';
+import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/genre_grid_card.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../l10n/app_localizations.dart';
 import 'browse_backdrop.dart';
+import 'library_page_state.dart';
 
 Color get _navyBackground => AppColorScheme.background;
 const _horizontalPadding = 60.0;
@@ -43,7 +45,8 @@ class LibraryGenresScreen extends StatefulWidget {
   State<LibraryGenresScreen> createState() => _LibraryGenresScreenState();
 }
 
-class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
+class _LibraryGenresScreenState extends State<LibraryGenresScreen>
+    with KeptNavbarFocus<LibraryGenresScreen> {
   final _client = GetIt.instance<MediaServerClient>();
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
@@ -165,6 +168,7 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
     if (token != _loadToken) return;
     _isLoading = false;
     if (!_disposed && mounted) setState(() {});
+    if (!_disposed) landOnContent();
 
     _loadArtwork(token);
   }
@@ -394,12 +398,27 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      RequestInitialFocus(child: _buildContent(context));
+  Widget build(BuildContext context) => RequestInitialFocus(
+    targetNode: keepsNavbarInLibraries(context)
+        ? initialContentNode
+        : null,
+    child: _buildContent(context),
+  );
+
+  /// [page] beside the app's navbar when the library pages keep it.
+  Widget _besideNavbar(BuildContext context, Widget page) =>
+      keepsNavbarInLibraries(context)
+      ? keptNavbarLayer(
+          context,
+          activeRoute: Destinations.libraryGenresOf(widget.libraryId),
+          builder: (_) => page,
+        )
+      : page;
 
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
+    final keepsNavbar = keepsNavbarInLibraries(context);
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
@@ -411,18 +430,21 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
               shadeAlpha: 140,
             ),
           ),
-          Column(
+          _besideNavbar(context, Column(
             children: [
               _GenresHeader(
                 libraryName: _libraryName,
                 isMusic: _collectionType == 'music',
-                onBack: () => PlatformDetection.isWeb
+                // Moving around in the navbar can leave nothing to pop, and
+                // on TV the bar has Home.
+                showHome: !keepsNavbar,
+                onBack: () => PlatformDetection.isWeb || keepsNavbar
                     ? context.popOrHome()
                     : context.pop(),
               ),
-              Expanded(child: _buildBody()),
+              Expanded(child: keptBody(_buildBody())),
             ],
-          ),
+          )),
         ],
       ),
     );
@@ -430,7 +452,11 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const SkeletonLibraryGrid(aspectRatio: 16 / 9);
+      return SkeletonLibraryGrid(
+        aspectRatio: 16 / 9,
+        clearsSidebar:
+            !keepsNavbarInLibraries(context) || PlatformDetection.useMobileUi,
+      );
     }
 
     if (_genres.isEmpty) {
@@ -468,7 +494,7 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
             horizontalPadding,
             20,
             horizontalPadding,
-            32,
+            bottomNavContentPadding(context, 32),
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
@@ -527,10 +553,14 @@ class _GenresHeader extends StatelessWidget {
   final bool isMusic;
   final VoidCallback onBack;
 
+  /// Whether TV draws Home, which a page that keeps the navbar leaves to it.
+  final bool showHome;
+
   const _GenresHeader({
     required this.libraryName,
     this.isMusic = false,
     required this.onBack,
+    this.showHome = true,
   });
 
   @override
@@ -553,7 +583,7 @@ class _GenresHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (PlatformDetection.isTV)
+          if (PlatformDetection.isTV && showHome)
             IconButton(
               icon: Icon(
                 Icons.home,
@@ -563,7 +593,7 @@ class _GenresHeader extends StatelessWidget {
               onPressed: () => context.go(Destinations.home),
               tooltip: AppLocalizations.of(context).home,
             )
-          else
+          else if (!PlatformDetection.isTV)
             IconButton(
               icon: Icon(
                 Icons.arrow_back,
@@ -573,7 +603,8 @@ class _GenresHeader extends StatelessWidget {
               onPressed: onBack,
               tooltip: AppLocalizations.of(context).back,
             ),
-          SizedBox(width: 12 * desktopScale),
+          if (showHome || !PlatformDetection.isTV)
+            SizedBox(width: 12 * desktopScale),
           Text(
             isMusic
                 ? AppLocalizations.of(context).genres

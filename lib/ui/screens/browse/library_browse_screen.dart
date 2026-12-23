@@ -33,7 +33,6 @@ import '../../navigation/destinations.dart';
 import '../../navigation/route_lifecycle_observer.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
-import '../../widgets/focus/can_claim_initial_focus.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -188,7 +187,10 @@ class LibraryBrowseScreen extends StatefulWidget {
 }
 
 class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
-    with GridFocusNodeMixin<LibraryBrowseScreen>, RouteAware {
+    with
+        GridFocusNodeMixin<LibraryBrowseScreen>,
+        RouteAware,
+        KeptNavbarFocus<LibraryBrowseScreen> {
   late final LibraryBrowseViewModel _vm;
   final _scrollController = WheelScrollController();
   final _searchController = TextEditingController();
@@ -196,12 +198,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   final _homeButtonFocusNode = FocusNode(debugLabel: 'library_home_button');
   final _sortFocusNode = FocusNode(debugLabel: 'library_sort_button');
   final _dockedPanelScope = FocusScopeNode(debugLabel: 'library_docked_panel');
-
-  // Never attached. On a page that keeps the navbar it stands in as the
-  // initial focus target, so focus waits for the content rather than landing
-  // in the bar, and _landOnContent puts it there once the content shows.
-  final _initialContentNode = FocusNode(debugLabel: 'libraryInitialContent');
-  bool _landedOnContent = false;
   bool? _hasSubtitlesCache;
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
@@ -275,7 +271,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     _homeButtonFocusNode.dispose();
     _sortFocusNode.dispose();
     _dockedPanelScope.dispose();
-    _initialContentNode.dispose();
     InlineBackInterceptor.remove(_backToAlphabet);
     _allLetterFocusNode.dispose();
     _gridAreaFocusNode.dispose();
@@ -311,25 +306,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
   }
 
-  /// On a page that keeps the navbar, focus first lands on the content once
-  /// it shows: the first card, or the header when there are none.
-  void _landOnContent() {
-    if (_landedOnContent || _vm.state == LibraryBrowseState.loading) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          _landedOnContent ||
-          !_keepsNavbar ||
-          !_landsFocusOnContent ||
-          !canClaimInitialFocus(context) ||
-          navbarHasFocus) {
-        return;
-      }
-      _landedOnContent = true;
-      final card = gridItemFocusNodes[0];
-      (card?.context?.mounted == true ? card! : _headerStart).requestFocus();
-    });
-  }
-
   LibraryBrowseState? _lastState;
 
   void _onChanged() {
@@ -352,7 +328,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
     if (mounted) setState(() {});
     _maybeBumpGridVersion();
-    _landOnContent();
+    // The first card, or the header when there are none.
+    if (_vm.state != LibraryBrowseState.loading) {
+      landOnContent(() {
+        final card = gridItemFocusNodes[0];
+        return card?.context?.mounted == true ? card : _headerStart;
+      });
+    }
   }
 
   // Scanning every loaded item is O(N) and the grid's LayoutBuilder re-runs on
@@ -1054,45 +1036,25 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     return screen;
   }
 
-  /// The page in the app's navbar. The backdrop keeps the whole screen, and
-  /// everything over it moves clear of the bar.
   Widget _buildInNavbar(BuildContext context) => RouteListener(
     listener: this,
     child: RequestInitialFocus(
-      targetNode: _landsFocusOnContent ? _initialContentNode : _headerStart,
+      targetNode: landsFocusOnContent ? initialContentNode : _headerStart,
       child: Scaffold(
         backgroundColor: _navyBackground,
         body: Stack(
           children: [
-            _browseBackdrop(context),
-            Positioned.fill(
-              child: libraryNavigation(
-                context,
-                activeRoute: '/library/${widget.libraryId}',
-                // The header has its own Back, and on TV the bar has Home.
-                showBackButton: false,
-                // Holds the bar still on TV, as the header doesn't scroll
-                // away either, and has it make room for the music bar.
-                pinTopToolbar: true,
-                // The insets are read under the navbar, which provides them.
-                child: Builder(
-                  builder: (context) {
-                    _setNavbarBottom(BottomNavInsetScope.maybeOf(context) ?? 0);
-                    return Padding(
-                      padding: keptNavbarInsets(context),
-                      child: Focus(
-                        canRequestFocus: false,
-                        skipTraversal: true,
-                        onKeyEvent: (_, event) => toKeptNavbar(context, event),
-                        child: _withQuickReturn(
-                          context,
-                          _buildContent(context, inNavbar: true),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
+            Positioned.fill(child: _browseBackdrop(context)),
+            keptNavbarLayer(
+              context,
+              activeRoute: '/library/${widget.libraryId}',
+              builder: (context) {
+                _setNavbarBottom(BottomNavInsetScope.maybeOf(context) ?? 0);
+                return _withQuickReturn(
+                  context,
+                  _buildContent(context, inNavbar: true),
+                );
+              },
             ),
           ],
         ),
@@ -1100,18 +1062,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     ),
   );
 
-  Widget _browseBackdrop(BuildContext context) => Positioned.fill(
-    child: BrowseBackdrop(
-      url: _backdrop,
-      enabled:
-          !_isCompact(context) &&
-          !_prefs.get(UserPreferences.hideBackdropsInLibraries),
-      imageBuilder: (url) => HomeBackdrop(
-        url: url,
-        blurAmount: _prefs
-            .get(UserPreferences.browsingBackgroundBlurAmount)
-            .toDouble(),
-      ),
+  Widget _browseBackdrop(BuildContext context) => BrowseBackdrop(
+    url: _backdrop,
+    enabled:
+        !_isCompact(context) &&
+        !_prefs.get(UserPreferences.hideBackdropsInLibraries),
+    imageBuilder: (url) => HomeBackdrop(
+      url: url,
+      blurAmount: _prefs
+          .get(UserPreferences.browsingBackgroundBlurAmount)
+          .toDouble(),
     ),
   );
 
@@ -1123,11 +1083,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// The header's first control, which is Sort once Home has gone.
   FocusNode get _headerStart =>
       _hidesHomeButton ? _sortFocusNode : _homeButtonFocusNode;
-
-  /// A page that keeps the navbar lands focus on its content where there is
-  /// a D-pad. Phones and the settings preview keep the header's.
-  bool get _landsFocusOnContent =>
-      !PlatformDetection.useMobileUi && widget.previewStyle == null;
 
   /// What the bottom navbar covers while the page keeps it.
   double _navbarBottom = 0;
@@ -1447,7 +1402,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (inNavbar) return Stack(children: layers);
     return Scaffold(
       backgroundColor: _navyBackground,
-      body: Stack(children: [_browseBackdrop(context), ...layers]),
+      body: Stack(
+        children: [Positioned.fill(child: _browseBackdrop(context)), ...layers],
+      ),
     );
   }
 

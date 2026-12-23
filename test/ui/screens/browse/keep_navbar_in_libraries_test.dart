@@ -18,11 +18,16 @@ import 'package:moonfin/preference/preference_constants.dart'
     hide AppTheme;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
+import 'package:moonfin/ui/screens/browse/all_genres_screen.dart';
+import 'package:moonfin/ui/screens/browse/favorites_screen.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
+import 'package:moonfin/ui/screens/browse/library_genres_screen.dart';
 import 'package:moonfin/ui/screens/browse/library_header_styles.dart';
+import 'package:moonfin/ui/screens/browse/music_browse_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_navbar.dart';
 import 'package:moonfin/ui/widgets/focus/focusable_toolbar_button.dart';
+import 'package:moonfin/ui/widgets/genre_grid_card.dart';
 import 'package:moonfin/ui/widgets/left_sidebar.dart';
 import 'package:moonfin/ui/widgets/local_search_field.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
@@ -661,6 +666,184 @@ void main() {
         expect(_navbarFocused, isTrue);
         await expectBackPops(tester, screen);
       });
+    }
+  });
+
+  group('the other library pages', () {
+    /// Each page, the first card it draws, and its header and first card as
+    /// main draws them on a TV and a phone with the option off.
+    final pages = <String, (Widget Function(), Finder, (Rect, Rect), (Rect, Rect))>{
+      'favorites': (
+        () => const FavoritesScreen(),
+        find.byType(MediaCard),
+        (
+          const Rect.fromLTRB(50.1, 140.2, 78.5, 168.6),
+          const Rect.fromLTRB(50.1, 252.7, 136.7, 417.7),
+        ),
+        (
+          const Rect.fromLTRB(159.0, 100.0, 193.0, 134.0),
+          const Rect.fromLTRB(16.0, 216.0, 127.3, 425.0),
+        ),
+      ),
+      'all genres': (
+        () => const AllGenresScreen(),
+        find.byType(GenreGridCard),
+        (
+          const Rect.fromLTRB(328.7, 16.7, 363.8, 51.8),
+          const Rect.fromLTRB(50.1, 75.1, 255.0, 190.4),
+        ),
+        (
+          const Rect.fromLTRB(16.0, 55.0, 58.0, 97.0),
+          const Rect.fromLTRB(16.0, 125.0, 374.0, 326.4),
+        ),
+      ),
+      'library genres': (
+        () => const LibraryGenresScreen(libraryId: 'lib-1'),
+        find.byType(GenreGridCard),
+        (
+          const Rect.fromLTRB(290.6, 6.7, 330.7, 46.7),
+          const Rect.fromLTRB(50.1, 70.1, 145.9, 213.8),
+        ),
+        (
+          const Rect.fromLTRB(16.0, 47.0, 64.0, 95.0),
+          const Rect.fromLTRB(16.0, 123.0, 124.7, 286.0),
+        ),
+      ),
+      'Classic music': (
+        () => const MusicBrowseScreen(libraryId: 'lib-1'),
+        find.text('Movie 0'),
+        (
+          const Rect.fromLTRB(50.1, 44.2, 93.5, 87.7),
+          const Rect.fromLTRB(253.8, 213.7, 395.5, 242.1),
+        ),
+        (
+          const Rect.fromLTRB(20.0, 100.0, 72.0, 152.0),
+          const Rect.fromLTRB(142.0, 247.0, 269.8, 273.0),
+        ),
+      ),
+    };
+
+    Finder headerButtons() => find.byWidgetPredicate(
+      (w) => w is FocusableToolbarButton || w is IconButton,
+    );
+
+    /// Favorites cards run a pixel over their text box under the test font,
+    /// on main too.
+    Future<void> ignoringOverflow(Future<void> Function() body) async {
+      final original = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (!details.toString().contains('overflowed')) original?.call(details);
+      };
+      try {
+        await body();
+      } finally {
+        FlutterError.onError = original;
+      }
+    }
+
+    for (final MapEntry(key: name, value: (page, card, tvRects, phoneRects))
+        in pages.entries) {
+      for (final layout in [_Layout.tv, _Layout.phone]) {
+        testWidgets('$name on ${layout.name} draws as on main with the '
+            'option off', (tester) async {
+          await ignoringOverflow(() async {
+            await _prefs.set(UserPreferences.keepNavbarInLibraries, false);
+            await _pumpScreen(tester, layout, page());
+            expect(find.byType(NavigationLayout), findsNothing);
+            final (button, first) = layout == _Layout.tv ? tvRects : phoneRects;
+            _expectRect(
+              tester.getRect(headerButtons().first),
+              button,
+              'first button',
+            );
+            _expectRect(tester.getRect(card.first), first, 'first card');
+          });
+        });
+
+        for (final position in _positionsOn(layout)) {
+          testWidgets('$name on ${layout.name} keeps the navbar '
+              '${position.name} clear of the page', (tester) async {
+            await ignoringOverflow(() async {
+              await _prefs.set(UserPreferences.navbarPosition, position);
+              await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+              await _pumpScreen(tester, layout, page());
+              expect(
+                tester
+                    .widget<NavigationLayout>(find.byType(NavigationLayout))
+                    .showBackButton,
+                isFalse,
+              );
+              final navbar = _navbarRect(tester, position);
+              final buttons = [
+                for (final element in headerButtons().evaluate())
+                  if (!_inChrome(element))
+                    tester.getRect(
+                      find.byElementPredicate((e) => identical(e, element)),
+                    ),
+              ];
+              final firstCard = tester.getRect(card.first);
+              for (final rect in [...buttons, firstCard]) {
+                expect(
+                  navbar.overlaps(rect),
+                  isFalse,
+                  reason: '$rect under the navbar at $navbar',
+                );
+              }
+              // One Back, in the header off TV, and Home only in the bar.
+              bool inPage(Element e) => !_inChrome(e);
+              expect(
+                find.byIcon(Icons.arrow_back).evaluate().where(inPage),
+                hasLength(layout == _Layout.tv ? 0 : 1),
+              );
+              expect(find.byIcon(Icons.home).evaluate().where(inPage), isEmpty);
+              if (layout == _Layout.tv) {
+                // Focus lands on the page under its header, out of the bar.
+                final focused = FocusManager.instance.primaryFocus!;
+                expect(focused, isNot(isA<FocusScopeNode>()));
+                expect(_navbarFocused, isFalse);
+                expect(
+                  focused.rect.top,
+                  greaterThanOrEqualTo(
+                    buttons.isEmpty ? firstCard.top - 1 : buttons.first.bottom,
+                  ),
+                );
+              }
+            });
+          });
+        }
+      }
+
+      for (final position in [NavbarPosition.top, NavbarPosition.left]) {
+        testWidgets('$name: the D-pad goes into the ${position.name} navbar '
+            'and back', (tester) async {
+          await ignoringOverflow(() async {
+            await _prefs.set(UserPreferences.navbarPosition, position);
+            await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+            await _pumpScreen(tester, _Layout.tv, page());
+            final start = FocusManager.instance.primaryFocus;
+            expect(_navbarFocused, isFalse);
+            final key = position == NavbarPosition.top
+                ? LogicalKeyboardKey.arrowUp
+                : LogicalKeyboardKey.arrowLeft;
+            for (var i = 0; i < 6 && !_navbarFocused; i++) {
+              await _press(tester, key);
+            }
+            expect(_navbarFocused, isTrue, reason: 'from ${start?.debugLabel}');
+
+            await _press(
+              tester,
+              position == NavbarPosition.top
+                  ? LogicalKeyboardKey.arrowDown
+                  : LogicalKeyboardKey.arrowRight,
+            );
+            expect(_navbarFocused, isFalse);
+            expect(
+              FocusManager.instance.primaryFocus,
+              isNot(isA<FocusScopeNode>()),
+            );
+          });
+        });
+      }
     }
   });
 }

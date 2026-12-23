@@ -94,6 +94,7 @@ import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
 import 'package:moonfin/ui/widgets/user_avatar_image.dart';
 import 'package:moonfin/util/overlay_color_palette.dart';
 import 'package:moonfin/util/device_hinge.dart';
+import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:playback_core/playback_core.dart'
     show PlaybackManager, QueueService;
@@ -4313,6 +4314,65 @@ void main() {
       verifyNever(
         () => backdrops.setBackground(any(), context: any(named: 'context')),
       );
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Keep Navigation Bar in Libraries draws the navbar over the '
+        'video library, and only once', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      SetupPreviewData.debugOverride = ValueNotifier(_fakeItems());
+      SetupPreviewData.libraries.value = [library('films', 'movies')];
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Keep Navigation Bar in Libraries',
+            prefKey: 'pref_keep_navbar_in_libraries',
+          ),
+        );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        host(
+          controller,
+          const SizedBox(width: 480, height: 640, child: SettingsLivePreview()),
+        ),
+      );
+      await tester.pump(SettingsPreviewController.focusRest);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+      expect(find.byIcon(Icons.home_rounded), findsNothing);
+
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.keepNavbarInLibraries,
+        true,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+      // The preview draws its own navbar, and the library none of its own.
+      expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+      expect(find.byType(NavigationLayout), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Classic music sits under the navbar only with Keep '
+        'Navigation Bar in Libraries on', (tester) async {
+      await expectStylesDrawn(
+        tester,
+        library('tunes', 'music'),
+        'pref_music_library_style',
+        [(MusicLibraryStyle.classic, MusicBrowseScreen)],
+      );
+      expect(find.byIcon(Icons.home_rounded), findsNothing);
+
+      await GetIt.instance<UserPreferences>().set(
+        UserPreferences.keepNavbarInLibraries,
+        true,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(MusicBrowseScreen), findsOneWidget);
+      expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+      expect(find.byType(NavigationLayout), findsNothing);
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
 

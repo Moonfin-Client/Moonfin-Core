@@ -114,6 +114,94 @@ KeyEventResult toKeptNavbar(BuildContext context, KeyEvent event) {
       : KeyEventResult.ignored;
 }
 
+/// What a page that keeps the app's navbar puts over its backdrop: the
+/// navbar, and the page [builder] makes beside it, clear of the bar. Up or
+/// Left that the page leaves goes on into the bar.
+Widget keptNavbarLayer(
+  BuildContext context, {
+  required String activeRoute,
+  required WidgetBuilder builder,
+}) => Positioned.fill(
+  child: libraryNavigation(
+    context,
+    activeRoute: activeRoute,
+    // The page's header has its own Back, and on TV the bar has Home.
+    showBackButton: false,
+    // Holds the bar still on TV, as the header doesn't scroll away either,
+    // and has it make room for the music bar.
+    pinTopToolbar: true,
+    // The insets are read under the navbar, which provides them.
+    child: Builder(
+      builder: (context) => Padding(
+        padding: keptNavbarInsets(context),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: (_, event) => toKeptNavbar(context, event),
+          child: builder(context),
+        ),
+      ),
+    ),
+  ),
+);
+
+/// First focus on a page that keeps the navbar, where there is a D-pad.
+/// RequestInitialFocus waits on [initialContentNode], which is never
+/// attached, so focus stays out of the bar while the page loads, and
+/// [landOnContent] puts it on the content once that shows.
+mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
+  final initialContentNode = FocusNode(debugLabel: 'libraryInitialContent');
+
+  /// Holds the page's cards, the first of which takes focus.
+  final keptBodyNode = FocusNode(
+    debugLabel: 'libraryBody',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  bool _landedOnContent = false;
+
+  /// [body], the part of the page under its header, around the cards.
+  Widget keptBody(Widget body) => keepsNavbarInLibraries(context)
+      ? Focus(focusNode: keptBodyNode, child: body)
+      : body;
+
+  bool get landsFocusOnContent =>
+      keepsNavbarInLibraries(context) &&
+      !PlatformDetection.useMobileUi &&
+      !inSettingsPreview(context);
+
+  /// Focuses [target], or else the first control in [keptBodyNode], after
+  /// the next frame. Only the first landing counts, so coming back to the
+  /// page keeps the focus it had.
+  void landOnContent([FocusNode? Function()? target]) {
+    if (_landedOnContent) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _landedOnContent ||
+          !landsFocusOnContent ||
+          !canClaimInitialFocus(context) ||
+          navbarHasFocus) {
+        return;
+      }
+      final node =
+          target?.call() ??
+          keptBodyNode.traversalDescendants
+              .where((node) => node.context?.mounted == true)
+              .firstOrNull;
+      if (node?.context?.mounted != true) return;
+      _landedOnContent = true;
+      node!.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    initialContentNode.dispose();
+    keptBodyNode.dispose();
+    super.dispose();
+  }
+}
+
 /// What every library page built from D-pad stops shares: the stops, the
 /// sections they sit in and the app's chrome around them.
 abstract class LibraryPageState<T extends StatefulWidget> extends State<T> {
