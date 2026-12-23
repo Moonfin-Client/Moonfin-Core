@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import '../../preference/user_preferences.dart';
 import '../../util/platform_detection.dart';
 
 extension NavigationX on BuildContext {
@@ -27,6 +30,28 @@ extension NavigationX on BuildContext {
     }
     router.push(route);
   }
+
+  /// Whether [route], query included, is the page this context is on. The
+  /// same library on another server or with a filter is another page.
+  bool isOnRoute(String route) {
+    final Uri here;
+    try {
+      here = GoRouterState.of(this).uri;
+    } catch (_) {
+      return false;
+    }
+    final there = Uri.parse(route);
+    return here.path == there.path &&
+        mapEquals(here.queryParameters, there.queryParameters);
+  }
+
+  /// Whether opening [route] from the navbar would stack a second copy of
+  /// the library page it's on, which keeps the navbar with the option on.
+  bool reopensKeptPage(String route) =>
+      GetIt.instance<UserPreferences>().get(
+        UserPreferences.keepNavbarInLibraries,
+      ) &&
+      isOnRoute(route);
 }
 
 class Destinations {

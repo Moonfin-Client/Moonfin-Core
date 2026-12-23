@@ -26,7 +26,7 @@ import '../../widgets/top_toolbar.dart';
 /// itself.
 Widget libraryNavigation(
   BuildContext context, {
-  required String activeRoute,
+  required String? activeRoute,
   required Widget child,
   bool showBackButton = true,
   bool pinTopToolbar = false,
@@ -78,9 +78,14 @@ EdgeInsets keptNavbarInsets(BuildContext context) {
   }
 }
 
-/// Whether D-pad focus is in the navbar a page keeps.
-bool get navbarHasFocus =>
-    LeftSidebar.isFocusedNotifier.value || TopToolbar.isFocusedNotifier.value;
+/// Whether D-pad focus is in the navbar a page keeps. Asked of the focus
+/// itself, as the bar's flags can outlast a menu that closed with focus in it.
+bool get navbarHasFocus {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null || !context.mounted) return false;
+  return context.findAncestorWidgetOfExactType<TopToolbar>() != null ||
+      context.findAncestorWidgetOfExactType<LeftSidebar>() != null;
+}
 
 /// Up or Left toward the navbar a page keeps, or null for any other key.
 TraversalDirection? keptNavbarDirection(
@@ -119,7 +124,7 @@ KeyEventResult toKeptNavbar(BuildContext context, KeyEvent event) {
 /// Left that the page leaves goes on into the bar.
 Widget keptNavbarLayer(
   BuildContext context, {
-  required String activeRoute,
+  required String? activeRoute,
   required WidgetBuilder builder,
 }) => Positioned.fill(
   child: libraryNavigation(

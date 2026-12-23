@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_library.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/repositories/user_views_repository.dart';
 import 'package:moonfin/data/services/background_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
@@ -17,6 +19,9 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart'
     hide AppTheme;
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/navigation/app_router.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
+import 'package:moonfin/ui/navigation/focus_route_observer.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/ui/screens/browse/all_genres_screen.dart';
 import 'package:moonfin/ui/screens/browse/favorites_screen.dart';
@@ -27,6 +32,7 @@ import 'package:moonfin/ui/screens/browse/music_browse_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_navbar.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/dock_bar.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/strip_bar.dart';
 import 'package:moonfin/ui/widgets/focus/focusable_toolbar_button.dart';
 import 'package:moonfin/ui/widgets/genre_grid_card.dart';
@@ -35,6 +41,7 @@ import 'package:moonfin/ui/widgets/local_search_field.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
+import 'package:moonfin/util/game_library.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -72,11 +79,13 @@ class _MoviesItemsApi extends Fake implements ItemsApi {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #getItem) {
-      return Future.value(const {
-        'Id': 'lib-1',
-        'Name': 'Movies',
+      final id = invocation.positionalArguments.first as String;
+      final shows = id == 'lib-2';
+      return Future.value({
+        'Id': id,
+        'Name': shows ? 'Shows' : 'Movies',
         'Type': 'CollectionFolder',
-        'CollectionType': 'movies',
+        'CollectionType': shows ? 'tvshows' : 'movies',
       });
     }
     if (invocation.memberName == #getGenres) {
@@ -89,12 +98,15 @@ class _MoviesItemsApi extends Fake implements ItemsApi {
       });
     }
     final start = invocation.namedArguments[#startIndex] as int? ?? 0;
+    final title = invocation.namedArguments[#parentId] == 'lib-2'
+        ? 'Show'
+        : 'Movie';
     Map<String, dynamic> page() => {
       'Items': [
         for (var i = start; i < start + 12 && i < total; i++)
           {
-            'Id': 'movie-$i',
-            'Name': 'Movie $i',
+            'Id': '${title.toLowerCase()}-$i',
+            'Name': '$title $i',
             'Type': 'Movie',
             'ServerId': 'server',
             'ProductionYear': 2000 + i % 20,
@@ -131,6 +143,8 @@ Future<void> _register() async {
   when(() => plugin.pluginAvailable).thenReturn(false);
   when(() => plugin.calendarAvailable).thenReturn(false);
   GetIt.instance
+    ..unregister<GameLibraryRegistry>()
+    ..registerSingleton<GameLibraryRegistry>(_NoGameLibraries())
     ..unregister<PluginSyncService>()
     ..registerSingleton<PluginSyncService>(plugin)
     ..unregister<MediaServerClientFactory>()
@@ -318,6 +332,13 @@ Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
 bool get _navbarFocused =>
     TopToolbar.isFocusedNotifier.value || LeftSidebar.isFocusedNotifier.value;
 
+/// Whether the focused node is in the navbar, asked of the node, as the bar's
+/// flags can outlast a menu that closed with focus in it.
+bool get _focusInNavbar {
+  final context = FocusManager.instance.primaryFocus?.context;
+  return context != null && context.mounted && _inChrome(context as Element);
+}
+
 /// The library as main draws it with the option off, measured there.
 const _offRects = {
   (_Layout.tv, LibraryStyle.classic): (
@@ -406,6 +427,156 @@ final _navbarStyles = <(String, NavbarPosition, Future<void> Function())>[
     ),
 ];
 
+const _moviesLib = AggregatedLibrary(
+  id: 'lib-1',
+  name: 'Movies',
+  collectionType: 'movies',
+  serverId: 'server',
+);
+const _showsLib = AggregatedLibrary(
+  id: 'lib-2',
+  name: 'Shows',
+  collectionType: 'tvshows',
+  serverId: 'server',
+);
+// Another server can number its libraries the same way.
+const _filmsLib = AggregatedLibrary(
+  id: 'lib-1',
+  name: 'Films',
+  collectionType: 'movies',
+  serverId: 'other',
+);
+
+class _NavLibraries extends ChangeNotifier implements UserViewsRepository {
+  @override
+  Future<List<AggregatedLibrary>> getUserViews() async =>
+      const [_moviesLib, _showsLib, _filmsLib];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoGameLibraries extends Fake implements GameLibraryRegistry {
+  @override
+  bool get loaded => false;
+
+  @override
+  Future<void> refresh() async {}
+}
+
+String _routeOf(AggregatedLibrary lib) =>
+    libraryRoute(lib.id, lib.collectionType, lib.name, serverId: lib.serverId);
+
+GoRoute _appRoute(String path) => appRouter.configuration.routes
+    .whereType<GoRoute>()
+    .firstWhere((route) => route.path == path);
+
+/// The app's own browse routes over an empty home, with the three libraries
+/// in the navbar, and [location] pushed as a library tile pushes it.
+Future<GoRouter> _pumpApp(
+  WidgetTester tester,
+  _Layout layout,
+  String location, {
+  bool keep = true,
+  NavbarPosition position = NavbarPosition.top,
+}) async {
+  await _prefs.set(UserPreferences.keepNavbarInLibraries, keep);
+  await _prefs.set(UserPreferences.navbarPosition, position);
+  GetIt.instance
+    ..unregister<UserViewsRepository>()
+    ..registerSingleton<UserViewsRepository>(_NavLibraries());
+  _useLayout(tester, layout);
+  final library = _appRoute(Destinations.libraryBrowse);
+  final router = GoRouter(
+    initialLocation: Destinations.home,
+    observers: [routeLifecycleObserver, FocusRouteObserver()],
+    routes: [
+      GoRoute(
+        path: Destinations.home,
+        builder: (_, _) => const SizedBox.shrink(),
+      ),
+      GoRoute(
+        path: library.path,
+        builder: library.builder,
+        routes: [
+          for (final child in library.routes.whereType<GoRoute>())
+            GoRoute(path: child.path, builder: child.builder),
+        ],
+      ),
+      for (final path in [
+        Destinations.genreBrowse,
+        Destinations.studioBrowse,
+        Destinations.musicBrowse,
+        Destinations.allFavorites,
+        Destinations.allGenres,
+      ])
+        GoRoute(path: path, builder: _appRoute(path).builder),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MaterialApp.router(
+      theme: AppTheme.buildTheme(ThemeRegistry.active),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: layout == _Layout.tv ? tvAppBuilder : null,
+      routerConfig: router,
+    ),
+  );
+  await tester.pump();
+  unawaited(router.push(location));
+  await tester.pump(const Duration(seconds: 2));
+  await settleFocus(tester);
+  return router;
+}
+
+/// The library pages on the stack, the covered ones too.
+int get _libraryPages =>
+    find.byType(LibraryBrowseScreen, skipOffstage: false).evaluate().length;
+
+/// Whether the focused node sits in the widget keyed [key].
+bool _focusIsIn(Key key) {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null || !context.mounted) return false;
+  if (context.widget.key == key) return true;
+  var found = false;
+  context.visitAncestorElements((element) {
+    found = element.widget.key == key;
+    return !found;
+  });
+  return found;
+}
+
+/// Into the navbar, then on with [step] to the button keyed [key], and
+/// selects it.
+Future<void> _selectInNavbar(
+  WidgetTester tester,
+  Key key,
+  LogicalKeyboardKey step,
+) async {
+  if (!_focusInNavbar) {
+    NavigationLayout.focusNavbar();
+    await settleFocus(tester);
+  }
+  final passed = <String?>[];
+  for (var i = 0; i < 12 && !_focusIsIn(key); i++) {
+    passed.add(_focusLabel);
+    await _press(tester, step);
+  }
+  expect(_focusIsIn(key), isTrue, reason: 'no way to $key past $passed');
+  await _press(tester, LogicalKeyboardKey.select);
+  await tester.pump(const Duration(seconds: 2));
+  await settleFocus(tester);
+}
+
+/// The page holds the D-pad, out of the navbar.
+void _expectFocusOnPage() {
+  final focused = FocusManager.instance.primaryFocus;
+  expect(focused, isNotNull);
+  expect(focused, isNot(isA<FocusScopeNode>()));
+  expect(_focusInNavbar, isFalse);
+}
+
 /// The overflows each page shows under the test font with the option off,
 /// as main does: card text a pixel over its box, and headers whose title the
 /// test font draws wider than a real font would.
@@ -456,6 +627,160 @@ Future<Set<String>> _allowingMainOverflows(
   }
   return seen;
 }
+
+/// Each way the navbar opens a library: what it needs set first, the layout
+/// and bar it shows in, and how it picks a library.
+final _libraryPickers =
+    <
+      (
+        String,
+        Future<void> Function(),
+        _Layout,
+        NavbarPosition,
+        Future<void> Function(WidgetTester, AggregatedLibrary),
+      )
+    >[
+      (
+        'a toolbar button',
+        () => _prefs.set(UserPreferences.showLibrariesIndividually, true),
+        _Layout.tv,
+        NavbarPosition.top,
+        (tester, lib) => _selectInNavbar(
+          tester,
+          ObjectKey(lib),
+          LogicalKeyboardKey.arrowRight,
+        ),
+      ),
+      (
+        'the toolbar menu',
+        () => _prefs.set(UserPreferences.showLibrariesIndividually, false),
+        _Layout.desktop,
+        NavbarPosition.top,
+        (tester, lib) async {
+          await tester.tap(find.byKey(const ValueKey('toolbar_libraries')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(lib.name).last);
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+        },
+      ),
+      (
+        'the TV toolbar menu',
+        () => _prefs.set(UserPreferences.showLibrariesIndividually, false),
+        _Layout.tv,
+        NavbarPosition.top,
+        (tester, lib) async {
+          await _selectInNavbar(
+            tester,
+            const ValueKey('toolbar_libraries_inline_tv'),
+            LogicalKeyboardKey.arrowRight,
+          );
+          for (var i = 0; i < 6 && !_focusedText(lib.name); i++) {
+            await _press(tester, LogicalKeyboardKey.arrowRight);
+          }
+          expect(_focusedText(lib.name), isTrue);
+          await _press(tester, LogicalKeyboardKey.select);
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+        },
+      ),
+      (
+        'an Atlas panel',
+        () async {
+          await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+          await _prefs.set(
+            UserPreferences.topNavbarStyle,
+            TopNavbarStyle.atlas,
+          );
+        },
+        _Layout.tv,
+        NavbarPosition.top,
+        (tester, lib) async {
+          if (!_focusInNavbar) {
+            NavigationLayout.focusNavbar();
+            await settleFocus(tester);
+          }
+          for (var i = 0; i < 12 && !_focusIsIn(ObjectKey(lib)); i++) {
+            await _press(tester, LogicalKeyboardKey.arrowRight);
+          }
+          // Down opens the panel on its first link, Browse All.
+          await _press(tester, LogicalKeyboardKey.arrowDown);
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(_focusedText('Browse All'), isTrue);
+          await _press(tester, LogicalKeyboardKey.select);
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+        },
+      ),
+      (
+        'the sidebar',
+        () => _prefs.set(UserPreferences.showLibrariesIndividually, true),
+        _Layout.tv,
+        NavbarPosition.left,
+        (tester, lib) => _selectInNavbar(
+          tester,
+          ObjectKey(lib),
+          LogicalKeyboardKey.arrowDown,
+        ),
+      ),
+      for (final style in [SidebarStyle.reel, SidebarStyle.mosaic])
+        (
+          'the ${style.name} sidebar',
+          () => _prefs.set(UserPreferences.sidebarStyle, style),
+          // Desktop hands focus back only on a desktop platform.
+          _Layout.tv,
+          NavbarPosition.left,
+          (tester, lib) async {
+            NavigationLayout.focusNavbar();
+            await tester.pumpAndSettle();
+            final entry = find
+                .descendant(
+                  of: find.byType(LeftSidebar),
+                  matching: find.text(lib.name),
+                )
+                .hitTestable();
+            // A reel turns to an entry first, and opens it on a second tap.
+            for (var i = 0; i < 2 && entry.evaluate().isNotEmpty; i++) {
+              await tester.tap(entry.last);
+              await tester.pumpAndSettle();
+            }
+            await tester.pump(const Duration(seconds: 2));
+            await settleFocus(tester);
+          },
+        ),
+      (
+        'the bottom navbar',
+        () async {},
+        _Layout.phone,
+        NavbarPosition.bottom,
+        (tester, lib) async {
+          await tester.tap(
+            find.descendant(
+              of: find.byType(BottomNavbar),
+              matching: find.text('Libraries'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(lib.name).last);
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+        },
+      ),
+    ];
+
+/// Whether the focused node shows [text].
+bool _focusedText(String text) {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null || !context.mounted) return false;
+  return find
+      .descendant(
+        of: find.byElementPredicate((e) => identical(e, context)),
+        matching: find.text(text),
+      )
+      .evaluate()
+      .isNotEmpty;
+}
+
 
 void main() {
   setUp(_register);
@@ -1094,4 +1419,191 @@ void main() {
       expect(TopToolbar.isFocusedNotifier.value, isTrue);
     });
   });
+
+  group('moving between pages through the navbar', () {
+    for (final (name, setUpBar, layout, position, pick) in _libraryPickers) {
+      testWidgets('$name leaves the open library as it is, and opens another '
+          'one or the same one on another server', (tester) async {
+        await setUpBar();
+        await _pumpApp(
+          tester,
+          layout,
+          _routeOf(_moviesLib),
+          position: position,
+        );
+        expect(_libraryPages, 1);
+
+        final shows = find.text('Shows').evaluate().length;
+        await pick(tester, _moviesLib);
+        expect(_libraryPages, 1, reason: 'the open library went on again');
+        expect(find.text('Browse All'), findsNothing);
+        expect(
+          find.text('Shows').evaluate().length,
+          shows,
+          reason: 'a menu stayed open',
+        );
+        if (layout != _Layout.phone) _expectFocusOnPage();
+
+        await pick(tester, _showsLib);
+        expect(_libraryPages, 2);
+        expect(find.text('Show 0'), findsWidgets);
+
+        await pick(tester, _filmsLib);
+        expect(_libraryPages, 3);
+      });
+    }
+
+    for (final (name, setUpBar, layout, position, pick) in _libraryPickers) {
+      if (layout == _Layout.phone) continue;
+      testWidgets('another library from $name lands on its first card, and '
+          'Back comes back to the card left or the bar', (tester) async {
+        await setUpBar();
+        await _pumpApp(
+          tester,
+          layout,
+          _routeOf(_moviesLib),
+          position: position,
+        );
+        expect(_focusLabel, 'grid_item:0');
+        await _press(tester, LogicalKeyboardKey.arrowRight);
+        expect(_focusLabel, 'grid_item:1');
+
+        await pick(tester, _showsLib);
+        expect(find.text('Show 0'), findsWidgets);
+        expect(_focusInNavbar, isFalse);
+        expect(_focusLabel, 'grid_item:0');
+
+        await tester.binding.handlePopRoute();
+        await tester.pump(const Duration(seconds: 1));
+        await settleFocus(tester);
+        expect(_libraryPages, 1);
+        expect(find.text('Movie 0'), findsWidgets);
+        if (_focusInNavbar) {
+          // Back in the bar it was left from, as on Home, and on to the page.
+          await _press(
+            tester,
+            position == NavbarPosition.top
+                ? LogicalKeyboardKey.arrowDown
+                : LogicalKeyboardKey.arrowRight,
+          );
+          expect(_focusLabel, startsWith('grid_item'));
+        } else {
+          expect(_focusLabel, 'grid_item:1');
+        }
+      });
+    }
+
+    // Favorites has a tab of its own on the bar, and Genres sits in the hub.
+    for (final (route, tile, screen) in [
+      (Destinations.allGenres, 'Genres', AllGenresScreen),
+    ]) {
+      testWidgets('$tile in the bottom navbar hub leaves its open page as it '
+          'is', (tester) async {
+        await _allowingMainOverflows('all genres', _Layout.phone, () async {
+          await _pumpApp(
+            tester,
+            _Layout.phone,
+            route,
+            position: NavbarPosition.bottom,
+          );
+          expect(find.byType(screen, skipOffstage: false), findsOneWidget);
+          await tester.tap(
+            find.descendant(
+              of: find.byType(BottomNavbar),
+              matching: find.text('You'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(tile).last);
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+          expect(find.byType(screen, skipOffstage: false), findsOneWidget);
+        });
+      });
+    }
+
+    for (final keep in [false, true]) {
+      testWidgets('on a page that always has the navbar, the open library '
+          'opens again ${keep ? 'no more' : 'as on main'} with the option '
+          '${keep ? 'on' : 'off'}', (tester) async {
+        await _prefs.set(UserPreferences.keepNavbarInLibraries, keep);
+        await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+        GetIt.instance
+          ..unregister<UserViewsRepository>()
+          ..registerSingleton<UserViewsRepository>(_NavLibraries());
+        _useLayout(tester, _Layout.desktop);
+        // Like the music, book and folder pages, whose navbar the option
+        // doesn't add.
+        final router = GoRouter(
+          initialLocation: _routeOf(_moviesLib),
+          routes: [
+            GoRoute(
+              path: Destinations.libraryBrowse,
+              builder: (_, state) => Scaffold(
+                body: NavigationLayout(
+                  activeRoute: state.uri.path,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ObjectKey(_moviesLib)));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(NavigationLayout, skipOffstage: false),
+          keep ? findsOneWidget : findsNWidgets(2),
+        );
+      });
+    }
+
+    for (final route in [
+      '/genre/Action?genreId=genre-1&includeType=Movie',
+      '/studio/Pixar',
+    ]) {
+      testWidgets('$route, in no library, marks no library in the navbar', (
+        tester,
+      ) async {
+        await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+        await _pumpApp(
+          tester,
+          _Layout.phone,
+          route,
+          position: NavbarPosition.bottom,
+        );
+        expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+        expect(
+          tester.widget<DockBarView>(find.byType(DockBarView)).activeIndex,
+          isNull,
+        );
+      });
+    }
+
+    testWidgets('a filtered library is another page than the library', (
+      tester,
+    ) async {
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      await _pumpApp(
+        tester,
+        _Layout.tv,
+        Destinations.library('lib-1', favorites: true, serverId: 'server'),
+      );
+      await _selectInNavbar(
+        tester,
+        const ObjectKey(_moviesLib),
+        LogicalKeyboardKey.arrowRight,
+      );
+      expect(_libraryPages, 2);
+    });
+  });
+
 }

@@ -45,6 +45,7 @@ import 'seerr_icons.dart';
 import 'server_messages_dialog.dart';
 import 'server_messages_nav_slot.dart';
 import 'unread_badge.dart';
+import 'focus/can_claim_initial_focus.dart';
 import 'shuffle_overlay.dart';
 import 'user_menu_dialog.dart';
 
@@ -478,16 +479,20 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   void _openLibrary(AggregatedLibrary lib) {
+    final route = libraryRoute(
+      lib.id,
+      lib.collectionType,
+      lib.name,
+      serverId: lib.serverId,
+    );
+    // The library page already open goes on as it is.
+    if (context.reopensKeptPage(route)) {
+      _exitSidebarToContent();
+      return;
+    }
     _onNavigate();
     _markNavigationAwayFromSidebar();
-    context.navigateTopLevel(
-      libraryRoute(
-        lib.id,
-        lib.collectionType,
-        lib.name,
-        serverId: lib.serverId,
-      ),
-    );
+    context.navigateTopLevel(route);
   }
 
   void _markNavigationAwayFromSidebar() {
@@ -587,6 +592,11 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _awaitingPopFocusRestore = false;
     final primary = FocusManager.instance.primaryFocus;
     if (primary == null || _sidebarFocus.hasFocus) return;
+    // A page opened over a kept library page isn't where focus comes back to.
+    if (_prefs.get(UserPreferences.keepNavbarInLibraries) &&
+        !canClaimInitialFocus(context)) {
+      return;
+    }
     _previousFocus = primary;
   }
 

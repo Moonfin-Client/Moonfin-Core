@@ -35,6 +35,7 @@ import '../navigation/route_lifecycle_observer.dart';
 import 'downloads_nav_slot.dart';
 import 'friends_nav_slot.dart';
 import 'expandable_icon_button.dart';
+import 'focus/can_claim_initial_focus.dart';
 import 'marquee_text.dart';
 import 'nav_styles/atlas_panel.dart';
 import 'nav_styles/nav_back_guard.dart';
@@ -425,6 +426,8 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         _isDescendantOf(primary, _atlasPanelScope)) {
       return;
     }
+    // A page opened over a kept library page isn't where focus comes back to.
+    if (_keepsNavbarInLibraries && !canClaimInitialFocus(context)) return;
     _previousFocus = primary;
   }
 
@@ -649,6 +652,9 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   bool _isActive(String route) => widget.activeRoute == route;
 
+  bool get _keepsNavbarInLibraries =>
+      _prefs.get(UserPreferences.keepNavbarInLibraries);
+
   /// Phones keep the avatar on home only, so other routes leave the back
   /// arrow on its own.
   bool get _showAvatar =>
@@ -720,6 +726,12 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   void _openFromAtlas(String route, {required bool topLevel}) {
     _closeAtlas();
+    if (_stayOnPage(route)) return;
+    // The link goes with the panel, so Back to a kept library page would
+    // find nothing to focus. The page holds it meanwhile instead.
+    if (_keepsNavbarInLibraries && !PlatformDetection.useMobileUi) {
+      _restoreFocusBelowToolbar();
+    }
     if (topLevel) {
       context.navigateTopLevel(route);
     } else {
@@ -1839,14 +1851,23 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   }
 
   void _openLibrary(AggregatedLibrary lib) {
-    context.navigateTopLevel(
-      libraryRoute(
-        lib.id,
-        lib.collectionType,
-        lib.name,
-        serverId: lib.serverId,
-      ),
+    final route = libraryRoute(
+      lib.id,
+      lib.collectionType,
+      lib.name,
+      serverId: lib.serverId,
     );
+    if (_stayOnPage(route)) return;
+    context.navigateTopLevel(route);
+  }
+
+  /// Hands focus back to the page instead of opening [route] when that's the
+  /// library page already open, and says whether it did.
+  bool _stayOnPage(String route) {
+    if (!context.reopensKeptPage(route)) return false;
+    _closeAtlas();
+    if (!PlatformDetection.useMobileUi) _restoreFocusBelowToolbar();
+    return true;
   }
 
   Widget _buildLibrariesButton({

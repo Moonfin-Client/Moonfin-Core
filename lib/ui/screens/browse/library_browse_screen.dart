@@ -1047,7 +1047,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             Positioned.fill(child: _browseBackdrop(context)),
             keptNavbarLayer(
               context,
-              activeRoute: '/library/${widget.libraryId}',
+              // Genre and studio results outside a library mark none.
+              activeRoute: widget.libraryId.isEmpty
+                  ? null
+                  : '/library/${widget.libraryId}',
               builder: (context) {
                 _setNavbarBottom(BottomNavInsetScope.maybeOf(context) ?? 0);
                 return _withQuickReturn(
