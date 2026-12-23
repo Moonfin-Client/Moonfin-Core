@@ -1568,6 +1568,17 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        // It marks the same library id on another server too.
+        for (final lib in [_moviesLib, _filmsLib]) {
+          final button = tester.widget<ExpandableIconButton>(
+            find.descendant(
+              of: find.byKey(ObjectKey(lib)),
+              matching: find.byType(ExpandableIconButton),
+              matchRoot: true,
+            ),
+          );
+          expect(button.selected, isTrue, reason: lib.name);
+        }
         await tester.tap(find.byKey(const ObjectKey(_moviesLib)));
         await tester.pumpAndSettle();
         expect(

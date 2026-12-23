@@ -46,9 +46,11 @@ extension NavigationX on BuildContext {
         mapEquals(_onServer(here), _onServer(there));
   }
 
-  /// Whether this context's page is on the server [serverId], which a page
-  /// that names none counts as.
+  /// Whether a library page that keeps the navbar is on the server
+  /// [serverId], which a page that names none counts as. Any other page does
+  /// too, so its navbar marks libraries by their id alone.
   bool isOnServer(String serverId) {
+    if (!NavigationLayout.isKeptByLibrary(this)) return true;
     try {
       final here = GoRouterState.of(this).uri.queryParameters['serverId'];
       return here == null || here.isEmpty || here == serverId;
