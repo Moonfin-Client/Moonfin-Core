@@ -25,7 +25,9 @@ import 'package:moonfin/ui/screens/browse/library_genres_screen.dart';
 import 'package:moonfin/ui/screens/browse/library_header_styles.dart';
 import 'package:moonfin/ui/screens/browse/music_browse_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_navbar.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/strip_bar.dart';
 import 'package:moonfin/ui/widgets/focus/focusable_toolbar_button.dart';
 import 'package:moonfin/ui/widgets/genre_grid_card.dart';
 import 'package:moonfin/ui/widgets/left_sidebar.dart';
@@ -209,8 +211,40 @@ Future<void> _pumpLibrary(
 }
 
 /// Where the navbar draws. A sidebar that opens as a drawer rests as a menu
-/// button.
+/// button, and Reel and Mosaic as a rail, or a menu button on a phone, in a
+/// widget that can fill the screen.
 Rect _navbarRect(WidgetTester tester, NavbarPosition position) {
+  final rest = find.descendant(
+    of: find.byType(LeftSidebar),
+    matching: find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.label == 'Open menu',
+    ),
+  );
+  if (position == NavbarPosition.left && rest.evaluate().isNotEmpty) {
+    final button = tester.getRect(rest.first);
+    return PlatformDetection.useMobileUi
+        ? button
+        : Rect.fromLTRB(
+            0,
+            0,
+            button.right,
+            tester.getRect(find.byType(LeftSidebar)).bottom,
+          );
+  }
+  // Strip fades the page out above its bar.
+  final strip = find.descendant(
+    of: find.byType(StripBarView),
+    matching: find.byType(BottomNavTabCell),
+  );
+  if (position == NavbarPosition.bottom && strip.evaluate().isNotEmpty) {
+    final bar = tester.getRect(find.byType(BottomNavbar));
+    return Rect.fromLTRB(
+      bar.left,
+      tester.getRect(strip.first).top,
+      bar.right,
+      bar.bottom,
+    );
+  }
   final menu = find.descendant(
     of: find.byType(LeftSidebar),
     matching: find.byIcon(Icons.menu),
@@ -350,6 +384,28 @@ List<NavbarPosition> _positionsOn(_Layout layout) => [
   if (layout == _Layout.phone) NavbarPosition.bottom,
 ];
 
+/// Every way each navbar can be drawn.
+final _navbarStyles = <(String, NavbarPosition, Future<void> Function())>[
+  for (final style in TopNavbarStyle.values)
+    (
+      '${style.name} top',
+      NavbarPosition.top,
+      () => _prefs.set(UserPreferences.topNavbarStyle, style),
+    ),
+  for (final style in SidebarStyle.values)
+    (
+      '${style.name} left',
+      NavbarPosition.left,
+      () => _prefs.set(UserPreferences.sidebarStyle, style),
+    ),
+  for (final style in BottomNavbarStyle.values)
+    (
+      '${style.name} bottom',
+      NavbarPosition.bottom,
+      () => _prefs.set(UserPreferences.bottomNavbarStyle, style),
+    ),
+];
+
 void main() {
   setUp(_register);
   tearDown(tearDownBottomNav);
@@ -422,13 +478,16 @@ void main() {
       }
     }
 
-    for (final style in LibraryStyle.values) {
-      testWidgets('the desktop rail leaves the ${style.name} page clear', (
-        tester,
-      ) async {
+    for (final (style, sidebar) in [
+      for (final style in LibraryStyle.values)
+        for (final sidebar in SidebarStyle.values) (style, sidebar),
+    ]) {
+      testWidgets('the ${sidebar.name} desktop rail leaves the ${style.name} '
+          'page clear', (tester) async {
         // The sidebar is a rail only on a real desktop.
         debugDefaultTargetPlatformOverride = TargetPlatform.windows;
         try {
+          await _prefs.set(UserPreferences.sidebarStyle, sidebar);
           await _pumpLibrary(
             tester,
             _Layout.desktop,
@@ -451,19 +510,25 @@ void main() {
       });
     }
 
-    for (final style in [SidebarStyle.reel, SidebarStyle.mosaic]) {
-      testWidgets('the ${style.name} rail on TV leaves the page clear', (
-        tester,
-      ) async {
-        await _prefs.set(UserPreferences.sidebarStyle, style);
-        await _pumpLibrary(
-          tester,
-          _Layout.tv,
-          style: LibraryStyle.docked,
-          position: NavbarPosition.left,
-        );
-        _expectClearOfNavbar(tester, NavbarPosition.left);
-      });
+    for (final layout in _Layout.values) {
+      for (final (name, position, pick) in _navbarStyles) {
+        if (!_positionsOn(layout).contains(position)) continue;
+        testWidgets('the $name navbar on ${layout.name} leaves every library '
+            'style clear', (tester) async {
+          await pick();
+          for (final style in LibraryStyle.values) {
+            await _pumpLibrary(
+              tester,
+              layout,
+              style: style,
+              position: position,
+            );
+            _expectClearOfNavbar(tester, position);
+            expect(tester.takeException(), isNull, reason: style.name);
+            await tester.pumpWidget(const SizedBox());
+          }
+        });
+      }
     }
 
     testWidgets('the last row and the Docked bar clear the bottom navbar', (
@@ -645,6 +710,33 @@ void main() {
           expect(problems, isEmpty, reason: problems.join('\n'));
         });
       }
+    }
+
+    for (final (name, position, pick) in _navbarStyles) {
+      if (position == NavbarPosition.bottom) continue;
+      testWidgets('the $name navbar takes the D-pad and gives it back', (
+        tester,
+      ) async {
+        await pick();
+        await _pumpLibrary(tester, _Layout.tv, position: position);
+        final top = position == NavbarPosition.top;
+        final into = top
+            ? LogicalKeyboardKey.arrowUp
+            : LogicalKeyboardKey.arrowLeft;
+        for (var i = 0; i < 6 && !_navbarFocused; i++) {
+          await _press(tester, into);
+        }
+        expect(_navbarFocused, isTrue);
+        await _press(
+          tester,
+          top ? LogicalKeyboardKey.arrowDown : LogicalKeyboardKey.arrowRight,
+        );
+        expect(_navbarFocused, isFalse);
+        expect(
+          FocusManager.instance.primaryFocus,
+          isNot(isA<FocusScopeNode>()),
+        );
+      });
     }
 
     testWidgets('the first control in the header takes over from Home', (
