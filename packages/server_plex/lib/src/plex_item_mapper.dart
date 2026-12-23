@@ -412,8 +412,21 @@ Map<String, dynamic> _mediaSource(
     'Path': ?part?['file'],
     // The part's own address, which serves the original file.
     'DirectStreamUrl': ?part?['key'],
+    'DefaultAudioStreamIndex': ?_selectedAudioIndex(part),
     'MediaStreams': _streams(part),
   };
+}
+
+/// The audio track Plex plays for this viewer.
+Object? _selectedAudioIndex(Map? part) {
+  for (final stream in part?['Stream'] as List? ?? const []) {
+    if (stream is Map &&
+        stream['streamType'] == 2 &&
+        stream['selected'] == true) {
+      return stream['index'] ?? stream['id'];
+    }
+  }
+  return null;
 }
 
 /// Closed captions ride inside the video stream and share its index, so

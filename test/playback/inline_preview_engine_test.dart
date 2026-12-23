@@ -15,19 +15,47 @@ void main() {
       );
     });
 
-    test('starts three minutes in without one, or when it is ignored', () {
+    test('starts three minutes in without one', () {
       const runtime = Duration(minutes: 120);
       const threeMinutes = Duration(minutes: 3);
       expect(previewClipStart(resume: null, runtime: runtime), threeMinutes);
+      expect(previewClipStart(resume: null, runtime: null), threeMinutes);
+    });
+
+    test('shows subtitles only for audio in no known language', () {
+      bool shows(String? audio, List<String> known) =>
+          previewShowsSubtitles(audioLanguage: audio, knownLanguages: known);
+      expect(shows('jpn', ['eng', '']), isTrue);
+      expect(shows('eng', ['en', '']), isFalse);
+      expect(shows('ger', ['eng', 'deu']), isFalse);
+      expect(shows('und', ['eng']), isFalse);
+      expect(shows(null, ['eng']), isFalse);
+      expect(shows('jpn', ['']), isFalse);
+    });
+
+    test('stays inside the first file of a split movie', () {
+      const twoMinutes = Duration(minutes: 2);
+      expect(
+        previewClipStart(
+          resume: const Duration(seconds: 45),
+          runtime: twoMinutes,
+        ),
+        const Duration(seconds: 45),
+      );
       expect(
         previewClipStart(
           resume: const Duration(minutes: 70),
-          runtime: runtime,
-          ignoreResume: true,
+          runtime: twoMinutes,
         ),
-        threeMinutes,
+        Duration.zero,
       );
-      expect(previewClipStart(resume: null, runtime: null), threeMinutes);
+      expect(
+        previewClipStart(
+          resume: const Duration(minutes: 70),
+          runtime: const Duration(minutes: 60),
+        ),
+        const Duration(minutes: 3),
+      );
     });
 
     test('plays a short title from the top', () {

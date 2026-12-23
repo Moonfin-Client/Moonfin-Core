@@ -9,22 +9,45 @@ class PlexMediaStreamResolver implements MediaStreamResolver {
   /// Home previews need a small, broadly compatible stream, not the main
   /// player's full-quality playback profile. Keep stream selection unchanged
   /// so browsing a title does not alter the viewer's audio/subtitle choices.
-  Future<StreamResolutionResult> resolveHomePreview(dynamic mediaItem) =>
+  /// [showSubtitles] draws the subtitle they've selected, if there is one.
+  Future<StreamResolutionResult> resolveHomePreview(
+    dynamic mediaItem, {
+    bool showSubtitles = false,
+  }) =>
       resolve(
         mediaItem,
-        deviceProfile: const {
+        deviceProfile: {
           'PlexTranscodingProfile': {
             'Protocol': 'hls',
             'Container': 'mpegts',
             'VideoCodec': 'h264',
             'AudioCodec': 'aac',
             'MaxAudioChannels': 2,
+            'BurnSubtitles': showSubtitles,
           },
         },
         maxStreamingBitrate: 4000000,
         enableDirectPlay: false,
         enableDirectStream: false,
       );
+
+  /// Ends a home preview's transcode, then the session Plex keeps for it.
+  /// Without the second step Plex counts it against the server's transcode and
+  /// bandwidth limits until it times out minutes later.
+  Future<void> stopHomePreview(String playSessionId) async {
+    try {
+      await _client.playbackApi.stopActiveEncodings(
+        deviceId: _client.deviceInfo.id,
+        playSessionId: playSessionId,
+      );
+    } catch (_) {
+      // Plex answers 404 for a transcode that never started, and the session
+      // is held all the same.
+    }
+    await _client.playbackApi.reportPlaybackStopped({
+      'PlaySessionId': playSessionId,
+    });
+  }
 
   @override
   Future<StreamResolutionResult> resolve(

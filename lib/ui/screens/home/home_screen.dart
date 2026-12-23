@@ -1977,15 +1977,20 @@ class HomeRowListState extends State<HomeRowList>
       (after ?? Future<void>.value())
           .timeout(_previewOpenTimeout)
           .then<void>((_) {}, onError: (_) {})
-          .then(
-            (_) => client.playbackApi.stopActiveEncodings(
-              deviceId: client.deviceInfo.id,
-              playSessionId: playSessionId,
-            ),
-          )
+          .then((_) => _endPreviewSession(client, playSessionId))
           .catchError((_) {}),
     );
   }
+
+  Future<void> _endPreviewSession(
+    MediaServerClient client,
+    String playSessionId,
+  ) => client.serverType == ServerType.plex
+      ? PlexMediaStreamResolver(client).stopHomePreview(playSessionId)
+      : client.playbackApi.stopActiveEncodings(
+          deviceId: client.deviceInfo.id,
+          playSessionId: playSessionId,
+        );
 
   void _disposeSharedPreview() {
     _finishSharedPreview(releaseResources: true, updateUi: false);
@@ -2044,12 +2049,10 @@ class HomeRowListState extends State<HomeRowList>
         if (client != null && client.serverType == ServerType.plex &&
             source?.encodingSessionId != null) {
           unawaited(
-            client.playbackApi
-                .stopActiveEncodings(
-                  deviceId: client.deviceInfo.id,
-                  playSessionId: source!.encodingSessionId,
-                )
-                .catchError((_) {}),
+            _endPreviewSession(
+              client,
+              source!.encodingSessionId!,
+            ).catchError((_) {}),
           );
         }
         return;
@@ -2338,13 +2341,17 @@ class HomeRowListState extends State<HomeRowList>
   ) async {
     final target = await _resolvePreviewTargetItem(client, item);
     if (target == null) return null;
+    // Plex gives a movie split over several files one runtime and one resume
+    // point, and the preview only plays the first file.
+    final firstFileTicks =
+        client.serverType == ServerType.plex && target.partCount > 1
+        ? (target.mediaSources.firstOrNull?['RunTimeTicks'] as int?)
+        : null;
     final seekPosition = previewClipStart(
       resume: _playbackPositionFromRaw(target),
-      runtime: target.runtime,
-      // Plex keeps one resume point for a movie split over several files, and
-      // the preview only plays the first of them.
-      ignoreResume:
-          client.serverType == ServerType.plex && target.partCount > 1,
+      runtime: firstFileTicks == null
+          ? target.runtime
+          : Duration(microseconds: firstFileTicks ~/ 10),
     );
     final protocol = target.mediaSources.firstOrNull?['Protocol'];
     if (client.serverType == ServerType.plex) {
@@ -2427,7 +2434,7 @@ class HomeRowListState extends State<HomeRowList>
     required bool trailer,
   }) async {
     final resolution = await PlexMediaStreamResolver(client)
-        .resolveHomePreview(item);
+        .resolveHomePreview(item, showSubtitles: _previewShowsSubtitles(item));
     return (
       url: resolution.streamUrl,
       encodingSessionId: resolution.playSessionId,
@@ -2436,6 +2443,26 @@ class HomeRowListState extends State<HomeRowList>
       trailer: trailer,
       audioLanguage: null,
       label: 'Plex ${trailer ? 'trailer' : 'clip'} ${item.id}',
+    );
+  }
+
+  bool _previewShowsSubtitles(AggregatedItem item) {
+    final audioIndex =
+        item.mediaSources.firstOrNull?['DefaultAudioStreamIndex'];
+    final audio = item.mediaStreams
+        .where((s) => s['Type'] == 'Audio' && s['Index'] == audioIndex)
+        .firstOrNull;
+    final preferred = widget.prefs
+        .get(UserPreferences.defaultAudioLanguage)
+        .trim();
+    return previewShowsSubtitles(
+      audioLanguage: audio?['Language'] as String?,
+      knownLanguages: [
+        preferred.isEmpty || preferred == 'auto'
+            ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
+            : preferred,
+        widget.prefs.get(UserPreferences.fallbackAudioLanguage),
+      ],
     );
   }
 

@@ -49,7 +49,9 @@ String? _plexLimitation(Map condition) {
 
 /// The Plex-only video conversion a device profile asks for under
 /// `PlexTranscodingProfile`, which other servers ignore. Its `Protocol` is
-/// Plex's (hls or dash), and `MaxAudioChannels` caps its audio codecs.
+/// Plex's (hls or dash), and `MaxAudioChannels` caps its audio codecs. With
+/// `BurnSubtitles` false the viewer's subtitle is left out of the video, and
+/// their choice of it on the server stays as it is.
 Map? plexTranscodingProfile(Map<String, dynamic>? profile) =>
     profile?['PlexTranscodingProfile'] as Map?;
 
@@ -326,12 +328,13 @@ class PlexPlaybackApi implements PlaybackApi {
     // transcode asks for it. Plex can't decode a track it lists as codec none
     // (WebVTT), and burning one kills its transcoder, so a transcode leaves
     // it out. A sidecar file reaches the player on its own.
+    final profile = request['DeviceProfile'] as Map<String, dynamic>?;
     final burnSubtitle =
         subtitle != null &&
         subtitle['key'] == null &&
-        subtitle['codec'] != 'none';
+        subtitle['codec'] != 'none' &&
+        plexTranscodingProfile(profile)?['BurnSubtitles'] != false;
     final directStream = request['EnableDirectStream'] == false ? '0' : '1';
-    final profile = request['DeviceProfile'] as Map<String, dynamic>?;
     // A track stays on HLS, since the profile's own conversion is a video one.
     final protocol = item['type'] == 'track'
         ? 'hls'
@@ -388,7 +391,11 @@ class PlexPlaybackApi implements PlaybackApi {
     // a session's first answer and a burn would rule out direct play. It's
     // also the one whose reason counts, since the start always turns direct
     // play off.
-    final (:directPlay, :why) = await decide(params);
+    //
+    // Each decision holds a transcoder slot and bandwidth on the server until
+    // it times out. With direct play already off there's none to rule out, so
+    // the start's own decision is enough.
+    final startOnly = params['directPlay'] == '0';
     final start = {
       ...params,
       'directPlay': '0',
@@ -396,8 +403,9 @@ class PlexPlaybackApi implements PlaybackApi {
       'session': session,
       'X-Plex-Session-Identifier': session,
     };
+    final (:directPlay, :why) = await decide(startOnly ? start : params);
     // Plex can refuse a start whose session has no decision of its own.
-    if (!directPlay) await decide(start);
+    if (!directPlay && !startOnly) await decide(start);
 
     final source =
         (target == null
@@ -465,6 +473,19 @@ class PlexPlaybackApi implements PlaybackApi {
         },
       );
     }
+    // A home preview names only its session. That frees the transcoder slot
+    // and bandwidth Plex holds for it, and with no title or position the
+    // resume point stays as it was.
+    if (state == 'stopped' && info['ItemId'] == null) {
+      _spans.remove(session);
+      return _dio.get<dynamic>(
+        '/:/timeline',
+        queryParameters: {
+          'state': state,
+          'X-Plex-Session-Identifier': ?session,
+        },
+      );
+    }
     // A free channel has nothing on the server to report to.
     if (plexChannelOf('${info['ItemId']}') != null) return Future.value();
     final span = state == 'stopped' ? _spans.remove(session) : _spans[session];
@@ -526,9 +547,6 @@ class PlexPlaybackApi implements PlaybackApi {
     String? playSessionId,
   }) async {
     if (playSessionId == null) return;
-    // A home preview never reports a stop, so its span goes here. Main
-    // playback has read its own by now, since its stop report goes first.
-    _spans.remove(playSessionId);
     // This ends a track's transcode too.
     await _dio.get<dynamic>(
       '/video/:/transcode/universal/stop',

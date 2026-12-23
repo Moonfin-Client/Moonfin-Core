@@ -316,27 +316,19 @@ void main() {
       final put = _request(server, '/library/parts/3720');
       expect(put.method, 'PUT');
       expect(put.queryParameters, {'subtitleStreamID': 8882, 'allParts': 1});
-      final decisions = server.requests
-          .where((r) => r.uri.path == '/video/:/transcode/universal/decision')
-          .toList();
-      expect(decisions, hasLength(2));
-      expect(decisions.first.uri.queryParameters['subtitles'], 'none');
-      expect(decisions.first.uri.queryParameters['directPlay'], '0');
-      expect(decisions.first.uri.queryParameters['directStream'], '0');
-      expect(
-        decisions.first.uri.queryParameters.containsKey('session'),
-        isFalse,
+      final decision = server.requests.singleWhere(
+        (r) => r.uri.path == '/video/:/transcode/universal/decision',
       );
+      expect(decision.uri.queryParameters['directPlay'], '0');
+      expect(decision.uri.queryParameters['directStream'], '0');
       final source = (info['MediaSources'] as List).single as Map;
       expect(source['SupportsDirectPlay'], isFalse);
-      expect(source['TranscodeReasons'], [
-        'No direct play video profile exists.',
-      ]);
+      expect(source['TranscodeReasons'], ['Direct play is disabled.']);
       final url = Uri.parse(source['TranscodingUrl'] as String);
       expect(url.path, '/video/:/transcode/universal/start.m3u8');
       expect(url.queryParameters['session'], info['PlaySessionId']);
       expect(url.queryParameters['subtitles'], 'burn');
-      expect(decisions.last.uri.queryParameters, url.queryParameters);
+      expect(decision.uri.queryParameters, url.queryParameters);
       expect(source['DefaultSubtitleStreamIndex'], 2);
       final burned = (source['MediaStreams'] as List).firstWhere(
         (s) => s['Index'] == 2,
@@ -445,6 +437,77 @@ void main() {
     final url = Uri.parse(source['TranscodingUrl'] as String);
     expect(url.path, '/music/:/transcode/universal/start.m3u8');
     expect(url.queryParameters['protocol'], 'hls');
+  });
+
+  test('a home preview shows or leaves out the selected subtitle without changing it', () async {
+    final server = _FakeServer(
+      (options) => options.uri.path == '/library/metadata/1715'
+          ? {
+              'MediaContainer': {
+                'Metadata': [
+                  {
+                    ..._item,
+                    'Media': [
+                      {
+                        'id': 3720,
+                        'Part': [
+                          {
+                            'id': 3720,
+                            'key': '/library/parts/3720/1/file.mkv',
+                            'Stream': [
+                              {
+                                'id': 8882,
+                                'streamType': 3,
+                                'index': 2,
+                                'codec': 'srt',
+                                'selected': true,
+                              },
+                            ],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            }
+          : {
+              'MediaContainer': {
+                'Metadata': [
+                  {
+                    'Media': [
+                      {
+                        'Part': [
+                          {'decision': 'transcode'},
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            },
+    );
+    final api = PlexPlaybackApi(Dio()..interceptors.add(server), const {});
+    Future<List<String?>> burned(Map<String, dynamic> target) async {
+      server.requests.clear();
+      await api.getPlaybackInfo(
+        '1715',
+        requestBody: {
+          'EnableDirectPlay': false,
+          'DeviceProfile': {'PlexTranscodingProfile': target},
+        },
+      );
+      expect(server.requests.map((r) => r.method), everyElement('GET'));
+      return [
+        for (final r in server.requests)
+          if (r.uri.path.endsWith('/decision'))
+            r.uri.queryParameters['subtitles'],
+      ];
+    }
+
+    // One decision, so the server holds one session for the preview.
+    expect(await burned({'BurnSubtitles': false}), ['none']);
+    expect(await burned({'BurnSubtitles': true}), ['burn']);
   });
 
   test('a codec none subtitle is never burned', () async {
@@ -631,10 +694,11 @@ void main() {
     }
 
     expect(await reportedDuration(), 180046);
-    await api.stopActiveEncodings(
-      deviceId: 'device',
-      playSessionId: session as String,
-    );
+    await api.reportPlaybackStopped({'PlaySessionId': session});
+    expect(_request(server, '/:/timeline').queryParameters, {
+      'state': 'stopped',
+      'X-Plex-Session-Identifier': session,
+    });
     expect(await reportedDuration(), 90023);
   });
 

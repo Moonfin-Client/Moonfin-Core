@@ -427,4 +427,28 @@ void main() {
       },
     ]);
   });
+
+  test('a source names the audio track Plex has selected', () {
+    Object? selected(List<Map<String, dynamic>> streams) {
+      final item = plexItemToJellyfin({
+        'ratingKey': '9',
+        'type': 'movie',
+        'title': 'Film',
+        'Media': [
+          {
+            'id': 1,
+            'Part': [
+              {'id': 2, 'key': '/library/parts/2/1/file.mkv', 'Stream': streams},
+            ],
+          },
+        ],
+      });
+      return (item['MediaSources'] as List).first['DefaultAudioStreamIndex'];
+    }
+
+    const english = {'id': 11, 'streamType': 2, 'index': 1, 'default': true};
+    const japanese = {'id': 12, 'streamType': 2, 'index': 2};
+    expect(selected([english, {...japanese, 'selected': true}]), 2);
+    expect(selected([english, japanese]), isNull);
+  });
 }

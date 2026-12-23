@@ -10,6 +10,7 @@ class _FakePlaybackApi implements PlaybackApi {
   Map<String, dynamic>? request;
   final reports = <(String, Map<String, dynamic>)>[];
   String? stoppedSession;
+  Object? stopError;
 
   @override
   Future<Map<String, dynamic>> getPlaybackInfo(
@@ -39,7 +40,10 @@ class _FakePlaybackApi implements PlaybackApi {
   Future<void> stopActiveEncodings({
     required String deviceId,
     String? playSessionId,
-  }) async => stoppedSession = playSessionId;
+  }) async {
+    stoppedSession = playSessionId;
+    if (stopError case final error?) throw error;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -157,14 +161,26 @@ void main() {
       'VideoCodec': 'h264',
       'AudioCodec': 'aac',
       'MaxAudioChannels': 2,
+      'BurnSubtitles': false,
     });
     final url = Uri.parse(result.streamUrl);
     expect(url.path, '/video/:/transcode/universal/start.m3u8');
     expect(url.queryParameters['session'], result.playSessionId);
     expect(url.queryParameters['X-Plex-Token'], 'tok');
     expect(result.playMethod, StreamPlayMethod.transcode);
-    await PlexPlaySessionService(_FakeClient(api)).stopTranscoding(result);
-    expect(api.stoppedSession, result.playSessionId);
+  });
+
+  test('stopping a home preview frees its session, even with no transcode', () async {
+    for (final error in [null, StateError('404')]) {
+      final api = _FakePlaybackApi(_info(directPlay: false))..stopError = error;
+      await PlexMediaStreamResolver(_FakeClient(api)).stopHomePreview('abc');
+
+      expect(api.stoppedSession, 'abc');
+      final (kind, report) = api.reports.single;
+      expect(kind, 'stop');
+      // No title or position, so Plex leaves the resume point alone.
+      expect(report, {'PlaySessionId': 'abc'});
+    }
   });
 
   test('the session reports carry the runtime Plex needs', () async {

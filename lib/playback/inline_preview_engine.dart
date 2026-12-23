@@ -1,18 +1,38 @@
 import 'dart:async';
 
+import '../util/language_matching.dart';
+
 // Inline previews (media bar trailers and home row previews) always use the
 // media_kit / mpv path. Media3 as an embedded preview surface has device
 // specific playback problems, and mpv plays the same trailers reliably.
 bool usesMedia3ForInlinePreview() => false;
 
+/// Whether a card's clip shows the viewer's selected subtitle: only when its
+/// audio is in none of [knownLanguages]. Audio with no language stays without.
+bool previewShowsSubtitles({
+  required String? audioLanguage,
+  required Iterable<String> knownLanguages,
+}) {
+  final audio = normalizeLanguage(audioLanguage);
+  if (const {'', 'und', 'zxx', 'mul', 'mis'}.contains(audio)) return false;
+  final known = knownLanguages.map(normalizeLanguage).where((l) => l != '');
+  return known.isNotEmpty &&
+      !known.any((l) => languageMatchesPreferred(audio, l, toIso3Language(l)));
+}
+
 /// Where a card's clip starts: the resume point, or three minutes in. Anything
-/// shorter than 15 minutes that hasn't been started plays from the top.
+/// shorter than 15 minutes that hasn't been started plays from the top. A
+/// resume point past [runtime] is in a later file of a split movie, so it
+/// doesn't count.
 Duration previewClipStart({
   required Duration? resume,
   required Duration? runtime,
-  bool ignoreResume = false,
 }) {
-  if (!ignoreResume && resume != null && resume > Duration.zero) return resume;
+  if (resume != null &&
+      resume > Duration.zero &&
+      (runtime == null || runtime <= Duration.zero || resume < runtime)) {
+    return resume;
+  }
   if (runtime != null &&
       runtime > Duration.zero &&
       runtime < const Duration(minutes: 15)) {
