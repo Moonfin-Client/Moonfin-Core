@@ -298,6 +298,31 @@ void main() {
     },
   );
 
+  test('a player that draws no subtitles gets them in the picture', () async {
+    // One in the file, one next to it, and WebVTT, which Plex can't burn in.
+    for (final (subtitle, drawn) in [(2, true), (9001, true), (3, false)]) {
+      final (api, server) = _api('transcode');
+      final info = await api.getPlaybackInfo(
+        '1715',
+        requestBody: {
+          'SubtitleStreamIndex': subtitle,
+          'DeviceProfile': {'SubtitleProfiles': []},
+        },
+      );
+      final decision = server.requests.firstWhere(
+        (r) => r.uri.path == '/video/:/transcode/universal/decision',
+      );
+      expect(decision.uri.queryParameters['directPlay'], drawn ? '0' : '1');
+      final source = (info['MediaSources'] as List).single as Map;
+      final url = Uri.parse(source['TranscodingUrl'] as String);
+      expect(url.queryParameters['subtitles'], drawn ? 'burn' : 'none');
+      final stream = (source['MediaStreams'] as List).firstWhere(
+        (s) => s['Index'] == subtitle,
+      );
+      expect(stream['DeliveryMethod'] == 'Encode', drawn, reason: '$subtitle');
+    }
+  });
+
   test('a space in the profile goes to Plex as %20, not +', () async {
     final (api, server) = _api('transcode');
 

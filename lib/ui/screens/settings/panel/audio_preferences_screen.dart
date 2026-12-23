@@ -150,11 +150,14 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
         subtitle: Text(routeSubtitleParts.join(' • ')),
       ),
       ..._buildCodecRows(l10n),
-      _TvSettingsListTile(
-        leading: const Icon(Icons.settings_input_hdmi),
-        title: Text(l10n.passthrough),
-        subtitle: Text(_joinedOrUnknown(l10n, passthroughCodecs)),
-      ),
+      // The Prismatic Engine decodes all of these on Apple devices, apart from
+      // Atmos in EAC3.
+      if (!PlatformDetection.systemDecidesPassthrough || _aetherEnginePlays)
+        _TvSettingsListTile(
+          leading: const Icon(Icons.settings_input_hdmi),
+          title: Text(l10n.passthrough),
+          subtitle: Text(_joinedOrUnknown(l10n, passthroughCodecs)),
+        ),
     ];
   }
 

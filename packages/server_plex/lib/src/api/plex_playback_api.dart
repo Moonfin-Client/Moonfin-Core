@@ -322,16 +322,21 @@ class PlexPlaybackApi implements PlaybackApi {
         total: media['duration'] as int? ?? 0,
       );
     }
-    // Burning an embedded subtitle in rules out a direct play, so only the
-    // transcode asks for it. Plex can't decode a track it lists as codec none
-    // (WebVTT), and burning one kills its transcoder, so a transcode leaves
-    // it out. A sidecar file reaches the player on its own.
+    final profile = request['DeviceProfile'] as Map<String, dynamic>?;
+    final drawsNone =
+        (profile?['SubtitleProfiles'] as List?)?.isEmpty ?? false;
+    // Burning a subtitle in rules out a direct play. A TV that draws none needs
+    // that for any it's meant to show. Other players get a sidecar file on its
+    // own, and an embedded subtitle is only burned in when they need a
+    // transcode anyway. Plex can't decode a track it lists as codec none
+    // (WebVTT), and burning one kills its transcoder, so it's left out.
     final burnSubtitle =
         subtitle != null &&
-        subtitle['key'] == null &&
+        (drawsNone || subtitle['key'] == null) &&
         subtitle['codec'] != 'none';
+    final directPlayable =
+        request['EnableDirectPlay'] != false && !(drawsNone && burnSubtitle);
     final directStream = request['EnableDirectStream'] == false ? '0' : '1';
-    final profile = request['DeviceProfile'] as Map<String, dynamic>?;
     // A track stays on HLS, since the profile's own conversion is a video one.
     final protocol = item['type'] == 'track'
         ? 'hls'
@@ -343,7 +348,7 @@ class PlexPlaybackApi implements PlaybackApi {
       'partIndex': '$partIndex',
       'protocol': protocol,
       'fastSeek': '1',
-      'directPlay': request['EnableDirectPlay'] == false ? '0' : '1',
+      'directPlay': directPlayable ? '1' : '0',
       'directStream': directStream,
       'directStreamAudio': directStream,
       if (request['MaxStreamingBitrate'] case final int bitrate)
