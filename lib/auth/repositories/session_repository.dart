@@ -1577,6 +1577,20 @@ class SessionRepository {
     if (generation != _remoteNavigationGeneration) return;
     _remoteSearch?.close();
     final item = items[startIndex];
+    final channelId = Destinations.liveTvChannelIdOf(
+      item.id,
+      type: item.type,
+      channelId: item.channelId,
+    );
+    if (channelId != null) {
+      if (_remoteStopPlayerRoutes.contains(_remoteRoutePath)) {
+        await _waitUntilGone(await _closeRemotePlayer(manager, generation));
+      }
+      if (generation != _remoteNavigationGeneration) return;
+      // Live TV tunes the channel itself.
+      _router.push(Destinations.liveTvChannel(channelId));
+      return;
+    }
     final isLiveTv = _isLiveTvItem(item);
     final allowDirect = isLiveTv
         ? GetIt.instance<UserPreferences>().get(
@@ -1600,10 +1614,7 @@ class SessionRepository {
   }
 
   bool _isLiveTvItem(AggregatedItem item) {
-    final type = item.type;
-    return type == 'TvChannel' ||
-        type == 'LiveTvChannel' ||
-        type == 'Program' ||
+    return item.type == 'Program' ||
         item.rawData['ChannelId'] != null ||
         item.rawData['TimerId'] != null;
   }
@@ -1628,10 +1639,7 @@ class SessionRepository {
       // gone before the new item starts or it would stop that one too.
       final liveTv = _closeDialogsAbovePage();
       _leaveTopPage();
-      if (liveTv != null) {
-        await liveTv.completed;
-        await WidgetsBinding.instance.endOfFrame;
-      }
+      await _waitUntilGone(liveTv);
       if (generation != _remoteNavigationGeneration) return false;
     }
 
@@ -1658,6 +1666,13 @@ class SessionRepository {
       return true;
     });
     return page;
+  }
+
+  /// Waits until [page] has left the screen and stopped what it played.
+  Future<void> _waitUntilGone(PageRoute<dynamic>? page) async {
+    if (page == null) return;
+    await page.completed;
+    await WidgetsBinding.instance.endOfFrame;
   }
 
   /// Leaves the top page the way the viewer's own Back would, or goes home
@@ -1725,22 +1740,32 @@ class SessionRepository {
       await manager.stop(userInitiated: false);
       return;
     }
+    await _closeRemotePlayer(manager, generation);
+  }
+
+  /// Stops playback and closes the player on screen. Returns the page it was
+  /// on, or null when a newer remote command than [generation] took over.
+  Future<PageRoute<dynamic>?> _closeRemotePlayer(
+    PlaybackManager manager,
+    int generation,
+  ) async {
     final player = _closeDialogsAbovePage();
     final backend = manager.backend;
     if (OverlaySheetController.hasOpenSheet) {
       await OverlaySheetController.closeAllSheets();
     }
-    // A PlayNow while the sheets closed started something this Stop predates.
-    if (generation != _remoteNavigationGeneration) return;
+    // A newer command can take over while the sheets close.
+    if (generation != _remoteNavigationGeneration) return null;
     await manager.stop(userInitiated: false);
-    if (generation != _remoteNavigationGeneration) return;
+    if (generation != _remoteNavigationGeneration) return null;
     await NativeApplePlayerBackend.of(backend)?.dismissPlayer();
-    if (generation != _remoteNavigationGeneration) return;
+    if (generation != _remoteNavigationGeneration) return null;
     // The player may have closed itself while playback stopped, or the viewer
     // may have left it, even for another player at the same path.
-    if (!_remoteStopPlayerRoutes.contains(_remoteRoutePath)) return;
-    if (player != null && !player.isCurrent) return;
+    if (!_remoteStopPlayerRoutes.contains(_remoteRoutePath)) return player;
+    if (player != null && !player.isCurrent) return player;
     _leaveTopPage();
+    return player;
   }
 
   /// Moves playback by the same amount this device's own skip buttons use, so

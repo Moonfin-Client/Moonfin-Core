@@ -90,6 +90,30 @@ class _EpisodeClientFactory extends Fake implements MediaServerClientFactory {
   MediaServerClient? getClientIfExists(String serverId) => client;
 }
 
+/// Serves channels, and `program` as what's on one of them, with the number
+/// Emby gives for its channel.
+class _ChannelItemsApi extends Fake implements ItemsApi {
+  @override
+  Future<Map<String, dynamic>> getItem(
+    String itemId, {
+    String? mediaSourceId,
+    String? fields,
+  }) async => itemId == 'program'
+      ? {'Id': itemId, 'Type': 'Program', 'ChannelId': 1}
+      : {'Id': itemId, 'Type': 'TvChannel', 'MediaType': 'Video'};
+}
+
+class _ChannelClient extends Fake implements MediaServerClient {
+  @override
+  final ItemsApi itemsApi = _ChannelItemsApi();
+}
+
+class _ChannelClientFactory extends Fake implements MediaServerClientFactory {
+  final client = _ChannelClient();
+  @override
+  MediaServerClient? getClientIfExists(String serverId) => client;
+}
+
 /// Stops the manager when its page goes, as the Live TV player does.
 class _LiveTvPage extends StatefulWidget {
   const _LiveTvPage();
@@ -928,7 +952,7 @@ void main() {
     });
   }
 
-  group('remote Stop', () {
+  group('remote PlayNow and Stop', () {
     Future<GoRouter> mountRouter(WidgetTester tester) async {
       final router = GoRouter(
         initialLocation: Destinations.home,
@@ -1101,6 +1125,64 @@ void main() {
       expect(manager.calls, ['stop', 'play', 'stop']);
       expect(router.state.uri.path, Destinations.home);
       expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    // The film player has no channel list, guide or captions menu.
+    for (final (id, from, calls) in [
+      ('1', null, <String>[]),
+      ('program', null, <String>[]),
+      ('1', Destinations.videoPlayer, ['stop']),
+      // The page it leaves stops the manager once more as it goes.
+      ('1', Destinations.liveTvPlayer, ['stop', 'stop']),
+    ]) {
+      testWidgets('opens $id from ${from ?? 'home'} in Live TV', (
+        tester,
+      ) async {
+        final router = await mountRouter(tester);
+        final receiver = receiverFor(router, clients: _ChannelClientFactory())
+          ..setActiveSessionForTest('server', 'user');
+        if (from != null) unawaited(router.push(from));
+        await tester.pumpAndSettle();
+        final playing = receiver.handleRemoteCommandForTest(
+          PlayMessage(itemIds: [id]),
+        );
+        await tester.pumpAndSettle();
+        await playing;
+        await tester.pumpAndSettle();
+        expect(manager.calls, calls);
+        expect(router.state.uri.toString(), Destinations.liveTvChannel('1'));
+        expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+        await tester.pumpWidget(const SizedBox());
+        receiver.dispose();
+        router.dispose();
+      });
+    }
+
+    testWidgets('outdates a channel still waiting for a film to close', (
+      tester,
+    ) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router, clients: _ChannelClientFactory())
+        ..setActiveSessionForTest('server', 'user');
+      unawaited(router.push(Destinations.videoPlayer));
+      await tester.pumpAndSettle();
+      manager.stopBarrier = Completer<void>();
+      final playing = receiver.handleRemoteCommandForTest(
+        PlayMessage(itemIds: const ['1']),
+      );
+      await tester.pump();
+      expect(manager.calls, ['stop']);
+      final stopping = receiver.handleRemoteCommandForTest(
+        PlaystateMessage(command: 'Stop'),
+      );
+      manager.stopBarrier!.complete();
+      await playing;
+      await stopping;
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, Destinations.home);
       await tester.pumpWidget(const SizedBox());
       receiver.dispose();
       router.dispose();

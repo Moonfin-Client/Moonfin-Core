@@ -383,6 +383,22 @@ class Destinations {
   static String liveTvChannel(String channelId) =>
       '$liveTvPlayer?channelId=${Uri.encodeQueryComponent(channelId)}';
 
+  /// The channel an item of [type] is watched on, or null when it isn't live.
+  static String? liveTvChannelIdOf(
+    String itemId, {
+    String? type,
+    String? channelId,
+  }) {
+    if (isLiveTvChannelType(type)) return itemId;
+    // A program is only its channel's current airing. Its own id carries no
+    // media sources, and asking the server for PlaybackInfo on one fails with
+    // a 500, so tune the channel instead.
+    if (isLiveTvProgramType(type) && channelId != null && channelId.isNotEmpty) {
+      return channelId;
+    }
+    return null;
+  }
+
   static String itemOrPhoto(
     String itemId, {
     String? serverId,
@@ -392,13 +408,8 @@ class Destinations {
     if (type == 'Photo') return photo(itemId);
     // Channels have no detail screen worth landing on, so go straight to
     // the live player, which resolves the lineup from the id.
-    if (isLiveTvChannelType(type)) return liveTvChannel(itemId);
-    // A program is only its channel's current airing. Its own id carries no
-    // media sources, and asking the server for PlaybackInfo on one fails with
-    // a 500, so tune the channel instead.
-    if (isLiveTvProgramType(type) && channelId != null && channelId.isNotEmpty) {
-      return liveTvChannel(channelId);
-    }
+    final live = liveTvChannelIdOf(itemId, type: type, channelId: channelId);
+    if (live != null) return liveTvChannel(live);
     // Folders open their contents rather than a detail screen.
     if (isFolderType(type)) return folder(itemId, serverId: serverId);
     return item(itemId, serverId: serverId);
