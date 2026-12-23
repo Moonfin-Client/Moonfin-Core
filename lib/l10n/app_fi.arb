@@ -29,7 +29,7 @@
     "@username": {
         "description": "Username field label"
     },
-    "quickConnectInstruction": "Syötä tämä koodi palvelimesi web hallintapaneeliin:",
+    "quickConnectInstruction": "Syötä tämä koodi palvelimesi verkkokäyttöpaneeliin:",
     "@quickConnectInstruction": {
         "description": "Instruction text for Quick Connect code entry"
     },
@@ -103,11 +103,11 @@
     "@noneFound": {
         "description": "Shown when no servers are discovered on the network"
     },
-    "unableToConnectToServer": "Yhteyttä palvelimeen ei voitu muodostaa",
+    "unableToConnectToServer": "Palvelimeen ei voi muodostaa yhteyttä",
     "@unableToConnectToServer": {
         "description": "Error when a server connection attempt fails"
     },
-    "addServer": "Lisää Palvelin",
+    "addServer": "Lisää palvelin",
     "@addServer": {
         "description": "Button to manually add a server address"
     },
@@ -119,7 +119,7 @@
     "@removeServer": {
         "description": "Dialog title for removing a saved server"
     },
-    "removeServerConfirmation": "Poistetaanko \"{serverName}\" palvelinlistalta?",
+    "removeServerConfirmation": "Poistetaanko \"{serverName}\" palvelimiltasi?",
     "@removeServerConfirmation": {
         "description": "Confirmation message when removing a saved server",
         "placeholders": {
@@ -184,7 +184,7 @@
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
-    "themeNeonPulseSubtitle": "Synthwave-tyyli: magentan hehku, syaani teksti ja vahvempi kromikontakti",
+    "themeNeonPulseSubtitle": "Synthwave-tyyli magentahehkuun, syaanilla tekstillä ja voimakkaammalla kromikontrastilla",
     "@themeNeonPulseSubtitle": {
         "description": "Preview description for the Neon Pulse theme"
     },
@@ -240,7 +240,7 @@
     "@invalidServerExchangeResponse": {
         "description": "Error when server exchange returns invalid data"
     },
-    "unableToConnectTo": "Yhteyden muodostaminen kohteeseen {target} epäonnistui",
+    "unableToConnectTo": "Kohteeseen {target} ei voitu muodostaa yhteyttä",
     "@unableToConnectTo": {
         "description": "Error when connection to a specific server or address fails",
         "placeholders": {
@@ -7287,7 +7287,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Miltä elokuva tai sarja näyttää, kun sen avaa.",
+    "detailScreenStyleSubtitle": "Miltä elokuva tai ohjelma näyttää, kun avaat sen.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7319,11 +7319,11 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Käytä paikallisen kirjaston Moonfin Recommends -algoritmia, mediapalvelimesi Server Recommends -toimintoa tai verkossa olevan TMDb:n samankaltaisuusmittareita. Huomaa, että verkkosuositukset edellyttävät Seerr-integraatiota.",
+    "recommendationSystemSubtitle": "Käytä Moonfin Recommends paikalliskirjastoalgoritmia, mediapalvelimesi Server Recommends toimintoa tai verkkopohjaisia TMDb:n samankaltaisuusmittareita. Huomaa: Verkkosuositukset edellyttävät Seerr integraatiota.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Suositukset",
+    "recommendationSystemMoonfin": "Moonfin Suosittelee",
     "@recommendationSystemMoonfin": {
         "description": "Recommendation system option: Moonfin Recommends"
     },
@@ -7343,7 +7343,7 @@
     "@interfaceStyle": {
         "description": "Label for the Automatic/Apple/Material interface style setting"
     },
-    "interfaceStyleSubtitle": "Mukautuu automaattisesti laitteesi mukaan. Valitse Apple tai Material pakottaaksesi tietyn ulkoasun.",
+    "interfaceStyleSubtitle": "Automaattinen vastaa laitettasi. Pakota tietty ulkoasu valitsemalla Apple tai Material.",
     "@interfaceStyleSubtitle": {
         "description": "Explanation under the interface style setting"
     },
@@ -7391,7 +7391,7 @@
     "@themeGlass": {
         "description": "Display name for the Glass theme"
     },
-    "themeGlassSubtitle": "Nestemäinen lasityyli liukuvalla liukuväritaustalla, huurretuilla pinnoilla ja Apple-sinisellä korostuksella",
+    "themeGlassSubtitle": "Nestemäinen lasityyli ja liukuva liukuväritausta, huurretut pinnat ja Apple-sininen korostus",
     "@themeGlassSubtitle": {
         "description": "Preview description for the Glass theme"
     },
@@ -10168,7 +10168,7 @@
     "@performanceMode": {
         "description": "Label for the device performance setting"
     },
-    "performanceModeSubtitle": "Automaattinen arvioi laitteen muistin ja keventää vähämuistisia laitteita: vähemmän kuvia muistissa ja trailerit pysäytyskuvina. Tulee täysin voimaan seuraavassa käynnistyksessä.",
+    "performanceModeSubtitle": "Auto mittaa tämän laitteen ja pidättelee niitä, joissa on vähän muistia, mikä pitää vähemmän kuvia muistissa ja jättää trailerit still kuviksi. Tulee täysimääräisesti voimaan seuraavalla käynnistyskerralla.",
     "@performanceModeSubtitle": {
         "description": "Explanation under the device performance setting"
     },
@@ -10184,7 +10184,7 @@
     "@performanceModeReduced": {
         "description": "Performance option: always hold back"
     },
-    "trailerPreviewHeldBack": "Pois päältä, koska tämän laitteen suorituskyky on asetettu tilaan Rajoitettu",
+    "trailerPreviewHeldBack": "Pois päältä, koska tämän laitteen suorituskykyasetuksena on Alennettu",
     "@trailerPreviewHeldBack": {
         "description": "Shown under the trailer preview switch when the device tier suppresses trailers"
     },
@@ -10901,11 +10901,11 @@
     "@spotlightMoreActions": {
         "description": "Tooltip/semantics of the spotlight ellipsis button and the title of the overflow actions menu it opens"
     },
-    "spotlightCastCrewStudios": "Näyttelijät, Tuotantoryhmä ja Studiot",
+    "spotlightCastCrewStudios": "Näyttelijät, tuotantoryhmä ja elokuvastudiot",
     "@spotlightCastCrewStudios": {
         "description": "Title of the spotlight summary card that opens the people and studios modal"
     },
-    "spotlightChaptersExtras": "Kappaleet ja Lisämateriaalit",
+    "spotlightChaptersExtras": "Luvut ja lisämateriaalit",
     "@spotlightChaptersExtras": {
         "description": "Title of the spotlight summary card that opens the chapters and special features modal"
     },
@@ -10937,7 +10937,7 @@
     "@spotlightMoviesAndShows": {
         "description": "Subtitle of the spotlight similar and recommendations card"
     },
-    "spotlightSimilarSeerr": "Samankaltainen (Seerr)",
+    "spotlightSimilarSeerr": "Samanlainen (Seerr)",
     "@spotlightSimilarSeerr": {
         "description": "Header of the Seerr similar-titles section when it appears beside the library's own similar section"
     },
@@ -14729,7 +14729,7 @@
     "@keepDownloadedSubtitle": {
         "description": "Explains the keep-downloaded toggle"
     },
-    "loginForbidden": "Tällä tilillä ei voi kirjautua sisään juuri nyt. Kirjautuminen saattaa olla sallittujen aikojen ulkopuolella, tai tili on lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai ota yhteyttä järjestelmänvalvojaan.",
+    "loginForbidden": "Tällä tilillä ei voi kirjautua sisään juuri nyt. Se saattaa olla sallittujen tuntiensä ulkopuolella, lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai pyydä apua järjestelmänvalvojalta.",
     "@loginForbidden": {
         "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
     },
@@ -14749,7 +14749,7 @@
     "@timesUpMessage": {
         "description": "Explanation on the Time's up screen"
     },
-    "timesUpResumesToday": "Voit käyttää sitä uudelleen tänään klo {time}.",
+    "timesUpResumesToday": "Voit käyttää sitä uudelleen tänään kello {time}.",
     "@timesUpResumesToday": {
         "description": "When access returns, on the Time's up screen, for a time later today",
         "placeholders": {
@@ -15170,7 +15170,7 @@
     "@signInWithPlex": {
         "description": "Plex sign-in option label and title of the Plex sign-in screen"
     },
-    "plexLinkInstructions": "Siirry osoitteeseen plex.tv/link millä tahansa laitteella ja syötä tämä koodi",
+    "plexLinkInstructions": "Mene millä tahansa laitteella osoitteeseen plex.tv/link ja syötä tämä koodi",
     "@plexLinkInstructions": {
         "description": "Instructions above the code on the Plex sign-in screen"
     },
@@ -15529,7 +15529,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "Natiivi käyttää television omaa näppäimistöä. Klassinen on alkuperäinen Moonfin-näppäimistö. Glass on huurrettu paneeli suuremmilla näppäimillä. Telakoitu täyttää ruudun alaosan ja näyttää kirjoittamasi tekstin näppäimien yläpuolella.",
+    "keyboardStyleDescription": "Native käyttää televisiosi omaa näppäimistöä. Classic on alkuperäinen Moonfin-näppäimistö.Lasi on huurrettu paneeli suuremmilla näppäimillä. Telakoitu täyttää näytön alaosan ja näyttää kirjoittamasi tekstin näppäinten yläpuolella.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -16560,7 +16560,7 @@
     "@detailScreenStyleQuickLook": {
         "description": "Detail screen style option: a drawer over the screen the title was picked on, instead of a full page"
     },
-    "detailScreenStyleFrost": "Pakkanen",
+    "detailScreenStyleFrost": "Frost",
     "@detailScreenStyleFrost": {
         "description": "Detail screen style option: the title in a glass window over a blurred copy of its art, with tabs under the buttons"
     },
@@ -18512,7 +18512,7 @@
     "@siloPinRemember": {
         "description": "Checkbox in the Silo profile PIN dialog. Ticked, the PIN isn't asked for again on this device; unticked, it is asked for each time the app starts or this profile is switched to"
     },
-    "watchPartyReplyNoWay": "No way",
+    "watchPartyReplyNoWay": "Ei toivoakaan",
     "@watchPartyReplyNoWay": {
         "description": "TV quick reply in a watch party chat"
     },
@@ -19976,7 +19976,7 @@
             }
         }
     },
-    "timesUpBackIn": "{minutes, plural, =1{Palaa 1 minuutin kuluttua} other{Palaa {minutes} minuutin kuluttua}}",
+    "timesUpBackIn": "{minutes, plural, =1{Takaisin 1 minuutissa} other{Takaisin {minutes} minuutissa}}",
     "@timesUpBackIn": {
         "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
         "placeholders": {
@@ -21023,7 +21023,7 @@
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
     },
-    "appIconAurora": "Aamunkoitto",
+    "appIconAurora": "Aurora",
     "@appIconAurora": {
         "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
     },
@@ -21582,7 +21582,7 @@
     "@contextMenuGoToSeason": {
         "description": "Context menu action to navigate to the season of an episode"
     },
-    "detailScreenStyleTreeDescription": "Käytetään musiikille, kirjoille ja soittolistoille, kun teeman {themeName} asettelu on käytössä",
+    "detailScreenStyleTreeDescription": "Käytetään musiikille, kirjoille ja soittolistoille, kun {themeName} teema on käytössä",
     "@detailScreenStyleTreeDescription": {
         "description": "Explanation under the detail screen style setting while a theme's details layout is on",
         "placeholders": {

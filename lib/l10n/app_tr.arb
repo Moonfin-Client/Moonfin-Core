@@ -2376,7 +2376,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "S{season} E{episode}",
+    "seasonEpisodeLabel": "S{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -3329,7 +3329,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Kitaplıkları Araç Çubuğunda Göster",
+    "showLibrariesInButton": "Kitaplıkları Göster Butonu",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
@@ -6611,7 +6611,7 @@
     "settingsOpenGroupsSubtitle": "Yeni bir grup başlatın veya devam edene katılın",
     "settingsSyncplayEnabled": "İzleme Partileri",
     "settingsSyncplayEnabledSubtitle": "Bu sunucudaki arkadaşlarınızla tam eşzamanlı olarak izleyin",
-    "settingsSyncplayButton": "İzleme Partileri Düğmesi",
+    "settingsSyncplayButton": "İzleme Partilerini Göster Düğmesi",
     "settingsSyncplayButtonSubtitle": "Gezinme çubuğunda İzleme Partileri düğmesini gösterin",
     "settingsSyncplayAdvancedCorrection": "Gelişmiş Düzeltme",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Gecikmeler ve ek sapma",
@@ -15881,7 +15881,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Aynı bölüm (S{season}E{episode})",
+    "recordPromptSameEpisode": "Aynı bölüm (S{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -21398,7 +21398,7 @@
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     },
-    "seasonEpisodeRangeLabel": "S{season} B{first}-{last}",
+    "seasonEpisodeRangeLabel": "S{season}:B{first}-{last}",
     "@seasonEpisodeRangeLabel": {
         "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
         "placeholders": {
@@ -21537,5 +21537,88 @@
     "playbackInfoNoteTranscodeUnknownBitrate": "Sunucu, akış sınırının altında kalmak için bu dosyayı dönüştürüyor.",
     "@playbackInfoNoteTranscodeUnknownBitrate": {
         "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
+    },
+    "detailScreenStyleTreeDescription": "{themeName} düzeni açıkken müzik, kitap ve oynatma listeleri için kullanılır",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "unknownSize": "Bilinmeyen Boyut",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "unknownCodec": "Bilinmeyen Kodek",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "playlistSortPill": "Sıralama: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filtre: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Harici Oynatıcıda Aç",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Akışı Dönüştür: Yüksek Kalite (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Akışı Dönüştür: Orta Kalite (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Akışı Dönüştür: Düşük Kalite (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
+    },
+    "favoriteMoviesRow": "Favori Filmler",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Favori Diziler",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Favori Bölümler",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Favori Kişiler",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Favori Sanatçılar",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Favori Müzik Videoları",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Favori Albümler",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Favori Şarkılar",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
     }
 }
