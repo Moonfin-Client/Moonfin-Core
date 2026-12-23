@@ -196,8 +196,24 @@ object AudioCapabilities {
             "maxPcmChannels" to maxPcmChannels,
             "activeRouteType" to routeType,
             "routeSupportsHdAudio" to routeSupportsHdAudio,
+            "sinkFormats" to runCatching { describeSinkFormats(bitstreamDevices) }.getOrDefault(""),
         )
     }
+
+    /**
+     * What each device lists for itself, for the diagnostics. Formats go by
+     * their AudioFormat number, descriptors are the bytes the device sent.
+     */
+    private fun describeSinkFormats(devices: List<AudioDeviceInfo>): String =
+        devices.joinToString("; ") { device ->
+            val listed = "type ${device.type}, formats ${device.encodings.toList()}, " +
+                "channels ${device.channelCounts.toList()}"
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@joinToString listed
+            val descriptors = device.audioDescriptors.map { sent ->
+                sent.descriptor.joinToString("") { "%02x".format(it) }
+            }
+            "$listed, descriptors $descriptors"
+        }
 
     private fun collectEncodings(devices: List<AudioDeviceInfo>): Set<Int> {
         return devices.asSequence()

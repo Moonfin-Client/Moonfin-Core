@@ -300,6 +300,7 @@ void main() {
         'canIecLow': true,
         'canIecMid': true,
         'canIecHbr': true,
+        'sinkFormats': 'type 9, formats [2, 5, 6]',
       });
 
       expect(profile.canIecLow, isTrue);
@@ -315,6 +316,7 @@ void main() {
       expect(roundTrip.canIecLow, isTrue);
       expect(roundTrip.canIecMid, isTrue);
       expect(roundTrip.canIecHbr, isTrue);
+      expect(roundTrip.sinkFormats, 'type 9, formats [2, 5, 6]');
     });
 
     test('absent keys default to false (stale cache safety)', () {

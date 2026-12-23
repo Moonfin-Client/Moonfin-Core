@@ -21,6 +21,7 @@ class AudioCapabilityProfile {
     required this.maxPcmChannels,
     required this.activeRouteType,
     required this.routeSupportsHdAudio,
+    this.sinkFormats = '',
   }) : _canDecodeTrueHd = canDecodeTrueHd;
 
   const AudioCapabilityProfile.optimistic()
@@ -40,7 +41,8 @@ class AudioCapabilityProfile {
       canIecHbr = false,
       maxPcmChannels = 8,
       activeRouteType = AudioRouteType.other,
-      routeSupportsHdAudio = false;
+      routeSupportsHdAudio = false,
+      sinkFormats = '';
 
   final bool canDecodeAc3;
   final bool canDecodeEac3;
@@ -71,6 +73,9 @@ class AudioCapabilityProfile {
   final int maxPcmChannels;
   final AudioRouteType activeRouteType;
   final bool routeSupportsHdAudio;
+
+  /// What the HDMI device lists for itself, for the diagnostics only.
+  final String sinkFormats;
 
   bool get isHdRoute =>
       activeRouteType == AudioRouteType.hdmi ||
@@ -190,6 +195,7 @@ class AudioCapabilityProfile {
         'routeSupportsHdAudio',
         defaultValue: activeRouteType == AudioRouteType.earc,
       ),
+      sinkFormats: values['sinkFormats']?.toString() ?? '',
     );
   }
 
@@ -220,6 +226,7 @@ class AudioCapabilityProfile {
       'supportsTrueHd': canPassthroughTrueHd,
       'supportsPcm': true,
       'supportsAac': true,
+      if (sinkFormats.isNotEmpty) 'sinkFormats': sinkFormats,
     };
   }
 

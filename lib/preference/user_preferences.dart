@@ -1453,8 +1453,17 @@ class UserPreferences extends ChangeNotifier {
       case AudioPassthroughMode.auto:
         final capabilities = profile ?? detectedAudioCapabilities;
         if (prismaticOnAndroid) {
-          return iecCapabilityOf(capabilities) ||
-              (!wrappedOnly && capabilityOf(capabilities));
+          // Some boxes leave the HD formats off their list even for a
+          // receiver that takes them, so DTS vouches for those too.
+          final listed =
+              capabilityOf(capabilities) ||
+              (wrappedOnly && capabilities.canPassthroughDts);
+          if (listed && !wrappedOnly) return true;
+          // A box can open a wrapped track whatever is plugged in, and a TV
+          // that can't decode it stays silent. So wrapping only counts for a
+          // listed format, or on a box that lists none.
+          return iecCapabilityOf(capabilities) &&
+              (listed || !capabilities.hasCompressedPassthroughRoute);
         }
         return (appPacked ?? media3IecPackerSelected)
             ? iecCapabilityOf(capabilities)

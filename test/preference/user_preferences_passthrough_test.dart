@@ -407,6 +407,37 @@ void main() {
       expect(prefs.resolveTrueHdPassthroughEnabled(iecOnly), isFalse);
     });
 
+    test('auto wraps for the Prismatic Engine only what the TV lists', () async {
+      final prefs = await _prefs();
+      await prefs.set(
+        UserPreferences.playbackEnginePreference,
+        PlaybackEnginePreference.prismatic,
+      );
+      Set<PassthroughCodec> passed({
+        bool eac3 = true,
+        bool dts = false,
+        bool trueHd = false,
+      }) => prefs.resolvedPassthroughCodecs(
+        _profile(
+          canPassthroughAc3: true,
+          canPassthroughEac3: eac3,
+          canPassthroughDts: dts,
+          canPassthroughTrueHd: trueHd,
+          canIecLow: true,
+          canIecMid: true,
+          canIecHbr: true,
+          activeRouteType: AudioRouteType.hdmi,
+        ),
+      );
+      const dolby = {PassthroughCodec.ac3, PassthroughCodec.eac3};
+
+      // The same box on a receiver and on a TV that only takes Dolby Digital.
+      expect(passed(dts: true), PassthroughCodec.values.toSet());
+      expect(passed(), dolby);
+      expect(passed(trueHd: true), {...dolby, PassthroughCodec.trueHd});
+      expect(passed(eac3: false), {PassthroughCodec.ac3});
+    });
+
     test('TrueHD-only follows IEC for TrueHD and raw for the rest', () async {
       final prefs = await iecPrefs();
       await prefs.set(
