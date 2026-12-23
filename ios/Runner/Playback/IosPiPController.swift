@@ -35,6 +35,9 @@ final class IosPiPController: NSObject {
     private var boundPlayer: AVPlayer?
     private var boundSoftwareSource: SoftwarePiPSource?
     private weak var boundPrismaticLayer: AVSampleBufferDisplayLayer?
+    /// The position the video was last known at, and when that was.
+    private var prismaticPosition = CMTime.zero
+    private var prismaticKnown = CMTime.zero
     private var prismaticDuration = CMTime.invalid
     private var prismaticPlaying = false
     private var reportedReady = false
@@ -185,11 +188,9 @@ final class IosPiPController: NSObject {
         else { return }
         unbind()
         boundPrismaticLayer = layer
+        prismaticPosition = .zero
         prismaticDuration = .invalid
         prismaticPlaying = false
-        // Picture in picture shows the time from the layer's clock. The engine
-        // marks each picture to show at once, so the clock doesn't hold them.
-        layer.controlTimebase = try? CMTimebase(sourceClock: .hostTimeClock)
         let contentSource = AVPictureInPictureController.ContentSource(
             sampleBufferDisplayLayer: layer, playbackDelegate: self)
         configure(AVPictureInPictureController(contentSource: contentSource))
@@ -200,23 +201,30 @@ final class IosPiPController: NSObject {
         unbind()
     }
 
+    /// When the video began, on the clock the layer goes by. Picture in picture
+    /// shows how far that clock is into the time range. The engine's pictures
+    /// need the clock as it is, so the range moves instead.
+    private var prismaticStart: CMTime {
+        (prismaticPlaying ? prismaticKnown : CMClock.hostTimeClock.time) - prismaticPosition
+    }
+
     private func followPrismatic(_ arguments: [String: Any]?) {
-        guard let clock = boundPrismaticLayer?.controlTimebase, let arguments else { return }
-        let playing = arguments["isPlaying"] as? Bool ?? prismaticPlaying
-        let duration =
-            (arguments["durationMs"] as? Int).map { CMTime(value: CMTimeValue($0), timescale: 1000) }
-            ?? prismaticDuration
-        if let position = arguments["positionMs"] as? Int {
-            try? clock.setRateAndAnchorTime(
-                rate: playing ? 1 : 0,
-                anchorTime: CMTime(value: CMTimeValue(position), timescale: 1000),
-                referenceTime: CMClock.hostTimeClock.time)
-        } else {
-            try? clock.setRate(playing ? 1 : 0)
+        guard boundPrismaticLayer != nil, let arguments else { return }
+        let before = prismaticStart
+        let time = { (key: String) in
+            (arguments[key] as? Int).map { CMTime(value: CMTimeValue($0), timescale: 1000) }
         }
-        if playing != prismaticPlaying || duration != prismaticDuration {
-            prismaticPlaying = playing
-            prismaticDuration = duration
+        let playing = arguments["isPlaying"] as? Bool ?? prismaticPlaying
+        let duration = time("durationMs") ?? prismaticDuration
+        let position = time("positionMs")
+        let changed = playing != prismaticPlaying || duration != prismaticDuration
+        if position != nil || (playing && !prismaticPlaying) {
+            prismaticPosition = position ?? prismaticPosition
+            prismaticKnown = CMClock.hostTimeClock.time
+        }
+        prismaticPlaying = playing
+        prismaticDuration = duration
+        if changed || abs((prismaticStart - before).seconds) > 0.5 {
             pipController?.invalidatePlaybackState()
         }
     }
@@ -401,7 +409,7 @@ extension IosPiPController: AVPictureInPictureSampleBufferPlaybackDelegate {
             if boundPrismaticLayer != nil, prismaticDuration.isNumeric,
                 prismaticDuration > .zero
             {
-                return CMTimeRange(start: .zero, duration: prismaticDuration)
+                return CMTimeRange(start: prismaticStart, duration: prismaticDuration)
             }
             return CMTimeRange(start: .negativeInfinity, duration: .positiveInfinity)
         }
