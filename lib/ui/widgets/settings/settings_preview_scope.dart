@@ -287,6 +287,7 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_hide_backdrops_in_libraries': SettingsPreviewScene.library,
     'pref_hide_library_watch_progress': SettingsPreviewScene.library,
     'pref_hide_library_unwatched_count': SettingsPreviewScene.library,
+    'pref_keep_navbar_in_libraries': SettingsPreviewScene.library,
     'pref_music_library_style': SettingsPreviewScene.library,
     'pref_book_library_style': SettingsPreviewScene.library,
     'pref_show_book_discover_tab': SettingsPreviewScene.library,

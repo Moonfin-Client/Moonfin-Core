@@ -4160,6 +4160,7 @@ void main() {
         UserPreferences.hideBackdropsInLibraries.key,
         UserPreferences.hideLibraryWatchProgress.key,
         UserPreferences.hideLibraryUnwatchedCount.key,
+        UserPreferences.keepNavbarInLibraries.key,
         UserPreferences.musicLibraryStyle.key,
         UserPreferences.bookLibraryStyle.key,
       ]) {
