@@ -1,0 +1,88 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/playback/inline_preview_engine.dart';
+
+void main() {
+  group('previewClipStart', () {
+    test('starts at the resume point', () {
+      expect(
+        previewClipStart(
+          resume: const Duration(minutes: 70),
+          runtime: const Duration(minutes: 120),
+        ),
+        const Duration(minutes: 70),
+      );
+    });
+
+    test('starts three minutes in without one, or when it is ignored', () {
+      const runtime = Duration(minutes: 120);
+      const threeMinutes = Duration(minutes: 3);
+      expect(previewClipStart(resume: null, runtime: runtime), threeMinutes);
+      expect(
+        previewClipStart(
+          resume: const Duration(minutes: 70),
+          runtime: runtime,
+          ignoreResume: true,
+        ),
+        threeMinutes,
+      );
+      expect(previewClipStart(resume: null, runtime: null), threeMinutes);
+    });
+
+    test('plays a short title from the top', () {
+      expect(
+        previewClipStart(resume: null, runtime: const Duration(minutes: 14)),
+        Duration.zero,
+      );
+    });
+  });
+
+  group('previewAdvancedPast', () {
+    const start = Duration(minutes: 3);
+
+    test('waits for a position past the start', () async {
+      final positions = StreamController<Duration>.broadcast();
+      var done = false;
+      final advanced = previewAdvancedPast(
+        positions.stream,
+        start,
+        timeout: const Duration(seconds: 5),
+      )..then((_) => done = true);
+
+      positions
+        ..add(Duration.zero)
+        ..add(start);
+      await pumpEventQueue();
+      expect(done, isFalse);
+
+      positions.add(start + const Duration(milliseconds: 1));
+      expect(await advanced, isTrue);
+      expect(positions.hasListener, isFalse);
+    });
+
+    test('stops listening when it gives up', () async {
+      final positions = StreamController<Duration>.broadcast();
+      expect(
+        await previewAdvancedPast(
+          positions.stream,
+          start,
+          timeout: const Duration(milliseconds: 10),
+        ),
+        isFalse,
+      );
+      expect(positions.hasListener, isFalse);
+    });
+
+    test('gives up when the player goes away', () async {
+      expect(
+        await previewAdvancedPast(
+          const Stream<Duration>.empty(),
+          start,
+          timeout: const Duration(seconds: 5),
+        ),
+        isFalse,
+      );
+    });
+  });
+}

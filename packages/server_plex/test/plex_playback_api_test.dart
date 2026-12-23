@@ -88,6 +88,53 @@ const _item = {
   );
 }
 
+/// A movie split over two files of 90 seconds each.
+_FakeServer _splitMovieServer() => _FakeServer(
+  (options) => switch (options.uri.path) {
+    '/library/metadata/23070' => {
+      'MediaContainer': {
+        'Metadata': [
+          {
+            'ratingKey': '23070',
+            'type': 'movie',
+            'duration': 180046,
+            'Media': [
+              {
+                'id': 31042,
+                'duration': 180046,
+                'Part': [
+                  for (final id in [31042, 31043])
+                    {
+                      'id': id,
+                      'duration': 90023,
+                      'key': '/library/parts/$id/1/file.mkv',
+                    },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    },
+    final path when path.endsWith('/transcode/universal/decision') => {
+      'MediaContainer': {
+        'Metadata': [
+          {
+            'Media': [
+              {
+                'Part': [
+                  {'decision': 'directplay'},
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    },
+    _ => null,
+  },
+);
+
 RequestOptions _request(_FakeServer server, String path) =>
     server.requests.lastWhere((r) => r.uri.path == path);
 
@@ -493,51 +540,7 @@ void main() {
   test(
     'a later file of a split movie plays itself and reports into the whole',
     () async {
-      final server = _FakeServer(
-        (options) => switch (options.uri.path) {
-          '/library/metadata/23070' => {
-            'MediaContainer': {
-              'Metadata': [
-                {
-                  'ratingKey': '23070',
-                  'type': 'movie',
-                  'duration': 180046,
-                  'Media': [
-                    {
-                      'id': 31042,
-                      'duration': 180046,
-                      'Part': [
-                        for (final id in [31042, 31043])
-                          {
-                            'id': id,
-                            'duration': 90023,
-                            'key': '/library/parts/$id/1/file.mkv',
-                          },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-          },
-          final path when path.endsWith('/transcode/universal/decision') => {
-            'MediaContainer': {
-              'Metadata': [
-                {
-                  'Media': [
-                    {
-                      'Part': [
-                        {'decision': 'directplay'},
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-          },
-          _ => null,
-        },
-      );
+      final server = _splitMovieServer();
       final api = PlexPlaybackApi(Dio()..interceptors.add(server), const {});
 
       final info = await api.getPlaybackInfo('part-23070-0-1');
@@ -610,6 +613,29 @@ void main() {
       _request(server, '/:/timeline').queryParameters,
       allOf(containsPair('ratingKey', '786'), containsPair('time', 1499872)),
     );
+  });
+
+  test('stopping a preview of a split movie forgets its session', () async {
+    final server = _splitMovieServer();
+    final api = PlexPlaybackApi(Dio()..interceptors.add(server), const {});
+
+    final session = (await api.getPlaybackInfo('23070'))['PlaySessionId'];
+    Future<Object?> reportedDuration() async {
+      await api.reportPlaybackProgress({
+        'ItemId': '23070',
+        'PositionTicks': 0,
+        'RunTimeTicks': 900230000,
+        'PlaySessionId': session,
+      });
+      return _request(server, '/:/timeline').queryParameters['duration'];
+    }
+
+    expect(await reportedDuration(), 180046);
+    await api.stopActiveEncodings(
+      deviceId: 'device',
+      playSessionId: session as String,
+    );
+    expect(await reportedDuration(), 90023);
   });
 
   test('stopping a transcode ends its Plex session', () async {

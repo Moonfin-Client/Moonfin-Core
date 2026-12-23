@@ -526,6 +526,9 @@ class PlexPlaybackApi implements PlaybackApi {
     String? playSessionId,
   }) async {
     if (playSessionId == null) return;
+    // A home preview never reports a stop, so its span goes here. Main
+    // playback has read its own by now, since its stop report goes first.
+    _spans.remove(playSessionId);
     // This ends a track's transcode too.
     await _dio.get<dynamic>(
       '/video/:/transcode/universal/stop',

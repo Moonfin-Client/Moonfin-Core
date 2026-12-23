@@ -1921,24 +1921,24 @@ class HomeRowListState extends State<HomeRowList>
     _previewStopTimer?.cancel();
     _previewStopTimer = null;
     _previewRequestId++;
-    if (!kIsWeb) {
-      unawaited(_previewPlayer?.setVolume(0));
-      _previewPlayer?.stop();
+    final playerStopped = <Future<void>>[];
+    if (!kIsWeb && _previewPlayer != null) {
+      unawaited(_previewPlayer!.setVolume(0));
+      playerStopped.add(_previewPlayer!.stop());
     }
     if (_previewUsingMedia3) {
       _previewUsingMedia3 = false;
       unawaited(_media3PreviewBackend!.release(previewOnly: true));
       _media3PreviewBackend.resetVolumeState();
     }
-    Future<void>? appleTvReleased;
     if (_previewUsingAppleTv) {
       _previewUsingAppleTv = false;
-      appleTvReleased = _releaseAppleTvPreviewPlayer();
+      playerStopped.add(_releaseAppleTvPreviewPlayer());
     }
     if (releaseResources || kIsWeb) {
       _previewCompletedSub?.cancel();
       _previewCompletedSub = null;
-      _disposePreviewPlayer();
+      playerStopped.add(_disposePreviewPlayer());
       _previewController = null;
       unawaited(_releaseAppleTvPreviewPlayer());
     }
@@ -1948,7 +1948,7 @@ class HomeRowListState extends State<HomeRowList>
       _previewReady = false;
       _pendingPreviewKey = null;
     }
-    _stopPreviewEncoding(after: appleTvReleased);
+    _stopPreviewEncoding(after: Future.wait(playerStopped));
     _themeMusicService.setExternalAudioActive(false);
   }
 
@@ -1967,7 +1967,7 @@ class HomeRowListState extends State<HomeRowList>
   /// preview's own play session, so a running main playback transcode on the
   /// same device is left alone. Waits for [after], so a player that's still
   /// shutting down can't ask for the transcode again.
-  void _stopPreviewEncoding({Future<void>? after}) {
+  void _stopPreviewEncoding({Future<dynamic>? after}) {
     final client = _previewEncodingClient;
     final playSessionId = _previewPlaySessionId;
     _previewEncodingClient = null;
@@ -1975,6 +1975,8 @@ class HomeRowListState extends State<HomeRowList>
     if (client == null || playSessionId == null) return;
     unawaited(
       (after ?? Future<void>.value())
+          .timeout(_previewOpenTimeout)
+          .then<void>((_) {}, onError: (_) {})
           .then(
             (_) => client.playbackApi.stopActiveEncodings(
               deviceId: client.deviceInfo.id,
@@ -2002,13 +2004,14 @@ class HomeRowListState extends State<HomeRowList>
     final requestId = ++_previewRequestId;
 
     _previewStopTimer?.cancel();
+    Future<void>? playerStopped;
     if (kIsWeb) {
       _previewCompletedSub?.cancel();
       _previewCompletedSub = null;
-      _disposePreviewPlayer();
+      playerStopped = _disposePreviewPlayer();
       _previewController = null;
     } else {
-      _previewPlayer?.stop();
+      playerStopped = _previewPlayer?.stop();
     }
     if (_previewUsingMedia3) {
       await _media3PreviewBackend!.stop();
@@ -2018,7 +2021,7 @@ class HomeRowListState extends State<HomeRowList>
       await _releaseAppleTvPreviewPlayer();
       _previewUsingAppleTv = false;
     }
-    _stopPreviewEncoding();
+    _stopPreviewEncoding(after: playerStopped);
     _themeMusicService.setExternalAudioActive(true);
 
     try {
@@ -2162,6 +2165,9 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
         await applyMpvClientCertificate(player, previewUrl);
+        if (!_isPreviewRequestActive(requestId, previewKey)) {
+          return;
+        }
         // Plex's HLS URL starts at the beginning, where Jellyfin's carries
         // StartTimeTicks. The start goes in with the file because open returns
         // before mpv has loaded it, and a seek sent that early is dropped.
@@ -2169,8 +2175,15 @@ class HomeRowListState extends State<HomeRowList>
             client?.serverType == ServerType.plex &&
             !source.youTube &&
             source.start > Duration.zero;
+        // media_kit's web player ignores the start of an HLS stream, so there
+        // the seek comes once it's playing.
+        final seekOnceStarted = startInPlayer && kIsWeb;
         await player
-            .open(startInPlayer ? media.copyWith(start: source.start) : media)
+            .open(
+              startInPlayer && !seekOnceStarted
+                  ? media.copyWith(start: source.start)
+                  : media,
+            )
             .timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           await player.stop();
@@ -2197,11 +2210,22 @@ class HomeRowListState extends State<HomeRowList>
         // Keep the artwork until playback advances, rather than revealing a
         // black video surface if YouTube or a Plex preview cannot start.
         if (source.youTube || client?.serverType == ServerType.plex) {
-          final started = await player.stream.position
-              .firstWhere((position) => position > source.start)
-              .timeout(_previewOpenTimeout)
-              .then((_) => true, onError: (_) => false);
+          var started = await previewAdvancedPast(
+            player.stream.position,
+            seekOnceStarted ? Duration.zero : source.start,
+            timeout: _previewOpenTimeout,
+          );
           if (!_isPreviewRequestActive(requestId, previewKey)) return;
+          if (started && seekOnceStarted) {
+            await player.seek(source.start);
+            if (!_isPreviewRequestActive(requestId, previewKey)) return;
+            started = await previewAdvancedPast(
+              player.stream.position,
+              source.start,
+              timeout: _previewOpenTimeout,
+            );
+            if (!_isPreviewRequestActive(requestId, previewKey)) return;
+          }
           if (!started) {
             _logPreview('preview never started');
             _finishSharedPreview();
@@ -2253,12 +2277,11 @@ class HomeRowListState extends State<HomeRowList>
     return player;
   }
 
-  void _disposePreviewPlayer() {
+  Future<void> _disposePreviewPlayer() {
     final player = _previewPlayer;
     _previewPlayer = null;
-    if (player != null) {
-      unawaited(MpvPlayerRegistry.instance.dispose(player));
-    }
+    if (player == null) return Future<void>.value();
+    return MpvPlayerRegistry.instance.dispose(player);
   }
 
   Player _ensureSharedPreviewPlayer() {
@@ -2315,7 +2338,14 @@ class HomeRowListState extends State<HomeRowList>
   ) async {
     final target = await _resolvePreviewTargetItem(client, item);
     if (target == null) return null;
-    final seekPosition = _previewSeekPosition(target);
+    final seekPosition = previewClipStart(
+      resume: _playbackPositionFromRaw(target),
+      runtime: target.runtime,
+      // Plex keeps one resume point for a movie split over several files, and
+      // the preview only plays the first of them.
+      ignoreResume:
+          client.serverType == ServerType.plex && target.partCount > 1,
+    );
     final protocol = target.mediaSources.firstOrNull?['Protocol'];
     if (client.serverType == ServerType.plex) {
       return _resolvePlexPreview(client, target, seekPosition, trailer: false);
@@ -2489,23 +2519,6 @@ class HomeRowListState extends State<HomeRowList>
     } catch (_) {
       return null;
     }
-  }
-
-  Duration _previewSeekPosition(AggregatedItem item) {
-    final resume = _playbackPositionFromRaw(item);
-    if (resume != null && resume > Duration.zero) {
-      return resume;
-    }
-
-    final duration = item.runtime;
-    if (duration != null && duration > Duration.zero) {
-      // If the video is shorter than 15 minutes, start at 0 instead of 3 mins
-      if (duration < const Duration(minutes: 15)) {
-        return Duration.zero;
-      }
-    }
-
-    return const Duration(minutes: 3);
   }
 
   Duration? _playbackPositionFromRaw(AggregatedItem item) {
