@@ -211,8 +211,7 @@ final class NativeApplePlayerViewController: NSViewController {
         player.setSubtitleClearance(share)
     }
 
-    /// Opens a menu over the button that asked, whose frame is in the view's
-    /// own top-left coordinates.
+    /// Opens a menu over a frame in the view's own top-left coordinates.
     func popUp(_ menu: NSMenu, above frame: CGRect) {
         // Off the run loop rather than the main queue, which would stand still
         // for as long as the menu is up.
@@ -483,6 +482,16 @@ final class NativeApplePlayerViewController: NSViewController {
     func showWatchPartyEvent(_ args: [String: Any]) { model.showPartyEvent(args) }
     func setReconnecting(_ label: String?) { model.setReconnecting(label) }
     func showToast(_ text: String) { model.showToast(text) }
+
+    /// Centered over the bar, because the subtitle button can be hidden or in
+    /// the More menu.
+    func showSubtitleMenu() {
+        let menu = model.subtitlesMenu()
+        let origin = CGPoint(
+            x: view.bounds.midX - menu.size.width / 2, y: view.bounds.height - barHeight)
+        model.showControls()
+        popUp(menu, above: CGRect(origin: origin, size: .zero))
+    }
 
     func presentMessage(
         _ message: String, title: String? = nil, actionLabel: String?, closeLabel: String,

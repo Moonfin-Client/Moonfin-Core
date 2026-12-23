@@ -989,6 +989,9 @@ class NativeApplePlayerBackend
   Future<void> showToast(String text) =>
       _invoke<void>('showToast', {'text': text});
 
+  /// Only the Mac player answers this.
+  Future<void> showSubtitleMenu() => _invoke<void>('showSubtitleMenu');
+
   Future<void> hideNextUp() async {
     await _invoke<void>('hideNextUp');
   }

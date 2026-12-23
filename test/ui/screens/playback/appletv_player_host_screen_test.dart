@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -130,36 +128,14 @@ void main() {
     GetIt.instance.registerSingleton<UserPreferences>(await testPrefs());
   }
 
-  testWidgets('tvOS host refreshes subtitle appearance and routes segment controls', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    final store = PreferenceStore();
-    await store.init();
-    final prefs = UserPreferences(store);
-    await prefs.set(UserPreferences.cinemaModeSkipEnabled, true);
-    await prefs.set(UserPreferences.mediaSegmentActions, 'intro:askToSkip');
-    GetIt.instance.registerSingleton<UserPreferences>(prefs);
-    final backend = NativeApplePlayerBackend(prefs);
+  /// Returns the list that fills with every call made to the native player.
+  Future<List<MethodCall>> registerBackend(WidgetTester tester) async {
+    await registerPrefs();
+    final backend = NativeApplePlayerBackend(GetIt.instance<UserPreferences>());
     addTearDown(backend.dispose);
     GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
-    final client = _SegmentClient();
-    client.items.segments = [
-      segmentJson(id: 'intro', type: 'Intro', startMs: 5000, endMs: 10000),
-    ];
-    GetIt.instance.registerSingleton<MediaServerClient>(client);
     when(() => manager.isOfflinePlayback).thenReturn(false);
     when(() => manager.isTranscodeForced).thenReturn(false);
-    when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
-    when(() => manager.seekTo(any())).thenAnswer((_) async {});
-    when(() => manager.nextInQueue()).thenAnswer((_) async => queue.next());
-    when(
-      () => manager.configureSecondarySubtitleStyle(
-        fontSize: any(named: 'fontSize'),
-        verticalOffset: any(named: 'verticalOffset'),
-        textColor: any(named: 'textColor'),
-      ),
-    ).thenAnswer((_) async {});
 
     final calls = <MethodCall>[];
     final messenger = tester.binding.defaultBinaryMessenger;
@@ -172,11 +148,10 @@ void main() {
       messenger.setMockMethodCallHandler(_control, null);
       messenger.setMockMethodCallHandler(_events, null);
     });
-    queue.setQueue([
-      {'Id': 'intro', '__moonfinIsPreroll': true, 'RunTimeTicks': 900000000},
-      {'Id': 'short', '__moonfinIsPreroll': true, 'RunTimeTicks': 50000000},
-      {'Id': 'movie', 'RunTimeTicks': 900000000},
-    ]);
+    return calls;
+  }
+
+  Future<void> pumpHost(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -185,6 +160,49 @@ void main() {
       ),
     );
     await tester.pump();
+  }
+
+  Future<void> sendEvent(
+    WidgetTester tester,
+    Map<String, Object?> event,
+  ) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      _events.name,
+      const StandardMethodCodec().encodeSuccessEnvelope(event),
+      (_) {},
+    );
+    await tester.pump();
+  }
+
+  testWidgets('tvOS host refreshes subtitle appearance and routes segment controls', (
+    tester,
+  ) async {
+    final calls = await registerBackend(tester);
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.cinemaModeSkipEnabled, true);
+    await prefs.set(UserPreferences.mediaSegmentActions, 'intro:askToSkip');
+    final client = _SegmentClient();
+    client.items.segments = [
+      segmentJson(id: 'intro', type: 'Intro', startMs: 5000, endMs: 10000),
+    ];
+    GetIt.instance.registerSingleton<MediaServerClient>(client);
+    when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
+    when(() => manager.seekTo(any())).thenAnswer((_) async {});
+    when(() => manager.nextInQueue()).thenAnswer((_) async => queue.next());
+    when(
+      () => manager.configureSecondarySubtitleStyle(
+        fontSize: any(named: 'fontSize'),
+        verticalOffset: any(named: 'verticalOffset'),
+        textColor: any(named: 'textColor'),
+      ),
+    ).thenAnswer((_) async {});
+
+    queue.setQueue([
+      {'Id': 'intro', '__moonfinIsPreroll': true, 'RunTimeTicks': 900000000},
+      {'Id': 'short', '__moonfinIsPreroll': true, 'RunTimeTicks': 50000000},
+      {'Id': 'movie', 'RunTimeTicks': 900000000},
+    ]);
+    await pumpHost(tester);
 
     calls.clear();
 
@@ -200,15 +218,6 @@ void main() {
     await tester.pump();
     expect(calls.where((call) => call.method == 'setUiMetadata'), isEmpty);
 
-    Future<void> send(Map<String, Object> data) async {
-      await messenger.handlePlatformMessage(
-        _events.name,
-        const StandardMethodCodec().encodeSuccessEnvelope(data),
-        (_) {},
-      );
-      await tester.pump();
-    }
-
     await prefs.set(UserPreferences.cinemaModeSkipEnabled, false);
     await tester.pump();
     playerState.setPosition(const Duration(seconds: 6));
@@ -216,58 +225,42 @@ void main() {
     expect(calls.where((c) => c.method == 'showSkipSegment').length, 1);
     await prefs.set(UserPreferences.cinemaModeSkipEnabled, true);
     await tester.pump();
-    await send({'event': 'skipSegment'});
+    await sendEvent(tester, {'event': 'skipSegment'});
     verifyNever(() => manager.seekTo(any()));
-    await send({'event': 'seek', 'positionMs': 8000});
+    await sendEvent(tester, {'event': 'seek', 'positionMs': 8000});
     verify(() => manager.seekTo(const Duration(seconds: 8))).called(1);
-    await send({'event': 'seek', 'positionMs': 30000, 'isForwardSkip': true});
+    await sendEvent(tester, {
+      'event': 'seek',
+      'positionMs': 30000,
+      'isForwardSkip': true,
+    });
     verify(() => manager.nextInQueue()).called(1);
     expect(queue.currentIndex, 1);
     await tester.pump(const Duration(milliseconds: 400));
-    await send({'event': 'seek', 'positionMs': 35000, 'isForwardSkip': true});
+    await sendEvent(tester, {
+      'event': 'seek',
+      'positionMs': 35000,
+      'isForwardSkip': true,
+    });
     verify(() => manager.nextInQueue()).called(1);
     expect(queue.currentIndex, 2);
-    await send({'event': 'seek', 'positionMs': 13000, 'isForwardSkip': true});
+    await sendEvent(tester, {
+      'event': 'seek',
+      'positionMs': 13000,
+      'isForwardSkip': true,
+    });
     verify(() => manager.seekTo(const Duration(seconds: 13))).called(1);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('keeps the audio button in a Watch Party', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final store = PreferenceStore();
-    await store.init();
-    final prefs = UserPreferences(store);
-    GetIt.instance.registerSingleton<UserPreferences>(prefs);
-    final backend = NativeApplePlayerBackend(prefs);
-    addTearDown(backend.dispose);
-    GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
+    final calls = await registerBackend(tester);
     GetIt.instance.registerSingleton<SiloWatchPartyManager>(_InParty(manager));
-    when(() => manager.isOfflinePlayback).thenReturn(false);
-    when(() => manager.isTranscodeForced).thenReturn(false);
-
-    final calls = <MethodCall>[];
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(_control, (call) async {
-      calls.add(call);
-      return null;
-    });
-    messenger.setMockMethodCallHandler(_events, (_) async => null);
-    addTearDown(() {
-      messenger.setMockMethodCallHandler(_control, null);
-      messenger.setMockMethodCallHandler(_events, null);
-    });
     queue.setQueue([
       {'Id': 'movie', 'RunTimeTicks': 900000000, 'PlaylistItemId': '1'},
     ]);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
-        home: const AppleTvPlayerHostScreen(),
-      ),
-    );
-    await tester.pump();
+    await pumpHost(tester);
 
     final metadata = calls.lastWhere((c) => c.method == 'setUiMetadata');
     expect((metadata.arguments as Map)['osdButtons'], contains('audio'));
@@ -277,61 +270,53 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('C opens the subtitle menu when there is a track to pick', (
+    tester,
+  ) async {
+    final calls = await registerBackend(tester);
+    var streams = <Map<String, dynamic>>[
+      {'Type': 'Subtitle', 'Index': 2, 'Language': 'eng'},
+    ];
+    when(
+      () => manager.currentOfflineMetadata,
+    ).thenAnswer((_) => {'MediaStreams': streams});
+    queue.setQueue([
+      {'Id': 'movie', 'RunTimeTicks': 900000000},
+    ]);
+    await pumpHost(tester);
+
+    Future<Iterable<String>> pressC() async {
+      calls.clear();
+      await sendEvent(tester, {'event': 'toggleSubtitles'});
+      return calls.map((call) => call.method);
+    }
+
+    expect(await pressC(), ['showSubtitleMenu']);
+    streams = [];
+    expect(await pressC(), ['showToast']);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('opens a playlist queue in the native panel and plays the pick', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
-    final store = PreferenceStore();
-    await store.init();
-    final prefs = UserPreferences(store);
-    GetIt.instance.registerSingleton<UserPreferences>(prefs);
-    final backend = NativeApplePlayerBackend(prefs);
-    addTearDown(backend.dispose);
-    GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
-    when(() => manager.isOfflinePlayback).thenReturn(false);
-    when(() => manager.isTranscodeForced).thenReturn(false);
+    final calls = await registerBackend(tester);
     when(
       () => manager.bringupState,
     ).thenReturn(const PlaybackBringupState(phase: PlaybackBringupPhase.ready));
     when(() => manager.playFromQueue(any())).thenAnswer((_) async {});
 
-    final calls = <MethodCall>[];
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(_control, (call) async {
-      calls.add(call);
-      return null;
-    });
-    messenger.setMockMethodCallHandler(_events, (_) async => null);
-    addTearDown(() {
-      messenger.setMockMethodCallHandler(_control, null);
-      messenger.setMockMethodCallHandler(_events, null);
-    });
-    Future<void> send(Map<String, dynamic> event) async {
-      await messenger.handlePlatformMessage(
-        _events.name,
-        const StandardMethodCodec().encodeSuccessEnvelope(event),
-        (_) {},
-      );
-      await tester.pump();
-    }
-
     queue.setQueue([
       {'Id': 'a', 'Name': 'A', 'Type': 'Movie', 'PlaylistItemId': '1'},
       {'Id': 'b', 'Name': 'B', 'Type': 'Movie', 'PlaylistItemId': '2'},
     ]);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
-        home: const AppleTvPlayerHostScreen(),
-      ),
-    );
-    await tester.pump();
+    await pumpHost(tester);
     final metadata =
         calls.lastWhere((c) => c.method == 'setUiMetadata').arguments as Map;
     expect(metadata['canBrowseQueue'], isTrue);
 
-    await send({'event': 'openQueue'});
+    await sendEvent(tester, {'event': 'openQueue'});
     final panel =
         calls.lastWhere((c) => c.method == 'showEpisodeBrowser').arguments
             as Map;
@@ -340,11 +325,14 @@ void main() {
     expect(rows.map((row) => row['title']), ['A', 'B']);
     expect(rows.map((row) => row['playing']), [true, false]);
 
-    await send({'event': 'selectEpisode', 'episodeId': '1:other'});
+    await sendEvent(tester, {'event': 'selectEpisode', 'episodeId': '1:other'});
     verifyNever(() => manager.playFromQueue(any()));
 
-    await send({'event': 'openQueue'});
-    await send({'event': 'selectEpisode', 'episodeId': rows[1]['id']});
+    await sendEvent(tester, {'event': 'openQueue'});
+    await sendEvent(tester, {
+      'event': 'selectEpisode',
+      'episodeId': rows[1]['id'],
+    });
     verify(() => manager.playFromQueue(1)).called(1);
 
     await tester.pump(const Duration(seconds: 1));
@@ -354,29 +342,8 @@ void main() {
   testWidgets('sends the episode picture as Now Playing artwork', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
-    final store = PreferenceStore();
-    await store.init();
-    final prefs = UserPreferences(store);
-    GetIt.instance.registerSingleton<UserPreferences>(prefs);
-    final backend = NativeApplePlayerBackend(prefs);
-    addTearDown(backend.dispose);
-    GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
+    final calls = await registerBackend(tester);
     GetIt.instance.registerSingleton<MediaServerClient>(_ArtClient());
-    when(() => manager.isOfflinePlayback).thenReturn(false);
-    when(() => manager.isTranscodeForced).thenReturn(false);
-
-    final calls = <MethodCall>[];
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(_control, (call) async {
-      calls.add(call);
-      return null;
-    });
-    messenger.setMockMethodCallHandler(_events, (_) async => null);
-    addTearDown(() {
-      messenger.setMockMethodCallHandler(_control, null);
-      messenger.setMockMethodCallHandler(_events, null);
-    });
     queue.setQueue([
       {
         'Id': 'episode',
@@ -388,14 +355,7 @@ void main() {
         'ParentLogoImageTag': 'logo',
       },
     ]);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
-        home: const AppleTvPlayerHostScreen(),
-      ),
-    );
-    await tester.pump();
+    await pumpHost(tester);
 
     final metadata =
         calls.lastWhere((c) => c.method == 'setUiMetadata').arguments as Map;

@@ -1989,7 +1989,16 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         await action();
         return true;
       },
-      onNothingToPick: () => notify(l10n.playerNoSubtitlesAvailable),
+      onNothingToPick: () {
+        final hasChoices =
+            streams.any((s) => s['Type'] == 'Subtitle') ||
+            _canDownloadSubtitles(_manager?.queueService.currentItem);
+        if (PlatformDetection.isMacOS && hasChoices) {
+          unawaited(_backend?.showSubtitleMenu());
+        } else {
+          notify(l10n.playerNoSubtitlesAvailable);
+        }
+      },
     );
     if (!mounted || shown == null) return;
     _pushMetadata();
