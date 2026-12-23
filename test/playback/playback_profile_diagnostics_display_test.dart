@@ -6,11 +6,17 @@ import 'package:moonfin/playback/playback_profile_diagnostics.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:playback_core/playback_core.dart';
 
-class _FakeBackend extends Fake implements PlayerBackend {}
+class _FakeBackend extends Fake implements PlayerBackend {
+  @override
+  bool get demuxesEmbeddedSubtitles => true;
+}
 
 Map<String, dynamic>? _log({
   required List<String> transcodingReasons,
   String? clientTranscodeReason,
+  List<Map<String, dynamic>> mediaStreams = const [],
+  int? audioStreamIndex,
+  int? subtitleStreamIndex,
 }) {
   PlaybackProfileDiagnostics.instance.logPlaybackDecision(
     context: PlaybackDecisionContext(
@@ -22,11 +28,14 @@ Map<String, dynamic>? _log({
         container: 'mkv',
         videoRangeType: 'DOVIWithEL',
         transcodingReasons: transcodingReasons,
+        mediaStreams: mediaStreams,
       ),
       backend: _FakeBackend(),
       deviceProfile: const <String, dynamic>{},
       maxStreamingBitrate: null,
       clientTranscodeReason: clientTranscodeReason,
+      audioStreamIndex: audioStreamIndex,
+      subtitleStreamIndex: subtitleStreamIndex,
     ),
     audioCapabilityProfile: AudioCapabilityProfile.fromMap(null),
     deviceAudioCapabilities: const <String, dynamic>{},
@@ -86,6 +95,28 @@ void main() {
     expect(entry?['clientTranscodeReason'], isNull);
     final display = entry?['displayHdrCapabilities'] as Map<String, dynamic>?;
     expect(display?['dolbyVision'], isTrue);
+  });
+
+  test('the codecs are those of the tracks that play', () {
+    Map<String, dynamic>? entry({int? audio, int? subtitle}) => _log(
+      transcodingReasons: const <String>[],
+      mediaStreams: const [
+        {'Type': 'Audio', 'Index': 1, 'Codec': 'eac3', 'Channels': 6},
+        {'Type': 'Audio', 'Index': 2, 'Codec': 'aac', 'Channels': 2},
+        {'Type': 'Subtitle', 'Index': 3, 'Codec': 'pgssub'},
+        {'Type': 'Subtitle', 'Index': 4, 'Codec': 'subrip'},
+      ],
+      audioStreamIndex: audio,
+      subtitleStreamIndex: subtitle,
+    );
+
+    final picked = entry(audio: 2, subtitle: 4);
+    expect(picked?['audioCodec'], 'AAC');
+    expect(picked?['audioChannels'], '2');
+    expect(picked?['subtitleCodec'], 'SUBRIP');
+
+    expect(entry(audio: 1, subtitle: -1)?['subtitleCodec'], isEmpty);
+    expect(entry()?['audioCodec'], 'EAC3');
   });
 
   test('the entry survives a json round trip', () {

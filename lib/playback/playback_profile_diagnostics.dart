@@ -27,11 +27,16 @@ class PlaybackProfileDiagnostics {
     Map<String, dynamic> audioPreferenceContext = const <String, dynamic>{},
   }) {
     final resolution = context.resolution;
-    final videoStream = _firstStreamOfType(resolution.mediaStreams, 'Video');
-    final audioStream = _firstStreamOfType(resolution.mediaStreams, 'Audio');
-    final subtitleStream = _firstStreamOfType(
+    final videoStream = _streamOfType(resolution.mediaStreams, 'Video');
+    final audioStream = _streamOfType(
+      resolution.mediaStreams,
+      'Audio',
+      index: context.audioStreamIndex,
+    );
+    final subtitleStream = _streamOfType(
       resolution.mediaStreams,
       'Subtitle',
+      index: context.subtitleStreamIndex,
     );
 
     final allowedAudioCodecs = _extractAllowedAudioCodecs(context.deviceProfile);
@@ -258,14 +263,15 @@ class PlaybackProfileDiagnostics {
     return tracks;
   }
 
-  Map<String, dynamic>? _firstStreamOfType(
+  Map<String, dynamic>? _streamOfType(
     List<Map<String, dynamic>> streams,
-    String type,
-  ) {
+    String type, {
+    int? index,
+  }) {
     final expected = type.toLowerCase();
     for (final stream in streams) {
       final actual = (stream['Type'] as String?)?.toLowerCase();
-      if (actual == expected) {
+      if (actual == expected && (index == null || stream['Index'] == index)) {
         return stream;
       }
     }
