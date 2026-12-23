@@ -1606,4 +1606,77 @@ void main() {
     });
   });
 
+
+  group('the browser going from one library page to the next', () {
+    // The web build moves between pages of the navbar with go(), which keeps
+    // a page built from the same route.
+    for (final (name, from, to, shown, gone) in [
+      (
+        'a library',
+        _routeOf(_moviesLib),
+        _routeOf(_showsLib),
+        'Show 0',
+        'Movie 0',
+      ),
+      (
+        'the same library on another server',
+        Destinations.library('lib-1', serverId: 'server'),
+        Destinations.library('lib-2', serverId: 'other'),
+        'Show 0',
+        'Movie 0',
+      ),
+      (
+        'a library with a filter',
+        Destinations.library('lib-2', serverId: 'server'),
+        Destinations.library('lib-1', favorites: true, serverId: 'server'),
+        'Movie 0',
+        'Show 0',
+      ),
+      (
+        "a library's genres",
+        Destinations.libraryGenresOf('lib-1'),
+        Destinations.libraryGenresOf('lib-2'),
+        'Shows',
+        'Movies',
+      ),
+      (
+        'a genre',
+        '/genre/Action?genreId=genre-1&parentId=lib-1',
+        '/genre/Comedy?genreId=genre-2&parentId=lib-2',
+        'Comedy',
+        'Action',
+      ),
+      ('a studio', '/studio/Pixar', '/studio/Ghibli', 'Ghibli', 'Pixar'),
+      (
+        'Classic music',
+        Destinations.musicLibrary('lib-1'),
+        Destinations.musicLibrary('lib-2'),
+        'Shows',
+        'Movies',
+      ),
+    ]) {
+      testWidgets('$name shows the new page', (tester) async {
+        await _prefs.set(
+          UserPreferences.musicLibraryStyle,
+          MusicLibraryStyle.classic,
+        );
+        final router = await _pumpApp(tester, _Layout.tv, from);
+        router.go(from);
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        expect(find.textContaining(gone), findsWidgets);
+
+        router.go(to);
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        expect(find.textContaining(shown), findsWidgets);
+        expect(find.textContaining(gone), findsNothing);
+        // And the navbar of the new page takes the D-pad.
+        expect(NavigationLayout.focusNavbar(), isTrue);
+        await settleFocus(tester);
+        expect(_focusInNavbar, isTrue);
+      });
+    }
+  });
+
 }

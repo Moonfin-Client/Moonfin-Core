@@ -405,6 +405,9 @@ final appRouter = GoRouter(
             .map(Uri.decodeComponent)
             .toList();
         return LibraryBrowseScreen(
+          // The web goes from one library to the next on this same page, so
+          // the URI key gives the screen a fresh state for the new one.
+          key: ValueKey(state.uri.toString()),
           libraryId: libraryId,
           serverId: state.uri.queryParameters['serverId'],
           includeItemTypes: includeItemTypes,
@@ -416,7 +419,10 @@ final appRouter = GoRouter(
           path: 'genres',
           builder: (context, state) {
             final libraryId = state.pathParameters['libraryId']!;
-            return LibraryGenresScreen(libraryId: libraryId);
+            return LibraryGenresScreen(
+              key: ValueKey(libraryId),
+              libraryId: libraryId,
+            );
           },
         ),
         GoRoute(
@@ -544,6 +550,7 @@ final appRouter = GoRouter(
         final includeType = state.uri.queryParameters['includeType'];
         final serverId = state.uri.queryParameters['serverId'];
         return LibraryBrowseScreen(
+          key: ValueKey(state.uri.toString()),
           libraryId: parentId ?? '',
           serverId: serverId,
           genreId: genreId,
@@ -558,6 +565,7 @@ final appRouter = GoRouter(
         final studioName = state.pathParameters['studioName']!;
         final serverId = state.uri.queryParameters['serverId'];
         return LibraryBrowseScreen(
+          key: ValueKey(state.uri.toString()),
           libraryId: '',
           serverId: serverId,
           studioName: studioName,
