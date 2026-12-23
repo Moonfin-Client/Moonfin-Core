@@ -73,6 +73,16 @@ object DisplayModeSwitchPolicy {
     const val OWN_RESTORE_WINDOW_MS = 3_000L
 
     /**
+     * A channel change or the next episode is a stop and then a new source.
+     * The stop hands the display back this much later, so a source arriving in
+     * between keeps the mode instead of the television flipping to its default
+     * and straight back. A live channel can take over two seconds to open on
+     * the server while a tuner locks, so this outlasts that. Leaving the
+     * player hands the display back at once.
+     */
+    const val RESTORE_GRACE_MS = 6_000L
+
+    /**
      * Whether an observed mode change belongs to this player's switching and so
      * gets its recovery. That is only true with switching on and either a mode
      * held (a stop's pending restore included) or a restore of our own just

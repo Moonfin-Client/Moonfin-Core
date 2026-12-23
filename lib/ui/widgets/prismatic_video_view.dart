@@ -6,7 +6,7 @@ import '../screens/playback/hdr_overlay_capture.dart';
 /// The Prismatic Engine's video. While the engine draws on a surface of its
 /// own under the Flutter view, this paints nothing and puts that surface under
 /// this box instead.
-class PrismaticVideoView extends StatelessWidget {
+class PrismaticVideoView extends StatefulWidget {
   const PrismaticVideoView(
     this.engine, {
     super.key,
@@ -27,10 +27,28 @@ class PrismaticVideoView extends StatelessWidget {
   final bool followsPosition;
 
   @override
+  State<PrismaticVideoView> createState() => _PrismaticVideoViewState();
+}
+
+class _PrismaticVideoViewState extends State<PrismaticVideoView> {
+  @override
+  void initState() {
+    super.initState();
+    widget.engine.displayRate.viewCame();
+  }
+
+  @override
+  void dispose() {
+    widget.engine.displayRate.viewLeft();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: engine.underlay,
+    valueListenable: widget.engine.underlay,
     builder: (context, under, _) {
-      final fit = this.fit;
+      final PrismaticVideoView(:engine, :owner, :fit, :followsPosition) =
+          widget;
       if (fit != null) engine.underFit = fit;
       if (!under) {
         return ColoredBox(

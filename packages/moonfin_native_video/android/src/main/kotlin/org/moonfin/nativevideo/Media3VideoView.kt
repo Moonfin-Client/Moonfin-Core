@@ -2,10 +2,8 @@ package org.moonfin.nativevideo
 
 import android.app.ActivityManager
 import android.app.Activity
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -776,18 +774,7 @@ class Media3VideoView(
         // How long a television gets to blank, renegotiate the link and come
         // back before a failure stops counting as part of the mode switch.
         private const val DISPLAY_MODE_SWITCH_RECOVERY_MS = 10_000L
-        // How long the display and audio devices have to be still before a
-        // start held for a mode switch runs.
-        private const val DISPLAY_MODE_SETTLE_QUIET_MS = 1_500L
         private const val RATE_CORRECTION_RECHECK_MS = 1_000L
-        // The most a held start waits, which leaves the startup ready check
-        // on the Dart side time for the stream itself to come up.
-        private const val DISPLAY_MODE_SETTLE_MAX_MS = 8_000L
-        // How long after a switch the start waits for an expected HDMI audio
-        // drop to be announced (observed at 1.6-2.2s on a Fire TV Cube).
-        private const val HDMI_AUDIO_DROP_WINDOW_MS = 3_000L
-        private const val NATIVE_VIDEO_PREFS = "moonfin_native_video"
-        private const val PREF_HDMI_AUDIO_DROPS_ON_SWITCH = "hdmi_audio_drops_on_mode_switch"
         // The evidence wait once the stream delivers its first video sample.
         private const val RATE_EVIDENCE_AFTER_FIRST_SAMPLE_MS = 1_000L
         // Before any sample arrives (a transcode still starting, say).
@@ -796,14 +783,6 @@ class Media3VideoView(
         // surface more than once, so one retry is not always enough. The
         // recovery window is what stops this running on.
         private const val DISPLAY_MODE_SWITCH_MAX_RETRIES = 3
-        // A channel change or the next episode is a stop and then a new
-        // source. The stop hands the display back this much later, so a source
-        // arriving in between keeps the mode instead of the television
-        // flipping to its default and straight back. A live channel can take
-        // over two seconds to open on the server while a tuner locks, so this
-        // outlasts that; leaving the player disposes the view, which hands the
-        // display back at once.
-        private const val DISPLAY_MODE_RESTORE_GRACE_MS = 6_000L
         /** One greppable logcat tag for everything live recovery reports. */
         private const val LIVE_TAG = "MoonfinLive"
         // An HDMI route flap pauses the player through the becoming-noisy
@@ -901,9 +880,7 @@ class Media3VideoView(
     private var lastPlaybackPositionMs: Long = 0L
     private var displayModeSwitchAtMs = 0L
     private var wasPlayingBeforeDisplayModeSwitch = false
-    private var heldStartDisplayListener: DisplayManager.DisplayListener? = null
-    private var heldStartHdmiReceiver: BroadcastReceiver? = null
-    private var heldStartRunnable: Runnable? = null
+    private var heldStart: DisplayModeHold? = null
     private val deferredDisplayModeRestore = Runnable { restorePreferredDisplayMode() }
     private var observedDisplayModeId: Int? = null
     private var ownRestoreAtMs = 0L
@@ -1069,13 +1046,16 @@ class Media3VideoView(
                 override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
                     onAudioOutputDevicesChanged()
                     maybeResumeAfterRouteFlap(addedDevices)
-                    noteCurrentHeldStartActivity()
+                    heldStart?.noteChange()
                 }
 
                 override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
                     onAudioOutputDevicesChanged()
-                    if (removedDevices.any(::isHdmiAudioDevice)) noteCurrentHeldStartHdmiAudio(present = false)
-                    noteCurrentHeldStartActivity()
+                    if (removedDevices.any(::isHdmiAudioDevice)) {
+                        heldStart?.noteHdmiAudio(present = false)
+                    } else {
+                        heldStart?.noteChange()
+                    }
                 }
             }
         } else {
@@ -4154,9 +4134,6 @@ class Media3VideoView(
         }
     }
 
-    private fun Display.Mode.toOption(): DisplayModeOption =
-        DisplayModeOption(modeId, physicalWidth, physicalHeight, refreshRate)
-
     private fun choosePreferredDisplayMode(display: Display, contentFrameRate: Float): Display.Mode? {
         val modes = display.supportedModes ?: return null
         val chosen = DisplayModeChooser.choose(
@@ -4319,14 +4296,14 @@ class Media3VideoView(
         // straight away keeps the mode.
         cancelHeldStart()
         mainHandler.removeCallbacks(deferredDisplayModeRestore)
-        mainHandler.postDelayed(deferredDisplayModeRestore, DISPLAY_MODE_RESTORE_GRACE_MS)
+        mainHandler.postDelayed(deferredDisplayModeRestore, DisplayModeSwitchPolicy.RESTORE_GRACE_MS)
         firstFrameCover.visibility = View.VISIBLE
         emitState()
     }
 
     private fun restorePreferredDisplayMode(preserveRateHold: Boolean = false) {
         mainHandler.removeCallbacks(deferredDisplayModeRestore)
-        if (preserveRateHold) clearHeldStartRegistrations() else cancelHeldStart()
+        if (preserveRateHold) clearHeldStart() else cancelHeldStart()
         clearSurfaceFrameRateHint()
         endDisplayModeSwitchRecovery()
         // A preview never applied a mode, so its idea of the original id is 0
@@ -6397,57 +6374,25 @@ class Media3VideoView(
         startDelayMs: Long,
         completion: () -> Unit,
     ) {
-        clearHeldStartRegistrations()
+        clearHeldStart()
         val hold = rateSession.installHold(
             sourceToken = sourceToken,
             kind = kind,
-            quietMs = DISPLAY_MODE_SETTLE_QUIET_MS,
-            maxWaitMs = DISPLAY_MODE_SETTLE_MAX_MS,
+            quietMs = DisplayModeHold.QUIET_MS,
+            maxWaitMs = DisplayModeHold.MAX_WAIT_MS,
             nowMs = SystemClock.elapsedRealtime(),
             startDelayMs = startDelayMs,
-            expectHdmiAudioDrop = hdmiAudioDropsOnModeSwitch(),
-            hdmiAudioDropWindowMs = HDMI_AUDIO_DROP_WINDOW_MS,
+            expectHdmiAudioDrop = DisplayModeHold.expectsHdmiAudioDrop(context),
+            hdmiAudioDropWindowMs = DisplayModeHold.HDMI_AUDIO_DROP_WINDOW_MS,
             completion = completion,
         ) ?: return
-        val holdId = hold.id
-        val listener = object : DisplayManager.DisplayListener {
-            override fun onDisplayAdded(displayId: Int) {}
-            override fun onDisplayRemoved(displayId: Int) {}
-            override fun onDisplayChanged(displayId: Int) = noteHeldStartActivity(sourceToken, holdId)
-        }
-        context.getSystemService<DisplayManager>()?.registerDisplayListener(listener, mainHandler)
-        heldStartDisplayListener = listener
-        // The capabilities return with this broadcast, about 0.3s after the
-        // device itself, so only it counts as the route being back.
-        val plugReceiver = object : BroadcastReceiver() {
-            override fun onReceive(receiverContext: Context, intent: Intent) {
-                if (isInitialStickyBroadcast) return
-                val state = intent.getIntExtra(AudioManager.EXTRA_AUDIO_PLUG_STATE, -1)
-                if (state < 0) return
-                noteHeldStartHdmiAudio(sourceToken, holdId, present = state == 1)
-                noteHeldStartActivity(sourceToken, holdId)
-            }
-        }
-        runCatching {
-            Util.registerReceiverNotExported(context, plugReceiver, IntentFilter(AudioManager.ACTION_HDMI_AUDIO_PLUG))
-            heldStartHdmiReceiver = plugReceiver
-        }
-        noteHeldStartActivity(sourceToken, holdId)
+        heldStart = DisplayModeHold(context, hold.settle) { runHeldStart(sourceToken, hold.id) }.also { it.start() }
         emitState()
-    }
-
-    private fun noteHeldStartActivity(sourceToken: Int, holdId: Long) {
-        if (!rateSession.matchesHold(sourceToken, holdId)) return
-        val settle = rateSession.hold?.settle ?: return
-        heldStartRunnable?.let(mainHandler::removeCallbacks)
-        val callback = Runnable { runHeldStart(sourceToken, holdId) }
-        heldStartRunnable = callback
-        mainHandler.postDelayed(callback, settle.delayAfterChange(SystemClock.elapsedRealtime()))
     }
 
     private fun runHeldStart(sourceToken: Int, holdId: Long) {
         rateSession.completeHold(sourceToken, holdId) { hold ->
-            clearHeldStartRegistrations()
+            clearHeldStart()
             Media3Bridge.emitEvent(
                 mapOf(
                     "event" to "startHeldForDisplayMode",
@@ -6499,51 +6444,12 @@ class Media3VideoView(
 
     private fun cancelHeldStart() {
         rateSession.cancelHold()
-        clearHeldStartRegistrations()
+        clearHeldStart()
     }
 
-    private fun clearHeldStartRegistrations() {
-        heldStartRunnable?.let(mainHandler::removeCallbacks)
-        heldStartRunnable = null
-        heldStartDisplayListener?.let {
-            context.getSystemService<DisplayManager>()?.unregisterDisplayListener(it)
-        }
-        heldStartDisplayListener = null
-        heldStartHdmiReceiver?.let { receiver -> runCatching { context.unregisterReceiver(receiver) } }
-        heldStartHdmiReceiver = null
-    }
-
-    private fun noteHeldStartHdmiAudio(sourceToken: Int, holdId: Long, present: Boolean) {
-        if (!rateSession.matchesHold(sourceToken, holdId)) return
-        rateSession.hold?.settle?.noteHdmiAudio(present)
-        if (!present) rememberHdmiAudioDropsOnModeSwitch()
-    }
-
-    private fun noteCurrentHeldStartActivity() {
-        val hold = rateSession.hold ?: return
-        noteHeldStartActivity(hold.sourceToken, hold.id)
-    }
-
-    private fun noteCurrentHeldStartHdmiAudio(present: Boolean) {
-        val hold = rateSession.hold ?: return
-        noteHeldStartHdmiAudio(hold.sourceToken, hold.id, present)
-    }
-
-    // Learned once per device: some sinks drop HDMI audio after every mode
-    // switch, and the drop is announced too late to rely on seeing it first.
-    private fun hdmiAudioDropsOnModeSwitch(): Boolean =
-        runCatching {
-            context.getSharedPreferences(NATIVE_VIDEO_PREFS, Context.MODE_PRIVATE)
-                .getBoolean(PREF_HDMI_AUDIO_DROPS_ON_SWITCH, false)
-        }.getOrDefault(false)
-
-    private fun rememberHdmiAudioDropsOnModeSwitch() {
-        runCatching {
-            val prefs = context.getSharedPreferences(NATIVE_VIDEO_PREFS, Context.MODE_PRIVATE)
-            if (!prefs.getBoolean(PREF_HDMI_AUDIO_DROPS_ON_SWITCH, false)) {
-                prefs.edit().putBoolean(PREF_HDMI_AUDIO_DROPS_ON_SWITCH, true).apply()
-            }
-        }
+    private fun clearHeldStart() {
+        heldStart?.cancel()
+        heldStart = null
     }
 
     private fun isHdmiAudioDevice(device: AudioDeviceInfo): Boolean =

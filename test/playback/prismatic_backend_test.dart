@@ -403,13 +403,21 @@ void main() {
 
   /// A backend that shows video in Android's surface view, with the engine
   /// taken as loaded, and that view.
-  Future<(PrismaticBackend, PrismaticSurfaceView)> surfaceBackend() async {
+  Future<(PrismaticBackend, PrismaticSurfaceView)> surfaceBackend({
+    UserPreferences? prefs,
+  }) async {
     const engineLoad = MethodChannel('dev.prismaticengine/window');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(engineLoad, (call) async => null);
     addTearDown(() => messenger.setMockMethodCallHandler(engineLoad, null));
-    final backend = await makeBackend(controller, inSurfaceView: true);
+    // It loads once for all tests, and never finishes on a fake clock.
+    await PrismaticSurfaceView.warmUp();
+    final backend = await makeBackend(
+      controller,
+      prefs: prefs,
+      inSurfaceView: true,
+    );
     addTearDown(backend.dispose);
     final view = backend.buildView(fit: BoxFit.contain) as UnscaledPlatformView;
     return (backend, view.child as PrismaticSurfaceView);
@@ -977,6 +985,100 @@ void main() {
     expect(failure, isNull);
     time.elapse(const Duration(seconds: 2));
     expect(failure, isA<TimeoutException>());
+  });
+
+  group('on Android a TV that switches its refresh rate', () {
+    late Completer<int> switched;
+    late int released;
+    late PrismaticBackend backend;
+    late PrismaticSurfaceView view;
+    const film = {'url': '/media/film.mkv', 'videoFrameRate': 23.976};
+
+    setUp(() async {
+      switched = Completer();
+      released = 0;
+      const channel = MethodChannel('moonfin/display_rate');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'release') {
+          released++;
+          if (!switched.isCompleted) switched.complete(0);
+        }
+        return switch (call.method) {
+          'match' => {
+            'width': 1920,
+            'height': 1080,
+            'refreshRate': 23.976,
+            'switching': true,
+          },
+          'awaitSwitch' => switched.future,
+          _ => null,
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final prefs = await testPrefs();
+      await prefs.set(
+        UserPreferences.refreshRateSwitchingBehavior,
+        RefreshRateSwitchingBehavior.scaleOnTv,
+      );
+      (backend, view) = await surfaceBackend(prefs: prefs);
+      view.onReady(() async => (window: 70, decoder: 90));
+    });
+
+    test('is waited for before the video opens', () async {
+      final played = backend.play(film);
+      await pumpEventQueue();
+      expect(api.lastSource, isNull);
+      switched.complete(1600);
+      await played;
+      expect(api.lastSource, isNotNull);
+      expect(backend.isPlaying, isTrue);
+    });
+
+    test("doesn't open a video stopped in the meantime", () async {
+      final played = backend.play(film);
+      await pumpEventQueue();
+      await backend.stop();
+      await played;
+      expect(api.lastSource, isNull);
+    });
+
+    test("starts where it's told, not where the last video ended", () async {
+      final first = backend.play(film);
+      switched.complete(1600);
+      await first;
+      await backend.seekTo(const Duration(seconds: 11));
+      expect(backend.position, const Duration(seconds: 11));
+
+      switched = Completer();
+      final next = backend.play(film, startPosition: const Duration(seconds: 2));
+      await pumpEventQueue();
+      expect(backend.isPlaying, isFalse);
+      expect(backend.position, const Duration(seconds: 2));
+      await backend.seekTo(const Duration(seconds: 5));
+      switched.complete(1600);
+      await next;
+      expect(backend.position, const Duration(seconds: 5));
+    });
+
+    test('goes back when music follows the video', () async {
+      switched.complete(1600);
+      await backend.play(film);
+      expect(released, 0);
+      await backend.play({'url': '/media/song.flac', 'mediaType': 'audio'});
+      expect(released, 1);
+    });
+
+    test('keeps a pause pressed in the meantime', () async {
+      final played = backend.play(film);
+      await pumpEventQueue();
+      await backend.pause();
+      switched.complete(1600);
+      await played;
+      expect(api.lastSource, isNotNull);
+      expect(backend.isPlaying, isFalse);
+    });
   });
 
   test("on Android music doesn't wait for the player's view", () async {

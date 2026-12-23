@@ -20,6 +20,7 @@ import '../preference/user_preferences.dart';
 import '../util/auto_hdr_switcher.dart';
 import '../util/platform_detection.dart';
 import 'buffer_ahead.dart';
+import 'display_rate_matcher.dart';
 import 'hdr_composition.dart';
 import 'hdr_stream_capability.dart';
 import 'hdr_video_window.dart';
@@ -239,6 +240,21 @@ class PrismaticBackend
     );
     _writeCrop(engine);
   }
+
+  /// Switches an Android TV to the refresh rate that suits the video.
+  late final displayRate = DisplayRateMatcher(_prefs, _log);
+
+  /// Goes up with every play and stop, so a play that waits for the display or
+  /// the player's view can tell that another one took over.
+  int _turn = 0;
+
+  /// Whether the video plays once it's open, which the viewer can change while
+  /// it waits.
+  bool _playsOnceOpen = true;
+
+  /// Where a video that isn't open yet is going to start. The engine still
+  /// has the last one's position until then.
+  Duration? _unopenedAt;
 
   /// Asks the view from [buildView] for its windows on Android. Set each
   /// time that view's surfaces can be drawn on.
@@ -495,6 +511,9 @@ class PrismaticBackend
     if (url.isEmpty) return;
     final soundOnly = _soundOnly = payload['mediaType'] == 'audio';
     final engine = _engineFor(soundOnly: soundOnly);
+    final turn = ++_turn;
+    _playsOnceOpen = payload['autoPlay'] != false;
+    _unopenedAt = startPosition;
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
     // The same video opened again keeps its crop.
@@ -507,16 +526,24 @@ class PrismaticBackend
     _leveling = soundOnly && gainDb is num
         ? math.pow(10, gainDb / 20).toDouble()
         : 1;
+    final inView = _inSurfaceView && !soundOnly;
+    if (inView) {
+      _engineLog ??= PrismaticSurfaceView.logs.listen(_log);
+      // A display that switches can take the surfaces and the sound output
+      // away, so nothing opens on them before it's done, and the last video
+      // doesn't play on behind it.
+      if (engine.isOpen) engine.pause();
+      final matched = displayRate.match(payload);
+      await PrismaticSurfaceView.warmUp();
+      await matched;
+      if (turn != _turn) return;
+    } else {
+      displayRate.stopped();
+    }
     // On Android the engine reads the start of the file while the player's
     // view comes up. An open that fails first leaves nothing waiting for the
     // view, so its timeout isn't reported as uncaught.
-    final windowsCame = _inSurfaceView && !soundOnly
-        ? (_windows()..ignore())
-        : null;
-    if (windowsCame != null) {
-      _engineLog ??= PrismaticSurfaceView.logs.listen(_log);
-      await PrismaticSurfaceView.warmUp();
-    }
+    final windowsCame = inView ? (_windows()..ignore()) : null;
     final drawsHere = !soundOnly && !onAirPlay;
     final window = windowsCame == null && drawsHere
         ? await _underSurface(payload)
@@ -541,6 +568,7 @@ class PrismaticBackend
         : const {};
     _streamEndless =
         payload['isLive'] == true && !MediaStreamResolver.isHlsUrl(url);
+    final start = _unopenedAt ?? startPosition;
     engine.open(
       _source(url, _streamHeaders, endless: _streamEndless),
       videoSink: handle == null
@@ -550,15 +578,15 @@ class PrismaticBackend
       // At zero the engine joins a growing playlist at its live edge, and a
       // recording that's still being written is watched from its beginning.
       start:
-          payload['declaredDurationMs'] != null &&
-              startPosition == Duration.zero
+          payload['declaredDurationMs'] != null && start == Duration.zero
           ? const Duration(microseconds: 1)
-          : startPosition,
+          : start,
       audioTrack: track is int ? track : -1,
       allowHardwareDecoding: _prefs.get(
         UserPreferences.prismaticHardwareDecoding,
       ),
     );
+    _unopenedAt = null;
     _outputReopened = false;
     _shownCrop = null;
     _writeCrop(engine);
@@ -599,8 +627,7 @@ class PrismaticBackend
     if (windowsCame != null) {
       engine.pause();
       final windows = await windowsCame;
-      // Another play took over while the view came up.
-      if (!identical(_events, events)) return;
+      if (turn != _turn) return;
       engine.showOnWindow(
         windows.window,
         decoderWindow: windows.decoder,
@@ -609,10 +636,10 @@ class PrismaticBackend
       _shown = events;
     }
     // The engine plays from the moment it opens unless it is told to hold.
-    if (payload['autoPlay'] == false) {
-      engine.pause();
-    } else {
+    if (_playsOnceOpen) {
       engine.play();
+    } else {
+      engine.pause();
     }
   }
 
@@ -902,6 +929,7 @@ class PrismaticBackend
 
   @override
   Future<void> resume() async {
+    _playsOnceOpen = true;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     engine.play();
@@ -909,6 +937,7 @@ class PrismaticBackend
 
   @override
   Future<void> pause() async {
+    _playsOnceOpen = false;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     engine.pause();
@@ -916,10 +945,12 @@ class PrismaticBackend
 
   @override
   Future<void> stop() async {
+    _turn++;
     _cropper?.cancel();
     _leaveUnderlay();
     texture.value = null;
     _shown = null;
+    displayRate.stopped();
     _setSubtitleLoading(false);
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
@@ -931,6 +962,10 @@ class PrismaticBackend
 
   @override
   Future<void> seekTo(Duration position) async {
+    if (_unopenedAt != null) {
+      _unopenedAt = position;
+      return;
+    }
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     _seeking = true;
@@ -938,7 +973,8 @@ class PrismaticBackend
   }
 
   @override
-  Duration get position => _controller?.position ?? Duration.zero;
+  Duration get position =>
+      _unopenedAt ?? _controller?.position ?? Duration.zero;
 
   bool get hardwareDecoding => _controller?.hardwareDecoding ?? false;
 
@@ -1601,6 +1637,7 @@ class PrismaticBackend
     underShownBy.dispose();
     texture.dispose();
     crop.dispose();
+    displayRate.release();
     for (final stream in [
       _position,
       _duration,

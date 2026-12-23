@@ -1837,6 +1837,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       audioRoute: playbackAudioRoute(resolution?.mediaSourceId),
       nativeStatus: switch (_manager.backend) {
         final Media3PlayerBackend media3 => media3.playbackStatus,
+        final PrismaticBackend prismatic => prismatic.displayRate.status,
         _ => null,
       },
     );
@@ -2407,7 +2408,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   /// Rebuilds with the rate the display is switching to, while the start or
   /// a live correction waits for the TV.
   Widget _withDisplayMatchFps(Widget Function(double? fps) builder) {
-    final notifier = _activeMedia3Backend?.displayMatchFps;
+    final notifier =
+        _activeMedia3Backend?.displayMatchFps ??
+        _activePrismaticBackend?.displayRate.matchingFps;
     if (notifier == null) return builder(null);
     return ValueListenableBuilder<double?>(
       valueListenable: notifier,

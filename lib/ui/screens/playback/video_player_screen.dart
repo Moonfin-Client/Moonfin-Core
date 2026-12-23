@@ -1970,6 +1970,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       hdrOutput: _hdrOutputRange(hdrTonemapped: hdrTonemapped),
       nativeStatus: switch (_activeBackend) {
         final Media3PlayerBackend media3 => media3.playbackStatus,
+        final PrismaticBackend prismatic => prismatic.displayRate.status,
         _ => null,
       },
       hardwareDecoding: _activePrismaticBackend?.hardwareDecoding,
@@ -5039,7 +5040,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// Rebuilds with the rate the display is switching to, while the start
   /// waits for the TV.
   Widget _withDisplayMatchFps(Widget Function(double? fps) builder) {
-    final notifier = _activeMedia3Backend?.displayMatchFps;
+    final notifier =
+        _activeMedia3Backend?.displayMatchFps ??
+        _activePrismaticBackend?.displayRate.matchingFps;
     if (notifier == null) return builder(null);
     return ValueListenableBuilder<double?>(
       valueListenable: notifier,

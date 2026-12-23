@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:moonfin/playback/display_rate_matcher.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/ui/widgets/playback/native_player_picture.dart';
 import 'package:moonfin/ui/widgets/prismatic_video_view.dart';
 import 'package:playback_core/playback_core.dart';
+
+class _FakeRate extends Fake implements DisplayRateMatcher {
+  int views = 0;
+
+  @override
+  void viewCame() => views++;
+
+  @override
+  void viewLeft() => views--;
+}
 
 class _FakeEngine extends Fake implements PrismaticBackend {
   final places = <Rect?>[];
@@ -12,6 +23,9 @@ class _FakeEngine extends Fake implements PrismaticBackend {
 
   @override
   final underlay = ValueNotifier(true);
+
+  @override
+  final _FakeRate displayRate = _FakeRate();
 
   @override
   void placeUnder(Rect? rect, {required Object by, double pixelRatio = 1}) =>
@@ -82,12 +96,14 @@ void main() {
 
   testWidgets('leaves the video alone once its screen closes', (tester) async {
     final navigator = await openScreen(tester);
+    expect(engine.displayRate.views, 1);
     engine.places.clear();
     navigator.pop();
     await tester.pump();
     left.value = 40;
     await tester.pumpAndSettle();
     expect(engine.places, [null]);
+    expect(engine.displayRate.views, 0);
   });
 
   testWidgets('shows the texture when the engine has no surface', (

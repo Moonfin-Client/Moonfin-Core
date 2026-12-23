@@ -1,7 +1,10 @@
 package org.moonfin.nativevideo
 
 import android.content.Context
+import android.os.Build
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
@@ -9,13 +12,16 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
+import java.util.Locale
 
-class NativeVideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+class NativeVideoPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
     private var media3ControlChannel: MethodChannel? = null
     private var media3EventsChannel: EventChannel? = null
     private var media3ActivityChannel: MethodChannel? = null
     private var transmuxChannel: MethodChannel? = null
     private var transmuxEventsChannel: EventChannel? = null
+    private var displayRateChannel: MethodChannel? = null
+    private var displayRates: DisplayRateMatcher? = null
     private var applicationContext: Context? = null
 
     // The sink this plugin instance registered via onListen. Media3Bridge's sink
@@ -86,6 +92,23 @@ class NativeVideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventC
                 }
             })
         }
+
+        displayRateChannel = MethodChannel(binding.binaryMessenger, "moonfin/display_rate").also {
+            it.setMethodCallHandler(::handleDisplayRateCall)
+        }
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) displayRates = DisplayRateMatcher(binding.activity)
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
+
+    override fun onDetachedFromActivity() {
+        displayRates?.release(now = true)
+        displayRates = null
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -103,6 +126,9 @@ class NativeVideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventC
 
         transmuxEventsChannel?.setStreamHandler(null)
         transmuxEventsChannel = null
+
+        displayRateChannel?.setMethodCallHandler(null)
+        displayRateChannel = null
 
         applicationContext = null
 
@@ -126,6 +152,38 @@ class NativeVideoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventC
     override fun onCancel(arguments: Any?) {
         Media3Bridge.clearEventSink(registeredSink)
         registeredSink = null
+    }
+
+    private fun handleDisplayRateCall(call: MethodCall, result: MethodChannel.Result) {
+        val rates = displayRates ?: return result.success(null)
+        when (call.method) {
+            "match" -> {
+                val frameRate = call.argument<Number>("frameRate")?.toFloat()
+                val match = rates.match(
+                    frameRate = frameRate,
+                    width = call.argument<Int>("width") ?: 0,
+                    height = call.argument<Int>("height") ?: 0,
+                    allowResolutionChange = call.argument<Boolean>("scaleOnTv") == true,
+                )
+                result.success(
+                    mapOf(
+                        "width" to match.mode.width,
+                        "height" to match.mode.height,
+                        "refreshRate" to match.mode.refreshRate.toDouble(),
+                        "switching" to match.switching,
+                        "offered" to rates.modes().takeUnless { match.fits || frameRate == null }?.joinToString {
+                            "%dx%d@%.3f".format(Locale.US, it.width, it.height, it.refreshRate)
+                        },
+                    ),
+                )
+            }
+            "awaitSwitch" -> rates.awaitSwitch(call.argument<Number>("startDelayMs")!!.toLong(), result::success)
+            "release" -> {
+                rates.release(now = call.argument<Boolean>("now") == true)
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
     }
 
     private fun handleMedia3ActivityCall(call: MethodCall, result: MethodChannel.Result) {
