@@ -1989,6 +1989,17 @@ Widget settingsNavbarPreviewOver(Widget body) => _screen(
   ),
 );
 
+/// The system inset the preview's bottom navbar sits on.
+const _bottomNavbarPreviewInset = 24.0;
+
+/// What the bottom navbar the live preview draws covers of the screen.
+double settingsBottomNavbarPreviewHeight(BuildContext context) =>
+    BottomNavMetrics.heightFor(
+      previewValue(context, UserPreferences.bottomNavbarStyle),
+      bottomInset: _bottomNavbarPreviewInset,
+      miniPlayer: false,
+    );
+
 typedef _IconFace = Widget Function(double size, Color color);
 
 _IconFace _iconFace(IconData icon) =>
@@ -2821,7 +2832,7 @@ Widget _bottomNavbarPreview(
       ),
   ];
 
-  const inset = 24.0;
+  const inset = _bottomNavbarPreviewInset;
   final Widget bar = switch (style) {
     BottomNavbarStyle.dock => DockBarView(
         items: views,

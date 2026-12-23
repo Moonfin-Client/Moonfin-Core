@@ -41,6 +41,7 @@ import '../../../theme/oled_mode_tuning.dart';
 import '../../../theme/vibrance.dart';
 import '../../../widgets/adaptive/sf_symbol.dart';
 import '../../../widgets/book/book_navigation.dart' show BookCategoryKind;
+import '../../../widgets/bottom_nav/bottom_navbar.dart' show BottomNavInsetScope;
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/image_source.dart';
 import '../../../widgets/playback/chapter_marker_track.dart';
@@ -224,9 +225,19 @@ Widget _libraryScene(String? focusedKey) => Builder(
             focusedKey == UserPreferences.hideLibraryUnwatchedCount.key,
       ),
     );
-    return keepsNavbar
-        ? settingsNavbarPreviewOver(library)
-        : _designCanvas(setupPreviewSize(), library);
+    if (!keepsNavbar) return _designCanvas(setupPreviewSize(), library);
+    // Told what the bottom navbar covers, as the real one tells the page.
+    final bottom =
+        previewValue(context, UserPreferences.navbarPosition) ==
+        NavbarPosition.bottom;
+    return settingsNavbarPreviewOver(
+      bottom
+          ? BottomNavInsetScope(
+              height: settingsBottomNavbarPreviewHeight(context),
+              child: library,
+            )
+          : library,
+    );
   },
 );
 

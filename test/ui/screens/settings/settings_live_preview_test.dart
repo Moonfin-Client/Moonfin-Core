@@ -47,6 +47,7 @@ import 'package:moonfin/ui/screens/browse/book_category_screen.dart';
 import 'package:moonfin/ui/screens/browse/classic_book_browse_screen.dart';
 import 'package:moonfin/ui/screens/browse/immersive_music_screen.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
+import 'package:moonfin/ui/screens/browse/library_header_styles.dart';
 import 'package:moonfin/ui/screens/browse/music_browse_screen.dart';
 import 'package:moonfin/ui/screens/browse/quick_access_music_screen.dart';
 import 'package:moonfin/ui/screens/browse/reading_room_book_screen.dart';
@@ -94,6 +95,7 @@ import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
 import 'package:moonfin/ui/widgets/user_avatar_image.dart';
 import 'package:moonfin/util/overlay_color_palette.dart';
 import 'package:moonfin/util/device_hinge.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:playback_core/playback_core.dart'
@@ -4353,6 +4355,48 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
+
+    for (final style in BottomNavbarStyle.values) {
+      testWidgets('on a phone a kept library\'s Docked bar clears the '
+          '${style.name} bottom navbar the preview draws', (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+        usePreviewScreenOf(InterfaceLayout.phone);
+        SetupPreviewData.debugOverride = ValueNotifier(_fakeItems());
+        SetupPreviewData.libraries.value = [library('films', 'movies')];
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(UserPreferences.navbarPosition, NavbarPosition.bottom);
+        await prefs.set(UserPreferences.bottomNavbarStyle, style);
+        await prefs.set(UserPreferences.libraryStyle, LibraryStyle.docked);
+        await prefs.set(UserPreferences.keepNavbarInLibraries, true);
+        final controller = SettingsPreviewController()
+          ..focus(
+            const SettingsPreviewEntry(
+              title: 'Keep Navigation Bar in Libraries',
+              prefKey: 'pref_keep_navbar_in_libraries',
+            ),
+          );
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          host(
+            controller,
+            const SizedBox(
+              width: 390,
+              height: 844,
+              child: SettingsLivePreview(),
+            ),
+          ),
+        );
+        await tester.pump(SettingsPreviewController.focusRest);
+        await tester.pump(const Duration(milliseconds: 300));
+        final bar = tester.getRect(find.byType(DockedLibraryBar));
+        final tabs = tester.getRect(find.byType(BottomNavTabCell).first);
+        expect(bar.bottom, lessThanOrEqualTo(tabs.top));
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
 
     testWidgets('Classic music sits under the navbar only with Keep '
         'Navigation Bar in Libraries on', (tester) async {
