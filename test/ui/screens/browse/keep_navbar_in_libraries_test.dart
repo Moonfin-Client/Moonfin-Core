@@ -1800,4 +1800,39 @@ void main() {
     }
   });
 
+
+  group('first focus on a phone', () {
+    for (final (name, page) in [
+      ('favorites as a grid', () => const FavoritesScreen() as Widget),
+      ('all genres', () => const AllGenresScreen()),
+      ('library genres', () => const LibraryGenresScreen(libraryId: 'lib-1')),
+      ('Classic music', () => const MusicBrowseScreen(libraryId: 'lib-1')),
+    ]) {
+      for (final position in _positionsOn(_Layout.phone)) {
+        testWidgets('$name with the navbar ${position.name} hands out first '
+            'focus as with the option off', (tester) async {
+          await _prefs.set(
+            UserPreferences.favoritesViewStyle,
+            FavoritesViewStyle.library,
+          );
+          await _prefs.set(UserPreferences.navbarPosition, position);
+          await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+          await _allowingMainOverflows(
+            name == 'favorites as a grid' ? 'favorites' : name,
+            _Layout.phone,
+            () async {
+              await _pumpScreen(tester, _Layout.phone, page());
+              final focused = FocusManager.instance.primaryFocus;
+              expect(focused, isNotNull);
+              expect(focused, isNot(isA<FocusScopeNode>()));
+              // On the page, as the first control takes it with the option
+              // off, and not in the bar.
+              expect(_focusInNavbar, isFalse);
+            },
+          );
+        });
+      }
+    }
+  });
+
 }

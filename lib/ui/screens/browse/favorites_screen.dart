@@ -414,7 +414,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   Widget build(BuildContext context) => RequestInitialFocus(
     targetNode: _vm.viewStyle == FavoritesViewStyle.home
         ? _tabsFocusNode
-        : keepsNavbarInLibraries(context)
+        : landsFocusOnContent
         ? initialContentNode
         : null,
     // Beside the navbar the wrapper goes in with the page, under the bottom

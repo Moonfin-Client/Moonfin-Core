@@ -119,7 +119,7 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen>
 
   @override
   Widget build(BuildContext context) => RequestInitialFocus(
-    targetNode: keepsNavbarInLibraries(context)
+    targetNode: landsFocusOnContent
         ? initialContentNode
         : null,
     child: _buildContent(context),

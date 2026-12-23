@@ -377,7 +377,7 @@ class _AllGenresScreenState extends State<AllGenresScreen>
   @override
   Widget build(BuildContext context) =>
       RequestInitialFocus(
-        targetNode: keepsNavbarInLibraries(context)
+        targetNode: landsFocusOnContent
             ? initialContentNode
             : null,
         // Beside the navbar the wrapper goes in with the page, under the

@@ -399,7 +399,7 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen>
 
   @override
   Widget build(BuildContext context) => RequestInitialFocus(
-    targetNode: keepsNavbarInLibraries(context)
+    targetNode: landsFocusOnContent
         ? initialContentNode
         : null,
     child: _buildContent(context),
