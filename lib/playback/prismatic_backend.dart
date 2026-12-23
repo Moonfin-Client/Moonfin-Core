@@ -442,15 +442,21 @@ class PrismaticBackend
     return controller;
   }
 
-  /// Whether the engine shows Dolby Vision through its own data on any screen,
-  /// which is up to how it was built.
-  bool get _mapsDolbyVision {
+  /// Whether the engine's library is there to play with.
+  bool get loads {
     try {
-      return _onDevice.capabilities.supports(PrismaticCapability.dolbyMapping);
+      _onDevice;
+      return true;
     } on StateError {
       return false;
     }
   }
+
+  /// Whether the engine shows Dolby Vision through its own data on any screen,
+  /// which is up to how it was built.
+  bool get _mapsDolbyVision =>
+      loads &&
+      _onDevice.capabilities.supports(PrismaticCapability.dolbyMapping);
 
   /// Whether this build of the app carries the engine.
   static bool get offered =>
@@ -987,13 +993,13 @@ class PrismaticBackend
     _shown = null;
     displayRate.stopped();
     _setSubtitleLoading(false);
+    // The next video would get this one's position from it.
+    _pump?.cancel();
+    if (!isDisposed) _playing.add(false);
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     _mark('stop');
     engine.stop();
-    // The next video would get this one's position from it.
-    _pump?.cancel();
-    _playing.add(false);
   }
 
   @override

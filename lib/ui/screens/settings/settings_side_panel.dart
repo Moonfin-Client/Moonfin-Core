@@ -186,6 +186,9 @@ Widget watchPartySettingsScreenForTesting() => const _SyncPlaySettingsScreen();
 Widget playerSettingsScreenForTesting() => const _VideoPlaybackScreen();
 
 @visibleForTesting
+Widget qualitySettingsScreenForTesting() => const _QualityDecodingScreen();
+
+@visibleForTesting
 Widget detailsScreenSettingsScreenForTesting() =>
     const _DetailsScreenSettingsScreen();
 

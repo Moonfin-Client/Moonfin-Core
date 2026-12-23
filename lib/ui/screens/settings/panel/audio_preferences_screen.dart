@@ -380,7 +380,8 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                         l10n.settingsAudioPassthroughOutputIecTrueHdHint,
                     },
                   ),
-                if (PlatformDetection.isLinux)
+                if (PlatformDetection.isLinux &&
+                    !PrismaticBackend.pickedIn(_prefs))
                   SwitchPreferenceTile(
                     preference: UserPreferences.passthroughSilentFallback,
                     title: l10n.settingsAudioPassthroughFallback,

@@ -425,6 +425,11 @@ void main() {
     return (backend, view.child as PrismaticSurfaceView);
   }
 
+  test('says whether there is an engine to play with', () async {
+    expect((await makeBackend(controller)).loads, isTrue);
+    expect(PrismaticBackend(await testPrefs()).loads, isFalse);
+  });
+
   test('notes what the engine was last told to do', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);

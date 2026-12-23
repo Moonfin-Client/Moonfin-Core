@@ -7,6 +7,9 @@ class _QualityDecodingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isAndroidTv = PlatformDetection.isAndroid && PlatformDetection.isTV;
+    final prismatic = PrismaticBackend.pickedIn(
+      GetIt.instance<UserPreferences>(),
+    );
     return Scaffold(
       appBar: buildSettingsAppBar(context, Text(l10n.qualityAndDecoding)),
       body: ListView(
@@ -80,17 +83,14 @@ class _QualityDecodingScreen extends StatelessWidget {
               // is no user-facing toggle to honor.
               if (!PlatformDetection.isWeb && !PlatformDetection.isAppleTV)
                 SwitchPreferenceTile(
-                  preference:
-                      PrismaticBackend.pickedIn(
-                        GetIt.instance<UserPreferences>(),
-                      )
+                  preference: prismatic
                       ? UserPreferences.prismaticHardwareDecoding
                       : UserPreferences.hardwareDecoding,
                   title: l10n.hardwareDecoding,
                   subtitle: l10n.hardwareDecodingSubtitle,
                   icon: Icons.memory,
                 ),
-              if (isAndroidTv)
+              if (isAndroidTv && !prismatic)
                 SwitchPreferenceTile(
                   preference: UserPreferences.preferExoPlayerFfmpeg,
                   title: l10n.preferSoftwareDecoders,
@@ -111,7 +111,9 @@ class _QualityDecodingScreen extends StatelessWidget {
                   subtitle: l10n.av1SoftwareUhdDirectPlaySubtitle,
                   icon: Icons.memory,
                 ),
-              if (PlatformDetection.isApple || PlatformDetection.isAppleTV) ...[
+              if (!prismatic &&
+                  (PlatformDetection.isApple ||
+                      PlatformDetection.isAppleTV)) ...[
                 SwitchPreferenceTile(
                   preference: UserPreferences.upscaleLowResolutionVideo,
                   title: l10n.upscaleLowResolutionVideo,
@@ -131,7 +133,8 @@ class _QualityDecodingScreen extends StatelessWidget {
                   icon: Icons.brush,
                 ),
               ],
-              if (PlatformDetection.isAppleTV || PlatformDetection.isMacOS)
+              if (!prismatic &&
+                  (PlatformDetection.isAppleTV || PlatformDetection.isMacOS))
                 StringPickerPreferenceTile(
                   preference: UserPreferences.hdrToneMapPeakNits,
                   title: l10n.hdrToneMapping,
@@ -147,7 +150,7 @@ class _QualityDecodingScreen extends StatelessWidget {
                   },
                 ),
               if (DisplayHdrProbe.isSupported) const _RedetectDisplayTile(),
-              if (PlatformDetection.isAppleTV)
+              if (PlatformDetection.isAppleTV && !prismatic)
                 SwitchPreferenceTile(
                   preference: UserPreferences.cadenceSlowdown,
                   title: l10n.cadenceSlowdown,
@@ -166,15 +169,16 @@ class _QualityDecodingScreen extends StatelessWidget {
                       l10n.scaleOnDevice,
                   },
                 ),
-              SliderPreferenceTile(
-                preference: UserPreferences.videoStartDelay,
-                title: l10n.settingsVideoStartDelay,
-                icon: Icons.schedule,
-                min: 0,
-                max: 5000,
-                divisions: 20,
-                labelOf: (v) => l10n.settingsMillisecondsValue(v.round()),
-              ),
+              if (isAndroidTv || !prismatic)
+                SliderPreferenceTile(
+                  preference: UserPreferences.videoStartDelay,
+                  title: l10n.settingsVideoStartDelay,
+                  icon: Icons.schedule,
+                  min: 0,
+                  max: 5000,
+                  divisions: 20,
+                  labelOf: (v) => l10n.settingsMillisecondsValue(v.round()),
+                ),
               if (PlatformDetection.isWindows)
                 EnumPreferenceTile<AutoHdrSwitchingBehavior>(
                   preference: UserPreferences.autoHdrSwitchingBehavior,

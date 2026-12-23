@@ -37,7 +37,10 @@ class _VideoPlaybackScreen extends StatelessWidget {
                       l10n.settingsPlaybackEnginePrismaticBeta,
                   },
                 ),
-              if (PlatformDetection.offersPrismaticEngine)
+              // Someone who picked an engine that's missing can still go back.
+              if (PlatformDetection.offersPrismaticEngine &&
+                  (PrismaticBackend.pickedIn(prefs) ||
+                      GetIt.instance<PrismaticBackend>().loads))
                 EnumPreferenceTile<PlaybackEnginePreference>(
                   preference: UserPreferences.playbackEnginePreference,
                   title: l10n.settingsPlaybackEngineLinux,

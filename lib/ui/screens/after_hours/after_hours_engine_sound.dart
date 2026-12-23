@@ -13,8 +13,8 @@ import '../../../playback/prismatic_backend.dart';
 Future<MediaSource?> arcadeSource(String asset) async {
   try {
     final data = await rootBundle.load(asset);
-    final temp = await getTemporaryDirectory();
-    final folder = Directory('${temp.path}/moonfin-arcade');
+    final cache = await getApplicationCacheDirectory();
+    final folder = Directory('${cache.path}/arcade');
     await folder.create(recursive: true);
     final file = File('${folder.path}/${asset.split('/').last}');
     await file.writeAsBytes(Uint8List.sublistView(data));

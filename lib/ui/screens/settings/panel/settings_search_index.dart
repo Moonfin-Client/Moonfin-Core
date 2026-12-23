@@ -124,6 +124,8 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
 }) {
   final prefs = GetIt.instance<UserPreferences>();
   final detailStyle = detailSettingsStyle(prefs);
+  final isAndroidTv = PlatformDetection.isAndroid && PlatformDetection.isTV;
+  final prismatic = PrismaticBackend.pickedIn(prefs);
   final seerrAvailable = GetIt.instance<PluginSyncService>().seerrAvailable;
   final tmdbAvailable = GetIt.instance<PluginSyncService>().tmdbAvailable;
   final pluginAvailable = GetIt.instance<PluginSyncService>().pluginAvailable;
@@ -1947,7 +1949,8 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.av1SoftwareUhdDirectPlaySubtitle,
         keywords: ['av1', '4k', 'uhd', 'software decode'],
       ),
-    if (PlatformDetection.isApple || PlatformDetection.isAppleTV) ...[
+    if (!prismatic &&
+        (PlatformDetection.isApple || PlatformDetection.isAppleTV)) ...[
       quality.leaf(
         'upscale_low_resolution_video',
         l10n.upscaleLowResolutionVideo,
@@ -1967,20 +1970,22 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         keywords: ['upscale', 'anime', 'animation', 'cartoon', 'anime4k'],
       ),
     ],
-    if (PlatformDetection.isAppleTV || PlatformDetection.isMacOS)
+    if (!prismatic &&
+        (PlatformDetection.isAppleTV || PlatformDetection.isMacOS))
       quality.leaf(
         'hdr_tone_map_peak_nits',
         l10n.hdrToneMapping,
         subtitle: l10n.hdrToneMappingDescription,
         keywords: ['hdr', 'hdr10', 'tone mapping', 'nits', 'brightness'],
       ),
-    if (PlatformDetection.isAndroid && PlatformDetection.isTV) ...[
-      quality.leaf(
-        'exoplayer_prefer_ffmpeg',
-        l10n.preferSoftwareDecoders,
-        subtitle: l10n.preferSoftwareDecodersSubtitle,
-        keywords: ['ffmpeg'],
-      ),
+    if (isAndroidTv) ...[
+      if (!prismatic)
+        quality.leaf(
+          'exoplayer_prefer_ffmpeg',
+          l10n.preferSoftwareDecoders,
+          subtitle: l10n.preferSoftwareDecodersSubtitle,
+          keywords: ['ffmpeg'],
+        ),
       quality.leaf(
         'redetect_display',
         l10n.settingsRedetectDisplay,
@@ -2008,14 +2013,15 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         keywords: ['frame rate', 'hz', '24p'],
       ),
     ],
-    if (PlatformDetection.isAppleTV)
+    if (PlatformDetection.isAppleTV && !prismatic)
       quality.leaf(
         'cadence_slowdown',
         l10n.cadenceSlowdown,
         subtitle: l10n.cadenceSlowdownSubtitle,
         keywords: ['frame rate', 'hz', '24p', 'stutter', 'judder', 'match'],
       ),
-    quality.leaf('video_start_delay', l10n.settingsVideoStartDelay),
+    if (isAndroidTv || !prismatic)
+      quality.leaf('video_start_delay', l10n.settingsVideoStartDelay),
     if (PlatformDetection.isWindows)
       quality.leaf('auto_hdr_switching_behavior', l10n.autoHdrSwitching),
     if (PlatformDetection.supportsNativeHdrWindow)
@@ -2079,7 +2085,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
           l10n.settingsAudioPassthroughMode,
           keywords: ['passthrough', 'bitstream', 'receiver', 'output'],
         ),
-      if (PlatformDetection.isAndroid && PlatformDetection.isTV)
+      if (isAndroidTv)
         audio.leaf(
           'pref_audio_passthrough_output',
           l10n.settingsAudioPassthroughOutput,
@@ -2096,7 +2102,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
             'silence',
           ],
         ),
-      if (PlatformDetection.isLinux)
+      if (PlatformDetection.isLinux && !prismatic)
         audio.leaf(
           'pref_passthrough_silent_fallback',
           l10n.settingsAudioPassthroughFallback,
@@ -2495,7 +2501,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
             !PlatformDetection.isIOS &&
             !PlatformDetection.isWeb))
       advanced.screen(keywords: ['mpv', 'tuning', 'external player']),
-    if (PlatformDetection.isAndroid && PlatformDetection.isTV) ...[
+    if (isAndroidTv) ...[
       advanced.leaf(
         'media3_tunneling_disabled',
         l10n.enableTunnelingTitle,
