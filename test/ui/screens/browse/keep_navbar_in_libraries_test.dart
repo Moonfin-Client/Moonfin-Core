@@ -34,6 +34,7 @@ import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_navbar.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/dock_bar.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/strip_bar.dart';
+import 'package:moonfin/ui/widgets/expandable_icon_button.dart';
 import 'package:moonfin/ui/widgets/focus/focusable_toolbar_button.dart';
 import 'package:moonfin/ui/widgets/genre_grid_card.dart';
 import 'package:moonfin/ui/widgets/left_sidebar.dart';
@@ -1588,6 +1589,31 @@ void main() {
       });
     }
 
+    testWidgets('the toolbar marks the library switched to, and only that '
+        'one', (tester) async {
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      await _pumpApp(tester, _Layout.tv, _routeOf(_moviesLib));
+      bool marked(AggregatedLibrary lib) => tester
+          .widget<ExpandableIconButton>(
+            find.descendant(
+              of: find.byKey(ObjectKey(lib)),
+              matching: find.byType(ExpandableIconButton),
+              matchRoot: true,
+            ),
+          )
+          .selected;
+      expect(marked(_moviesLib), isTrue);
+      expect(marked(_showsLib), isFalse);
+
+      await _selectInNavbar(
+        tester,
+        const ObjectKey(_showsLib),
+        LogicalKeyboardKey.arrowRight,
+      );
+      expect(marked(_showsLib), isTrue);
+      expect(marked(_moviesLib), isFalse);
+    });
+
     testWidgets('a filtered library is another page than the library', (
       tester,
     ) async {
@@ -1832,6 +1858,45 @@ void main() {
           );
         });
       }
+    }
+  });
+
+
+  group('the Modern search field on TV with the navbar on top', () {
+    // Home has gone to the bar, so nothing is left of the field.
+    for (final (key, outcome) in [
+      (LogicalKeyboardKey.arrowLeft, 'stays'),
+      (LogicalKeyboardKey.arrowUp, 'navbar'),
+      (LogicalKeyboardKey.arrowRight, 'library_sort_button'),
+      (LogicalKeyboardKey.arrowDown, 'page'),
+    ]) {
+      testWidgets('${key.keyLabel} ${outcome == 'stays' ? 'leaves focus in '
+          'it' : 'goes to the $outcome'}', (tester) async {
+        await _pumpLibrary(tester, _Layout.tv, style: LibraryStyle.modern);
+        final search = tester
+            .widget<LocalSearchField>(find.byType(LocalSearchField))
+            .focusNode;
+        search.requestFocus();
+        await settleFocus(tester);
+        expect(search.hasFocus, isTrue);
+
+        await _press(tester, key);
+        switch (outcome) {
+          case 'stays':
+            expect(search.hasFocus, isTrue);
+          case 'navbar':
+            expect(_focusInNavbar, isTrue);
+          case 'page':
+            expect(search.hasFocus, isFalse);
+            expect(_focusInNavbar, isFalse);
+            expect(
+              FocusManager.instance.primaryFocus,
+              isNot(isA<FocusScopeNode>()),
+            );
+          default:
+            expect(_focusLabel, outcome);
+        }
+      });
     }
   });
 
