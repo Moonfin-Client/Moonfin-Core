@@ -406,6 +406,57 @@ final _navbarStyles = <(String, NavbarPosition, Future<void> Function())>[
     ),
 ];
 
+/// The overflows each page shows under the test font with the option off,
+/// as main does: card text a pixel over its box, and headers whose title the
+/// test font draws wider than a real font would.
+const _mainOverflows = <(String, _Layout), Set<String>>{
+  ('favorites', _Layout.tv): {'media_card.dart bottom 1.3'},
+  ('favorites', _Layout.phone): {
+    'media_card.dart bottom 1.2',
+    'favorites_screen.dart right 0.500',
+  },
+  ('all genres', _Layout.phone): {'all_genres_screen.dart right 4.5'},
+  ('library genres', _Layout.phone): {'library_genres_screen.dart right 96'},
+};
+
+/// An overflow error as the file of the widget that overflowed, the edge and
+/// how far, or null for any other error.
+String? _overflowOf(FlutterErrorDetails details) {
+  final text = details.toString();
+  final overflow = RegExp(
+    r'overflowed by ([0-9.]+) pixels on the (\w+)',
+  ).firstMatch(text);
+  if (overflow == null) return null;
+  final file = RegExp(r'(\w+\.dart):\d+:\d+').firstMatch(text)?.group(1);
+  return '$file ${overflow.group(2)} ${overflow.group(1)}';
+}
+
+/// Runs [body] letting through only the overflows [page] shows on [layout]
+/// on main, and returns those it saw. Any other overflow fails the test.
+Future<Set<String>> _allowingMainOverflows(
+  String page,
+  _Layout layout,
+  Future<void> Function() body,
+) async {
+  final allowed = _mainOverflows[(page, layout)] ?? const <String>{};
+  final seen = <String>{};
+  final original = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final overflow = _overflowOf(details);
+    if (overflow != null && allowed.contains(overflow)) {
+      seen.add(overflow);
+      return;
+    }
+    original?.call(details);
+  };
+  try {
+    await body();
+  } finally {
+    FlutterError.onError = original;
+  }
+  return seen;
+}
+
 void main() {
   setUp(_register);
   tearDown(tearDownBottomNav);
@@ -900,26 +951,12 @@ void main() {
       (w) => w is FocusableToolbarButton || w is IconButton,
     );
 
-    /// Favorites cards run a pixel over their text box under the test font,
-    /// on main too.
-    Future<void> ignoringOverflow(Future<void> Function() body) async {
-      final original = FlutterError.onError;
-      FlutterError.onError = (details) {
-        if (!details.toString().contains('overflowed')) original?.call(details);
-      };
-      try {
-        await body();
-      } finally {
-        FlutterError.onError = original;
-      }
-    }
-
     for (final MapEntry(key: name, value: (page, card, tvRects, phoneRects))
         in pages.entries) {
       for (final layout in [_Layout.tv, _Layout.phone]) {
         testWidgets('$name on ${layout.name} draws as on main with the '
             'option off', (tester) async {
-          await ignoringOverflow(() async {
+          final seen = await _allowingMainOverflows(name, layout, () async {
             await _prefs.set(UserPreferences.keepNavbarInLibraries, false);
             await _pumpScreen(tester, layout, page());
             expect(find.byType(NavigationLayout), findsNothing);
@@ -931,12 +968,14 @@ void main() {
             );
             _expectRect(tester.getRect(card.first), first, 'first card');
           });
+          // What it lets through is what this page shows on main.
+          expect(seen, _mainOverflows[(name, layout)] ?? isEmpty);
         });
 
         for (final position in _positionsOn(layout)) {
           testWidgets('$name on ${layout.name} keeps the navbar '
               '${position.name} clear of the page', (tester) async {
-            await ignoringOverflow(() async {
+            await _allowingMainOverflows(name, layout, () async {
               await _prefs.set(UserPreferences.navbarPosition, position);
               await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
               await _pumpScreen(tester, layout, page());
@@ -989,7 +1028,7 @@ void main() {
       for (final position in [NavbarPosition.top, NavbarPosition.left]) {
         testWidgets('$name: the D-pad goes into the ${position.name} navbar '
             'and back', (tester) async {
-          await ignoringOverflow(() async {
+          await _allowingMainOverflows(name, _Layout.tv, () async {
             await _prefs.set(UserPreferences.navbarPosition, position);
             await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
             await _pumpScreen(tester, _Layout.tv, page());
