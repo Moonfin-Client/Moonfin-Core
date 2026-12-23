@@ -1679,4 +1679,66 @@ void main() {
     }
   });
 
+
+  group('focus the viewer takes while the library loads', () {
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name}: the search field picked on desktop keeps '
+          'focus when the cards come', (tester) async {
+        final firstPage = Completer<void>();
+        when(
+          () => _client.itemsApi,
+        ).thenReturn(_MoviesItemsApi(firstPage: firstPage.future));
+        await _pumpLibrary(tester, _Layout.desktop, style: style);
+        expect(find.byType(MediaCard), findsNothing);
+        final search = tester
+            .widget<LocalSearchField>(find.byType(LocalSearchField))
+            .focusNode;
+        await tester.tap(find.byType(LocalSearchField));
+        await settleFocus(tester);
+        expect(search.hasFocus, isTrue);
+
+        firstPage.complete();
+        await tester.pump(const Duration(seconds: 1));
+        await settleFocus(tester);
+        expect(find.byType(MediaCard), findsWidgets);
+        expect(search.hasFocus, isTrue);
+      });
+    }
+
+    testWidgets('on TV, where focus is parked on the header meanwhile, the '
+        'first card still takes it', (tester) async {
+      final firstPage = Completer<void>();
+      when(
+        () => _client.itemsApi,
+      ).thenReturn(_MoviesItemsApi(firstPage: firstPage.future));
+      await _pumpApp(tester, _Layout.tv, _routeOf(_moviesLib));
+      expect(find.byType(MediaCard), findsNothing);
+      final parked = _focusLabel;
+
+      firstPage.complete();
+      await tester.pump(const Duration(seconds: 1));
+      await settleFocus(tester);
+      expect(_focusLabel, 'grid_item:0', reason: 'parked on $parked');
+    });
+
+    testWidgets('on TV, a header control the viewer moved to keeps focus '
+        'when the cards come', (tester) async {
+      final firstPage = Completer<void>();
+      when(
+        () => _client.itemsApi,
+      ).thenReturn(_MoviesItemsApi(firstPage: firstPage.future));
+      await _pumpApp(tester, _Layout.tv, _routeOf(_moviesLib));
+      final parked = FocusManager.instance.primaryFocus;
+      await _press(tester, LogicalKeyboardKey.arrowRight);
+      final chosen = FocusManager.instance.primaryFocus;
+      expect(chosen, isNot(same(parked)));
+      expect(_focusInNavbar, isFalse);
+
+      firstPage.complete();
+      await tester.pump(const Duration(seconds: 1));
+      await settleFocus(tester);
+      expect(FocusManager.instance.primaryFocus, same(chosen));
+    });
+  });
+
 }

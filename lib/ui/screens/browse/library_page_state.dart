@@ -188,14 +188,15 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
           !canClaimInitialFocus(context)) {
         return;
       }
-      // The viewer went into the bar before the content came, so it's theirs
-      // to leave.
-      if (navbarHasFocus) {
+      bool usable(FocusNode node) =>
+          node is! FocusScopeNode && node.context?.mounted == true;
+      // The viewer went into the bar or picked something on the page, such
+      // as the search field, before the content came, so it's theirs to
+      // leave.
+      if (navbarHasFocus || _viewerFocusedPage(usable)) {
         _landedOnContent = true;
         return;
       }
-      bool usable(FocusNode node) =>
-          node is! FocusScopeNode && node.context?.mounted == true;
       final wanted = target?.call();
       final node =
           (wanted != null && usable(wanted) ? wanted : null) ??
@@ -212,6 +213,25 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
         node.requestFocus();
       }
     });
+  }
+
+  /// Whether focus is on a control of this page. On TV the route observer
+  /// parks it on the page's first control while the page loads, which isn't
+  /// the viewer's pick.
+  bool _viewerFocusedPage(bool Function(FocusNode) usable) {
+    final primary = FocusManager.instance.primaryFocus;
+    final scope = FocusScope.of(context);
+    if (primary == null ||
+        !usable(primary) ||
+        _inChrome(primary) ||
+        !primary.ancestors.contains(scope)) {
+      return false;
+    }
+    if (!PlatformDetection.isTV) return true;
+    final parked = scope.traversalDescendants
+        .where((node) => usable(node) && !_inChrome(node))
+        .firstOrNull;
+    return !identical(primary, parked);
   }
 
   static bool _inChrome(FocusNode node) {
