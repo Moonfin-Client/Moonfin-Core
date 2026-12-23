@@ -100,7 +100,6 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   final _errorStream = StreamController<Map<String, dynamic>>.broadcast();
   final _remoteCommandStream =
       StreamController<Map<String, dynamic>>.broadcast();
-  final _systemVolumeStream = StreamController<double>.broadcast();
 
   @override
   Stream<Map<String, dynamic>> get errorStream => _errorStream.stream;
@@ -109,9 +108,6 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   /// engine's own Now Playing session, which audio_service never sees.
   Stream<Map<String, dynamic>> get remoteCommandStream =>
       _remoteCommandStream.stream;
-
-  /// iOS device volume changes, read without touching the audio session.
-  Stream<double> get systemVolumeStream => _systemVolumeStream.stream;
 
   /// Fills that session in. iOS shows it in place of the audio_service entry
   /// while music plays, so without this the card has no title or artwork.
@@ -223,9 +219,6 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
       case 'next':
       case 'previous':
         _remoteCommandStream.add(map.cast<String, dynamic>());
-      case 'systemVolume':
-        final volume = map['value'];
-        if (volume is num) _systemVolumeStream.add(volume.toDouble());
       // The engine is holding the stream for new credentials, so playback
       // state stands.
       case 'credentialsRefused':
@@ -805,7 +798,6 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
     _completedStream.close();
     _errorStream.close();
     _remoteCommandStream.close();
-    _systemVolumeStream.close();
     _tracksChangedController.close();
     _subtitleLoadingStream.close();
   }

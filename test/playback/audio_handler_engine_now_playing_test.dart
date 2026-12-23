@@ -10,6 +10,7 @@ import 'package:moonfin/playback/aether_backend.dart';
 import 'package:moonfin/playback/audio_handler.dart';
 import 'package:moonfin/playback/last_playback_session_store.dart';
 import 'package:moonfin/playback/media_browse_service.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
@@ -18,6 +19,10 @@ import 'package:server_core/server_core.dart';
 
 class _RecordingManager extends PlaybackManager {
   final calls = <String>[];
+  PlayerBackend? playing;
+
+  @override
+  PlayerBackend? get backend => playing;
 
   @override
   Future<void> resume() async => calls.add('resume');
@@ -51,6 +56,8 @@ class _FakeEngine extends Fake implements AetherBackend {
     required bool hasNext,
   }) async => shown.add('$title by $artist');
 }
+
+class _FakePrismatic extends Fake implements PrismaticBackend {}
 
 class _FakeClient extends Fake implements MediaServerClient {}
 
@@ -103,6 +110,14 @@ void main() {
     await pumpEventQueue();
 
     expect(engine.shown, contains('Song by Artist'));
+  });
+
+  test('the engine session is left alone while Prismatic plays', () async {
+    manager.playing = _FakePrismatic();
+    manager.queueService.setQueue([_song]);
+    await pumpEventQueue();
+
+    expect(engine.shown, isEmpty);
   });
 
   test('presses on the engine session drive playback', () async {

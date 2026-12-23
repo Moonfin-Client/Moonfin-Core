@@ -46,6 +46,7 @@
 		AC05E1A01200000000000001 /* PlayerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01200000000000002 /* PlayerShared.swift */; };
 		AC05E1A01F00000000000001 /* NativePlayerSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01F00000000000002 /* NativePlayerSession.swift */; };
 		AC05E1A01100000000000001 /* NativeApplePlayerChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A01100000000000002 /* NativeApplePlayerChannel.swift */; };
+		AC05E1A0110000000000000A /* AppleVideoCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC05E1A0110000000000000B /* AppleVideoCapabilities.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		7F2F20CDD44C0FF6F6D56C2B /* AssRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8404C97008E1B1C962BE2A8D /* AssRenderer.swift */; };
 		B0751379C9C582670D9B5B0B /* SubtitleFontLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F587942E0024D8B11C40C3FE /* SubtitleFontLocator.swift */; };
@@ -116,6 +117,7 @@
 		AC05E1A01200000000000002 /* PlayerShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlayerShared.swift; path = ../../../tvos/Runner/Playback/PlayerShared.swift; sourceTree = "<group>"; };
 		AC05E1A01F00000000000002 /* NativePlayerSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NativePlayerSession.swift; path = ../../../tvos/Runner/Playback/NativePlayerSession.swift; sourceTree = "<group>"; };
 		AC05E1A01100000000000002 /* NativeApplePlayerChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NativeApplePlayerChannel.swift; path = ../../../tvos/Runner/Playback/NativeApplePlayerChannel.swift; sourceTree = "<group>"; };
+		AC05E1A0110000000000000B /* AppleVideoCapabilities.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppleVideoCapabilities.swift; path = ../../../tvos/Runner/Playback/AppleVideoCapabilities.swift; sourceTree = "<group>"; };
 		47A9772EBAFCDD593F932DB5 /* AppleTvPreviewChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppleTvPreviewChannel.swift; path = ../../../tvos/Runner/AppleTvPreviewChannel.swift; sourceTree = "<group>"; };
 		5C42FC11E9762F637A0E3AE5 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		5C4DDE0DB134246DD2F3D49D /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
@@ -273,6 +275,7 @@
 				AC05E1A01200000000000002 /* PlayerShared.swift */,
 				AC05E1A01F00000000000002 /* NativePlayerSession.swift */,
 				AC05E1A01100000000000002 /* NativeApplePlayerChannel.swift */,
+				AC05E1A0110000000000000B /* AppleVideoCapabilities.swift */,
 				10C04BD1A91A9A76BD9478F8 /* AetherVideoChannel.swift */,
 				8404C97008E1B1C962BE2A8D /* AssRenderer.swift */,
 				84E5B2CDBEA803A61630EC38 /* EngineTrustPolicy.swift */,
@@ -574,6 +577,7 @@
 				AC05E1A01200000000000001 /* PlayerShared.swift in Sources */,
 				AC05E1A01F00000000000001 /* NativePlayerSession.swift in Sources */,
 				AC05E1A01100000000000001 /* NativeApplePlayerChannel.swift in Sources */,
+				AC05E1A0110000000000000A /* AppleVideoCapabilities.swift in Sources */,
 				147CC97F1B187B39F508DCA8 /* AetherVideoChannel.swift in Sources */,
 				7F2F20CDD44C0FF6F6D56C2B /* AssRenderer.swift in Sources */,
 				EA646F11FC2E7E5045B5A0FB /* EngineTrustPolicy.swift in Sources */,

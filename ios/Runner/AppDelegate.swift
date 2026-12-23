@@ -85,6 +85,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
   fileprivate var castEventSink: FlutterEventSink?
 
   private var aetherVideoChannel: AetherVideoChannel?
+  private var systemVolumeChannel: SystemVolumeChannel?
   private var nativeVideoChannel: NativeApplePlayerChannel?
   private var pipController: IosPiPController?
   private var themeMusicChannel: AppleTvThemeMusicChannel?
@@ -533,6 +534,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         self.previewChannel = AppleTvPreviewChannel(
           messenger: messenger, textures: previewRegistrar.textures())
       }
+
+      self.systemVolumeChannel = SystemVolumeChannel(messenger: messenger)
 
       // AetherEngine playback: control/event channels, the UiKitView video
       // surface factory, and PiP (which owns the org.moonfin.ios/pip channel).

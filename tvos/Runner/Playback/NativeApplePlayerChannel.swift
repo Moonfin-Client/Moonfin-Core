@@ -75,7 +75,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                 #if os(tvOS)
                 result(VideoCapabilityDetector.deviceProfileCapabilities())
                 #else
-                result(AetherVideoCapabilities.deviceProfileCapabilities())
+                result(AppleVideoCapabilities.deviceProfileCapabilities())
                 #endif
                 return
             }

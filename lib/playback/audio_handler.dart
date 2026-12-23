@@ -794,14 +794,17 @@ class MoonfinAudioHandler extends BaseAudioHandler
     }
     final item = _mediaItemFor(raw);
     mediaItem.add(item);
-    unawaited(
-      _engineNowPlaying?.setNowPlaying(
-        title: item.title,
-        artist: item.artist ?? '',
-        artworkUrl: item.artUri?.toString(),
-        hasNext: _manager.queueService.hasNext,
-      ),
-    );
+    // Music on the Prismatic Engine shows this handler's own entry.
+    if (_manager.backend is! PrismaticBackend) {
+      unawaited(
+        _engineNowPlaying?.setNowPlaying(
+          title: item.title,
+          artist: item.artist ?? '',
+          artworkUrl: item.artUri?.toString(),
+          hasNext: _manager.queueService.hasNext,
+        ),
+      );
+    }
     // The wrapped artUri is only readable once its host is on the provider's
     // allowlist.
     unawaited(CarArtwork.instance.persistHosts());

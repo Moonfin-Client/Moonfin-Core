@@ -14,6 +14,7 @@
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1A2B3C4D5E6F708190A1B2C3 /* DlnaController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2C4 /* DlnaController.swift */; };
 		1A2B3C4D5E6F708190A1B2C5 /* AirPlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2C6 /* AirPlayController.swift */; };
+		1A2B3C4D5E6F708190A1B2E0 /* SystemVolumeChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2E1 /* SystemVolumeChannel.swift */; };
 		1A2B3C4D5E6F708190A1B2D1 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2D0 /* SceneDelegate.swift */; };
 		1A2B3C4D5E6F708190A1B2D3 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2D2 /* CarPlaySceneDelegate.swift */; };
 		1A2B3C4D5E6F708190A1B2D5 /* CarPlayBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2D4 /* CarPlayBridge.swift */; };
@@ -51,6 +52,7 @@
 		A8884959C962AC28473F5A8F /* SubtitleOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BFDAD54F78C69458FEFD17 /* SubtitleOverlay.swift */; };
 		AD7ADFA26C3862F20679724E /* ContinueWatchingSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1032E39F79360CD779E97D50 /* ContinueWatchingSnapshot.swift */; };
 		B4017AACBF56D76ED5D22E59 /* NativeApplePlayerChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F431BFFA0E6CF94CC0C9B1 /* NativeApplePlayerChannel.swift */; };
+		1A2B3C4D5E6F708190A1B2E2 /* AppleVideoCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2B3C4D5E6F708190A1B2E3 /* AppleVideoCapabilities.swift */; };
 		B6A0D1E2F3C4B5A69788A002 /* BackgroundRefreshScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A0D1E2F3C4B5A69788A001 /* BackgroundRefreshScheduler.swift */; };
 		B6A0D1E2F3C4B5A69788A004 /* BackgroundRefreshSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A0D1E2F3C4B5A69788A003 /* BackgroundRefreshSchedulerTests.swift */; };
 		C4B055F383D161397353F3F9 /* MoonfinTvosStubs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43803CCF1D9787347AF7A13 /* MoonfinTvosStubs.swift */; };
@@ -105,6 +107,7 @@
 /* Begin PBXFileReference section */
 		095D6119F29CB7DFCDDFBEC9 /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		09F431BFFA0E6CF94CC0C9B1 /* NativeApplePlayerChannel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NativeApplePlayerChannel.swift; path = ../../../tvos/Runner/Playback/NativeApplePlayerChannel.swift; sourceTree = "<group>"; };
+		1A2B3C4D5E6F708190A1B2E3 /* AppleVideoCapabilities.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppleVideoCapabilities.swift; path = ../../../tvos/Runner/Playback/AppleVideoCapabilities.swift; sourceTree = "<group>"; };
 		1032E39F79360CD779E97D50 /* ContinueWatchingSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContinueWatchingSnapshot.swift; sourceTree = "<group>"; };
 		105ECADEE7194ADE67B88037 /* SubtitleFontLocator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SubtitleFontLocator.swift; path = ../../../tvos/Runner/Playback/Aether/SubtitleFontLocator.swift; sourceTree = "<group>"; };
 		11E6030FC79B2D18B3F2E4CD /* AssRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AssRenderer.swift; path = ../../../tvos/Runner/Playback/Aether/AssRenderer.swift; sourceTree = "<group>"; };
@@ -114,6 +117,7 @@
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708190A1B2C4 /* DlnaController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DlnaController.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708190A1B2C6 /* AirPlayController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AirPlayController.swift; sourceTree = "<group>"; };
+		1A2B3C4D5E6F708190A1B2E1 /* SystemVolumeChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SystemVolumeChannel.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708190A1B2D0 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708190A1B2D2 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		1A2B3C4D5E6F708190A1B2D4 /* CarPlayBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CarPlayBridge.swift; sourceTree = "<group>"; };
@@ -243,6 +247,7 @@
 				A7C5D1000000000000000001 /* AppleArcadeSoundChannel.swift */,
 				4929DF52D477CEFE7CE4E5BB /* AppleTvPreviewChannel.swift */,
 				09F431BFFA0E6CF94CC0C9B1 /* NativeApplePlayerChannel.swift */,
+				1A2B3C4D5E6F708190A1B2E3 /* AppleVideoCapabilities.swift */,
 				4AF42BA2B13FB8F5632D568A /* NativeApplePlayerViewController.swift */,
 				404F43B1C55A457B8CDF7516 /* ChannelCarousel.swift */,
 				4D1300D33EC1330BEEB8B382 /* ChannelCarouselOverlay.swift */,
@@ -310,6 +315,7 @@
 			children = (
 				1A2B3C4D5E6F708190A1B2C6 /* AirPlayController.swift */,
 				1A2B3C4D5E6F708190A1B2C4 /* DlnaController.swift */,
+				1A2B3C4D5E6F708190A1B2E1 /* SystemVolumeChannel.swift */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -639,6 +645,7 @@
 			files = (
 				1A2B3C4D5E6F708190A1B2C5 /* AirPlayController.swift in Sources */,
 				1A2B3C4D5E6F708190A1B2C3 /* DlnaController.swift in Sources */,
+				1A2B3C4D5E6F708190A1B2E0 /* SystemVolumeChannel.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				B6A0D1E2F3C4B5A69788A002 /* BackgroundRefreshScheduler.swift in Sources */,
 				1A2B3C4D5E6F708190A1B2D1 /* SceneDelegate.swift in Sources */,
@@ -662,6 +669,7 @@
 				A7C5D1000000000000000002 /* AppleArcadeSoundChannel.swift in Sources */,
 				41CA51BD8FB05EA3D2CCEFC1 /* AppleTvPreviewChannel.swift in Sources */,
 				B4017AACBF56D76ED5D22E59 /* NativeApplePlayerChannel.swift in Sources */,
+				1A2B3C4D5E6F708190A1B2E2 /* AppleVideoCapabilities.swift in Sources */,
 				01C118153B216319D6D5161A /* NativeApplePlayerViewController.swift in Sources */,
 				37206C100E6D00CCDFC3D5BF /* ChannelCarousel.swift in Sources */,
 				EF61741809D3CB902A964B0B /* ChannelCarouselOverlay.swift in Sources */,

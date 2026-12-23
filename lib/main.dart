@@ -609,15 +609,13 @@ Future<void> _detectAndSetCodecCapabilities() async {
   }
 }
 
-Future<void> _detectAndSetAetherCapabilities() async {
-  const channel = MethodChannel('moonfin/ios_aether_control');
-  final caps = await _queryAppleVideoCaps(channel);
-
-  // Fallback mirrors AetherEngine's guaranteed baseline on the hardware the
-  // deployment floors allow (iOS 16, macOS 14).
+/// Asks what the device decodes and shows. When the probe and its saved answer
+/// both fail, the fallback is what every device at the deployment floors can
+/// do.
+Future<void> _detectAndSetAppleVideoCapabilities() async {
   PlatformDetection.setMediaCodecCapabilities(
-    caps ??
-        const {
+    await _queryAppleVideoCaps() ??
+        {
           'supportsAvc': true,
           'avcMainLevel': 52,
           'supportsAvcHigh10': true,
@@ -629,23 +627,24 @@ Future<void> _detectAndSetAetherCapabilities() async {
           'supportsHevcDolbyVision': true,
           'supportsHevcHdr10': true,
           'supportsDvP5': true,
-          'supportsDvP7': true,
           'supportsDvP8': true,
-          'supportsAv1': true,
-          'supportsAv1Main10': true,
           'maxResolutionAvc': {'width': 3840, 'height': 2160},
           'maxResolutionHevc': {'width': 3840, 'height': 2160},
-          'maxResolutionAv1': {'width': 1920, 'height': 1080},
+          if (!PlatformDetection.isAppleTV) ...{
+            'supportsDvP7': true,
+            'supportsAv1': true,
+            'supportsAv1Main10': true,
+            'maxResolutionAv1': {'width': 1920, 'height': 1080},
+          },
         },
   );
 }
 
-/// Queries an Apple video capability channel, preferring the last good
-/// answer over the static baseline when the probe fails. Keyed to the OS
+/// Queries the player channel both Apple engines share, preferring the last
+/// good answer over the static baseline when the probe fails. Keyed to the OS
 /// version, since that is what changes what these decoders can do.
-Future<Map<String, dynamic>?> _queryAppleVideoCaps(
-  MethodChannel channel,
-) async {
+Future<Map<String, dynamic>?> _queryAppleVideoCaps() async {
+  const channel = MethodChannel('moonfin/native_apple_player_control');
   final build = PlatformDetection.osVersion;
   try {
     final raw = await channel.invokeMethod<Map<dynamic, dynamic>>(
@@ -666,31 +665,6 @@ Future<Map<String, dynamic>?> _queryAppleVideoCaps(
   return DeviceCapabilityCache.readMap(
     DeviceCapabilityCache.appleVideoKey,
     build: build,
-  );
-}
-
-Future<void> _detectAndSetAppleTvCapabilities() async {
-  const channel = MethodChannel('moonfin/native_apple_player_control');
-  final caps = await _queryAppleVideoCaps(channel);
-
-  PlatformDetection.setMediaCodecCapabilities(
-    caps ??
-        const {
-          'supportsAvc': true,
-          'avcMainLevel': 52,
-          'supportsAvcHigh10': true,
-          'avcHigh10Level': 52,
-          'supportsHevc': true,
-          'hevcMainLevel': 153,
-          'supportsHevcMain10': true,
-          'hevcMain10Level': 153,
-          'supportsHevcDolbyVision': true,
-          'supportsHevcHdr10': true,
-          'supportsDvP5': true,
-          'supportsDvP8': true,
-          'maxResolutionAvc': {'width': 3840, 'height': 2160},
-          'maxResolutionHevc': {'width': 3840, 'height': 2160},
-        },
   );
 }
 
@@ -954,11 +928,8 @@ void main() async {
     _detectAndSetRenderer(),
   ]);
 
-  if (PlatformDetection.isAppleTV) {
-    await _detectAndSetAppleTvCapabilities();
-  }
-  if (PlatformDetection.isIOS || PlatformDetection.isMacOS) {
-    await _detectAndSetAetherCapabilities();
+  if (PlatformDetection.isApple || PlatformDetection.isAppleTV) {
+    await _detectAndSetAppleVideoCapabilities();
   }
 
   _configureImageCache();
