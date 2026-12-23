@@ -1491,12 +1491,9 @@ class HomeRowListState extends State<HomeRowList>
     // shows its details there.
     final firstRowBand = _rowShowsBand(0);
     final safeTop = _safeTop;
-    final navbarIsTop = prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
     final fullScreenRows = expandedHomeRows(prefs);
 
-    final navbarHeight = PlatformDetection.isTV
-        ? (fullScreenRows ? 95.0 : (navbarIsTop ? 45.0 : 15.0))
-        : (navbarIsTop ? (PlatformDetection.useMobileUi ? 60.0 : 80.0) : (fullScreenRows ? 0.0 : 80.0));
+    final navbarHeight = _rowsNavbarHeight();
 
     final listTopPadding = includeMediaBar || firstRowBand
         ? 0.0
@@ -5231,6 +5228,11 @@ class HomeRowListState extends State<HomeRowList>
         widget.prefs.get(UserPreferences.fullScreenRows);
     final navbarIsTop =
         widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
+    // A phone's navbar sits along the bottom, so a host's top bar only has to
+    // line up with the floating back button.
+    if (PlatformDetection.useMobileUi && !navbarIsTop && widget.topBar != null) {
+      return 10.0;
+    }
     return PlatformDetection.isTV
         ? (fullScreenRows ? 95.0 : (navbarIsTop ? 45.0 : 15.0))
         : (navbarIsTop
@@ -5246,10 +5248,13 @@ class HomeRowListState extends State<HomeRowList>
   }
 
   /// Where Classic rows start with no band above them. A host's top bar hangs
-  /// below the navbar, so there they start under it.
-  double get _classicRowsTop => widget.topBar == null
-      ? _safeTop + 56
-      : math.max(_safeTop + 56, _infoTopPadding());
+  /// below the navbar, so there they start under it. Phones start them right
+  /// there, without the extra room TV and desktop keep.
+  double get _classicRowsTop {
+    if (widget.topBar == null) return _safeTop + 56;
+    if (PlatformDetection.useMobileUi) return _infoTopPadding();
+    return math.max(_safeTop + 56, _infoTopPadding());
+  }
 
   Widget _buildRows(BuildContext context) {
     final rowsStale = _rowsStale;
