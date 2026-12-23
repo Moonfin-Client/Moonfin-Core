@@ -29,6 +29,15 @@ class NavigationLayout extends StatefulWidget {
   /// content scrolls. No effect off-TV, where the toolbar is already fixed.
   final bool pinTopToolbar;
 
+  /// Whether a library page keeps this navbar, which the option for that
+  /// adds.
+  final bool keptByLibrary;
+
+  /// Whether the navbar around [context] is one a library page keeps.
+  static bool isKeptByLibrary(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<NavigationLayout>()?.keptByLibrary ??
+      false;
+
   static bool get allowBottomNavbar =>
       PlatformDetection.useMobileUi &&
       (!PlatformDetection.isWeb || PreviewMode.active);
@@ -136,6 +145,7 @@ class NavigationLayout extends StatefulWidget {
     this.showBackButton = false,
     this.showNavigationChrome = true,
     this.pinTopToolbar = false,
+    this.keptByLibrary = false,
   });
 
   @override

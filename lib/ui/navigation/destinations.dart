@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import '../../preference/user_preferences.dart';
+import '../../auth/repositories/session_repository.dart';
 import '../../util/platform_detection.dart';
+import '../widgets/navigation_layout.dart';
 
 extension NavigationX on BuildContext {
   void popOrHome() {
@@ -42,16 +43,36 @@ extension NavigationX on BuildContext {
     }
     final there = Uri.parse(route);
     return here.path == there.path &&
-        mapEquals(here.queryParameters, there.queryParameters);
+        mapEquals(_onServer(here), _onServer(there));
+  }
+
+  /// Whether this context's page is on the server [serverId], which a page
+  /// that names none counts as.
+  bool isOnServer(String serverId) {
+    try {
+      final here = GoRouterState.of(this).uri.queryParameters['serverId'];
+      return here == null || here.isEmpty || here == serverId;
+    } catch (_) {
+      return true;
+    }
   }
 
   /// Whether opening [route] from the navbar would stack a second copy of
-  /// the library page it's on, which keeps the navbar with the option on.
+  /// the library page that keeps it.
   bool reopensKeptPage(String route) =>
-      GetIt.instance<UserPreferences>().get(
-        UserPreferences.keepNavbarInLibraries,
-      ) &&
-      isOnRoute(route);
+      NavigationLayout.isKeptByLibrary(this) && isOnRoute(route);
+}
+
+/// [uri]'s query, where a page that names no server is on the active one.
+Map<String, String> _onServer(Uri uri) {
+  final getIt = GetIt.instance;
+  final active = getIt.isRegistered<SessionRepository>()
+      ? getIt<SessionRepository>().activeServerId
+      : null;
+  return {
+    if (active != null && active.isNotEmpty) 'serverId': active,
+    ...uri.queryParameters,
+  };
 }
 
 class Destinations {

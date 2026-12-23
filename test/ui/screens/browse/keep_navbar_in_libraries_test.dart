@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/models/aggregated_library.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
@@ -455,6 +456,14 @@ class _NavLibraries extends ChangeNotifier implements UserViewsRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ActiveServer extends Fake implements SessionRepository {
+  @override
+  String? get activeServerId => 'server';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 class _NoGameLibraries extends Fake implements GameLibraryRegistry {
@@ -1525,8 +1534,9 @@ void main() {
 
     for (final keep in [false, true]) {
       testWidgets('on a page that always has the navbar, the open library '
-          'opens again ${keep ? 'no more' : 'as on main'} with the option '
-          '${keep ? 'on' : 'off'}', (tester) async {
+          'opens again as on main with the option ${keep ? 'on' : 'off'}', (
+        tester,
+      ) async {
         await _prefs.set(UserPreferences.keepNavbarInLibraries, keep);
         await _prefs.set(UserPreferences.showLibrariesIndividually, true);
         GetIt.instance
@@ -1534,7 +1544,7 @@ void main() {
           ..registerSingleton<UserViewsRepository>(_NavLibraries());
         _useLayout(tester, _Layout.desktop);
         // Like the music, book and folder pages, whose navbar the option
-        // doesn't add.
+        // doesn't add, and which it leaves as they are.
         final router = GoRouter(
           initialLocation: _routeOf(_moviesLib),
           routes: [
@@ -1562,7 +1572,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.byType(NavigationLayout, skipOffstage: false),
-          keep ? findsOneWidget : findsNWidgets(2),
+          findsNWidgets(2),
         );
       });
     }
@@ -1604,6 +1614,8 @@ void main() {
           .selected;
       expect(marked(_moviesLib), isTrue);
       expect(marked(_showsLib), isFalse);
+      // The same library id on another server.
+      expect(marked(_filmsLib), isFalse);
 
       await _selectInNavbar(
         tester,
@@ -1612,6 +1624,26 @@ void main() {
       );
       expect(marked(_showsLib), isTrue);
       expect(marked(_moviesLib), isFalse);
+    });
+
+    testWidgets('a library opened without its server is the open one on the '
+        'active server', (tester) async {
+      GetIt.instance.registerSingleton<SessionRepository>(_ActiveServer());
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      // As a deep link opens it.
+      await _pumpApp(tester, _Layout.tv, Destinations.library('lib-1'));
+      await _selectInNavbar(
+        tester,
+        const ObjectKey(_moviesLib),
+        LogicalKeyboardKey.arrowRight,
+      );
+      expect(_libraryPages, 1);
+      await _selectInNavbar(
+        tester,
+        const ObjectKey(_filmsLib),
+        LogicalKeyboardKey.arrowRight,
+      );
+      expect(_libraryPages, 2);
     });
 
     testWidgets('a filtered library is another page than the library', (
@@ -1731,21 +1763,59 @@ void main() {
       });
     }
 
-    testWidgets('on TV, where focus is parked on the header meanwhile, the '
-        'first card still takes it', (tester) async {
-      final firstPage = Completer<void>();
-      when(
-        () => _client.itemsApi,
-      ).thenReturn(_MoviesItemsApi(firstPage: firstPage.future));
-      await _pumpApp(tester, _Layout.tv, _routeOf(_moviesLib));
-      expect(find.byType(MediaCard), findsNothing);
-      final parked = _focusLabel;
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name} on TV, where focus is parked on the header '
+          'meanwhile, still lands on the first card', (tester) async {
+        await _prefs.set(UserPreferences.libraryStyle, style);
+        final firstPage = Completer<void>();
+        when(
+          () => _client.itemsApi,
+        ).thenReturn(_MoviesItemsApi(firstPage: firstPage.future));
+        await _pumpApp(tester, _Layout.tv, _routeOf(_moviesLib));
+        expect(find.byType(MediaCard), findsNothing);
+        final parked = _focusLabel;
 
-      firstPage.complete();
-      await tester.pump(const Duration(seconds: 1));
-      await settleFocus(tester);
-      expect(_focusLabel, 'grid_item:0', reason: 'parked on $parked');
-    });
+        firstPage.complete();
+        await tester.pump(const Duration(seconds: 1));
+        await settleFocus(tester);
+        expect(_focusLabel, 'grid_item:0', reason: 'parked on $parked');
+      });
+    }
+
+    for (final (name, route) in [
+      ('favorites', Destinations.allFavorites),
+      ('all genres', Destinations.allGenres),
+      ('library genres', Destinations.libraryGenresOf('lib-1')),
+      ('Classic music', Destinations.musicLibrary('lib-1')),
+    ]) {
+      testWidgets('$name on TV, with focus parked on the header meanwhile, '
+          'still lands under the header', (tester) async {
+        await _prefs.set(
+          UserPreferences.musicLibraryStyle,
+          MusicLibraryStyle.classic,
+        );
+        await _allowingMainOverflows(name, _Layout.tv, () async {
+          await _pumpApp(tester, _Layout.tv, route);
+          final focused = FocusManager.instance.primaryFocus!;
+          expect(focused, isNot(isA<FocusScopeNode>()));
+          expect(_focusInNavbar, isFalse);
+          final header = [
+            for (final element in find
+                .byWidgetPredicate(
+                  (w) => w is FocusableToolbarButton || w is IconButton,
+                )
+                .evaluate())
+              if (!_inChrome(element))
+                tester.getRect(
+                  find.byElementPredicate((e) => identical(e, element)),
+                ),
+          ];
+          if (header.isNotEmpty) {
+            expect(focused.rect.top, greaterThanOrEqualTo(header.first.bottom));
+          }
+        });
+      });
+    }
 
     testWidgets('on TV, a header control the viewer moved to keeps focus '
         'when the cards come', (tester) async {

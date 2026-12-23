@@ -30,12 +30,14 @@ Widget libraryNavigation(
   required Widget child,
   bool showBackButton = true,
   bool pinTopToolbar = false,
+  bool keptByLibrary = false,
 }) => inSettingsPreview(context)
     ? child
     : NavigationLayout(
         activeRoute: activeRoute,
         showBackButton: showBackButton,
         pinTopToolbar: pinTopToolbar,
+        keptByLibrary: keptByLibrary,
         child: child,
       );
 
@@ -144,6 +146,7 @@ Widget keptNavbarLayer(
     // Holds the bar still on TV, as the header doesn't scroll away either,
     // and has it make room for the music bar.
     pinTopToolbar: true,
+    keptByLibrary: true,
     // The insets are read under the navbar, which provides them.
     child: Builder(
       builder: (context) => Padding(

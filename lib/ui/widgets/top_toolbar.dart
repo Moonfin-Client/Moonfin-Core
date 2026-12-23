@@ -427,7 +427,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
       return;
     }
     // A page opened over a kept library page isn't where focus comes back to.
-    if (_keepsNavbarInLibraries && !canClaimInitialFocus(context)) return;
+    if (_onKeptPage && !canClaimInitialFocus(context)) return;
     _previousFocus = primary;
   }
 
@@ -652,8 +652,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   bool _isActive(String route) => widget.activeRoute == route;
 
-  bool get _keepsNavbarInLibraries =>
-      _prefs.get(UserPreferences.keepNavbarInLibraries);
+  bool get _onKeptPage => NavigationLayout.isKeptByLibrary(context);
 
   /// Phones keep the avatar on home only, so other routes leave the back
   /// arrow on its own.
@@ -729,7 +728,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     if (_stayOnPage(route)) return;
     // The link goes with the panel, so Back to a kept library page would
     // find nothing to focus. The page holds it meanwhile instead.
-    if (_keepsNavbarInLibraries && !PlatformDetection.useMobileUi) {
+    if (_onKeptPage && !PlatformDetection.useMobileUi) {
       _restoreFocusBelowToolbar();
     }
     if (topLevel) {
@@ -950,7 +949,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     final path = Uri.parse(
       libraryRoute(lib.id, lib.collectionType, lib.name, serverId: lib.serverId),
     ).path;
-    return Uri.parse(active).path == path;
+    return Uri.parse(active).path == path && context.isOnServer(lib.serverId);
   }
 
   @override

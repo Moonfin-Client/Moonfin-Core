@@ -593,7 +593,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     final primary = FocusManager.instance.primaryFocus;
     if (primary == null || _sidebarFocus.hasFocus) return;
     // A page opened over a kept library page isn't where focus comes back to.
-    if (_prefs.get(UserPreferences.keepNavbarInLibraries) &&
+    if (NavigationLayout.isKeptByLibrary(context) &&
         !canClaimInitialFocus(context)) {
       return;
     }
@@ -914,16 +914,18 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
             label: lib.name,
             icon: libraryIcon(lib),
             library: lib,
-            current: _isActive(
-              Uri.parse(
-                libraryRoute(
-                  lib.id,
-                  lib.collectionType,
-                  lib.name,
-                  serverId: lib.serverId,
-                ),
-              ).path,
-            ),
+            current:
+                _isActive(
+                  Uri.parse(
+                    libraryRoute(
+                      lib.id,
+                      lib.collectionType,
+                      lib.name,
+                      serverId: lib.serverId,
+                    ),
+                  ).path,
+                ) &&
+                context.isOnServer(lib.serverId),
             onSelect: () {
               _collapse();
               _openLibrary(lib);
