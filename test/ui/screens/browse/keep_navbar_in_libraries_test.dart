@@ -1741,4 +1741,63 @@ void main() {
     });
   });
 
+
+  group('Classic music on TV', () {
+    /// The focus node of the first card in the first row, or of the first
+    /// category button.
+    FocusNode firstOf(WidgetTester tester, String what) => Focus.of(
+      tester.element(
+        what == 'card'
+            // In a row, past the hero that features the same title.
+            ? find
+                  .descendant(
+                    of: find.byWidgetPredicate(
+                      (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+                    ),
+                    matching: find.text('Movie 0'),
+                  )
+                  .first
+            : find
+                  .descendant(
+                    of: find.byType(MusicCategoryButton).first,
+                    matching: find.byType(GestureDetector),
+                  )
+                  .first,
+      ),
+    );
+
+    for (final what in ['card', 'category button']) {
+      for (final (keep, position) in [
+        (true, NavbarPosition.left),
+        (true, NavbarPosition.top),
+        (false, NavbarPosition.left),
+      ]) {
+        final passes = keep && position == NavbarPosition.left;
+        testWidgets('Left from the first $what ${passes ? 'goes into' : 'stays '
+            'out of'} the navbar with the option ${keep ? 'on' : 'off'} and '
+            'the navbar ${position.name}', (tester) async {
+          await _prefs.set(UserPreferences.navbarPosition, position);
+          await _prefs.set(UserPreferences.keepNavbarInLibraries, keep);
+          await _pumpScreen(
+            tester,
+            _Layout.tv,
+            const MusicBrowseScreen(libraryId: 'lib-1'),
+          );
+          final first = firstOf(tester, what);
+          first.requestFocus();
+          await settleFocus(tester);
+          expect(first.hasPrimaryFocus, isTrue);
+
+          await _press(tester, LogicalKeyboardKey.arrowLeft);
+          if (passes) {
+            expect(LeftSidebar.isFocusedNotifier.value, isTrue);
+            expect(_focusInNavbar, isTrue);
+          } else {
+            expect(first.hasPrimaryFocus, isTrue);
+          }
+        });
+      }
+    }
+  });
+
 }

@@ -16,6 +16,7 @@ import '../../navigation/destinations.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/music/music_navigation.dart';
+import '../../widgets/navigation_layout.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/home_row_title_localizer.dart';
@@ -199,6 +200,10 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen>
                                         MusicCategoryBar(
                                           key: const ValueKey('category_bar'),
                                           libraryId: widget.libraryId,
+                                          onNavigateLeft:
+                                              keptNavbarIsLeft(context)
+                                              ? NavigationLayout.focusNavbar
+                                              : null,
                                         ),
                                     ],
                                   );
@@ -1166,7 +1171,10 @@ class _MusicSquareCardState extends State<_MusicSquareCard>
             }
             if (event.isActionable) {
               if (widget.isFirst && event.logicalKey.isLeftKey) {
-                return KeyEventResult.handled;
+                // Left goes on to a kept navbar along the left edge.
+                return keptNavbarIsLeft(context)
+                    ? KeyEventResult.ignored
+                    : KeyEventResult.handled;
               }
               if (widget.isLast && event.logicalKey.isRightKey) {
                 return KeyEventResult.handled;

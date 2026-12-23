@@ -87,6 +87,15 @@ bool get navbarHasFocus {
       context.findAncestorWidgetOfExactType<LeftSidebar>() != null;
 }
 
+/// Whether a page keeps the navbar along its left edge, where Left from the
+/// page's first column goes.
+bool keptNavbarIsLeft(BuildContext context) =>
+    keepsNavbarInLibraries(context) &&
+    NavigationLayout.sanitizeNavbarPosition(
+          previewValue(context, UserPreferences.navbarPosition),
+        ) ==
+        NavbarPosition.left;
+
 /// Up or Left toward the navbar a page keeps, or null for any other key.
 TraversalDirection? keptNavbarDirection(
   BuildContext context,
