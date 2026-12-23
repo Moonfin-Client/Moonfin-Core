@@ -425,6 +425,20 @@ void main() {
     return (backend, view.child as PrismaticSurfaceView);
   }
 
+  test('notes what the engine was last told to do', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    String last() => PrismaticBackend.lastAction.value!;
+    await backend.play({'url': 'https://host/x.mkv'});
+    expect(last(), matches(r'^open@\d\d:\d\d:\d\d$'));
+    await backend.pause();
+    expect(last(), startsWith('pause@'));
+    await backend.seekTo(const Duration(seconds: 5));
+    expect(last(), startsWith('seek@'));
+    await backend.stop();
+    expect(last(), startsWith('stop@'));
+  });
+
   test('an audio track is switched by its place among the audio tracks', () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);

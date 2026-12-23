@@ -515,6 +515,7 @@ class PrismaticBackend
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (url.isEmpty) return;
+    _mark('open');
     final turn = ++_turn;
     _unopenedAt = startPosition;
     try {
@@ -775,6 +776,12 @@ class PrismaticBackend
     );
   }
 
+  /// What the engine was last told to do and when, for the report of a crash.
+  static final lastAction = ValueNotifier<String?>(null);
+
+  static void _mark(String action) => lastAction.value =
+      '$action@${DateTime.now().toIso8601String().substring(11, 19)}';
+
   static void _log(String line, {LogLevel level = LogLevel.debug}) {
     if (GetIt.instance.isRegistered<LogService>()) {
       GetIt.instance<LogService>().media('Prismatic: $line', level: level);
@@ -957,6 +964,7 @@ class PrismaticBackend
     _playsOnceOpen = true;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
+    _mark('play');
     engine.play();
   }
 
@@ -965,6 +973,7 @@ class PrismaticBackend
     _playsOnceOpen = false;
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
+    _mark('pause');
     engine.pause();
   }
 
@@ -980,6 +989,7 @@ class PrismaticBackend
     _setSubtitleLoading(false);
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
+    _mark('stop');
     engine.stop();
     // The next video would get this one's position from it.
     _pump?.cancel();
@@ -995,6 +1005,7 @@ class PrismaticBackend
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     _seeking = true;
+    _mark('seek');
     engine.seek(position);
   }
 

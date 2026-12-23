@@ -21,6 +21,17 @@ void main() {
         'route=/home',
       );
     });
+
+    test('says what the engine was last told to do', () {
+      expect(
+        appStateSummary(
+          route: '/player',
+          screensaver: false,
+          prismaticAction: 'stop@08:41:02',
+        ),
+        'prismatic=stop@08:41:02 route=/player',
+      );
+    });
   });
 
   group('a reported exit', () {
@@ -45,6 +56,15 @@ void main() {
         exit.signature,
         'exit:native crash (signal 11)::hc=media3-preview route=/home',
       );
+    });
+
+    test('the time of the last action leaves its signature alone', () {
+      String signature(String time) => describeProcessExit({
+        'reason': 'native crash',
+        'state': 'hc=none prismatic=stop@$time route=/player',
+      }).signature;
+
+      expect(signature('08:41:02'), signature('21:07:55'));
     });
 
     test('a native crash carries what its tombstone said', () {

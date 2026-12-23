@@ -52,6 +52,7 @@ import 'playback/display_hdr_probe.dart';
 import 'playback/media_browse_service.dart';
 import 'playback/mpris_service.dart';
 import 'playback/playback_lifecycle_handler.dart';
+import 'playback/prismatic_backend.dart';
 import 'playback/subtitle_fonts.dart';
 import 'platform/background_refresh.dart';
 import 'platform/flatpak_portals.dart';
@@ -226,6 +227,7 @@ void _startProcessExitReporter() {
     screensaverVisible: PlatformDetection.isTV
         ? GetIt.instance<ScreensaverController>().visible
         : null,
+    prismaticAction: PrismaticBackend.lastAction,
   );
 }
 

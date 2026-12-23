@@ -35,16 +35,18 @@ class ProcessExitReporter {
     }
   }
 
-  /// Keeps the route and screensaver part of the state summary current.
+  /// Keeps the player, route and screensaver part of the state summary current.
   void watch({
     required Listenable routeChanges,
     required String Function() currentRoute,
     ValueListenable<bool>? screensaverVisible,
+    ValueListenable<String?>? prismaticAction,
   }) {
     void send() {
       final state = appStateSummary(
         route: currentRoute(),
         screensaver: screensaverVisible?.value ?? false,
+        prismaticAction: prismaticAction?.value,
       );
       if (state == _sentState) return;
       _sentState = state;
@@ -57,6 +59,7 @@ class ProcessExitReporter {
 
     routeChanges.addListener(send);
     screensaverVisible?.addListener(send);
+    prismaticAction?.addListener(send);
     send();
   }
 }
@@ -78,10 +81,15 @@ String normalizedRoute(String path) {
 }
 
 @visibleForTesting
-String appStateSummary({required String route, required bool screensaver}) {
-  final state = 'route=${normalizedRoute(route)}';
-  return screensaver ? '$state screensaver' : state;
-}
+String appStateSummary({
+  required String route,
+  required bool screensaver,
+  String? prismaticAction,
+}) => [
+  if (prismaticAction != null) 'prismatic=$prismaticAction',
+  'route=${normalizedRoute(route)}',
+  if (screensaver) 'screensaver',
+].join(' ');
 
 /// What a report says about one exit Android recorded.
 @visibleForTesting
@@ -133,9 +141,11 @@ String appStateSummary({required String route, required bool screensaver}) {
       ..writeAll(crashLogs, '\n')
       ..writeln();
   }
+  // The same crash at another time is still the same one.
+  final untimed = state?.replaceFirst(RegExp(r'@[\d:]+'), '') ?? '';
   return (
     message: 'Previous run ended: $what while $importance',
     details: details.toString().trimRight(),
-    signature: 'exit:$what:${crashThread ?? ''}:${state ?? ''}',
+    signature: 'exit:$what:${crashThread ?? ''}:$untimed',
   );
 }
