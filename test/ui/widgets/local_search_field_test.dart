@@ -86,4 +86,50 @@ void main() {
 
     expect(reported, ['alto', 'alto']);
   });
+
+  testWidgets('the phone keyboard stays closed on the way back from a result', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Column(
+            children: [
+              LocalSearchField(controller: controller, focusNode: focusNode),
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const Scaffold(body: Text('Item')),
+                    ),
+                  ),
+                  child: const Text('Result'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'alto');
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    // Clear belongs to the field, so it leaves the keyboard up.
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    expect(controller.text, isEmpty);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tap(find.text('Result'));
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Result'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }
