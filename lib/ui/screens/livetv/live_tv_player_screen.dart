@@ -1832,7 +1832,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
           ? channel.name
           : '${channel.number} ${channel.name}',
       program: _currentProgram?.name,
-      player: playerEngineName(_manager.backend, _prefs, resolution),
+      player: playerEngineName(_manager.backend),
       device: device,
       audioRoute: playbackAudioRoute(resolution?.mediaSourceId),
       nativeStatus: switch (_manager.backend) {

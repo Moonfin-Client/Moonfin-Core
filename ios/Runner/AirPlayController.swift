@@ -243,12 +243,6 @@ final class AirPlayController {
         return components.url ?? url
     }
 
-    /// Whether a TV shows the video of the player in the app. Every AirPlay
-    /// output looks the same until one takes the picture.
-    @MainActor var showsVideo: Bool {
-        AetherPlayerWrapper.sharedEngine()?.currentAVPlayer?.isExternalPlaybackActive ?? false
-    }
-
     func setEventSink(_ sink: FlutterEventSink?) {
         eventSink = sink
         guard sink != nil else { return }

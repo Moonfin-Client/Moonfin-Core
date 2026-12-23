@@ -29,6 +29,7 @@ struct PromptStrings {
         "audio": "Audio",
         "cast": "Cast & Crew",
         "castDevices": "Cast",
+        "airPlay": "Casting via AirPlay",
         "quality": "Quality",
         "auto": "Auto",
         "zoom": "Zoom Mode",

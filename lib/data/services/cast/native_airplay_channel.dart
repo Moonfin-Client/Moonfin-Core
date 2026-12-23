@@ -70,11 +70,6 @@ class NativeAirPlayChannel {
     });
   }
 
-  /// Whether an AirPlay TV shows the video the system player has open.
-  Future<bool> isShowingVideo() async =>
-      _supported &&
-      (await _channel.invokeMethod<bool>('isAirPlayShowingVideo') ?? false);
-
   Stream<Map<String, dynamic>> airPlayEventStream() {
     if (!_supported) {
       return const Stream<Map<String, dynamic>>.empty();

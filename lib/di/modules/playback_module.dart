@@ -454,14 +454,13 @@ void registerPlaybackModule() {
     }
   }
 
-  // AirPlay video needs the system player, which AetherEngine runs.
-  bool engineLeads() =>
-      PrismaticBackend.pickedIn(prefs) && !PrismaticBackend.airPlayTakesVideo;
+  bool engineLeads() => PrismaticBackend.pickedIn(prefs);
 
   final manager = PlaybackManager()
-    // AetherEngine plays a live server playlist through AVPlayer, which shows
-    // interlaced video as a black picture.
-    ..deinterlaceLiveTvOnServer = () => onApple && !engineLeads();
+    // AVPlayer shows interlaced video as a black picture. AetherEngine plays a
+    // live server playlist through it, and AirPlay any video.
+    ..deinterlaceLiveTvOnServer = () =>
+        onApple && (!engineLeads() || PrismaticBackend.airPlayTakesVideo);
   // A launch that hangs goes quiet in the network log, since the stall sits
   // between requests. The bringup phases bracket every stage of a start, so
   // the last phase in a report names the stage that never finished.
@@ -602,8 +601,7 @@ void registerPlaybackModule() {
   manager.setBackendSelector((resolution, currentBackend) {
     final isAudio = resolution.mediaType.toLowerCase().contains('audio');
     // The native player, when it's picked, shows its screen over the engine.
-    if (PrismaticBackend.pickedIn(prefs) &&
-        PrismaticBackend.canPlay(resolution)) {
+    if (engineLeads()) {
       final engine = _getIt<PrismaticBackend>();
       if (!isAudio && useNativeApplePlayer()) {
         _getIt<NativeApplePlayerBackend>().host(engine);

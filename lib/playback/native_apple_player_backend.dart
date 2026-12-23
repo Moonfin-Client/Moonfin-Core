@@ -229,6 +229,7 @@ class NativeApplePlayerBackend
         'rate': engine.playbackSpeed,
         'liveEdgeMs': engine.liveSeekWindow?.edge.inMilliseconds,
         'subtitleLoading': engine.isSubtitleLoading,
+        'airPlay': engine.onAirPlay,
         'rebuffers': stats?.rebuffers,
         'networkActivityBps': stats?.activityBitsPerSecond,
       }),

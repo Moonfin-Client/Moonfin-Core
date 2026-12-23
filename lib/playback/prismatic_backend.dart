@@ -13,6 +13,7 @@ import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:prismatic_texture/prismatic_texture.dart';
 import 'package:server_core/server_core.dart';
 
+import '../data/services/cast/receiver_device_profiles.dart';
 import '../data/services/log_service.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
@@ -48,10 +49,12 @@ class PrismaticBackend
   PrismaticBackend(
     this._prefs, {
     PrismaticController? controller,
+    PrismaticController? airPlayController,
     bool? inSurfaceView,
     bool? cropsBars,
     this._runnerWindow,
   }) : _injectedController = controller,
+       _airPlay = airPlayController,
        _inSurfaceView = inSurfaceView ?? Platform.isAndroid,
        _cropsBars = cropsBars ?? Platform.isWindows {
     _prefs.addListener(_onPreferencesChanged);
@@ -77,7 +80,13 @@ class PrismaticBackend
   /// draws it.
   final bool _cropsBars;
 
+  /// The engine that has the open item, [_local] or [_airPlay].
   PrismaticController? _controller;
+  PrismaticController? _local;
+
+  /// Plays video on an AirPlay TV.
+  PrismaticController? _airPlay;
+
   StreamSubscription<EngineEvent>? _events;
   Timer? _pump;
   bool _coordinated = false;
@@ -350,8 +359,17 @@ class PrismaticBackend
                 ),
         );
 
-  PrismaticController get _engine =>
-      _controller ??= loadEngine(_injectedController);
+  PrismaticController _engineFor({required bool soundOnly}) {
+    final engine = airPlayTakesVideo && !soundOnly
+        ? _airPlay ??= PrismaticController(PrismaticAirPlayEngine.instance)
+        : _local ??= loadEngine(_injectedController);
+    final last = _controller;
+    if (last != null && !identical(last, engine) && last.isOpen) last.stop();
+    return _controller = engine;
+  }
+
+  /// Whether the open video is on an AirPlay TV.
+  bool get onAirPlay => _controller != null && identical(_controller, _airPlay);
 
   /// An engine whose log lines go to the diagnostic log, which is [injected]
   /// in tests.
@@ -383,24 +401,12 @@ class PrismaticBackend
       prefs.get(UserPreferences.playbackEnginePreference) ==
           PlaybackEnginePreference.prismatic;
 
-  /// Whether video goes to an AirPlay TV. It only takes the system player's, so
-  /// the engine leaves video to another player for that long.
+  /// Whether the next video to open goes to an AirPlay TV. The server draws
+  /// its subtitles into the picture.
   static bool airPlayTakesVideo = false;
 
-  /// Whether [resolution] is video the engine can play.
-  static bool canPlay(StreamResolutionResult resolution) =>
-      refusal(resolution) == null;
-
-  /// Why the engine leaves [resolution] to another player, in words for
-  /// playback information. Null when it plays it, which is everything but
-  /// AirPlay video, and it fails with a message when it can't.
-  static String? refusal(StreamResolutionResult resolution) =>
-      airPlayTakesVideo && resolution.mediaType.toLowerCase() == 'video'
-      ? 'AirPlay'
-      : null;
-
   @override
-  bool canOpen(StreamResolutionResult resolution) => canPlay(resolution);
+  bool canOpen(StreamResolutionResult resolution) => true;
 
   /// The size the engine shows the picture at, which is upright and has
   /// square pixels. The server gives the size it's stored at.
@@ -442,14 +448,14 @@ class PrismaticBackend
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (url.isEmpty) return;
-    final engine = _engine;
+    final soundOnly = _soundOnly = payload['mediaType'] == 'audio';
+    final engine = _engineFor(soundOnly: soundOnly);
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
     // The same video opened again keeps its crop.
     if (url != currentUrl) crop.value = null;
     currentUrl = url;
     _fullSize = _shownSize(payload);
-    final soundOnly = _soundOnly = payload['mediaType'] == 'audio';
     final gainDb = payload['normalizationGainDb'];
     // The engine takes up to four times, which covers the boost a quiet song
     // gets.
@@ -466,10 +472,11 @@ class PrismaticBackend
       _engineLog ??= PrismaticSurfaceView.logs.listen(_log);
       await PrismaticSurfaceView.warmUp();
     }
-    final window = windowsCame == null && !soundOnly
+    final drawsHere = !soundOnly && !onAirPlay;
+    final window = windowsCame == null && drawsHere
         ? await _underSurface(payload)
         : null;
-    final handle = windowsCame == null && window == null && !soundOnly
+    final handle = windowsCame == null && window == null && drawsHere
         ? await PrismaticTexture.register()
         : null;
     _nextTexture = handle == null
@@ -955,7 +962,9 @@ class PrismaticBackend
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) => PlatformDetection.isWindows || PlatformDetection.isLinux
+  }) => airPlayTakesVideo
+      ? airPlayDeviceProfile()
+      : PlatformDetection.isWindows || PlatformDetection.isLinux
       ? prismaticDesktopDeviceProfile(_prefs)
       : prismaticHardwareDeviceProfile(_prefs);
 
@@ -984,7 +993,7 @@ class PrismaticBackend
     String? externalSubtitleUrl,
   }) async {
     final engine = _controller;
-    if (engine == null || !engine.isOpen || index < 1) return;
+    if (engine == null || !engine.isOpen || index < 1 || onAirPlay) return;
     _setSubtitleLoading(isExternalSubtitle && externalSubtitleUrl != null);
     if (!isExternalSubtitle) {
       // The engine counts the stream's own subtitle tracks from 0.
@@ -1361,13 +1370,13 @@ class PrismaticBackend
   Future<void> setSubtitleRendererMode(SubtitleRendererMode mode) async {}
 
   @override
-  bool get supportsRuntimeTrackSelection => true;
+  bool get supportsRuntimeTrackSelection => !airPlayTakesVideo;
 
   @override
   bool get supportsDirectPlayAudioSwitch => true;
 
   @override
-  bool get canRenderBitmapSubtitles => true;
+  bool get canRenderBitmapSubtitles => !airPlayTakesVideo;
 
   @override
   bool get demuxesEmbeddedSubtitles => true;
@@ -1538,8 +1547,9 @@ class PrismaticBackend
   void closeForExit() {
     _pump?.cancel();
     _events?.cancel();
-    _controller?.dispose();
-    _controller = null;
+    _local?.dispose();
+    _airPlay?.dispose();
+    _controller = _local = _airPlay = null;
   }
 
   @override

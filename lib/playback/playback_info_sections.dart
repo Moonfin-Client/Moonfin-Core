@@ -7,7 +7,6 @@ import 'package:server_core/server_core.dart';
 
 import '../data/utils/video_range_label.dart';
 import '../l10n/app_localizations.dart';
-import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/audio_labels.dart';
 import '../util/language_codes.dart';
@@ -877,31 +876,14 @@ String subtitleFormatName(String codec) => switch (codec.trim().toLowerCase()) {
   final other => other.toUpperCase(),
 };
 
-/// The player in use. When the viewer chose the Prismatic Engine and another
-/// player has [resolution], the reason it stood aside follows the name.
-String? playerEngineName(
-  PlayerBackend? backend,
-  UserPreferences prefs,
-  StreamResolutionResult? resolution,
-) {
-  final name = switch (backend) {
-    Media3PlayerBackend _ => 'Media3 (ExoPlayer)',
-    HtmlVideoBackend _ => 'HTML5 (browser)',
-    AetherBackend _ || NativeApplePlayerBackend _ => 'AetherEngine',
-    MediaKitPlayerBackend _ => 'media_kit (libmpv)',
-    PrismaticBackend _ => 'Prismatic Engine',
-    _ => null,
-  };
-  if (name == null ||
-      resolution == null ||
-      backend is PrismaticBackend ||
-      prefs.get(UserPreferences.playbackEnginePreference) !=
-          PlaybackEnginePreference.prismatic) {
-    return name;
-  }
-  final reason = PrismaticBackend.refusal(resolution);
-  return reason == null ? name : '$name (Prismatic Engine not used: $reason)';
-}
+String? playerEngineName(PlayerBackend? backend) => switch (backend) {
+  Media3PlayerBackend _ => 'Media3 (ExoPlayer)',
+  HtmlVideoBackend _ => 'HTML5 (browser)',
+  AetherBackend _ || NativeApplePlayerBackend _ => 'AetherEngine',
+  MediaKitPlayerBackend _ => 'media_kit (libmpv)',
+  PrismaticBackend _ => 'Prismatic Engine',
+  _ => null,
+};
 
 /// Only when the last playback decision was for [mediaSourceId], and speakers
 /// or headphones aren't worth a row.

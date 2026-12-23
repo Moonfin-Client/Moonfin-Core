@@ -10,8 +10,6 @@ import 'package:get_it/get_it.dart';
 import 'package:moonfin/data/services/log_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/playback/hdr_video_window.dart';
-import 'package:moonfin/playback/media_kit_player_backend.dart';
-import 'package:moonfin/playback/playback_info_sections.dart';
 import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -23,8 +21,6 @@ import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:server_core/server_core.dart';
 
 import '../util/media_segment_fakes.dart';
-
-class _FakeMpvBackend extends Fake implements MediaKitPlayerBackend {}
 
 class _FakeClientFactory extends Fake implements MediaServerClientFactory {}
 
@@ -393,6 +389,7 @@ void main() {
 
   Future<PrismaticBackend> makeBackend(
     PrismaticController controller, {
+    PrismaticController? airPlayController,
     UserPreferences? prefs,
     bool? inSurfaceView,
     bool? cropsBars,
@@ -401,6 +398,7 @@ void main() {
     return PrismaticBackend(
       prefs ?? await testPrefs(),
       controller: controller,
+      airPlayController: airPlayController,
       inSurfaceView: inSurfaceView,
       cropsBars: cropsBars,
       runnerWindow: runnerWindow,
@@ -429,34 +427,29 @@ void main() {
     expect(api.audioTrackNumber, 1);
   });
 
-  test('only AirPlay takes video from the engine', () {
+  test('AirPlay takes video to the TV and leaves music here', () async {
     addTearDown(() => PrismaticBackend.airPlayTakesVideo = false);
-    StreamResolutionResult resolution({
-      String url = 'http://host/stream.mp4',
-      StreamPlayMethod playMethod = StreamPlayMethod.transcode,
-      String mediaType = 'video',
-      bool isLive = false,
-    }) => StreamResolutionResult(
-      streamUrl: url,
-      mediaSourceId: 'src1',
-      playMethod: playMethod,
-      mediaType: mediaType,
-      isLive: isLive,
+    final tv = _FakeEngineApi();
+    final backend = await makeBackend(
+      controller,
+      airPlayController: PrismaticController(tv),
     );
-    for (final taken in [
-      for (final playMethod in StreamPlayMethod.values)
-        resolution(playMethod: playMethod),
-      resolution(url: '/media/pulse.mp4'),
-      resolution(url: 'https://host/x/main.m3u8?a=1'),
-      resolution(url: 'http://host/original.mpegts', isLive: true),
-      resolution(url: 'http://host:port/x.mkv'),
-      resolution(mediaType: 'audio'),
-    ]) {
-      expect(PrismaticBackend.refusal(taken), isNull, reason: taken.streamUrl);
-    }
+    addTearDown(backend.dispose);
+    const video = {'url': 'https://host/a.mp4', 'mediaType': 'video'};
+    await backend.play(video);
+    expect(backend.onAirPlay, isFalse);
+    expect(backend.canRenderBitmapSubtitles, isTrue);
+
     PrismaticBackend.airPlayTakesVideo = true;
-    expect(PrismaticBackend.refusal(resolution()), 'AirPlay');
-    expect(PrismaticBackend.canPlay(resolution(mediaType: 'audio')), isTrue);
+    await backend.play(video, startPosition: const Duration(seconds: 5));
+    expect(backend.onAirPlay, isTrue);
+    expect((tv.lastSource! as HttpMediaSource).url, 'https://host/a.mp4');
+    expect(backend.position, const Duration(seconds: 5));
+    expect(backend.canRenderBitmapSubtitles, isFalse);
+    expect(backend.getDeviceProfile()['Name'], 'Moonfin AirPlay');
+
+    await backend.play({'url': 'https://host/a.flac', 'mediaType': 'audio'});
+    expect(backend.onAirPlay, isFalse);
   });
 
   test('a recording still being written starts at its beginning', () async {
@@ -486,31 +479,6 @@ void main() {
     api.lengthUs = 15000000;
     await Future<void>.delayed(const Duration(milliseconds: 600));
     expect(durations, const [Duration(seconds: 12), Duration(seconds: 15)]);
-  });
-
-  test('the player row says why the chosen engine stood aside', () async {
-    final prefs = await testPrefs();
-    addTearDown(() => PrismaticBackend.airPlayTakesVideo = false);
-    final mpv = _FakeMpvBackend();
-    const video = StreamResolutionResult(
-      streamUrl: 'http://host/x.mkv',
-      mediaSourceId: 'src1',
-      playMethod: StreamPlayMethod.directPlay,
-      mediaType: 'video',
-    );
-    PrismaticBackend.airPlayTakesVideo = true;
-    expect(playerEngineName(mpv, prefs, video), 'media_kit (libmpv)');
-    await prefs.set(
-      UserPreferences.playbackEnginePreference,
-      PlaybackEnginePreference.prismatic,
-    );
-    expect(
-      playerEngineName(mpv, prefs, video),
-      'media_kit (libmpv) (Prismatic Engine not used: AirPlay)',
-    );
-    PrismaticBackend.airPlayTakesVideo = false;
-    expect(playerEngineName(mpv, prefs, video), 'media_kit (libmpv)');
-    expect(playerEngineName(mpv, prefs, null), 'media_kit (libmpv)');
   });
 
   test('play opens the local path and pushes frames into the host texture', () async {

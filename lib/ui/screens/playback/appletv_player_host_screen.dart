@@ -616,7 +616,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         qualityLimitMbps,
         prefs.get(UserPreferences.maxBitrate),
       );
-      player = playerEngineName(manager.backend, prefs, res);
+      player = playerEngineName(manager.backend);
     } catch (_) {}
 
     return buildPlaybackInfoSections(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/services/cast/airplay_command_bridge.dart';
 import 'package:moonfin/data/services/cast/native_airplay_channel.dart';
@@ -13,13 +14,10 @@ import '../../../util/media_segment_fakes.dart';
 
 class _FakeChannel extends Fake implements NativeAirPlayChannel {
   final events = StreamController<Map<String, dynamic>>(sync: true);
-  bool showingVideo = true;
+  final onTv = ValueNotifier(true);
 
   @override
   Stream<Map<String, dynamic>> airPlayEventStream() => events.stream;
-
-  @override
-  Future<bool> isShowingVideo() async => showingVideo;
 
   void connect([String? route = 'tv']) =>
       events.add({'kind': 'airPlay', 'state': 'connected', 'route': ?route});
@@ -29,15 +27,13 @@ class _FakeChannel extends Fake implements NativeAirPlayChannel {
 }
 
 class _FakeEngine extends Fake implements PrismaticBackend {
-  _FakeEngine({this.isPlaying = false});
+  _FakeEngine({required this.onAirPlay, this.isPlaying = true});
 
   @override
-  final bool isPlaying;
-}
+  final bool onAirPlay;
 
-class _FakeSystemPlayer extends Fake implements PlayerBackend {
   @override
-  bool isPlaying = true;
+  bool isPlaying;
 }
 
 class _FakeManager extends Fake implements PlaybackManager {
@@ -53,7 +49,9 @@ class _FakeManager extends Fake implements PlaybackManager {
   StreamResolutionResult? currentResolution;
 
   @override
-  PlayerBackend? backend = _FakeEngine(isPlaying: true);
+  PlayerBackend? backend = _FakeEngine(onAirPlay: false);
+
+  bool get onAirPlay => (backend! as _FakeEngine).onAirPlay;
 
   final ready = StreamController<PlaybackBringupState>.broadcast(sync: true);
 
@@ -76,9 +74,8 @@ class _FakeManager extends Fake implements PlaybackManager {
   Future<void> reselectBackend({required String reason, bool? autoPlay}) async {
     moves++;
     autoPlays.add(autoPlay);
-    backend = PrismaticBackend.canPlay(currentResolution!)
-        ? _FakeEngine()
-        : _FakeSystemPlayer();
+    final toTv = PrismaticBackend.airPlayTakesVideo;
+    backend = _FakeEngine(onAirPlay: toTv, isPlaying: toTv);
     await holding?.future;
   }
 }
@@ -99,20 +96,25 @@ void main() {
 
   _FakeManager start({String mediaType = 'Video'}) {
     final manager = _FakeManager(mediaType);
-    final bridge = AirPlayCommandBridge(channel, manager, prefs)..start();
+    final bridge = AirPlayCommandBridge(
+      channel,
+      manager,
+      prefs,
+      onTv: channel.onTv,
+    )..start();
     addTearDown(bridge.dispose);
     return manager;
   }
 
-  test('a TV takes the video from the engine and gives it back', () async {
+  test('a TV takes the video and gives it back', () async {
     final manager = start();
     channel.connect();
     await pumpEventQueue();
-    expect(manager.backend, isA<_FakeSystemPlayer>());
+    expect(manager.onAirPlay, isTrue);
 
     channel.disconnect();
     await pumpEventQueue();
-    expect(manager.backend, isA<PrismaticBackend>());
+    expect(manager.onAirPlay, isFalse);
     expect(manager.moves, 2);
   });
 
@@ -121,7 +123,7 @@ void main() {
       final manager = start();
       channel.connect();
       async.elapse(const Duration(minutes: 1));
-      expect(manager.backend, isA<_FakeSystemPlayer>());
+      expect(manager.onAirPlay, isTrue);
       expect(manager.moves, 1);
     });
   });
@@ -130,12 +132,12 @@ void main() {
     fakeAsync((async) {
       final manager = start();
       channel
-        ..showingVideo = false
+        ..onTv.value = false
         ..connect('speaker');
       async.elapse(const Duration(seconds: 7));
-      expect(manager.backend, isA<_FakeSystemPlayer>());
+      expect(manager.onAirPlay, isTrue);
       async.elapse(const Duration(seconds: 2));
-      expect(manager.backend, isA<PrismaticBackend>());
+      expect(manager.onAirPlay, isFalse);
       expect(manager.moves, 2);
 
       channel
@@ -145,10 +147,10 @@ void main() {
       expect(manager.moves, 2);
 
       channel
-        ..showingVideo = true
+        ..onTv.value = true
         ..connect('tv');
       async.elapse(const Duration(minutes: 1));
-      expect(manager.backend, isA<_FakeSystemPlayer>());
+      expect(manager.onAirPlay, isTrue);
     });
   });
 
@@ -156,39 +158,39 @@ void main() {
     fakeAsync((async) {
       final manager = start();
       channel
-        ..showingVideo = false
+        ..onTv.value = false
         ..connect();
       async.flushMicrotasks();
-      final player = manager.backend! as _FakeSystemPlayer..isPlaying = false;
+      final player = manager.backend! as _FakeEngine..isPlaying = false;
       async.elapse(const Duration(minutes: 1));
       expect(manager.backend, player);
 
-      channel.showingVideo = true;
+      channel.onTv.value = true;
       player.isPlaying = true;
       async.elapse(const Duration(minutes: 1));
       expect(manager.backend, player);
     });
   });
 
-  test('a video opened with a speaker already on goes to the engine', () {
+  test('a video opened with a speaker already on comes back', () {
     fakeAsync((async) {
       final manager = start();
       final video = manager.currentResolution;
       manager.currentResolution = null;
       channel
-        ..showingVideo = false
+        ..onTv.value = false
         ..connect('speaker');
       async.elapse(const Duration(minutes: 1));
       expect(manager.moves, 0);
 
       manager
         ..currentResolution = video
-        ..backend = _FakeSystemPlayer()
+        ..backend = _FakeEngine(onAirPlay: true)
         ..ready.add(
           const PlaybackBringupState(phase: PlaybackBringupPhase.ready),
         );
       async.elapse(const Duration(seconds: 10));
-      expect(manager.backend, isA<PrismaticBackend>());
+      expect(manager.onAirPlay, isFalse);
     });
   });
 
@@ -197,6 +199,33 @@ void main() {
     channel.connect();
     await pumpEventQueue();
     expect(manager.moves, 0);
+  });
+
+  test('the Mac goes by the TV itself', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    channel.onTv.value = false;
+    final manager = start();
+    channel.onTv.value = true;
+    await pumpEventQueue();
+    expect(manager.onAirPlay, isTrue);
+
+    manager.bringupState = const PlaybackBringupState(
+      phase: PlaybackBringupPhase.resolving,
+    );
+    channel.onTv.value = false;
+    await pumpEventQueue();
+    expect(PrismaticBackend.airPlayTakesVideo, isTrue);
+
+    manager.bringupState = const PlaybackBringupState(
+      phase: PlaybackBringupPhase.ready,
+    );
+    channel.onTv
+      ..value = true
+      ..value = false;
+    await pumpEventQueue();
+    expect(manager.onAirPlay, isFalse);
+    expect(manager.moves, 2);
   });
 
   test('casting from the details screen leaves the engine alone', () async {
@@ -215,7 +244,7 @@ void main() {
 
     manager.holding!.complete();
     await pumpEventQueue();
-    expect(manager.backend, isA<PrismaticBackend>());
+    expect(manager.onAirPlay, isFalse);
     expect(manager.autoPlays, [true, true]);
   });
 
@@ -223,7 +252,7 @@ void main() {
     final manager = start();
     channel.connect();
     await pumpEventQueue();
-    (manager.backend! as _FakeSystemPlayer).isPlaying = false;
+    (manager.backend! as _FakeEngine).isPlaying = false;
     manager.bringupState = const PlaybackBringupState(
       phase: PlaybackBringupPhase.waitingForReady,
     );
@@ -242,7 +271,7 @@ void main() {
       UserPreferences.playbackEnginePreference,
       PlaybackEnginePreference.mpv,
     );
-    final manager = start()..backend = _FakeSystemPlayer();
+    final manager = start();
     channel.connect();
     channel.disconnect();
     await pumpEventQueue();

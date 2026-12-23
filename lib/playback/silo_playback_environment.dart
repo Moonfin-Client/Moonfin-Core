@@ -6,6 +6,7 @@ import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'media3_player_backend.dart';
+import 'prismatic_backend.dart';
 
 /// This device as a Silo playback start describes it: form factor,
 /// platform, OS version and model, the display's HDR formats when they're
@@ -78,14 +79,22 @@ Map<String, dynamic>? siloDisplayHdr({
 /// The main player's traits: AetherEngine on macOS, iOS and tvOS, libmpv
 /// on Windows and Linux, the engine the viewer picked on Android (Media3 by
 /// default), and a browser's media element on the web, which sends no headers.
-/// The Prismatic Engine shares those of the first two.
+/// The Prismatic Engine shares those of the first two, but not while an AirPlay
+/// TV loads the video.
 SiloPlayerTraits _traits() {
   // Web goes first, since a browser on a phone also reports its platform.
   if (PlatformDetection.isWeb) return SiloPlayerTraits.web;
   if (PlatformDetection.isAppleTV ||
       PlatformDetection.isMacOS ||
       PlatformDetection.isIOS) {
-    return SiloPlayerTraits.aether;
+    final prefs = _prefs();
+    // shortcut: Silo sends text subtitles as files, which don't reach the TV,
+    // until it can burn in the ones that come as files too.
+    return PrismaticBackend.airPlayTakesVideo &&
+            prefs != null &&
+            PrismaticBackend.pickedIn(prefs)
+        ? SiloPlayerTraits.castReceiver
+        : SiloPlayerTraits.aether;
   }
   if (PlatformDetection.isWindows || PlatformDetection.isLinux) {
     return SiloPlayerTraits.mpv;

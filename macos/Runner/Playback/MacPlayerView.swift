@@ -1,5 +1,6 @@
 import AVKit
 import SwiftUI
+import prismatic_texture
 
 extension View {
     /// Liquid Glass where the system has it. The dark tint keeps white symbols
@@ -30,6 +31,7 @@ struct MacPlayerView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
+                if model.isOnAirPlay { airPlayNote }
                 if model.trickplay.mode == .full { preview(in: geo.size) }
                 pauseOverview(in: geo.size)
                 shade
@@ -52,6 +54,16 @@ struct MacPlayerView: View {
         .animation(.easeInOut(duration: 0.2), value: shown)
         .animation(.easeInOut(duration: 0.2), value: model.panel)
         .ignoresSafeArea()
+    }
+
+    private var airPlayNote: some View {
+        VStack(spacing: 14 * s) {
+            Image(systemName: "airplayvideo").font(.system(size: 56 * s))
+            Text(model.strings.label("airPlay")).font(.system(size: 17 * s))
+        }
+        .opacity(shown ? 0 : 0.7)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black)
     }
 
     // MARK: - Controls
@@ -514,7 +526,7 @@ private struct RoutePicker: NSViewRepresentable {
     let accent: NSColor
 
     func makeNSView(context: Context) -> AVRoutePickerView {
-        let view = AVRoutePickerView()
+        let view = model.isOnEngine ? PrismaticAirPlay.picker : AVRoutePickerView()
         view.isRoutePickerButtonBordered = false
         view.setRoutePickerButtonColor(.white, for: .normal)
         return view
@@ -523,7 +535,9 @@ private struct RoutePicker: NSViewRepresentable {
     func updateNSView(_ view: AVRoutePickerView, context: Context) {
         view.setRoutePickerButtonColor(accent, for: .active)
         _ = model.hasStarted
-        view.player = AetherPlayerWrapper.sharedEngine()?.currentAVPlayer
+        if !model.isOnEngine {
+            view.player = AetherPlayerWrapper.sharedEngine()?.currentAVPlayer
+        }
     }
 }
 

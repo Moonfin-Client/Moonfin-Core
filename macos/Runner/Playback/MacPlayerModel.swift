@@ -172,6 +172,7 @@ final class MacPlayerModel {
     private(set) var rewind: ClosedRange<Double>?
     private(set) var isBehindLive = false
     private(set) var isWaiting = false
+    private(set) var isOnAirPlay = false
     private(set) var isSubtitleLoading = false
     private(set) var hasStarted = false
     /// Bumped each tick for what reads the clock.
@@ -226,6 +227,8 @@ final class MacPlayerModel {
     }
 
     func send(_ event: [String: Any]) { onEvent?(event) }
+
+    var isOnEngine: Bool { player is PrismaticPlayer }
 
     var durationMs: Int { Int(duration * 1000) }
 
@@ -420,6 +423,7 @@ final class MacPlayerModel {
         if player.rate > 0 { update(\.rate, Double(player.rate)) }
         update(\.volume, Double(player.userVolume))
         update(\.zoom, player.zoomMode)
+        update(\.isOnAirPlay, (player as? PrismaticPlayer)?.isOnAirPlay ?? false)
         update(\.rewind, meta.isLive ? player.rewindRange : nil)
         update(
             \.isBehindLive,

@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/playback/display_hdr_probe.dart';
 import 'package:moonfin/playback/media3_player_backend.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/playback/silo_playback_environment.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -35,6 +37,29 @@ void main() {
     expect(environment.manufacturer, 'Apple');
     expect(environment.traits, same(SiloPlayerTraits.aether));
     expect(environment.displayHdr, isNull);
+  });
+
+  test('an AirPlay TV loads the video of the Prismatic Engine itself', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    final prefs = UserPreferences(store);
+    GetIt.instance.registerSingleton(prefs);
+    PrismaticBackend.airPlayTakesVideo = true;
+    addTearDown(() {
+      PrismaticBackend.airPlayTakesVideo = false;
+      GetIt.instance.unregister<UserPreferences>();
+    });
+    expect(siloPlaybackEnvironment().traits, same(SiloPlayerTraits.aether));
+    await prefs.set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.prismatic,
+    );
+    expect(
+      siloPlaybackEnvironment().traits,
+      same(SiloPlayerTraits.castReceiver),
+    );
   });
 
   test('Windows and Linux play through libmpv', () {

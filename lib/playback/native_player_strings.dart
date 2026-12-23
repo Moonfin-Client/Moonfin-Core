@@ -27,6 +27,7 @@ Map<String, String> nativePlayerStrings(AppLocalizations l10n) => {
   'audio': l10n.audio,
   'cast': l10n.castAndCrew,
   'castDevices': l10n.cast,
+  'airPlay': l10n.castingViaAirPlay,
   'quality': l10n.quality,
   'auto': l10n.auto,
   'zoom': l10n.playerZoomMode,

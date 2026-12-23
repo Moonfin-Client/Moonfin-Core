@@ -1,15 +1,21 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:prismatic_engine/prismatic_engine.dart';
 
 import '../../../playback/prismatic_backend.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/platform_detection.dart';
 import 'native_airplay_channel.dart';
 
 class AirPlayCommandBridge {
   final NativeAirPlayChannel _native;
   final PlaybackManager _manager;
   final UserPreferences _prefs;
+
+  /// Whether a TV shows the engine's video.
+  final ValueListenable<bool> _onTv;
 
   StreamSubscription<Map<String, dynamic>>? _sub;
   StreamSubscription<PlaybackBringupState>? _readySub;
@@ -23,7 +29,12 @@ class AirPlayCommandBridge {
   final _speakers = <String>{};
   int _checks = 0;
 
-  AirPlayCommandBridge(this._native, this._manager, this._prefs);
+  AirPlayCommandBridge(
+    this._native,
+    this._manager,
+    this._prefs, {
+    ValueListenable<bool>? onTv,
+  }) : _onTv = onTv ?? PrismaticAirPlayEngine.instance.onTv;
 
   void start() {
     if (_started) return;
@@ -35,9 +46,11 @@ class AirPlayCommandBridge {
     _readySub = _manager.bringupStateStream
         .where((state) => state.phase == PlaybackBringupPhase.ready)
         .listen((_) => _checkForTv());
+    if (PlatformDetection.isMacOS) _onTv.addListener(_followTv);
   }
 
   Future<void> dispose() async {
+    _onTv.removeListener(_followTv);
     await _sub?.cancel();
     await _readySub?.cancel();
     _sub = null;
@@ -59,6 +72,18 @@ class AirPlayCommandBridge {
     }
   }
 
+  /// The Mac picks a TV for one player instead of the whole app, so there's no
+  /// route to go by.
+  void _followTv() {
+    final onTv = _onTv.value;
+    // Between two videos a TV shows none and is still picked.
+    if (!onTv && _manager.bringupState.phase != PlaybackBringupPhase.ready) {
+      return;
+    }
+    _route = onTv ? 'tv' : null;
+    _moveVideo(toAirPlay: onTv);
+  }
+
   void _handleCommand(Map<String, dynamic> event) {
     switch (event['command'] as String?) {
       case 'play':
@@ -73,14 +98,14 @@ class AirPlayCommandBridge {
     }
   }
 
-  /// Moves the open video to the player that can show it now. A route that
-  /// changes while that runs is looked at again after.
+  /// Moves the open video to the TV or back. A route that changes while that
+  /// runs is looked at again after.
   Future<void> _moveVideo({required bool toAirPlay}) async {
     PrismaticBackend.airPlayTakesVideo = toAirPlay;
     if (_moving || !PrismaticBackend.pickedIn(_prefs)) return;
     _moving = true;
-    // A player that was only just handed the video doesn't play yet, so until
-    // it's ready the viewer's last pause or play decides.
+    // A video that only just moved doesn't play yet, so until it's ready the
+    // viewer's last pause or play decides.
     final playing = _manager.bringupState.phase == PlaybackBringupPhase.ready
         ? _manager.backend?.isPlaying
         : !_manager.viewerPaused;
@@ -88,10 +113,7 @@ class AirPlayCommandBridge {
       bool settledFor;
       do {
         settledFor = PrismaticBackend.airPlayTakesVideo;
-        final resolution = _manager.currentResolution;
-        if (resolution != null &&
-            PrismaticBackend.canPlay(resolution) !=
-                (_manager.backend is PrismaticBackend)) {
+        if (_hasVideo && _onAirPlay != settledFor) {
           await _manager.reselectBackend(reason: 'AirPlay', autoPlay: playing);
         }
       } while (settledFor != PrismaticBackend.airPlayTakesVideo);
@@ -101,22 +123,24 @@ class AirPlayCommandBridge {
     unawaited(_checkForTv());
   }
 
-  bool get _videoLeftEngine =>
-      PrismaticBackend.airPlayTakesVideo &&
-      _manager.currentResolution?.mediaType.toLowerCase() == 'video' &&
-      _manager.backend is! PrismaticBackend;
+  bool get _hasVideo =>
+      _manager.currentResolution?.mediaType.toLowerCase() == 'video';
 
-  /// iOS doesn't tell a TV from a speaker until the system player plays a video
-  /// on it. When nothing shows the picture it's a speaker, and the engine gets
-  /// the video back.
+  bool get _onAirPlay {
+    final backend = _manager.backend;
+    return backend is PrismaticBackend && backend.onAirPlay;
+  }
+
+  /// A TV looks the same as a speaker until a video plays on it. When nothing
+  /// shows the picture it's a speaker, and the video comes back.
   Future<void> _checkForTv() async {
     final route = _route;
     if (route == null || !PrismaticBackend.pickedIn(_prefs)) return;
     final check = ++_checks;
     for (var secondsPlayed = 0; secondsPlayed < 8;) {
       await Future<void>.delayed(const Duration(seconds: 1));
-      if (check != _checks || route != _route || !_videoLeftEngine) return;
-      if (await _native.isShowingVideo()) return;
+      if (check != _checks || route != _route) return;
+      if (!_hasVideo || !_onAirPlay || _onTv.value) return;
       if (_manager.backend?.isPlaying ?? false) secondsPlayed++;
     }
     _speakers.add(route);

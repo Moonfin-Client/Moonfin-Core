@@ -87,6 +87,7 @@ final class PrismaticPlayer: NativePlayerSession {
     private(set) var zoomMode: ZoomMode = .fit
     private(set) var rewindRange: ClosedRange<Double>?
     private(set) var isSubtitleLoading = false
+    private(set) var isOnAirPlay = false
     private(set) var audioDelaySeconds: TimeInterval = 0
     private(set) var subtitleDelaySeconds: TimeInterval = 0
     private(set) var secondaryDelayAdjustment: Double = 0
@@ -122,6 +123,7 @@ final class PrismaticPlayer: NativePlayerSession {
         bufferedPosition = seconds("bufferedMs")
         rate = (args["rate"] as? NSNumber)?.floatValue ?? rate
         isSubtitleLoading = (args["subtitleLoading"] as? Bool) ?? false
+        isOnAirPlay = (args["airPlay"] as? Bool) ?? false
         rebufferCount = (args["rebuffers"] as? NSNumber)?.intValue ?? 0
         networkActivityBps = (args["networkActivityBps"] as? NSNumber)?.intValue
         let edge = seconds("liveEdgeMs")
