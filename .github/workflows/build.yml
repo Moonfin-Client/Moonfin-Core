@@ -31,6 +31,10 @@ on:
         description: Run Linux job
         type: boolean
         default: false
+      linux_appimage:
+        description: Run only the Linux AppImage job (EL9), without the other Linux packages
+        type: boolean
+        default: false
       tvos:
         description: Run tvOS job
         type: boolean
@@ -93,6 +97,7 @@ jobs:
       windows: ${{ steps.plan.outputs.windows }}
       windows_arm64: ${{ steps.plan.outputs.windows_arm64 }}
       linux: ${{ steps.plan.outputs.linux }}
+      linux_appimage: ${{ steps.plan.outputs.linux_appimage }}
       web: ${{ steps.plan.outputs.web }}
       apple_tests: ${{ steps.plan.outputs.apple_tests }}
     steps:
@@ -132,6 +137,7 @@ jobs:
               'windows':       want('windows', ['run_all', 'windows']),
               'windows_arm64': want('windows', ['run_all', 'windows_arm64']),
               'linux':         want('linux', ['run_all', 'linux']),
+              'linux_appimage': want('linux', ['run_all', 'linux', 'linux_appimage']),
               # Web has no release artifact, so it never ran on tags or manual runs.
               'web':           event in ('pull_request', 'merge_group') and want('web', []),
               'apple_tests':   want('apple', ['run_all'], apple=True),
@@ -1019,6 +1025,39 @@ jobs:
             echo "The snap quit with status $status before 30 seconds were up."
             exit 1
           fi
+
+  # The AppImage and the bundled tarball, built on Enterprise Linux 9 so they
+  # run on any system at least as new (glibc 2.34), FreeBSD's Linux layer
+  # among them. They leave glibc and the graphics stack to the system, so the
+  # build host sets the oldest system they run on.
+  linux-appimage:
+    needs: plan
+    if: needs.plan.outputs.linux_appimage == 'true'
+    runs-on: ubuntu-24.04
+    container: rockylinux/rockylinux:9
+    env:
+      MEDIA_PREFIX: /opt/moonfin-media
+    steps:
+      # With git in the container, checkout clones instead of downloading a
+      # tarball, and the cache can be packed.
+      - name: Install git
+        run: dnf install -y -q git tar zstd
+
+      - uses: actions/checkout@v5
+
+      - name: Install build dependencies
+        run: scripts/ci/build-media-el9.sh deps
+
+      # The script pins the versions and build options, so its hash is the key.
+      - uses: actions/cache@v5
+        id: media-cache
+        with:
+          path: ${{ env.MEDIA_PREFIX }}
+          key: media-el9-x64-${{ hashFiles('scripts/ci/build-media-el9.sh') }}
+
+      - name: Build FFmpeg, libplacebo and libmpv
+        if: steps.media-cache.outputs.cache-hit != 'true'
+        run: scripts/ci/build-media-el9.sh build "$MEDIA_PREFIX"
 
   # Web, built at the root base href so the artifact runs from any static server
   web:
