@@ -1419,6 +1419,13 @@ class UserPreferences extends ChangeNotifier {
   bool get media3IecPackerSelected =>
       media3PassthroughOutput == AudioPassthroughOutput.iecPacker;
 
+  /// Whether the Prismatic Engine plays on Android. There it hands a receiver
+  /// AC-3, E-AC-3 and DTS as they are or wrapped as IEC 61937, whichever the
+  /// device takes, and the HD formats wrapped only.
+  bool get prismaticOnAndroid =>
+      get(playbackEnginePreference) == PlaybackEnginePreference.prismatic &&
+      PlatformDetection.isAndroid;
+
   // Mode-aware passthrough resolution. Disabled bitstreams nothing, auto
   // follows the detected hardware capability, and manual follows the stored
   // toggles. Callers may pass a profile they already built, and when omitted
@@ -1433,6 +1440,7 @@ class UserPreferences extends ChangeNotifier {
     bool Function(AudioCapabilityProfile) iecCapabilityOf,
     AudioCapabilityProfile? profile, {
     bool? appPacked,
+    bool wrappedOnly = false,
   }) {
     final mode = PlatformDetection.systemDecidesPassthrough
         ? AudioPassthroughMode.auto
@@ -1442,6 +1450,10 @@ class UserPreferences extends ChangeNotifier {
         return false;
       case AudioPassthroughMode.auto:
         final capabilities = profile ?? detectedAudioCapabilities;
+        if (prismaticOnAndroid) {
+          return iecCapabilityOf(capabilities) ||
+              (!wrappedOnly && capabilityOf(capabilities));
+        }
         return (appPacked ?? media3IecPackerSelected)
             ? iecCapabilityOf(capabilities)
             : capabilityOf(capabilities);
@@ -1483,6 +1495,7 @@ class UserPreferences extends ChangeNotifier {
         (p) => p.canPassthroughDtsHd,
         (p) => p.canIecDtsHd,
         profile,
+        wrappedOnly: true,
       );
 
   bool resolveTrueHdPassthroughEnabled([AudioCapabilityProfile? profile]) =>
@@ -1492,6 +1505,7 @@ class UserPreferences extends ChangeNotifier {
         (p) => p.canIecTrueHd,
         profile,
         appPacked: media3PassthroughOutput != AudioPassthroughOutput.platform,
+        wrappedOnly: true,
       );
 
   /// The effective passthrough codec set for the current mode, in wire form

@@ -340,6 +340,36 @@ void main() {
       expect(prefs.resolveTrueHdPassthroughEnabled(iecOnly), isTrue);
     });
 
+    test('auto follows what the Prismatic Engine hands over', () async {
+      final prefs = await _prefs();
+      await prefs.set(
+        UserPreferences.playbackEnginePreference,
+        PlaybackEnginePreference.prismatic,
+      );
+      // As they are for AC-3, E-AC-3 and DTS, and never for the HD formats.
+      final rawOnly = _profile(
+        canPassthroughAc3: true,
+        canPassthroughDts: true,
+        canPassthroughDtsHd: true,
+        canPassthroughTrueHd: true,
+      );
+      expect(prefs.resolveAc3PassthroughEnabled(rawOnly), isTrue);
+      expect(prefs.resolveEac3PassthroughEnabled(rawOnly), isFalse);
+      expect(prefs.resolveDtsCorePassthroughEnabled(rawOnly), isTrue);
+      expect(prefs.resolveDtsHdPassthroughEnabled(rawOnly), isFalse);
+      expect(prefs.resolveTrueHdPassthroughEnabled(rawOnly), isFalse);
+      final iecOnly = _profile(canIecLow: true, canIecMid: true, canIecHbr: true);
+      expect(prefs.resolveAc3PassthroughEnabled(iecOnly), isTrue);
+      expect(prefs.resolveEac3PassthroughEnabled(iecOnly), isTrue);
+      expect(prefs.resolveDtsHdPassthroughEnabled(iecOnly), isTrue);
+      expect(prefs.resolveTrueHdPassthroughEnabled(iecOnly), isTrue);
+
+      // Elsewhere the engine wraps everything and the raw flags decide.
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      expect(prefs.resolveTrueHdPassthroughEnabled(rawOnly), isTrue);
+      expect(prefs.resolveTrueHdPassthroughEnabled(iecOnly), isFalse);
+    });
+
     test('TrueHD-only follows IEC for TrueHD and raw for the rest', () async {
       final prefs = await iecPrefs();
       await prefs.set(
