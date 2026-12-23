@@ -1438,14 +1438,16 @@ class UserPreferences extends ChangeNotifier {
     Preference<bool> pref,
     bool Function(AudioCapabilityProfile) capabilityOf,
     bool Function(AudioCapabilityProfile) iecCapabilityOf,
-    AudioCapabilityProfile? profile, {
+    AudioCapabilityProfile? profile,
+    AudioPassthroughMode? mode, {
     bool? appPacked,
     bool wrappedOnly = false,
   }) {
-    final mode = PlatformDetection.systemDecidesPassthrough
+    final AudioPassthroughMode effective =
+        PlatformDetection.systemDecidesPassthrough
         ? AudioPassthroughMode.auto
-        : get(audioPassthroughMode);
-    switch (mode) {
+        : mode ?? get(audioPassthroughMode);
+    switch (effective) {
       case AudioPassthroughMode.disabled:
         return false;
       case AudioPassthroughMode.auto:
@@ -1462,48 +1464,68 @@ class UserPreferences extends ChangeNotifier {
     }
   }
 
-  bool resolveAc3PassthroughEnabled([AudioCapabilityProfile? profile]) =>
+  bool resolveAc3PassthroughEnabled([
+    AudioCapabilityProfile? profile,
+    AudioPassthroughMode? mode,
+  ]) =>
       _resolvePassthrough(
         ac3PassthroughEnabled,
         (p) => p.canPassthroughAc3,
         (p) => p.canIecAc3,
         profile,
+        mode,
       );
 
-  bool resolveEac3PassthroughEnabled([AudioCapabilityProfile? profile]) =>
+  bool resolveEac3PassthroughEnabled([
+    AudioCapabilityProfile? profile,
+    AudioPassthroughMode? mode,
+  ]) =>
       _resolvePassthrough(
         eac3PassthroughEnabled,
         (p) => p.canPassthroughEac3,
         (p) => p.canIecEac3,
         profile,
+        mode,
       );
 
-  bool resolveDtsCorePassthroughEnabled([AudioCapabilityProfile? profile]) =>
+  bool resolveDtsCorePassthroughEnabled([
+    AudioCapabilityProfile? profile,
+    AudioPassthroughMode? mode,
+  ]) =>
       _resolvePassthrough(
         dtsCorePassthroughEnabled,
         (p) => p.canPassthroughDts,
         (p) => p.canIecDts,
         profile,
+        mode,
       );
 
   /// DTS-HD rides on a DTS core stream, so bitstreaming it also requires the
   /// core toggle in manual mode (and core capability in auto).
-  bool resolveDtsHdPassthroughEnabled([AudioCapabilityProfile? profile]) =>
-      resolveDtsCorePassthroughEnabled(profile) &&
+  bool resolveDtsHdPassthroughEnabled([
+    AudioCapabilityProfile? profile,
+    AudioPassthroughMode? mode,
+  ]) =>
+      resolveDtsCorePassthroughEnabled(profile, mode) &&
       _resolvePassthrough(
         dtsHdPassthroughEnabled,
         (p) => p.canPassthroughDtsHd,
         (p) => p.canIecDtsHd,
         profile,
+        mode,
         wrappedOnly: true,
       );
 
-  bool resolveTrueHdPassthroughEnabled([AudioCapabilityProfile? profile]) =>
+  bool resolveTrueHdPassthroughEnabled([
+    AudioCapabilityProfile? profile,
+    AudioPassthroughMode? mode,
+  ]) =>
       _resolvePassthrough(
         trueHdPassthroughEnabled,
         (p) => p.canPassthroughTrueHd,
         (p) => p.canIecTrueHd,
         profile,
+        mode,
         appPacked: media3PassthroughOutput != AudioPassthroughOutput.platform,
         wrappedOnly: true,
       );
@@ -1512,19 +1534,27 @@ class UserPreferences extends ChangeNotifier {
   /// for the native player and the mpv spdif synthesis.
   Set<PassthroughCodec> resolvedPassthroughCodecs([
     AudioCapabilityProfile? profile,
+    AudioPassthroughMode? mode,
   ]) {
     // Resolved once so the five resolvers below don't each rebuild it.
     final capabilities = profile ?? detectedAudioCapabilities;
     return <PassthroughCodec>{
-      if (resolveAc3PassthroughEnabled(capabilities)) PassthroughCodec.ac3,
-      if (resolveEac3PassthroughEnabled(capabilities)) PassthroughCodec.eac3,
-      if (resolveDtsCorePassthroughEnabled(capabilities))
+      if (resolveAc3PassthroughEnabled(capabilities, mode))
+        PassthroughCodec.ac3,
+      if (resolveEac3PassthroughEnabled(capabilities, mode))
+        PassthroughCodec.eac3,
+      if (resolveDtsCorePassthroughEnabled(capabilities, mode))
         PassthroughCodec.dtsCore,
-      if (resolveDtsHdPassthroughEnabled(capabilities)) PassthroughCodec.dtsHd,
-      if (resolveTrueHdPassthroughEnabled(capabilities))
+      if (resolveDtsHdPassthroughEnabled(capabilities, mode))
+        PassthroughCodec.dtsHd,
+      if (resolveTrueHdPassthroughEnabled(capabilities, mode))
         PassthroughCodec.trueHd,
     };
   }
+
+  /// What auto mode would hand this device, whichever mode is set.
+  Set<PassthroughCodec> get supportedPassthroughCodecs =>
+      resolvedPassthroughCodecs(null, AudioPassthroughMode.auto);
 
   /// The five per-codec passthrough toggle preferences.
   static List<Preference<bool>> get passthroughTogglePreferences =>
@@ -1550,16 +1580,16 @@ class UserPreferences extends ChangeNotifier {
   /// Idempotent: existing values are never touched, so it is safe to run again
   /// after a late hardware probe.
   Future<void> seedAbsentPassthroughToggles() async {
-    final profile = detectedAudioCapabilities;
-    Future<void> seed(Preference<bool> pref, bool value) async {
-      if (!containsPreference(pref)) await set(pref, value);
+    final supported = supportedPassthroughCodecs;
+    Future<void> seed(Preference<bool> pref, PassthroughCodec codec) async {
+      if (!containsPreference(pref)) await set(pref, supported.contains(codec));
     }
 
-    await seed(ac3PassthroughEnabled, profile.canPassthroughAc3);
-    await seed(eac3PassthroughEnabled, profile.canPassthroughEac3);
-    await seed(dtsCorePassthroughEnabled, profile.canPassthroughDts);
-    await seed(dtsHdPassthroughEnabled, profile.canPassthroughDtsHd);
-    await seed(trueHdPassthroughEnabled, profile.canPassthroughTrueHd);
+    await seed(ac3PassthroughEnabled, PassthroughCodec.ac3);
+    await seed(eac3PassthroughEnabled, PassthroughCodec.eac3);
+    await seed(dtsCorePassthroughEnabled, PassthroughCodec.dtsCore);
+    await seed(dtsHdPassthroughEnabled, PassthroughCodec.dtsHd);
+    await seed(trueHdPassthroughEnabled, PassthroughCodec.trueHd);
   }
 
   /// Clears every per-codec passthrough toggle back to unwritten, so the next

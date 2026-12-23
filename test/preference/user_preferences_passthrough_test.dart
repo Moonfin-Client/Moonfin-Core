@@ -239,6 +239,43 @@ void main() {
       }
     });
 
+    test('manual starts with the HD formats Prismatic can wrap', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      PlatformDetection.setAudioCapabilities(const {
+        'canPassthroughAc3': true,
+        'canPassthroughEac3': true,
+        'canPassthroughDts': true,
+        'canIecLow': true,
+        'canIecMid': true,
+        'canIecHbr': true,
+        'activeRouteType': 'hdmi',
+      });
+      addTearDown(() {
+        PlatformDetection.setAudioCapabilities(null);
+        debugDefaultTargetPlatformOverride = null;
+      });
+      final prefs = await _prefs();
+      await prefs.set(
+        UserPreferences.playbackEnginePreference,
+        PlaybackEnginePreference.media3,
+      );
+      expect(
+        prefs.supportedPassthroughCodecs,
+        isNot(contains(PassthroughCodec.trueHd)),
+      );
+      await prefs.set(
+        UserPreferences.playbackEnginePreference,
+        PlaybackEnginePreference.prismatic,
+      );
+      await prefs.setAudioPassthroughMode(AudioPassthroughMode.disabled);
+      expect(prefs.supportedPassthroughCodecs, PassthroughCodec.values.toSet());
+
+      await prefs.setAudioPassthroughMode(AudioPassthroughMode.manual);
+      for (final pref in UserPreferences.passthroughTogglePreferences) {
+        expect(prefs.get(pref), isTrue, reason: pref.key);
+      }
+    });
+
     test('entering manual never overwrites an existing toggle value', () async {
       final prefs = await _prefs();
       await prefs.set(UserPreferences.ac3PassthroughEnabled, true);

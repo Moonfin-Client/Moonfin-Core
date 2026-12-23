@@ -127,12 +127,13 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
     }
 
     final profile = _audioCapabilityProfile;
+    final supported = _prefs.supportedPassthroughCodecs;
     final passthroughCodecs = <String>[
-      if (profile.canPassthroughAc3) 'AC3',
-      if (profile.canPassthroughEac3) 'EAC3',
-      if (profile.canPassthroughDts) 'DTS',
-      if (profile.canPassthroughDtsHd) 'DTS-HD',
-      if (profile.canPassthroughTrueHd) 'TrueHD',
+      if (supported.contains(PassthroughCodec.ac3)) 'AC3',
+      if (supported.contains(PassthroughCodec.eac3)) 'EAC3',
+      if (supported.contains(PassthroughCodec.dtsCore)) 'DTS',
+      if (supported.contains(PassthroughCodec.dtsHd)) 'DTS-HD',
+      if (supported.contains(PassthroughCodec.trueHd)) 'TrueHD',
     ];
 
     final routeSubtitleParts = <String>[
@@ -238,6 +239,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
         _prefs.get(UserPreferences.audioPassthroughMode) ==
         AudioPassthroughMode.manual;
     final capabilities = _audioCapabilityProfile;
+    final supported = _prefs.supportedPassthroughCodecs;
 
     final languages = supportedLanguageOptions;
     final defaultAudioLangOptions = {
@@ -449,7 +451,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     subtitle: _capabilitySubtitle(
                       l10n,
                       baseSubtitle: l10n.settingsBitstreamAc3ToExternalDecoder,
-                      isSupported: capabilities.canPassthroughAc3,
+                      isSupported: supported.contains(PassthroughCodec.ac3),
                     ),
                     icon: Icons.speaker,
                   ),
@@ -459,7 +461,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     subtitle: _capabilitySubtitle(
                       l10n,
                       baseSubtitle: l10n.settingsAudioEac3IncludesAtmos,
-                      isSupported: capabilities.canPassthroughEac3,
+                      isSupported: supported.contains(PassthroughCodec.eac3),
                     ),
                     icon: Icons.surround_sound,
                   ),
@@ -469,7 +471,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     subtitle: _capabilitySubtitle(
                       l10n,
                       baseSubtitle: l10n.enableDtsPassthrough,
-                      isSupported: capabilities.canPassthroughDts,
+                      isSupported: supported.contains(PassthroughCodec.dtsCore),
                     ),
                     icon: Icons.audiotrack,
                   ),
@@ -479,7 +481,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     subtitle: _capabilitySubtitle(
                       l10n,
                       baseSubtitle: l10n.settingsAudioDtsHdIncludesDtsX,
-                      isSupported: capabilities.canPassthroughDtsHd,
+                      isSupported: supported.contains(PassthroughCodec.dtsHd),
                     ),
                     icon: Icons.high_quality,
                   ),
@@ -489,7 +491,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     subtitle: _capabilitySubtitle(
                       l10n,
                       baseSubtitle: l10n.settingsAudioTrueHdIncludesAtmos,
-                      isSupported: capabilities.canPassthroughTrueHd,
+                      isSupported: supported.contains(PassthroughCodec.trueHd),
                     ),
                     icon: Icons.graphic_eq,
                   ),
