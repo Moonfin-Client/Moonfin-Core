@@ -14211,5 +14211,79 @@
     "setupPlaybackLanguages": "Atkūrimo kalbos",
     "@setupPlaybackLanguages": {
         "description": "Heading of the optional audio and subtitle language section on the last setup wizard screen"
+    },
+    "gameSaveAndExit": "Išsaugoti ir išeiti",
+    "@gameSaveAndExit": {
+        "description": "Exit confirmation choice that saves the game state and then leaves, staying in the game if the save fails"
+    },
+    "gameExitGame": "Išeiti iš žaidimo",
+    "@gameExitGame": {
+        "description": "Exit confirmation choice that leaves the game"
+    },
+    "gameKeepPlaying": "Tęsk žaidimą",
+    "@gameKeepPlaying": {
+        "description": "Exit confirmation choice that returns to the game"
+    },
+    "gameSaveFailedStillPlaying": "Nepavyko išsaugoti būsenos. Vis dar žaidžiama.",
+    "@gameSaveFailedStillPlaying": {
+        "description": "Message shown when Save & exit could not save, so the game keeps running"
+    },
+    "removeAllDownloadedGames": "Pašalinti viską",
+    "@removeAllDownloadedGames": {
+        "description": "Button that deletes every downloaded game from the device"
+    },
+    "moonbaseFeatureGames": "Retro žaidimai su sinchronizuotais išsaugojimais",
+    "@moonbaseFeatureGames": {
+        "description": "Moonbase dialog feature"
+    },
+    "friendsMuteDuringPlaybackSubtitle": "Jokių pranešimų juostų, kai rodomas vaizdo įrašas arba žaidžiamas žaidimas",
+    "@friendsMuteDuringPlaybackSubtitle": {
+        "description": "Subtitle of the Mute during playback setting"
+    },
+    "downloadedGames": "Atsisiųsti žaidimai",
+    "@downloadedGames": {
+        "description": "Settings screen title for managing game files stored on the device"
+    },
+    "gameOrientation": "Žaidimo orientacija",
+    "@gameOrientation": {
+        "description": "Setting and in-game menu row for how the device is held while playing games"
+    },
+    "gameOrientationSubtitle": "Ekrano orientacija žaidžiant žaidimus",
+    "@gameOrientationSubtitle": {
+        "description": "Subtitle of the game orientation setting"
+    },
+    "gamepadNavigation": "Valdymas žaidimų pulteliu",
+    "@gamepadNavigation": {
+        "description": "Settings label for the switch that lets a game controller move focus and select items"
+    },
+    "gamepadNavigationDescription": "Leiskite prijungtam žaidimų valdikliui perkelti žymeklį ir pasirinkti elementus",
+    "@gamepadNavigationDescription": {
+        "description": "Settings subtitle for the gamepad navigation switch"
+    },
+    "emulatorCoresSubtitle": "Atsisiųskite sistemas, kad žaidimai būtų leidžiami programoje",
+    "useNativeEmulatorSubtitle": "Žaidimus leisti vietiniais branduoliais vietoj EmulatorJS žiniatinklio leistuvo",
+    "@useNativeEmulatorSubtitle": {
+        "description": "Subtitle under the Native Emulation settings toggle. EmulatorJS is a product name and should not be translated."
+    },
+    "emulatorCoresDescription": "Pasirinkite, kurias sistemas įdiegti. Branduolius teikia libretro projektas, ir jie leidžia žaidimams veikti vietoje, o ne naršyklės rodinyje.",
+    "downloadedGamesDescription": "Žaidimai nukopijuojami į šį įrenginį prieš paleidžiant. Pašalinkite baigtus žaidimus, kad atlaisvintumėte vietos. Išsaugojimai laikomi serveryje ir neištrinami.",
+    "@downloadedGamesDescription": {
+        "description": "Explanation at the top of the Downloaded Games settings screen"
+    },
+    "downloadedGamesEmpty": "Į šį įrenginį dar neatsisiųsta jokių žaidimų.",
+    "@downloadedGamesEmpty": {
+        "description": "Shown on the Downloaded Games screen when nothing is cached"
+    },
+    "downloadedGamesSubtitle": "Atlaisvinti vietą, kurią užima žaidimų failai",
+    "@downloadedGamesSubtitle": {
+        "description": "Subtitle for the Downloaded Games settings entry"
+    },
+    "afterHoursBackToArcade": "Atgal į žaidimų automatų salę",
+    "@afterHoursBackToArcade": {
+        "description": "Button that leaves a finished game for the arcade menu"
+    },
+    "afterHoursArcade": "Žaidimų automatų salė",
+    "@afterHoursArcade": {
+        "description": "Short button on a phone that leaves a finished game for the arcade menu"
     }
 }
