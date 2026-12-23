@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/di/modules/preference_module.dart';
-import 'package:moonfin/util/insecure_certificates.dart';
+import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -11,6 +11,8 @@ void main() {
   tearDown(() async {
     await GetIt.instance.reset();
     gAllowSelfSignedCertificates = false;
+    gAcceptedCertificates = {};
+    gOnCertificateAccepted = () {};
   });
 
   Future<void> registerWith(Map<String, Object> stored) async {
@@ -34,5 +36,18 @@ void main() {
     await registerWith({});
 
     expect(gAllowSelfSignedCertificates, isFalse);
+  });
+
+  test('an accepted certificate is still known after a restart', () async {
+    await registerWith({});
+    expect(gAcceptedCertificates, isEmpty);
+    acceptCertificate('media.example:443', 'abc');
+    await GetIt.instance.reset();
+
+    final store = PreferenceStore();
+    await store.init();
+    gAcceptedCertificates = {};
+    registerPreferenceModule(store);
+    expect(gAcceptedCertificates, {'media.example:443': 'abc'});
   });
 }

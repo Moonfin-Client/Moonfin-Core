@@ -8,7 +8,6 @@ import 'package:dio/io.dart';
 
 import '../diagnostics/server_log_sink.dart';
 import 'client_certificates.dart';
-import 'insecure_certificates.dart';
 import 'request_priority.dart';
 import 'server_user_agent.dart';
 
@@ -47,9 +46,6 @@ void configureServerDio(
       final client = HttpClient();
 
       client.userAgent = serverUserAgent;
-
-      client.badCertificateCallback =
-          (_, host, _) => acceptsUntrustedCertificate(host);
 
       // The app's HttpOverrides already do this, and replacing their
       // connection factory would undo any other override.

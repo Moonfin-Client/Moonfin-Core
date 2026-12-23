@@ -48,6 +48,8 @@ void main() {
   tearDown(() async {
     await GetIt.instance.reset();
     gAllowSelfSignedCertificates = false;
+    gAcceptedCertificates = {};
+    gRefusedCertificates.clear();
   });
 
   Future<({TextEditingController controller, Future<AddServerOutcome?> closed})>
@@ -136,6 +138,55 @@ void main() {
 
     expect(didClose, isTrue);
     expect(controller.text, 'http://localhos');
+  });
+
+  testWidgets('a changed certificate is asked about before it is accepted', (
+    tester,
+  ) async {
+    gAllowSelfSignedCertificates = true;
+    gAcceptedCertificates = {'localhos:443': 'old'};
+    gRefusedCertificates['localhos:443'] = 'new';
+    final repo = _MockServerRepository();
+    when(() => repo.servers).thenReturn(const []);
+    when(
+      () => repo.addServer(
+        any(),
+        offerSiloNative: any(named: 'offerSiloNative'),
+      ),
+    ).thenAnswer((_) async => null);
+    when(() => repo.lastFailure).thenReturn(
+      const ServerUnableToConnect(
+        candidatesTried: ['https://localhos'],
+        untrustedCandidate: 'https://localhos',
+      ),
+    );
+    await openDialog(tester, serverRepo: repo, address: 'https://localhos');
+    await tester.tap(find.widgetWithText(FilledButton, 'Connect'));
+    await tester.pumpAndSettle();
+
+    final allow = find.widgetWithText(
+      TextButton,
+      l10n.settingsAllowSelfSignedCerts,
+    );
+    await tester.tap(allow);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.changedServerCertificateTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel).last);
+    await tester.pumpAndSettle();
+    expect(gAcceptedCertificates, {'localhos:443': 'old'});
+
+    await tester.tap(allow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.trustCertificate));
+    await tester.pumpAndSettle();
+    expect(gAcceptedCertificates, {'localhos:443': 'new'});
+    expect(gRefusedCertificates, isEmpty);
+    verify(
+      () => repo.addServer(
+        'https://localhos',
+        offerSiloNative: any(named: 'offerSiloNative'),
+      ),
+    ).called(2);
   });
 
   testWidgets('an untrusted certificate offers to allow self-signed ones', (

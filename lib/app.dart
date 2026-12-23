@@ -48,6 +48,7 @@ import 'ui/navigation/destinations.dart';
 import 'ui/navigation/home_refresh_bus.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/app_theme_controller.dart';
+import 'ui/widgets/allow_self_signed_dialog.dart';
 import 'ui/widgets/app_update_banner.dart';
 import 'ui/widgets/cast_mini_player.dart';
 import 'ui/widgets/video_mini_player.dart';
@@ -105,6 +106,7 @@ class _MoonfinAppState extends State<MoonfinApp> {
     _prefs = GetIt.instance<UserPreferences>();
     CustomKeyboard.onStylePicked = (style) =>
         _prefs.set(UserPreferences.keyboardStyle, style);
+    gOnCertificateRefused = () => unawaited(askAboutRefusedCertificate());
     _themeController = AppThemeController.fromPreferences(_prefs);
     attachPreviewBridge(_themeController);
     _lastResolvedLocale = _resolveLocale();

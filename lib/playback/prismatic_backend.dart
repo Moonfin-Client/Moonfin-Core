@@ -726,13 +726,15 @@ class PrismaticBackend
     bool endless = false,
     Future<HttpMediaSource?> Function()? onExpired,
   }) {
-    final host = Uri.tryParse(url)?.host ?? '';
-    final certificate = clientCertificateFor(host);
+    final uri = Uri.tryParse(url) ?? Uri();
+    final certificate = clientCertificateFor(uri.host);
+    final accepted = acceptedCertificateFor(uri);
     final (plain, sent) = _loginAsHeader(url, headers);
     return HttpMediaSource(
       plain,
       headers: sent,
-      allowUntrusted: acceptsUntrustedCertificate(host),
+      allowUntrusted: accepted != null,
+      acceptedCertificate: accepted,
       clientCertificate: certificate == null
           ? null
           : (chain: certificate.chainPem, key: certificate.keyPem),

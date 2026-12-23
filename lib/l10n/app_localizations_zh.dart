@@ -12033,6 +12033,18 @@ class AppLocalizationsZh extends AppLocalizations {
       '此服务器的证书不受信任。如果这是你自己的服务器，且使用自签名或私有证书，你可以在此处允许它。';
 
   @override
+  String get changedServerCertificateTitle =>
+      'This server\'s certificate has changed';
+
+  @override
+  String changedServerCertificate(String server) {
+    return '$server is using a different certificate than the one you allowed. That\'s normal if it was renewed or the server was set up again. If you don\'t know why it changed, someone on the network could be posing as your server.';
+  }
+
+  @override
+  String get trustCertificate => 'Trust';
+
+  @override
   String get clientCertTitle => '客户端证书';
 
   @override

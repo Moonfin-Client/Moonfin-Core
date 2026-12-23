@@ -12309,13 +12309,30 @@
     "@settingsAllowSelfSignedCerts": {
         "description": "Setting to trust self-signed TLS certificates"
     },
-    "settingsAllowSelfSignedCertsSubtitle": "Trust servers using self-signed or private-CA TLS certificates. Only enable for servers you control. This disables certificate validation for all connections.",
+    "settingsAllowSelfSignedCertsSubtitle": "Trust servers using self-signed or private-CA TLS certificates. Only enable for servers you control. You'll be asked again if a server's certificate changes.",
     "@settingsAllowSelfSignedCertsSubtitle": {
         "description": "Description for the allow self-signed certificates setting"
     },
     "untrustedServerCertificate": "This server's certificate isn't trusted. If it's your own server and uses a self-signed or private certificate, you can allow it here.",
     "@untrustedServerCertificate": {
         "description": "Shown on the sign-in screens when a server's TLS certificate is rejected, above a button that turns on Allow self-signed certificates"
+    },
+    "changedServerCertificateTitle": "This server's certificate has changed",
+    "@changedServerCertificateTitle": {
+        "description": "Title of the dialog shown when a server uses another untrusted TLS certificate than the one the user allowed"
+    },
+    "changedServerCertificate": "{server} is using a different certificate than the one you allowed. That's normal if it was renewed or the server was set up again. If you don't know why it changed, someone on the network could be posing as your server.",
+    "@changedServerCertificate": {
+        "description": "Text of the dialog shown when a server uses another untrusted TLS certificate than the one the user allowed",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "trustCertificate": "Trust",
+    "@trustCertificate": {
+        "description": "Button that accepts a server's changed TLS certificate"
     },
     "clientCertTitle": "Client certificate",
     "@clientCertTitle": {

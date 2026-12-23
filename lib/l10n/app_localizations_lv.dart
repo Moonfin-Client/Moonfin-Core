@@ -12548,6 +12548,18 @@ class AppLocalizationsLv extends AppLocalizations {
       'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
 
   @override
+  String get changedServerCertificateTitle =>
+      'This server\'s certificate has changed';
+
+  @override
+  String changedServerCertificate(String server) {
+    return '$server is using a different certificate than the one you allowed. That\'s normal if it was renewed or the server was set up again. If you don\'t know why it changed, someone on the network could be posing as your server.';
+  }
+
+  @override
+  String get trustCertificate => 'Trust';
+
+  @override
   String get clientCertTitle => 'Client certificate';
 
   @override

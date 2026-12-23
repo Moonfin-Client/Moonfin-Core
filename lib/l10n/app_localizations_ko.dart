@@ -12146,6 +12146,18 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 서버의 인증서를 신뢰할 수 없습니다. 자체 서명 인증서나 사설 인증서를 사용하는 내 서버라면 여기에서 허용할 수 있습니다.';
 
   @override
+  String get changedServerCertificateTitle =>
+      'This server\'s certificate has changed';
+
+  @override
+  String changedServerCertificate(String server) {
+    return '$server is using a different certificate than the one you allowed. That\'s normal if it was renewed or the server was set up again. If you don\'t know why it changed, someone on the network could be posing as your server.';
+  }
+
+  @override
+  String get trustCertificate => 'Trust';
+
+  @override
   String get clientCertTitle => '클라이언트 인증서';
 
   @override

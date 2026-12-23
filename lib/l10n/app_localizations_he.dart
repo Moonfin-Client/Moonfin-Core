@@ -12345,6 +12345,18 @@ class AppLocalizationsHe extends AppLocalizations {
       'האישור של שרת זה אינו מהימן. אם זה השרת שלך והוא משתמש באישור בחתימה עצמית או באישור פרטי, באפשרותך לאפשר אותו כאן.';
 
   @override
+  String get changedServerCertificateTitle =>
+      'This server\'s certificate has changed';
+
+  @override
+  String changedServerCertificate(String server) {
+    return '$server is using a different certificate than the one you allowed. That\'s normal if it was renewed or the server was set up again. If you don\'t know why it changed, someone on the network could be posing as your server.';
+  }
+
+  @override
+  String get trustCertificate => 'Trust';
+
+  @override
   String get clientCertTitle => 'אישור לקוח';
 
   @override

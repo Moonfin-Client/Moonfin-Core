@@ -1476,15 +1476,7 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
                     },
                     onReceivedServerTrustAuthRequest:
                         gAllowSelfSignedCertificates
-                        ? (controller, challenge) async =>
-                              ServerTrustAuthResponse(
-                                action:
-                                    acceptsUntrustedCertificate(
-                                      challenge.protectionSpace.host,
-                                    )
-                                    ? ServerTrustAuthResponseAction.PROCEED
-                                    : ServerTrustAuthResponseAction.CANCEL,
-                              )
+                        ? serverTrustResponse
                         : null,
                     onReceivedClientCertRequest: clientCertificateResponse,
                   ),

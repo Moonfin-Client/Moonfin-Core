@@ -12614,6 +12614,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il certificato di questo server non è attendibile. Se è il tuo server e usa un certificato autofirmato o privato, puoi consentirlo qui.';
 
   @override
+  String get changedServerCertificateTitle =>
+      'This server\'s certificate has changed';
+
+  @override
+  String changedServerCertificate(String server) {
+    return '$server is using a different certificate than the one you allowed. That\'s normal if it was renewed or the server was set up again. If you don\'t know why it changed, someone on the network could be posing as your server.';
+  }
+
+  @override
+  String get trustCertificate => 'Trust';
+
+  @override
   String get clientCertTitle => 'Certificato client';
 
   @override

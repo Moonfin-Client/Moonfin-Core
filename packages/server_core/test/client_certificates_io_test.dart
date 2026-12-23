@@ -100,6 +100,10 @@ void main() {
     setClientCertificates(const []);
     gAllowSelfSignedCertificates = false;
     gIsOwnServerHost = (_) => false;
+    gAcceptedCertificates = {};
+    gRefusedCertificates.clear();
+    gOnCertificateAccepted = () {};
+    gOnCertificateRefused = () {};
     await server.close(force: true);
   });
 
@@ -127,5 +131,69 @@ void main() {
     setClientCertificates(const []);
     await get('localhost');
     expect(presented, [null]);
+  });
+
+  test('remembers the certificate a server was accepted with', () async {
+    var saved = 0;
+    gOnCertificateAccepted = () => saved++;
+    await get('localhost');
+    await get('localhost');
+    expect(saved, 1);
+    final accepted = gAcceptedCertificates['localhost:${server.port}'];
+    expect(accepted, hasLength(44));
+
+    gAcceptedCertificates = {};
+    await get('LOCALHOST');
+    expect(gAcceptedCertificates, {'localhost:${server.port}': accepted});
+  });
+
+  test('refuses another certificate until it is accepted', () async {
+    var asked = 0;
+    gOnCertificateRefused = () => asked++;
+    final name = 'localhost:${server.port}';
+    gAcceptedCertificates = {name: 'another'};
+    await expectLater(
+      get('localhost'),
+      throwsA(predicate(isUntrustedCertificate)),
+    );
+    expect(asked, 1);
+    expect(presented, isEmpty);
+
+    acceptCertificate(name, gRefusedCertificates[name]!);
+    await get('localhost');
+    expect(presented, hasLength(1));
+    expect(gRefusedCertificates, isEmpty);
+  });
+
+  test('reaches a server with an untrusted certificate over a proxy', () async {
+    final proxy = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(proxy.close);
+    proxy.listen((client) async {
+      final to = await Socket.connect(server.address, server.port);
+      var asked = false;
+      client.listen((data) {
+        if (asked) return to.add(data);
+        asked = true;
+        client.write('HTTP/1.1 200 OK\r\n\r\n');
+        to.listen(client.add, onDone: client.destroy);
+      }, onDone: to.destroy);
+    });
+    final client = HttpClient()
+      ..findProxy = (_) => 'PROXY localhost:${proxy.port}';
+    addTearDown(() => client.close(force: true));
+    applyClientCertificates(client);
+    final request = await client.getUrl(
+      Uri.parse('https://localhost:${server.port}/'),
+    );
+    expect((await request.close()).statusCode, 200);
+  });
+
+  test('refuses an untrusted certificate while none are allowed', () async {
+    gAllowSelfSignedCertificates = false;
+    await expectLater(
+      get('localhost'),
+      throwsA(predicate(isUntrustedCertificate)),
+    );
+    expect(gAcceptedCertificates, isEmpty);
   });
 }

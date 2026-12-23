@@ -1244,6 +1244,7 @@ void main() {
   test('play opens a server stream with its headers, trust setting and certificate', () async {
     gAllowSelfSignedCertificates = true;
     gIsOwnServerHost = (host) => host == 'own.test';
+    gAcceptedCertificates = {'own.test:443': 'AQID', 'other.test:443': 'AQID'};
     setClientCertificates([
       const ClientCertificateMaterial(
         host: 'own.test',
@@ -1254,6 +1255,7 @@ void main() {
     addTearDown(() {
       gAllowSelfSignedCertificates = false;
       gIsOwnServerHost = (_) => false;
+      gAcceptedCertificates = {};
       setClientCertificates(const []);
     });
     final backend = await makeBackend(controller);
@@ -1270,6 +1272,7 @@ void main() {
     expect(own.url, 'https://own.test/Videos/1/stream.mkv');
     expect(own.headers, {'Authorization': 'token'});
     expect(own.allowUntrusted, isTrue);
+    expect(own.acceptedCertificate, [1, 2, 3]);
     expect(own.clientCertificate, (chain: 'chain', key: 'key'));
     expect(backend.position, const Duration(seconds: 600));
     expect(backend.nativelyHandlesStartPosition, isTrue);

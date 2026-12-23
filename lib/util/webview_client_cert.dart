@@ -26,3 +26,21 @@ Future<ClientCertResponse?> clientCertificateResponse(
     return null;
   }
 }
+
+/// Lets a WebView go on with the untrusted certificate its server was accepted
+/// with.
+Future<ServerTrustAuthResponse> serverTrustResponse(
+  InAppWebViewController controller,
+  URLAuthenticationChallenge challenge,
+) async {
+  final space = challenge.protectionSpace;
+  final certificate = space.sslCertificate?.x509Certificate?.encoded;
+  // Android gives -1 when the address names no port.
+  final port = (space.port ?? 0) > 0 ? space.port! : 443;
+  return ServerTrustAuthResponse(
+    action:
+        certificate != null && acceptsCertificate(space.host, port, certificate)
+        ? ServerTrustAuthResponseAction.PROCEED
+        : ServerTrustAuthResponseAction.CANCEL,
+  );
+}

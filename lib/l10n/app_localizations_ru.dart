@@ -12661,6 +12661,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сертификат этого сервера не является доверенным. Если это ваш собственный сервер с самоподписанным или локальным сертификатом, вы можете разрешить его здесь.';
 
   @override
+  String get changedServerCertificateTitle =>
+      'This server\'s certificate has changed';
+
+  @override
+  String changedServerCertificate(String server) {
+    return '$server is using a different certificate than the one you allowed. That\'s normal if it was renewed or the server was set up again. If you don\'t know why it changed, someone on the network could be posing as your server.';
+  }
+
+  @override
+  String get trustCertificate => 'Trust';
+
+  @override
   String get clientCertTitle => 'Клиентский сертификат';
 
   @override
