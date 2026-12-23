@@ -86,6 +86,7 @@ class _FakeEngineApi implements EngineApi {
   final List<EngineEvent> _queued = [];
 
   MediaSource? lastSource;
+  StateError? openError;
   bool hardwareDecodes = false;
   bool hardwareAllowed = true;
   int received = 0;
@@ -136,6 +137,7 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   int openMedia(MediaSource source, {int startUs = 0, int audioTrack = -1}) {
+    if (openError case final error?) throw error;
     lastSource = source;
     _selectedTrack = audioTrack;
     _paused = false;
@@ -1068,6 +1070,23 @@ void main() {
       expect(released, 0);
       await backend.play({'url': '/media/song.flac', 'mediaType': 'audio'});
       expect(released, 1);
+    });
+
+    test('leaves no start behind when stopped or failing to open', () async {
+      const start = Duration(minutes: 10);
+      final played = backend.play(film, startPosition: start);
+      await pumpEventQueue();
+      expect(backend.position, start);
+      await backend.stop();
+      await played;
+      expect(backend.position, Duration.zero);
+
+      api.openError = StateError('no such file');
+      await expectLater(
+        backend.play(film, startPosition: start),
+        throwsStateError,
+      );
+      expect(backend.position, Duration.zero);
     });
 
     test('keeps a pause pressed in the meantime', () async {

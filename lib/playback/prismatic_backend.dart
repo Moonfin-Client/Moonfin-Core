@@ -509,11 +509,26 @@ class PrismaticBackend
         ? mediaItem
         : payload['url']?.toString() ?? '';
     if (url.isEmpty) return;
+    final turn = ++_turn;
+    _unopenedAt = startPosition;
+    try {
+      await _play(mediaItem, payload, url, startPosition, turn);
+    } finally {
+      // One that failed to open doesn't start anywhere.
+      if (turn == _turn) _unopenedAt = null;
+    }
+  }
+
+  Future<void> _play(
+    dynamic mediaItem,
+    Map payload,
+    String url,
+    Duration startPosition,
+    int turn,
+  ) async {
     final soundOnly = _soundOnly = payload['mediaType'] == 'audio';
     final engine = _engineFor(soundOnly: soundOnly);
-    final turn = ++_turn;
     _playsOnceOpen = payload['autoPlay'] != false;
-    _unopenedAt = startPosition;
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
     // The same video opened again keeps its crop.
@@ -946,6 +961,7 @@ class PrismaticBackend
   @override
   Future<void> stop() async {
     _turn++;
+    _unopenedAt = null;
     _cropper?.cancel();
     _leaveUnderlay();
     texture.value = null;
