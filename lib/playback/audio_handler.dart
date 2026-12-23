@@ -234,10 +234,25 @@ class MoonfinAudioHandler extends BaseAudioHandler
     }
   }
 
+  bool _isAudioLikeOffline() {
+    final meta = _manager.currentOfflineMetadata;
+    if (meta == null) return false;
+    final type = meta['Type']?.toString();
+    final mediaType = meta['MediaType']?.toString();
+    return type == 'Audio' || type == 'AudioBook' || mediaType == 'Audio';
+  }
+
   bool _drivesSession(dynamic raw) {
-    if (raw is! AggregatedItem) return false;
-    if (PlatformDetection.isTV) return raw.isAudioLike;
-    return true;
+    if (raw == null) return false;
+    if (raw is AggregatedItem) {
+      if (PlatformDetection.isTV) return raw.isAudioLike;
+      return true;
+    }
+    if (raw is String) {
+      if (PlatformDetection.isTV) return _isAudioLikeOffline();
+      return true;
+    }
+    return false;
   }
 
   // Whether the active backend already requests/holds Android audio focus
@@ -402,7 +417,11 @@ class MoonfinAudioHandler extends BaseAudioHandler
         _scheduleLocalPausedIdleTimer(currentItem, q.currentIndex);
       }
     }
-    final isAudiobook = currentItem is AggregatedItem && currentItem.isAudiobook;
+    final isAudiobook =
+        (currentItem is AggregatedItem && currentItem.isAudiobook) ||
+        (currentItem is String &&
+            _manager.currentOfflineMetadata?['Type']?.toString() ==
+                'AudioBook');
 
     final controls = isAudiobook
         ? [
@@ -764,11 +783,19 @@ class MoonfinAudioHandler extends BaseAudioHandler
   void _pushMediaItemForCurrentTrack() {
     if (_shouldMirrorRemote) return;
     final raw = _manager.queueService.currentItem;
-    if (raw is! AggregatedItem || (PlatformDetection.isTV && !raw.isAudioLike)) {
+    if (!_drivesSession(raw)) {
       mediaItem.add(null);
       return;
     }
-    final item = _mediaItemFor(raw);
+    final MediaItem item;
+    if (raw is AggregatedItem) {
+      item = _mediaItemFor(raw);
+    } else if (raw is String) {
+      item = _offlineMediaItemFor(raw);
+    } else {
+      mediaItem.add(null);
+      return;
+    }
     mediaItem.add(item);
     unawaited(
       _engineNowPlaying?.setNowPlaying(
@@ -780,7 +807,65 @@ class MoonfinAudioHandler extends BaseAudioHandler
     );
     // The wrapped artUri is only readable once its host is on the provider's
     // allowlist.
-    unawaited(CarArtwork.instance.persistHosts());
+    if (raw is AggregatedItem) {
+      unawaited(CarArtwork.instance.persistHosts());
+    }
+  }
+
+  MediaItem _offlineMediaItemFor(String url) {
+    final meta = _manager.currentOfflineMetadata;
+    final rawId = meta?['Id']?.toString().trim();
+    final id = (rawId != null && rawId.isNotEmpty) ? rawId : url;
+    final rawName = (meta?['Name'] as String?)?.trim();
+    final title = (rawName != null && rawName.isNotEmpty)
+        ? rawName
+        : 'Downloaded Media';
+    final type = meta?['Type']?.toString();
+    final String? artistName;
+    if (type == 'Episode') {
+      final series = (meta?['SeriesName'] as String?)?.trim();
+      artistName = (series != null && series.isNotEmpty) ? series : 'TV Show';
+    } else if (type == 'Movie') {
+      artistName = 'Movie';
+    } else {
+      final artists = (meta?['Artists'] as List?)
+          ?.map((a) => a?.toString().trim())
+          .whereType<String>()
+          .where((a) => a.isNotEmpty)
+          .toList();
+      if (artists != null && artists.isNotEmpty) {
+        artistName = artists.join(', ');
+      } else {
+        final albumArtist = (meta?['AlbumArtist'] as String?)?.trim();
+        artistName = (albumArtist != null && albumArtist.isNotEmpty)
+            ? albumArtist
+            : null;
+      }
+    }
+    final runTimeTicks = (meta?['RunTimeTicks'] as num?)?.toInt();
+    final duration = runTimeTicks != null && runTimeTicks > 0
+        ? Duration(microseconds: runTimeTicks ~/ 10)
+        : (_manager.state.duration > Duration.zero
+            ? _manager.state.duration
+            : null);
+    final localPoster = (meta?['_localPosterPath'] as String?)?.trim();
+    final Uri? artUri;
+    if (localPoster != null && localPoster.isNotEmpty) {
+      artUri = localPoster.startsWith('file://')
+          ? Uri.tryParse(localPoster)
+          : Uri.file(localPoster);
+    } else {
+      artUri = null;
+    }
+    final album = (meta?['Album'] as String?)?.trim();
+    return MediaItem(
+      id: id,
+      title: title,
+      artist: artistName,
+      album: (album != null && album.isNotEmpty) ? album : null,
+      duration: duration,
+      artUri: artUri,
+    );
   }
 
   void _pushQueue() {
