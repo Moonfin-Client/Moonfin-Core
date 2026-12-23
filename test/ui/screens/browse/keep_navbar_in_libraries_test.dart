@@ -1,0 +1,666 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/repositories/mdblist_repository.dart';
+import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/services/background_service.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
+import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/row_data_source.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/preference_constants.dart'
+    hide AppTheme;
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
+import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
+import 'package:moonfin/ui/screens/browse/library_header_styles.dart';
+import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/bottom_navbar.dart';
+import 'package:moonfin/ui/widgets/focus/focusable_toolbar_button.dart';
+import 'package:moonfin/ui/widgets/left_sidebar.dart';
+import 'package:moonfin/ui/widgets/local_search_field.dart';
+import 'package:moonfin/ui/widgets/media_card.dart';
+import 'package:moonfin/ui/widgets/navigation_layout.dart';
+import 'package:moonfin/ui/widgets/top_toolbar.dart';
+import 'package:moonfin/util/platform_detection.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+import 'package:server_core/server_core.dart';
+
+import '../../../support/focus_crawler.dart';
+import '../../widgets/bottom_nav/bottom_nav_fakes.dart';
+
+class _MockClient extends Mock implements MediaServerClient {}
+
+class _MockClientFactory extends Mock implements MediaServerClientFactory {}
+
+class _MockPluginSync extends Mock implements PluginSyncService {}
+
+class _MockImageApi extends Mock implements ImageApi {}
+
+class _FakeBackgroundService extends Fake implements BackgroundService {
+  @override
+  Stream<String?> get backgroundStream => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// A movie library twelve titles at a time, the first page once [firstPage]
+/// completes. With [total] above twelve the first page leaves more to load,
+/// and the next waits on [nextPage].
+class _MoviesItemsApi extends Fake implements ItemsApi {
+  _MoviesItemsApi({this.total = 12, this.firstPage, this.nextPage});
+
+  final int total;
+  final Future<void>? firstPage;
+  final Future<void>? nextPage;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #getItem) {
+      return Future.value(const {
+        'Id': 'lib-1',
+        'Name': 'Movies',
+        'Type': 'CollectionFolder',
+        'CollectionType': 'movies',
+      });
+    }
+    if (invocation.memberName == #getGenres) {
+      return Future.value({
+        'Items': [
+          for (var i = 0; i < 6; i++)
+            {'Id': 'genre-$i', 'Name': 'Genre $i', 'Type': 'Genre'},
+        ],
+        'TotalRecordCount': 6,
+      });
+    }
+    final start = invocation.namedArguments[#startIndex] as int? ?? 0;
+    Map<String, dynamic> page() => {
+      'Items': [
+        for (var i = start; i < start + 12 && i < total; i++)
+          {
+            'Id': 'movie-$i',
+            'Name': 'Movie $i',
+            'Type': 'Movie',
+            'ServerId': 'server',
+            'ProductionYear': 2000 + i % 20,
+            'UserData': {'Played': false, 'IsFavorite': false},
+          },
+      ],
+      'TotalRecordCount': total,
+    };
+    final wait = start == 0 ? firstPage : nextPage;
+    if (wait != null) return wait.then((_) => page());
+    return Future.value(page());
+  }
+}
+
+enum _Layout { tv, desktop, phone }
+
+late UserPreferences _prefs;
+late _MockClient _client;
+
+Future<void> _register() async {
+  _prefs = (await setUpBottomNav()).prefs;
+  await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+  _client = _MockClient();
+  when(() => _client.baseUrl).thenReturn('http://server');
+  when(() => _client.userId).thenReturn('user-1');
+  when(() => _client.serverType).thenReturn(ServerType.jellyfin);
+  when(() => _client.itemsApi).thenReturn(_MoviesItemsApi());
+  when(() => _client.imageApi).thenReturn(_MockImageApi());
+  final factory = _MockClientFactory();
+  when(() => factory.clientForServerOrActive(any())).thenReturn(_client);
+  final plugin = _MockPluginSync();
+  when(() => plugin.seerrAvailable).thenReturn(false);
+  when(() => plugin.seerrEntryAvailable).thenReturn(false);
+  when(() => plugin.pluginAvailable).thenReturn(false);
+  when(() => plugin.calendarAvailable).thenReturn(false);
+  GetIt.instance
+    ..unregister<PluginSyncService>()
+    ..registerSingleton<PluginSyncService>(plugin)
+    ..unregister<MediaServerClientFactory>()
+    ..registerSingleton<MediaServerClientFactory>(factory)
+    ..registerSingleton<MediaServerClient>(_client)
+    ..registerSingleton<MdbListRepository>(
+      MdbListRepository(_client, TmdbRepository(_client)),
+    )
+    ..registerSingleton<RowDataSource>(RowDataSource(_client))
+    ..registerSingleton<BackgroundService>(_FakeBackgroundService());
+}
+
+void _useLayout(WidgetTester tester, _Layout layout) {
+  switch (layout) {
+    case _Layout.tv:
+      useTvView(tester);
+    case _Layout.desktop:
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    case _Layout.phone:
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+      tester.view.physicalSize = const Size(390, 844) * 3;
+      tester.view.devicePixelRatio = 3;
+      tester.view.padding = const FakeViewPadding(top: 47 * 3, bottom: 34 * 3);
+      addTearDown(tester.view.reset);
+  }
+}
+
+/// [screen] pushed over an empty home route.
+Future<void> _pumpScreen(
+  WidgetTester tester,
+  _Layout layout,
+  Widget screen,
+) async {
+  _useLayout(tester, layout);
+  final router = GoRouter(
+    initialLocation: '/library',
+    observers: [routeLifecycleObserver],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const SizedBox.shrink(),
+        routes: [GoRoute(path: 'library', builder: (_, _) => screen)],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MaterialApp.router(
+      theme: AppTheme.buildTheme(ThemeRegistry.active),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: layout == _Layout.tv ? tvAppBuilder : null,
+      routerConfig: router,
+    ),
+  );
+  await tester.pump(const Duration(seconds: 2));
+  await settleFocus(tester);
+}
+
+Future<void> _pumpLibrary(
+  WidgetTester tester,
+  _Layout layout, {
+  LibraryStyle style = LibraryStyle.classic,
+  NavbarPosition position = NavbarPosition.top,
+  bool keep = true,
+}) async {
+  await _prefs.set(UserPreferences.libraryStyle, style);
+  await _prefs.set(UserPreferences.navbarPosition, position);
+  await _prefs.set(UserPreferences.keepNavbarInLibraries, keep);
+  await _pumpScreen(
+    tester,
+    layout,
+    const LibraryBrowseScreen(libraryId: 'lib-1'),
+  );
+}
+
+/// Where the navbar draws. A sidebar that opens as a drawer rests as a menu
+/// button.
+Rect _navbarRect(WidgetTester tester, NavbarPosition position) {
+  final menu = find.descendant(
+    of: find.byType(LeftSidebar),
+    matching: find.byIcon(Icons.menu),
+  );
+  return switch (position) {
+    NavbarPosition.top => tester.getRect(find.byType(TopToolbar)),
+    NavbarPosition.left when menu.evaluate().isNotEmpty => tester.getRect(
+      menu.first,
+    ),
+    NavbarPosition.left => tester.getRect(find.byType(LeftSidebar)),
+    NavbarPosition.bottom => tester.getRect(find.byType(BottomNavbar)),
+  };
+}
+
+bool _inChrome(Element element) {
+  var chrome = false;
+  element.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    chrome =
+        widget is TopToolbar || widget is LeftSidebar || widget is BottomNavbar;
+    return !chrome;
+  });
+  return chrome;
+}
+
+/// Every header control, the title, the Docked panel and bar, and the first
+/// card, as drawn.
+Map<String, Rect> _pageRects(WidgetTester tester) {
+  final rects = <String, Rect>{};
+  void add(String name, Finder finder) {
+    var i = 0;
+    for (final element in finder.evaluate()) {
+      if (_inChrome(element)) continue;
+      final box = element.renderObject;
+      if (box is! RenderBox || !box.hasSize) continue;
+      rects['$name ${i++}'] = tester.getRect(find.byElementPredicate(
+        (e) => identical(e, element),
+      ));
+    }
+  }
+
+  add('button', find.byType(FocusableToolbarButton));
+  add('search', find.byType(LocalSearchField));
+  add('title', find.text('Movies'));
+  add('panel', find.byType(DockedLibraryPanel));
+  add('dockedBar', find.byType(DockedLibraryBar));
+  add('card', find.byType(MediaCard).first);
+  return rects;
+}
+
+void _expectClearOfNavbar(WidgetTester tester, NavbarPosition position) {
+  final navbar = _navbarRect(tester, position);
+  final rects = _pageRects(tester);
+  expect(rects.keys, contains('card 0'));
+  for (final entry in rects.entries) {
+    expect(
+      navbar.overlaps(entry.value),
+      isFalse,
+      reason: '${entry.key} ${entry.value} under the navbar at $navbar',
+    );
+  }
+}
+
+String? get _focusLabel => FocusManager.instance.primaryFocus?.debugLabel;
+
+Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  await settleFocus(tester);
+}
+
+bool get _navbarFocused =>
+    TopToolbar.isFocusedNotifier.value || LeftSidebar.isFocusedNotifier.value;
+
+/// The library as main draws it with the option off, measured there.
+const _offRects = {
+  (_Layout.tv, LibraryStyle.classic): (
+    Rect.fromLTRB(51.8, 146.1, 73.5, 167.8),
+    Rect.fromLTRB(368.3, 12.1, 499.8, 43.0),
+    Rect.fromLTRB(50.1, 204.8, 144.4, 388.0),
+  ),
+  (_Layout.tv, LibraryStyle.modern): (
+    Rect.fromLTRB(57.6, 60.9, 91.0, 94.3),
+    Rect.fromLTRB(50.1, 13.4, 201.6, 42.6),
+    Rect.fromLTRB(50.1, 235.7, 144.4, 418.9),
+  ),
+  (_Layout.tv, LibraryStyle.docked): (
+    Rect.fromLTRB(18.4, 23.8, 51.8, 57.2),
+    Rect.fromLTRB(61.8, 20.0, 193.3, 45.1),
+    Rect.fromLTRB(300.5, 128.7, 389.6, 304.0),
+  ),
+  (_Layout.desktop, LibraryStyle.classic): (
+    Rect.fromLTRB(62.0, 173.0, 88.0, 199.0),
+    Rect.fromLTRB(506.3, 13.5, 663.8, 50.5),
+    Rect.fromLTRB(60.0, 230.7, 162.9, 435.1),
+  ),
+  (_Layout.desktop, LibraryStyle.modern): (
+    Rect.fromLTRB(69.0, 72.0, 109.0, 112.0),
+    Rect.fromLTRB(60.0, 16.0, 241.5, 51.0),
+    Rect.fromLTRB(60.0, 267.7, 162.9, 472.1),
+  ),
+  (_Layout.desktop, LibraryStyle.docked): (
+    Rect.fromLTRB(22.0, 28.5, 62.0, 68.5),
+    Rect.fromLTRB(74.0, 24.0, 231.5, 54.0),
+    Rect.fromLTRB(360.0, 143.3, 470.4, 358.9),
+  ),
+  (_Layout.phone, LibraryStyle.classic): (
+    Rect.fromLTRB(134.0, 158.0, 160.0, 184.0),
+    Rect.fromLTRB(61.3, 55.0, 218.8, 92.0),
+    Rect.fromLTRB(16.0, 208.0, 127.3, 425.0),
+  ),
+  (_Layout.phone, LibraryStyle.modern): (
+    Rect.fromLTRB(18.0, 57.0, 54.0, 93.0),
+    Rect.fromLTRB(64.0, 61.0, 209.5, 89.0),
+    Rect.fromLTRB(16.0, 231.0, 127.3, 448.0),
+  ),
+  (_Layout.phone, LibraryStyle.docked): (
+    Rect.fromLTRB(18.0, 57.0, 54.0, 93.0),
+    Rect.fromLTRB(64.0, 61.0, 209.5, 89.0),
+    Rect.fromLTRB(16.0, 177.0, 127.3, 394.0),
+  ),
+};
+
+void _expectRect(Rect actual, Rect expected, String what) {
+  for (final (a, e) in [
+    (actual.left, expected.left),
+    (actual.top, expected.top),
+    (actual.right, expected.right),
+    (actual.bottom, expected.bottom),
+  ]) {
+    expect(a, closeTo(e, 0.1), reason: '$what $actual, main has $expected');
+  }
+}
+
+List<NavbarPosition> _positionsOn(_Layout layout) => [
+  NavbarPosition.top,
+  NavbarPosition.left,
+  if (layout == _Layout.phone) NavbarPosition.bottom,
+];
+
+void main() {
+  setUp(_register);
+  tearDown(tearDownBottomNav);
+
+  group('with the option off', () {
+    for (final layout in _Layout.values) {
+      for (final style in LibraryStyle.values) {
+        for (final position in _positionsOn(layout)) {
+          testWidgets('${layout.name} ${style.name} with the navbar '
+              '${position.name} draws as on main', (tester) async {
+            await _pumpLibrary(
+              tester,
+              layout,
+              style: style,
+              position: position,
+              keep: false,
+            );
+            expect(find.byType(NavigationLayout), findsNothing);
+            final (button, title, card) = _offRects[(layout, style)]!;
+            final back = find.byIcon(
+              layout == _Layout.tv ? Icons.home : Icons.arrow_back,
+            );
+            _expectRect(tester.getRect(back.first), button, 'first button');
+            _expectRect(tester.getRect(find.text('Movies').first), title, 'title');
+            _expectRect(
+              tester.getRect(find.byType(MediaCard).first),
+              card,
+              'first card',
+            );
+            expect(_focusLabel, 'library_home_button');
+          });
+        }
+      }
+    }
+  });
+
+  group('with the option on', () {
+    for (final layout in _Layout.values) {
+      for (final style in LibraryStyle.values) {
+        for (final position in _positionsOn(layout)) {
+          testWidgets('${layout.name} ${style.name} keeps the navbar '
+              '${position.name} clear of the page', (tester) async {
+            await _pumpLibrary(
+              tester,
+              layout,
+              style: style,
+              position: position,
+            );
+            final navigation = tester.widget<NavigationLayout>(
+              find.byType(NavigationLayout),
+            );
+            expect(navigation.showBackButton, isFalse);
+            _expectClearOfNavbar(tester, position);
+            // One Back, in the header off TV, and Home only in the bar.
+            expect(
+              find.byIcon(Icons.arrow_back),
+              layout == _Layout.tv ? findsNothing : findsOneWidget,
+            );
+            final homeInPage = find.byIcon(Icons.home).evaluate().where(
+              (e) => !_inChrome(e),
+            );
+            expect(homeInPage, isEmpty);
+            expect(
+              _focusLabel,
+              layout == _Layout.phone ? 'library_home_button' : 'grid_item:0',
+            );
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+
+    for (final style in LibraryStyle.values) {
+      testWidgets('the desktop rail leaves the ${style.name} page clear', (
+        tester,
+      ) async {
+        // The sidebar is a rail only on a real desktop.
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        try {
+          await _pumpLibrary(
+            tester,
+            _Layout.desktop,
+            style: style,
+            position: NavbarPosition.left,
+          );
+          expect(
+            find.descendant(
+              of: find.byType(LeftSidebar),
+              matching: find.byIcon(Icons.menu),
+            ),
+            findsNothing,
+          );
+          _expectClearOfNavbar(tester, NavbarPosition.left);
+          expect(_focusLabel, 'grid_item:0');
+        } finally {
+          await tester.pumpWidget(const SizedBox());
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    }
+
+    for (final style in [SidebarStyle.reel, SidebarStyle.mosaic]) {
+      testWidgets('the ${style.name} rail on TV leaves the page clear', (
+        tester,
+      ) async {
+        await _prefs.set(UserPreferences.sidebarStyle, style);
+        await _pumpLibrary(
+          tester,
+          _Layout.tv,
+          style: LibraryStyle.docked,
+          position: NavbarPosition.left,
+        );
+        _expectClearOfNavbar(tester, NavbarPosition.left);
+      });
+    }
+
+    testWidgets('the last row and the Docked bar clear the bottom navbar', (
+      tester,
+    ) async {
+      await _pumpLibrary(
+        tester,
+        _Layout.phone,
+        style: LibraryStyle.docked,
+        position: NavbarPosition.bottom,
+      );
+      final navbar = tester.getRect(find.byType(BottomNavbar));
+      expect(
+        tester.getRect(find.byType(DockedLibraryBar)).bottom,
+        lessThanOrEqualTo(navbar.top),
+      );
+      final scrollable = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(MediaCard).last).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(DockedLibraryBar)).top),
+      );
+    });
+
+    testWidgets('turning it on and off follows at once', (tester) async {
+      await _pumpLibrary(tester, _Layout.tv, keep: false);
+      expect(find.byType(NavigationLayout), findsNothing);
+      expect(find.byIcon(Icons.home), findsOneWidget);
+
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+      await settleFocus(tester);
+      expect(find.byType(NavigationLayout), findsOneWidget);
+      _expectClearOfNavbar(tester, NavbarPosition.top);
+
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, false);
+      await settleFocus(tester);
+      expect(find.byType(NavigationLayout), findsNothing);
+      _expectRect(
+        tester.getRect(find.byType(MediaCard).first),
+        _offRects[(_Layout.tv, LibraryStyle.classic)]!.$3,
+        'first card',
+      );
+    });
+  });
+
+  group('D-pad with the option on', () {
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name}: Up reaches the top navbar and Down comes '
+          'back to the page', (tester) async {
+        await _pumpLibrary(tester, _Layout.tv, style: style);
+        expect(_focusLabel, 'grid_item:0');
+        for (var i = 0; i < 6 && !_navbarFocused; i++) {
+          await _press(tester, LogicalKeyboardKey.arrowUp);
+        }
+        expect(TopToolbar.isFocusedNotifier.value, isTrue);
+
+        await _press(tester, LogicalKeyboardKey.arrowDown);
+        expect(_navbarFocused, isFalse);
+        expect(FocusManager.instance.primaryFocus, isNot(isA<FocusScopeNode>()));
+      });
+
+      testWidgets('${style.name}: Left reaches the left navbar and Right '
+          'comes back to the page', (tester) async {
+        await _pumpLibrary(
+          tester,
+          _Layout.tv,
+          style: style,
+          position: NavbarPosition.left,
+        );
+        expect(_focusLabel, 'grid_item:0');
+        for (var i = 0; i < 3 && !_navbarFocused; i++) {
+          await _press(tester, LogicalKeyboardKey.arrowLeft);
+        }
+        expect(LeftSidebar.isFocusedNotifier.value, isTrue);
+
+        await _press(tester, LogicalKeyboardKey.arrowRight);
+        expect(_navbarFocused, isFalse);
+        expect(FocusManager.instance.primaryFocus, isNot(isA<FocusScopeNode>()));
+      });
+
+      for (final position in [NavbarPosition.top, NavbarPosition.left]) {
+        testWidgets('${style.name}: the TV search field lets go toward the '
+            '${position.name} navbar', (tester) async {
+          await _pumpLibrary(
+            tester,
+            _Layout.tv,
+            style: style,
+            position: position,
+          );
+          tester
+              .widget<LocalSearchField>(find.byType(LocalSearchField))
+              .focusNode
+              .requestFocus();
+          await settleFocus(tester);
+          expect(_navbarFocused, isFalse);
+          await _press(
+            tester,
+            position == NavbarPosition.top
+                ? LogicalKeyboardKey.arrowUp
+                : LogicalKeyboardKey.arrowLeft,
+          );
+          expect(_navbarFocused, isTrue);
+        });
+      }
+    }
+
+    for (final style in LibraryStyle.values) {
+      for (final position in [NavbarPosition.top, NavbarPosition.left]) {
+        testWidgets('${style.name}: the D-pad reaches every control with the '
+            'navbar ${position.name}', (tester) async {
+          Future<void> pump() => _pumpLibrary(
+            tester,
+            _Layout.tv,
+            style: style,
+            position: position,
+          );
+          await pump();
+          final problems = await crawlFocus(
+            tester,
+            screen: find.byType(LibraryBrowseScreen),
+            repump: pump,
+            // The bar has crawls of its own.
+            isTarget: (node) {
+              final element = node.context;
+              return element is Element && !_inChrome(element);
+            },
+          );
+          expect(problems, isEmpty, reason: problems.join('\n'));
+        });
+      }
+    }
+
+    testWidgets('the first control in the header takes over from Home', (
+      tester,
+    ) async {
+      await _prefs.set(UserPreferences.showAlphabeticalFilters, false);
+      await _pumpLibrary(tester, _Layout.tv);
+      // Up from the top row goes to the header.
+      await _press(tester, LogicalKeyboardKey.arrowUp);
+      expect(_focusLabel, 'library_sort_button');
+    });
+
+    testWidgets('a page arriving while the navbar has focus leaves it there', (
+      tester,
+    ) async {
+      final nextPage = Completer<void>();
+      when(
+        () => _client.itemsApi,
+      ).thenReturn(_MoviesItemsApi(total: 40, nextPage: nextPage.future));
+      await _pumpLibrary(tester, _Layout.tv);
+      expect(_focusLabel, 'grid_item:0');
+      for (var i = 0; i < 6 && !_navbarFocused; i++) {
+        await _press(tester, LogicalKeyboardKey.arrowUp);
+      }
+      expect(TopToolbar.isFocusedNotifier.value, isTrue);
+
+      nextPage.complete();
+      await settleFocus(tester);
+      expect(find.text('Movie 12'), findsWidgets);
+      expect(TopToolbar.isFocusedNotifier.value, isTrue);
+    });
+
+    testWidgets('focus waits for the cards instead of landing in the navbar', (
+      tester,
+    ) async {
+      final firstPage = Completer<void>();
+      when(
+        () => _client.itemsApi,
+      ).thenReturn(_MoviesItemsApi(firstPage: firstPage.future));
+      await _pumpLibrary(tester, _Layout.tv);
+      expect(find.byType(MediaCard), findsNothing);
+      expect(_navbarFocused, isFalse);
+      firstPage.complete();
+      await tester.pump(const Duration(seconds: 1));
+      await settleFocus(tester);
+      expect(_focusLabel, 'grid_item:0');
+    });
+
+    for (final position in [NavbarPosition.top, NavbarPosition.left]) {
+      testWidgets('Back leaves from the page and from the ${position.name} '
+          'navbar', (tester) async {
+        await _pumpLibrary(tester, _Layout.tv, position: position);
+        final screen = find.byType(LibraryBrowseScreen);
+        await expectBackPops(
+          tester,
+          screen,
+          from: FocusManager.instance.primaryFocus,
+        );
+
+        await _pumpLibrary(tester, _Layout.tv, position: position);
+        NavigationLayout.focusNavbar();
+        await settleFocus(tester);
+        expect(_navbarFocused, isTrue);
+        await expectBackPops(tester, screen);
+      });
+    }
+  });
+}

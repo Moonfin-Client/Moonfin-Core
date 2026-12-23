@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/row_focus_coordinator.dart';
 import '../../../util/platform_detection.dart';
 import '../../widgets/book/book_navigation.dart';
@@ -15,6 +17,7 @@ import '../../widgets/focus/can_claim_initial_focus.dart';
 import '../../widgets/focus/locked_focus_row.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/left_sidebar.dart';
+import '../../widgets/nav_styles/nav_entry.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
 import '../../widgets/top_toolbar.dart';
@@ -25,13 +28,91 @@ Widget libraryNavigation(
   BuildContext context, {
   required String activeRoute,
   required Widget child,
+  bool showBackButton = true,
+  bool pinTopToolbar = false,
 }) => inSettingsPreview(context)
     ? child
     : NavigationLayout(
         activeRoute: activeRoute,
-        showBackButton: true,
+        showBackButton: showBackButton,
+        pinTopToolbar: pinTopToolbar,
         child: child,
       );
+
+/// Whether the library, favorites and genre pages keep the app's navbar
+/// instead of hiding it, as the settings preview tries it.
+bool keepsNavbarInLibraries(BuildContext context) =>
+    previewValue(context, UserPreferences.keepNavbarInLibraries);
+
+/// The room the navbar takes from the top or left of a page that keeps it.
+/// The page's header already clears the status bar, and the bottom navbar
+/// gives its room through [BottomNavInsetScope]. The top bar is pinned on
+/// such a page, so it adds the music bar's room itself.
+EdgeInsets keptNavbarInsets(BuildContext context) {
+  final position = NavigationLayout.sanitizeNavbarPosition(
+    previewValue(context, UserPreferences.navbarPosition),
+  );
+  switch (position) {
+    case NavbarPosition.top:
+      return EdgeInsets.only(top: TopToolbar.baseHeightFor(context));
+    case NavbarPosition.left:
+      // A collapsed rail, which Reel and Mosaic scale with the screen, or a
+      // menu button in the corner where the sidebar draws as a drawer.
+      final classic =
+          previewValue(context, UserPreferences.sidebarStyle) ==
+          SidebarStyle.classic;
+      final rail = classic
+          ? PlatformDetection.isTV ||
+                PlatformDetection.isDesktop ||
+                (PlatformDetection.isWeb && !PlatformDetection.useMobileUi)
+          : !PlatformDetection.useMobileUi;
+      if (!rail) {
+        return const EdgeInsets.only(top: LeftSidebar.mobileMenuExtent);
+      }
+      final scale = classic
+          ? 1.0
+          : navStyleScale(MediaQuery.sizeOf(context), phone: false);
+      return EdgeInsets.only(left: 72 * scale);
+    case NavbarPosition.bottom:
+      return EdgeInsets.zero;
+  }
+}
+
+/// Whether D-pad focus is in the navbar a page keeps.
+bool get navbarHasFocus =>
+    LeftSidebar.isFocusedNotifier.value || TopToolbar.isFocusedNotifier.value;
+
+/// Up or Left toward the navbar a page keeps, or null for any other key.
+TraversalDirection? keptNavbarDirection(
+  BuildContext context,
+  LogicalKeyboardKey key,
+) => switch (NavigationLayout.sanitizeNavbarPosition(
+  previewValue(context, UserPreferences.navbarPosition),
+)) {
+  NavbarPosition.top when key.isUpKey => TraversalDirection.up,
+  NavbarPosition.left when key.isLeftKey => TraversalDirection.left,
+  _ => null,
+};
+
+/// Lets Up or Left that nothing on a kept page took go on to the navbar,
+/// after the page's own nodes in that direction.
+KeyEventResult toKeptNavbar(BuildContext context, KeyEvent event) {
+  if (!event.isActionable) return KeyEventResult.ignored;
+  final direction = keptNavbarDirection(context, event.logicalKey);
+  if (direction == null) return KeyEventResult.ignored;
+  final primary = FocusManager.instance.primaryFocus;
+  // A text field keeps its arrows for the caret.
+  if (primary?.context?.findAncestorWidgetOfExactType<EditableText>() !=
+      null) {
+    return KeyEventResult.ignored;
+  }
+  if (primary != null && primary.focusInDirection(direction)) {
+    return KeyEventResult.handled;
+  }
+  return NavigationLayout.focusNavbar()
+      ? KeyEventResult.handled
+      : KeyEventResult.ignored;
+}
 
 /// What every library page built from D-pad stops shares: the stops, the
 /// sections they sit in and the app's chrome around them.

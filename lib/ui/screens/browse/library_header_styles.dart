@@ -57,6 +57,7 @@ class LibraryHeaderModel {
     this.onDisplay,
     this.onShuffle,
     this.hud,
+    this.showHome = true,
   });
 
   final String title;
@@ -66,6 +67,9 @@ class LibraryHeaderModel {
 
   /// Home on TV and Back everywhere else, and where the screen's focus starts.
   final FocusNode homeFocusNode;
+
+  /// False on a TV page that keeps the navbar, which has its own Home.
+  final bool showHome;
   final FocusNode sortFocusNode;
   final FocusNode searchFocusNode;
 
@@ -166,8 +170,8 @@ class ModernLibraryHeader extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) => Row(
                   children: [
-                    _homeButton(m, 44 * scale, 22 * scale),
-                    _BarDivider(scale),
+                    if (m.showHome) _homeButton(m, 44 * scale, 22 * scale),
+                    if (m.showHome) _BarDivider(scale),
                     Expanded(
                       child: LocalSearchField(
                         controller: m.searchController,
@@ -426,8 +430,8 @@ class DockedLibraryPanel extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _homeButton(m, 44 * scale, 22 * scale),
-                  SizedBox(width: 10 * scale),
+                  if (m.showHome) _homeButton(m, 44 * scale, 22 * scale),
+                  if (m.showHome) SizedBox(width: 10 * scale),
                   Expanded(
                     child: _LibraryTitle(
                       m,
