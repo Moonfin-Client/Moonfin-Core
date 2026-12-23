@@ -298,10 +298,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       gridContentVersion++;
       cleanupGridFocusNodes(length);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        // A page arriving while the viewer is in the navbar leaves them there.
-        if (mounted && !(_keepsNavbar && navbarHasFocus)) {
-          restoreGridFocusIfNeeded();
+        if (!mounted) return;
+        // Focus starts on a card here, so without this every letter typed
+        // would hand it back from the search field. A page arriving while the
+        // viewer is in the navbar leaves them there too.
+        if (_keepsNavbar && (navbarHasFocus || _searchFocusNode.hasFocus)) {
+          return;
         }
+        restoreGridFocusIfNeeded();
       });
     }
   }

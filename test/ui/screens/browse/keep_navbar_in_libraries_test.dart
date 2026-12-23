@@ -1788,6 +1788,45 @@ void main() {
   });
 
 
+  group('typing in the search field', () {
+    for (final layout in [_Layout.desktop, _Layout.tv]) {
+      for (final style in LibraryStyle.values) {
+        testWidgets('${layout.name} ${style.name}: each letter narrows the '
+            'cards and leaves focus in the field', (tester) async {
+          // More than a page, so searching also loads the rest.
+          when(() => _client.itemsApi).thenReturn(_MoviesItemsApi(total: 40));
+          await _pumpLibrary(tester, layout, style: style);
+          expect(_focusLabel, 'grid_item:0');
+          final field = tester.widget<LocalSearchField>(
+            find.byType(LocalSearchField),
+          );
+          field.focusNode.requestFocus();
+          await settleFocus(tester);
+
+          for (final text in ['3', '39', '39x', '39', '']) {
+            field.controller.text = text;
+            await tester.pump(const Duration(seconds: 1));
+            await settleFocus(tester);
+            expect(field.focusNode.hasFocus, isTrue, reason: 'after "$text"');
+            if (text == '39') expect(find.byType(MediaCard), findsOneWidget);
+          }
+
+          if (layout != _Layout.tv) return;
+          // The remote still gets from the field to the cards, which sit
+          // beside the Docked panel and under the other headers.
+          final toCards = style == LibraryStyle.docked
+              ? LogicalKeyboardKey.arrowRight
+              : LogicalKeyboardKey.arrowDown;
+          bool onCard() => _focusLabel?.startsWith('grid_item:') ?? false;
+          for (var i = 0; i < 6 && !onCard(); i++) {
+            await _press(tester, toCards);
+          }
+          expect(onCard(), isTrue, reason: 'on $_focusLabel');
+        });
+      }
+    }
+  });
+
   group('focus the viewer takes while the library loads', () {
     for (final style in LibraryStyle.values) {
       testWidgets('${style.name}: the search field picked on desktop keeps '
