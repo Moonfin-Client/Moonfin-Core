@@ -950,5 +950,17 @@ void main() {
         expect(TopToolbar.isFocusedNotifier.value, isTrue);
       });
     }
+
+    testWidgets('a library without genres has nothing to focus on TV, so the '
+        'navbar takes it', (tester) async {
+      when(() => _client.itemsApi).thenReturn(_MoviesItemsApi(total: 0));
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+      await _pumpScreen(
+        tester,
+        _Layout.tv,
+        const LibraryGenresScreen(libraryId: 'lib-1'),
+      );
+      expect(TopToolbar.isFocusedNotifier.value, isTrue);
+    });
   });
 }

@@ -171,8 +171,9 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
       !inSettingsPreview(context);
 
   /// Focuses [target], or else the first control in [keptBodyNode], or else
-  /// the first one on the page, after the next frame. Only the first landing
-  /// counts, so coming back to the page keeps the focus it had.
+  /// the first one on the page, or else the navbar, after the next frame. Call
+  /// it once the page has loaded. Only the first landing counts, so coming
+  /// back to the page keeps the focus it had.
   void landOnContent([FocusNode? Function()? target]) {
     if (_landedOnContent) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -197,9 +198,14 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
           FocusScope.of(context).traversalDescendants
               .where((node) => usable(node) && !_inChrome(node))
               .firstOrNull;
-      if (node == null) return;
       _landedOnContent = true;
-      node.requestFocus();
+      // A page with nothing to focus, such as no genres on TV, would leave
+      // the D-pad dead, so the bar takes it.
+      if (node == null) {
+        NavigationLayout.focusNavbar();
+      } else {
+        node.requestFocus();
+      }
     });
   }
 
