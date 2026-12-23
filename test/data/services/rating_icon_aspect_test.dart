@@ -15,7 +15,7 @@ void main() {
       final header = ByteData.sublistView(icon.readAsBytesSync(), 16, 24);
       final actual = header.getUint32(0) / header.getUint32(4);
       expect(
-        RatingIconProvider.aspectRatio(icon.path),
+        RatingIconProvider.aspectRatio(icon.uri.path),
         closeTo(actual, 0.05),
         reason: icon.path,
       );

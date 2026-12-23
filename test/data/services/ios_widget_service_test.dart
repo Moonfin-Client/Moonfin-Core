@@ -431,6 +431,9 @@ void main() {
     final escaped = await Link('${artworkDirectory.path}/outside.jpg')
         .create(outside.path);
     await artwork.writeAsBytes([1, 2, 3]);
+    // A Windows path reads as an address with the drive letter as its scheme.
+    String location(FileSystemEntity entity) =>
+        Platform.isWindows ? entity.uri.toString() : entity.path;
 
     const posterMovie = AggregatedItem(
       id: 'artwork',
@@ -442,7 +445,7 @@ void main() {
       },
     );
     when(() => images.getPrimaryImageUrl('artwork', maxWidth: 320, tag: 'tag'))
-        .thenReturn(artwork.path);
+        .thenReturn(location(artwork));
     when(
       () => source.loadLatestByType(
         server,
@@ -455,11 +458,11 @@ void main() {
     final image = payload('recentlyAdded')
         .firstWhere((item) => item['id'] == 'artwork');
     expect(image['poster'], [1, 2, 3]);
-    expect(image.values, isNot(contains(artwork.path)));
+    expect(image.values, isNot(contains(location(artwork))));
 
     calls.clear();
     when(() => images.getPrimaryImageUrl('artwork', maxWidth: 320, tag: 'tag'))
-        .thenReturn(escaped.path);
+        .thenReturn(location(escaped));
     await refresh();
     expect(
       payload('recentlyAdded')

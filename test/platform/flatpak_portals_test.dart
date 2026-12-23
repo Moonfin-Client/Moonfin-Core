@@ -1,3 +1,7 @@
+// A D-Bus client can't connect to its Unix socket on Windows.
+@TestOn('!windows')
+library;
+
 import 'dart:async';
 import 'dart:io';
 
