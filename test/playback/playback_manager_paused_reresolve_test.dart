@@ -100,6 +100,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   }
 
   @override
+  Future<void> seekTo(Duration position) async => currentPosition = position;
+
+  @override
   Future<void> stop() async {
     playing = false;
   }
@@ -206,6 +209,47 @@ void main() {
     ]);
     backend.currentPosition = const Duration(seconds: 90);
   }
+
+  group('a resumed start', () {
+    const start = Duration(minutes: 5);
+    const back = Duration(minutes: 4, seconds: 30);
+
+    // The start position is put back once the picked tracks are applied, so
+    // this waits until that's over.
+    Future<Duration> after(Future<void> Function() act) async {
+      await manager.playItems(
+        <dynamic>[
+          <String, dynamic>{'Id': 'movie', 'Type': 'Movie'},
+        ],
+        startPosition: start,
+        audioStreamIndex: 1,
+      );
+      await act();
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      return backend.currentPosition;
+    }
+
+    test('goes back to its position when the player lost it', () async {
+      expect(
+        await after(() async => backend.currentPosition = Duration.zero),
+        start,
+      );
+    });
+
+    test('keeps a jump back made right away', () async {
+      expect(await after(() => manager.seekTo(back)), back);
+    });
+
+    test("keeps a jump back made in the player's own controls", () async {
+      expect(
+        await after(() async {
+          backend.currentPosition = back;
+          await manager.notifyExternalSeek(back);
+        }),
+        back,
+      );
+    });
+  });
 
   test('a paused session stays paused across a re-resolve', () async {
     await startPlayback();

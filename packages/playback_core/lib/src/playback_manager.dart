@@ -246,6 +246,10 @@ class PlaybackManager implements AudioOwnable {
   bool _briefSubtitle = false;
   int? _subtitleIndexBeforeBrief;
   Duration _lastKnownPosition = Duration.zero;
+
+  /// Whether the viewer has jumped since playback last started, so it isn't
+  /// put back to where it started.
+  bool _jumpedSinceStart = false;
   Duration _itemKnownDuration = Duration.zero;
   int? _maxBitrateOverrideMbps;
 
@@ -3377,6 +3381,7 @@ class PlaybackManager implements AudioOwnable {
     // The shown position is seeded too: an auto-advance keeps the queue, so
     // nothing resets it, and the stop report takes the furthest of the two.
     _lastKnownPosition = startPosition;
+    _jumpedSinceStart = false;
     state.setPosition(startPosition);
     final sessionToken = ++_playbackSessionToken;
     final itemId = _traceItemId(item);
@@ -4712,6 +4717,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> seekTo(Duration position) async {
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
     _lastKnownPosition = position;
+    _jumpedSinceStart = true;
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
     if (_seekReplanRunning) {
@@ -4782,6 +4788,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> notifyExternalSeek(Duration playerPosition) async {
     final position = _mediaPosition(playerPosition);
     _lastKnownPosition = position;
+    _jumpedSinceStart = true;
     await _maybeIntercept(TransportAction.seek, position: position);
   }
 
@@ -5814,7 +5821,7 @@ class PlaybackManager implements AudioOwnable {
 
     if (shouldRestore) {
       await Future.delayed(const Duration(milliseconds: 150));
-      if (sessionToken != _playbackSessionToken) return;
+      if (sessionToken != _playbackSessionToken || _jumpedSinceStart) return;
       final pos = _backend != null
           ? _mediaPosition(_backend!.position)
           : state.position;
