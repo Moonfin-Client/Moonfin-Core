@@ -16,6 +16,10 @@ class PlexItemsApi implements ItemsApi {
   /// again.
   (String, List<Map<String, dynamic>>)? _lastFolder;
 
+  /// The collections the last grouped library listed, so its later pages
+  /// leave out the same titles without asking again.
+  (String, List<String>)? _lastCollections;
+
   PlexItemsApi(this._dio, {bool Function()? mayDeleteMedia})
     : _mayDeleteMedia = mayDeleteMedia ?? (() => false);
 
@@ -279,6 +283,36 @@ class PlexItemsApi implements ItemsApi {
         .takeWhile((field) => field != null)
         .map((field) => sortOrder == 'Descending' ? '$field:desc' : field)
         .join(',');
+    // Grouping lists a collection in place of the titles in it. Plex has no
+    // such switch, so those titles are filtered out by their collection,
+    // which keeps Plex's sort, paging and total. A filtered or searched list
+    // stays whole, since its titles would vanish with a collection that
+    // doesn't match.
+    final groups =
+        collapseBoxSetItems == true &&
+        sectionKey != null &&
+        path.endsWith('/all') &&
+        types.contains(plexTypeNumbers['BoxSet']) &&
+        (types.contains(plexTypeNumbers['Movie']) ||
+            types.contains(plexTypeNumbers['Series'])) &&
+        (searchTerm == null || searchTerm.isEmpty) &&
+        minPremiereDate == null &&
+        [
+          filters,
+          genres,
+          genreIds,
+          years,
+          officialRatings,
+          tags,
+          studios,
+          personIds,
+          audioLanguages,
+          subtitleLanguages,
+        ].every((list) => list == null || list.isEmpty) &&
+        [isFavorite, isHd, is4K].every((value) => value == null);
+    final grouped = groups
+        ? await _listedCollections(sectionKey, startIndex)
+        : null;
     // Each repeated genre param must match, while commas match any one.
     final genreFilters = [
       ?_anyOf(genres),
@@ -296,6 +330,9 @@ class PlexItemsApi implements ItemsApi {
       'label': ?_anyOf(tags),
       'studio': ?_anyOf(studios),
       'actor': ?_anyOf(personIds?.map(_personKey).nonNulls.toList()),
+      // A comma list matches any one, so negated it leaves only the titles in
+      // none of them. The collections themselves stay listed.
+      'collection!': ?_anyOf(grouped),
       'audioLanguage': ?_anyOf(audioLanguages),
       'subtitleLanguage': ?_anyOf(subtitleLanguages),
       if (is4K == true)
@@ -384,6 +421,44 @@ class PlexItemsApi implements ItemsApi {
     }
     return entries;
   }
+
+  /// The tag ids of the collections a library lists, which is what its titles
+  /// carry, not the collections' own ratingKeys. Smart collections tag
+  /// nothing, so they're left out. Empty keeps every title, also when Plex
+  /// can't list them or a request can't name them all, since showing
+  /// everything beats an empty library. The answer holds until the list
+  /// starts over, so its pages agree.
+  Future<List<String>> _listedCollections(
+    String section,
+    int? startIndex,
+  ) async {
+    if (_lastCollections case (final listed, final ids)
+        when (startIndex ?? 0) > 0 && listed == section) {
+      return ids;
+    }
+    var ids = const <String>[];
+    try {
+      final container = await plexContainer(
+        _dio,
+        '/library/sections/$section/all',
+        {'type': plexTypeNumbers['BoxSet']},
+      );
+      ids = [
+        for (final c in container['Metadata'] as List? ?? const [])
+          if (c is Map && c['index'] != null && !_smart.contains(c['smart']))
+            '${c['index']}',
+      ];
+    } catch (_) {}
+    if (ids.length > _maxGroupedCollections) ids = const [];
+    _lastCollections = (section, ids);
+    return ids;
+  }
+
+  static const _smart = {true, 1, '1'};
+
+  /// Each collection adds about 9 characters to the request, so this keeps it
+  /// under the 8 KB a reverse proxy usually allows.
+  static const _maxGroupedCollections = 800;
 
   static bool _premieredSince(Map<String, dynamic> item, DateTime floor) {
     final premiered = DateTime.tryParse(item['PremiereDate'] as String? ?? '');

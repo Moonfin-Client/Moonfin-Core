@@ -80,6 +80,230 @@ void main() {
     },
   );
 
+  group('grouping items into collections', () {
+    const collections = [
+      {'ratingKey': '9001', 'index': 501, 'type': 'collection'},
+      {'ratingKey': '9002', 'index': 502, 'type': 'collection'},
+      {
+        'ratingKey': '9003',
+        'index': 503,
+        'type': 'collection',
+        'title': 'Unwatched',
+        'smart': '1',
+      },
+    ];
+
+    // Plex answers the collection lookup with [listed], or fails it when
+    // null, and anything else with a page of the library.
+    (Dio, List<RequestOptions>) groupingDio(
+      List<Map<String, dynamic>>? listed,
+    ) {
+      final requests = <RequestOptions>[];
+      final dio = Dio()
+        ..interceptors.add(
+          _FakeServer((options, handler) {
+            requests.add(options);
+            if (options.queryParameters['type'] == 18) {
+              if (listed == null) {
+                handler.reject(
+                  DioException(
+                    requestOptions: options,
+                    response: Response(
+                      requestOptions: options,
+                      statusCode: 500,
+                    ),
+                  ),
+                );
+              } else {
+                handler.resolve(
+                  Response(
+                    requestOptions: options,
+                    data: {
+                      'MediaContainer': {'Metadata': listed},
+                    },
+                  ),
+                );
+              }
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {
+                  'MediaContainer': {
+                    'totalSize': 140,
+                    'Metadata': [
+                      {
+                        'ratingKey': '9001',
+                        'type': 'collection',
+                        'title': 'Tides',
+                      },
+                      {'ratingKey': '7', 'type': 'movie', 'title': 'Harbor'},
+                    ],
+                  },
+                },
+              ),
+            );
+          }),
+        );
+      return (dio, requests);
+    }
+
+    Future<Map<String, dynamic>> browse(
+      PlexItemsApi api, {
+      List<String> types = const ['Movie', 'BoxSet'],
+      bool? collapse = true,
+      int startIndex = 0,
+      String parentId = 'section-1',
+      List<String>? filters,
+      List<String>? genres,
+      List<String>? genreIds,
+      List<String>? studios,
+      String? searchTerm,
+      bool? isFavorite,
+    }) => api.getItems(
+      parentId: parentId,
+      includeItemTypes: types,
+      collapseBoxSetItems: collapse,
+      sortBy: 'SortName',
+      recursive: true,
+      startIndex: startIndex,
+      limit: 48,
+      filters: filters,
+      genres: genres,
+      genreIds: genreIds,
+      studios: studios,
+      searchTerm: searchTerm,
+      isFavorite: isFavorite,
+    );
+
+    int lookups(List<RequestOptions> requests) =>
+        requests.where((r) => r.queryParameters['type'] == 18).length;
+
+    bool hidesAny(RequestOptions request) =>
+        request.queryParameters.containsKey('collection!');
+
+    test('a movie library leaves out the titles in its collections', () async {
+      final (dio, requests) = groupingDio(collections);
+
+      final result = await browse(PlexItemsApi(dio));
+
+      expect(requests, hasLength(2));
+      expect(requests.first.path, '/library/sections/1/all');
+      expect(requests.first.queryParameters, {'type': 18});
+      expect(requests.last.path, '/library/sections/1/all');
+      expect(requests.last.queryParameters, {
+        'type': '1,18',
+        'sort': 'titleSort',
+        'collection!': '501,502',
+        'X-Plex-Container-Start': 0,
+        'X-Plex-Container-Size': 48,
+      });
+      expect(result['TotalRecordCount'], 140);
+      expect((result['Items'] as List).map((i) => i['Type']), [
+        'BoxSet',
+        'Movie',
+      ]);
+    });
+
+    test('a show library leaves out the shows in its collections', () async {
+      final (dio, requests) = groupingDio(collections);
+
+      await browse(PlexItemsApi(dio), types: ['Series', 'BoxSet']);
+
+      expect(requests.last.queryParameters['type'], '2,18');
+      expect(requests.last.queryParameters['collection!'], '501,502');
+    });
+
+    test('without grouping the request stays as it was', () async {
+      for (final collapse in [null, false]) {
+        final (dio, requests) = groupingDio(collections);
+
+        await browse(PlexItemsApi(dio), collapse: collapse);
+
+        expect(requests.single.queryParameters, {
+          'type': '1,18',
+          'sort': 'titleSort',
+          'X-Plex-Container-Start': 0,
+          'X-Plex-Container-Size': 48,
+        });
+      }
+    });
+
+    test('a filtered or searched library keeps every title', () async {
+      final (dio, requests) = groupingDio(collections);
+      final api = PlexItemsApi(dio);
+
+      await browse(api, filters: ['IsUnplayed']);
+      await browse(api, genres: ['Drama']);
+      await browse(api, genreIds: ['genre-7']);
+      await browse(api, studios: ['Harbor Films']);
+      await browse(api, searchTerm: 'har');
+      await browse(api, isFavorite: true);
+      await browse(api, types: ['Movie']);
+
+      expect(requests, hasLength(7));
+      expect(requests.any(hidesAny), isFalse);
+    });
+
+    test('a library without collections asks for no filter', () async {
+      for (final listed in [
+        <Map<String, dynamic>>[],
+        [collections.last],
+      ]) {
+        final (dio, requests) = groupingDio(listed);
+
+        await browse(PlexItemsApi(dio));
+
+        expect(requests, hasLength(2));
+        expect(hidesAny(requests.last), isFalse);
+      }
+    });
+
+    test('too many collections to name keep every title', () async {
+      final (dio, requests) = groupingDio([
+        for (var i = 0; i < 801; i++)
+          {'ratingKey': '${8000 + i}', 'index': i, 'type': 'collection'},
+      ]);
+
+      await browse(PlexItemsApi(dio));
+
+      expect(requests, hasLength(2));
+      expect(hidesAny(requests.last), isFalse);
+    });
+
+    test('later pages reuse the collections the first page found', () async {
+      final (dio, requests) = groupingDio(collections);
+      final api = PlexItemsApi(dio);
+
+      await browse(api);
+      await browse(api, startIndex: 48);
+      await browse(api, startIndex: 96);
+      expect(lookups(requests), 1);
+      expect(requests.last.queryParameters['collection!'], '501,502');
+      expect(requests.last.queryParameters['X-Plex-Container-Start'], 96);
+
+      // Starting over, or another library, looks again.
+      await browse(api);
+      await browse(api, parentId: 'section-2', startIndex: 48);
+      expect(lookups(requests), 3);
+      expect(requests.last.path, '/library/sections/2/all');
+    });
+
+    test('a failed lookup keeps every title on every page', () async {
+      final (dio, requests) = groupingDio(null);
+      final api = PlexItemsApi(dio);
+
+      final first = await browse(api);
+      await browse(api, startIndex: 48);
+
+      expect(requests, hasLength(3));
+      expect(lookups(requests), 1);
+      expect(requests.any(hidesAny), isFalse);
+      expect(first['Items'], hasLength(2));
+    });
+  });
+
   group('folder view', () {
     const listing = {
       'Metadata': [
