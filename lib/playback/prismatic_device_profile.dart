@@ -46,8 +46,12 @@ const _olderAudioCodecs = [
 
 /// What the server is told the Prismatic Engine plays on a desktop. FFmpeg
 /// decodes what the graphics card can't, so no level or size is held back, and
-/// HDR doesn't depend on the display, since the engine tone maps it.
-Map<String, dynamic> prismaticDesktopDeviceProfile(UserPreferences prefs) =>
+/// HDR doesn't depend on the display, since the engine tone maps it. Dolby
+/// Vision with nothing else under it takes a build that [mapsDolbyVision].
+Map<String, dynamic> prismaticDesktopDeviceProfile(
+  UserPreferences prefs, {
+  bool mapsDolbyVision = false,
+}) =>
     DeviceProfileBuilder.build(
       maxBitrateMbps: int.tryParse(prefs.get(UserPreferences.maxBitrate)),
       audioCapabilityProfile: prefs.detectedAudioCapabilities,
@@ -75,12 +79,13 @@ Map<String, dynamic> prismaticDesktopDeviceProfile(UserPreferences prefs) =>
       supportsHevcHdr10Plus: true,
       supportsAv1: true,
       supportsAv1Main10: true,
-      supportsAv1DolbyVision: true,
+      supportsAv1DolbyVision: mapsDolbyVision,
       supportsAv1Hdr10: true,
       supportsAv1Hdr10Plus: true,
+      rendersAv1DoviViaHdr10BaseLayer: true,
       supportsVc1: true,
       supportsMpeg4: true,
-      supportsDvProfile5: true,
+      supportsDvProfile5: mapsDolbyVision,
       supportsDvProfile8: true,
       // Profile 7 is left to the viewer's setting, which counts for nothing
       // once it's listed as supported.
@@ -99,8 +104,13 @@ Map<String, dynamic> prismaticDesktopDeviceProfile(UserPreferences prefs) =>
 /// What the server is told the Prismatic Engine plays on Apple and Android
 /// devices, whose own decoders set the limits for newer codecs. HDR doesn't
 /// depend on the display on Apple's, since the engine tone maps it. Android's
-/// decoder draws it on the screen itself, so there it has to support HDR.
-Map<String, dynamic> prismaticHardwareDeviceProfile(UserPreferences prefs) {
+/// decoder draws it on the screen itself, so there it has to support HDR. Dolby
+/// Vision with nothing else under it takes a screen that shows it or a build
+/// that [mapsDolbyVision].
+Map<String, dynamic> prismaticHardwareDeviceProfile(
+  UserPreferences prefs, {
+  bool mapsDolbyVision = false,
+}) {
   final onAndroid = PlatformDetection.isAndroid;
   final softwareAv1Uhd =
       PlatformDetection.offersAv1SoftwareUhd &&
@@ -147,7 +157,9 @@ Map<String, dynamic> prismaticHardwareDeviceProfile(UserPreferences prefs) {
         !onAndroid || PlatformDetection.supportsHevcHdr10Plus,
     supportsAv1: PlatformDetection.supportsAv1,
     supportsAv1Main10: PlatformDetection.supportsAv1Main10,
-    supportsAv1DolbyVision: PlatformDetection.supportsAv1DolbyVision,
+    supportsAv1DolbyVision:
+        (onAndroid || mapsDolbyVision) &&
+        PlatformDetection.supportsAv1DolbyVision,
     supportsAv1Hdr10: !onAndroid || PlatformDetection.supportsAv1Hdr10,
     supportsAv1Hdr10Plus: !onAndroid || PlatformDetection.supportsAv1Hdr10Plus,
     rendersAv1DoviViaHdr10BaseLayer: true,
@@ -174,11 +186,12 @@ Map<String, dynamic> prismaticHardwareDeviceProfile(UserPreferences prefs) {
     maxResolutionVc1Height: onAndroid
         ? 576
         : PlatformDetection.maxResolutionVc1Height,
-    // From Android 13 on, the engine plays it through a plain decoder.
+    // From Android 13 on, the engine can map what a plain decoder makes of it.
+    // What a Mac says it supports is for the system's own player.
     supportsDvProfile5:
-        !onAndroid ||
-        PlatformDetection.androidSdk >= 33 ||
-        PlatformDetection.supportsDoViProfile5,
+        (mapsDolbyVision &&
+            (!onAndroid || PlatformDetection.androidSdk >= 33)) ||
+        (!PlatformDetection.isMacOS && PlatformDetection.supportsDoViProfile5),
     supportsDvProfile8: !onAndroid || PlatformDetection.supportsDoViProfile8,
     knownHevcDoviHdr10PlusBug: PlatformDetection.knownHevcDoviHdr10PlusBug,
     // Profile 7 is left to the viewer's setting, which counts for nothing once

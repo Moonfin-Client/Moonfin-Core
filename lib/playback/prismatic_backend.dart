@@ -394,11 +394,14 @@ class PrismaticBackend
   PrismaticController _engineFor({required bool soundOnly}) {
     final engine = airPlayTakesVideo && !soundOnly
         ? _airPlay ??= PrismaticController(PrismaticAirPlayEngine.instance)
-        : _local ??= loadEngine(_injectedController);
+        : _onDevice;
     final last = _controller;
     if (last != null && !identical(last, engine) && last.isOpen) last.stop();
     return _controller = engine;
   }
+
+  PrismaticController get _onDevice =>
+      _local ??= loadEngine(_injectedController);
 
   /// Whether the open video is on an AirPlay TV.
   bool get onAirPlay => _controller != null && identical(_controller, _airPlay);
@@ -421,6 +424,16 @@ class PrismaticBackend
     }
     controller.logs.listen(_log);
     return controller;
+  }
+
+  /// Whether the engine shows Dolby Vision through its own data on any screen,
+  /// which is up to how it was built.
+  bool get _mapsDolbyVision {
+    try {
+      return _onDevice.capabilities.supports(PrismaticCapability.dolbyMapping);
+    } on StateError {
+      return false;
+    }
   }
 
   /// Whether this build of the app carries the engine.
@@ -991,11 +1004,19 @@ class PrismaticBackend
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) => airPlayTakesVideo
-      ? airPlayDeviceProfile()
-      : PlatformDetection.isWindows || PlatformDetection.isLinux
-      ? prismaticDesktopDeviceProfile(_prefs)
-      : prismaticHardwareDeviceProfile(_prefs);
+  }) {
+    if (airPlayTakesVideo) return airPlayDeviceProfile();
+    final mapsDolbyVision = _mapsDolbyVision;
+    return PlatformDetection.isWindows || PlatformDetection.isLinux
+        ? prismaticDesktopDeviceProfile(
+            _prefs,
+            mapsDolbyVision: mapsDolbyVision,
+          )
+        : prismaticHardwareDeviceProfile(
+            _prefs,
+            mapsDolbyVision: mapsDolbyVision,
+          );
+  }
 
   @override
   Future<void> setPlaybackSpeed(double speed) async {

@@ -77,7 +77,7 @@ void main() {
         'supportsHevcMain10': true,
         'supportsHevcHdr10': hdr10,
       });
-      return prismaticHardwareDeviceProfile(prefs);
+      return prismaticHardwareDeviceProfile(prefs, mapsDolbyVision: true);
     }
 
     String ranges(Map<String, dynamic> profile) => _conditions(profile, 'hevc')
@@ -102,7 +102,7 @@ void main() {
   });
 
   test('no level, size, reference frame or range is held back', () {
-    final profile = prismaticDesktopDeviceProfile(prefs);
+    final profile = prismaticDesktopDeviceProfile(prefs, mapsDolbyVision: true);
     for (final codec in ['h264', 'hevc', 'av1', 'vc1', 'mpeg4', 'wmv3']) {
       expect(
         _conditions(profile, codec).where((c) => c.$1 != 'VideoProfile'),
@@ -110,6 +110,17 @@ void main() {
         reason: codec,
       );
     }
+  });
+
+  test('only Dolby Vision with nothing under it takes a build that maps it', () {
+    List<String> refused(String codec) =>
+        _conditions(prismaticDesktopDeviceProfile(prefs), codec)
+            .where((c) => c.$1 == 'VideoRangeType')
+            .expand((c) => c.$2.split('|'))
+            .toList();
+    expect(refused('hevc'), ['DOVI']);
+    expect(refused('av1'), contains('DOVI'));
+    expect(refused('av1'), isNot(contains('DOVIWithHDR10')));
   });
 
   test("the viewer's settings still count", () async {

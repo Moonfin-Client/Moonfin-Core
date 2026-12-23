@@ -82,7 +82,14 @@ void main() {
         PlaybackEnginePreference.prismatic,
       );
       final aether = backend.getDeviceProfile();
-      final engine = prismaticHardwareDeviceProfile(prefs);
+      final engine = prismaticHardwareDeviceProfile(
+        prefs,
+        mapsDolbyVision: true,
+      );
+      expect(
+        _refuses(prismaticHardwareDeviceProfile(prefs), 'hevc', 'DOVI'),
+        isTrue,
+      );
       for (final (codec, range) in [
         ('hevc', 'HDR10'),
         ('hevc', 'HDR10Plus'),
