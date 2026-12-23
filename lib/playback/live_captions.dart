@@ -19,8 +19,37 @@ class LiveCaptions {
   bool get picked => _picked;
   bool _picked = false;
 
+  StreamSubscription<PlayerBackend>? _backendSub;
+  StreamSubscription<PlaybackBringupState>? _bringupSub;
+  StreamSubscription<void>? _tracksSub;
+
   List<EmbeddedCaptionTrack> get tracks =>
       _manager.backend?.embeddedCaptionTracks ?? const [];
+
+  /// Whether there's anything to pick, from the server or inside the video.
+  bool get hasChoices =>
+      tracks.isNotEmpty ||
+      (_manager.currentResolution?.mediaStreams ?? const []).any(
+        (s) => s['Type'] == 'Subtitle',
+      );
+
+  /// Keeps the selection on through new streams and other backends, and calls
+  /// [onChanged] each time the tracks change.
+  void listen(void Function() onChanged) {
+    void follow(PlayerBackend? backend) {
+      _tracksSub?.cancel();
+      _tracksSub = backend?.tracksChangedStream.listen((_) {
+        _onTracksChanged();
+        onChanged();
+      });
+    }
+
+    _backendSub = _manager.backendChangedStream.listen(follow);
+    follow(_manager.backend);
+    _bringupSub = _manager.bringupStateStream.listen((state) {
+      if (state.phase == PlaybackBringupPhase.opening) _applied = false;
+    });
+  }
 
   /// Turns on caption [id], or leaves them all off.
   Future<void> pick(int? id) async {
@@ -32,7 +61,7 @@ class LiveCaptions {
     if ((_manager.subtitleStreamIndex ?? -1) >= 0) {
       await _manager.disableSubtitles();
     }
-    onTracksChanged();
+    _onTracksChanged();
   }
 
   /// Makes room for a subtitle from the server.
@@ -42,10 +71,7 @@ class LiveCaptions {
     _applied = false;
   }
 
-  /// A new stream drops the selection, so [onTracksChanged] has to put it back.
-  void onNewStream() => _applied = false;
-
-  void onTracksChanged() {
+  void _onTracksChanged() {
     final tracks = this.tracks;
     if (!_picked) {
       activeId = (_manager.subtitleStreamIndex ?? -1) >= 0
@@ -69,5 +95,10 @@ class LiveCaptions {
     }
   }
 
-  void dispose() => unawaited(pick(null));
+  void dispose() {
+    _backendSub?.cancel();
+    _bringupSub?.cancel();
+    _tracksSub?.cancel();
+    unawaited(pick(null));
+  }
 }

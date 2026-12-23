@@ -214,7 +214,6 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   bool _wasPlayingBeforeScreenLock = false;
 
   late final _captions = LiveCaptions(_manager);
-  StreamSubscription<void>? _tracksChangedSub;
 
   final _bottomOverlayKey = GlobalKey();
   final _overlayFocus = FocusNode();
@@ -282,10 +281,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       if (_usesPlayerVolume) unawaited(backend.setVolume(_playerVolume));
       if (!mounted) return;
       _applySubtitleStyle(force: true);
-      _listenForPlayerTrackChanges();
       setState(() {});
     });
-    _listenForPlayerTrackChanges();
+    _captions.listen(() => setState(() {}));
     _liveFailureSub = _manager.bringupStateStream.listen(_onBringupState);
     _failureCardReconcilePlayingSub = _state.playingStream.listen(
       (_) => _reconcileFailureCardWithPlayback(),
@@ -358,7 +356,6 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _retryFocus.dispose();
     _prefs.removeListener(_applySubtitleStyle);
     FocusManager.instance.removeListener(_onGlobalFocusChanged);
-    _tracksChangedSub?.cancel();
     _captions.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _volumeOverlayTimer?.cancel();
@@ -889,7 +886,6 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   Future<bool> _playCurrentChannel() async {
-    _captions.onNewStream();
     // The old channel is no longer up, and until the new one is, a failure
     // belongs to the tune below and nothing else. Left set, the persistent
     // listener claims the same failure first and the viewer gets told twice.
@@ -1300,7 +1296,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _tvChannelsFocus,
     _tvGuideFocus,
     if (_streamsOfType('Audio').length > 1) _tvAudioFocus,
-    if (_hasSubtitleChoices) _tvSubtitleFocus,
+    if (_captions.hasChoices) _tvSubtitleFocus,
     _tvBitrateFocus,
     if (_canRecordCurrentProgram) _tvRecordFocus,
     _tvFavoriteFocus,
@@ -1630,21 +1626,6 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       );
     }());
     _showInfo();
-  }
-
-  bool get _hasSubtitleChoices =>
-      _streamsOfType('Subtitle').isNotEmpty || _captions.tracks.isNotEmpty;
-
-  void _listenForPlayerTrackChanges() {
-    _tracksChangedSub?.cancel();
-    _tracksChangedSub = _manager.backend?.tracksChangedStream.listen(
-      (_) => _onPlayerTracksChanged(),
-    );
-  }
-
-  void _onPlayerTracksChanged() {
-    if (!mounted) return;
-    setState(_captions.onTracksChanged);
   }
 
   List<Map<String, dynamic>> _streamsOfType(String type) =>
@@ -1993,7 +1974,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.closedCaptionToggle:
-        if (event is KeyDownEvent && _hasSubtitleChoices) {
+        if (event is KeyDownEvent && _captions.hasChoices) {
           _showSubtitleSelector();
         }
         return KeyEventResult.handled;
@@ -2638,7 +2619,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Widget _buildPlaybackControlsRow() {
     final l10n = AppLocalizations.of(context);
     final hasAudioChoices = _streamsOfType('Audio').length > 1;
-    final hasSubtitles = _hasSubtitleChoices;
+    final hasSubtitles = _captions.hasChoices;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.spaceSm),
       child: Row(

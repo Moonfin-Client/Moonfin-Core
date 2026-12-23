@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/ui/screens/playback/appletv_livetv_player_host_screen.dart';
 import 'package:moonfin/ui/screens/playback/appletv_player_host_screen.dart';
 import 'package:moonfin/ui/widgets/playback/player_loading_overlay.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -44,6 +46,9 @@ class _ArtClient extends Fake implements MediaServerClient {
   ServerType get serverType => ServerType.jellyfin;
 
   @override
+  String get baseUrl => '';
+
+  @override
   ImageApi get imageApi => _EchoImageApi();
 
   @override
@@ -69,6 +74,21 @@ class _InParty extends SiloWatchPartyManager {
 
   @override
   bool get controlsPlayback => true;
+}
+
+class _CaptionEngine extends Fake implements PlayerBackend {
+  final _tracksChanged = StreamController<void>.broadcast();
+
+  @override
+  List<EmbeddedCaptionTrack> embeddedCaptionTracks = const [];
+
+  @override
+  Stream<void> get tracksChangedStream => _tracksChanged.stream;
+
+  void findCaptions() {
+    embeddedCaptionTracks = const [EmbeddedCaptionTrack(id: 1, label: 'CC1')];
+    _tracksChanged.add(null);
+  }
 }
 
 const _control = MethodChannel('moonfin/native_apple_player_control');
@@ -151,12 +171,15 @@ void main() {
     return calls;
   }
 
-  Future<void> pumpHost(WidgetTester tester) async {
+  Future<void> pumpHost(
+    WidgetTester tester, {
+    Widget host = const AppleTvPlayerHostScreen(),
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en')],
-        home: const AppleTvPlayerHostScreen(),
+        home: host,
       ),
     );
     await tester.pump();
@@ -172,6 +195,16 @@ void main() {
       (_) {},
     );
     await tester.pump();
+  }
+
+  /// Returns the calls the press made to the native player.
+  Future<Iterable<String>> pressC(
+    WidgetTester tester,
+    List<MethodCall> calls,
+  ) async {
+    calls.clear();
+    await sendEvent(tester, {'event': 'toggleSubtitles'});
+    return calls.map((call) => call.method);
   }
 
   testWidgets('tvOS host refreshes subtitle appearance and routes segment controls', (
@@ -285,15 +318,41 @@ void main() {
     ]);
     await pumpHost(tester);
 
-    Future<Iterable<String>> pressC() async {
-      calls.clear();
-      await sendEvent(tester, {'event': 'toggleSubtitles'});
-      return calls.map((call) => call.method);
-    }
-
-    expect(await pressC(), ['showSubtitleMenu']);
+    expect(await pressC(tester, calls), ['showSubtitleMenu']);
     streams = [];
-    expect(await pressC(), ['showToast']);
+    expect(await pressC(tester, calls), ['showToast']);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('C opens the subtitle menu once a live channel has captions', (
+    tester,
+  ) async {
+    final calls = await registerBackend(tester);
+    GetIt.instance.registerSingleton<MediaServerClient>(_ArtClient());
+    final engine = _CaptionEngine();
+    when(() => manager.backend).thenReturn(engine);
+    when(
+      () => manager.backendChangedStream,
+    ).thenAnswer((_) => const Stream<PlayerBackend>.empty());
+    when(
+      () => manager.liveRecoveryStatusStream,
+    ).thenAnswer((_) => const Stream<LiveRecoveryStatus?>.empty());
+    await pumpHost(
+      tester,
+      host: const AppleTvLiveTvPlayerHostScreen(
+        channels: [GuideChannel(id: 'news', name: 'News', rawData: {})],
+        startIndex: 0,
+      ),
+    );
+    expect(await pressC(tester, calls), ['showToast']);
+
+    engine.findCaptions();
+    await tester.pump();
+    final metadata =
+        calls.lastWhere((c) => c.method == 'setUiMetadata').arguments as Map;
+    expect((metadata['subtitleTracks'] as List).single['label'], 'CC1');
+    expect(await pressC(tester, calls), ['showSubtitleMenu']);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));

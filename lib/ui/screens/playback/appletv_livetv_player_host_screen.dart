@@ -95,7 +95,6 @@ class _AppleTvLiveTvPlayerHostScreenState
   // real server stream index.
   static const _ccMenuIndexBase = 100000;
   late final _captions = LiveCaptions(_manager);
-  StreamSubscription<void>? _tracksChangedSub;
 
   GuideProgram? _currentProgram;
   final Map<String, GuideProgram> _nowPlayingByChannel = {};
@@ -145,9 +144,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     }
     _exitSub = _backend?.userExitStream.listen((_) => _handleExit());
     _actionSub = _backend?.uiActionStream.listen(_handleUiAction);
-    _tracksChangedSub = _backend?.tracksChangedStream.listen(
-      (_) => _onPlayerTracksChanged(),
-    );
+    _captions.listen(_pushMetadata);
     _bringupSub = _manager.bringupStateStream.listen((state) {
       _pushMetadata();
       if (state.phase == PlaybackBringupPhase.ready) {
@@ -248,7 +245,6 @@ class _AppleTvLiveTvPlayerHostScreenState
     _exitSub?.cancel();
     _actionSub?.cancel();
     _bringupSub?.cancel();
-    _tracksChangedSub?.cancel();
     _captions.dispose();
     _screensaverPlayingSub?.cancel();
     _liveRecoverySub?.cancel();
@@ -317,7 +313,6 @@ class _AppleTvLiveTvPlayerHostScreenState
   }
 
   Future<void> _playCurrentChannel() async {
-    _captions.onNewStream();
     // Until the new channel is up, a failure belongs to the tune below.
     _channelIsUp = false;
     final channel = _currentChannel;
@@ -886,10 +881,17 @@ class _AppleTvLiveTvPlayerHostScreenState
     ];
   }
 
-  void _onPlayerTracksChanged() {
-    if (!mounted) return;
-    _captions.onTracksChanged();
-    _pushMetadata();
+  /// Only the Mac player asks for this in live TV, with its C key.
+  void _showSubtitleMenu() {
+    if (_captions.hasChoices) {
+      unawaited(_backend?.showSubtitleMenu());
+    } else if (_prefs.get(UserPreferences.quickSubtitleToggleToast)) {
+      unawaited(
+        _backend?.showToast(
+          AppLocalizations.of(context).playerNoSubtitlesAvailable,
+        ),
+      );
+    }
   }
 
   void _handleUiAction(Map<String, dynamic> action) {
@@ -920,6 +922,9 @@ class _AppleTvLiveTvPlayerHostScreenState
         return;
       case 'toggleFavorite':
         unawaited(_toggleChannelFavorite());
+        return;
+      case 'toggleSubtitles':
+        _showSubtitleMenu();
         return;
       case 'messageAction':
         unawaited(_retryCurrentChannel());
