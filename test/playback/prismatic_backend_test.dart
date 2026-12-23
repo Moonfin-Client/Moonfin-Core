@@ -1893,13 +1893,18 @@ void main() {
     final same = await pick('https://host/x.srt') as HttpMediaSource;
     expect(same.url, 'https://host/x.srt');
     expect(same.headers, {'Authorization': 'secret'});
-    final other = await pick('https://elsewhere/x.srt') as HttpMediaSource;
-    expect(other.headers, isEmpty);
+    for (final other in [
+      'https://elsewhere/x.srt',
+      'https://host:8920/x.srt',
+      'http://host/x.srt',
+    ]) {
+      expect((await pick(other) as HttpMediaSource).headers, isEmpty);
+    }
     final local = await pick('/downloads/x_sub_2.srt') as LocalMediaSource;
     expect(local.path, '/downloads/x_sub_2.srt');
 
     await backend.setSubtitleTrack(3, isExternalSubtitle: true);
-    expect(api.subtitleFiles, hasLength(3));
+    expect(api.subtitleFiles, hasLength(5));
     expect(api.subtitleTrack, -1);
   });
 

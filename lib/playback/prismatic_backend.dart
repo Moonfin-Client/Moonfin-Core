@@ -121,9 +121,9 @@ class PrismaticBackend
   bool _lastPlaying = false;
   Duration _lastDuration = Duration.zero;
 
-  /// The stream's host and headers, which a subtitle file on that host is
+  /// The stream's server and headers, which a subtitle file on that server is
   /// asked for with too.
-  String _streamHost = '';
+  String? _streamOrigin;
   Map<String, String> _streamHeaders = const {};
 
   /// A tuner's stream, which never ends. A source with renewed credentials
@@ -499,6 +499,12 @@ class PrismaticBackend
   static bool _isRemote(String url) =>
       url.startsWith('http://') || url.startsWith('https://');
 
+  /// The scheme, host and port [url] is on, or null for a file on the device.
+  static String? _originOf(String url) {
+    final uri = _isRemote(url) ? Uri.tryParse(url) : null;
+    return uri == null || uri.host.isEmpty ? null : uri.origin;
+  }
+
   @override
   Future<void> play(
     dynamic mediaItem, {
@@ -542,18 +548,22 @@ class PrismaticBackend
         ? math.pow(10, gainDb / 20).toDouble()
         : 1;
     final inView = _inSurfaceView && !soundOnly;
+    Future<void>? matched;
     if (inView) {
       _engineLog ??= PrismaticSurfaceView.logs.listen(_log);
       // A display that switches can take the surfaces and the sound output
       // away, so nothing opens on them before it's done, and the last video
       // doesn't play on behind it.
       if (engine.isOpen) engine.pause();
-      final matched = displayRate.match(payload);
+      matched = displayRate.match(payload);
+    } else {
+      displayRate.stopped();
+    }
+    if (_inSurfaceView) {
+      // Until it's loaded, the engine can't check a server's certificate.
       await PrismaticSurfaceView.warmUp();
       await matched;
       if (turn != _turn) return;
-    } else {
-      displayRate.stopped();
     }
     // On Android the engine reads the start of the file while the player's
     // view comes up. An open that fails first leaves nothing waiting for the
@@ -577,7 +587,7 @@ class PrismaticBackend
     }
     final headers = payload['headers'];
     final track = payload['audioStreamIndex'];
-    _streamHost = _isRemote(url) ? Uri.tryParse(url)?.host ?? '' : '';
+    _streamOrigin = _originOf(url);
     _streamHeaders = headers is Map
         ? Map<String, String>.from(headers)
         : const {};
@@ -1123,7 +1133,7 @@ class PrismaticBackend
   /// is.
   MediaSource _subtitleSource(String url) => _source(
     url,
-    Uri.tryParse(url)?.host == _streamHost ? _streamHeaders : const {},
+    _originOf(url) == _streamOrigin ? _streamHeaders : const {},
   );
 
   @override
