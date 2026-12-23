@@ -424,7 +424,7 @@
     "@imageType": {
         "description": "Setting for image type"
     },
-    "posterSize": "Plakato dydis",
+    "posterSize": "Paveikslėlio dydis",
     "@posterSize": {
         "description": "Setting for poster size"
     },
@@ -8990,7 +8990,7 @@
     "@interfaceLayoutDesktop": {
         "description": "Interface layout option: desktop layout"
     },
-    "mediaBarModeBanner": "Banner",
+    "mediaBarModeBanner": "Reklamjuostė",
     "@mediaBarModeBanner": {
         "description": "Media bar style option: Banner"
     },
