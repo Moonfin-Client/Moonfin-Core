@@ -14,7 +14,8 @@ import UIKit
 /// Every iOS device that reaches the deployment floor has an HDR capable
 /// screen. A Mac may be driving anything, so there HDR and Dolby Vision are
 /// advertised only when the display has the headroom to show them, and an SDR
-/// monitor gets a tone mapped transcode instead.
+/// monitor gets a tone mapped transcode instead. Profile 5 is advertised on any
+/// display, since AVPlayer tone maps it where the chip decodes Dolby Vision.
 enum AppleVideoCapabilities {
     private static var displaySupportsHdr: Bool {
         #if os(macOS)
@@ -66,7 +67,7 @@ enum AppleVideoCapabilities {
             "supportsHevcDolbyVisionEl": hdr,
             "supportsHevcHdr10": hdr,
             "supportsHevcHdr10Plus": hdr,
-            "supportsDvP5": hdr,
+            "supportsDvP5": hdr || VTIsHardwareDecodeSupported(kCMVideoCodecType_DolbyVisionHEVC),
             "supportsDvP7": hdr,
             "supportsDvP8": hdr,
             "knownHevcDoviHdr10PlusBug": false,

@@ -1097,6 +1097,23 @@ void main() {
       expect(hls, isNot(contains('DOVIWithELHDR10Plus')));
     });
 
+    test('profile 5 can be played without HDR, whole or as an HLS copy', () {
+      final profile = DeviceProfileBuilder.build(
+        supportsHevc: true,
+        supportsHevcMain10: true,
+        supportsDvProfile5: true,
+        hevcRequiresFmp4Hls: true,
+      );
+
+      final directPlay = _codecUnsupportedRangeTypes(profile, 'hevc');
+      expect(directPlay, isNot(contains('DOVI')));
+      expect(directPlay, containsAll(<String>['HDR10', 'DOVI_WITH_HDR10']));
+
+      final hls = _hlsHevcRangeTypes(profile);
+      expect(hls, contains('DOVI'));
+      expect(hls, isNot(contains('HDR10')));
+    });
+
     test('the HLS entry skips only profiles 8.4 and 8.2, one value per '
         'condition since the server parses no list there', () {
       final profile = DeviceProfileBuilder.build(
