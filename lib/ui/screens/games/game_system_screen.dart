@@ -476,7 +476,9 @@ class _GameSystemScreenState extends State<GameSystemScreen>
     }
     if (!event.logicalKey.isSelectKey) return KeyEventResult.ignored;
     if (event is KeyDownEvent) {
-      if (!_searchFocus.hasFocus) _searchFocus.requestFocus();
+      if (!_searchFocus.hasFocus) {
+        requestFocusClearingTraversalHistory(_searchFocus);
+      }
       _searchTvFieldKey.currentState?.openKeyboard();
     }
     return KeyEventResult.handled;
@@ -490,8 +492,8 @@ class _GameSystemScreenState extends State<GameSystemScreen>
     // focus lands on the highlighted letter rather than the last one merely
     // arrowed past.
     final alphaFocus = _alphaLetterFocusNodes[_browse.selectedLetter];
-    if (alphaFocus?.context == null) return false;
-    alphaFocus!.requestFocus();
+    if (alphaFocus?.context?.mounted != true) return false;
+    requestFocusClearingTraversalHistory(alphaFocus!);
     return true;
   }
 
@@ -710,7 +712,8 @@ class _GameSystemScreenState extends State<GameSystemScreen>
                 child: GameAlphaPickerBar(
                   selected: _browse.selectedLetter,
                   letterFocusNodes: _alphaLetterFocusNodes,
-                  onNavigateUp: () => _searchFocus.requestFocus(),
+                  onNavigateUp: () =>
+                      requestFocusClearingTraversalHistory(_searchFocus),
                   onChanged: _selectLetter,
                 ),
               ),

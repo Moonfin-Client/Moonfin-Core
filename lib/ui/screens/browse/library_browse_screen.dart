@@ -1151,12 +1151,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   void _focusDockedGrid() {
     final last = lastFocusedGridIndex;
     final remembered = last == null ? null : gridItemFocusNodes[last];
-    final target = remembered?.context != null
+    final target = remembered?.context?.mounted == true
         ? remembered!
         : _vm.items.isNotEmpty
         ? getGridItemFocusNode(0)
         : null;
-    if (target?.context != null) {
+    if (target?.context?.mounted == true) {
       requestFocusClearingTraversalHistory(target!);
     }
   }

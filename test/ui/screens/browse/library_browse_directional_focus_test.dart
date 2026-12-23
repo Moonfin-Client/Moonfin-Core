@@ -387,4 +387,53 @@ void main() {
       expect(targetPolicy.invalidatedWhileFocused, contains('source'));
     },
   );
+
+  testWidgets(
+    'requestFocusClearingTraversalHistory skips invalidation when target cannot take focus',
+    (tester) async {
+      final policy = _SpyTraversalPolicy();
+      final sourceNode = FocusNode(debugLabel: 'source');
+      final disabledNode = FocusNode(
+        debugLabel: 'disabled',
+        canRequestFocus: false,
+      );
+      addTearDown(sourceNode.dispose);
+      addTearDown(disabledNode.dispose);
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: FocusScope(
+            child: FocusTraversalGroup(
+              policy: policy,
+              child: Row(
+                children: [
+                  Focus(
+                    focusNode: sourceNode,
+                    child: const SizedBox(width: 40, height: 40),
+                  ),
+                  Focus(
+                    focusNode: disabledNode,
+                    canRequestFocus: false,
+                    child: const SizedBox(width: 40, height: 40),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      sourceNode.requestFocus();
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus, sourceNode);
+      policy.invalidatedWhileFocused.clear();
+
+      requestFocusClearingTraversalHistory(disabledNode);
+      await tester.pump();
+
+      expect(FocusManager.instance.primaryFocus, sourceNode);
+      expect(policy.invalidatedWhileFocused, isEmpty);
+    },
+  );
 }

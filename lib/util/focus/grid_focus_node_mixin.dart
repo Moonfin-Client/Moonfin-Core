@@ -6,6 +6,7 @@ import '../../ui/widgets/focus/can_claim_initial_focus.dart';
 /// subsequent arrow presses do not snap back to the pre-jump row on Flutter
 /// versions that do not auto-invalidate scope data on manual focus requests.
 void requestFocusClearingTraversalHistory(FocusNode node) {
+  if (!node.canRequestFocus) return;
   final current = FocusManager.instance.primaryFocus;
   final currentScope = current?.nearestScope;
   final currentPolicy = current == null
