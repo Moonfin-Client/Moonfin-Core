@@ -144,8 +144,10 @@ resolve_build_dir() {
 resolve_shared_lib() {
   local soname="$1"
 
-  # A libmpv built by scripts/ci/build-libmpv-linux.sh replaces the distro's.
-  # Once asked for, it has to be there rather than fall back to the older one.
+  # A libmpv built by scripts/ci/build-libmpv-linux.sh or build-media-el9.sh
+  # replaces the distro's. Once asked for, it has to be there rather than fall
+  # back to the older one. The directory can also hold libraries libmpv links,
+  # such as FFmpeg's, which collect_transitive_libs then finds there.
   if [ -n "${MOONFIN_LIBMPV_DIR:-}" ] && [[ "$soname" == libmpv.so* ]]; then
     if [ -f "$MOONFIN_LIBMPV_DIR/$soname" ]; then
       printf '%s\n' "$MOONFIN_LIBMPV_DIR/$soname"
@@ -322,6 +324,10 @@ ensure_mpv_compat_symlinks() {
 collect_transitive_libs() {
   local seed_libs="$1"
   local all_deps=""
+  # Libraries installed next to MOONFIN_LIBMPV_DIR's libmpv carry no RUNPATH,
+  # so ldd only finds them with the directory on the library path.
+  local LD_LIBRARY_PATH="${MOONFIN_LIBMPV_DIR:+$MOONFIN_LIBMPV_DIR${LD_LIBRARY_PATH:+:}}${LD_LIBRARY_PATH:-}"
+  export LD_LIBRARY_PATH
 
   while IFS= read -r seed; do
     [ -z "$seed" ] && continue
@@ -495,7 +501,8 @@ inject_linux_runtime_libs() {
   separate_bundled_libva "$bundle_dir/lib" || return 1
   echo "Bundled $bundled_count runtime libraries for AppImage/Tarball"
 
-  verify_host_dependencies "$bundle_dir"
+  verify_host_dependencies "$bundle_dir" || return 1
+  check_symbol_version_ceilings "$bundle_dir"
 }
 
 # Names every library the finished bundle still expects to find on the machine
@@ -713,7 +720,7 @@ build_appimage() {
   mkdir -p "$appimage_dir"
 
   cp -r "$BUILD_DIR"/* "$appimage_dir/"
-  inject_linux_runtime_libs "$appimage_dir"
+  inject_linux_runtime_libs "$appimage_dir" || return 1
 
   cat > "$appimage_dir/AppRun" << 'EOF'
 #!/bin/bash
@@ -933,32 +940,81 @@ EOF
   install_icons "$tar_dir/share"
 
   cd "$TEMP_DIR/tarball"
+  # Which of the two tarballs to build. The one with bundled libraries is
+  # built on the oldest system it supports, the system-libs one wherever the
+  # distro packages are, so a build job may want just one of them.
+  local variants="${MOONFIN_TARBALLS:-system bundled}"
   # Without the bundled libraries, for distro packages like the AUR's that
   # take every library from the system.
-  tar -czf "$system_tarball_name" "moonfin-${version}"
-  inject_linux_runtime_libs "$tar_dir"
-  tar -czf "$tarball_name" "moonfin-${version}"
-  mv "$tarball_name" "$system_tarball_name" "$REPO_ROOT/"
-  echo "✓ Created: $REPO_ROOT/$tarball_name"
-  echo "✓ Created: $REPO_ROOT/$system_tarball_name"
+  if [[ " $variants " == *" system "* ]]; then
+    tar -czf "$system_tarball_name" "moonfin-${version}"
+    mv "$system_tarball_name" "$REPO_ROOT/"
+    echo "✓ Created: $REPO_ROOT/$system_tarball_name"
+  fi
+  if [[ " $variants " == *" bundled "* ]]; then
+    inject_linux_runtime_libs "$tar_dir" || return 1
+    tar -czf "$tarball_name" "moonfin-${version}"
+    mv "$tarball_name" "$REPO_ROOT/"
+    echo "✓ Created: $REPO_ROOT/$tarball_name"
+  fi
 }
 
-# The newest glibc anything in the installed tree asks for, which is the oldest
-# glibc that can load it, since symbol versions are forward compatible only.
-# Only undefined symbols count, because a library that defines a version lists
-# every version it ever published rather than the one it needs.
-required_glibc_version() {
-  local tree="$1" file
+# For every file in the installed tree, the newest version of a versioned
+# interface (GLIBC, GLIBCXX, OPENSSL, ...) it asks for, as "version<TAB>file".
+# That is the oldest library that can load the file, since symbol versions are
+# forward compatible only. Only undefined symbols count, because a library that
+# defines a version lists every version it ever published rather than the one
+# it needs. GLIBC_ never matches GLIBCXX_, since a digit has to follow.
+required_symbol_versions() {
+  local tree="$1" prefix="$2" file version
 
   command -v readelf >/dev/null 2>&1 || return 0
 
-  for file in "$tree"/* "$tree"/lib/*.so*; do
+  for file in "$tree"/* "$tree"/lib/*.so* "$tree"/lib/*/*.so*; do
     [ -f "$file" ] || continue
     [ -L "$file" ] && continue
-    readelf --dyn-syms -W "$file" 2>/dev/null |
+    version="$(readelf --dyn-syms -W "$file" 2>/dev/null |
       awk '$7 == "UND"' |
-      grep -o 'GLIBC_[0-9][0-9.]*' || true
-  done | sed 's/^GLIBC_//' | sort -uV | tail -n1
+      grep -o "${prefix}_[0-9][0-9.]*" |
+      sed "s/^${prefix}_//" | sort -uV | tail -n1 || true)"
+    [ -n "$version" ] && printf '%s\t%s\n' "$version" "$file"
+  done
+  return 0
+}
+
+# The newest glibc anything in the installed tree asks for.
+required_glibc_version() {
+  required_symbol_versions "$1" GLIBC | cut -f1 | sort -uV | tail -n1
+}
+
+# glibc, libstdc++, libgcc_s and OpenSSL stay with the host, so the bundle
+# runs only where those are at least as new as the newest version anything in
+# it asks for. The job that builds for the oldest system the packages promise
+# to support names that system's versions in MOONFIN_MAX_<PREFIX>, and this
+# fails the build when a file asks for more, naming the files. Versions with
+# no ceiling set are only reported.
+check_symbol_version_ceilings() {
+  local bundle_dir="$1" failed=0 prefix max versions need
+
+  for prefix in GLIBC GLIBCXX CXXABI GCC OPENSSL; do
+    versions="$(required_symbol_versions "$bundle_dir" "$prefix")"
+    need="$(printf '%s\n' "$versions" | cut -f1 | grep -v '^$' | sort -uV | tail -n1 || true)"
+    [ -n "$need" ] || continue
+    max="$(printenv "MOONFIN_MAX_${prefix}" || true)"
+    echo "The bundle needs ${prefix}_${need}${max:+ (at most ${max} allowed)}"
+    [ -n "$max" ] || continue
+    if [ "$(printf '%s\n%s\n' "$need" "$max" | sort -V | tail -n1)" != "$max" ]; then
+      echo "Error: these need a newer ${prefix} than ${max}:" >&2
+      printf '%s\n' "$versions" | while IFS=$'\t' read -r version file; do
+        if [ "$(printf '%s\n%s\n' "$version" "$max" | sort -V | tail -n1)" != "$max" ]; then
+          printf '  %s_%s  %s\n' "$prefix" "$version" "${file#"$bundle_dir"/}" >&2
+        fi
+      done
+      failed=1
+    fi
+  done
+
+  return "$failed"
 }
 
 build_deb() {
@@ -1606,7 +1662,29 @@ main() {
   fi
   rm -rf "$TEMP_DIR"
 
-  case "$formats" in
+  # Several formats, separated by spaces or commas, are built one after the
+  # other from the same Flutter build.
+  if [[ "$formats" == *[\ ,]* ]]; then
+    local format
+    for format in ${formats//,/ }; do
+      build_format "$format"
+    done
+  else
+    build_format "$formats"
+  fi
+
+  rm -rf "$TEMP_DIR"
+
+  echo ""
+  echo "======================================"
+  echo "Build complete!"
+  echo "Artifacts: $REPO_ROOT"
+  ls -lh "$REPO_ROOT"/Moonfin_* 2>/dev/null || echo "(no artifacts built)"
+  echo "======================================"
+}
+
+build_format() {
+  case "$1" in
     all)
       build_tarball || true
       build_appimage || true
@@ -1635,7 +1713,7 @@ main() {
       ;;
     *)
       cat << USAGE
-Usage: $0 [FORMAT]
+Usage: $0 [FORMAT...]
 
 Available formats:
   all          Build all package formats (default)
@@ -1647,22 +1725,14 @@ Available formats:
   flatpak      Create Flatpak package (requires flatpak-builder)
 
 Examples:
-  $0                 # Build all formats
-  $0 tarball         # Build only tarball
-  $0 appimage        # Build only AppImage
+  $0                     # Build all formats
+  $0 tarball             # Build only tarball
+  $0 appimage            # Build only AppImage
+  $0 "tarball appimage"  # Build tarball and AppImage from one Flutter build
 USAGE
       exit 1
       ;;
   esac
-
-  rm -rf "$TEMP_DIR"
-
-  echo ""
-  echo "======================================"
-  echo "Build complete!"
-  echo "Artifacts: $REPO_ROOT"
-  ls -lh "$REPO_ROOT"/Moonfin_* 2>/dev/null || echo "(no artifacts built)"
-  echo "======================================"
 }
 
 main "$@"
