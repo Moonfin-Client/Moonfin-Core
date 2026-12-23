@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/data/models/aggregated_library.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
@@ -53,8 +52,6 @@ import '../../../support/focus_crawler.dart';
 import '../../widgets/bottom_nav/bottom_nav_fakes.dart';
 
 class _MockClient extends Mock implements MediaServerClient {}
-
-class _MockClientFactory extends Mock implements MediaServerClientFactory {}
 
 class _MockPluginSync extends Mock implements PluginSyncService {}
 
@@ -128,17 +125,31 @@ enum _Layout { tv, desktop, phone }
 late UserPreferences _prefs;
 late _MockClient _client;
 
+_MockClient _clientAt(String baseUrl) {
+  final client = _MockClient();
+  when(() => client.baseUrl).thenReturn(baseUrl);
+  when(() => client.userId).thenReturn('user-1');
+  when(() => client.serverType).thenReturn(ServerType.jellyfin);
+  when(() => client.itemsApi).thenReturn(_MoviesItemsApi());
+  when(() => client.imageApi).thenReturn(_MockImageApi());
+  return client;
+}
+
 Future<void> _register() async {
   _prefs = (await setUpBottomNav()).prefs;
   await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
-  _client = _MockClient();
-  when(() => _client.baseUrl).thenReturn('http://server');
-  when(() => _client.userId).thenReturn('user-1');
-  when(() => _client.serverType).thenReturn(ServerType.jellyfin);
-  when(() => _client.itemsApi).thenReturn(_MoviesItemsApi());
-  when(() => _client.imageApi).thenReturn(_MockImageApi());
-  final factory = _MockClientFactory();
-  when(() => factory.clientForServerOrActive(any())).thenReturn(_client);
+  _client = _clientAt('http://server');
+  final factory =
+      MediaServerClientFactory(
+          deviceInfo: const DeviceInfo(
+            id: 'device-1',
+            name: 'Test',
+            appName: 'Moonfin',
+            appVersion: '0.0.0',
+          ),
+        )
+        ..putClient('server', _client)
+        ..putClient('other', _clientAt('http://other'));
   final plugin = _MockPluginSync();
   when(() => plugin.seerrAvailable).thenReturn(false);
   when(() => plugin.seerrEntryAvailable).thenReturn(false);
@@ -450,20 +461,15 @@ const _filmsLib = AggregatedLibrary(
 );
 
 class _NavLibraries extends ChangeNotifier implements UserViewsRepository {
+  _NavLibraries([this.libraries = const [_moviesLib, _showsLib, _filmsLib]]);
+
+  final List<AggregatedLibrary> libraries;
+
   @override
-  Future<List<AggregatedLibrary>> getUserViews() async =>
-      const [_moviesLib, _showsLib, _filmsLib];
+  Future<List<AggregatedLibrary>> getUserViews() async => libraries;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _ActiveServer extends Fake implements SessionRepository {
-  @override
-  String? get activeServerId => 'server';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 class _NoGameLibraries extends Fake implements GameLibraryRegistry {
@@ -489,12 +495,13 @@ Future<GoRouter> _pumpApp(
   String location, {
   bool keep = true,
   NavbarPosition position = NavbarPosition.top,
+  List<AggregatedLibrary> libraries = const [_moviesLib, _showsLib, _filmsLib],
 }) async {
   await _prefs.set(UserPreferences.keepNavbarInLibraries, keep);
   await _prefs.set(UserPreferences.navbarPosition, position);
   GetIt.instance
     ..unregister<UserViewsRepository>()
-    ..registerSingleton<UserViewsRepository>(_NavLibraries());
+    ..registerSingleton<UserViewsRepository>(_NavLibraries(libraries));
   _useLayout(tester, layout);
   final library = _appRoute(Destinations.libraryBrowse);
   final router = GoRouter(
@@ -1637,25 +1644,57 @@ void main() {
       expect(marked(_moviesLib), isFalse);
     });
 
-    testWidgets('a library opened without its server is the open one on the '
-        'active server', (tester) async {
-      GetIt.instance.registerSingleton<SessionRepository>(_ActiveServer());
-      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
-      // As a deep link opens it.
-      await _pumpApp(tester, _Layout.tv, Destinations.library('lib-1'));
-      await _selectInNavbar(
-        tester,
-        const ObjectKey(_moviesLib),
-        LogicalKeyboardKey.arrowRight,
-      );
-      expect(_libraryPages, 1);
-      await _selectInNavbar(
-        tester,
-        const ObjectKey(_filmsLib),
-        LogicalKeyboardKey.arrowRight,
-      );
-      expect(_libraryPages, 2);
-    });
+    // Home's My Media names the server by its address and a deep link names
+    // none. The navbar has the server's id, or on Plex nothing at all.
+    for (final (from, opened) in [
+      ('My Media', 'http://server'),
+      ('a deep link', null),
+    ]) {
+      for (final navbarServer in ['server', '']) {
+        testWidgets('a library opened from $from is the open one in a navbar '
+            'that has ${navbarServer.isEmpty ? 'no server' : 'its id'}', (
+          tester,
+        ) async {
+          final movies = AggregatedLibrary(
+            id: _moviesLib.id,
+            name: _moviesLib.name,
+            collectionType: _moviesLib.collectionType,
+            serverId: navbarServer,
+          );
+          await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+          await _pumpApp(
+            tester,
+            _Layout.tv,
+            Destinations.library('lib-1', serverId: opened),
+            libraries: [movies, _filmsLib],
+          );
+          bool marked(AggregatedLibrary lib) => tester
+              .widget<ExpandableIconButton>(
+                find.descendant(
+                  of: find.byKey(ObjectKey(lib)),
+                  matching: find.byType(ExpandableIconButton),
+                  matchRoot: true,
+                ),
+              )
+              .selected;
+          expect(marked(movies), isTrue);
+          expect(marked(_filmsLib), isFalse);
+
+          await _selectInNavbar(
+            tester,
+            ObjectKey(movies),
+            LogicalKeyboardKey.arrowRight,
+          );
+          expect(_libraryPages, 1);
+          await _selectInNavbar(
+            tester,
+            const ObjectKey(_filmsLib),
+            LogicalKeyboardKey.arrowRight,
+          );
+          expect(_libraryPages, 2);
+        });
+      }
+    }
 
     testWidgets('a filtered library is another page than the library', (
       tester,

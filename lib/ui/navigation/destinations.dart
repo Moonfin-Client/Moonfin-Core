@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import '../../auth/repositories/session_repository.dart';
+import '../../data/services/media_server_client_factory.dart';
 import '../../util/platform_detection.dart';
 import '../widgets/navigation_layout.dart';
 
@@ -43,17 +43,19 @@ extension NavigationX on BuildContext {
     }
     final there = Uri.parse(route);
     return here.path == there.path &&
-        mapEquals(_onServer(here), _onServer(there));
+        mapEquals(
+          {...here.queryParameters, 'serverId': _serverOf(here)},
+          {...there.queryParameters, 'serverId': _serverOf(there)},
+        );
   }
 
   /// Whether a library page that keeps the navbar is on the server
-  /// [serverId], which a page that names none counts as. Any other page does
-  /// too, so its navbar marks libraries by their id alone.
+  /// [serverId]. Any other page counts as on it, so its navbar marks
+  /// libraries by their id alone.
   bool isOnServer(String serverId) {
     if (!NavigationLayout.isKeptByLibrary(this)) return true;
     try {
-      final here = GoRouterState.of(this).uri.queryParameters['serverId'];
-      return here == null || here.isEmpty || here == serverId;
+      return _serverOf(GoRouterState.of(this).uri) == _serverIdOf(serverId);
     } catch (_) {
       return true;
     }
@@ -65,16 +67,13 @@ extension NavigationX on BuildContext {
       NavigationLayout.isKeptByLibrary(this) && isOnRoute(route);
 }
 
-/// [uri]'s query, where a page that names no server is on the active one.
-Map<String, String> _onServer(Uri uri) {
-  final getIt = GetIt.instance;
-  final active = getIt.isRegistered<SessionRepository>()
-      ? getIt<SessionRepository>().activeServerId
-      : null;
-  return {
-    if (active != null && active.isNotEmpty) 'serverId': active,
-    ...uri.queryParameters,
-  };
+String _serverOf(Uri uri) => _serverIdOf(uri.queryParameters['serverId']);
+
+/// The id of the server a page given [serverId] loads from. Home names a
+/// server by its address, and the navbar by its id or, on Plex, not at all.
+String _serverIdOf(String? serverId) {
+  final factory = GetIt.instance<MediaServerClientFactory>();
+  return factory.serverIdOf(factory.clientForServerOrActive(serverId));
 }
 
 class Destinations {
