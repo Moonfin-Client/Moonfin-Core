@@ -2,6 +2,27 @@ import 'package:flutter/widgets.dart';
 
 import '../../ui/widgets/focus/can_claim_initial_focus.dart';
 
+/// Clears cached directional traversal history before moving focus directly so
+/// subsequent arrow presses do not snap back to the pre-jump row on Flutter
+/// versions that do not auto-invalidate scope data on manual focus requests.
+void requestFocusClearingTraversalHistory(FocusNode node) {
+  final current = FocusManager.instance.primaryFocus;
+  final currentScope = current?.nearestScope;
+  final currentPolicy = current == null
+      ? null
+      : FocusTraversalGroup.maybeOfNode(current);
+  if (currentScope != null) {
+    currentPolicy?.invalidateScopeData(currentScope);
+  }
+  final targetScope = node.nearestScope;
+  final targetPolicy = FocusTraversalGroup.maybeOfNode(node);
+  if (targetScope != null &&
+      (targetScope != currentScope || targetPolicy != currentPolicy)) {
+    targetPolicy?.invalidateScopeData(targetScope);
+  }
+  node.requestFocus();
+}
+
 mixin GridFocusNodeMixin<T extends StatefulWidget> on State<T> {
   final Map<int, FocusNode> gridItemFocusNodes = {};
   final Map<int, VoidCallback> _gridItemListeners = {};
@@ -68,7 +89,7 @@ mixin GridFocusNodeMixin<T extends StatefulWidget> on State<T> {
       return;
     }
     if (node != null && node.canRequestFocus) {
-      node.requestFocus();
+      requestFocusClearingTraversalHistory(node);
     }
     lastFocusedGridContentVersion = gridContentVersion;
   }

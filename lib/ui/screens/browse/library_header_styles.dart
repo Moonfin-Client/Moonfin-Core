@@ -5,6 +5,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/platform_detection.dart';
 import '../../mixins/focus_state_mixin.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
@@ -128,7 +129,7 @@ class ModernLibraryHeader extends StatelessWidget {
     if (model.allLetterFocusNode.context?.mounted != true) {
       return KeyEventResult.ignored;
     }
-    model.allLetterFocusNode.requestFocus();
+    requestFocusClearingTraversalHistory(model.allLetterFocusNode);
     return KeyEventResult.handled;
   }
 

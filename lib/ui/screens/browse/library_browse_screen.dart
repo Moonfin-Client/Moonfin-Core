@@ -249,7 +249,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         !_gridAreaFocusNode.hasFocus) {
       return false;
     }
-    _allLetterFocusNode.requestFocus();
+    requestFocusClearingTraversalHistory(_allLetterFocusNode);
     return true;
   }
 
@@ -538,7 +538,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         // tile.
         await Future.delayed(const Duration(milliseconds: 150));
         if (!stillCurrent()) return;
-        getGridItemFocusNode(targetIndex).requestFocus();
+        requestFocusClearingTraversalHistory(getGridItemFocusNode(targetIndex));
       }
     } finally {
       // A superseded jump leaves the flag for the jump that replaced it.
@@ -563,11 +563,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     switch (_prefs.get(UserPreferences.libraryStyle)) {
       case LibraryStyle.modern:
         if (key.isLeftKey) {
-          _homeButtonFocusNode.requestFocus();
+          requestFocusClearingTraversalHistory(_homeButtonFocusNode);
           return KeyEventResult.handled;
         }
         if (key.isRightKey) {
-          _sortFocusNode.requestFocus();
+          requestFocusClearingTraversalHistory(_sortFocusNode);
           return KeyEventResult.handled;
         }
         return key.isUpKey ? KeyEventResult.handled : KeyEventResult.ignored;
@@ -582,7 +582,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       return KeyEventResult.handled;
     }
     if (event.logicalKey.isDownKey) {
-      _homeButtonFocusNode.requestFocus();
+      requestFocusClearingTraversalHistory(_homeButtonFocusNode);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -1141,9 +1141,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// panel control used last, or Home before any was.
   void _focusDockedPanel() {
     if (_dockedPanelScope.focusedChild != null) {
-      _dockedPanelScope.requestFocus();
+      requestFocusClearingTraversalHistory(_dockedPanelScope);
     } else {
-      _homeButtonFocusNode.requestFocus();
+      requestFocusClearingTraversalHistory(_homeButtonFocusNode);
     }
   }
 
@@ -1156,7 +1156,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         : _vm.items.isNotEmpty
         ? getGridItemFocusNode(0)
         : null;
-    if (target?.context != null) target!.requestFocus();
+    if (target?.context != null) {
+      requestFocusClearingTraversalHistory(target!);
+    }
   }
 
   Widget _buildGridArea(BuildContext context) {
@@ -1676,7 +1678,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         final cards = groupEntries[target.section].value;
                         final node = indexInItems[cards[target.index].id];
                         if (node == null) return null;
-                        return () => getGridItemFocusNode(node).requestFocus();
+                        return () => requestFocusClearingTraversalHistory(
+                          getGridItemFocusNode(node),
+                        );
                       }
 
                       final upCell = cell(down: false);
@@ -1769,9 +1773,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                   VoidCallback? focusCard(int position) =>
                       position < 0 || position >= itemsToDisplay.length
                       ? null
-                      : () => getGridItemFocusNode(
-                          indexInItems[itemsToDisplay[position].id] ?? position,
-                        ).requestFocus();
+                      : () => requestFocusClearingTraversalHistory(
+                          getGridItemFocusNode(
+                            indexInItems[itemsToDisplay[position].id] ??
+                                position,
+                          ),
+                        );
                   return StaggeredBuild(
                     stagger: _gridShown,
                     builder: (_) => _buildGridCard(
@@ -1834,9 +1841,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (_usesDockedPanel) {
       _focusDockedPanel();
     } else if (_alphabetBarShown) {
-      _allLetterFocusNode.requestFocus();
+      requestFocusClearingTraversalHistory(_allLetterFocusNode);
     } else {
-      _homeButtonFocusNode.requestFocus();
+      requestFocusClearingTraversalHistory(_homeButtonFocusNode);
     }
   }
 
@@ -2460,7 +2467,11 @@ class _LibraryHeader extends StatelessWidget {
     );
   }
 
-  void _focusSearch() => searchFocusNode?.requestFocus();
+  void _focusSearch() {
+    if (searchFocusNode case final node?) {
+      requestFocusClearingTraversalHistory(node);
+    }
+  }
 
   Widget _buildTitleAndSearch(
     BuildContext context, {

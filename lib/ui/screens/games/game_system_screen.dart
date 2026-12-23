@@ -229,7 +229,7 @@ class _GameSystemScreenState extends State<GameSystemScreen>
           if (node.hasFocus) {
             _scrollFocusedCardIntoView(node, topMargin: _lastGridTopPadding);
           } else {
-            node.requestFocus();
+            requestFocusClearingTraversalHistory(node);
           }
         });
       });
@@ -848,7 +848,9 @@ class _GameSystemScreenState extends State<GameSystemScreen>
     // built and the card's own focus scroll sees where it really is.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      getGridItemFocusNode(target, prefix: 'game_grid').requestFocus();
+      requestFocusClearingTraversalHistory(
+        getGridItemFocusNode(target, prefix: 'game_grid'),
+      );
     });
   }
 
