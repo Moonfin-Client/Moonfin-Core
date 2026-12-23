@@ -16,9 +16,11 @@ class PlexItemsApi implements ItemsApi {
   /// again.
   (String, List<Map<String, dynamic>>)? _lastFolder;
 
-  /// The collections the last grouped library listed, so its later pages
-  /// leave out the same titles without asking again.
-  (String, List<String>)? _lastCollections;
+  /// The collections each grouped list started with, by its library and
+  /// fields, so its later pages leave out the same titles without asking
+  /// again. A merged library is read for its grid and for its copies at once,
+  /// and only the fields tell those two lists apart.
+  final _groupedBy = <(String, String?), Future<List<String>>>{};
 
   PlexItemsApi(this._dio, {bool Function()? mayDeleteMedia})
     : _mayDeleteMedia = mayDeleteMedia ?? (() => false);
@@ -311,7 +313,7 @@ class PlexItemsApi implements ItemsApi {
         ].every((list) => list == null || list.isEmpty) &&
         [isFavorite, isHd, is4K].every((value) => value == null);
     final grouped = groups
-        ? await _listedCollections(sectionKey, startIndex)
+        ? await _collectionsFor((sectionKey, fields), startIndex)
         : null;
     // Each repeated genre param must match, while commas match any one.
     final genreFilters = [
@@ -422,20 +424,24 @@ class PlexItemsApi implements ItemsApi {
     return entries;
   }
 
+  /// The collections a grouped list hides the titles of. They hold until the
+  /// list starts over, so its pages agree. The lookup is kept from the moment
+  /// it's asked, so one that was started earlier can't replace it by
+  /// answering later.
+  Future<List<String>> _collectionsFor(
+    (String, String?) list,
+    int? startIndex,
+  ) {
+    final started = (startIndex ?? 0) > 0 ? _groupedBy[list] : null;
+    return started ?? (_groupedBy[list] = _listedCollections(list.$1));
+  }
+
   /// The tag ids of the collections a library lists, which is what its titles
   /// carry, not the collections' own ratingKeys. Smart collections tag
   /// nothing, so they're left out. Empty keeps every title, also when Plex
   /// can't list them or a request can't name them all, since showing
-  /// everything beats an empty library. The answer holds until the list
-  /// starts over, so its pages agree.
-  Future<List<String>> _listedCollections(
-    String section,
-    int? startIndex,
-  ) async {
-    if (_lastCollections case (final listed, final ids)
-        when (startIndex ?? 0) > 0 && listed == section) {
-      return ids;
-    }
+  /// everything beats an empty library.
+  Future<List<String>> _listedCollections(String section) async {
     var ids = const <String>[];
     try {
       final container = await plexContainer(
@@ -449,9 +455,7 @@ class PlexItemsApi implements ItemsApi {
             '${c['index']}',
       ];
     } catch (_) {}
-    if (ids.length > _maxGroupedCollections) ids = const [];
-    _lastCollections = (section, ids);
-    return ids;
+    return ids.length > _maxGroupedCollections ? const [] : ids;
   }
 
   static const _smart = {true, 1, '1'};

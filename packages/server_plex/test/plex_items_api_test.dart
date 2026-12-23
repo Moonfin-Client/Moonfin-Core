@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart'
     show ImageType, MetadataRefreshMode, UserConfiguration, UserPolicy;
@@ -93,18 +95,22 @@ void main() {
       },
     ];
 
-    // Plex answers the collection lookup with [listed], or fails it when
-    // null, and anything else with a page of the library.
+    // Plex answers the collection lookup with [listed], or with what [lookup]
+    // gives for the nth one, or fails it when that's null, and anything else
+    // with a page of the library.
     (Dio, List<RequestOptions>) groupingDio(
-      List<Map<String, dynamic>>? listed,
-    ) {
+      List<Map<String, dynamic>>? listed, {
+      Future<List<Map<String, dynamic>>?> Function(int n)? lookup,
+    }) {
       final requests = <RequestOptions>[];
+      var asked = 0;
       final dio = Dio()
         ..interceptors.add(
-          _FakeServer((options, handler) {
+          _FakeServer((options, handler) async {
             requests.add(options);
             if (options.queryParameters['type'] == 18) {
-              if (listed == null) {
+              final answer = lookup == null ? listed : await lookup(asked++);
+              if (answer == null) {
                 handler.reject(
                   DioException(
                     requestOptions: options,
@@ -119,7 +125,7 @@ void main() {
                   Response(
                     requestOptions: options,
                     data: {
-                      'MediaContainer': {'Metadata': listed},
+                      'MediaContainer': {'Metadata': answer},
                     },
                   ),
                 );
@@ -161,10 +167,12 @@ void main() {
       List<String>? studios,
       String? searchTerm,
       bool? isFavorite,
+      String? fields,
     }) => api.getItems(
       parentId: parentId,
       includeItemTypes: types,
       collapseBoxSetItems: collapse,
+      fields: fields,
       sortBy: 'SortName',
       recursive: true,
       startIndex: startIndex,
@@ -288,6 +296,59 @@ void main() {
       await browse(api, parentId: 'section-2', startIndex: 48);
       expect(lookups(requests), 3);
       expect(requests.last.path, '/library/sections/2/all');
+    });
+
+    test('libraries read in turn each keep their own collections', () async {
+      final (dio, requests) = groupingDio(
+        null,
+        lookup: (n) async => [collections[n]],
+      );
+      final api = PlexItemsApi(dio);
+
+      await browse(api);
+      await browse(api, parentId: 'section-2');
+      await browse(api, startIndex: 48);
+      expect(requests.last.queryParameters['collection!'], '501');
+      await browse(api, parentId: 'section-2', startIndex: 48);
+      expect(requests.last.queryParameters['collection!'], '502');
+      expect(lookups(requests), 2);
+    });
+
+    test('two lists of one library each keep the answer they got', () async {
+      final (dio, requests) = groupingDio(
+        null,
+        lookup: (n) async => n == 0 ? null : collections,
+      );
+      final api = PlexItemsApi(dio);
+
+      await Future.wait([
+        browse(api, fields: 'Overview'),
+        browse(api, fields: 'ProviderIds'),
+      ]);
+
+      // The first list's lookup failed, so all its pages keep every title.
+      await browse(api, fields: 'Overview', startIndex: 48);
+      expect(hidesAny(requests.last), isFalse);
+      await browse(api, fields: 'ProviderIds', startIndex: 48);
+      expect(requests.last.queryParameters['collection!'], '501,502');
+      expect(lookups(requests), 2);
+    });
+
+    test('a lookup that answers late leaves the newer one in place', () async {
+      final late = Completer<List<Map<String, dynamic>>>();
+      final (dio, requests) = groupingDio(
+        null,
+        lookup: (n) async => n == 0 ? late.future : [collections[1]],
+      );
+      final api = PlexItemsApi(dio);
+
+      final before = browse(api);
+      await browse(api);
+      late.complete([collections[0]]);
+      await before;
+
+      await browse(api, startIndex: 48);
+      expect(requests.last.queryParameters['collection!'], '502');
     });
 
     test('a failed lookup keeps every title on every page', () async {
