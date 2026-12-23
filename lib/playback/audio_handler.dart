@@ -816,14 +816,14 @@ class MoonfinAudioHandler extends BaseAudioHandler
     final meta = _manager.currentOfflineMetadata;
     final rawId = meta?['Id']?.toString().trim();
     final id = (rawId != null && rawId.isNotEmpty) ? rawId : url;
-    final rawName = (meta?['Name'] as String?)?.trim();
+    final rawName = meta?['Name']?.toString().trim();
     final title = (rawName != null && rawName.isNotEmpty)
         ? rawName
         : 'Downloaded Media';
     final type = meta?['Type']?.toString();
     final String? artistName;
     if (type == 'Episode') {
-      final series = (meta?['SeriesName'] as String?)?.trim();
+      final series = meta?['SeriesName']?.toString().trim();
       artistName = (series != null && series.isNotEmpty) ? series : 'TV Show';
     } else if (type == 'Movie') {
       artistName = 'Movie';
@@ -836,7 +836,7 @@ class MoonfinAudioHandler extends BaseAudioHandler
       if (artists != null && artists.isNotEmpty) {
         artistName = artists.join(', ');
       } else {
-        final albumArtist = (meta?['AlbumArtist'] as String?)?.trim();
+        final albumArtist = meta?['AlbumArtist']?.toString().trim();
         artistName = (albumArtist != null && albumArtist.isNotEmpty)
             ? albumArtist
             : null;
@@ -848,16 +848,17 @@ class MoonfinAudioHandler extends BaseAudioHandler
         : (_manager.state.duration > Duration.zero
             ? _manager.state.duration
             : null);
-    final localPoster = (meta?['_localPosterPath'] as String?)?.trim();
+    final localPoster = meta?['_localPosterPath']?.toString().trim();
     final Uri? artUri;
     if (localPoster != null && localPoster.isNotEmpty) {
-      artUri = localPoster.startsWith('file://')
-          ? Uri.tryParse(localPoster)
+      final parsed = Uri.tryParse(localPoster);
+      artUri = (parsed != null && parsed.hasScheme)
+          ? parsed
           : Uri.file(localPoster);
     } else {
       artUri = null;
     }
-    final album = (meta?['Album'] as String?)?.trim();
+    final album = meta?['Album']?.toString().trim();
     return MediaItem(
       id: id,
       title: title,
