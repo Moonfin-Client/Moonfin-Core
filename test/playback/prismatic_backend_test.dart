@@ -863,6 +863,50 @@ void main() {
       expect(api.subtitleClearance, 0);
     });
 
+    test('text on a wide picture is as large as on a 16:9 one', () async {
+      final backend = await makeBackend(controller, cropsBars: false);
+      addTearDown(backend.dispose);
+      await backend.configureSubtitleStyle(fontSize: 24);
+      await backend.play({
+        'url': '/media/pulse.mp4',
+        'videoWidth': 1920,
+        'videoHeight': 810,
+        'secondarySubtitleFontSize': 12,
+      });
+      expect(api.subtitleStyle?.size, closeTo(55 * 4 / 3, 1e-6));
+      expect(api.secondSubtitleStyle?.size, closeTo(27.5 * 4 / 3, 1e-6));
+
+      // Zoomed, or in a window of its own shape, it fills the height.
+      backend.underFit = BoxFit.cover;
+      expect(api.subtitleStyle?.size, 55);
+      backend.underFit = BoxFit.contain;
+      expect(api.subtitleStyle?.size, closeTo(55 * 4 / 3, 1e-6));
+      await backend.setSubtitleClearance(0, aspectRatio: 1920 / 810);
+      expect(api.subtitleStyle?.size, 55);
+
+      await backend.setSubtitleClearance(0, aspectRatio: 16 / 9);
+      await backend.play({'url': '/media/pulse.mp4'});
+      expect(api.subtitleStyle?.size, 55);
+      expect(api.secondSubtitleStyle?.size, 55);
+    });
+
+    test('on Android a zoom only enlarges text in software', () async {
+      const wide = LetterboxCropRect(w: 1920, h: 810, x: 0, y: 135);
+      final (backend, view) = await surfaceBackend();
+      view.onReady(() async => (window: 7, decoder: 8));
+      await backend.configureSubtitleStyle(fontSize: 24);
+      backend.underFit = BoxFit.cover;
+      await backend.play({'url': '/media/pulse.mp4'});
+      await backend.setLetterboxCrop(wide);
+      expect(api.subtitleStyle?.size, 55);
+
+      api.hardwareDecodes = true;
+      api.queue(EngineEventKind.firstPresented);
+      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(api.subtitleStyle?.size, closeTo(55 * 4 / 3, 1e-6));
+    });
+
     test('a surface that fails to open falls back to the texture', () async {
       final backend = await makeBackend(controller);
       addTearDown(backend.dispose);

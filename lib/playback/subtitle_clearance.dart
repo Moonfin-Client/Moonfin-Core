@@ -19,3 +19,14 @@ double pictureSubtitleClearance(
   };
   return ((share - (1 - height) / 2) / height).clamp(0.0, 1.0);
 }
+
+/// How much to enlarge text subtitles for a player that sizes them by the
+/// frame alone, so a scope title gets text as large as a 16:9 title does on the
+/// same screen.
+double textSubtitleFrameScale({
+  required double frameAspect,
+  required double screenAspect,
+}) {
+  final reference = math.max(16 / 9, screenAspect);
+  return math.max(1.0, frameAspect / reference);
+}

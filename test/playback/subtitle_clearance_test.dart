@@ -41,4 +41,25 @@ void main() {
     expect(picture(0, picture: 64 / 27), 0);
     expect(picture(0.25, picture: 4 / 3, fit: BoxFit.fill), 0.25);
   });
+
+  group('text size', () {
+    double scale(double frame, double screen) =>
+        textSubtitleFrameScale(frameAspect: frame, screenAspect: screen);
+
+    test('a 16:9 or narrower frame keeps the chosen size', () {
+      expect(scale(16 / 9, 16 / 9), 1);
+      expect(scale(4 / 3, 16 / 9), 1);
+      expect(scale(16 / 9, 16 / 10), 1);
+    });
+
+    test('a scope frame grows back to the size a 16:9 title gets', () {
+      expect(scale(2.35, 16 / 9), closeTo(2.35 / (16 / 9), 1e-9));
+      expect(scale(2.35, 16 / 10), closeTo(2.35 / (16 / 9), 1e-9));
+    });
+
+    test('a screen wider than 16:9 only makes up what the frame overhangs', () {
+      expect(scale(2.35, 20 / 9), closeTo(2.35 / (20 / 9), 1e-9));
+      expect(scale(2.0, 21 / 9), 1);
+    });
+  });
 }

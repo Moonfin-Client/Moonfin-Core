@@ -120,9 +120,10 @@ class PrismaticBackend
   /// keeps it.
   bool _streamEndless = false;
 
-  /// The style last asked for. Every stream opens a new engine session, which
-  /// starts on the engine's own.
-  SubtitleStyle? _subtitleStyle;
+  /// The style last asked for, with its text enlarged by `textScale`. Every
+  /// stream opens a new engine session, which starts on the engine's own.
+  SubtitleStyle Function(double textScale)? _subtitleStyle;
+  double _textScale = 1;
   int _styleRequest = 0;
   double _secondDelay = 0;
   double _audioDelaySeconds = 0;
@@ -194,7 +195,7 @@ class PrismaticBackend
     if (fit == _underFit) return;
     _underFit = fit;
     unawaited(_placeUnder());
-    _writeSubtitleClearance();
+    _fitSubtitles();
   }
 
   Future<void> _placeUnder() async {
@@ -534,7 +535,7 @@ class PrismaticBackend
     if (PlatformDetection.isAppleTV) engine.setAtmosSpeakers(_atmosSpeakers);
     engine.setPassthrough(_passthrough);
     _writeSubtitleStyles(engine);
-    _writeSubtitleClearance();
+    _fitSubtitles();
     await setSecondarySubtitle(
       embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
       url: payload['secondarySubtitleUrl'] as String?,
@@ -717,7 +718,7 @@ class PrismaticBackend
       case EngineEventKind.firstPresented:
         _firstPresented = true;
         // Only now is it known which decoder plays the video.
-        _writeSubtitleClearance();
+        _fitSubtitles();
         texture.value = _nextTexture;
         // The view stays opaque until the surface under it has a picture.
         // The runner's window clears the app's own when it's claimed.
@@ -1079,12 +1080,13 @@ class PrismaticBackend
 
   /// The second track looks like the first apart from its own size and
   /// color, and its margin is the gap it keeps from the first.
-  SubtitleStyle _secondSubtitleStyle() {
-    final first = _subtitleStyle ?? const SubtitleStyle();
+  SubtitleStyle _secondSubtitleStyle(SubtitleStyle first) {
     final size = _secondFontSize;
     return SubtitleStyle(
       font: first.font,
-      size: size == null ? first.size : subtitleCanvasFontSize(size),
+      size: size == null
+          ? first.size
+          : subtitleCanvasFontSize(size) * _textScale,
       bold: first.bold,
       color: _secondColor ?? first.color,
       outlineColor: first.outlineColor,
@@ -1098,9 +1100,12 @@ class PrismaticBackend
   }
 
   void _writeSubtitleStyles(PrismaticController engine) {
-    final style = _subtitleStyle;
+    final style = _subtitleStyle?.call(_textScale);
     if (style != null) engine.setSubtitleStyle(style);
-    engine.setSubtitleStyle(_secondSubtitleStyle(), second: true);
+    engine.setSubtitleStyle(
+      _secondSubtitleStyle(style ?? const SubtitleStyle()),
+      second: true,
+    );
   }
 
   /// How much of the player its controls cover, kept because every new video
@@ -1116,24 +1121,34 @@ class PrismaticBackend
     double aspectRatio = 16 / 9,
   }) async {
     _clearance = (share: share, aspectRatio: aspectRatio);
-    _writeSubtitleClearance();
+    _fitSubtitles();
   }
 
-  void _writeSubtitleClearance() {
+  /// Places and sizes the subtitles for the picture as it's shown now.
+  void _fitSubtitles() {
     final engine = _controller;
     if (engine == null || !engine.isOpen) return;
     // Android's own decoder draws on a surface to itself. The subtitles are on
     // another one, and a zoom doesn't cut anything off that.
-    final uncut =
-        _clearance.share == 0 && _inSurfaceView && engine.hardwareDecoding;
+    final apart = _inSurfaceView && engine.hardwareDecoding;
     engine.setSubtitleClearance(
       pictureSubtitleClearance(
         _clearance.share,
         playerAspectRatio: _clearance.aspectRatio,
         pictureAspectRatio: _pictureSize.aspectRatio,
-        fit: uncut ? BoxFit.contain : _underFit,
+        fit: apart && _clearance.share == 0 ? BoxFit.contain : _underFit,
       ),
     );
+    // A zoomed or stretched picture enlarges its text by itself.
+    final textScale = apart || _underFit == BoxFit.contain
+        ? textSubtitleFrameScale(
+            frameAspect: _pictureSize.aspectRatio,
+            screenAspect: _clearance.aspectRatio,
+          )
+        : 1.0;
+    if (textScale == _textScale) return;
+    _textScale = textScale;
+    _writeSubtitleStyles(engine);
   }
 
   @override
@@ -1272,7 +1287,8 @@ class PrismaticBackend
     final files = await SubtitleFonts.instance.files(family);
     // A later call that finished first keeps its style.
     if (request != _styleRequest) return;
-    _subtitleStyle = engineSubtitleStyle(
+    _subtitleStyle = (textScale) => engineSubtitleStyle(
+      textScale: textScale,
       textColor: textColor,
       backgroundColor: backgroundColor,
       strokeColor: strokeColor,
@@ -1301,6 +1317,7 @@ class PrismaticBackend
     int? backgroundColor,
     int? strokeColor,
     required double fontSize,
+    double textScale = 1,
     int? fontWeight,
     double? verticalOffset,
     double strokeScale = 1,
@@ -1319,7 +1336,7 @@ class PrismaticBackend
     return SubtitleStyle(
       font: font,
       fontsDir: fontsDir,
-      size: size,
+      size: size * textScale,
       bold: (fontWeight ?? 0) >= 700,
       color: textColor ?? base.color,
       outlineColor: strokeColor ?? base.outlineColor,
@@ -1478,7 +1495,7 @@ class PrismaticBackend
     if (texture.value != null) texture.value = _nextTexture;
     final engine = _controller;
     if (engine != null && engine.isOpen) _writeCrop(engine);
-    _writeSubtitleClearance();
+    _fitSubtitles();
   }
 
   /// The crop the open video has.

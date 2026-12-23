@@ -30,6 +30,7 @@ import 'mpv_frame_sampler.dart';
 import 'pending_subtitle_choice.dart';
 import 'secondary_subtitle_position.dart';
 import 'server_transcode_capabilities.dart';
+import 'subtitle_clearance.dart';
 import 'subtitle_fonts.dart';
 
 class _ParsedMpvConfCacheEntry {
@@ -4197,20 +4198,6 @@ class MediaKitPlayerBackend extends PlayerBackend
           ? 16 / 9
           : screen.width / screen.height,
     );
-  }
-
-  /// How much to enlarge text subtitles on a frame wider than the screen.
-  ///
-  /// mpv sizes text subtitles against the frame it draws into, and the
-  /// texture is the video alone, so a scope title gets smaller text than a
-  /// 16:9 one. This brings it back to the size a 16:9 title gets on the same
-  /// screen, and leaves frames no wider than that alone.
-  static double textSubtitleFrameScale({
-    required double frameAspect,
-    required double screenAspect,
-  }) {
-    final reference = screenAspect > 16 / 9 ? screenAspect : 16 / 9;
-    return frameAspect > reference ? frameAspect / reference : 1;
   }
 
   @override
