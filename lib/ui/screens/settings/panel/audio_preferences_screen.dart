@@ -54,7 +54,8 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
       PlatformDetection.isWindows ||
       PlatformDetection.isLinux;
 
-  /// Only AetherEngine has a loudness target and headphone surround.
+  /// Only AetherEngine has a loudness target, headphone surround and a speaker
+  /// layout for Atmos.
   bool get _aetherEnginePlays =>
       (PlatformDetection.isApple || PlatformDetection.isAppleTV) &&
       !PrismaticBackend.pickedIn(_prefs);
@@ -421,7 +422,7 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
                     subtitle: l10n.binauralHeadphonesSubtitle,
                     icon: Icons.headphones,
                   ),
-                if (PlatformDetection.isAppleTV)
+                if (_aetherEnginePlays && PlatformDetection.isAppleTV)
                   StringPickerPreferenceTile(
                     preference: UserPreferences.atmosSpeakerLayout,
                     title: l10n.atmosSpeakerLayout,

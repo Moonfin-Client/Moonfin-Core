@@ -102,7 +102,6 @@ class _FakeEngineApi implements EngineApi {
   int audioDelayUs = 0;
   int audioChannels = -1;
   Set<CodedSound> passthrough = const {};
-  int? atmosSpeakers;
   bool? nightMode;
   bool passesThrough = false;
   PictureArea? crop;
@@ -209,9 +208,6 @@ class _FakeEngineApi implements EngineApi {
   @override
   void setPassthrough(int media, Set<CodedSound> codecs) =>
       passthrough = codecs;
-
-  @override
-  void setAtmosSpeakers(int speakers) => atmosSpeakers = speakers;
 
   @override
   void setNightMode(int media, bool on) => nightMode = on;
@@ -1611,17 +1607,11 @@ void main() {
     expect(api.passthrough, isEmpty);
   });
 
-  test('an Apple TV decodes Atmos for the speakers picked', () async {
+  test('an Apple TV is handed E-AC-3 unless stereo is asked for', () async {
     final prefs = await testPrefs();
     final backend = await makeBackend(controller, prefs: prefs);
     addTearDown(backend.dispose);
     await backend.play({'url': '/media/pulse.mp4'});
-    expect(api.atmosSpeakers, 0);
-    expect(api.passthrough, isEmpty);
-
-    await prefs.set(UserPreferences.atmosSpeakerLayout, '7.1.4');
-    await backend.play({'url': '/media/pulse.mp4'});
-    expect(api.atmosSpeakers, 714);
     expect(api.passthrough, {CodedSound.eac3});
 
     await prefs.set(UserPreferences.downmixToStereo, true);
