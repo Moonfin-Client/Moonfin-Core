@@ -35,6 +35,7 @@ import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
+import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../support/focus_crawler.dart';
@@ -79,10 +80,10 @@ class _MoviesItemsApi extends Fake implements ItemsApi {
     if (invocation.memberName == #getGenres) {
       return Future.value({
         'Items': [
-          for (var i = 0; i < 6; i++)
+          for (var i = 0; i < 6 && i < total; i++)
             {'Id': 'genre-$i', 'Name': 'Genre $i', 'Type': 'Genre'},
         ],
-        'TotalRecordCount': 6,
+        'TotalRecordCount': total < 6 ? total : 6,
       });
     }
     final start = invocation.namedArguments[#startIndex] as int? ?? 0;
@@ -495,6 +496,49 @@ void main() {
       );
     });
 
+    for (final layout in _Layout.values) {
+      testWidgets('music playing on ${layout.name} moves the page down once, '
+          'by the music bar under the top navbar', (tester) async {
+        await _pumpLibrary(tester, layout);
+        final title = find.text('Movies').first;
+        final before = tester.getRect(title).top;
+        final barBefore = tester.getRect(find.byType(TopToolbar)).height;
+
+        GetIt.instance<PlaybackManager>().queueService.setQueue([testTrack]);
+        await settleFocus(tester);
+        final grown = tester.getRect(find.byType(TopToolbar)).height - barBefore;
+        expect(grown, greaterThan(0));
+        expect(tester.getRect(title).top - before, closeTo(grown, 0.5));
+        _expectClearOfNavbar(tester, NavbarPosition.top);
+      });
+    }
+
+    testWidgets('a track on the bottom navbar keeps the last row clear', (
+      tester,
+    ) async {
+      await _pumpLibrary(
+        tester,
+        _Layout.phone,
+        position: NavbarPosition.bottom,
+      );
+      GetIt.instance<PlaybackManager>().queueService.setQueue([testTrack]);
+      await settleFocus(tester);
+      final scrollable = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+      await tester.pump();
+      expect(
+        tester.getRect(find.byType(MediaCard).last).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(BottomNavbar)).top),
+      );
+    });
+
     testWidgets('turning it on and off follows at once', (tester) async {
       await _pumpLibrary(tester, _Layout.tv, keep: false);
       expect(find.byType(NavigationLayout), findsNothing);
@@ -631,6 +675,43 @@ void main() {
       await settleFocus(tester);
       expect(find.text('Movie 12'), findsWidgets);
       expect(TopToolbar.isFocusedNotifier.value, isTrue);
+    });
+
+    testWidgets('content that comes while the viewer is in the navbar leaves '
+        'focus where they take it', (tester) async {
+      final firstPage = Completer<void>();
+      final nextPage = Completer<void>();
+      when(() => _client.itemsApi).thenReturn(
+        _MoviesItemsApi(
+          total: 40,
+          firstPage: firstPage.future,
+          nextPage: nextPage.future,
+        ),
+      );
+      await _pumpLibrary(tester, _Layout.tv);
+      NavigationLayout.focusNavbar();
+      await settleFocus(tester);
+      expect(_navbarFocused, isTrue);
+
+      firstPage.complete();
+      await tester.pump(const Duration(seconds: 1));
+      await settleFocus(tester);
+      expect(_navbarFocused, isTrue);
+
+      await _press(tester, LogicalKeyboardKey.arrowDown);
+      expect(_navbarFocused, isFalse);
+      for (var i = 0; i < 6 && !(_focusLabel?.startsWith('grid_item') ?? false); i++) {
+        await _press(tester, LogicalKeyboardKey.arrowDown);
+      }
+      await _press(tester, LogicalKeyboardKey.arrowRight);
+      final chosen = _focusLabel;
+      expect(chosen, startsWith('grid_item'));
+      expect(chosen, isNot('grid_item:0'));
+
+      nextPage.complete();
+      await tester.pump(const Duration(seconds: 1));
+      await settleFocus(tester);
+      expect(_focusLabel, chosen);
     });
 
     testWidgets('focus waits for the cards instead of landing in the navbar', (
@@ -844,6 +925,30 @@ void main() {
           });
         });
       }
+    }
+  });
+
+  group('empty library pages', () {
+    for (final (name, page) in [
+      ('favorites', () => const FavoritesScreen() as Widget),
+      ('all genres', () => const AllGenresScreen()),
+      ('video library', () => const LibraryBrowseScreen(libraryId: 'lib-1')),
+    ]) {
+      testWidgets('$name with nothing in it lands on the header, and Up '
+          'reaches the navbar', (tester) async {
+        when(() => _client.itemsApi).thenReturn(_MoviesItemsApi(total: 0));
+        await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+        await _pumpScreen(tester, _Layout.tv, page());
+        final focused = FocusManager.instance.primaryFocus;
+        expect(focused, isNotNull);
+        expect(focused, isNot(isA<FocusScopeNode>()));
+        expect(_navbarFocused, isFalse);
+        expect(_inChrome(focused!.context! as Element), isFalse);
+        for (var i = 0; i < 6 && !_navbarFocused; i++) {
+          await _press(tester, LogicalKeyboardKey.arrowUp);
+        }
+        expect(TopToolbar.isFocusedNotifier.value, isTrue);
+      });
     }
   });
 }

@@ -170,28 +170,44 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
       !PlatformDetection.useMobileUi &&
       !inSettingsPreview(context);
 
-  /// Focuses [target], or else the first control in [keptBodyNode], after
-  /// the next frame. Only the first landing counts, so coming back to the
-  /// page keeps the focus it had.
+  /// Focuses [target], or else the first control in [keptBodyNode], or else
+  /// the first one on the page, after the next frame. Only the first landing
+  /// counts, so coming back to the page keeps the focus it had.
   void landOnContent([FocusNode? Function()? target]) {
     if (_landedOnContent) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           _landedOnContent ||
           !landsFocusOnContent ||
-          !canClaimInitialFocus(context) ||
-          navbarHasFocus) {
+          !canClaimInitialFocus(context)) {
         return;
       }
+      // The viewer went into the bar before the content came, so it's theirs
+      // to leave.
+      if (navbarHasFocus) {
+        _landedOnContent = true;
+        return;
+      }
+      bool usable(FocusNode node) =>
+          node is! FocusScopeNode && node.context?.mounted == true;
+      final wanted = target?.call();
       final node =
-          target?.call() ??
-          keptBodyNode.traversalDescendants
-              .where((node) => node.context?.mounted == true)
+          (wanted != null && usable(wanted) ? wanted : null) ??
+          keptBodyNode.traversalDescendants.where(usable).firstOrNull ??
+          FocusScope.of(context).traversalDescendants
+              .where((node) => usable(node) && !_inChrome(node))
               .firstOrNull;
-      if (node?.context?.mounted != true) return;
+      if (node == null) return;
       _landedOnContent = true;
-      node!.requestFocus();
+      node.requestFocus();
     });
+  }
+
+  static bool _inChrome(FocusNode node) {
+    for (FocusNode? n = node; n != null; n = n.parent) {
+      if (NavigationLayout.chromeFocusRoots.contains(n)) return true;
+    }
+    return false;
   }
 
   @override
