@@ -1305,6 +1305,28 @@ void main() {
     });
   });
 
+  // Only a library page that keeps the navbar moves its own Back into it.
+  _testWidgets('Back in the toolbar of any other page takes no focus, as on '
+      'main', (tester) async {
+    _useSlowViews();
+    await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+    _useLayout(tester, _Layout.desktop);
+    final router = await _pumpBackPages(tester, const Size(1280, 800));
+    unawaited(router.push('/back'));
+    await tester.pump(const Duration(seconds: 1));
+    await settleFocus(tester);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(NavigationLayout.focusNavbar(), isTrue);
+    await settleFocus(tester);
+    final seen = <String?>{};
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await settleFocus(tester);
+      seen.add(FocusManager.instance.primaryFocus?.debugLabel);
+    }
+    expect(seen, isNot(contains('TopToolbarBack')));
+  });
+
   group('Back in the toolbar leaves its buttons in place in the app\'s own '
       'routes', () {
     setUp(() async {

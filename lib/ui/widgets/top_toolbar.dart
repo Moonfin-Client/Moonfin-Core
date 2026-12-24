@@ -142,6 +142,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   final _avatarFocus = FocusNode();
   final _homeFocus = FocusNode(debugLabel: 'TopToolbarHome');
+  final _backFocus = FocusNode(debugLabel: 'TopToolbarBack');
   final _settingsFocus = FocusNode(debugLabel: 'TopToolbarSettings');
   final _serverMessagesFocus = FocusNode(
     debugLabel: 'TopToolbarServerMessages',
@@ -290,6 +291,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     _toolbarScopeNode.dispose();
     _avatarFocus.dispose();
     _homeFocus.dispose();
+    _backFocus.dispose();
     _settingsFocus.dispose();
     _serverMessagesFocus.dispose();
     _friendsFocus.dispose();
@@ -1343,25 +1345,27 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
           if (_showAvatar && avatar) _buildAvatar(),
           if (_showBackArrow) ...[
             if (_showAvatar && avatar) const SizedBox(width: 8),
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => context.popOrHome(),
-                child: onNavGlass(
-                  radius: 20,
-                  fallback: _solidSurfaceColor(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: _toolbarSurfaceColor(),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.arrow_back,
-                      size: 20,
-                      color: Colors.white.withValues(alpha: 0.9),
+            _keyboardBack(
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.popOrHome(),
+                  child: onNavGlass(
+                    radius: 20,
+                    fallback: _solidSurfaceColor(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: _toolbarSurfaceColor(),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.arrow_back,
+                        size: 20,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
                     ),
                   ),
                 ),
@@ -1372,6 +1376,38 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
             const SizedBox(width: 40, height: 40),
           ],
         ],
+      ),
+    );
+  }
+
+  /// [back] as keys reach it, on a library page that took Back from its own
+  /// header, where keys reached it. Any other page keeps it as it was.
+  Widget _keyboardBack(Widget back) {
+    if (!_onKeptPage) return back;
+    final focused = InputModeTracker.showFocusVisuals(
+      context,
+      _backFocus.hasFocus,
+    );
+    return Focus(
+      focusNode: _backFocus,
+      onFocusChange: (_) => setState(() {}),
+      onKeyEvent: (_, event) {
+        if (!isActivateKey(event)) return KeyEventResult.ignored;
+        context.popOrHome();
+        return KeyEventResult.handled;
+      },
+      // Drawn over the button, so nothing moves.
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: focused
+            ? BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  ThemeRegistry.active.borders.focusBorder,
+                ),
+              )
+            : const BoxDecoration(),
+        child: back,
       ),
     );
   }

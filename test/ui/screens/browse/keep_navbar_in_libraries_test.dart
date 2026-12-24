@@ -42,6 +42,7 @@ import 'package:moonfin/ui/widgets/local_search_field.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
+import 'package:moonfin/util/focus/input_mode_tracker.dart';
 import 'package:moonfin/util/game_library.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -189,11 +190,13 @@ void _useLayout(WidgetTester tester, _Layout layout) {
 }
 
 /// [screen] pushed over an empty home route.
+/// With [trackInput], keys bring focus visuals as they do in the app.
 Future<void> _pumpScreen(
   WidgetTester tester,
   _Layout layout,
-  Widget screen,
-) async {
+  Widget screen, {
+  bool trackInput = false,
+}) async {
   _useLayout(tester, layout);
   final router = GoRouter(
     initialLocation: '/library',
@@ -212,7 +215,11 @@ Future<void> _pumpScreen(
       theme: AppTheme.buildTheme(ThemeRegistry.active),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: layout == _Layout.tv ? tvAppBuilder : null,
+      builder: layout == _Layout.tv
+          ? tvAppBuilder
+          : trackInput
+          ? (_, child) => InputModeTracker(child: child!)
+          : null,
       routerConfig: router,
     ),
   );
@@ -226,6 +233,7 @@ Future<void> _pumpLibrary(
   LibraryStyle style = LibraryStyle.classic,
   NavbarPosition position = NavbarPosition.top,
   bool keep = true,
+  bool trackInput = false,
 }) async {
   await _prefs.set(UserPreferences.libraryStyle, style);
   await _prefs.set(UserPreferences.navbarPosition, position);
@@ -234,6 +242,7 @@ Future<void> _pumpLibrary(
     tester,
     layout,
     const LibraryBrowseScreen(libraryId: 'lib-1'),
+    trackInput: trackInput,
   );
 }
 
@@ -2335,6 +2344,50 @@ void main() {
           isNull,
         );
       });
+    }
+
+    for (final layout in [_Layout.desktop, _Layout.phone]) {
+      for (final (name, key) in [
+        ('Enter', LogicalKeyboardKey.enter),
+        ('Space', LogicalKeyboardKey.space),
+      ]) {
+        testWidgets('Back in the navbar on ${layout.name} takes the keyboard\'s '
+            'focus, shows it, and $name leaves', (tester) async {
+          final screen = find.byType(LibraryBrowseScreen);
+          await _pumpLibrary(tester, layout, trackInput: true);
+          final back = find.descendant(
+            of: find.byType(TopToolbar),
+            matching: find.byIcon(Icons.arrow_back),
+          );
+          final place = tester.getRect(back);
+          final ring = find.descendant(
+            of: find.byType(TopToolbar),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is DecoratedBox &&
+                  w.position == DecorationPosition.foreground &&
+                  (w.decoration as BoxDecoration).border != null,
+            ),
+          );
+          // Opening the page leaves it alone, and the bar's first focus is
+          // still Home.
+          expect(_focusLabel, isNot('TopToolbarBack'));
+          expect(ring, findsNothing);
+          expect(NavigationLayout.focusNavbar(), isTrue);
+          await settleFocus(tester);
+          expect(_focusLabel, 'TopToolbarHome');
+
+          for (var i = 0; i < 4 && _focusLabel != 'TopToolbarBack'; i++) {
+            await _press(tester, LogicalKeyboardKey.arrowLeft);
+          }
+          expect(_focusLabel, 'TopToolbarBack');
+          expect(ring, findsOneWidget);
+          expect(tester.getRect(back), place);
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+          expect(screen, findsNothing);
+        });
+      }
     }
 
     testWidgets('Back on desktop leaves from the page and from the navbar', (
