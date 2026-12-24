@@ -251,12 +251,14 @@ jobs:
               { platform: 'Apple tests',   job: 'apple_tests',   artifact: 'apple-test-results',   files: 'test-results.json', tests: true },
               { platform: 'Windows x64',   job: 'windows',       artifact: 'windows-exe',          files: 'Moonfin_Windows_v*.exe' },
               { platform: 'Windows ARM64', job: 'windows_arm64', artifact: 'windows-arm64-exe',    files: 'Moonfin_WindowsARM64_v*.exe' },
-              { platform: 'Linux x64',     job: 'linux',         artifact: 'linux-packages-x64',   files: 'Moonfin_Linux_v* (deb/rpm/AppImage/snap/flatpak/tar.gz)' },
-              { platform: 'Linux ARM64',   job: 'linux',         artifact: 'linux-packages-arm64', files: 'Moonfin_LinuxARM64_v* (deb/rpm/AppImage/snap/flatpak/tar.gz)' },
+              { platform: 'Linux x64',     job: 'linux',         artifact: 'linux-packages-x64',   files: 'Moonfin_Linux_v* (deb/rpm/snap/flatpak/system-libs tar.gz)' },
+              { platform: 'Linux ARM64',   job: 'linux',         artifact: 'linux-packages-arm64', files: 'Moonfin_LinuxARM64_v* (deb/rpm/snap/flatpak/system-libs tar.gz)' },
+              { platform: 'Linux AppImage x64',   job: 'linux_appimage', artifact: 'linux-appimage-x64',   files: 'Moonfin_Linux_v* (AppImage/tar.gz, built on EL9)' },
+              { platform: 'Linux AppImage ARM64', job: 'linux_appimage', artifact: 'linux-appimage-arm64', files: 'Moonfin_LinuxARM64_v* (AppImage/tar.gz, built on EL9)' },
               { platform: 'Web',           job: 'web',           artifact: 'web',                  files: 'build/web (static site, serve over HTTP)' },
             ];
 
-            // Linux builds both architectures in one matrix job, so a failure on
+            // Each Linux job builds both architectures in one matrix, so a failure on
             // either leg fails the job as a whole. An artifact only uploads when
             // its own leg got that far, so its presence is what tells the two
             // apart. Without outcomes.json, an artifact still proves its build
@@ -282,7 +284,7 @@ jobs:
               android: 'ci:android',
               ios: 'ci:apple', macos: 'ci:apple', tvos: 'ci:apple', apple_tests: 'ci:apple',
               windows: 'ci:windows', windows_arm64: 'ci:windows',
-              linux: 'ci:linux',
+              linux: 'ci:linux', linux_appimage: 'ci:linux',
               web: 'ci:web',
             };
             const notRun = (job) => Boolean(buildRunId) && outcomes?.[job] === 'skipped' && planned[job] === false;

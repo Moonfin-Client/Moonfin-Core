@@ -875,6 +875,47 @@ EOF
   fi
 }
 
+# The two tarballs need different things from the system: the system-libs one
+# takes every library from the distro, the bundled one only what
+# runtime_skip_pattern leaves to it, on a glibc at least as new as the build
+# host's.
+write_tarball_readme() {
+  local tar_dir="$1" version="$2" variant="$3" dependencies
+
+  if [ "$variant" = bundled ]; then
+    local glibc
+    glibc="$(required_glibc_version "$tar_dir")"
+    dependencies="  - glibc ${glibc:-2.34} or newer (RHEL/Rocky/Alma 9, Debian 12, Ubuntu 22.04 or newer)
+  - GTK 3, Mesa (or another OpenGL ES driver) and PulseAudio or ALSA
+  - OpenSSL 3 is used from the system where it has one; a bundled copy otherwise
+  - Everything else, including libmpv, FFmpeg and WebKitGTK, is bundled
+  - xdg-user-dirs"
+  else
+    dependencies="  - GTK 3.0+
+  - GLib 2.0+
+  - WebKitGTK 4.1 runtime (libwebkit2gtk-4.1-0)
+  - libflutter_linux_gtk (bundled)
+  - Additional runtime libs are bundled when available (libmpv, libsecret)
+  - xdg-user-dirs"
+  fi
+
+  cat > "$tar_dir/README.txt" << EOF
+Moonfin ${version}
+Jellyfin & Emby media client for Linux
+
+Installation:
+  1. Extract this archive
+  2. Run ./moonfin
+
+Dependencies:
+${dependencies}
+
+Requirements:
+  - X11 or Wayland display server
+  - Network access to Jellyfin/Emby server
+EOF
+}
+
 build_tarball() {
   echo "=== Building Tarball ==="
 
@@ -979,26 +1020,7 @@ EOF
     chmod +x "$tar_dir/moonfin"
   fi
 
-  cat > "$tar_dir/README.txt" << EOF
-Moonfin ${version}
-Jellyfin & Emby media client for Linux
-
-Installation:
-  1. Extract this archive
-  2. Run ./moonfin
-
-Dependencies:
-  - GTK 3.0+
-  - GLib 2.0+
-  - WebKitGTK 4.1 runtime (libwebkit2gtk-4.1-0)
-  - libflutter_linux_gtk (bundled)
-  - Additional runtime libs are bundled when available (libmpv, libsecret)
-  - xdg-user-dirs
-
-Requirements:
-  - X11 or Wayland display server
-  - Network access to Jellyfin/Emby server
-EOF
+  write_tarball_readme "$tar_dir" "$version" system
 
   # The AUR package is built from this tarball, so it has to carry the desktop
   # entry and the icon. Without them there is nothing for a packager to install
@@ -1021,6 +1043,7 @@ EOF
   fi
   if [[ " $variants " == *" bundled "* ]]; then
     inject_linux_runtime_libs "$tar_dir" || return 1
+    write_tarball_readme "$tar_dir" "$version" bundled
     tar -czf "$tarball_name" "moonfin-${version}"
     mv "$tarball_name" "$REPO_ROOT/"
     echo "✓ Created: $REPO_ROOT/$tarball_name"
