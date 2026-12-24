@@ -8,15 +8,19 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
+import 'package:moonfin/data/repositories/search_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
 import 'package:moonfin/data/services/background_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/recent_searches_store.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/ui/navigation/app_router.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
@@ -24,6 +28,7 @@ import 'package:moonfin/ui/navigation/focus_route_observer.dart';
 import 'package:moonfin/ui/screens/browse/all_genres_screen.dart';
 import 'package:moonfin/ui/screens/browse/favorites_screen.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
+import 'package:moonfin/ui/screens/search/search_screen.dart';
 import 'package:server_core/server_core.dart';
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
@@ -35,9 +40,12 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
+import 'package:moonfin/ui/widgets/expandable_icon_button.dart';
 import 'package:moonfin/ui/widgets/left_sidebar.dart';
+import 'package:moonfin/ui/widgets/nav_styles/nav_button_style.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
+import 'package:moonfin/ui/widgets/user_avatar_image.dart';
 import 'package:moonfin/util/game_library.dart';
 import 'package:moonfin/util/idiom/app_ui_idiom.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -554,20 +562,27 @@ Future<GoRouter> _pumpAppRoutes(
             GoRoute(path: child.path, builder: child.builder),
         ],
       ),
-      for (final path in [Destinations.allFavorites, Destinations.allGenres])
+      for (final path in [
+        Destinations.allFavorites,
+        Destinations.allGenres,
+        Destinations.search,
+      ])
         GoRoute(path: path, builder: _appRoute(path).builder),
     ],
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    RepaintBoundary(
-      key: _shotKey,
-      child: MaterialApp.router(
-        theme: AppTheme.buildTheme(ThemeRegistry.active),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: layout == _Layout.tv ? tvAppBuilder : null,
-        routerConfig: router,
+    // Search reads Kids Mode from a provider.
+    ProviderScope(
+      child: RepaintBoundary(
+        key: _shotKey,
+        child: MaterialApp.router(
+          theme: AppTheme.buildTheme(ThemeRegistry.active),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: layout == _Layout.tv ? tvAppBuilder : null,
+          routerConfig: router,
+        ),
       ),
     ),
   );
@@ -578,6 +593,176 @@ Future<GoRouter> _pumpAppRoutes(
   );
   await tester.pump();
   return router;
+}
+
+/// A page with the navbar marking [activeRoute], and Back in it with
+/// [back].
+class _BackPage extends StatelessWidget {
+  const _BackPage(this.label, {required this.activeRoute, this.back = false});
+
+  final String label;
+  final String activeRoute;
+  final bool back;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: NavigationLayout(
+      activeRoute: activeRoute,
+      showBackButton: back,
+      child: Center(child: Text(label)),
+    ),
+  );
+}
+
+/// Home, a page with Back over it, and one without Back or avatar over that,
+/// as Calendar is on a phone.
+Future<GoRouter> _pumpBackPages(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  final router = GoRouter(
+    initialLocation: '/',
+    observers: [routeLifecycleObserver],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) =>
+            const _BackPage('home', activeRoute: Destinations.home),
+        routes: [
+          GoRoute(
+            path: 'back',
+            builder: (_, _) =>
+                const _BackPage('back', activeRoute: '/pages', back: true),
+            routes: [
+              GoRoute(
+                path: 'none',
+                builder: (_, _) =>
+                    const _BackPage('none', activeRoute: '/pages'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MaterialApp.router(
+      theme: AppTheme.buildTheme(ThemeRegistry.active),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    ),
+  );
+  await tester.pump(const Duration(seconds: 2));
+  await settleFocus(tester);
+  return router;
+}
+
+/// Where [element] draws, to a hundredth.
+String _rectOf(Element element) {
+  final box = element.renderObject! as RenderBox;
+  final rect = box.localToGlobal(Offset.zero) & box.size;
+  String n(double v) => v.toStringAsFixed(2);
+  return '${n(rect.left)},${n(rect.top)},${n(rect.right)},${n(rect.bottom)}';
+}
+
+/// What the toolbar draws, in order: its buttons, tabs, icons and texts,
+/// the clock among them, but not the avatar and Back, which stand apart.
+List<String> _toolbarParts(Element toolbar) {
+  final parts = <String>[];
+  void visit(Element element) {
+    final widget = element.widget;
+    if (widget is UserAvatarImage) return;
+    if (widget is Icon && widget.icon == Icons.arrow_back) return;
+    if (widget is ExpandableIconButton ||
+        widget is TablineTabLabel ||
+        widget is Icon ||
+        widget is Text) {
+      parts.add('${widget.runtimeType} ${_rectOf(element)}');
+    }
+    element.visitChildren(visit);
+  }
+
+  toolbar.visitChildren(visit);
+  return parts;
+}
+
+/// Where [toolbar] draws the avatar, or null without one.
+Rect? _avatarIn(Element toolbar) {
+  final avatar = find
+      .descendant(
+        of: find.byElementPredicate((e) => identical(e, toolbar)),
+        matching: find.byType(UserAvatarImage),
+      )
+      .evaluate();
+  if (avatar.isEmpty) return null;
+  final box = avatar.single.renderObject! as RenderBox;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
+/// The center of the circle [toolbar] draws Back in, or null without one.
+Offset? _backIn(Element toolbar) {
+  final back = find
+      .descendant(
+        of: find.byElementPredicate((e) => identical(e, toolbar)),
+        matching: find.byIcon(Icons.arrow_back),
+      )
+      .evaluate();
+  if (back.isEmpty) return null;
+  final box = back.single.renderObject! as RenderBox;
+  return box.localToGlobal(box.size.center(Offset.zero));
+}
+
+typedef _HomeToolbar = ({List<String> parts, Rect? avatar});
+
+_HomeToolbar _homeToolbar() {
+  final toolbar = find.byType(TopToolbar).evaluate().single;
+  return (parts: _toolbarParts(toolbar), avatar: _avatarIn(toolbar));
+}
+
+/// Checks each toolbar on screen against [home], Home's own at rest: the same
+/// parts in the same places, the avatar where Home has it, and on a phone
+/// Back where the avatar is, or in Tabline before the tabs.
+void _expectToolbarsAsOnHome(_HomeToolbar home, String when) {
+  final toolbars = find.byType(TopToolbar).evaluate().toList();
+  expect(toolbars, isNotEmpty, reason: when);
+  for (final toolbar in toolbars) {
+    expect(_toolbarParts(toolbar), home.parts, reason: when);
+    final avatar = _avatarIn(toolbar);
+    final back = _backIn(toolbar);
+    final tabline =
+        _prefs.get(UserPreferences.topNavbarStyle) == TopNavbarStyle.tabline;
+    if (PlatformDetection.useMobileUi) {
+      // Avatar and Back share one place, which stays empty without either.
+      if (avatar != null) expect(avatar, home.avatar, reason: when);
+      if (back != null && !tabline) {
+        expect(
+          (back - home.avatar!.center).distance,
+          lessThan(0.01),
+          reason: when,
+        );
+      }
+    } else {
+      expect(avatar, home.avatar, reason: when);
+    }
+  }
+}
+
+/// Steps through what [navigate] starts a frame at a time, checking the
+/// toolbars against [home] on each frame.
+Future<void> _expectStillThrough(
+  WidgetTester tester,
+  _HomeToolbar home,
+  String what,
+  FutureOr<void> Function() navigate,
+) async {
+  unawaited(Future.sync(navigate));
+  for (var i = 0; i < 40; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    _expectToolbarsAsOnHome(home, '$what, frame $i');
+  }
+  await tester.pump(const Duration(seconds: 1));
+  await settleFocus(tester);
+  _expectToolbarsAsOnHome(home, '$what, after');
 }
 
 /// [testWidgets], putting back the platform a desktop layout switches to
@@ -987,6 +1172,128 @@ void main() {
       });
     },
   );
+
+  group('the toolbar keeps Back\'s place, so its buttons stand still between '
+      'pages with and without it', () {
+    for (final (name, layout, size) in [
+      ('desktop', _Layout.desktop, const Size(1280, 800)),
+      ('portrait desktop', _Layout.desktop, const Size(800, 1280)),
+      ('phone', _Layout.phone, const Size(390, 844)),
+      ('landscape phone', _Layout.phone, const Size(844, 390)),
+    ]) {
+      for (final style in TopNavbarStyle.values) {
+        for (final clock in [false, true]) {
+          _testWidgets('$name ${style.name} with the clock '
+              '${clock ? 'on' : 'off'}', (tester) async {
+            _useSlowViews();
+            await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+            await _prefs.set(UserPreferences.topNavbarStyle, style);
+            await _prefs.set(
+              UserPreferences.clockBehavior,
+              clock ? ClockBehavior.always : ClockBehavior.never,
+            );
+            _useLayout(tester, layout);
+            final router = await _pumpBackPages(tester, size);
+            final home = _homeToolbar();
+            expect(home.parts, isNotEmpty);
+            expect(home.avatar, isNotNull);
+
+            await _expectStillThrough(
+              tester,
+              home,
+              'to Back',
+              () => router.push('/back'),
+            );
+            expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+            await _expectStillThrough(
+              tester,
+              home,
+              'to no Back',
+              () => router.push('/back/none'),
+            );
+            expect(find.byIcon(Icons.arrow_back), findsNothing);
+            await _expectStillThrough(tester, home, 'back to Back', router.pop);
+            await _expectStillThrough(tester, home, 'back to Home', router.pop);
+            expect(find.text('home'), findsOneWidget);
+          });
+        }
+      }
+    }
+  });
+
+  group('Back in the toolbar leaves its buttons in place in the app\'s own '
+      'routes', () {
+    setUp(() async {
+      _registerAppRoutes();
+      GetIt.instance
+        ..registerSingleton<SearchRepository>(
+          SearchRepository(GetIt.instance<MediaServerClient>()),
+        )
+        ..registerSingleton<RecentSearchesStore>(
+          RecentSearchesStore(GetIt.instance<PreferenceStore>()),
+        );
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      await _prefs.set(UserPreferences.showGenresButton, true);
+      await _prefs.set(UserPreferences.showFavoritesButton, true);
+      await _prefs.set(UserPreferences.clockBehavior, ClockBehavior.always);
+    });
+
+    for (final layout in [_Layout.desktop, _Layout.phone]) {
+      for (final style in TopNavbarStyle.values) {
+        _testWidgets('${layout.name} ${style.name}', (tester) async {
+          // The pages' cards and headers overflow a little under the test
+          // font, which has nothing to do with the navbar. The toolbar's
+          // own would still fail.
+          final original = FlutterError.onError;
+          FlutterError.onError = (details) {
+            final text = details.toString();
+            if (text.contains('overflowed by') &&
+                !text.contains('top_toolbar.dart')) {
+              return;
+            }
+            original?.call(details);
+          };
+          addTearDown(() => FlutterError.onError = original);
+          await _prefs.set(UserPreferences.topNavbarStyle, style);
+          final router = await _pumpAppRoutes(tester, layout: layout);
+          final home = _homeToolbar();
+          expect(home.avatar, isNotNull);
+          for (final (route, page) in [
+            (Destinations.search, SearchScreen),
+            ('/library/lib-1', LibraryBrowseScreen),
+            (Destinations.allGenres, AllGenresScreen),
+            (Destinations.allFavorites, FavoritesScreen),
+          ]) {
+            await _expectStillThrough(
+              tester,
+              home,
+              'to $route',
+              () => router.push(route),
+            );
+            expect(find.byType(page), findsOneWidget, reason: route);
+            // The one Back, in the toolbar.
+            expect(
+              find.byIcon(Icons.arrow_back),
+              findsOneWidget,
+              reason: route,
+            );
+            expect(
+              find.descendant(
+                of: find.byType(TopToolbar),
+                matching: find.byIcon(Icons.arrow_back),
+              ),
+              findsOneWidget,
+              reason: route,
+            );
+            await _expectStillThrough(tester, home, 'from $route', router.pop);
+            expect(find.byType(page), findsNothing, reason: route);
+          }
+        });
+      }
+    }
+  });
 
   group('a click in the app\'s own routes with the option on', () {
     setUp(() async {
