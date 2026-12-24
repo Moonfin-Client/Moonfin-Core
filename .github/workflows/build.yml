@@ -1124,6 +1124,57 @@ jobs:
             Moonfin_Linux_v*.tar.gz
           if-no-files-found: error
 
+  # Starts the AppImage on the oldest distro it supports and on newer ones up
+  # to the newest, each with only what a desktop provides installed, so a
+  # library the bundle should carry, or one too old to sit next to a newer
+  # system, shows up here rather than on a user's machine.
+  linux-appimage-launch:
+    needs: linux-appimage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: el9
+            image: rockylinux/rockylinux:9
+          - name: ubuntu-22.04
+            image: ubuntu:22.04
+          - name: debian-12
+            image: debian:12
+          - name: fedora
+            image: fedora:latest
+          - name: arch
+            image: archlinux:latest
+    name: linux-appimage-launch (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/ci
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: linux-appimage-x64
+
+      - name: Launch the AppImage on ${{ matrix.name }}
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          appimage=( Moonfin_Linux_v*.AppImage )
+          # Artifacts lose the executable bit.
+          chmod +x "${appimage[0]}"
+          docker run --rm -v "$PWD:/work" -w /work "$IMAGE" \
+            scripts/ci/launch-appimage.sh "/work/${appimage[0]}" /work/screenshot.xwd
+
+      # What the app showed after 30 seconds, as an xwd image
+      # (magick screenshot.xwd screenshot.png converts it).
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: appimage-screenshot-${{ matrix.name }}
+          path: screenshot.xwd
+          if-no-files-found: warn
+
   # Web, built at the root base href so the artifact runs from any static server
   web:
     needs: plan
