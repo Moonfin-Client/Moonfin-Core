@@ -68,13 +68,20 @@ class _FakeBackgroundService extends Fake implements BackgroundService {
 
 /// A movie library twelve titles at a time, the first page once [firstPage]
 /// completes. With [total] above twelve the first page leaves more to load,
-/// and the next waits on [nextPage].
+/// and the next waits on [nextPage]. Titles are [title]s, or Favorites when
+/// only those are asked for.
 class _MoviesItemsApi extends Fake implements ItemsApi {
-  _MoviesItemsApi({this.total = 12, this.firstPage, this.nextPage});
+  _MoviesItemsApi({
+    this.total = 12,
+    this.firstPage,
+    this.nextPage,
+    this.title = 'Movie',
+  });
 
   final int total;
   final Future<void>? firstPage;
   final Future<void>? nextPage;
+  final String title;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
@@ -100,7 +107,9 @@ class _MoviesItemsApi extends Fake implements ItemsApi {
     final start = invocation.namedArguments[#startIndex] as int? ?? 0;
     final title = invocation.namedArguments[#parentId] == 'lib-2'
         ? 'Show'
-        : 'Movie';
+        : invocation.namedArguments[#isFavorite] == true
+        ? 'Favorite'
+        : this.title;
     Map<String, dynamic> page() => {
       'Items': [
         for (var i = start; i < start + 12 && i < total; i++)
@@ -126,12 +135,12 @@ enum _Layout { tv, desktop, phone }
 late UserPreferences _prefs;
 late _MockClient _client;
 
-_MockClient _clientAt(String baseUrl) {
+_MockClient _clientAt(String baseUrl, {String title = 'Movie'}) {
   final client = _MockClient();
   when(() => client.baseUrl).thenReturn(baseUrl);
   when(() => client.userId).thenReturn('user-1');
   when(() => client.serverType).thenReturn(ServerType.jellyfin);
-  when(() => client.itemsApi).thenReturn(_MoviesItemsApi());
+  when(() => client.itemsApi).thenReturn(_MoviesItemsApi(title: title));
   when(() => client.imageApi).thenReturn(_MockImageApi());
   return client;
 }
@@ -150,7 +159,8 @@ Future<void> _register() async {
           ),
         )
         ..putClient('server', _client)
-        ..putClient('other', _clientAt('http://other'));
+        // The other server has other titles in its library of the same id.
+        ..putClient('other', _clientAt('http://other', title: 'Film'));
   final plugin = _MockPluginSync();
   when(() => plugin.seerrAvailable).thenReturn(false);
   when(() => plugin.seerrEntryAvailable).thenReturn(false);
@@ -1774,16 +1784,16 @@ void main() {
       (
         'the same library on another server',
         Destinations.library('lib-1', serverId: 'server'),
-        Destinations.library('lib-2', serverId: 'other'),
-        'Show 0',
+        Destinations.library('lib-1', serverId: 'other'),
+        'Film 0',
         'Movie 0',
       ),
       (
         'a library with a filter',
-        Destinations.library('lib-2', serverId: 'server'),
+        Destinations.library('lib-1', serverId: 'server'),
         Destinations.library('lib-1', favorites: true, serverId: 'server'),
+        'Favorite 0',
         'Movie 0',
-        'Show 0',
       ),
       (
         "a library's genres",
