@@ -7335,7 +7335,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Recommends suosituksia kohde median ikärajoituksen mukaan",
+    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Recommends suosituksia kohdemedian ikärajoituksen mukaan",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -21071,7 +21071,7 @@
     "@appIconStarlight": {
         "description": "Name of an app icon with a white logo under a navy night sky with stars"
     },
-    "appIconAndroidCloses": "Moonfin sulkeutuu kuvakkeen vaihtamiseksi. Avaa se uudelleen uudesta kuvakkeesta.",
+    "appIconAndroidCloses": "Moonfin suljetaan kuvakkeen vaihtamiseksi. Avaa se uudelleen uudesta kuvakkeesta.",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     },
