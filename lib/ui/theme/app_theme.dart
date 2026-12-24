@@ -259,7 +259,9 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
 
   // A page that opens at Flutter's default and is retimed below stops
   // opening for the navigator, which then takes away a page that a go() left
-  // under it while it still fades in. Closing keeps the default as before.
+  // under it while it still fades in. Closing keeps the default, as on main:
+  // a pop takes its time from [reverseTransitionDuration], and only a speed
+  // changed while the page is open retimes it below.
   @override
   Duration get transitionDuration {
     final speed = GetIt.I.isRegistered<UserPreferences>()
