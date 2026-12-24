@@ -1346,7 +1346,7 @@
             }
         }
     },
-    "downloadedFilesDeleted": "Ladatut tiedostot poistettu",
+    "downloadedFilesDeleted": "Ladatut tiedostot on poistettu",
     "@downloadedFilesDeleted": {
         "description": "Success message after deleting downloaded files"
     },
