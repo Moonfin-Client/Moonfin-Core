@@ -23,9 +23,15 @@ void main() {
     expect(settings.pgsDirectPlay, isTrue);
   });
 
-  test('a player that isn\'t passing sound through leaves passthrough out', () {
-    final settings = DeviceProfileSettings.of(prefs, bitstream: false);
-    expect(settings.ac3PassthroughEnabled, isFalse);
+  test('Night Mode leaves passthrough out', () async {
+    await prefs.set(UserPreferences.audioNightMode, true);
+    expect(DeviceProfileSettings.of(prefs).ac3PassthroughEnabled, isFalse);
+  });
+
+  test('a player that passes sound through in Night Mode keeps it', () async {
+    await prefs.set(UserPreferences.audioNightMode, true);
+    final settings = DeviceProfileSettings.of(prefs, bitstream: true);
+    expect(settings.ac3PassthroughEnabled, isTrue);
   });
 
   test('a player that can\'t draw picture subtitles leaves PGS out', () {

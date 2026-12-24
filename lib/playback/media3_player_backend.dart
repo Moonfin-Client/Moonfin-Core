@@ -1654,8 +1654,6 @@ class Media3PlayerBackend extends PlayerBackend
     return DeviceProfileBuilder.build(
       settings: DeviceProfileSettings.of(
         _prefs,
-        // Night Mode turns passthrough off, so the server profile has to match.
-        bitstream: !_prefs.get(UserPreferences.audioNightMode),
         bitmapSubtitles: canRenderBitmapSubtitles,
       ),
       // The bundled FFmpeg decoder leaves the channel layout unset for stereo

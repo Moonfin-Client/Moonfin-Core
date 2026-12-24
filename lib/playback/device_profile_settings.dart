@@ -22,31 +22,35 @@ class DeviceProfileSettings {
     this.assDirectPlay = true,
   });
 
-  /// What the viewer has set. A player that won't pass sound through untouched
-  /// right now sets [bitstream] false, and one that can't draw picture
-  /// subtitles sets [bitmapSubtitles] false.
-  DeviceProfileSettings.of(
+  /// What the viewer has set. Night Mode works on decoded sound, so it turns
+  /// passthrough off unless the player says with [bitstream] that it passes
+  /// sound through all the same. A player that can't draw picture subtitles
+  /// sets [bitmapSubtitles] false.
+  factory DeviceProfileSettings.of(
     UserPreferences prefs, {
-    bool bitstream = true,
+    bool? bitstream,
     bool bitmapSubtitles = true,
-  }) : maxBitrateMbps = int.tryParse(prefs.get(UserPreferences.maxBitrate)),
-       maxResolution = prefs.get(UserPreferences.maxVideoResolution),
-       audioCapabilityProfile = prefs.detectedAudioCapabilities,
-       audioFallbackCodec = prefs.resolveAudioFallbackCodec(),
-       transcodeAudioCodecs = prefs.resolveTranscodeAudioCodecs(),
-       ac3PassthroughEnabled =
-           bitstream && prefs.resolveAc3PassthroughEnabled(),
-       eac3PassthroughEnabled =
-           bitstream && prefs.resolveEac3PassthroughEnabled(),
-       dtsCorePassthroughEnabled =
-           bitstream && prefs.resolveDtsCorePassthroughEnabled(),
-       trueHdPassthroughEnabled =
-           bitstream && prefs.resolveTrueHdPassthroughEnabled(),
-       maxAudioChannels = prefs.resolveMaxAudioChannels(),
-       downmixToStereo = prefs.get(UserPreferences.downmixToStereo),
-       pgsDirectPlay =
-           bitmapSubtitles && prefs.get(UserPreferences.pgsDirectPlay),
-       assDirectPlay = prefs.get(UserPreferences.assDirectPlay);
+  }) {
+    final passes = bitstream ?? !prefs.get(UserPreferences.audioNightMode);
+    return DeviceProfileSettings(
+      maxBitrateMbps: int.tryParse(prefs.get(UserPreferences.maxBitrate)),
+      maxResolution: prefs.get(UserPreferences.maxVideoResolution),
+      audioCapabilityProfile: prefs.detectedAudioCapabilities,
+      audioFallbackCodec: prefs.resolveAudioFallbackCodec(),
+      transcodeAudioCodecs: prefs.resolveTranscodeAudioCodecs(),
+      ac3PassthroughEnabled: passes && prefs.resolveAc3PassthroughEnabled(),
+      eac3PassthroughEnabled: passes && prefs.resolveEac3PassthroughEnabled(),
+      dtsCorePassthroughEnabled:
+          passes && prefs.resolveDtsCorePassthroughEnabled(),
+      trueHdPassthroughEnabled:
+          passes && prefs.resolveTrueHdPassthroughEnabled(),
+      maxAudioChannels: prefs.resolveMaxAudioChannels(),
+      downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
+      pgsDirectPlay:
+          bitmapSubtitles && prefs.get(UserPreferences.pgsDirectPlay),
+      assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
+    );
+  }
 
   final int? maxBitrateMbps;
   final MaxVideoResolution maxResolution;

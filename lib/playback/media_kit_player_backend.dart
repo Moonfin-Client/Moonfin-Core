@@ -993,6 +993,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     return DeviceProfileBuilder.build(
       settings: DeviceProfileSettings.of(
         _prefs,
+        bitstream: !_nightModeOn(_prefs),
         bitmapSubtitles: canRenderBitmapSubtitles,
       ),
       // mpv decodes all advertised audio codecs in software and downmixes
