@@ -21627,7 +21627,7 @@
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
     },
-    "unknownSize": "Tuntematon koko",
+    "unknownSize": "Tuntematon Koko",
     "@unknownSize": {
         "description": "File size on a details page's file information when the server reported none"
     },
