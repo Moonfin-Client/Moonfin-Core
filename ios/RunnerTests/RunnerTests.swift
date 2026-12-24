@@ -1,3 +1,4 @@
+import MediaAccessibility
 import MediaPlayer
 import UIKit
 import QuartzCore
@@ -380,6 +381,33 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(strokeWidth(overlay.outline), normal * 2, accuracy: 0.001)
         overlay.look(strokeScale: 1)
         XCTAssertEqual(strokeWidth(overlay.outline), normal, accuracy: 0.001)
+    }
+
+    @MainActor
+    func testSystemCaptionStyleReplacesTheAppStyleUntilItIsAppliedAgain() {
+        let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 800, height: 400))
+        overlay.look(fontPath: robotoRegular, boldFontPath: robotoBold)
+        overlay.show([cue("System")])
+        XCTAssertEqual(font(overlay.caption).familyName, "Roboto")
+        overlay.applySystemCaptionStyle()
+        XCTAssertNotEqual(font(overlay.caption).familyName, "Roboto")
+        overlay.look(fontPath: robotoRegular, boldFontPath: robotoBold)
+        XCTAssertEqual(font(overlay.caption).familyName, "Roboto")
+    }
+
+    @MainActor
+    func testSystemEdgeStylesUseTheOutlineOrTheShadow() {
+        func overlay(_ edge: MACaptionAppearanceTextEdgeStyle) -> SubtitleOverlay {
+            let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 800, height: 400))
+            overlay.applyTextEdgeStyle(edge)
+            overlay.show([cue("Edge")])
+            return overlay
+        }
+        XCTAssertGreaterThan(strokeWidth(overlay(.uniform).outline), 0)
+        XCTAssertNil(shadow(overlay(.none).caption))
+        XCTAssertGreaterThan(shadow(overlay(.raised).caption)?.shadowOffset.height ?? 0, 0)
+        XCTAssertLessThan(shadow(overlay(.depressed).caption)?.shadowOffset.height ?? 0, 0)
+        XCTAssertGreaterThan(shadow(overlay(.dropShadow).caption)?.shadowBlurRadius ?? 0, 0)
     }
 
     @MainActor

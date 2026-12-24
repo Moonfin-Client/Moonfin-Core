@@ -3510,6 +3510,13 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: -1,
   );
 
+  /// Draws text subtitles in the caption style from the Apple TV's
+  /// accessibility settings. Kept on the device, since the style is too.
+  static final subtitlesSystemStyle = Preference(
+    key: 'subtitles_system_style',
+    defaultValue: false,
+  );
+
   /// A second appearance used only while HDR reaches the screen, defaulting to
   /// grey text since white reads far brighter in HDR than in SDR.
   static final subtitlesHdrSeparate = Preference(

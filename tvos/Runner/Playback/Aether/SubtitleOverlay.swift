@@ -21,6 +21,7 @@ private typealias PlatformEdgeInsets = NSEdgeInsets
 #endif
 
 import CoreText
+import MediaAccessibility
 import QuartzCore
 
 final class SubtitleOverlay: PlatformView {
@@ -248,6 +249,11 @@ final class SubtitleOverlay: PlatformView {
     /// Downloaded font files, empty for the system font.
     private var subtitleFontPath = ""
     private var subtitleBoldFontPath = ""
+    /// The font from the system caption style, nil while the app's style is used.
+    private var systemFontDescriptor: CTFontDescriptor?
+    /// The box around the whole caption in the system caption style.
+    private var windowColor: PlatformColor = .clear
+    private var windowCornerRadius: CGFloat = 0
     /// Point size the label's text was last built at, so layout only rebuilds
     /// it when the height actually changed.
     private var appliedFontSize: CGFloat = 0
@@ -552,15 +558,81 @@ final class SubtitleOverlay: PlatformView {
         if let shadowBlur { subtitleShadowBlur = CGFloat(shadowBlur) }
         if let fontPath { subtitleFontPath = fontPath }
         if let boldFontPath { subtitleBoldFontPath = boldFontPath }
+        systemFontDescriptor = nil
+        windowColor = .clear
         if let verticalOffset {
             authoredVerticalOffset = CGFloat(min(max(verticalOffset, 0), 1))
             setSubtitlePosition(basePosition: 100 - Int((verticalOffset * 60).rounded()))
         }
+        redrawText()
+    }
+
+    private func redrawText() {
         if !activeTextEvents.isEmpty {
             showText(activeTextEvents)
         } else {
             updateSecondaryPlacement()
         }
+    }
+
+    /// The font size on the 24-based scale, before the canvas is known.
+    var userFontSize: Double { Double(subtitleUserFontSize) }
+
+    /// Replaces the look set by applyStyle with the caption style chosen in the
+    /// system's accessibility settings. The vertical offset has no counterpart
+    /// there and stays.
+    func applySystemCaptionStyle() {
+        let user = MACaptionAppearanceDomain.user
+        subtitleTextColor = Self.color(
+            MACaptionAppearanceCopyForegroundColor(user, nil).takeRetainedValue(),
+            opacity: MACaptionAppearanceGetForegroundOpacity(user, nil))
+        subtitleBgColor = Self.color(
+            MACaptionAppearanceCopyBackgroundColor(user, nil).takeRetainedValue(),
+            opacity: MACaptionAppearanceGetBackgroundOpacity(user, nil))
+        windowColor = Self.color(
+            MACaptionAppearanceCopyWindowColor(user, nil).takeRetainedValue(),
+            opacity: MACaptionAppearanceGetWindowOpacity(user, nil))
+        windowCornerRadius = MACaptionAppearanceGetWindowRoundedCornerRadius(user, nil)
+        systemFontDescriptor = MACaptionAppearanceCopyFontDescriptorForStyle(
+            user, nil, .default).takeRetainedValue()
+        subtitleUserFontSize = 24 * MACaptionAppearanceGetRelativeCharacterSize(user, nil)
+        applyTextEdgeStyle(MACaptionAppearanceGetTextEdgeStyle(user, nil))
+        redrawText()
+    }
+
+    func applyTextEdgeStyle(_ style: MACaptionAppearanceTextEdgeStyle) {
+        subtitleStrokeEnabled = false
+        subtitleStrokeColor = .black
+        subtitleStrokeScale = 1
+        subtitleShadowColor = .clear
+        subtitleShadowOffset = 0
+        subtitleShadowBlur = 0
+        switch style {
+        case .uniform:
+            subtitleStrokeEnabled = true
+        case .dropShadow:
+            subtitleShadowColor = .black
+            subtitleShadowOffset = 0.05
+            subtitleShadowBlur = 0.05
+        case .raised:
+            // A hard edge below the letters lifts them, one above sinks them.
+            subtitleShadowColor = .black
+            subtitleShadowOffset = 0.03
+        case .depressed:
+            subtitleShadowColor = .black
+            subtitleShadowOffset = -0.03
+        default:
+            break
+        }
+    }
+
+    private static func color(_ color: CGColor, opacity: CGFloat) -> PlatformColor {
+        guard opacity > 0, let color = color.copy(alpha: opacity) else { return .clear }
+        #if canImport(UIKit)
+        return PlatformColor(cgColor: color)
+        #else
+        return PlatformColor(cgColor: color) ?? .clear
+        #endif
     }
 
     /// Use the primary size and color when the secondary override is nil. Leave
@@ -579,6 +651,9 @@ final class SubtitleOverlay: PlatformView {
         subtitleShadowBlur = primary.subtitleShadowBlur
         subtitleFontPath = primary.subtitleFontPath
         subtitleBoldFontPath = primary.subtitleBoldFontPath
+        systemFontDescriptor = primary.systemFontDescriptor
+        windowColor = primary.windowColor
+        windowCornerRadius = primary.windowCornerRadius
         authoredVerticalOffset = primary.authoredVerticalOffset
         subtitlePositionBase = primary.subtitlePositionBase
         if !activeTextEvents.isEmpty { showText(activeTextEvents) }
@@ -640,6 +715,9 @@ final class SubtitleOverlay: PlatformView {
         overlay.subtitleShadowBlur = subtitleShadowBlur
         overlay.subtitleFontPath = subtitleFontPath
         overlay.subtitleBoldFontPath = subtitleBoldFontPath
+        overlay.systemFontDescriptor = systemFontDescriptor
+        overlay.windowColor = windowColor
+        overlay.windowCornerRadius = windowCornerRadius
     }
 
     private func showText(_ events: [SubtitleEvent]) {
@@ -669,6 +747,7 @@ final class SubtitleOverlay: PlatformView {
             extraTextOverlays.append(overlay)
         }
         setLabelText(baseText)
+        applyWindow()
         setTextHidden(false)
         layoutTextLabel()
         if let primary = primaryForStacking {
@@ -722,6 +801,17 @@ final class SubtitleOverlay: PlatformView {
     private func hideAll() {
         showText([])
         showBitmaps([])
+    }
+
+    private func applyWindow() {
+        #if canImport(UIKit)
+        let layer: CALayer? = outlineLabel.layer
+        #else
+        if windowColor != .clear { outlineLabel.wantsLayer = true }
+        let layer = outlineLabel.layer
+        #endif
+        layer?.backgroundColor = windowColor == .clear ? nil : windowColor.cgColor
+        layer?.cornerRadius = windowColor == .clear ? 0 : windowCornerRadius
     }
 
     private func setTextHidden(_ hidden: Bool) {
@@ -1003,8 +1093,23 @@ final class SubtitleOverlay: PlatformView {
     }
 
     private func labelFont() -> PlatformFont {
-        downloadedFont(bold: subtitleFontWeight == .bold)
+        systemCaptionFont()
+            ?? downloadedFont(bold: subtitleFontWeight == .bold)
             ?? PlatformFont.systemFont(ofSize: subtitleFontSize, weight: subtitleFontWeight)
+    }
+
+    private func systemCaptionFont(
+        bold: Bool = false, italic: Bool = false
+    ) -> PlatformFont? {
+        guard let systemFontDescriptor else { return nil }
+        let font = CTFontCreateWithFontDescriptor(systemFontDescriptor, subtitleFontSize, nil)
+        var traits: CTFontSymbolicTraits = []
+        if bold { traits.insert(.traitBold) }
+        if italic { traits.insert(.traitItalic) }
+        guard !traits.isEmpty else { return font as PlatformFont }
+        // Not every caption font has a bold or italic cut.
+        let styled = CTFontCreateCopyWithSymbolicTraits(font, 0, nil, traits, traits)
+        return (styled ?? font) as PlatformFont
     }
 
     private static var downloadedFontDescriptors: [String: CTFontDescriptor] = [:]
@@ -1055,6 +1160,7 @@ final class SubtitleOverlay: PlatformView {
     }
 
     private func styledFont(for run: SubtitleStyledRun) -> PlatformFont {
+        if let font = systemCaptionFont(bold: run.isBold, italic: run.isItalic) { return font }
         if let font = downloadedFont(
             bold: run.isBold || subtitleFontWeight == .bold, italic: run.isItalic) {
             return font

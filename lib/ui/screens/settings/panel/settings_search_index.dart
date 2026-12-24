@@ -2247,6 +2247,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'font',
       'position',
     ]),
+    if (PlatformDetection.isAppleTV)
+      subtitleStyle.leaf(
+        'subtitles_system_style',
+        l10n.subtitleSystemStyle,
+        subtitle: l10n.subtitleSystemStyleSubtitle,
+        keywords: ['apple tv', 'captions', 'cc', 'accessibility'],
+      ),
     subtitleStyle.leaf('subtitles_text_color', l10n.textFillColor),
     subtitleStyle.leaf(
       'subtitles_text_stroke_color',

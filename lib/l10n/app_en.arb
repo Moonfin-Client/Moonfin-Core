@@ -16045,6 +16045,14 @@
     "@seerrRuntime": {
         "description": "Heading for the runtime window filter in the Seerr browse dialog."
     },
+    "subtitleSystemStyle": "Use Apple TV Caption Style",
+    "@subtitleSystemStyle": {
+        "description": "Toggle that draws subtitles in the caption style chosen in the Apple TV's accessibility settings."
+    },
+    "subtitleSystemStyleSubtitle": "Takes the font, size, colors and edges from the Apple TV's Accessibility settings instead of the ones below",
+    "@subtitleSystemStyleSubtitle": {
+        "description": "Explains what the Apple TV caption style toggle replaces."
+    },
     "subtitleHdrSeparate": "Separate HDR Style",
     "@subtitleHdrSeparate": {
         "description": "Toggle for a second subtitle appearance used only while HDR is playing."

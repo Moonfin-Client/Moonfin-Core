@@ -57,6 +57,18 @@ void main() {
         prefs.dispose();
       });
 
+      if (tv) {
+        test('the system caption style goes along with the style', () async {
+          Object? sent() => (calls.last.arguments as Map)['useSystemStyle'];
+          await backend.configureSubtitleStyle(fontSize: 24);
+          expect(sent(), isFalse);
+          await prefs.set(UserPreferences.subtitlesSystemStyle, true);
+          await backend.configureSubtitleStyle(fontSize: 24);
+          expect(calls.last.method, 'configureSubtitleStyle');
+          expect(sent(), isTrue);
+        });
+      }
+
       test(
         'zero-track readiness retains choice until its track arrives',
         () async {

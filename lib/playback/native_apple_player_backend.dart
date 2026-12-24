@@ -1135,6 +1135,7 @@ class NativeApplePlayerBackend
       'shadowColor': shadowColor,
       'shadowOffset': shadowOffset,
       'shadowBlur': shadowBlur,
+      'useSystemStyle': _prefs.get(UserPreferences.subtitlesSystemStyle),
       ...await subtitleFontPaths(fontFamily),
     });
   }
