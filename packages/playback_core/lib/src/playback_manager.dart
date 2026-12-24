@@ -1083,7 +1083,6 @@ class PlaybackManager implements AudioOwnable {
     String? mediaType,
     Map<String, String> headers = const {},
     double? normalizationGainDb,
-    String? hybridAudioUrl,
     bool isLive = false,
     Duration? declaredDuration,
     int? sourceBitrate,
@@ -1231,8 +1230,6 @@ class PlaybackManager implements AudioOwnable {
       if (videoStream != null && videoStream['Rotation'] is int)
         'videoRotation': videoStream['Rotation'],
       if (headers.isNotEmpty) 'headers': headers,
-      if (hybridAudioUrl != null && hybridAudioUrl.isNotEmpty)
-        'hybridAudioUrl': hybridAudioUrl,
       'isLive': isLive,
       if (declaredDuration != null)
         'declaredDurationMs': declaredDuration.inMilliseconds,
@@ -4041,7 +4038,6 @@ class PlaybackManager implements AudioOwnable {
         headers: resolution.requestHeaders,
         normalizationGainDb: resolution.normalizationGainDb ??
             MediaStreamResolver.itemNormalizationGainDb(item),
-        hybridAudioUrl: resolution.hybridAudioUrl,
         isLive: resolution.liveStreamId != null || _isLiveTvItem(item),
         declaredDuration: resolution.declaredDuration,
         sourceBitrate: resolution.sourceBitrate,

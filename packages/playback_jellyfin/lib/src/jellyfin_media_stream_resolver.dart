@@ -198,17 +198,6 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
         ? _buildRequestHeaders()
         : const <String, String>{};
 
-    final hasEac3Audio = source.mediaStreams.any((stream) =>
-        stream['Type'] == 'Audio' &&
-        (stream['Codec']?.toString().toLowerCase() ?? '') == 'eac3');
-    final hybridAudioUrl = (hasVideoStream && hasEac3Audio)
-        ? _buildHybridAudioRemuxUrl(
-            itemId,
-            source,
-            info.playSessionId,
-            source.defaultAudioStreamIndex,
-          )
-        : null;
     final recordingInProgress =
         MediaStreamResolver.isRecordingInProgress(mediaItem);
 
@@ -231,7 +220,6 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
       selectedAudioStreamIndex: source.defaultAudioStreamIndex,
       selectedSubtitleStreamIndex: source.defaultSubtitleStreamIndex,
       transcodingReasons: reasons,
-      hybridAudioUrl: hybridAudioUrl,
       serverOfferedDirectPlay: source.supportsDirectPlay,
       directPlayRequested: enableDirectPlay,
       sourceBitrate: source.bitrate,
@@ -242,30 +230,6 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
           : null,
     );
     return result.isFileConversion ? result.startingAt(startTimeTicks) : result;
-  }
-
-  String? _buildHybridAudioRemuxUrl(
-    String itemId,
-    PlaybackMediaSource source,
-    String? playSessionId,
-    int? audioStreamIndex,
-  ) {
-    if (itemId.isEmpty) return null;
-    final params = <String, String>{
-      'AudioCodec': 'copy',
-      'SegmentContainer': 'mp4',
-      'AllowAudioStreamCopy': 'true',
-      'EnableAutoStreamCopy': 'true',
-      if (source.id.isNotEmpty) 'MediaSourceId': source.id,
-      if (playSessionId != null && playSessionId.isNotEmpty)
-        'PlaySessionId': playSessionId,
-      if (_client.deviceInfo.id.isNotEmpty) 'DeviceId': _client.deviceInfo.id,
-      if (audioStreamIndex != null) 'AudioStreamIndex': '$audioStreamIndex',
-    };
-    final query = params.entries
-        .map((entry) => '${entry.key}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return _appendAuth('${_client.baseUrl}/Audio/$itemId/main.m3u8?$query');
   }
 
   PlaybackMediaSource _selectBestSource(

@@ -56,7 +56,6 @@ class StreamResolutionResult {
   final int? selectedAudioStreamIndex;
   final int? selectedSubtitleStreamIndex;
   final List<String> transcodingReasons;
-  final String? hybridAudioUrl;
 
   /// Whether the server offered this source for direct play, and whether this
   /// resolve asked for it. A transcode that names no reason was declined by
@@ -121,7 +120,6 @@ class StreamResolutionResult {
     this.selectedAudioStreamIndex,
     this.selectedSubtitleStreamIndex,
     this.transcodingReasons = const [],
-    this.hybridAudioUrl,
     this.serverOfferedDirectPlay,
     this.directPlayRequested,
     this.sourceBitrate,
@@ -165,7 +163,6 @@ class StreamResolutionResult {
       selectedAudioStreamIndex: selectedAudioStreamIndex,
       selectedSubtitleStreamIndex: selectedSubtitleStreamIndex,
       transcodingReasons: transcodingReasons,
-      hybridAudioUrl: hybridAudioUrl,
       serverOfferedDirectPlay: serverOfferedDirectPlay,
       directPlayRequested: directPlayRequested,
       sourceBitrate: sourceBitrate,
