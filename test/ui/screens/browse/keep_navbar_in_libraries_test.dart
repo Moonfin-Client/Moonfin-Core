@@ -1843,6 +1843,51 @@ void main() {
   });
 
 
+  group('the browser opening a library\'s genres and going back', () {
+    // go() builds the library page under Genres from Genres' URI, which has
+    // neither the library's server nor the rest of its query.
+    for (final from in [
+      _routeOf(_moviesLib),
+      Destinations.library('lib-1'),
+      Destinations.library('lib-1', favorites: true, serverId: 'server'),
+    ]) {
+      testWidgets('from $from keeps the library page as it was', (
+        tester,
+      ) async {
+        final router = await _pumpApp(tester, _Layout.desktop, from);
+        router.go(from);
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        final library = find.byType(LibraryBrowseScreen, skipOffstage: false);
+        final state = tester.state(library);
+        tester
+            .widget<LocalSearchField>(find.byType(LocalSearchField))
+            .controller
+            .text = '3';
+        await tester.pump(const Duration(seconds: 1));
+
+        router.go(Destinations.libraryGenresOf('lib-1'));
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        expect(find.byType(LibraryGenresScreen), findsOneWidget);
+        expect(tester.state(library), same(state), reason: 'under Genres');
+
+        router.pop();
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        expect(find.byType(LibraryGenresScreen), findsNothing);
+        expect(tester.state(library), same(state), reason: 'back');
+        expect(
+          tester
+              .widget<LocalSearchField>(find.byType(LocalSearchField))
+              .controller
+              .text,
+          '3',
+        );
+      });
+    }
+  });
+
   group('typing in the search field', () {
     for (final layout in [_Layout.desktop, _Layout.tv]) {
       for (final style in LibraryStyle.values) {

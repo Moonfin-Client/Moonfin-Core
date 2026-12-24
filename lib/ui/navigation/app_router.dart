@@ -206,6 +206,24 @@ Page<void> _detailPage(
   );
 }
 
+// The key each library page last had, by its path, and whether a page such
+// as its genres was over it then.
+final _libraryKeys = <String, (String, bool)>{};
+
+/// Keys a library page by its URI, so the web going to another library,
+/// server or filter on this same page starts it afresh. A page over it, and
+/// going back from that, leave its query out of the URI, so it keeps its key.
+ValueKey<String> _libraryKey(GoRouterState state) {
+  final path = state.matchedLocation;
+  final covered = state.uri.path != path;
+  final last = _libraryKeys[path];
+  final key = last != null && (covered || (last.$2 && !state.uri.hasQuery))
+      ? last.$1
+      : state.uri.replace(path: path).toString();
+  _libraryKeys[path] = (key, covered);
+  return ValueKey(key);
+}
+
 final appRouter = GoRouter(
   initialLocation: Destinations.startup,
   observers: [
@@ -405,9 +423,7 @@ final appRouter = GoRouter(
             .map(Uri.decodeComponent)
             .toList();
         return LibraryBrowseScreen(
-          // The web goes from one library to the next on this same page, so
-          // the URI key gives the screen a fresh state for the new one.
-          key: ValueKey(state.uri.toString()),
+          key: _libraryKey(state),
           libraryId: libraryId,
           serverId: state.uri.queryParameters['serverId'],
           includeItemTypes: includeItemTypes,
