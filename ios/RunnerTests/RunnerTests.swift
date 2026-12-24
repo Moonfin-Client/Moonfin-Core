@@ -399,11 +399,20 @@ final class RunnerTests: XCTestCase {
     func testSystemEdgeStylesUseTheOutlineOrTheShadow() {
         func overlay(_ edge: MACaptionAppearanceTextEdgeStyle) -> SubtitleOverlay {
             let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 800, height: 400))
+            // Start from the opposite look, so a style that changes nothing fails.
+            overlay.look(strokeColor: edge == .uniform ? 0 : 0xFF000000,
+                         shadowColor: 0xCC000000)
             overlay.applyTextEdgeStyle(edge)
             overlay.show([cue("Edge")])
             return overlay
         }
-        XCTAssertGreaterThan(strokeWidth(overlay(.uniform).outline), 0)
+        func outlined(_ overlay: SubtitleOverlay) -> Bool {
+            overlay.outline.attributedText!.attribute(
+                .strokeWidth, at: 0, effectiveRange: nil) != nil
+        }
+        XCTAssertTrue(outlined(overlay(.uniform)))
+        XCTAssertNil(shadow(overlay(.uniform).outline))
+        XCTAssertFalse(outlined(overlay(.none)))
         XCTAssertNil(shadow(overlay(.none).caption))
         XCTAssertGreaterThan(shadow(overlay(.raised).caption)?.shadowOffset.height ?? 0, 0)
         XCTAssertLessThan(shadow(overlay(.depressed).caption)?.shadowOffset.height ?? 0, 0)

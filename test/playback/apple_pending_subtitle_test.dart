@@ -67,6 +67,14 @@ void main() {
           expect(calls.last.method, 'configureSubtitleStyle');
           expect(sent(), isTrue);
         });
+
+        test('a caption style change while the font loads is kept', () async {
+          final pending = backend.configureSubtitleStyle(fontSize: 24);
+          final change = prefs.set(UserPreferences.subtitlesSystemStyle, true);
+          await Future.wait([pending, change]);
+          expect(calls.last.method, 'configureSubtitleStyle');
+          expect((calls.last.arguments as Map)['useSystemStyle'], isTrue);
+        });
       }
 
       test(
