@@ -11,6 +11,8 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/downloads/downloads_home.dart';
 import 'package:moonfin/ui/screens/downloads/widgets/saved_media_row.dart';
+import 'package:moonfin/ui/widgets/vertical_bar_column.dart';
+import 'package:moonfin/util/device_hinge.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -227,6 +229,33 @@ void main() {
   testWidgets('desktop and mobile get a back arrow', (tester) async {
     await pumpHome(tester, items: [_saved('m1')]);
     expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+  });
+
+  testWidgets('the header buttons move into the side status bar column', (
+    tester,
+  ) async {
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: Rect.fromLTRB(394, 160, 442, 640),
+    );
+    addTearDown(() => DeviceHinge.debugVerticalBar = null);
+    await pumpHome(tester, items: [_saved('m1')]);
+    for (final icon in [
+      Icons.arrow_back,
+      Icons.search,
+      Icons.settings_outlined,
+      Icons.more_vert,
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(VerticalBarColumn),
+          matching: find.byIcon(icon),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.byIcon(Icons.search), findsOneWidget);
   });
 
   testWidgets('TV has no back arrow, because the remote already has one', (
