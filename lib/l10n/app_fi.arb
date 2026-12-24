@@ -1681,7 +1681,7 @@
     "@castingViaAirPlay": {
         "description": "Cast mini bar label for AirPlay"
     },
-    "castingViaDlna": "Suoratoisto DLNA:n kautta",
+    "castingViaDlna": "Lähetys DLNA:n kautta",
     "@castingViaDlna": {
         "description": "Cast mini bar label for DLNA"
     },
