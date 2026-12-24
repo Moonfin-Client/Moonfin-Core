@@ -105,12 +105,15 @@ class NavigationLayout extends StatefulWidget {
     List<AggregatedLibrary> libraries,
   ) {
     final now = librariesOwner();
-    // A load that began before the hidden libraries were read has read them.
+    // A load that began before the hidden libraries were read has read them,
+    // unless it still has one that is hidden now.
+    final hidden = now is (String?, Object?) ? now.$1?.split('\n') : null;
     final readHidden =
         owner is (String?, Object?) &&
         owner.$1 == null &&
         now is (String?, Object?) &&
-        owner.$2 == now.$2;
+        owner.$2 == now.$2 &&
+        !libraries.any((lib) => hidden?.contains(lib.id) ?? false);
     if (owner == now || readHidden) _lastLibraries = (now, libraries);
   }
 

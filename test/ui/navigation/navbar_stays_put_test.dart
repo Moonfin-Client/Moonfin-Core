@@ -1276,6 +1276,20 @@ void main() {
       expect(NavigationLayout.lastLibraries(), shown);
     });
 
+    _testWidgets('none from a first load that a library was hidden during', (
+      tester,
+    ) async {
+      final views = _SlowViews()..hidden = null;
+      _useSlowViews();
+      GetIt.instance
+        ..unregister<UserViewsRepository>()
+        ..registerSingleton<UserViewsRepository>(views);
+      final owner = NavigationLayout.librariesOwner();
+      views.hidden = const ['tv'];
+      NavigationLayout.rememberLibraries(owner, _libraries);
+      expect(NavigationLayout.lastLibraries(), isEmpty);
+    });
+
     // The repository the app has, which reads what is hidden with the first
     // load, and Home's refresh, which reads the libraries again.
     _testWidgets('all of them from the first load and after Home refreshes, '
