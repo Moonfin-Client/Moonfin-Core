@@ -314,7 +314,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Wird für Musik, Bücher und Wiedergabelisten verwendet, solange das Layout von $themeName aktiv ist';
   }
 
   @override
@@ -2395,7 +2395,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get unknown => 'Unbekannt';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Unbekannte Größe';
 
   @override
   String get unknownCodec => 'Unbekannter Codec';
@@ -3206,12 +3206,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String seasonEpisodeLabel(int season, int episode) {
-    return 'S$season E$episode';
+    return 'S$season:E$episode';
   }
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season E$first–$last';
+    return 'S$season:E$first–$last';
   }
 
   @override
@@ -5131,8 +5131,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showDownloadsButton => 'Downloads-Schaltfläche anzeigen';
 
   @override
-  String get showLibrariesInButton =>
-      'Bibliotheken in der Symbolleiste anzeigen';
+  String get showLibrariesInButton => 'Bibliotheken-Schaltfläche anzeigen';
 
   @override
   String get showLibrariesIndividually => 'Bibliotheken einzeln anzeigen';
@@ -12640,7 +12639,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Aus Favoriten entfernen';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Zur Staffel gehen';
 
   @override
   String get contextMenuGoToSeries => 'Zur Serie gehen';
@@ -13249,7 +13248,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schau gemeinsam mit Freunden auf diesem Server, alle synchron';
 
   @override
-  String get settingsSyncplayButton => 'Watch-Partys-Schaltfläche';
+  String get settingsSyncplayButton => 'Watch-Partys-Schaltfläche anzeigen';
 
   @override
   String get settingsSyncplayButtonSubtitle =>
@@ -16462,7 +16461,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Sortierung: $sort';
   }
 
   @override
@@ -17873,19 +17872,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Player-Auswahl, externe Player und mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'In externem Player öffnen';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Stream transkodieren: Hohe Qualität (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Stream transkodieren: Mittlere Qualität (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Stream transkodieren: Niedrige Qualität (480p)';
 
   @override
   String get settingsAccountSubtitle =>
@@ -18557,7 +18557,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Gleiche Episode (S${season}E$episode)';
+    return 'Gleiche Episode (S$season:E$episode)';
   }
 
   @override

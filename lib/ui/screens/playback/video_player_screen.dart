@@ -186,7 +186,7 @@ class VideoPlayerScreen extends StatefulWidget {
 class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     with WidgetsBindingObserver, WindowListener, ImmersiveSystemUi, HingeAware {
   /// How long away counts as having moved on rather than stepped out.
-  static const _staleSuspendExit = Duration(minutes: 30);
+  static const _staleSuspendExit = PlaybackLifecycleHandler.staleAfter;
   static const _temporarySpeed = 2.0;
   static const _tvTemporarySpeedHoldDelay = Duration(milliseconds: 420);
   static const _heldSeekStartDelay = Duration(milliseconds: 350);
@@ -436,6 +436,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   StreamSubscription<bool>? _screenLockSub;
   StreamSubscription<bool>? _screensaverPlayingSub;
   StreamSubscription<void>? _completedSub;
+  StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
   bool _isRestoringPosition = false;
   DateTime? _suppressSeekPromptsUntil;
@@ -1013,6 +1014,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (!mounted || _isStopping) return;
       unawaited(_exitPlayback());
     });
+    _staleReturnSub = _lifecycleHandler.staleReturnStream.listen((_) {
+      if (!mounted || _isStopping) return;
+      unawaited(_exitPlayback());
+    });
     _finishedItemStopSub = _manager.finishedItemStopStream.listen(
       _markCurrentItemPlayedForOutroSkip,
     );
@@ -1283,6 +1288,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _aetherRemoteCommandSub?.cancel();
     _screenLockSub?.cancel();
     _completedSub?.cancel();
+    _staleReturnSub?.cancel();
     _endedByServerSub?.cancel();
     _tvBackgroundExitTimer?.cancel();
     _pausedBackgroundExit.dispose();
@@ -1617,7 +1623,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             _userLeftApp = false;
             _userLeftAppAt = DateTime.now();
           }
-          if (_state.isPlaying && _activeMedia3Backend == null) {
+          // Apple TV comes back to the player ([PlaybackLifecycleHandler]).
+          if (_state.isPlaying &&
+              _activeMedia3Backend == null &&
+              !PlatformDetection.isAppleTV) {
             _scheduleTvBackgroundExit();
           }
           return;

@@ -1682,10 +1682,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get version => 'גרסה';
 
   @override
-  String get cast => 'שידור';
+  String get cast => 'שדר';
 
   @override
-  String get castMembers => 'שידור';
+  String get castMembers => 'שחקנים';
 
   @override
   String get trailer => 'טריילר';
@@ -2249,10 +2249,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get castingToGoogleCast => 'העברה ל-Google Cast';
 
   @override
-  String get castingViaAirPlay => 'ליהוק באמצעות AirPlay';
+  String get castingViaAirPlay => 'שידור באמצעות AirPlay';
 
   @override
-  String get castingViaDlna => 'ליהוק באמצעות DLNA';
+  String get castingViaDlna => 'שידור באמצעות DLNA';
 
   @override
   String secondsCount(int seconds) {
@@ -4001,7 +4001,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get detailSectionLyrics => 'מילות השיר';
 
   @override
-  String get detailSectionCast => 'שידור';
+  String get detailSectionCast => 'שחקנים';
 
   @override
   String get detailSectionCastSubtitle => 'גם בעמודי אוספים';
@@ -12227,7 +12227,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get playerTooltipPlaybackSpeed => 'מהירות השמעה';
 
   @override
-  String get playerTooltipCastControls => 'בקרות שחקנים';
+  String get playerTooltipCastControls => 'בקרות שידור';
 
   @override
   String get playerTooltipPlaybackQuality => 'קצב סיביות';

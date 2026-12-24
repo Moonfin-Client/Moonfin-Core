@@ -37,6 +37,7 @@ import '../../../playback/native_player_strings.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/now_playing_artwork.dart';
 import '../../../playback/paused_background_exit.dart';
+import '../../../playback/playback_lifecycle_handler.dart';
 import '../../../playback/appletv_subtitles.dart';
 import '../../../playback/appletv_track_options.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
@@ -91,6 +92,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<void>? _exitSub;
   StreamSubscription<void>? _queueSub;
   StreamSubscription<void>? _sessionEndedSub;
+  StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
   StreamSubscription<dynamic>? _finishedItemStopSub;
   String? _lastMarkedPlayedItemId;
@@ -272,6 +274,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       _sessionEndedSub = manager.sessionEndedStream.listen(
         (_) => _handleExit(),
       );
+      if (GetIt.instance.isRegistered<PlaybackLifecycleHandler>()) {
+        _staleReturnSub = GetIt.instance<PlaybackLifecycleHandler>()
+            .staleReturnStream
+            .listen((_) => _handleExit());
+      }
       _finishedItemStopSub = manager.finishedItemStopStream.listen((item) {
         final itemId = _itemIdForQueueItem(item);
         if (itemId != null && itemId.isNotEmpty) {
@@ -2478,6 +2485,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _exitSub?.cancel();
     _queueSub?.cancel();
     _sessionEndedSub?.cancel();
+    _staleReturnSub?.cancel();
     _endedByServerSub?.cancel();
     _finishedItemStopSub?.cancel();
     _bringupSub?.cancel();
