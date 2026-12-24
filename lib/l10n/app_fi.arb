@@ -184,7 +184,7 @@
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
-    "themeNeonPulseSubtitle": "Synthwave-tyyli magentahehkuun, syaanilla tekstillä ja voimakkaammalla kromikontrastilla",
+    "themeNeonPulseSubtitle": "Synthwave-tyyli magentahehkuilla, syaanilla tekstillä ja voimakkaammalla kromikontrastilla",
     "@themeNeonPulseSubtitle": {
         "description": "Preview description for the Neon Pulse theme"
     },
