@@ -49,7 +49,7 @@
     "@loginFailed": {
         "description": "Generic login failure message"
     },
-    "quickConnectUnavailable": "Pikayhdistys ei käytettävissä: {detail}",
+    "quickConnectUnavailable": "QuickConnect ei ole käytettävissä: {detail}",
     "@quickConnectUnavailable": {
         "description": "Quick Connect generic error message",
         "placeholders": {
