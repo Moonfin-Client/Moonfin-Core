@@ -1597,7 +1597,7 @@
             }
         }
     },
-    "castingUnavailableOffline": "Suoratoisto ei ole käytettävissä offline toiston aikana.",
+    "castingUnavailableOffline": "Suoratoisto ei ole käytettävissä offline-toiston aikana.",
     "@castingUnavailableOffline": {
         "description": "Snackbar message when casting is unavailable offline"
     },
