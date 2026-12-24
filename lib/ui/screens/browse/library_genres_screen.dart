@@ -56,6 +56,14 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen>
     with KeptNavbarFocus<LibraryGenresScreen> {
   late final _client = GetIt.instance<MediaServerClientFactory>()
       .clientForServerOrActive(widget.serverId);
+
+  /// Whether these genres are on the active server, the only one the menu
+  /// that changes their artwork works on.
+  bool get _onActiveServer {
+    final factory = GetIt.instance<MediaServerClientFactory>();
+    return factory.serverIdOf(_client) ==
+        factory.serverIdOf(factory.clientForServerOrActive(null));
+  }
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
 
@@ -530,7 +538,7 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen>
                   ),
                 );
               },
-              onLongPress: () {
+              onLongPress: !_onActiveServer ? null : () {
                 final serverId = GetIt.instance<UserRepository>().currentUser?.serverId ?? '';
                 final aggregatedItem = AggregatedItem(
                   id: genre.id,

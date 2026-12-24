@@ -2343,6 +2343,27 @@ void main() {
       });
     }
 
+    for (final (name, genres, shown, active) in [
+      ('Films', filmsGenres, 'Drama 0', false),
+      ('Movies', moviesGenres, 'Genre 0', true),
+      (
+        'Movies without a server',
+        Destinations.libraryGenresOf('lib-1'),
+        'Genre 0',
+        true,
+      ),
+    ]) {
+      testWidgets('$name ${active ? 'offers' : 'leaves out'} the menu that '
+          'changes artwork on the active server', (tester) async {
+        await _pumpApp(tester, _Layout.desktop, genres);
+        expect(find.text(shown), findsWidgets);
+        final card = tester.widget<GenreGridCard>(
+          find.byType(GenreGridCard).first,
+        );
+        expect(card.onLongPress, active ? isNotNull : isNull);
+      });
+    }
+
     testWidgets("the browser going from one server's Genres to the other's "
         'shows the new genres', (tester) async {
       final router = await _pumpApp(tester, _Layout.desktop, moviesGenres);
