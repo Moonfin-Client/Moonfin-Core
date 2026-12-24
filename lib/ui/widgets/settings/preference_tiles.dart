@@ -824,6 +824,12 @@ class SliderPreferenceTile extends StatefulWidget {
   final bool autofocus;
   final bool enabled;
 
+  /// For a slider over one part of the stored value, such as a color's
+  /// opacity. [readValue] picks that part out and [writeValue] puts a new one
+  /// back into what is stored. Pass both or neither.
+  final int Function(int stored)? readValue;
+  final int Function(int stored, int value)? writeValue;
+
   const SliderPreferenceTile({
     super.key,
     required this.preference,
@@ -837,7 +843,9 @@ class SliderPreferenceTile extends StatefulWidget {
     this.onChangeEnd,
     this.autofocus = false,
     this.enabled = true,
-  });
+    this.readValue,
+    this.writeValue,
+  }) : assert((readValue == null) == (writeValue == null));
 
   @override
   State<SliderPreferenceTile> createState() => _SliderPreferenceTileState();
@@ -848,6 +856,20 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   late final FocusNode _outerFocusNode;
   late final FocusNode _sliderInternalNode;
   bool _outerFocused = false;
+
+  int _read(int stored) => widget.readValue?.call(stored) ?? stored;
+
+  void _write(int value) {
+    final writeValue = widget.writeValue;
+    // Another tile may have changed the rest of the value since this one was
+    // built, so it's put back into what is stored now.
+    _binding.value = writeValue == null
+        ? value
+        : writeValue(
+            GetIt.instance<UserPreferences>().get(widget.preference),
+            value,
+          );
+  }
 
   int get _step {
     if (widget.divisions != null && widget.divisions! > 0) {
@@ -907,13 +929,13 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
     if (key == LogicalKeyboardKey.arrowLeft ||
         key == LogicalKeyboardKey.arrowRight) {
       final delta = key == LogicalKeyboardKey.arrowLeft ? -_step : _step;
-      final current = _binding.value;
+      final current = _read(_binding.value);
       final next = (current + delta).clamp(
         widget.min.round(),
         widget.max.round(),
       );
       if (next != current) {
-        _binding.value = next;
+        _write(next);
         widget.onChangeEnd?.call();
       }
       return KeyEventResult.handled;
@@ -969,7 +991,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
             subtitleTextStyle: _kSettingsSubtitleTextStyle,
             child: ValueListenableBuilder<int>(
               valueListenable: _binding,
-              builder: (context, value, _) => ListTile(
+              builder: (context, stored, _) => ListTile(
                 leading: widget.icon != null
                     ? buildSettingsLeadingIconShell(
                         context,
@@ -996,7 +1018,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
                       ),
                     if (widget.labelOf != null)
                       Text(
-                        widget.labelOf!(value),
+                        widget.labelOf!(_read(stored)),
                         style: TextStyle(
                           fontSize: _kSettingsSubtitleTextStyle.fontSize,
                           color: invert
@@ -1006,7 +1028,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
                       ),
                     AppUiIdiomResolver.isApple
                         ? CupertinoSlider(
-                            value: value.toDouble().clamp(
+                            value: _read(stored).toDouble().clamp(
                               widget.min,
                               widget.max,
                             ),
@@ -1014,7 +1036,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
                             max: widget.max,
                             divisions: widget.divisions,
                             onChanged: widget.enabled
-                                ? (v) => _binding.value = v.round()
+                                ? (v) => _write(v.round())
                                 : null,
                             onChangeEnd: widget.enabled
                                 ? (_) => widget.onChangeEnd?.call()
@@ -1022,7 +1044,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
                           )
                         : Slider(
                             focusNode: _sliderInternalNode,
-                            value: value.toDouble().clamp(
+                            value: _read(stored).toDouble().clamp(
                               widget.min,
                               widget.max,
                             ),
@@ -1030,9 +1052,10 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
                             max: widget.max,
                             divisions: widget.divisions,
                             label:
-                                widget.labelOf?.call(value) ?? value.toString(),
+                                widget.labelOf?.call(_read(stored)) ??
+                                _read(stored).toString(),
                             onChanged: widget.enabled
-                                ? (v) => _binding.value = v.round()
+                                ? (v) => _write(v.round())
                                 : null,
                             onChangeEnd: widget.enabled
                                 ? (_) => widget.onChangeEnd?.call()

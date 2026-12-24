@@ -12,6 +12,14 @@ const double secondarySubtitleMaxOffset =
     PlaybackManager.secondarySubtitleMaxOffset;
 
 
+/// The opacity of a subtitle color, in percent.
+int subtitleOpacityPercent(int argb) =>
+    (((argb >> 24) & 0xFF) * 100 / 255).round();
+
+/// [argb] with its opacity replaced and the color itself left alone.
+int withSubtitleOpacity(int argb, int percent) =>
+    ((percent.clamp(0, 100) * 255 / 100).round() << 24) | (argb & 0x00FFFFFF);
+
 /// Returns the stored primary offset for the active SDR/HDR profile without
 /// clamping or snapping it. Legacy values remain untouched until the user edits them.
 double storedPrimarySubtitleOffset(
