@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransition;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -38,6 +39,7 @@ import 'package:moonfin/ui/widgets/left_sidebar.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 import 'package:moonfin/util/game_library.dart';
+import 'package:moonfin/util/idiom/app_ui_idiom.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/util/tv_ui_scale.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -136,6 +138,9 @@ class _Page extends StatelessWidget {
         autofocus: true,
         child: Builder(
           builder: (context) {
+            // Depends on something inherited, so moving the page elsewhere in
+            // the tree would build it again.
+            MediaQuery.sizeOf(context);
             _builds[label] = (_builds[label] ?? 0) + 1;
             return Container(
               key: ValueKey('content-$label'),
@@ -252,6 +257,7 @@ Future<GoRouter> _pumpApp(
   WidgetTester tester,
   _Layout layout, {
   bool glass = false,
+  double miniPlayer = 0,
 }) async {
   _useLayout(tester, layout);
   if (glass) {
@@ -318,9 +324,10 @@ Future<GoRouter> _pumpApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) {
-          // As app.dart lays it out: the glass backdrop under the navigator,
-          // and on a TV the canvas scaled inside the text scale, so routes
-          // see the canvas size.
+          // As app.dart lays it out: the glass backdrop under the whole
+          // window, the mini players below the navigator, and on a TV the
+          // canvas scaled inside the text scale, so routes see the canvas
+          // size.
           final Widget app = Stack(
             fit: StackFit.expand,
             children: [
@@ -329,7 +336,12 @@ Future<GoRouter> _pumpApp(
                     ? const GlassBackdrop(animated: false)
                     : const SizedBox.shrink(),
               ),
-              child!,
+              Column(
+                children: [
+                  Expanded(child: child!),
+                  SizedBox(height: miniPlayer),
+                ],
+              ),
             ],
           );
           return layout == _Layout.tv
@@ -515,8 +527,11 @@ GoRoute _appRoute(String path) => appRouter.configuration.routes
 
 /// Home as a page with the navbar, and the app's own library, genres and
 /// favorites pages.
-Future<GoRouter> _pumpAppRoutes(WidgetTester tester) async {
-  _useLayout(tester, _Layout.desktop);
+Future<GoRouter> _pumpAppRoutes(
+  WidgetTester tester, {
+  _Layout layout = _Layout.desktop,
+}) async {
+  _useLayout(tester, layout);
   final library = _appRoute(Destinations.libraryBrowse);
   final router = GoRouter(
     initialLocation: Destinations.home,
@@ -551,6 +566,7 @@ Future<GoRouter> _pumpAppRoutes(WidgetTester tester) async {
         theme: AppTheme.buildTheme(ThemeRegistry.active),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: layout == _Layout.tv ? tvAppBuilder : null,
         routerConfig: router,
       ),
     ),
@@ -1037,6 +1053,79 @@ void main() {
       });
     }
 
+    _testWidgets('a library picked from the open desktop rail leaves the '
+        'rail open on both pages', (tester) async {
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
+      await _pumpAppRoutes(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      final target = tester.getCenter(find.byKey(ObjectKey(_movies)));
+      await mouse.moveTo(target);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      double railWidth(Element sidebar) => tester
+          .getSize(
+            find
+                .descendant(
+                  of: find.byWidget(sidebar.widget),
+                  matching: find.byType(AnimatedContainer),
+                )
+                .first,
+          )
+          .width;
+      final open = railWidth(find.byType(LeftSidebar).evaluate().single);
+      expect(find.text('Home'), findsOneWidget, reason: 'rail not open');
+
+      await mouse.down(target);
+      await mouse.up();
+      for (var i = 0; i < 300 ~/ 16 + 4; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final rails = find.byType(LeftSidebar).evaluate().toList();
+        for (final rail in rails) {
+          expect(railWidth(rail), open, reason: 'frame $i');
+        }
+        expect(find.text('Home'), findsNWidgets(rails.length));
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+    });
+
+    _testWidgets('a library picked in the toolbar row a TV opens leaves the '
+        'row open on both pages', (tester) async {
+      await _prefs.set(UserPreferences.showLibrariesIndividually, false);
+      await _pumpAppRoutes(tester, layout: _Layout.tv);
+      await tester.tap(find.byKey(const ValueKey('toolbar_libraries_trigger')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      const item = ValueKey('toolbar_library_lib-1');
+      expect(find.byKey(item), findsOneWidget, reason: 'row not open');
+      final row = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(TopToolbar),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+      );
+      final rest = await _shoot(tester);
+
+      await tester.tap(find.byKey(item));
+      var worst = 0;
+      for (var i = 0; i < 300 ~/ 16; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          find.byKey(item),
+          findsNWidgets(find.byType(TopToolbar).evaluate().length),
+          reason: 'frame $i',
+        );
+        worst = max(worst, (await _shoot(tester)).diffIn(rest, row));
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+      expect(worst, lessThanOrEqualTo(2));
+    });
+
     _testWidgets('a library with the option off scales in as on main', (
       tester,
     ) async {
@@ -1177,6 +1266,86 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     expect(tester.getRect(find.byType(TopToolbar).first).top, away);
     await tester.pumpAndSettle();
+  });
+
+  group('glass with a mini player under the navigator', () {
+    for (final (layout, position) in [
+      (_Layout.desktop, NavbarPosition.top),
+      (_Layout.desktop, NavbarPosition.left),
+      (_Layout.tv, NavbarPosition.top),
+      (_Layout.phone, NavbarPosition.top),
+    ]) {
+      _testWidgets('${layout.name} ${position.name}', (tester) async {
+        await _prefs.set(UserPreferences.navbarPosition, position);
+        final router = await _pumpApp(
+          tester,
+          layout,
+          glass: true,
+          miniPlayer: 60,
+        );
+        final content = _contentRect(tester, 'home');
+        var rest = await _shoot(tester);
+        var worst = await _worstDuring(
+          tester,
+          rest,
+          content,
+          () => router.push('/a'),
+        );
+        expect(worst.navbar, lessThanOrEqualTo(2), reason: 'push');
+        rest = await _shoot(tester);
+        worst = await _worstDuring(tester, rest, content, router.pop);
+        expect(worst.navbar, lessThanOrEqualTo(2), reason: 'pop');
+      });
+    }
+  });
+
+  _testWidgets('the Apple style still slides pages with a navbar', (
+    tester,
+  ) async {
+    _useLayout(tester, _Layout.phone);
+    AppUiIdiomResolver.setOverride(InterfaceStyle.apple);
+    addTearDown(() => AppUiIdiomResolver.setOverride(InterfaceStyle.automatic));
+    final router = GoRouter(
+      initialLocation: '/',
+      observers: [routeLifecycleObserver],
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const _Page('home', Colors.red),
+          routes: [
+            GoRoute(
+              path: 'a',
+              builder: (_, _) => const _Page('a', Colors.blue),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    unawaited(router.push('/a'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('content-a')),
+        matching: find.byType(CupertinoPageTransition),
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('content-a')), findsNothing);
+    expect(find.byKey(const ValueKey('content-home')), findsOneWidget);
   });
 
   group('pages join in by having a navbar', () {
