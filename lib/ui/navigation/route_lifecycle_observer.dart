@@ -10,20 +10,14 @@ class RouteLifecycleObserver extends RouteObserver<ModalRoute<dynamic>> {
   // The route each route was opened over, or that a pop uncovers.
   final _below = Expando<Route<dynamic>>('route below');
 
-  /// The page under [route], past dialogs and routes already removed.
+  /// The page under [route], past dialogs and routes already gone. A go()
+  /// removes the old page at once, but that stays on screen under the new
+  /// one until the new one is in, so it is the page under it until then.
   PageRoute<dynamic>? pageBelow(Route<dynamic> route) {
-    PageRoute<dynamic>? leaving;
-    var below = _below[route];
-    while (below != null) {
-      if (below is PageRoute) {
-        if (below.isActive) return below;
-        // A go() to a page beside it removes the old page at once, but that
-        // stays on screen under the new one until the new one is in.
-        if (below.navigator != null) leaving ??= below;
-      }
-      below = _below[below];
+    for (var below = _below[route]; below != null; below = _below[below]) {
+      if (below is PageRoute && below.navigator != null) return below;
     }
-    return leaving;
+    return null;
   }
 
   /// How many routes [route] holds on to below it.

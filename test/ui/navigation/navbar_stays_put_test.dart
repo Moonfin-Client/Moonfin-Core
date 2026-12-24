@@ -944,11 +944,34 @@ void main() {
       unawaited(router.push('/a'));
       await tester.pumpAndSettle();
       final home = coveredRouteOf(tester, 'home');
+      // The page it replaces stays on screen until the new one is in.
+      final a = routeOf(tester, 'a');
       expect(
         await belowDuring(tester, 'x', () => router.pushReplacement('/x')),
-        home,
+        a,
       );
       expect(await belowDuring(tester, 'x', router.pop), home);
+    });
+
+    _testWidgets('go from a page over home to the one beside it', (
+      tester,
+    ) async {
+      await pumpPlain(tester);
+      router.go('/a');
+      await tester.pumpAndSettle();
+      final a = routeOf(tester, 'a');
+      router.go('/x');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // The page going away still shows, and covers home.
+      expect(find.text('a'), findsOneWidget);
+      expect(find.text('home'), findsNothing);
+      expect(routeLifecycleObserver.pageBelow(routeOf(tester, 'x')), a);
+      await tester.pumpAndSettle();
+      expect(
+        routeLifecycleObserver.pageBelow(routeOf(tester, 'x')),
+        coveredRouteOf(tester, 'home'),
+      );
     });
 
     _testWidgets('a run of go() holds on to no old pages', (tester) async {
@@ -2299,6 +2322,16 @@ void main() {
 
       await pumpTo(tester, router.pop);
       expect(_scaleOf(tester, 'plain'), lessThan(0.99));
+      await tester.pumpAndSettle();
+    });
+
+    _testWidgets('a page with it scales after go() from one without it '
+        'beside it, over a page with it', (tester) async {
+      final router = await _pumpApp(tester, _Layout.desktop);
+      router.go('/plain');
+      await tester.pumpAndSettle();
+      await pumpTo(tester, () => router.go('/x'));
+      expect(_scaleOf(tester, 'x'), closeTo(medium, 0.01));
       await tester.pumpAndSettle();
     });
 
