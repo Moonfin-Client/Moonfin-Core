@@ -7552,7 +7552,7 @@
     "@writer": {
         "description": "Metadata label for writer"
     },
-    "shuffleAllMusic": "Soita kaikki musiikki satunnaisesti",
+    "shuffleAllMusic": "Sekoita kaikki musiikki",
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
