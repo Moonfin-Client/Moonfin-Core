@@ -777,6 +777,9 @@ class MediaKitPlayerBackend extends PlayerBackend
     _letterboxCropper = MpvLetterboxCropper(
       _letterboxHost,
       supported: letterboxCropAvailable(),
+      // Android's bundled FFmpeg omits cropdetect. Querying vf-metadata
+      // after mpv rejects that filter can crash inside libmpv.
+      supportsCropdetect: !PlatformDetection.isAndroid,
     );
     // The desktop texture keeps the source size under video-crop, so mpv
     // letterboxes the cropped picture inside it and the bars come back.

@@ -240,16 +240,17 @@ class MpvCropGeometry {
 class MpvLetterboxCropper extends LetterboxCropper {
   MpvLetterboxCropper(
     this._host, {
-    required bool supported,
+    required this._supported,
+    this.supportsCropdetect = true,
     this.autoDelay = MpvLetterboxCrop.autoDelay,
     this.detectDuration = MpvLetterboxCrop.detectDuration,
     this.windowboxGap = LetterboxCrop.windowboxGap,
     LetterboxCropStabilizer? stabilizer,
-  }) : _supported = supported,
-       _stabilizer = stabilizer ?? LetterboxCropStabilizer();
+  }) : _stabilizer = stabilizer ?? LetterboxCropStabilizer();
 
   final MpvLetterboxHost _host;
   final bool _supported;
+  final bool supportsCropdetect;
   final LetterboxCropStabilizer _stabilizer;
   final _appliedController = StreamController<bool>.broadcast();
   final _geometryController = StreamController<MpvCropGeometry?>.broadcast();
@@ -377,7 +378,8 @@ class MpvLetterboxCropper extends LetterboxCropper {
     if (!isSupported || !_enabled) return;
     _skipStartDelay = true;
     _forceRestart = true;
-    _keepAppliedCrop = _applied;
+    // A screenshot can only see the full picture after clearing video-crop.
+    _keepAppliedCrop = _applied && supportsCropdetect;
     _recropRequested = true;
     await _sync();
   }
@@ -504,6 +506,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
       // Zero-copy hwdec used to force one scan because switching to copy-back
       // restarted the decoder. A short hwdownload does not, so repeated scans
       // stay cheap.
+      if (!supportsCropdetect) return;
       final needsDownload = MpvLetterboxCrop.mustDisableHwdec(hwdecCurrent);
       final hwPixel = await _host.getProperty('video-params/hw-pixelformat');
       final averageBpp = int.tryParse(
@@ -1087,6 +1090,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
   }
 
   Future<void> _removeDetectFilter() async {
+    if (!supportsCropdetect) return;
     await _host.command(['vf', 'remove', '@${MpvLetterboxCrop.filterLabel}']);
   }
 

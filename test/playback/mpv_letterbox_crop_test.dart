@@ -87,6 +87,23 @@ class _MpvShotHost extends _MpvDetectHost implements MpvFrameSampleHost {
   }
 }
 
+class _FailedShotHost extends _MpvDetectHost implements MpvFrameSampleHost {
+  int attempts = 0;
+  final properties = <String>[];
+
+  @override
+  Future<MpvFrameSample?> sampleFrame(int width, int height) async {
+    attempts++;
+    return null;
+  }
+
+  @override
+  Future<String?> getProperty(String key) {
+    properties.add(key);
+    return super.getProperty(key);
+  }
+}
+
 class _RecordingHost implements MpvLetterboxHost {
   final commands = <List<String>>[];
   final setProperties = <String, String>{};
@@ -651,6 +668,59 @@ void main() {
       await cropper.setEnabled(true);
       await cropper.onSourceOpened('file://movie.mkv');
       expect(host.commands, isEmpty);
+    });
+
+    for (final decoder in ['no', 'mediacodec']) {
+      test('without cropdetect, $decoder never queries filter metadata', () {
+        fakeAsync((async) {
+          final host = _FailedShotHost()..hwdecCurrent = decoder;
+          final cropper = MpvLetterboxCropper(
+            host,
+            supported: true,
+            supportsCropdetect: false,
+          );
+          final results = <LetterboxScanResult>[];
+          cropper.scanResults.listen(results.add);
+          cropper.setEnabled(true);
+          cropper.recrop();
+          async.elapse(const Duration(seconds: 6));
+          expect(results, [LetterboxScanResult.inconclusive]);
+          cropper.setRecropInterval(const Duration(seconds: 1));
+          async.elapse(const Duration(seconds: 6));
+          expect(host.attempts, decoder == 'no' ? 6 : 0);
+          expect(host.commands, isEmpty);
+          expect(host.setProperties, isEmpty);
+          expect(
+            host.properties.where((k) => k.startsWith('vf-metadata')),
+            isEmpty,
+          );
+          cropper.cancel();
+        });
+      });
+    }
+
+    test('without cropdetect, manual recrop samples the uncropped picture', () {
+      fakeAsync((async) {
+        const bars = LetterboxCropRect(w: 1920, h: 804, x: 0, y: 138);
+        const full = LetterboxCropRect(w: 1920, h: 1080, x: 0, y: 0);
+        final host = _MpvShotHost([bars, bars, full]);
+        final cropper = MpvLetterboxCropper(
+          host,
+          supported: true,
+          supportsCropdetect: false,
+          autoDelay: Duration.zero,
+        );
+        cropper.setEnabled(true);
+        async.elapse(const Duration(seconds: 1));
+        expect(cropper.isApplied, isTrue);
+        cropper.recrop();
+        async.elapse(const Duration(seconds: 1));
+        expect(cropper.isApplied, isFalse);
+        expect(host.shotCalls, 5);
+        expect(host.commands.any((args) => _isVideoCrop(args, '')), isTrue);
+        expect(host.commands.where((args) => args[1] == 'pre'), isEmpty);
+        cropper.cancel();
+      });
     });
 
     test('supported mpv cropper applies one-shot detect', () {
