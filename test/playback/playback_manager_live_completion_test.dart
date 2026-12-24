@@ -1082,6 +1082,52 @@ void main() {
     );
 
     test(
+      'server down right after a quality change: a channel gets every '
+      'attempt, even with none left from before',
+      () {
+        fakeAsync((async) {
+          final backend = _TestBackend();
+          final resolver = _TestResolver()..failOnCalls.addAll([6, 7]);
+          final service = _TestService();
+          final manager = fakeManager(backend, resolver, service, async);
+          final phases = <PlaybackBringupPhase>[];
+          final sub = manager.bringupStateStream.listen(
+            (s) => phases.add(s.phase),
+          );
+          try {
+            unawaited(manager.playItems(<dynamic>[_liveChannel]));
+            async.flushMicrotasks();
+            for (final gap in [10, 20, 0]) {
+              backend.emitLiveSourceReset();
+              async.flushMicrotasks();
+              async.elapse(Duration(seconds: gap));
+            }
+            unawaited(manager.changeBitrate(4));
+            async.flushMicrotasks();
+            expect(resolver.calls, 5);
+
+            backend.emitSourceError();
+            async.flushMicrotasks();
+            expect(backend.resumeLiveEdgeCalls, isZero);
+            expect(resolver.calls, 6);
+
+            async.elapse(const Duration(seconds: 10));
+            async.flushMicrotasks();
+            async.elapse(const Duration(seconds: 20));
+            async.flushMicrotasks();
+
+            expect(resolver.calls, 8);
+            expect(backend.playing, isTrue);
+            expect(phases, isNot(contains(PlaybackBringupPhase.failed)));
+          } finally {
+            unawaited(sub.cancel());
+            manager.dispose();
+          }
+        });
+      },
+    );
+
+    test(
       'server never comes back: the channel is given up after attempt 3 '
       'fails and the resolver is not called again',
       () {

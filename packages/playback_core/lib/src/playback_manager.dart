@@ -336,7 +336,8 @@ class PlaybackManager implements AudioOwnable {
   /// and a server-served channel forces a transcode. The next failure gives
   /// up. A clean minute since the last attempt restores the budget, and so
   /// does a recovered channel that keeps playing for
-  /// [_liveRecoveryProvenAfter].
+  /// [_liveRecoveryProvenAfter], or a stream that breaks right after a quality
+  /// or track change.
   ///
   /// Gaps are measured from the end of the previous attempt, since a tune can
   /// itself take 17s or more: 4s before attempt 1 and the give-up, which
@@ -1834,8 +1835,9 @@ class PlaybackManager implements AudioOwnable {
   /// screen can offer Retry.
   ///
   /// [cheapResumeFirst] is false for a source the engine already reported as
-  /// reset: re-opening it in place cannot help, so those attempts go straight
-  /// to the re-resolve tier while still spending the same budget.
+  /// reset, or one that broke right after a quality or track change:
+  /// re-opening it in place cannot help, so those attempts go straight to the
+  /// re-resolve tier while still spending the same budget.
   Future<void> _recoverStalledStream({
     String trigger = 'completed',
     bool cheapResumeFirst = true,
@@ -2732,8 +2734,9 @@ class PlaybackManager implements AudioOwnable {
     }
 
     // A transcoded stream that errors right after a user track switch gets
-    // one silent re-resolve: the old encoder teardown can transiently break
-    // the fresh manifest (shared hw-encoder slots, temp segment reaping).
+    // one silent re-resolve, or the live recovery if it's a channel: the old
+    // encoder teardown can transiently break the fresh manifest (shared
+    // hw-encoder slots, temp segment reaping).
     // The consumed flag is reset only by the next user-initiated re-resolve,
     // so this can never loop.
     bool canRetryTranscodeSwitch() =>
@@ -2767,7 +2770,8 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
 
-      if (canRetryTranscodeSwitch()) {
+      final switchFailed = canRetryTranscodeSwitch();
+      if (switchFailed && !_currentItemIsLive) {
         await retryTranscodeSwitch();
         return;
       }
@@ -2797,7 +2801,15 @@ class PlaybackManager implements AudioOwnable {
           );
           return;
         }
-        await _recoverStalledStream(trigger: 'source-error');
+        if (switchFailed) {
+          // The new stream gets every attempt, whatever the old one used up.
+          _transcodeSwitchRecoveryConsumed = true;
+          _resetLiveRecoveryBudget();
+        }
+        await _recoverStalledStream(
+          trigger: 'source-error',
+          cheapResumeFirst: !switchFailed,
+        );
         return;
       }
 
