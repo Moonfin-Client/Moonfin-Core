@@ -1601,7 +1601,7 @@
     "@castingUnavailableOffline": {
         "description": "Snackbar message when casting is unavailable offline"
     },
-    "castActionFailed": "{label} toiminto epäonnistui: {error}",
+    "castActionFailed": "toiminto {label} epäonnistui: {error}",
     "@castActionFailed": {
         "description": "Error when a cast action fails",
         "placeholders": {
