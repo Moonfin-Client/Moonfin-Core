@@ -152,7 +152,7 @@
     "@connect": {
         "description": "Button to initiate connection to a server"
     },
-    "secureStorageUnavailable": "Turvallista tallennustilaa ei ole käytettävissä",
+    "secureStorageUnavailable": "Turvallinen tallennustila ei ole käytettävissä",
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
