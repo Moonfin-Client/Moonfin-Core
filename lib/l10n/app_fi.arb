@@ -1337,7 +1337,7 @@
     "@deleteDownloadedFiles": {
         "description": "Dialog title for deleting downloaded files"
     },
-    "deleteLocalFilesMessage": "Poistetaanko paikalliset tiedostot {typeLabel}?\n\nTämä vapauttaa tallennustilaa. Voit ladata uudelleen myöhemmin.",
+    "deleteLocalFilesMessage": "Poistetaanko kohteen {typeLabel} paikalliset tiedostot?\n\nTämä vapauttaa tallennustilaa. Voit ladata ne uudelleen myöhemmin.",
     "@deleteLocalFilesMessage": {
         "description": "Confirmation message for deleting local downloaded files",
         "placeholders": {
