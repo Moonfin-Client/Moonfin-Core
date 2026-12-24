@@ -11226,7 +11226,7 @@
     "@shortcutMpvStats": {
         "description": "Player shortcut action, Windows only"
     },
-    "shortcutLeaveFullscreenOrStop": "Poistu koko näytön tilasta tai lopeta, jos koko näytön tila ei ole käytössä",
+    "shortcutLeaveFullscreenOrStop": "Poistu koko näytön tilasta tai pysäytä, jos se ei ole koko näytön tilassa",
     "@shortcutLeaveFullscreenOrStop": {
         "description": "What Esc does in the player"
     },
@@ -13369,7 +13369,7 @@
     "@spotlightFileDetails": {
         "description": "Title of the spotlight summary card that opens the file details modal"
     },
-    "shortcutRecropBlackBars": "Leikkaa mustat palkit",
+    "shortcutRecropBlackBars": "Rajaa mustat palkit uudelleen",
     "@shortcutRecropBlackBars": {
         "description": "Player shortcut to run letterbox crop detection now"
     },
@@ -14737,7 +14737,7 @@
     "@keyNameDelete": {
         "description": "Key cap label for the Delete key"
     },
-    "shortcutHideControls": "Piilota hallintapainikkeet",
+    "shortcutHideControls": "Piilota säätimet",
     "@shortcutHideControls": {
         "description": "What Backspace and Delete do in the player: hide the controls or the panel on top of them"
     },
