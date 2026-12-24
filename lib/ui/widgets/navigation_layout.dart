@@ -59,30 +59,9 @@ class NavigationLayout extends StatefulWidget {
   // The navbar's libraries as last loaded, and whose they were.
   static (Object, List<AggregatedLibrary>)? _lastLibraries;
 
-  // Counts the times the libraries changed on the server, as hiding one from
-  // My Media does. Each change drops the ones kept, and those of any load
-  // that started before it.
-  static int _librariesChanged = 0;
-  static Listenable? _librariesSource;
-
-  static void _watchLibraries(Listenable? source) {
-    if (identical(source, _librariesSource)) return;
-    try {
-      _librariesSource?.removeListener(_onLibrariesChanged);
-    } catch (_) {
-      // Disposed with the server it was for.
-    }
-    _librariesSource = source?..addListener(_onLibrariesChanged);
-  }
-
-  static void _onLibrariesChanged() {
-    _librariesChanged++;
-    _lastLibraries = null;
-  }
-
-  /// Whose libraries a navbar loading them now gets: where they come from,
-  /// the server and the user signed in to it, the settings that change which
-  /// ones there are, and the changes to them since.
+  /// Whose libraries a navbar loading them now gets: what is hidden from My
+  /// Media, where they come from, the server and the user signed in to it,
+  /// and the settings that change which ones there are.
   static Object librariesOwner() {
     final getIt = GetIt.instance;
     T? find<T extends Object>() => getIt.isRegistered<T>() ? getIt<T>() : null;
@@ -90,18 +69,20 @@ class NavigationLayout extends StatefulWidget {
       final prefs = getIt<UserPreferences>();
       final multiServer = prefs.get(UserPreferences.enableMultiServerLibraries);
       final client = find<MediaServerClient>();
-      // Its My Media exclusions apply to both lists.
-      _watchLibraries(find<UserViewsRepository>());
+      // Its My Media exclusions apply to both lists. Null until read.
+      final hidden = find<UserViewsRepository>()?.cachedMyMediaExcludes;
       return (
-        _librariesChanged,
-        prefs.effectiveMergeLibrariesByType,
-        multiServer
-            ? find<MultiServerRepository>()
-            : find<UserViewsRepository>(),
-        multiServer ? find<LibraryScopeService>() : null,
-        client?.baseUrl,
-        client?.userId,
-        find<UserRepository>()?.currentUser?.id,
+        hidden == null ? null : ([...hidden]..sort()).join('\n'),
+        (
+          prefs.effectiveMergeLibrariesByType,
+          multiServer
+              ? find<MultiServerRepository>()
+              : find<UserViewsRepository>(),
+          multiServer ? find<LibraryScopeService>() : null,
+          client?.baseUrl,
+          client?.userId,
+          find<UserRepository>()?.currentUser?.id,
+        ),
       );
     } catch (_) {
       // Matches nothing, so nothing carries over.
@@ -117,11 +98,21 @@ class NavigationLayout extends StatefulWidget {
     return last != null && last.$1 == librariesOwner() ? last.$2 : const [];
   }
 
-  /// Keeps [libraries], loaded for [owner], for the next navbar.
+  /// Keeps [libraries], loaded for [owner], for the next navbar, unless
+  /// whose they are changed since the load began.
   static void rememberLibraries(
     Object owner,
     List<AggregatedLibrary> libraries,
-  ) => _lastLibraries = (owner, libraries);
+  ) {
+    final now = librariesOwner();
+    // A load that began before the hidden libraries were read has read them.
+    final readHidden =
+        owner is (String?, Object?) &&
+        owner.$1 == null &&
+        now is (String?, Object?) &&
+        owner.$2 == now.$2;
+    if (owner == now || readHidden) _lastLibraries = (now, libraries);
+  }
 
   static bool get allowBottomNavbar =>
       PlatformDetection.useMobileUi &&

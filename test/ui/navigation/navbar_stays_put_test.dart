@@ -85,13 +85,23 @@ const _libraries = [
 ];
 
 /// Answers the first navbar at once and every later one never, as a server
-/// that takes its time would.
+/// that takes its time would, or with an error once [fails] is set.
 class _SlowViews extends ChangeNotifier implements UserViewsRepository {
   int calls = 0;
+  bool fails = false;
+
+  /// What the user hid from My Media, null before it is read.
+  List<String>? hidden = const [];
 
   @override
-  Future<List<AggregatedLibrary>> getUserViews() =>
-      calls++ == 0 ? Future.value(_libraries) : Completer<Never>().future;
+  Future<List<AggregatedLibrary>> getUserViews() => calls++ == 0
+      ? Future.value(_libraries)
+      : fails
+      ? Future.error(Exception('offline'))
+      : Completer<Never>().future;
+
+  @override
+  List<String>? get cachedMyMediaExcludes => hidden;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -106,6 +116,9 @@ class _HeldViews extends ChangeNotifier implements UserViewsRepository {
   @override
   Future<List<AggregatedLibrary>> getUserViews() =>
       changed ? Completer<Never>().future : held.future;
+
+  @override
+  List<String>? get cachedMyMediaExcludes => changed ? const ['tv'] : const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -124,6 +137,9 @@ class _RenamingViews extends ChangeNotifier implements UserViewsRepository {
       serverId: 'server',
     ),
   ];
+
+  @override
+  List<String>? get cachedMyMediaExcludes => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -460,6 +476,10 @@ double _scaleOf(WidgetTester tester, String label) => tester
 
 class _MockClient extends Mock implements MediaServerClient {}
 
+class _MockUsersApi extends Mock implements UsersApi {}
+
+class _MockViewsApi extends Mock implements UserViewsApi {}
+
 class _MockPluginSync extends Mock implements PluginSyncService {}
 
 class _MockImageApi extends Mock implements ImageApi {}
@@ -521,6 +541,9 @@ const _movies = AggregatedLibrary(
 class _AppLibraries extends ChangeNotifier implements UserViewsRepository {
   @override
   Future<List<AggregatedLibrary>> getUserViews() async => const [_movies];
+
+  @override
+  List<String>? get cachedMyMediaExcludes => const [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -1105,7 +1128,9 @@ void main() {
       final onHome = libraryButtons(NavbarPosition.top);
       expect(onHome, greaterThan(0));
 
-      (GetIt.instance<UserViewsRepository>() as _SlowViews).notifyListeners();
+      (GetIt.instance<UserViewsRepository>() as _SlowViews)
+        ..hidden = const ['tv']
+        ..notifyListeners();
       unawaited(router.push('/a'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
@@ -1122,7 +1147,9 @@ void main() {
       expect(libraryButtons(NavbarPosition.top), greaterThan(0));
 
       await tester.pumpWidget(const SizedBox());
-      (GetIt.instance<UserViewsRepository>() as _SlowViews).notifyListeners();
+      (GetIt.instance<UserViewsRepository>() as _SlowViews)
+        ..hidden = const ['tv']
+        ..notifyListeners();
       await _pumpApp(tester, _Layout.desktop);
       expect(libraryButtons(NavbarPosition.top), 0);
     });
@@ -1154,6 +1181,121 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
       expect(find.byType(TopToolbar), findsNWidgets(2), reason: 'not opened');
       expect(libraryButtons(NavbarPosition.top), onHome);
+      await tester.pumpAndSettle();
+    });
+
+    // Refreshing Home reads the libraries again without changing them.
+    for (final fails in [false, true]) {
+      _testWidgets('all of them after a refresh that changes nothing and '
+          '${fails ? 'fails' : 'never answers'}', (tester) async {
+        _useSlowViews();
+        await _prefs.set(UserPreferences.showLiveTvButton, true);
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        final router = await _pumpApp(tester, _Layout.desktop);
+        final onHome = libraryButtons(NavbarPosition.top);
+        expect(onHome, greaterThan(0));
+
+        (GetIt.instance<UserViewsRepository>() as _SlowViews)
+          ..fails = fails
+          ..notifyListeners();
+        await tester.pump();
+        unawaited(router.push('/a'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(libraryButtons(NavbarPosition.top), onHome * 2);
+        await tester.pumpAndSettle();
+      });
+    }
+
+    _testWidgets('the newer list when a load from before a change lands '
+        'after the one from after it', (tester) async {
+      final views = _SlowViews();
+      _useSlowViews();
+      GetIt.instance
+        ..unregister<UserViewsRepository>()
+        ..registerSingleton<UserViewsRepository>(views);
+      final before = NavigationLayout.librariesOwner();
+      views.hidden = const ['tv'];
+      final after = NavigationLayout.librariesOwner();
+      final shown = _libraries.where((l) => l.id != 'tv').toList();
+      NavigationLayout.rememberLibraries(after, shown);
+      NavigationLayout.rememberLibraries(before, _libraries);
+      expect(NavigationLayout.lastLibraries(), shown);
+    });
+
+    _testWidgets('the list of the first load, which reads what is hidden', (
+      tester,
+    ) async {
+      final views = _SlowViews()..hidden = null;
+      _useSlowViews();
+      GetIt.instance
+        ..unregister<UserViewsRepository>()
+        ..registerSingleton<UserViewsRepository>(views);
+      final owner = NavigationLayout.librariesOwner();
+      views.hidden = const ['tv'];
+      final shown = _libraries.where((l) => l.id != 'tv').toList();
+      NavigationLayout.rememberLibraries(owner, shown);
+      expect(NavigationLayout.lastLibraries(), shown);
+    });
+
+    // The repository the app has, which reads what is hidden with the first
+    // load, and Home's refresh, which reads the libraries again.
+    _testWidgets('all of them from the first load and after Home refreshes, '
+        'and none once a library is hidden', (tester) async {
+      registerFallbackValue(const UserConfiguration());
+      final users = _MockUsersApi();
+      final viewsApi = _MockViewsApi();
+      final client = _MockClient();
+      when(() => client.usersApi).thenReturn(users);
+      when(() => client.userViewsApi).thenReturn(viewsApi);
+      when(
+        () => users.getUserConfiguration(),
+      ).thenAnswer((_) async => const UserConfiguration(myMediaExcludes: []));
+      when(() => users.updateUserConfiguration(any())).thenAnswer((_) async {});
+      var answered = false;
+      when(() => viewsApi.getUserViews(includeHidden: true)).thenAnswer((_) {
+        if (answered) return Completer<Map<String, dynamic>>().future;
+        answered = true;
+        return Future.value({
+          'Items': [
+            for (final lib in _libraries)
+              {
+                'Id': lib.id,
+                'Name': lib.name,
+                'CollectionType': lib.collectionType,
+                'ServerId': lib.serverId,
+              },
+          ],
+        });
+      });
+      final repo = UserViewsRepository(client);
+      _useSlowViews();
+      GetIt.instance
+        ..unregister<UserViewsRepository>()
+        ..registerSingleton<UserViewsRepository>(repo);
+      await _prefs.set(UserPreferences.showLiveTvButton, true);
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+      final router = await _pumpApp(tester, _Layout.desktop);
+      final onHome = libraryButtons(NavbarPosition.top);
+      expect(onHome, 2);
+
+      repo.invalidateViews();
+      await tester.pump();
+      unawaited(router.push('/a'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(libraryButtons(NavbarPosition.top), onHome * 2, reason: 'refresh');
+      await tester.pumpAndSettle();
+
+      await repo.updateUserConfiguration(
+        const UserConfiguration(myMediaExcludes: ['tv']),
+      );
+      await tester.pump();
+      unawaited(router.push('/x'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      // Only the page under it has them.
+      expect(libraryButtons(NavbarPosition.top), onHome, reason: 'hidden');
       await tester.pumpAndSettle();
     });
 
