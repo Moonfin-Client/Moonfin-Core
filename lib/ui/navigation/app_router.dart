@@ -431,8 +431,9 @@ final appRouter = GoRouter(
           builder: (context, state) {
             final libraryId = state.pathParameters['libraryId']!;
             return LibraryGenresScreen(
-              key: ValueKey(libraryId),
+              key: ValueKey((libraryId, pageServerId(state.uri))),
               libraryId: libraryId,
+              serverId: state.uri.queryParameters['serverId'],
             );
           },
         ),

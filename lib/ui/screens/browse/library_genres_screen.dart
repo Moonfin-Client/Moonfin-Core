@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
-import 'package:server_core/server_core.dart' hide ImageType;
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../auth/repositories/user_repository.dart';
 import '../../../data/services/log_service.dart';
+import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/utils/genre_browse_utils.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
@@ -39,7 +39,14 @@ bool _isCompact(BuildContext context) =>
 class LibraryGenresScreen extends StatefulWidget {
   final String libraryId;
 
-  const LibraryGenresScreen({super.key, required this.libraryId});
+  /// The server the library is on, or the active one when null.
+  final String? serverId;
+
+  const LibraryGenresScreen({
+    super.key,
+    required this.libraryId,
+    this.serverId,
+  });
 
   @override
   State<LibraryGenresScreen> createState() => _LibraryGenresScreenState();
@@ -47,7 +54,8 @@ class LibraryGenresScreen extends StatefulWidget {
 
 class _LibraryGenresScreenState extends State<LibraryGenresScreen>
     with KeptNavbarFocus<LibraryGenresScreen> {
-  final _client = GetIt.instance<MediaServerClient>();
+  late final _client = GetIt.instance<MediaServerClientFactory>()
+      .clientForServerOrActive(widget.serverId);
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
 
@@ -518,6 +526,7 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen>
                     genreId: genre.id,
                     parentId: widget.libraryId,
                     includeType: _includeType,
+                    serverId: widget.serverId,
                   ),
                 );
               },

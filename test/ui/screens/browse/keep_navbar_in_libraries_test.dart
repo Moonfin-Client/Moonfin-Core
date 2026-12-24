@@ -78,12 +78,14 @@ class _MoviesItemsApi extends Fake implements ItemsApi {
     this.firstPage,
     this.nextPage,
     this.title = 'Movie',
+    this.genre = 'Genre',
   });
 
   final int total;
   final Future<void>? firstPage;
   final Future<void>? nextPage;
   final String title;
+  final String genre;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
@@ -101,7 +103,7 @@ class _MoviesItemsApi extends Fake implements ItemsApi {
       return Future.value({
         'Items': [
           for (var i = 0; i < 6 && i < total; i++)
-            {'Id': 'genre-$i', 'Name': 'Genre $i', 'Type': 'Genre'},
+            {'Id': 'genre-$i', 'Name': '$genre $i', 'Type': 'Genre'},
         ],
         'TotalRecordCount': total < 6 ? total : 6,
       });
@@ -137,12 +139,18 @@ enum _Layout { tv, desktop, phone }
 late UserPreferences _prefs;
 late _MockClient _client;
 
-_MockClient _clientAt(String baseUrl, {String title = 'Movie'}) {
+_MockClient _clientAt(
+  String baseUrl, {
+  String title = 'Movie',
+  String genre = 'Genre',
+}) {
   final client = _MockClient();
   when(() => client.baseUrl).thenReturn(baseUrl);
   when(() => client.userId).thenReturn('user-1');
   when(() => client.serverType).thenReturn(ServerType.jellyfin);
-  when(() => client.itemsApi).thenReturn(_MoviesItemsApi(title: title));
+  when(
+    () => client.itemsApi,
+  ).thenReturn(_MoviesItemsApi(title: title, genre: genre));
   when(() => client.imageApi).thenReturn(_MockImageApi());
   return client;
 }
@@ -162,7 +170,10 @@ Future<void> _register() async {
         )
         ..putClient('server', _client)
         // The other server has other titles in its library of the same id.
-        ..putClient('other', _clientAt('http://other', title: 'Film'));
+        ..putClient(
+          'other',
+          _clientAt('http://other', title: 'Film', genre: 'Drama'),
+        );
   final plugin = _MockPluginSync();
   when(() => plugin.seerrAvailable).thenReturn(false);
   when(() => plugin.seerrEntryAvailable).thenReturn(false);
@@ -2193,6 +2204,16 @@ void main() {
         ('Film 0', 'Favorite 0', false),
         ('Favorite 0', 'Film 0', true),
       ),
+      (
+        "Another server's Favorites, its Genres, Back",
+        [
+          _atlasLink(_filmsLib, (l10n) => l10n.favorites),
+          _atlasLink(_filmsLib, (l10n) => l10n.genres),
+          back,
+        ],
+        favoritesShown,
+        favoritesShown,
+      ),
       ('Favorites, Home, Genres, Back', [favorites, Destinations.home,
           genres, back], ('Movie 0', 'Favorite 0', false), null),
     ]) {
@@ -2252,6 +2273,90 @@ void main() {
         Uri.parse(withLibraryQuery(genres, filteredGenres)).queryParameters,
         filteredGenres.queryParameters,
       );
+    });
+  });
+
+  group("a library's Genres on its own server", () {
+    // Drama is the other server's genre, and Film its title.
+    final moviesGenres = _atlasLink(_moviesLib, (l10n) => l10n.genres);
+    final filmsGenres = _atlasLink(_filmsLib, (l10n) => l10n.genres);
+    for (final (name, from, genres, shown, gone, title) in [
+      (
+        'Films',
+        _atlasLink(_filmsLib, (l10n) => l10n.browseAll),
+        filmsGenres,
+        'Drama 0',
+        'Genre 0',
+        'Film 0',
+      ),
+      (
+        'Films Favorites',
+        _atlasLink(_filmsLib, (l10n) => l10n.favorites),
+        filmsGenres,
+        'Drama 0',
+        'Genre 0',
+        'Film 0',
+      ),
+      (
+        'Movies Favorites to Films',
+        _atlasLink(_moviesLib, (l10n) => l10n.favorites),
+        filmsGenres,
+        'Drama 0',
+        'Genre 0',
+        'Film 0',
+      ),
+      (
+        'Movies',
+        _atlasLink(_moviesLib, (l10n) => l10n.browseAll),
+        moviesGenres,
+        'Genre 0',
+        'Drama 0',
+        'Movie 0',
+      ),
+      (
+        'Movies without a server',
+        Destinations.library('lib-1'),
+        Destinations.libraryGenresOf('lib-1'),
+        'Genre 0',
+        'Drama 0',
+        'Movie 0',
+      ),
+    ]) {
+      testWidgets('$name shows its genres, and a genre its titles', (
+        tester,
+      ) async {
+        final router = await _pumpApp(tester, _Layout.desktop, from);
+        router.go(from);
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        router.go(_fromPanel(router, genres));
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        expect(find.textContaining(shown), findsWidgets);
+        expect(find.textContaining(gone), findsNothing);
+
+        await tester.tap(find.text(shown).first);
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        expect(find.byType(LibraryGenresScreen), findsNothing);
+        expect(find.textContaining(title), findsWidgets);
+      });
+    }
+
+    testWidgets("the browser going from one server's Genres to the other's "
+        'shows the new genres', (tester) async {
+      final router = await _pumpApp(tester, _Layout.desktop, moviesGenres);
+      for (final (genres, shown, gone) in [
+        (moviesGenres, 'Genre 0', 'Drama 0'),
+        (filmsGenres, 'Drama 0', 'Genre 0'),
+        (moviesGenres, 'Genre 0', 'Drama 0'),
+      ]) {
+        router.go(genres);
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+        expect(find.textContaining(shown), findsWidgets, reason: genres);
+        expect(find.textContaining(gone), findsNothing, reason: genres);
+      }
     });
   });
 
