@@ -940,6 +940,7 @@ class HomeRowListState extends State<HomeRowList>
     _activePreviewKeyNotifier,
     _previewReadyNotifier,
   ]);
+  bool _previewSubtitled = false;
   bool get _previewReady => _previewReadyNotifier.value;
   set _previewReady(bool value) {
     if (_previewReadyNotifier.value != value) {
@@ -2095,6 +2096,7 @@ class HomeRowListState extends State<HomeRowList>
       }
 
       // Set the key to trigger the video widget once arbiter finishes aquire.
+      _previewSubtitled = source.subtitled;
       _activePreviewKey = previewKey;
       _pendingPreviewKey = null;
       _previewReady = false;
@@ -2363,6 +2365,7 @@ class HomeRowListState extends State<HomeRowList>
       start: seekPosition,
       youTube: false,
       trailer: false,
+      subtitled: false,
       audioLanguage: null,
       label:
           'item ${target.id}, ${protocol ?? 'unknown'} source, start at '
@@ -2405,6 +2408,7 @@ class HomeRowListState extends State<HomeRowList>
           start: Duration.zero,
           youTube: false,
           trailer: true,
+          subtitled: false,
           audioLanguage: null,
           label: 'local trailer $localId for $ownerId',
         );
@@ -2441,22 +2445,23 @@ class HomeRowListState extends State<HomeRowList>
       start: start,
       youTube: false,
       trailer: trailer,
+      subtitled: resolution.mediaStreams.any(
+        (s) => s['Type'] == 'Subtitle' && s['DeliveryMethod'] == 'Encode',
+      ),
       audioLanguage: null,
       label: 'Plex ${trailer ? 'trailer' : 'clip'} ${item.id}',
     );
   }
 
   bool _previewShowsSubtitles(AggregatedItem item) {
-    final audioIndex =
-        item.mediaSources.firstOrNull?['DefaultAudioStreamIndex'];
-    final audio = item.mediaStreams
-        .where((s) => s['Type'] == 'Audio' && s['Index'] == audioIndex)
-        .firstOrNull;
     final preferred = widget.prefs
         .get(UserPreferences.defaultAudioLanguage)
         .trim();
     return previewShowsSubtitles(
-      audioLanguage: audio?['Language'] as String?,
+      audioLanguage: previewAudioLanguage(
+        item.mediaStreams,
+        item.mediaSources.firstOrNull?['DefaultAudioStreamIndex'],
+      ),
       knownLanguages: [
         preferred.isEmpty || preferred == 'auto'
             ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
@@ -2493,6 +2498,7 @@ class HomeRowListState extends State<HomeRowList>
       start: Duration.zero,
       youTube: true,
       trailer: true,
+      subtitled: false,
       audioLanguage: stream.audioLanguage,
       label: 'YouTube trailer $url for $owner',
     );
@@ -6971,6 +6977,7 @@ class HomeRowListState extends State<HomeRowList>
                           showVideo: showPreviewVideo,
                           useMedia3: showPreviewVideo && _previewUsingMedia3,
                           controller: _previewController,
+                          subtitled: _previewSubtitled,
                           appleTvTextureId: showPreviewVideo && _previewUsingAppleTv
                               ? _appleTvPreviewPlayer?.textureId
                               : null,
@@ -7925,6 +7932,7 @@ class _PreviewCardShell extends StatelessWidget {
   final bool showVideo;
   final bool useMedia3;
   final VideoController? controller;
+  final bool subtitled;
   final int? appleTvTextureId;
   final bool isFocused;
   final Color focusColor;
@@ -7936,6 +7944,7 @@ class _PreviewCardShell extends StatelessWidget {
     required this.showVideo,
     required this.useMedia3,
     required this.controller,
+    required this.subtitled,
     this.appleTvTextureId,
     required this.isFocused,
     required this.focusColor,
@@ -7965,7 +7974,8 @@ class _PreviewCardShell extends StatelessWidget {
         controller: controller!,
         wakelock: false,
         controls: NoVideoControls,
-        fit: BoxFit.cover,
+        // Filling the card with a 4:3 picture would cut its subtitle off.
+        fit: subtitled ? BoxFit.fitHeight : BoxFit.cover,
         pauseUponEnteringBackgroundMode: false,
         fill: Colors.black,
       );
@@ -8028,12 +8038,14 @@ class _PreviewCardShell extends StatelessWidget {
 /// Where a card's preview comes from. A YouTube trailer isn't a server
 /// transcode, so it has no encoding to stop and needs YouTube's headers, and a
 /// trailer of either kind plays to its end where a clip stops at 30 seconds.
+/// A subtitled one has the viewer's subtitle drawn into the picture.
 typedef _PreviewSource = ({
   String url,
   String? encodingSessionId,
   Duration start,
   bool youTube,
   bool trailer,
+  bool subtitled,
   String? audioLanguage,
   String label,
 });

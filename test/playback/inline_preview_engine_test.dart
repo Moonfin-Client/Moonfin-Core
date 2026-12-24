@@ -22,15 +22,33 @@ void main() {
       expect(previewClipStart(resume: null, runtime: null), threeMinutes);
     });
 
-    test('shows subtitles only for audio in no known language', () {
+    test('shows subtitles unless the audio is in a known language', () {
       bool shows(String? audio, List<String> known) =>
           previewShowsSubtitles(audioLanguage: audio, knownLanguages: known);
       expect(shows('jpn', ['eng', '']), isTrue);
       expect(shows('eng', ['en', '']), isFalse);
       expect(shows('ger', ['eng', 'deu']), isFalse);
-      expect(shows('und', ['eng']), isFalse);
-      expect(shows(null, ['eng']), isFalse);
-      expect(shows('jpn', ['']), isFalse);
+      expect(shows('und', ['eng']), isTrue);
+      expect(shows(null, ['eng', '']), isTrue);
+    });
+
+    test('finds the audio language when no track is marked selected', () {
+      Map<String, dynamic> audio(int index, String lang, {bool main = false}) =>
+          {
+            'Type': 'Audio',
+            'Index': index,
+            'Language': lang,
+            'IsDefault': main,
+          };
+      final both = [audio(1, 'eng', main: true), audio(2, 'jpn')];
+      expect(previewAudioLanguage(both, 2), 'jpn');
+      expect(previewAudioLanguage(both, null), 'eng');
+      expect(previewAudioLanguage([audio(2, 'jpn')], null), 'jpn');
+      expect(
+        previewAudioLanguage([audio(1, 'eng'), audio(2, 'jpn')], null),
+        isNull,
+      );
+      expect(previewAudioLanguage(const [], null), isNull);
     });
 
     test('stays inside the first file of a split movie', () {

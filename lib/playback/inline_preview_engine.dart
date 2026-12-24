@@ -7,17 +7,33 @@ import '../util/language_matching.dart';
 // specific playback problems, and mpv plays the same trailers reliably.
 bool usesMedia3ForInlinePreview() => false;
 
-/// Whether a card's clip shows the viewer's selected subtitle: only when its
-/// audio is in none of [knownLanguages]. Audio with no language stays without.
+/// Whether a card's clip shows the viewer's selected subtitle: unless its
+/// audio is known to be in one of [knownLanguages].
 bool previewShowsSubtitles({
   required String? audioLanguage,
   required Iterable<String> knownLanguages,
-}) {
-  final audio = normalizeLanguage(audioLanguage);
-  if (const {'', 'und', 'zxx', 'mul', 'mis'}.contains(audio)) return false;
-  final known = knownLanguages.map(normalizeLanguage).where((l) => l != '');
-  return known.isNotEmpty &&
-      !known.any((l) => languageMatchesPreferred(audio, l, toIso3Language(l)));
+}) => !knownLanguages
+    .map(normalizeLanguage)
+    .any(
+      (known) =>
+          languageMatchesPreferred(audioLanguage, known, toIso3Language(known)),
+    );
+
+/// The language of the audio a preview plays: the track at [selectedIndex], or
+/// without one the only track or the default.
+String? previewAudioLanguage(
+  Iterable<Map<String, dynamic>> streams,
+  Object? selectedIndex,
+) {
+  final audio = streams.where((s) => s['Type'] == 'Audio').toList();
+  final track =
+      audio
+          .where((s) => selectedIndex != null && s['Index'] == selectedIndex)
+          .firstOrNull ??
+      (audio.length == 1
+          ? audio.first
+          : audio.where((s) => s['IsDefault'] == true).firstOrNull);
+  return track?['Language'] as String?;
 }
 
 /// Where a card's clip starts: the resume point, or three minutes in. Anything

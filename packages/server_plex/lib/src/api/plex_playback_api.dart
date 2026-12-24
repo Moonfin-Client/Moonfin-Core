@@ -51,7 +51,8 @@ String? _plexLimitation(Map condition) {
 /// `PlexTranscodingProfile`, which other servers ignore. Its `Protocol` is
 /// Plex's (hls or dash), and `MaxAudioChannels` caps its audio codecs. With
 /// `BurnSubtitles` false the viewer's subtitle is left out of the video, and
-/// their choice of it on the server stays as it is.
+/// with it true a sidecar file is burned in too, for a player that can't load
+/// one. Their choice of it on the server stays as it is either way.
 Map? plexTranscodingProfile(Map<String, dynamic>? profile) =>
     profile?['PlexTranscodingProfile'] as Map?;
 
@@ -329,11 +330,12 @@ class PlexPlaybackApi implements PlaybackApi {
     // (WebVTT), and burning one kills its transcoder, so a transcode leaves
     // it out. A sidecar file reaches the player on its own.
     final profile = request['DeviceProfile'] as Map<String, dynamic>?;
+    final burn = plexTranscodingProfile(profile)?['BurnSubtitles'];
     final burnSubtitle =
         subtitle != null &&
-        subtitle['key'] == null &&
+        (subtitle['key'] == null || burn == true) &&
         subtitle['codec'] != 'none' &&
-        plexTranscodingProfile(profile)?['BurnSubtitles'] != false;
+        burn != false;
     final directStream = request['EnableDirectStream'] == false ? '0' : '1';
     // A track stays on HLS, since the profile's own conversion is a video one.
     final protocol = item['type'] == 'track'

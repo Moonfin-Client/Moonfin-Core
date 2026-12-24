@@ -440,6 +440,7 @@ void main() {
   });
 
   test('a home preview shows or leaves out the selected subtitle without changing it', () async {
+    var sidecar = false;
     final server = _FakeServer(
       (options) => options.uri.path == '/library/metadata/1715'
           ? {
@@ -461,6 +462,7 @@ void main() {
                                 'index': 2,
                                 'codec': 'srt',
                                 'selected': true,
+                                if (sidecar) 'key': '/library/streams/8882',
                               },
                             ],
                           },
@@ -508,6 +510,12 @@ void main() {
     // One decision, so the server holds one session for the preview.
     expect(await burned({'BurnSubtitles': false}), ['none']);
     expect(await burned({'BurnSubtitles': true}), ['burn']);
+
+    // Only a preview burns a sidecar. The main player loads the file itself.
+    sidecar = true;
+    expect(await burned({'BurnSubtitles': false}), ['none']);
+    expect(await burned({'BurnSubtitles': true}), ['burn']);
+    expect(await burned({}), ['none']);
   });
 
   test('a codec none subtitle is never burned', () async {
