@@ -951,6 +951,21 @@ void main() {
       expect(await belowDuring(tester, 'x', router.pop), home);
     });
 
+    _testWidgets('a run of go() holds on to no old pages', (tester) async {
+      await pumpPlain(tester);
+      for (var i = 0; i < 10; i++) {
+        router.go('/s');
+        await tester.pumpAndSettle();
+        router.go('/');
+        await tester.pumpAndSettle();
+      }
+      // At most the page last left, gone since.
+      expect(
+        routeLifecycleObserver.heldBelow(routeOf(tester, 'home')),
+        lessThanOrEqualTo(1),
+      );
+    });
+
     _testWidgets('a Navigator replace', (tester) async {
       await pumpPlain(tester);
       unawaited(router.push('/a'));

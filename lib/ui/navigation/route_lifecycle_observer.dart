@@ -26,10 +26,33 @@ class RouteLifecycleObserver extends RouteObserver<ModalRoute<dynamic>> {
     return leaving;
   }
 
+  /// How many routes [route] holds on to below it.
+  @visibleForTesting
+  int heldBelow(Route<dynamic> route) {
+    var held = 0;
+    for (var below = _below[route]; below != null; below = _below[below]) {
+      held++;
+    }
+    return held;
+  }
+
+  // Puts [below] under [route], and leaves the routes already gone out of
+  // the chain, so a run of go() calls doesn't keep every old page alive.
+  void _link(Route<dynamic> route, Route<dynamic>? below) {
+    _below[route] = below;
+    for (Route<dynamic>? at = route; at != null; at = _below[at]) {
+      var next = _below[at];
+      while (next != null && next.navigator == null) {
+        next = _below[next];
+      }
+      _below[at] = next;
+    }
+  }
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     lastPushed = route;
-    _below[route] = previousRoute;
+    _link(route, previousRoute);
     super.didPush(route, previousRoute);
   }
 
@@ -37,14 +60,14 @@ class RouteLifecycleObserver extends RouteObserver<ModalRoute<dynamic>> {
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     // A go() that drops several pages pops only the top one, over the page
     // it lands on.
-    _below[route] = previousRoute;
+    _link(route, previousRoute);
     super.didPop(route, previousRoute);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     if (newRoute != null) {
-      _below[newRoute] = oldRoute == null ? null : _below[oldRoute];
+      _link(newRoute, oldRoute == null ? null : _below[oldRoute]);
     }
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
   }
