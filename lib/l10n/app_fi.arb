@@ -10909,11 +10909,11 @@
     "@spotlightChaptersExtras": {
         "description": "Title of the spotlight summary card that opens the chapters and special features modal"
     },
-    "spotlightSimilarRecommendations": "Samankaltaiset ja Suositukset",
+    "spotlightSimilarRecommendations": "Samankaltaiset ja suositukset",
     "@spotlightSimilarRecommendations": {
         "description": "Title of the spotlight summary card that opens the similar titles and recommendations modal"
     },
-    "spotlightSeasonsEpisodes": "Kaudet ja Jaksot",
+    "spotlightSeasonsEpisodes": "Kaudet ja jaksot",
     "@spotlightSeasonsEpisodes": {
         "description": "Title of the spotlight summary card that opens the seasons grid modal for a series"
     },
