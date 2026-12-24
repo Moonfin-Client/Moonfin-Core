@@ -14729,7 +14729,7 @@
     "@keepDownloadedSubtitle": {
         "description": "Explains the keep-downloaded toggle"
     },
-    "loginForbidden": "Tällä tilillä ei voi kirjautua sisään juuri nyt. Se saattaa olla sallittujen tuntiensä ulkopuolella, lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai pyydä apua järjestelmänvalvojalta.",
+    "loginForbidden": "Tätä tiliä ei voi kirjata sisään tällä hetkellä. Se saattaa olla sallittujen käyttöaikojen ulkopuolella, lukittu tai poistettu käytöstä. Yritä myöhemmin uudelleen tai pyydä apua järjestelmänvalvojalta.",
     "@loginForbidden": {
         "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
     },
