@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -82,7 +83,11 @@ Future<_Frame> _shoot(WidgetTester tester) async {
   return (await tester.runAsync(() async {
     final image = await boundary.toImage();
     final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final frame = _Frame(image.width, image.height, bytes!.buffer.asUint8List());
+    final frame = _Frame(
+      image.width,
+      image.height,
+      bytes!.buffer.asUint8List(),
+    );
     image.dispose();
     return frame;
   }))!;
@@ -171,7 +176,9 @@ Future<GoRouter> _pumpApp(
   await tester.pump(const Duration(seconds: 2));
   await settleFocus(tester);
   // Icons that load from assets arrive on the real clock.
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   return router;
 }
@@ -183,12 +190,7 @@ Rect _contentRect(WidgetTester tester, String label) =>
 int _worstOutside(_Frame a, _Frame b, List<Rect> exclude) {
   final boxes = [
     for (final r in exclude)
-      (
-        r.left.floor(),
-        r.top.floor(),
-        r.right.ceil(),
-        r.bottom.ceil(),
-      ),
+      (r.left.floor(), r.top.floor(), r.right.ceil(), r.bottom.ceil()),
   ];
   var worst = 0;
   final pa = a.rgba, pb = b.rgba;
@@ -287,6 +289,133 @@ void main() {
 
   tearDown(tearDownBottomNav);
 
+  group('the page below', () {
+    late GoRouter router;
+
+    Future<void> pumpPlain(WidgetTester tester) async {
+      Widget page(String label) => Scaffold(body: Text(label));
+      GoRoute route(String path, [List<RouteBase> routes = const []]) =>
+          GoRoute(path: path, builder: (_, _) => page(path), routes: routes);
+      router = GoRouter(
+        initialLocation: '/',
+        observers: [routeLifecycleObserver],
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => page('home'),
+            routes: [
+              route('a', [
+                route('b', [route('c')]),
+              ]),
+              route('x'),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+    }
+
+    Route<dynamic> routeOf(WidgetTester tester, String label) =>
+        ModalRoute.of(tester.element(find.text(label)))!;
+
+    // Asked halfway through the transition, where the answer is used.
+    Future<Route<dynamic>?> belowDuring(
+      WidgetTester tester,
+      String label,
+      void Function() navigate,
+    ) async {
+      navigate();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final below = routeLifecycleObserver.pageBelow(routeOf(tester, label));
+      await tester.pumpAndSettle();
+      return below;
+    }
+
+    testWidgets('push and pop', (tester) async {
+      await pumpPlain(tester);
+      final home = routeOf(tester, 'home');
+      expect(await belowDuring(tester, 'a', () => router.push('/a')), home);
+      expect(await belowDuring(tester, 'a', router.pop), home);
+    });
+
+    testWidgets('go forward over several pages', (tester) async {
+      await pumpPlain(tester);
+      expect(routeLifecycleObserver.pageBelow(routeOf(tester, 'home')), isNull);
+      router.go('/a/b/c');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // The pages in between are only added once the top one is in, so
+      // home is what shows under it.
+      final home = ModalRoute.of(
+        tester.element(find.text('home', skipOffstage: false)),
+      );
+      expect(find.text('b', skipOffstage: false), findsNothing);
+      expect(routeLifecycleObserver.pageBelow(routeOf(tester, 'c')), home);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('go home from several pages up', (tester) async {
+      await pumpPlain(tester);
+      router.go('/a/b/c');
+      await tester.pumpAndSettle();
+      final home = ModalRoute.of(
+        tester.element(find.text('home', skipOffstage: false)),
+      );
+      expect(await belowDuring(tester, 'c', () => router.go('/')), home);
+    });
+
+    testWidgets('pushReplacement', (tester) async {
+      await pumpPlain(tester);
+      router.push('/a');
+      await tester.pumpAndSettle();
+      final home = ModalRoute.of(
+        tester.element(find.text('home', skipOffstage: false)),
+      );
+      expect(
+        await belowDuring(tester, 'x', () => router.pushReplacement('/x')),
+        home,
+      );
+      expect(await belowDuring(tester, 'x', router.pop), home);
+    });
+
+    testWidgets('a Navigator replace', (tester) async {
+      await pumpPlain(tester);
+      router.push('/a');
+      await tester.pumpAndSettle();
+      final home = ModalRoute.of(
+        tester.element(find.text('home', skipOffstage: false)),
+      );
+      final navigator = Navigator.of(tester.element(find.text('a')));
+      navigator.replace(
+        oldRoute: routeOf(tester, 'a'),
+        newRoute: MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('y')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(routeLifecycleObserver.pageBelow(routeOf(tester, 'y')), home);
+    });
+
+    testWidgets('a dialog in between is passed over', (tester) async {
+      await pumpPlain(tester);
+      router.push('/a');
+      await tester.pumpAndSettle();
+      final a = routeOf(tester, 'a');
+      unawaited(
+        showDialog<void>(
+          context: tester.element(find.text('a')),
+          builder: (_) => const Text('dialog'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(await belowDuring(tester, 'b', () => router.push('/a/b')), a);
+      expect(await belowDuring(tester, 'b', router.pop), a);
+    });
+  });
+
   // Fading an opaque page over one with the same navbar draws that navbar
   // unchanged on every frame. Only the scale moves it. A see-through page
   // needs what lies under the navigator drawn under it as well.
@@ -300,7 +429,8 @@ void main() {
           }
           for (final variant in ['scale', 'fade', 'fade+underlay']) {
             if (variant == 'fade+underlay' && !glass) continue;
-            final name = '${glass ? 'glass' : 'moonfin'} ${layout.name} '
+            final name =
+                '${glass ? 'glass' : 'moonfin'} ${layout.name} '
                 '${position.name} $variant';
             testWidgets(name, (tester) async {
               if (glass) {
@@ -316,8 +446,9 @@ void main() {
                       pageTransitionsTheme: PageTransitionsTheme(
                         builders: {
                           TargetPlatform.android: _FadeOnlyBuilder(
-                            underlay:
-                                variant == 'fade+underlay' ? backdrop : null,
+                            underlay: variant == 'fade+underlay'
+                                ? backdrop
+                                : null,
                           ),
                         },
                       ),
@@ -341,17 +472,13 @@ void main() {
                 () => router.push('/a/b'),
               );
               expect(find.byKey(const ValueKey('content-b')), findsOneWidget);
-              final pop = await _worstDuring(
-                tester,
-                rest,
-                content,
-                router.pop,
-              );
+              final pop = await _worstDuring(tester, rest, content, router.pop);
               expect(find.byKey(const ValueKey('content-b')), findsNothing);
               // The pages themselves do change.
               expect(push.content, greaterThan(100));
               expect(pop.content, greaterThan(100));
-              final kept = variant == 'fade+underlay' || (variant == 'fade' && !glass);
+              final kept =
+                  variant == 'fade+underlay' || (variant == 'fade' && !glass);
               if (kept) {
                 expect(push.navbar, lessThanOrEqualTo(2));
                 expect(pop.navbar, lessThanOrEqualTo(2));

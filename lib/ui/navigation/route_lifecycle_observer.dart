@@ -7,10 +7,40 @@ class RouteLifecycleObserver extends RouteObserver<ModalRoute<dynamic>> {
   /// didPushNext, so they can tell a dialog from a page.
   Route<dynamic>? lastPushed;
 
+  // The route each route was opened over, or that a pop uncovers.
+  final _below = Expando<Route<dynamic>>('route below');
+
+  /// The page under [route], past dialogs and routes already removed.
+  PageRoute<dynamic>? pageBelow(Route<dynamic> route) {
+    var below = _below[route];
+    while (below != null) {
+      if (below is PageRoute && below.isActive) return below;
+      below = _below[below];
+    }
+    return null;
+  }
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     lastPushed = route;
+    _below[route] = previousRoute;
     super.didPush(route, previousRoute);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    // A go() that drops several pages pops only the top one, over the page
+    // it lands on.
+    _below[route] = previousRoute;
+    super.didPop(route, previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (newRoute != null) {
+      _below[newRoute] = oldRoute == null ? null : _below[oldRoute];
+    }
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
   }
 }
 
