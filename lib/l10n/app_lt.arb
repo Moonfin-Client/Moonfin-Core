@@ -2470,11 +2470,11 @@
             }
         }
     },
-    "storageManagement": "Sandėliavimo valdymas",
+    "storageManagement": "Saugyklos valdymas",
     "@storageManagement": {
         "description": "Title for the storage management screen"
     },
-    "storageBreakdown": "Sandėliavimo suskirstymas",
+    "storageBreakdown": "Saugyklos paskirstymas",
     "@storageBreakdown": {
         "description": "Section title for storage breakdown"
     },
@@ -2482,7 +2482,7 @@
     "@downloadedItems": {
         "description": "Section title for downloaded items list"
     },
-    "storageLimit": "Saugojimo limitas",
+    "storageLimit": "Saugyklos limitas",
     "@storageLimit": {
         "description": "Setting for storage limit"
     },
@@ -2572,7 +2572,7 @@
     "@languageSizeAppearance": {
         "description": "Subtitle settings description"
     },
-    "qualityStorage": "Kokybė, sandėliavimas",
+    "qualityStorage": "Kokybė, saugykla",
     "@qualityStorage": {
         "description": "Download settings description"
     },
@@ -2649,11 +2649,11 @@
     "@themeAndAppearance": {
         "description": "Appearance settings title"
     },
-    "focusBorderColor": "Fokusavimo kraštinės spalva",
+    "focusBorderColor": "Žymeklio kraštinės spalva",
     "@focusBorderColor": {
         "description": "Setting for focus border color"
     },
-    "watchedIndicators": "Stebimi rodikliai",
+    "watchedIndicators": "Žiūrėtų indikatoriai",
     "@watchedIndicators": {
         "description": "Setting for watched indicator display"
     },
@@ -2673,11 +2673,11 @@
     "@never": {
         "description": "Option: never"
     },
-    "focusExpansionAnimation": "Fokuso išplėtimo animacija",
+    "focusExpansionAnimation": "Pasirinkimo išplėtimo animacija",
     "@focusExpansionAnimation": {
         "description": "Setting for focus expansion animation"
     },
-    "scaleFocusedCards": "Pakeiskite sufokusuotų arba užvedančių kortelių ir plytelių mastelį",
+    "scaleFocusedCards": "Padidinti pasirinkus arba užvedus pelės žymekliu kortelių ir plytelių mastelį",
     "@scaleFocusedCards": {
         "description": "Description for focus expansion animation"
     },
@@ -3279,11 +3279,11 @@
     "@onlyDownloadOnWifi": {
         "description": "Description for wifi-only downloads"
     },
-    "storage": "Sandėliavimas",
+    "storage": "Saugykla",
     "@storage": {
         "description": "Section title for storage settings"
     },
-    "storageUsed": "Naudota saugykla",
+    "storageUsed": "Panaudota saugyklos vieta",
     "@storageUsed": {
         "description": "Label for storage used"
     },
@@ -4174,11 +4174,11 @@
     "@navigation": {
         "description": "Navigation settings title"
     },
-    "watchedIndicatorsBackdrops": "Stebėti indikatoriai, fonai",
+    "watchedIndicatorsBackdrops": "Žiūrėtų indikatoriai, fonai",
     "@watchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on mobile"
     },
-    "focusColorWatchedIndicatorsBackdrops": "Fokusavimo spalva, stebimi indikatoriai, fonai",
+    "focusColorWatchedIndicatorsBackdrops": "Žymeklio spalva, žiūrėtų indikatoriai, fonai",
     "@focusColorWatchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on desktop"
     },
@@ -6706,7 +6706,7 @@
     "@mediaPreview": {
         "description": "Setting for media preview"
     },
-    "mediaPreviewDescription": "Žaiskite 30 sekundžių eilutę sufokusuotomis, užvedus pelės žymeklį arba ilgai paspaustomis kortomis",
+    "mediaPreviewDescription": "Leisti 30 sekundžių peržiūrą tiesiai kortelėje, kai ji pasirenkama, užvedama pelės žymekliu arba ilgai paspaudžiama",
     "@mediaPreviewDescription": {
         "description": "Description for media preview"
     },
@@ -6996,7 +6996,7 @@
     "savedThemesTitle": "Išsaugotos temos",
     "savedThemesDescription": "Tai temos, atsisiųstos iš Moonfin įskiepio dabartiniam serveriui. Ištrynus pašalinama tik ši vietinė kopija.",
     "savedThemesEmpty": "Šiam serveriui išsaugotų temų nerasta.",
-    "savedThemesCurrentThemeId": "{themeId} • Šiuo metu aktyvus",
+    "savedThemesCurrentThemeId": "{themeId} • Šiuo metu aktyvi",
     "@savedThemesCurrentThemeId": {
         "description": "Subtitle showing the saved theme id when it is currently selected",
         "placeholders": {
@@ -9577,7 +9577,7 @@
     "transcodeSubtitleBurnInAssDisabled": "ASS/SSA subtitrams reikalingas perkodavimas, nes išjungtas tiesioginis atkūrimas.",
     "transcodeAudioSampleRateNotSupported": "Garso diskretizavimo dažnis nepalaikomas.",
     "transcodeAudioBitDepthNotSupported": "Garso bitų gylis nepalaikomas.",
-    "modernCardsTransitionSpeedSubtitle": "Koreguoja animacijos greitį, kai išskleidžiamos pasirinktos modernaus stiliaus kortelės",
+    "modernCardsTransitionSpeedSubtitle": "Reguliuoja animacijos greitį išplečiant pasirinktos modernaus stiliaus kortelės",
     "@modernCardsTransitionSpeedSubtitle": {
         "description": "Description for modern cards transition speed setting"
     },
@@ -9621,7 +9621,7 @@
     "@achievementsUnlockedNotification": {
         "description": "Title of the notification for one newly unlocked badge"
     },
-    "spotlightFileDetails": "Failo išsamioji informacija",
+    "spotlightFileDetails": "Failo išsami informacija",
     "@spotlightFileDetails": {
         "description": "Title of the spotlight summary card that opens the file details modal"
     },
@@ -9966,7 +9966,7 @@
     "@pageTransitionsSubtitle": {
         "description": "Description for the page transitions animation speed setting"
     },
-    "navigationSpeedSubtitle": "Reguliuoja, kaip greitai fokuso rodiklis juda tarp elementų ir eilučių",
+    "navigationSpeedSubtitle": "Reguliuoja, kaip greitai žymeklis juda tarp elementų ir eilučių",
     "@navigationSpeedSubtitle": {
         "description": "Description for the navigation animation speed setting"
     },
@@ -12048,7 +12048,7 @@
     "@grouping": {
         "description": "Section header in the library display dialog for grouping options"
     },
-    "seasonalDensity": "Tankis",
+    "seasonalDensity": "Intensyvumas",
     "@seasonalDensity": {
         "description": "Setting for how many seasonal effect particles are on screen at once"
     },
@@ -14285,5 +14285,87 @@
     "afterHoursArcade": "Žaidimų automatų salė",
     "@afterHoursArcade": {
         "description": "Short button on a phone that leaves a finished game for the arcade menu"
+    },
+    "showPosterLabels": "Plakatų etiketės",
+    "@showPosterLabels": {
+        "description": "Setting that shows or hides the labels the server admin adds to posters"
+    },
+    "settingsPreviewSaved": "Išsaugota",
+    "@settingsPreviewSaved": {
+        "description": "Tag on the option that is saved while another option is being tried in the Settings live preview"
+    },
+    "storageAndDownloads": "Saugykla ir atsisiuntimai",
+    "@storageAndDownloads": {
+        "description": "Settings root entry and screen for downloads, storage location and the image cache"
+    },
+    "settingsStorageSubtitle": "Atsisiuntimai, saugojimo vieta ir paveikslėlių talpykla",
+    "@settingsStorageSubtitle": {
+        "description": "Subtitle for the Storage & Downloads settings root entry"
+    },
+    "downloadLocationLimitedByAndroid": "Android leidžia Moonfin rašyti tik į jai priklausančius aplankus, o šiame įrenginyje nėra išimamos atminties. Įjunkite viršuje esančią parinktį „Išsaugoti atsisiuntimų aplanke“, kad atsisiuntimai būtų saugomi vietoje, kurią pasiekia kitos programėlės.",
+    "@downloadLocationLimitedByAndroid": {
+        "description": "Note shown when the only download location Android allows is the default one"
+    },
+    "clientCertNoSecureStorage": "Šiame įrenginyje nėra saugios saugyklos, todėl sertifikato išsaugoti nepavyksta. Linux sistemoje įdiekite libsecret ir bandykite dar kartą.",
+    "@clientCertNoSecureStorage": {
+        "description": "Shown when there is no keychain or secret store to keep the certificate in"
+    },
+    "bufferAheadDescription": "Kiek į priekį įkeliamas vaizdo įrašas jį atkuriant. Didesnė reikšmė padeda esant silpnam ryšiui, bet naudoja daugiau vietos. Tiesioginės TV ir perkoduojamų vaizdo įrašų tai neliečia.",
+    "@bufferAheadDescription": {
+        "description": "Description for the buffer ahead setting"
+    },
+    "autoDownloadStorageFull": "Nepakanka vietos saugykloje",
+    "@autoDownloadStorageFull": {
+        "description": "Appended to the last-check summary when the storage limit stopped queueing"
+    },
+    "downloadStorageLimitReached": "Pasiektas saugyklos limitas. Atlaisvinkite vietos arba padidinkite limitą.",
+    "@downloadStorageLimitReached": {
+        "description": "Error shown when a download would exceed the storage limit set in the download settings"
+    },
+    "downloadNotEnoughStorage": "Nepakanka vietos: reikia {needed}, laisva – {free}",
+    "@downloadNotEnoughStorage": {
+        "description": "Error shown when a download would not fit on the device; needed and free are formatted sizes",
+        "placeholders": {
+            "needed": {
+                "type": "String"
+            },
+            "free": {
+                "type": "String"
+            }
+        }
+    },
+    "seasonalDensityLight": "Silpnas",
+    "@seasonalDensityLight": {
+        "description": "Seasonal effect density: fewest particles"
+    },
+    "seasonalDensityHeavy": "Stiprus",
+    "@seasonalDensityHeavy": {
+        "description": "Seasonal effect density: most particles"
+    },
+    "seasonalPetals": "Pavasario žiedlapiai",
+    "@seasonalPetals": {
+        "description": "Seasonal effect: falling cherry blossoms and petals with bees flying by"
+    },
+    "shortcutMoveFocus": "Judėti tarp elementų",
+    "@shortcutMoveFocus": {
+        "description": "What the arrow keys do outside the player"
+    },
+    "focusColorThemeDefault": "Temos numatyta",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "seasonalFollower": "Žymeklio sekiklis",
+    "@seasonalFollower": {
+        "description": "Setting title: shows the holiday piece, like Halloween's planchette, that follows the selected item on Home"
+    },
+    "hideWatchedInRecentRows": "Slėpti žiūrėtus",
+    "@hideWatchedInRecentRows": {
+        "description": "Setting to hide watched items from Recently Added and Recently Released home rows"
+    },
+    "sinceYouWatchedSourceType": "Šaltino tipas",
+    "sinceYouWatchedRecentlyWatched": "Neseniai žiūrėta",
+    "detailsPage": "Išsamios informacijos puslapis",
+    "@detailsPage": {
+        "description": "Settings entry and screen for options that shape the details page"
     }
 }
