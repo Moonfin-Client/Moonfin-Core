@@ -595,24 +595,17 @@ class NativeApplePlayerBackend
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
   }) async {
-    final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
-    final url = mediaItem is String
-        ? mediaItem
-        : payload['url']?.toString() ?? '';
+    final payload = MediaPayload.of(mediaItem);
+    final url = payload.url;
     if (_disposed || url.isEmpty) return;
     final generation = ++_loadGeneration;
     final videoProcessing = await aetherVideoProcessingArgs(_prefs);
     // A stop or a newer load that came in during the wait wins.
     if (_disposed || generation != _loadGeneration) return;
-    updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
+    updateSubtitleDelaySession(payload.subtitleDelaySessionId);
 
-    final autoPlay = payload['autoPlay'] != false;
-
-    final headers = payload['headers'] is Map
-        ? (payload['headers'] as Map).map(
-            (key, value) => MapEntry(key.toString(), value.toString()),
-          )
-        : <String, String>{};
+    final autoPlay = payload.autoPlay;
+    final headers = payload.headers;
 
     _completed = false;
     // Until the new session ticks, the previous item's end would stand in
@@ -626,10 +619,9 @@ class NativeApplePlayerBackend
     _tracksReadyCompleter = null;
     _embeddedCaptionTracks = const [];
 
-    final audioOnly =
-        (payload['mediaType']?.toString() ?? 'video') == 'audio';
+    final audioOnly = payload.mediaType == 'audio';
     _log(
-      'play ${loggableUrl(url)} live=${payload['isLive'] == true} '
+      'play ${loggableUrl(url)} live=${payload.isLive} '
       'audioOnly=$audioOnly startMs=${startPosition.inMilliseconds} '
       'headers=${(headers.keys.toList()..sort()).join(',')} '
       'autoPlay=$autoPlay',
@@ -648,45 +640,45 @@ class NativeApplePlayerBackend
       'headers': headers,
       'autoPlay': autoPlay,
       'startPositionMs': startPosition.inMilliseconds,
-      'container': payload['container']?.toString(),
-      'videoRangeType': payload['videoRangeType']?.toString(),
-      'videoCodec': payload['videoCodec']?.toString(),
-      'videoDvProfile': payload['videoDvProfile'],
+      'container': payload.container,
+      'videoRangeType': payload.videoRangeType,
+      'videoCodec': payload.videoCodec,
+      'videoDvProfile': payload.videoDvProfile,
       'dolbyVisionBaseLayerOnly': needsBaseLayerOnlyForDolbyVisionAv1(payload),
-      'externalSubtitles': payload['externalSubtitles'] ?? const [],
-      'secondarySubtitleTrackId': payload['secondarySubtitleTrackId'],
-      'secondarySubtitleUrl': payload['secondarySubtitleUrl'],
-      'secondarySubtitleDelayMs': payload['secondarySubtitleDelayMs'] ?? 0,
+      'externalSubtitles': payload.externalSubtitles,
+      'secondarySubtitleTrackId': payload.secondarySubtitleTrackId,
+      'secondarySubtitleUrl': payload.secondarySubtitleUrl,
+      'secondarySubtitleDelayMs': payload.secondarySubtitleDelayMs ?? 0,
       'secondarySubtitleOffset': PlaybackManager.clampSecondarySubtitleOffset(
-        (payload['secondarySubtitleOffset'] as num?)?.toDouble() ??
+        payload.secondarySubtitleOffset ??
             PlaybackManager.defaultSecondarySubtitleOffset,
       ),
-      'secondarySubtitleFontSize': payload['secondarySubtitleFontSize'],
-      'secondarySubtitleTextColor': payload['secondarySubtitleTextColor'],
-      'videoFrameRate': payload['videoFrameRate'],
-      'videoWidth': payload['videoWidth'],
-      'videoHeight': payload['videoHeight'],
-      'audioCodec': payload['audioCodec']?.toString(),
-      'audioProfile': payload['audioProfile']?.toString(),
-      'audioChannels': payload['audioChannels'],
-      'audioStreamIndex': (payload['audioStreamIndex'] as num?)?.toInt() ?? -1,
+      'secondarySubtitleFontSize': payload.secondarySubtitleFontSize,
+      'secondarySubtitleTextColor': payload.secondarySubtitleTextColor,
+      'videoFrameRate': payload.videoFrameRate,
+      'videoWidth': payload.videoWidth,
+      'videoHeight': payload.videoHeight,
+      'audioCodec': payload.audioCodec,
+      'audioProfile': payload.audioProfile,
+      'audioChannels': payload.audioChannels,
+      'audioStreamIndex': payload.audioStreamIndex ?? -1,
       'audioBridgeLossless': usesLosslessAudioBridge(
         _prefs.detectedAudioCapabilities,
         maxAudioChannels: _prefs.resolveMaxAudioChannels(),
         downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
       ),
-      'isLive': payload['isLive'] == true,
-      'declaredDurationMs': payload['declaredDurationMs'],
-      'mediaType': payload['mediaType']?.toString() ?? 'video',
-      'normalizationGainDb': (payload['normalizationGainDb'] as num?)?.toDouble(),
+      'isLive': payload.isLive,
+      'declaredDurationMs': payload.declaredDurationMs,
+      'mediaType': payload.mediaType ?? 'video',
+      'normalizationGainDb': payload.normalizationGainDb,
       'dolbyVisionFallbackBehavior':
           _prefs.get(UserPreferences.dolbyVisionFallbackBehavior).name,
       'preferredAudioLanguage': _normalizeTrackLanguagePref(
-        payload['preferredAudioLanguage']?.toString() ??
+        payload.preferredAudioLanguage ??
             _prefs.get(UserPreferences.defaultAudioLanguage),
       ),
       'preferredTextLanguage': _normalizeTrackLanguagePref(
-        payload['preferredTextLanguage']?.toString() ??
+        payload.preferredTextLanguage ??
             _prefs.get(UserPreferences.defaultSubtitleLanguage),
       ),
       'speed': _playbackSpeed,

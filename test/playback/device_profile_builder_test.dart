@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/audio_capability_profile.dart';
 import 'package:moonfin/playback/device_profile_builder.dart';
+import 'package:moonfin/playback/device_profile_settings.dart';
 import 'package:moonfin/playback/known_defects.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 
@@ -554,8 +555,10 @@ void main() {
 
     test('a picked codec leaves video direct play under every label', () {
       final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(
+          transcodeAudioCodecs: {'aac', 'dts', 'pcm'},
+        ),
         universalAudioDecode: true,
-        transcodeAudioCodecs: {'aac', 'dts', 'pcm'},
       );
       final video = _videoDirectPlayAudioCodecs(profile);
       for (final codec in [
@@ -578,9 +581,11 @@ void main() {
 
     test('the transcode re-encodes it to the fallback instead of copying', () {
       final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(
+          audioFallbackCodec: AudioFallbackCodec.eac3,
+          transcodeAudioCodecs: {'aac', 'opus'},
+        ),
         universalAudioDecode: true,
-        audioFallbackCodec: AudioFallbackCodec.eac3,
-        transcodeAudioCodecs: {'aac', 'opus'},
       );
       for (final container in ['ts', 'mp4']) {
         final codecs = hlsAudioCodecs(profile, container);
@@ -592,9 +597,13 @@ void main() {
 
     test('picking everything never leaves an empty list, which means any', () {
       final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(
+          transcodeAudioCodecs: DeviceProfileBuilder
+              .transcodableAudioCodecs
+              .keys
+              .toSet(),
+        ),
         universalAudioDecode: true,
-        transcodeAudioCodecs: DeviceProfileBuilder.transcodableAudioCodecs.keys
-            .toSet(),
       );
       final directPlay = (profile['DirectPlayProfiles'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
@@ -697,11 +706,13 @@ void main() {
       expect(
         _videoAudioChannelFloor(
           DeviceProfileBuilder.build(
-            playerDecodesStereoTrueHd: false,
-            trueHdPassthroughEnabled: true,
-            audioCapabilityProfile: _capabilityProfile(
-              canPassthroughTrueHd: true,
+            settings: DeviceProfileSettings(
+              trueHdPassthroughEnabled: true,
+              audioCapabilityProfile: _capabilityProfile(
+                canPassthroughTrueHd: true,
+              ),
             ),
+            playerDecodesStereoTrueHd: false,
           ),
           'truehd',
         ),
@@ -1521,7 +1532,7 @@ void main() {
 
     test('turning PGS direct play off burns every PGS track in', () {
       final profile = DeviceProfileBuilder.build(
-        pgsDirectPlay: false,
+        settings: DeviceProfileSettings(pgsDirectPlay: false),
         supportsExternalPgsSubtitles: true,
       );
 
@@ -1531,13 +1542,17 @@ void main() {
 
   group('DeviceProfileBuilder stereo AAC fallback', () {
     test('adds stereo AAC fallback profile when enabled', () {
-      final profile = DeviceProfileBuilder.build(maxAudioChannels: 2);
+      final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(maxAudioChannels: 2),
+      );
 
       expect(_stereoCapProfile(profile), isNotNull);
     });
 
     test('does not add stereo AAC fallback profile when disabled', () {
-      final profile = DeviceProfileBuilder.build(maxAudioChannels: 6);
+      final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(maxAudioChannels: 6),
+      );
 
       expect(_stereoCapProfile(profile), isNull);
     });
@@ -1548,9 +1563,11 @@ void main() {
       'a channel cap below the track still direct plays passthrough audio',
       () {
         final profile = DeviceProfileBuilder.build(
-          maxAudioChannels: 6,
-          trueHdPassthroughEnabled: true,
-          dtsCorePassthroughEnabled: true,
+          settings: DeviceProfileSettings(
+            maxAudioChannels: 6,
+            trueHdPassthroughEnabled: true,
+            dtsCorePassthroughEnabled: true,
+          ),
         );
 
         final codecs = _videoAudioChannelsConditionCodec(profile)!.split(',');
@@ -1566,8 +1583,10 @@ void main() {
 
     test('the cap still covers a codec left out of passthrough', () {
       final profile = DeviceProfileBuilder.build(
-        maxAudioChannels: 6,
-        trueHdPassthroughEnabled: true,
+        settings: DeviceProfileSettings(
+          maxAudioChannels: 6,
+          trueHdPassthroughEnabled: true,
+        ),
       );
 
       final codecs = _videoAudioChannelsConditionCodec(profile)!.split(',');
@@ -1577,7 +1596,9 @@ void main() {
     });
 
     test('the cap stays unscoped when nothing passes through', () {
-      final profile = DeviceProfileBuilder.build(maxAudioChannels: 6);
+      final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(maxAudioChannels: 6),
+      );
 
       expect(_videoAudioChannelsConditionCodec(profile), isNull);
       expect(_videoAudioChannelsConditionValue(profile), '6');
@@ -1617,12 +1638,14 @@ void main() {
       'keeps codec when local decode is available even without passthrough',
       () {
         final profile = DeviceProfileBuilder.build(
-          audioCapabilityProfile: _capabilityProfile(
-            canDecodeDts: true,
-            canPassthroughDts: false,
-            canPassthroughDtsHd: false,
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: _capabilityProfile(
+              canDecodeDts: true,
+              canPassthroughDts: false,
+              canPassthroughDtsHd: false,
+            ),
+            dtsCorePassthroughEnabled: false,
           ),
-          dtsCorePassthroughEnabled: false,
         );
 
         final codecs = _videoDirectPlayAudioCodecs(profile);
@@ -1635,11 +1658,13 @@ void main() {
       'keeps codec when decode is unavailable but passthrough is enabled',
       () {
         final profile = DeviceProfileBuilder.build(
-          audioCapabilityProfile: _capabilityProfile(
-            canDecodeTrueHd: false,
-            canPassthroughTrueHd: true,
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: _capabilityProfile(
+              canDecodeTrueHd: false,
+              canPassthroughTrueHd: true,
+            ),
+            trueHdPassthroughEnabled: true,
           ),
-          trueHdPassthroughEnabled: true,
         );
 
         final codecs = _videoDirectPlayAudioCodecs(profile);
@@ -1659,16 +1684,20 @@ void main() {
 
       final kept = _videoDirectPlayAudioCodecs(
         DeviceProfileBuilder.build(
-          audioCapabilityProfile: capabilities,
-          dtsCorePassthroughEnabled: true,
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: capabilities,
+            dtsCorePassthroughEnabled: true,
+          ),
         ),
       );
       expect(kept, containsAll(<String>['dts', 'dca']));
 
       final dropped = _videoDirectPlayAudioCodecs(
         DeviceProfileBuilder.build(
-          audioCapabilityProfile: capabilities,
-          dtsCorePassthroughEnabled: false,
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: capabilities,
+            dtsCorePassthroughEnabled: false,
+          ),
         ),
       );
       expect(dropped, isNot(contains('dts')));
@@ -1678,14 +1707,16 @@ void main() {
     test('includes codec when the passthrough toggle is on, even if the probe '
         'did not detect support', () {
       final profile = DeviceProfileBuilder.build(
-        audioCapabilityProfile: _capabilityProfile(
-          canDecodeAc3: false,
-          canDecodeEac3: false,
-          canPassthroughAc3: false,
-          canPassthroughEac3: false,
+        settings: DeviceProfileSettings(
+          audioCapabilityProfile: _capabilityProfile(
+            canDecodeAc3: false,
+            canDecodeEac3: false,
+            canPassthroughAc3: false,
+            canPassthroughEac3: false,
+          ),
+          ac3PassthroughEnabled: true,
+          eac3PassthroughEnabled: true,
         ),
-        ac3PassthroughEnabled: true,
-        eac3PassthroughEnabled: true,
       );
 
       final codecs = _videoDirectPlayAudioCodecs(profile);
@@ -1697,14 +1728,16 @@ void main() {
       'removes codec when decode is unsupported and the passthrough toggle is off',
       () {
         final profile = DeviceProfileBuilder.build(
-          audioCapabilityProfile: _capabilityProfile(
-            canDecodeAc3: false,
-            canDecodeEac3: false,
-            canPassthroughAc3: false,
-            canPassthroughEac3: false,
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: _capabilityProfile(
+              canDecodeAc3: false,
+              canDecodeEac3: false,
+              canPassthroughAc3: false,
+              canPassthroughEac3: false,
+            ),
+            ac3PassthroughEnabled: false,
+            eac3PassthroughEnabled: false,
           ),
-          ac3PassthroughEnabled: false,
-          eac3PassthroughEnabled: false,
         );
 
         final codecs = _videoDirectPlayAudioCodecs(profile);
@@ -1715,10 +1748,12 @@ void main() {
 
     test('eac3 fallback sets HLS MPEG-TS targets in preferred order', () {
       final profile = DeviceProfileBuilder.build(
-        audioFallbackCodec: AudioFallbackCodec.eac3,
-        audioCapabilityProfile: _capabilityProfile(
-          canDecodeAc3: true,
-          canDecodeEac3: true,
+        settings: DeviceProfileSettings(
+          audioFallbackCodec: AudioFallbackCodec.eac3,
+          audioCapabilityProfile: _capabilityProfile(
+            canDecodeAc3: true,
+            canDecodeEac3: true,
+          ),
         ),
       );
 
@@ -1732,7 +1767,9 @@ void main() {
     test(
       'downmix keeps only stereo-safe audio codecs for a non-universal player',
       () {
-        final profile = DeviceProfileBuilder.build(downmixToStereo: true);
+        final profile = DeviceProfileBuilder.build(
+          settings: DeviceProfileSettings(downmixToStereo: true),
+        );
 
         final codecs = _videoDirectPlayAudioCodecs(profile);
         expect(codecs, equals(<String>{'aac', 'mp2', 'mp3'}));
@@ -1740,7 +1777,9 @@ void main() {
     );
 
     test('downmix caps every stereo-safe codec at two channels', () {
-      final profile = DeviceProfileBuilder.build(downmixToStereo: true);
+      final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(downmixToStereo: true),
+      );
 
       final stereo = _stereoCapProfile(profile);
       expect(stereo, isNotNull);
@@ -1772,7 +1811,9 @@ void main() {
       'platform has one',
       () {
         final profile = DeviceProfileBuilder.build(
-          audioCapabilityProfile: _capabilityProfile(canDecodeTrueHd: true),
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: _capabilityProfile(canDecodeTrueHd: true),
+          ),
           universalAudioDecode: true,
           playerDecodesTrueHd: false,
         );
@@ -1789,7 +1830,7 @@ void main() {
       'decodes everything in software',
       () {
         final profile = DeviceProfileBuilder.build(
-          downmixToStereo: true,
+          settings: DeviceProfileSettings(downmixToStereo: true),
           universalAudioDecode: true,
         );
 
@@ -1808,9 +1849,11 @@ void main() {
       '5.1 transcode bug)',
       () {
         final profile = DeviceProfileBuilder.build(
-          audioCapabilityProfile: _capabilityProfile(
-            maxPcmChannels: 2,
-            activeRouteType: AudioRouteType.speaker,
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: _capabilityProfile(
+              maxPcmChannels: 2,
+              activeRouteType: AudioRouteType.speaker,
+            ),
           ),
           universalAudioDecode: true,
         );
@@ -1829,7 +1872,7 @@ void main() {
       'an explicit user channel cap is still honored without collapsing codecs',
       () {
         final profile = DeviceProfileBuilder.build(
-          maxAudioChannels: 2,
+          settings: DeviceProfileSettings(maxAudioChannels: 2),
           universalAudioDecode: true,
         );
 
@@ -1859,20 +1902,22 @@ void main() {
           for (final togglesOn in const <bool>[false, true]) {
             for (final canDecode in const <bool>[false, true]) {
               final profile = DeviceProfileBuilder.build(
-                audioCapabilityProfile: _capabilityProfile(
-                  activeRouteType: route,
-                  canDecodeAc3: canDecode,
-                  canDecodeEac3: canDecode,
-                  canDecodeDts: canDecode,
-                  canDecodeDtsHd: canDecode,
-                  canDecodeTrueHd: canDecode,
-                  canDecodeFlac: canDecode,
+                settings: DeviceProfileSettings(
+                  audioCapabilityProfile: _capabilityProfile(
+                    activeRouteType: route,
+                    canDecodeAc3: canDecode,
+                    canDecodeEac3: canDecode,
+                    canDecodeDts: canDecode,
+                    canDecodeDtsHd: canDecode,
+                    canDecodeTrueHd: canDecode,
+                    canDecodeFlac: canDecode,
+                  ),
+                  ac3PassthroughEnabled: togglesOn,
+                  eac3PassthroughEnabled: togglesOn,
+                  dtsCorePassthroughEnabled: togglesOn,
+                  trueHdPassthroughEnabled: togglesOn,
                 ),
                 universalAudioDecode: true,
-                ac3PassthroughEnabled: togglesOn,
-                eac3PassthroughEnabled: togglesOn,
-                dtsCorePassthroughEnabled: togglesOn,
-                trueHdPassthroughEnabled: togglesOn,
               );
 
               expect(
@@ -1893,7 +1938,7 @@ void main() {
       'for a non-universal player',
       () {
         final profile = DeviceProfileBuilder.build(
-          downmixToStereo: true,
+          settings: DeviceProfileSettings(downmixToStereo: true),
           universalAudioDecode: false,
         );
 
@@ -1907,7 +1952,7 @@ void main() {
         '(stereo comes from the local downmix, and a video-forced transcode '
         'must keep multichannel audio)', () {
       final profile = DeviceProfileBuilder.build(
-        downmixToStereo: true,
+        settings: DeviceProfileSettings(downmixToStereo: true),
         universalAudioDecode: true,
       );
 
@@ -1919,7 +1964,7 @@ void main() {
       'downmix gets the stereo offer when the player can\'t downmix on its own',
       () {
         final profile = DeviceProfileBuilder.build(
-          downmixToStereo: true,
+          settings: DeviceProfileSettings(downmixToStereo: true),
           universalAudioDecode: true,
           appliesDownmixToStereo: false,
         );
@@ -1938,9 +1983,11 @@ void main() {
     test('a detected 2ch route still direct plays everything when the player '
         'can\'t downmix on its own', () {
       final profile = DeviceProfileBuilder.build(
-        audioCapabilityProfile: _capabilityProfile(
-          maxPcmChannels: 2,
-          activeRouteType: AudioRouteType.speaker,
+        settings: DeviceProfileSettings(
+          audioCapabilityProfile: _capabilityProfile(
+            maxPcmChannels: 2,
+            activeRouteType: AudioRouteType.speaker,
+          ),
         ),
         universalAudioDecode: true,
         appliesDownmixToStereo: false,
@@ -1956,7 +2003,7 @@ void main() {
 
     test('an explicit stereo channel cap also caps the transcode target', () {
       final profile = DeviceProfileBuilder.build(
-        maxAudioChannels: 2,
+        settings: DeviceProfileSettings(maxAudioChannels: 2),
         universalAudioDecode: true,
       );
 
@@ -1976,9 +2023,11 @@ void main() {
       'advertises ac3 even when the platform reports no hardware decoder',
       () {
         final profile = DeviceProfileBuilder.build(
-          audioCapabilityProfile: _capabilityProfile(
-            canDecodeAc3: false,
-            canDecodeEac3: false,
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: _capabilityProfile(
+              canDecodeAc3: false,
+              canDecodeEac3: false,
+            ),
           ),
           universalAudioDecode: true,
         );
@@ -1994,7 +2043,9 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
       final profile = DeviceProfileBuilder.build(
-        audioCapabilityProfile: const AudioCapabilityProfile.optimistic(),
+        settings: DeviceProfileSettings(
+          audioCapabilityProfile: const AudioCapabilityProfile.optimistic(),
+        ),
         universalAudioDecode: true,
       );
 
@@ -2011,7 +2062,9 @@ void main() {
         "can't repackage it and the stream lands silent", () {
       for (final route in AudioRouteType.values) {
         final profile = DeviceProfileBuilder.build(
-          audioCapabilityProfile: _capabilityProfile(activeRouteType: route),
+          settings: DeviceProfileSettings(
+            audioCapabilityProfile: _capabilityProfile(activeRouteType: route),
+          ),
           universalAudioDecode: true,
         );
 
@@ -2040,8 +2093,10 @@ void main() {
     test('the fallback preference only decides the encode target and never '
         'drops a copyable codec', () {
       final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(
+          audioFallbackCodec: AudioFallbackCodec.eac3,
+        ),
         universalAudioDecode: true,
-        audioFallbackCodec: AudioFallbackCodec.eac3,
       );
 
       final tsCodecs = _transcodingAudioCodecList(profile, 'ts');
@@ -2050,7 +2105,9 @@ void main() {
     });
 
     test('a stereo cap keeps the transcode offer stereo-safe', () {
-      final profile = DeviceProfileBuilder.build(maxAudioChannels: 2);
+      final profile = DeviceProfileBuilder.build(
+        settings: DeviceProfileSettings(maxAudioChannels: 2),
+      );
 
       final tsCodecs = _transcodingAudioCodecList(profile, 'ts');
       expect(tsCodecs, isNot(contains('ac3')));
@@ -2233,11 +2290,15 @@ void main() {
     const capped = (width: '1920', height: '1080');
     final backends = <String, Map<String, dynamic> Function()>{
       'Media3 and mpv': () => DeviceProfileBuilder.build(
-        maxResolution: MaxVideoResolution.res1080p,
+        settings: DeviceProfileSettings(
+          maxResolution: MaxVideoResolution.res1080p,
+        ),
         universalAudioDecode: true,
       ),
       'AetherEngine on iOS, macOS and tvOS': () => DeviceProfileBuilder.build(
-        maxResolution: MaxVideoResolution.res1080p,
+        settings: DeviceProfileSettings(
+          maxResolution: MaxVideoResolution.res1080p,
+        ),
         universalAudioDecode: true,
         appliesDownmixToStereo: false,
         bridgesAudioToEac3: true,
@@ -2245,7 +2306,9 @@ void main() {
         hlsAudioForAvFoundation: true,
       ),
       'external players': () => DeviceProfileBuilder.build(
-        maxResolution: MaxVideoResolution.res1080p,
+        settings: DeviceProfileSettings(
+          maxResolution: MaxVideoResolution.res1080p,
+        ),
         universalAudioDecode: true,
         applyKnownDeviceDefects: false,
         maxResolutionAvcWidth: 4096,

@@ -14,6 +14,7 @@ import '../util/trace.dart';
 
 import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
+import 'device_profile_settings.dart';
 import 'known_defects.dart';
 import 'letterbox_croppers.dart';
 import 'media3_letterbox_crop.dart';
@@ -1207,8 +1208,6 @@ class Media3PlayerBackend extends PlayerBackend
     return rate.isFinite && rate > 0 ? rate : null;
   }
 
-  bool? _optionalBool(dynamic value) => value is bool ? value : null;
-
   String _frameRateObservationLine(Map<dynamic, dynamic> map) {
     String fixed(dynamic value) =>
         value is num ? value.toStringAsFixed(3) : '?';
@@ -1367,27 +1366,15 @@ class Media3PlayerBackend extends PlayerBackend
     dynamic mediaItem, {
     required Duration startPosition,
   }) async {
-    final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
-    final autoPlay = payload['autoPlay'] != false;
-    final url = mediaItem is String
-        ? mediaItem
-        : payload['url']?.toString() ?? '';
+    final payload = MediaPayload.of(mediaItem);
+    final url = payload.url;
     if (_disposed || url.isEmpty) return;
 
     _setSubtitleLoading(false);
     _currentUrl = url;
-    final mediaType = payload['mediaType']?.toString() ?? 'video';
-    final container = payload['container']?.toString();
-    final videoRangeType = payload['videoRangeType']?.toString();
-    final normalizationGainDb = (payload['normalizationGainDb'] as num?)
-        ?.toDouble();
-    final headers = payload['headers'] is Map
-        ? (payload['headers'] as Map).map(
-            (key, value) => MapEntry(key.toString(), value.toString()),
-          )
-        : <String, String>{};
-
-    final isPreview = payload['preview'] == true;
+    final mediaType = payload.mediaType ?? 'video';
+    final videoRangeType = payload.videoRangeType;
+    final isPreview = payload.isPreview;
 
     _completed = false;
     // The native ticker keeps reporting the previous item's frozen position
@@ -1412,21 +1399,17 @@ class Media3PlayerBackend extends PlayerBackend
       // never-started watchdog instead of re-arming it and logging warnings.
       _loadRequestedAtMs = 0;
     } else {
-      _resetPlaybackWatchdogs(
-        payload['itemName']?.toString() ??
-            payload['title']?.toString() ??
-            'item',
-      );
+      _resetPlaybackWatchdogs('item');
       _watchdogItemIsAudio = mediaType == 'audio';
     }
     _skipSilenceEnabled = _prefs.get(UserPreferences.media3SkipSilence);
     _volumeBoostLevel = 0;
     final preferredAudioLanguage = _normalizeTrackLanguagePref(
-      payload['preferredAudioLanguage']?.toString() ??
+      payload.preferredAudioLanguage ??
           _prefs.get(UserPreferences.defaultAudioLanguage),
     );
     final preferredSubtitleLanguage = _normalizeTrackLanguagePref(
-      payload['preferredTextLanguage']?.toString() ??
+      payload.preferredTextLanguage ??
           _prefs.get(UserPreferences.defaultSubtitleLanguage),
     );
     final tunnelingDisabledByUser = _prefs.get(
@@ -1473,59 +1456,50 @@ class Media3PlayerBackend extends PlayerBackend
     _networkStats = null;
     displayMatchFps.value = null;
     _liveEdge = null;
-    _sourceIsLive = payload['isLive'] == true;
-    updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
+    _sourceIsLive = payload.isLive;
+    updateSubtitleDelaySession(payload.subtitleDelaySessionId);
     await _invoke<void>('setSource', {
       'url': url,
-      'headers': headers,
-      'autoPlay': autoPlay,
+      'headers': payload.headers,
+      'autoPlay': payload.autoPlay,
       'startPositionMs': startPosition.inMilliseconds,
-      'container': container,
+      'container': payload.container,
       'videoRangeType': videoRangeType,
       'stripDolbyVision': stripsDolbyVision(_prefs, videoRangeType),
       'mediaType': mediaType,
-      'videoFrameRate': (payload['videoFrameRate'] as num?)?.toDouble(),
-      'videoRealFrameRate': _finitePositiveDouble(
-        payload['videoRealFrameRate'],
-      ),
+      'videoFrameRate': payload.videoFrameRate,
+      'videoRealFrameRate': _finitePositiveDouble(payload.videoRealFrameRate),
       'videoAverageFrameRate': _finitePositiveDouble(
-        payload['videoAverageFrameRate'],
+        payload.videoAverageFrameRate,
       ),
-      'videoInterlaced': _optionalBool(payload['videoInterlaced']),
+      'videoInterlaced': payload.videoInterlaced,
       'videoStartDelayMs': _prefs.get(UserPreferences.videoStartDelay),
-      'videoWidth': (payload['videoWidth'] as num?)?.toInt(),
-      'videoHeight': (payload['videoHeight'] as num?)?.toInt(),
+      'videoWidth': payload.videoWidth,
+      'videoHeight': payload.videoHeight,
       'isLive': _sourceIsLive,
-      'declaredDurationMs': payload['declaredDurationMs'],
+      'declaredDurationMs': payload.declaredDurationMs,
       // The native side keeps it to main video that isn't live, a transcode
       // or a preview.
       'bufferAheadSeconds': bufferAheadSeconds(
         _prefs.get(UserPreferences.bufferAhead),
       ),
-      'sourceBitrate': payload['sourceBitrate'],
-      'normalizationGainDb': normalizationGainDb,
+      'sourceBitrate': payload.sourceBitrate,
+      'normalizationGainDb': payload.normalizationGainDb,
       'skipSilenceEnabled': _skipSilenceEnabled,
       'preferredAudioLanguage': preferredAudioLanguage,
       'preferredTextLanguage': preferredSubtitleLanguage,
-      'externalSubtitles': payload['externalSubtitles'] ?? const [],
-      if (payload['secondarySubtitleTrackId'] is int)
-        'secondarySubtitleTrackId': payload['secondarySubtitleTrackId'],
-      if (payload['secondarySubtitleUrl'] is String)
-        'secondarySubtitleUrl': payload['secondarySubtitleUrl'],
-      if (payload['secondarySubtitleCodec'] is String)
-        'secondarySubtitleCodec': payload['secondarySubtitleCodec'],
-      if (payload['secondarySubtitleDelayMs'] is int)
-        'secondarySubtitleDelayMs': payload['secondarySubtitleDelayMs'],
-      if (payload['secondarySubtitleOffset'] is num)
+      'externalSubtitles': payload.externalSubtitles,
+      'secondarySubtitleTrackId': ?payload.secondarySubtitleTrackId,
+      'secondarySubtitleUrl': ?payload.secondarySubtitleUrl,
+      'secondarySubtitleCodec': ?payload.secondarySubtitleCodec,
+      'secondarySubtitleDelayMs': ?payload.secondarySubtitleDelayMs,
+      if (payload.secondarySubtitleOffset case final offset?)
         'secondarySubtitleOffset': PlaybackManager.clampSecondarySubtitleOffset(
-          (payload['secondarySubtitleOffset'] as num).toDouble(),
+          offset,
         ),
-      if (payload['secondarySubtitleFontSize'] is num)
-        'secondarySubtitleFontSize': payload['secondarySubtitleFontSize'],
-      if (payload['secondarySubtitleTextColor'] is int)
-        'secondarySubtitleTextColor': payload['secondarySubtitleTextColor'],
-      if (payload['audioTrackOrdinal'] is int)
-        'audioTrackOrdinal': payload['audioTrackOrdinal'],
+      'secondarySubtitleFontSize': ?payload.secondarySubtitleFontSize,
+      'secondarySubtitleTextColor': ?payload.secondarySubtitleTextColor,
+      'audioTrackOrdinal': ?payload.audioTrackOrdinal,
       'selectUndeterminedTextLanguage': false,
       'forceSubtitlesDisabledOnStart':
           _prefs.get(UserPreferences.subtitleMode) == SubtitleMode.none,
@@ -1552,7 +1526,7 @@ class Media3PlayerBackend extends PlayerBackend
     await _invoke<void>('setSubtitleRendererMode', {
       'mode': _modeToWire(_requestedSubtitleRendererMode),
     });
-    if (autoPlay) {
+    if (payload.autoPlay) {
       await _invoke<void>('play');
     }
     if (isPreview || mediaType == 'audio') {
@@ -1677,37 +1651,20 @@ class Media3PlayerBackend extends PlayerBackend
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
   }) {
-    final maxBitrate = int.tryParse(_prefs.get(UserPreferences.maxBitrate));
-    final maxResolution = _prefs.get(UserPreferences.maxVideoResolution);
-    final audioCapabilityProfile = _prefs.detectedAudioCapabilities;
-    // Night Mode turns passthrough off, so the server profile has to match.
-    final bitstream = !_prefs.get(UserPreferences.audioNightMode);
-
     return DeviceProfileBuilder.build(
-      maxBitrateMbps: maxBitrate,
-      audioCapabilityProfile: audioCapabilityProfile,
-      audioFallbackCodec: _prefs.resolveAudioFallbackCodec(),
-      transcodeAudioCodecs: _prefs.resolveTranscodeAudioCodecs(),
-      ac3PassthroughEnabled: bitstream && _prefs.resolveAc3PassthroughEnabled(),
-      eac3PassthroughEnabled:
-          bitstream && _prefs.resolveEac3PassthroughEnabled(),
-      dtsCorePassthroughEnabled:
-          bitstream && _prefs.resolveDtsCorePassthroughEnabled(),
-      trueHdPassthroughEnabled:
-          bitstream && _prefs.resolveTrueHdPassthroughEnabled(),
+      settings: DeviceProfileSettings.of(
+        _prefs,
+        // Night Mode turns passthrough off, so the server profile has to match.
+        bitstream: !_prefs.get(UserPreferences.audioNightMode),
+        bitmapSubtitles: canRenderBitmapSubtitles,
+      ),
       // The bundled FFmpeg decoder leaves the channel layout unset for stereo
       // TrueHD, so every packet is rejected and playback sits at 0ms with a
       // black screen. Surround decodes fine. See androidx/media#1843.
       playerDecodesStereoTrueHd: false,
-      maxAudioChannels: _prefs.resolveMaxAudioChannels(),
-      downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
       // Media3 bundles the FFmpeg audio decoder extension, so every advertised
       // codec has a software decoder behind it.
       universalAudioDecode: true,
-      maxResolution: maxResolution,
-      pgsDirectPlay:
-          _prefs.get(UserPreferences.pgsDirectPlay) && canRenderBitmapSubtitles,
-      assDirectPlay: _prefs.get(UserPreferences.assDirectPlay),
       supportsExternalPgsSubtitles: true,
       supportsAvc: PlatformDetection.supportsAvc,
       supportsAvcHigh10: PlatformDetection.supportsAvcHigh10,

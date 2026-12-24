@@ -300,23 +300,13 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
   }) async {
-    final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
-    final autoPlay = payload['autoPlay'] != false;
-    final url = mediaItem is String
-        ? mediaItem
-        : payload['url']?.toString() ?? '';
-    if (_disposed || url.isEmpty) return;
+    final payload = MediaPayload.of(mediaItem);
+    if (_disposed || payload.url.isEmpty) return;
     final generation = ++_loadGeneration;
     final videoProcessing = await aetherVideoProcessingArgs(_prefs);
     // A stop or a newer load that came in during the wait wins.
     if (_disposed || generation != _loadGeneration) return;
-    updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
-
-    final headers = payload['headers'] is Map
-        ? (payload['headers'] as Map).map(
-            (key, value) => MapEntry(key.toString(), value.toString()),
-          )
-        : <String, String>{};
+    updateSubtitleDelaySession(payload.subtitleDelaySessionId);
 
     _completed = false;
     // Until the new session ticks, the previous item's end would stand in
@@ -339,38 +329,37 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
     _liveSeekWindow = null;
     _networkStats = null;
     await _invoke<void>('setSource', {
-      'url': url,
-      'headers': headers,
-      'autoPlay': autoPlay,
+      'url': payload.url,
+      'headers': payload.headers,
+      'autoPlay': payload.autoPlay,
       'startPositionMs': startPosition.inMilliseconds,
-      'audioStreamIndex': (payload['audioStreamIndex'] as num?)?.toInt() ?? -1,
+      'audioStreamIndex': payload.audioStreamIndex ?? -1,
       'audioBridgeLossless': usesLosslessAudioBridge(
         _prefs.detectedAudioCapabilities,
         maxAudioChannels: _prefs.resolveMaxAudioChannels(),
         downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
       ),
-      'isLive': payload['isLive'] == true,
-      'declaredDurationMs': payload['declaredDurationMs'],
-      'mediaType': payload['mediaType']?.toString() ?? 'video',
-      'normalizationGainDb':
-          (payload['normalizationGainDb'] as num?)?.toDouble(),
+      'isLive': payload.isLive,
+      'declaredDurationMs': payload.declaredDurationMs,
+      'mediaType': payload.mediaType ?? 'video',
+      'normalizationGainDb': payload.normalizationGainDb,
       'speed': _playbackSpeed,
       'forceSubtitlesDisabledOnStart':
-          payload['mediaType']?.toString() != 'audio' &&
+          payload.mediaType != 'audio' &&
           _prefs.get(UserPreferences.subtitleMode) == SubtitleMode.none,
       'dolbyVisionBaseLayerOnly': needsBaseLayerOnlyForDolbyVisionAv1(payload),
-      'externalSubtitles': payload['externalSubtitles'] ?? const [],
-      'secondarySubtitleTrackId': payload['secondarySubtitleTrackId'],
-      'secondarySubtitleUrl': payload['secondarySubtitleUrl'],
+      'externalSubtitles': payload.externalSubtitles,
+      'secondarySubtitleTrackId': payload.secondarySubtitleTrackId,
+      'secondarySubtitleUrl': payload.secondarySubtitleUrl,
       'subtitleDelayMs': (subtitleDelaySeconds * 1000).round(),
       'audioDelayMs': (_audioDelaySeconds * 1000).round(),
-      'secondarySubtitleDelayMs': payload['secondarySubtitleDelayMs'] ?? 0,
+      'secondarySubtitleDelayMs': payload.secondarySubtitleDelayMs ?? 0,
       'secondarySubtitleOffset': PlaybackManager.clampSecondarySubtitleOffset(
-        (payload['secondarySubtitleOffset'] as num?)?.toDouble() ??
+        payload.secondarySubtitleOffset ??
             PlaybackManager.defaultSecondarySubtitleOffset,
       ),
-      'secondarySubtitleFontSize': payload['secondarySubtitleFontSize'],
-      'secondarySubtitleTextColor': payload['secondarySubtitleTextColor'],
+      'secondarySubtitleFontSize': payload.secondarySubtitleFontSize,
+      'secondarySubtitleTextColor': payload.secondarySubtitleTextColor,
       ...appleTvCadenceArgs(_prefs),
       ...videoProcessing,
       'nightMode': _prefs.get(UserPreferences.audioNightMode),

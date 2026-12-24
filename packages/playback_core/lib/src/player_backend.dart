@@ -128,6 +128,7 @@ mixin SubtitleDelayState {
 }
 
 abstract class PlayerBackend {
+  /// Opens [mediaItem], which is read through `MediaPayload`.
   Future<void> play(
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,

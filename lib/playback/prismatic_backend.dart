@@ -373,11 +373,11 @@ class PrismaticBackend
   /// What the engine shows the video in under the Flutter view, or null to
   /// keep it on the texture. On Windows that's the runner's window, for the
   /// videos the renderer setting sends there and while no other player has it.
-  Future<PrismaticWindowSurface?> _underSurface(Map payload) async {
+  Future<PrismaticWindowSurface?> _underSurface(MediaPayload payload) async {
     if (_underlayRefused) return null;
     final window = _runnerWindow;
     if (window == null) return PrismaticUnderlay.surface();
-    final hdr = isHdrRangeType(payload['videoRangeType']?.toString());
+    final hdr = isHdrRangeType(payload.videoRangeType);
     final wanted = _prefs
         .get(UserPreferences.videoRenderer)
         .usesNativeWindow(isHdr: hdr);
@@ -477,22 +477,22 @@ class PrismaticBackend
 
   /// The size the engine shows the picture at, which is upright and has
   /// square pixels. The server gives the size it's stored at.
-  static Size _shownSize(Map payload) {
-    final width = payload['videoWidth'];
-    final height = payload['videoHeight'];
-    if (width is! int || height is! int || width <= 0 || height <= 0) {
+  static Size _shownSize(MediaPayload payload) {
+    final width = payload.videoWidth;
+    final height = payload.videoHeight;
+    if (width == null || height == null || width <= 0 || height <= 0) {
       return const Size(16, 9);
     }
     var size = Size(width.toDouble(), height.toDouble());
-    final shape = '${payload['videoAspectRatio']}'.split(':');
+    final shape = '${payload.videoAspectRatio}'.split(':');
     if (shape.map(double.tryParse).toList() case [
       final across?,
       final down?,
     ] when across > 0 && down > 0) {
       size = Size(size.height * across / down, size.height);
     }
-    final rotation = payload['videoRotation'];
-    return rotation is int && rotation.abs() % 180 == 90 ? size.flipped : size;
+    final rotation = payload.videoRotation;
+    return rotation != null && rotation.abs() % 180 == 90 ? size.flipped : size;
   }
 
   Size get _pictureSize {
@@ -516,16 +516,13 @@ class PrismaticBackend
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
   }) async {
-    final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
-    final url = mediaItem is String
-        ? mediaItem
-        : payload['url']?.toString() ?? '';
-    if (url.isEmpty) return;
+    final payload = MediaPayload.of(mediaItem);
+    if (payload.url.isEmpty) return;
     _mark('open');
     final turn = ++_turn;
     _unopenedAt = startPosition;
     try {
-      await _play(mediaItem, payload, url, startPosition, turn);
+      await _play(mediaItem, payload, startPosition, turn);
     } finally {
       // One that failed to open doesn't start anywhere.
       if (turn == _turn) _unopenedAt = null;
@@ -534,24 +531,24 @@ class PrismaticBackend
 
   Future<void> _play(
     dynamic mediaItem,
-    Map payload,
-    String url,
+    MediaPayload payload,
     Duration startPosition,
     int turn,
   ) async {
-    final soundOnly = _soundOnly = payload['mediaType'] == 'audio';
+    final url = payload.url;
+    final soundOnly = _soundOnly = payload.mediaType == 'audio';
     final engine = _engineFor(soundOnly: soundOnly);
-    _playsOnceOpen = payload['autoPlay'] != false;
+    _playsOnceOpen = payload.autoPlay;
     _resetSession();
     _opened = (item: mediaItem, start: startPosition);
     // The same video opened again keeps its crop.
     if (url != currentUrl) crop.value = null;
     currentUrl = url;
     _fullSize = _shownSize(payload);
-    final gainDb = payload['normalizationGainDb'];
+    final gainDb = payload.normalizationGainDb;
     // The engine takes up to four times, which covers the boost a quiet song
     // gets.
-    _leveling = soundOnly && gainDb is num
+    _leveling = soundOnly && gainDb != null
         ? math.pow(10, gainDb / 20).toDouble()
         : 1;
     final inView = _inSurfaceView && !soundOnly;
@@ -592,14 +589,9 @@ class PrismaticBackend
       underlay.value = true;
       underShownBy.value = _under?.by;
     }
-    final headers = payload['headers'];
-    final track = payload['audioStreamIndex'];
     _streamOrigin = _originOf(url);
-    _streamHeaders = headers is Map
-        ? Map<String, String>.from(headers)
-        : const {};
-    _streamEndless =
-        payload['isLive'] == true && !MediaStreamResolver.isHlsUrl(url);
+    _streamHeaders = payload.headers;
+    _streamEndless = payload.isLive && !MediaStreamResolver.isHlsUrl(url);
     final start = _unopenedAt ?? startPosition;
     engine.open(
       _source(url, _streamHeaders, endless: _streamEndless),
@@ -609,11 +601,10 @@ class PrismaticBackend
       videoUnder: window,
       // At zero the engine joins a growing playlist at its live edge, and a
       // recording that's still being written is watched from its beginning.
-      start:
-          payload['declaredDurationMs'] != null && start == Duration.zero
+      start: payload.declaredDurationMs != null && start == Duration.zero
           ? const Duration(microseconds: 1)
           : start,
-      audioTrack: track is int ? track : -1,
+      audioTrack: payload.audioStreamIndex ?? -1,
       allowHardwareDecoding: _prefs.get(
         UserPreferences.prismaticHardwareDecoding,
       ),
@@ -626,13 +617,11 @@ class PrismaticBackend
     if (!soundOnly) {
       unawaited(startLetterboxCropper(letterboxCropper, _prefs, url));
     }
-    updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
-    _secondDelay = ((payload['secondarySubtitleDelayMs'] as num?) ?? 0) / 1000;
-    _secondOffset =
-        (payload['secondarySubtitleOffset'] as num?)?.toDouble() ?? 0;
-    _secondFontSize = (payload['secondarySubtitleFontSize'] as num?)
-        ?.toDouble();
-    _secondColor = payload['secondarySubtitleTextColor'] as int?;
+    updateSubtitleDelaySession(payload.subtitleDelaySessionId);
+    _secondDelay = payload.secondarySubtitleDelaySeconds;
+    _secondOffset = payload.secondarySubtitleOffset ?? 0;
+    _secondFontSize = payload.secondarySubtitleFontSize;
+    _secondColor = payload.secondarySubtitleTextColor;
     _writeSubtitleDelay(engine);
     _passingThrough = false;
     _writeAudioDelay(engine);
@@ -649,11 +638,11 @@ class PrismaticBackend
     _writeSubtitleStyles(engine);
     _fitSubtitles();
     await setSecondarySubtitle(
-      embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
-      url: payload['secondarySubtitleUrl'] as String?,
+      embeddedTrackId: payload.secondarySubtitleTrackId,
+      url: payload.secondarySubtitleUrl,
     );
     final events = _events = engine.events.listen(_onEvent);
-    unawaited(_writeBufferAhead(engine, payload, url));
+    unawaited(_writeBufferAhead(engine, payload));
     _startPump();
     _buffering.add(true);
     if (windowsCame != null) {
@@ -679,13 +668,13 @@ class PrismaticBackend
   /// TV, music and what the server converts keep the engine's own amount.
   Future<void> _writeBufferAhead(
     PrismaticController engine,
-    Map payload,
-    String url,
+    MediaPayload payload,
   ) async {
+    final url = payload.url;
     final seconds = bufferAheadSeconds(_prefs.get(UserPreferences.bufferAhead));
     if (seconds == 0 ||
         _soundOnly ||
-        payload['isLive'] == true ||
+        payload.isLive ||
         !_isRemote(url) ||
         MediaStreamResolver.isHlsUrl(url)) {
       return;

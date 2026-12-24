@@ -1,6 +1,7 @@
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'device_profile_builder.dart';
+import 'device_profile_settings.dart';
 import 'known_defects.dart';
 import 'server_transcode_capabilities.dart';
 
@@ -11,33 +12,18 @@ Map<String, dynamic> appleDeviceProfile(
   UserPreferences prefs, {
   required bool softwareHevc,
 }) {
-  final maxBitrate = int.tryParse(prefs.get(UserPreferences.maxBitrate));
-  final maxResolution = prefs.get(UserPreferences.maxVideoResolution);
   final softwareAv1Uhd =
       PlatformDetection.offersAv1SoftwareUhd &&
       prefs.get(UserPreferences.av1SoftwareUhdDirectPlay);
-  final audioCapabilityProfile = prefs.detectedAudioCapabilities;
 
   return DeviceProfileBuilder.build(
-    maxBitrateMbps: maxBitrate,
-    audioCapabilityProfile: audioCapabilityProfile,
-    audioFallbackCodec: prefs.resolveAudioFallbackCodec(),
-    transcodeAudioCodecs: prefs.resolveTranscodeAudioCodecs(),
-    ac3PassthroughEnabled: prefs.resolveAc3PassthroughEnabled(),
-    eac3PassthroughEnabled: prefs.resolveEac3PassthroughEnabled(),
-    dtsCorePassthroughEnabled: prefs.resolveDtsCorePassthroughEnabled(),
-    trueHdPassthroughEnabled: prefs.resolveTrueHdPassthroughEnabled(),
-    downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
-    maxAudioChannels: prefs.resolveMaxAudioChannels(),
+    settings: DeviceProfileSettings.of(prefs),
     // AetherEngine plays every advertised audio codec: AAC/AC3/EAC3(+JOC
     // Atmos)/FLAC/ALAC are stream-copied intact, and TrueHD/DTS/MP3/Opus/
     // Vorbis/PCM are bridged to EAC3 or FLAC on-device.
     universalAudioDecode: true,
     appliesDownmixToStereo: false,
     bridgesAudioToEac3: true,
-    maxResolution: maxResolution,
-    pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay),
-    assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
     supportsTtmlSubtitles: false,
     supportsAvc: PlatformDetection.supportsAvc,
     supportsAvcHigh10: PlatformDetection.supportsAvcHigh10,

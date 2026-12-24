@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/dolby_vision_av1.dart';
+import 'package:playback_core/playback_core.dart';
 
 void main() {
   bool decides(Map<String, dynamic> payload) =>
-      needsBaseLayerOnlyForDolbyVisionAv1(payload);
+      needsBaseLayerOnlyForDolbyVisionAv1(MediaPayload.of(payload));
 
   group('Dolby Vision AV1 base layer', () {
     test('profile 10.1 by compatibility id is served as its base layer', () {

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:playback_core/playback_core.dart';
 
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
@@ -27,7 +28,7 @@ class DisplayRateMatcher {
   bool _playing = false;
 
   /// Switches the TV for the video in [payload] and waits until it's done.
-  Future<void> match(Map payload) async {
+  Future<void> match(MediaPayload payload) async {
     final behavior = _prefs.get(UserPreferences.refreshRateSwitchingBehavior);
     final enabled = behavior != RefreshRateSwitchingBehavior.disabled;
     status
@@ -36,12 +37,12 @@ class DisplayRateMatcher {
       ..switchingBehavior = behavior.name.toLowerCase();
     if (!enabled) return release();
     _holding = _playing = true;
-    final fps = (payload['videoFrameRate'] as num?)?.toDouble();
+    final fps = payload.videoFrameRate;
     try {
       final mode = await _channel.invokeMapMethod<String, Object?>('match', {
         'frameRate': fps,
-        'width': (payload['videoWidth'] as num?)?.toInt(),
-        'height': (payload['videoHeight'] as num?)?.toInt(),
+        'width': payload.videoWidth,
+        'height': payload.videoHeight,
         'scaleOnTv': behavior == RefreshRateSwitchingBehavior.scaleOnTv,
       });
       if (mode == null) return;

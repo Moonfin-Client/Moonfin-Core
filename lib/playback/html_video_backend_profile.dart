@@ -3,30 +3,28 @@ import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 
 import 'device_profile_builder.dart';
+import 'device_profile_settings.dart';
 import 'known_defects.dart';
 
 Map<String, dynamic> buildHtmlVideoBackendDeviceProfile(
   UserPreferences prefs, {
   bool useProgressiveTranscode = false,
 }) {
-  final maxBitrate = int.tryParse(prefs.get(UserPreferences.maxBitrate));
-  final maxResolution = prefs.get(UserPreferences.maxVideoResolution);
-  final audioFallbackCodec = prefs.resolveAudioFallbackCodec();
-  final audioCapabilityProfile = prefs.detectedAudioCapabilities;
-
   return DeviceProfileBuilder.build(
-    maxBitrateMbps: maxBitrate,
-    audioCapabilityProfile: audioCapabilityProfile,
-    audioFallbackCodec: audioFallbackCodec,
-    ac3PassthroughEnabled: prefs.resolveAc3PassthroughEnabled(),
-    eac3PassthroughEnabled: prefs.resolveEac3PassthroughEnabled(),
-    dtsCorePassthroughEnabled: prefs.resolveDtsCorePassthroughEnabled(),
-    trueHdPassthroughEnabled: prefs.resolveTrueHdPassthroughEnabled(),
-    maxAudioChannels: prefs.resolveMaxAudioChannels(),
-    downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
-    maxResolution: maxResolution,
-    pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay),
-    assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
+    settings: DeviceProfileSettings(
+      maxBitrateMbps: int.tryParse(prefs.get(UserPreferences.maxBitrate)),
+      maxResolution: prefs.get(UserPreferences.maxVideoResolution),
+      audioCapabilityProfile: prefs.detectedAudioCapabilities,
+      audioFallbackCodec: prefs.resolveAudioFallbackCodec(),
+      ac3PassthroughEnabled: prefs.resolveAc3PassthroughEnabled(),
+      eac3PassthroughEnabled: prefs.resolveEac3PassthroughEnabled(),
+      dtsCorePassthroughEnabled: prefs.resolveDtsCorePassthroughEnabled(),
+      trueHdPassthroughEnabled: prefs.resolveTrueHdPassthroughEnabled(),
+      maxAudioChannels: prefs.resolveMaxAudioChannels(),
+      downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
+      pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay),
+      assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
+    ),
     supportsEmbeddedSubtitles: false,
     supportsExternalTextSubtitles: false,
     supportsAvc: PlatformDetection.supportsAvc,

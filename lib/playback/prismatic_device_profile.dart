@@ -1,6 +1,7 @@
 import '../preference/user_preferences.dart';
 import '../util/platform_detection.dart';
 import 'device_profile_builder.dart';
+import 'device_profile_settings.dart';
 import 'known_defects.dart';
 import 'server_transcode_capabilities.dart';
 
@@ -53,20 +54,8 @@ Map<String, dynamic> prismaticDesktopDeviceProfile(
   bool mapsDolbyVision = false,
 }) =>
     DeviceProfileBuilder.build(
-      maxBitrateMbps: int.tryParse(prefs.get(UserPreferences.maxBitrate)),
-      audioCapabilityProfile: prefs.detectedAudioCapabilities,
-      audioFallbackCodec: prefs.resolveAudioFallbackCodec(),
-      transcodeAudioCodecs: prefs.resolveTranscodeAudioCodecs(),
-      ac3PassthroughEnabled: prefs.resolveAc3PassthroughEnabled(),
-      eac3PassthroughEnabled: prefs.resolveEac3PassthroughEnabled(),
-      dtsCorePassthroughEnabled: prefs.resolveDtsCorePassthroughEnabled(),
-      trueHdPassthroughEnabled: prefs.resolveTrueHdPassthroughEnabled(),
-      downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
-      maxAudioChannels: prefs.resolveMaxAudioChannels(),
+      settings: DeviceProfileSettings.of(prefs),
       universalAudioDecode: true,
-      maxResolution: prefs.get(UserPreferences.maxVideoResolution),
-      pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay),
-      assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
       supportsTtmlSubtitles: false,
       supportsAvc: true,
       supportsAvcHigh10: true,
@@ -120,20 +109,8 @@ Map<String, dynamic> prismaticHardwareDeviceProfile(
       prefs.get(UserPreferences.hevcSoftwareDirectPlay);
 
   return DeviceProfileBuilder.build(
-    maxBitrateMbps: int.tryParse(prefs.get(UserPreferences.maxBitrate)),
-    audioCapabilityProfile: prefs.detectedAudioCapabilities,
-    audioFallbackCodec: prefs.resolveAudioFallbackCodec(),
-    transcodeAudioCodecs: prefs.resolveTranscodeAudioCodecs(),
-    ac3PassthroughEnabled: prefs.resolveAc3PassthroughEnabled(),
-    eac3PassthroughEnabled: prefs.resolveEac3PassthroughEnabled(),
-    dtsCorePassthroughEnabled: prefs.resolveDtsCorePassthroughEnabled(),
-    trueHdPassthroughEnabled: prefs.resolveTrueHdPassthroughEnabled(),
-    downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
-    maxAudioChannels: prefs.resolveMaxAudioChannels(),
+    settings: DeviceProfileSettings.of(prefs),
     universalAudioDecode: true,
-    maxResolution: prefs.get(UserPreferences.maxVideoResolution),
-    pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay),
-    assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
     supportsExternalPgsSubtitles: onAndroid,
     supportsTtmlSubtitles: onAndroid,
     supportsAvc: PlatformDetection.supportsAvc,

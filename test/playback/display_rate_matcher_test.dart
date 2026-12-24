@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/display_rate_matcher.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:playback_core/playback_core.dart';
 
 import '../util/media_segment_fakes.dart';
 
@@ -14,7 +15,10 @@ void main() {
   const channel = MethodChannel('moonfin/display_rate');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  const film = {'videoFrameRate': 23.976, 'videoWidth': 1920};
+  final film = MediaPayload.of(const {
+    'videoFrameRate': 23.976,
+    'videoWidth': 1920,
+  });
 
   late UserPreferences prefs;
   late DisplayRateMatcher matcher;

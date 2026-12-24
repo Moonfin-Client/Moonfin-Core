@@ -17,6 +17,7 @@ import '../util/platform_detection.dart';
 import '../util/trace.dart';
 import 'buffer_ahead.dart';
 import 'device_profile_builder.dart';
+import 'device_profile_settings.dart';
 import 'hdr_output_controller.dart';
 import 'hdr_stream_capability.dart';
 import 'hdr_video_window.dart';
@@ -654,14 +655,14 @@ class MediaKitPlayerBackend extends PlayerBackend
 
   /// Sets mpv's read-ahead for the source about to open, and reports whether
   /// anything changed.
-  Future<bool> _applyBufferAhead(Map<dynamic, dynamic> payload) async {
+  Future<bool> _applyBufferAhead(MediaPayload payload) async {
     final native = _player.platform;
     if (native is! NativePlayer) return false;
     // Live, audio and server transcodes keep mpv's own buffer.
-    final path = Uri.tryParse(payload['url']?.toString() ?? '')?.path ?? '';
+    final path = Uri.tryParse(payload.url)?.path ?? '';
     final seconds =
-        payload['isLive'] == true ||
-            payload['mediaType'] != 'video' ||
+        payload.isLive ||
+            payload.mediaType != 'video' ||
             path.endsWith('.m3u8')
         ? 0
         : bufferAheadSeconds(_prefs.get(UserPreferences.bufferAhead));
@@ -676,7 +677,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     final options = mpvBufferAheadOptions(
       seconds: seconds,
       defaults: defaults,
-      bitrate: (payload['sourceBitrate'] as num?)?.toInt(),
+      bitrate: payload.sourceBitrate,
       freeBytes: storage?.freeBytes,
       cacheDir: storage?.path,
     );
@@ -974,8 +975,6 @@ class MediaKitPlayerBackend extends PlayerBackend
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
   }) {
-    final maxBitrate = int.tryParse(_prefs.get(UserPreferences.maxBitrate));
-    final maxResolution = _prefs.get(UserPreferences.maxVideoResolution);
     final allowDolbyVisionProfile7DirectPlay =
         KnownDefects.shouldAllowDolbyVisionProfile7ElDirectPlay(
           behavior: _prefs.get(
@@ -990,29 +989,18 @@ class MediaKitPlayerBackend extends PlayerBackend
             allowDolbyVisionProfile7DirectPlay:
                 allowDolbyVisionProfile7DirectPlay,
           );
-    final audioCapabilityProfile = _prefs.detectedAudioCapabilities;
 
     return DeviceProfileBuilder.build(
-      maxBitrateMbps: maxBitrate,
-      audioCapabilityProfile: audioCapabilityProfile,
-      audioFallbackCodec: _prefs.resolveAudioFallbackCodec(),
-      transcodeAudioCodecs: _prefs.resolveTranscodeAudioCodecs(),
-      ac3PassthroughEnabled: _prefs.resolveAc3PassthroughEnabled(),
-      eac3PassthroughEnabled: _prefs.resolveEac3PassthroughEnabled(),
-      dtsCorePassthroughEnabled: _prefs.resolveDtsCorePassthroughEnabled(),
-      trueHdPassthroughEnabled: _prefs.resolveTrueHdPassthroughEnabled(),
-      maxAudioChannels: _prefs.resolveMaxAudioChannels(),
-      downmixToStereo: _prefs.get(UserPreferences.downmixToStereo),
+      settings: DeviceProfileSettings.of(
+        _prefs,
+        bitmapSubtitles: canRenderBitmapSubtitles,
+      ),
       // mpv decodes all advertised audio codecs in software and downmixes
       // locally, so stereo routes never need a server-side audio transcode.
       universalAudioDecode: true,
       // The Android libmpv is built without the TrueHD and MLP decoders. The
       // Windows and Linux builds have them.
       playerDecodesTrueHd: !PlatformDetection.isAndroid,
-      maxResolution: maxResolution,
-      pgsDirectPlay:
-          _prefs.get(UserPreferences.pgsDirectPlay) && canRenderBitmapSubtitles,
-      assDirectPlay: _prefs.get(UserPreferences.assDirectPlay),
       supportsAvc: capabilities.supportsAvc,
       supportsAvcHigh10: capabilities.supportsAvcHigh10,
       avcMainLevel: capabilities.avcMainLevel,
@@ -1047,20 +1035,17 @@ class MediaKitPlayerBackend extends PlayerBackend
     );
   }
 
-  /// The [Media] to open for [url]: with the stream's headers from
-  /// [payload] (`headers`, the resolution's request headers), which mpv then
-  /// sends on every request for this file, HLS playlists and segments
-  /// included. media_kit sets them when the file loads and clears them when
-  /// it unloads, so they never reach another file.
+  /// The [Media] to open for [payload]: with the stream's headers (the
+  /// resolution's request headers), which mpv then sends on every request for
+  /// this file, HLS playlists and segments included. media_kit sets them when
+  /// the file loads and clears them when it unloads, so they never reach
+  /// another file.
   @visibleForTesting
-  static Media mediaForPayload(String url, Map<dynamic, dynamic> payload) {
-    final raw = payload['headers'];
-    final headers = <String, String>{
-      if (raw is Map)
-        for (final e in raw.entries)
-          if (e.key != null && e.value != null) '${e.key}': '${e.value}',
-    };
-    return headers.isEmpty ? Media(url) : Media(url, httpHeaders: headers);
+  static Media mediaForPayload(MediaPayload payload) {
+    final headers = payload.headers;
+    return headers.isEmpty
+        ? Media(payload.url)
+        : Media(payload.url, httpHeaders: headers);
   }
 
   @override
@@ -1076,13 +1061,10 @@ class MediaKitPlayerBackend extends PlayerBackend
     dynamic mediaItem, {
     required Duration startPosition,
   }) async {
-    final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
-    final autoPlay = payload['autoPlay'] != false;
-    final url = mediaItem is String
-        ? mediaItem
-        : payload['url']?.toString() ?? '';
-    if (url.isEmpty) return;
-    updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
+    final payload = MediaPayload.of(mediaItem);
+    final autoPlay = payload.autoPlay;
+    if (payload.url.isEmpty) return;
+    updateSubtitleDelaySession(payload.subtitleDelaySessionId);
 
     final generation = ++_playbackGeneration;
     _liveStartupGate = null;
@@ -1091,28 +1073,25 @@ class MediaKitPlayerBackend extends PlayerBackend
     if (!_ownsPlayback(generation)) return;
     // Seed this source before awaiting preparation. Later user changes must
     // replace these values and be reapplied after mpv resets the source.
-    _secondarySubtitleDelay =
-        (((payload['secondarySubtitleDelayMs'] as num?) ?? 0) / 1000)
-            .clamp(-5.0, 5.0);
+    _secondarySubtitleDelay = payload.secondarySubtitleDelaySeconds
+        .clamp(-5.0, 5.0);
     _secondaryVerticalOffset =
         PlaybackManager.clampSecondarySubtitleOffset(
-          (payload['secondarySubtitleOffset'] as num?)?.toDouble() ??
+          payload.secondarySubtitleOffset ??
               PlaybackManager.defaultSecondarySubtitleOffset,
         );
-    _setSelectedExternalSubtitle(
-      payload['selectedExternalSubtitleUrl'] as String?,
-    );
+    _setSelectedExternalSubtitle(payload.selectedExternalSubtitleUrl);
     final subtitleGeneration = _subtitleSelectionGeneration;
     final secondaryGeneration = _secondarySubtitleGeneration;
-    final media = mediaForPayload(url, payload);
+    final media = mediaForPayload(payload);
     _currentUrl = media.uri;
     _isStale = true;
     _embeddedCaptionTracks = const [];
     _ccTrackSids = const [];
 
     final gateLiveVideo =
-        payload['isLive'] == true &&
-        payload['mediaType']?.toString().trim().toLowerCase() == 'video' &&
+        payload.isLive &&
+        payload.mediaType?.trim().toLowerCase() == 'video' &&
         (await _liveStartupObserverReady);
     if (!_ownsPlayback(generation)) return;
 
@@ -1176,7 +1155,7 @@ class MediaKitPlayerBackend extends PlayerBackend
       await _nativeCommand(native, [
         'change-list', 'demuxer-lavf-o', 'remove', 'live_start_index',
       ]);
-      if (payload['declaredDurationMs'] is num) {
+      if (payload.declaredDurationMs != null) {
         await _nativeCommand(native, [
           'change-list', 'demuxer-lavf-o', 'append', 'live_start_index=0',
         ]);
@@ -1251,9 +1230,9 @@ class MediaKitPlayerBackend extends PlayerBackend
     _secondarySourceReadyGeneration = generation;
     if (secondaryGeneration == _secondarySubtitleGeneration) {
       await setSecondarySubtitle(
-        embeddedTrackId: payload['secondarySubtitleTrackId'] as int?,
-        url: payload['secondarySubtitleUrl'] as String?,
-        codec: payload['secondarySubtitleCodec'] as String?,
+        embeddedTrackId: payload.secondarySubtitleTrackId,
+        url: payload.secondarySubtitleUrl,
+        codec: payload.secondarySubtitleCodec,
       );
     } else {
       // A newer choice arrived during open. Apply it to this file, including
@@ -1345,16 +1324,14 @@ class MediaKitPlayerBackend extends PlayerBackend
   /// texture, going by the server's range type until mpv has decoded the
   /// file. The correction in [_maybeEngageNativeHdr] covers a server that was
   /// wrong.
-  Future<void> _prepareNativeWindowForOpen(
-    Map<dynamic, dynamic> payload,
-  ) async {
+  Future<void> _prepareNativeWindowForOpen(MediaPayload payload) async {
     if (!PlatformDetection.supportsNativeHdrWindow) return;
     final native = _player.platform;
     if (native is! NativePlayer) return;
     final isMainVideo =
-        payload['mediaType']?.toString().trim().toLowerCase() == 'video' &&
-        payload['isLive'] != true &&
-        payload['preview'] != true;
+        payload.mediaType?.trim().toLowerCase() == 'video' &&
+        !payload.isLive &&
+        !payload.isPreview;
     if (!isMainVideo) {
       // Live TV and audio render the texture, so they must not open onto a
       // window a main video engaged for a screen that never came.
@@ -1367,7 +1344,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     await hdrOutput.settled;
 
     final renderer = _prefs.get(UserPreferences.videoRenderer);
-    final serverHdr = isHdrRangeType(payload['videoRangeType']?.toString());
+    final serverHdr = isHdrRangeType(payload.videoRangeType);
     if (!renderer.usesNativeWindow(isHdr: serverHdr)) {
       // A title after one that engaged in the same screen starts on the
       // texture instead of moving there after its first frames.

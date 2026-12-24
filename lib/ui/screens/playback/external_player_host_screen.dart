@@ -9,9 +9,9 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/audio_capability_profile.dart';
 import '../../../playback/device_profile_builder.dart';
+import '../../../playback/device_profile_settings.dart';
 import '../../../playback/external_player_policy.dart';
 import '../../../playback/external_player_service.dart';
-import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../navigation/destinations.dart';
 
@@ -102,20 +102,17 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
         final resolver = GetIt.instance<MediaStreamResolver>();
         final playService = GetIt.instance<PlayerService>();
 
-        final maxBitrateOption = int.tryParse(
-          _prefs.get(UserPreferences.maxBitrate),
-        );
-        final maxResolution = _prefs.get(UserPreferences.maxVideoResolution);
         final profile = DeviceProfileBuilder.build(
-          maxBitrateMbps: maxBitrateOption,
-          audioCapabilityProfile: const AudioCapabilityProfile.optimistic(),
-          audioFallbackCodec: AudioFallbackCodec.auto,
+          settings: DeviceProfileSettings(
+            maxBitrateMbps: int.tryParse(
+              _prefs.get(UserPreferences.maxBitrate),
+            ),
+            maxResolution: _prefs.get(UserPreferences.maxVideoResolution),
+            audioCapabilityProfile: const AudioCapabilityProfile.optimistic(),
+          ),
           // External players (VLC, mpv, Just Player, …) decode audio in
           // software; never restrict them by the detected output route.
           universalAudioDecode: true,
-          maxResolution: maxResolution,
-          pgsDirectPlay: true,
-          assDirectPlay: true,
           supportsAvc: true,
           supportsAvcHigh10: true,
           avcMainLevel: 52,

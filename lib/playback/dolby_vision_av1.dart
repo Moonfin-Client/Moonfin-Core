@@ -1,3 +1,5 @@
+import 'package:playback_core/playback_core.dart';
+
 /// Whether a source should be presented as its HDR10 base layer, with the Dolby
 /// Vision left out of the container.
 ///
@@ -10,14 +12,13 @@
 /// Only profile 10.1 needs it. Profile 10.4 already muxes as `av01`. Profile
 /// 10.0 has no base layer to present, so the engine keeps its Dolby Vision
 /// route and says so in the log.
-bool needsBaseLayerOnlyForDolbyVisionAv1(Map<dynamic, dynamic> payload) {
-  if (payload['videoCodec']?.toString() != 'av1') return false;
-  if (payload['videoDvProfile'] != 10) return false;
-  if (payload['videoDvBlCompatId'] == 1) return true;
-  if (payload['videoDvBlCompatId'] != null) return false;
-  final rangeType = payload['videoRangeType']
-      ?.toString()
-      .toUpperCase()
+bool needsBaseLayerOnlyForDolbyVisionAv1(MediaPayload payload) {
+  if (payload.videoCodec != 'av1') return false;
+  if (payload.videoDvProfile != 10) return false;
+  if (payload.videoDvBlCompatId == 1) return true;
+  if (payload.videoDvBlCompatId != null) return false;
+  final rangeType = payload.videoRangeType
+      ?.toUpperCase()
       .replaceAll(RegExp(r'[^A-Z0-9]+'), '');
   return rangeType == 'DOVIWITHHDR10' || rangeType == 'DOVIWITHHDR10PLUS';
 }

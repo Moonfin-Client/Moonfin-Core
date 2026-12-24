@@ -630,16 +630,13 @@ class HtmlVideoBackend extends PlayerBackend
   }) async {
     if (_disposed) return;
 
-    final payload = mediaItem is Map ? mediaItem : const <String, dynamic>{};
-    final autoPlay = payload['autoPlay'] != false;
-    final url = mediaItem is String
-        ? mediaItem
-        : payload['url']?.toString() ?? '';
-    final container = payload['container']?.toString();
+    final payload = MediaPayload.of(mediaItem);
+    final autoPlay = payload.autoPlay;
+    final url = payload.url;
     if (url.isEmpty) return;
     final source = ++_sourceGeneration;
     final generation = ++_playbackGeneration;
-    updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
+    updateSubtitleDelaySession(payload.subtitleDelaySessionId);
 
     _tracksKnown = false;
     _tracksReadyCompleter = null;
@@ -647,7 +644,11 @@ class HtmlVideoBackend extends PlayerBackend
     _completed = false;
     _completedStream.add(false);
 
-    await _applySource(url, container: container, startPosition: startPosition);
+    await _applySource(
+      url,
+      container: payload.container,
+      startPosition: startPosition,
+    );
     if (!_isCurrentSource(source)) return;
     await _applyNightMode();
     if (!_isCurrentSource(source)) return;
@@ -655,20 +656,18 @@ class HtmlVideoBackend extends PlayerBackend
     _applySubtitleAppearance();
     await setSubtitleDelay(subtitleDelaySeconds);
     if (!_isCurrentSource(source)) return;
-    await setSecondarySubtitleDelay(
-      ((payload['secondarySubtitleDelayMs'] as num?) ?? 0) / 1000,
-    );
+    await setSecondarySubtitleDelay(payload.secondarySubtitleDelaySeconds);
     if (!_isCurrentSource(source)) return;
     await configureSecondarySubtitleStyle(
-      fontSize: (payload['secondarySubtitleFontSize'] as num?)?.toDouble(),
-      verticalOffset: (payload['secondarySubtitleOffset'] as num?)?.toDouble(),
-      textColor: (payload['secondarySubtitleTextColor'] as num?)?.toInt(),
+      fontSize: payload.secondarySubtitleFontSize,
+      verticalOffset: payload.secondarySubtitleOffset,
+      textColor: payload.secondarySubtitleTextColor,
     );
     if (!_isCurrentSource(source)) return;
     await setSecondarySubtitle(
-      url: payload['secondarySubtitleUrl'] as String?,
-      codec: payload['secondarySubtitleCodec'] as String?,
-      language: payload['secondarySubtitleLanguage'] as String?,
+      url: payload.secondarySubtitleUrl,
+      codec: payload.secondarySubtitleCodec,
+      language: payload.secondarySubtitleLanguage,
     );
     if (!_isCurrentSource(source)) return;
 

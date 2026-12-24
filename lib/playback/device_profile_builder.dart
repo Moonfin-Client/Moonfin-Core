@@ -1,6 +1,7 @@
 import 'package:playback_core/playback_core.dart' show deinterlaceCodecProfiles;
 
 import 'audio_capability_profile.dart';
+import 'device_profile_settings.dart';
 import '../platform/web_runtime_config.dart';
 import '../preference/preference_constants.dart';
 import '../util/platform_detection.dart';
@@ -155,18 +156,7 @@ class DeviceProfileBuilder {
       'asf,dash,hls,m4v,mkv,mov,mp4,mpegts,ogm,ogv,ts,vob,webm,wmv,xvid';
 
   static Map<String, dynamic> build({
-    int? maxBitrateMbps,
-    AudioCapabilityProfile? audioCapabilityProfile,
-    AudioFallbackCodec audioFallbackCodec = AudioFallbackCodec.auto,
-    bool ac3PassthroughEnabled = false,
-    bool eac3PassthroughEnabled = false,
-    bool dtsCorePassthroughEnabled = false,
-    bool trueHdPassthroughEnabled = false,
-    int maxAudioChannels = 0,
-    // A universal-decode player that downmixes on its own keeps its full
-    // direct-play list, so for it this only changes the transcode fallback
-    // codec.
-    bool downmixToStereo = false,
+    DeviceProfileSettings settings = const DeviceProfileSettings(),
     // The player decodes every advertised audio codec in software (FFmpeg),
     // so nothing about the output route can force a server transcode: every
     // codec direct plays and the player decodes, bitstreams or downmixes it
@@ -175,10 +165,6 @@ class DeviceProfileBuilder {
     // False for a universal-decode player that can't downmix on its own, so
     // downmixToStereo gets it the stereo offer and the server sends stereo.
     bool appliesDownmixToStereo = true,
-    // Codecs the user wants the server to convert in a video, for an output
-    // chain that mishandles one the player decodes fine. Keys of
-    // [transcodableAudioCodecs].
-    Set<String> transcodeAudioCodecs = const {},
     // The player re-encodes the codecs its container can't carry to EAC3 on
     // the device, and that encoder won't open above 48 kHz.
     bool bridgesAudioToEac3 = false,
@@ -187,9 +173,6 @@ class DeviceProfileBuilder {
     // the server for surround TrueHD only, so the rest transcodes instead of
     // reaching a decoder that stalls on it.
     bool playerDecodesStereoTrueHd = true,
-    MaxVideoResolution maxResolution = MaxVideoResolution.auto,
-    bool pgsDirectPlay = true,
-    bool assDirectPlay = true,
     bool supportsEmbeddedSubtitles = true,
     bool supportsExternalTextSubtitles = true,
     bool supportsExternalPgsSubtitles = false,
@@ -276,6 +259,21 @@ class DeviceProfileBuilder {
     // then rejects.
     bool applyKnownDeviceDefects = true,
   }) {
+    final DeviceProfileSettings(
+      :maxBitrateMbps,
+      :maxResolution,
+      :audioCapabilityProfile,
+      :audioFallbackCodec,
+      :transcodeAudioCodecs,
+      :ac3PassthroughEnabled,
+      :eac3PassthroughEnabled,
+      :dtsCorePassthroughEnabled,
+      :trueHdPassthroughEnabled,
+      :maxAudioChannels,
+      :downmixToStereo,
+      :pgsDirectPlay,
+      :assDirectPlay,
+    ) = settings;
     final webCapabilities = PlatformDetection.isWeb
         ? detectWebPlaybackCapabilities()
         : null;
