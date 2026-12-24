@@ -257,6 +257,22 @@ class AppTheme {
 class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
   const _FadeScalePageTransitionsBuilder();
 
+  // A page that opens at Flutter's default and is retimed below stops
+  // opening for the navigator, which then takes away a page that a go() left
+  // under it while it still fades in. Closing keeps the default as before.
+  @override
+  Duration get transitionDuration {
+    final speed = GetIt.I.isRegistered<UserPreferences>()
+        ? GetIt.I<UserPreferences>().get(UserPreferences.pageTransitionSpeed)
+        : PageTransitionSpeed.medium;
+    return speed == PageTransitionSpeed.off
+        ? super.transitionDuration
+        : speed.duration;
+  }
+
+  @override
+  Duration get reverseTransitionDuration => super.transitionDuration;
+
   @override
   Widget buildTransitions<T>(
     PageRoute<T> route,

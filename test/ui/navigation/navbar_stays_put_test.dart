@@ -259,8 +259,8 @@ void _useLayout(WidgetTester tester, _Layout layout) {
   }
 }
 
-/// Pages with a navbar: home, a over it, b and c above that, and x. plain has
-/// no navbar, and over, which has one, goes on top of it.
+/// Pages with a navbar: home, a over it, b and c above that, x, and s beside
+/// home. plain has no navbar, and over, which has one, goes on top of it.
 Future<GoRouter> _pumpApp(
   WidgetTester tester,
   _Layout layout, {
@@ -321,6 +321,8 @@ Future<GoRouter> _pumpApp(
           ),
         ],
       ),
+      // Beside home, as the app's own pages are.
+      page('/s', 's', Colors.yellow),
     ],
   );
   addTearDown(router.dispose);
@@ -811,6 +813,8 @@ void main() {
               route('x'),
             ],
           ),
+          // Beside home, as the app's pages are.
+          route('/s'),
         ],
       );
       addTearDown(router.dispose);
@@ -867,6 +871,16 @@ void main() {
       await tester.pumpAndSettle();
       final home = coveredRouteOf(tester, 'home');
       expect(await belowDuring(tester, 'c', () => router.go('/')), home);
+    });
+
+    _testWidgets('go to a page beside it and back', (tester) async {
+      await pumpPlain(tester);
+      // go() takes the old page off at once, though it stays on screen
+      // under the new one until that is in.
+      final home = routeOf(tester, 'home');
+      expect(await belowDuring(tester, '/s', () => router.go('/s')), home);
+      final side = routeOf(tester, '/s');
+      expect(await belowDuring(tester, 'home', () => router.go('/')), side);
     });
 
     _testWidgets('pushReplacement', (tester) async {
@@ -956,6 +970,8 @@ void main() {
               await expectStill('pop', router.pop, 'home');
               await expectStill('go forward', () => router.go('/a/b/c'), 'c');
               await expectStill('go home', () => router.go('/'), 'home');
+              await expectStill('go beside', () => router.go('/s'), 's');
+              await expectStill('go back beside', () => router.go('/'), 'home');
               unawaited(router.push('/a'));
               await tester.pumpAndSettle();
               await expectStill(
@@ -1334,6 +1350,80 @@ void main() {
           }
         });
       }
+    }
+  });
+
+  group('go() between the app\'s own pages, which sit side by side, as the '
+      'web moves', () {
+    setUp(() async {
+      _registerAppRoutes();
+      GetIt.instance
+        ..registerSingleton<SearchRepository>(
+          SearchRepository(GetIt.instance<MediaServerClient>()),
+        )
+        ..registerSingleton<RecentSearchesStore>(
+          RecentSearchesStore(GetIt.instance<PreferenceStore>()),
+        );
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      await _prefs.set(UserPreferences.showFavoritesButton, true);
+    });
+
+    for (final (layout, position) in [
+      (_Layout.desktop, NavbarPosition.top),
+      (_Layout.desktop, NavbarPosition.left),
+      (_Layout.phone, NavbarPosition.top),
+    ]) {
+      _testWidgets('${layout.name} ${position.name}', (tester) async {
+        // The pages' cards and headers overflow a little under the test
+        // font, which has nothing to do with the navbar.
+        final original = FlutterError.onError;
+        FlutterError.onError = (details) {
+          final text = details.toString();
+          if (text.contains('overflowed by') &&
+              !text.contains('top_toolbar.dart') &&
+              !text.contains('left_sidebar.dart')) {
+            return;
+          }
+          original?.call(details);
+        };
+        addTearDown(() => FlutterError.onError = original);
+        await _prefs.set(UserPreferences.navbarPosition, position);
+        final router = await _pumpAppRoutes(tester, layout: layout);
+        for (final (to, page) in [
+          (Destinations.search, SearchScreen),
+          (Destinations.home, null),
+          (Destinations.library('lib-1', serverId: 'server'), null),
+          // The same page of the router, which only swaps what it shows.
+          (Destinations.library('lib-2', serverId: 'server'), null),
+          (Destinations.home, null),
+          (Destinations.allFavorites, FavoritesScreen),
+          (Destinations.home, null),
+        ]) {
+          router.go(to);
+          var both = false;
+          for (var i = 0; i < 25; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            final layouts = find.byType(NavigationLayout).evaluate();
+            both |= layouts.length > 1;
+            for (final element in layouts) {
+              ScaleTransition? scale;
+              element.visitAncestorElements((ancestor) {
+                final widget = ancestor.widget;
+                if (widget is ScaleTransition) scale = widget;
+                return scale == null;
+              });
+              expect(scale?.scale.value ?? 1, 1, reason: 'to $to, frame $i');
+            }
+          }
+          await tester.pump(const Duration(seconds: 1));
+          await settleFocus(tester);
+          if (page != null) expect(find.byType(page), findsOneWidget);
+          // The page left stays on screen under the new one while that
+          // fades in.
+          if (!to.contains('lib-2')) expect(both, isTrue, reason: 'to $to');
+        }
+      });
     }
   });
 

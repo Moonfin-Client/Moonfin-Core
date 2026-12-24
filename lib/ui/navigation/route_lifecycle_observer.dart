@@ -12,12 +12,18 @@ class RouteLifecycleObserver extends RouteObserver<ModalRoute<dynamic>> {
 
   /// The page under [route], past dialogs and routes already removed.
   PageRoute<dynamic>? pageBelow(Route<dynamic> route) {
+    PageRoute<dynamic>? leaving;
     var below = _below[route];
     while (below != null) {
-      if (below is PageRoute && below.isActive) return below;
+      if (below is PageRoute) {
+        if (below.isActive) return below;
+        // A go() to a page beside it removes the old page at once, but that
+        // stays on screen under the new one until the new one is in.
+        if (below.navigator != null) leaving ??= below;
+      }
       below = _below[below];
     }
-    return null;
+    return leaving;
   }
 
   @override
