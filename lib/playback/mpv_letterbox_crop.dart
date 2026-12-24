@@ -213,9 +213,12 @@ abstract class MpvLetterboxHost {
 }
 
 abstract class MpvFrameSampleHost {
-  /// Only called while no `video-crop` is on screen, so the shot is the
-  /// coded frame.
-  Future<MpvFrameSample?> sampleFrame(int width, int height);
+  /// Software screenshots include the coded bars even under video-crop.
+  Future<MpvFrameSample?> sampleFrame(
+    int width,
+    int height, {
+    bool subtitles = false,
+  });
 }
 
 /// How a one-shot scan ended.
@@ -275,6 +278,10 @@ class MpvLetterboxCropper extends LetterboxCropper {
   int? _reportGeneration;
   bool _applied = false;
   MpvCropGeometry? _geometry;
+  (int, int)? _pgsSource;
+  bool _blendingPgs = false;
+  String? _lastCue;
+  int _subtitleGeneration = 0;
   String? _doneUrl;
   String? _loopUrl;
   bool _inFlight = false;
@@ -439,6 +446,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
   @override
   Future<void> reset() async {
     if (!_host.hasNativePlayer) return;
+    _subtitleGeneration++;
     await _serialized(() async {
       await _removeDetectFilter();
       if (_applied || _hwdecBackup != null) {
@@ -452,6 +460,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
   /// Stale in-flight detect without touching filters during player teardown.
   void cancel() {
     _generation++;
+    _subtitleGeneration++;
     _inFlight = false;
     _setGeometry(null);
   }
@@ -1061,6 +1070,9 @@ class MpvLetterboxCropper extends LetterboxCropper {
     }
     _setGeometry(MpvCropGeometry(rect));
     _setApplied(true);
+    _pgsSource = source;
+    _lastCue = null;
+    await _syncPgsBlend(++_subtitleGeneration);
     return true;
   }
 
@@ -1073,6 +1085,89 @@ class MpvLetterboxCropper extends LetterboxCropper {
     await _host.command(['set', 'video-crop', '']);
     await _host.command(['set', 'file-local-options/video-crop', '']);
     _setGeometry(null);
+    _pgsSource = null;
+    _lastCue = null;
+    await _syncPgsBlend(++_subtitleGeneration);
+  }
+
+  /// mpv fits PGS's whole canvas into the cropped image, moving top and
+  /// bottom captions inward. Blending uses the original video coordinates.
+  /// Check each new cue first: a bitmap in a removed bar would be cut off.
+  Future<void> onSubtitleChanged({String? cue}) {
+    if (!_enabled || _pgsSource == null || _host.isDisposed) {
+      return Future.value();
+    }
+    if (cue != null && cue == _lastCue) return Future.value();
+    _lastCue = cue;
+    final generation = ++_subtitleGeneration;
+    return _serialized(() => _syncPgsBlend(generation));
+  }
+
+  Future<bool> _canBlendPgs() async {
+    final source = _pgsSource;
+    final crop = _geometry?.rect;
+    final host = _host;
+    if (host is! MpvFrameSampleHost ||
+        source == null ||
+        crop == null ||
+        crop.h >= source.$2 ||
+        crop.w != source.$1) {
+      return false;
+    }
+    final codec = await _host.getProperty('current-tracks/sub/codec');
+    if (!MediaStreamResolver.isPgsCodec(codec)) return false;
+    // Blending affects both tracks. Preserve dual subtitles, custom
+    // positioning, and any scaling the viewer already chose.
+    if (!_blendingPgs && await _host.getProperty('blend-subtitles') != 'no') {
+      return false;
+    }
+    if (await _host.getProperty('secondary-sid') != 'no' ||
+        double.tryParse(await _host.getProperty('sub-pos') ?? '') != 100 ||
+        double.tryParse(await _host.getProperty('sub-scale') ?? '') != 1 ||
+        await _host.getProperty('stretch-image-subs-to-screen') == 'yes' ||
+        await _host.getProperty('image-subs-video-resolution') == 'yes' ||
+        await _host.getProperty('sub-start') == null) {
+      return false;
+    }
+    try {
+      final sample = await (host as MpvFrameSampleHost).sampleFrame(
+        source.$1,
+        source.$2,
+        subtitles: true,
+      );
+      final lit = sample?.rect;
+      // Round the sampled edges outwards by up to two pixels.
+      return lit != null &&
+          lit.y >= crop.y - 2 &&
+          lit.y + lit.h <= crop.y + crop.h + 2;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _syncPgsBlend(int generation) async {
+    if (_host.isDisposed || generation != _subtitleGeneration) return;
+    if (!_blendingPgs && _pgsSource == null) return;
+    final useBlend = await _canBlendPgs();
+    if (_host.isDisposed || generation != _subtitleGeneration) return;
+    if (!useBlend && !_blendingPgs) return;
+    final current = await _host.getProperty('blend-subtitles');
+    if (_host.isDisposed || generation != _subtitleGeneration) return;
+    // Only replace the default and only undo our own change. The file-local
+    // option also resets on unload, including stop and failed opens.
+    if (current != (_blendingPgs ? 'yes' : 'no')) {
+      // Leave a live option change alone for the rest of this crop.
+      _pgsSource = null;
+      _blendingPgs = false;
+      return;
+    }
+    if (useBlend != _blendingPgs) {
+      await _host.setProperty(
+        'file-local-options/blend-subtitles',
+        useBlend ? 'yes' : 'no',
+      );
+      _blendingPgs = useBlend;
+    }
   }
 
   void _setGeometry(MpvCropGeometry? geometry) {

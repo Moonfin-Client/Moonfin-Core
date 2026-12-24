@@ -778,6 +778,7 @@ class MediaKitPlayerBackend extends PlayerBackend
       _letterboxHost,
       supported: letterboxCropAvailable(),
     );
+    if (_letterboxCropper.isSupported) unawaited(_observeCropSubtitles());
     // The desktop texture keeps the source size under video-crop, so mpv
     // letterboxes the cropped picture inside it and the bars come back.
     // Sizing the texture to the crop lets the picture fit any window.
@@ -2352,6 +2353,32 @@ class MediaKitPlayerBackend extends PlayerBackend
     final scale = scaleX > scaleY ? scaleX : scaleY;
     if (scale >= 1) return null;
     return ((width * scale).round(), (height * scale).round());
+  }
+
+  Future<void> _observeCropSubtitles() async {
+    final native = _player.platform;
+    if (native is! NativePlayer) return;
+    final dynamic dyn = native;
+    for (final key in [
+      'sid',
+      'secondary-sid',
+      'sub-pos',
+      'sub-scale',
+      'sub-start',
+    ]) {
+      try {
+        await dyn.observeProperty(key, (String value) async {
+          if (_isDisposed || !_letterboxCropper.isApplied) return;
+          unawaited(
+            _letterboxCropper.onSubtitleChanged(
+              cue: key == 'sub-start' ? value : null,
+            ),
+          );
+        });
+      } catch (_) {
+        // Some mpv builds lack secondary subtitle support.
+      }
+    }
   }
 
   Future<void> _configureLetterboxCropper() async {
@@ -4390,13 +4417,22 @@ class _MediaKitLetterboxHost implements MpvLetterboxHost, MpvFrameSampleHost {
   }
 
   @override
-  Future<MpvFrameSample?> sampleFrame(int width, int height) async {
+  Future<MpvFrameSample?> sampleFrame(
+    int width,
+    int height, {
+    bool subtitles = false,
+  }) async {
     if (_backend._isDisposed) return null;
     final handle = await _backend._player.handle;
     if (_backend._isDisposed) return null;
     _sampling = true;
     try {
-      return await _frameSampler.capture(handle, width, height);
+      return await _frameSampler.capture(
+        handle,
+        width,
+        height,
+        subtitles: subtitles,
+      );
     } finally {
       _sampling = false;
       _sampleEnded = DateTime.now();
