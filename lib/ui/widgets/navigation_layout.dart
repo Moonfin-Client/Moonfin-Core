@@ -60,16 +60,17 @@ class NavigationLayout extends StatefulWidget {
   static (Object, List<AggregatedLibrary>)? _lastLibraries;
 
   /// Whose libraries a navbar loading them now gets: where they come from,
-  /// the server and the user signed in to it.
+  /// the server and the user signed in to it, and the settings that change
+  /// which ones there are.
   static Object librariesOwner() {
     final getIt = GetIt.instance;
     T? find<T extends Object>() => getIt.isRegistered<T>() ? getIt<T>() : null;
     try {
-      final multiServer = getIt<UserPreferences>().get(
-        UserPreferences.enableMultiServerLibraries,
-      );
+      final prefs = getIt<UserPreferences>();
+      final multiServer = prefs.get(UserPreferences.enableMultiServerLibraries);
       final client = find<MediaServerClient>();
       return (
+        prefs.effectiveMergeLibrariesByType,
         multiServer
             ? find<MultiServerRepository>()
             : find<UserViewsRepository>(),
