@@ -687,6 +687,14 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   bool get _showBackArrow => widget.showBackButton && !PlatformDetection.isTV;
 
+  /// Whether the back arrow's place stays empty without it, so the buttons
+  /// stand still between pages with and without it. Off TV only, and a phone
+  /// shares the place with an avatar in [avatar]'s row.
+  bool _keepsBackSlot({required bool avatar}) =>
+      !PlatformDetection.isTV &&
+      !_showBackArrow &&
+      !(avatar && _showAvatar && PlatformDetection.useMobileUi);
+
   TopNavbarStyle get _style =>
       NavigationLayout.sanitizeNavbarPosition(
             _prefs.get(UserPreferences.navbarPosition),
@@ -908,6 +916,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
           if (_showAvatar) ...[
             const SizedBox(width: 18),
             _orderButton(order: 100, child: Center(child: _buildAvatar())),
+          ] else if (!PlatformDetection.isTV) ...[
+            // A phone's avatar is on Home only. Its place stays, so Search
+            // doesn't move from page to page.
+            const SizedBox(width: 18 + _kAvatarSize),
           ],
         ],
       ),
@@ -1007,7 +1019,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         clockBehavior == ClockBehavior.always ||
         clockBehavior == ClockBehavior.inMenus;
     final hasEndSection = !isMobile && showClock;
-    final startReservedWidth = switch ((_showAvatar, _showBackArrow)) {
+    final startReservedWidth = switch ((
+      _showAvatar,
+      _showBackArrow || _keepsBackSlot(avatar: true),
+    )) {
       (true, true) => 96.0,
       (false, false) => 0.0,
       _ => 44.0,
@@ -1278,7 +1293,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_showBackArrow) ...[
+            if (_showBackArrow || _keepsBackSlot(avatar: false)) ...[
               Center(child: _buildStart(avatar: false)),
               const SizedBox(width: 12),
             ],
@@ -1352,6 +1367,9 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
                 ),
               ),
             ),
+          ] else if (_keepsBackSlot(avatar: avatar)) ...[
+            if (_showAvatar && avatar) const SizedBox(width: 8),
+            const SizedBox(width: 40, height: 40),
           ],
         ],
       ),

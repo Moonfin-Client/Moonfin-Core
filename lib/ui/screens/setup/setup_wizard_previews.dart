@@ -1970,13 +1970,22 @@ String settingsHomeBackdropStyle(BuildContext context) {
 }
 
 /// [body] as a screen under the navbar the live preview draws over Home, for a
-/// screen that keeps its own room for the bar.
-Widget settingsNavbarPreviewOver(Widget body) => _screen(
+/// screen that keeps its own room for the bar. [backArrow] puts Back in the
+/// top bar, as a library page that keeps the navbar has it.
+Widget settingsNavbarPreviewOver(
+  Widget body, {
+  bool backArrow = false,
+}) => _screen(
   Builder(
     builder: (context) {
       final items = SetupPreviewData.items;
       return switch (previewValue(context, UserPreferences.navbarPosition)) {
-        NavbarPosition.top => _topNavbarPreview(context, items, body: body),
+        NavbarPosition.top => _topNavbarPreview(
+          context,
+          items,
+          body: body,
+          backArrow: backArrow,
+        ),
         NavbarPosition.left => _leftNavbarPreview(context, items, body: body),
         NavbarPosition.bottom => _bottomNavbarPreview(
           context,
@@ -2264,6 +2273,7 @@ Widget _topNavbarPreview(
   bool? modern,
   bool focusFirst = false,
   TopNavbarStyle? style,
+  bool backArrow = false,
 }) {
   final toolbarHeight = _tv ? 95.0 : (_phone ? 60.0 : 80.0);
   final hPad = _tv ? 48.0 : (_phone ? 12.0 : 32.0);
@@ -2288,6 +2298,37 @@ Widget _topNavbarPreview(
   final shownStyle =
       style ??
       previewValue<TopNavbarStyle>(context, UserPreferences.topNavbarStyle);
+  // Off TV the real bar keeps Back's place, empty without it. A phone shows
+  // its avatar on Home only and puts Back in the avatar's place.
+  final keepsBackSlot = !_tv;
+  final showsAvatar = !_phone || !backArrow;
+  final backSlot = SizedBox(
+    width: 40,
+    height: 40,
+    child: backArrow
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: _navbarSurface(context),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.arrow_back,
+              size: 20,
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
+          )
+        : null,
+  );
+  final start = Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (showsAvatar) _navAvatar(),
+      if (keepsBackSlot && !(_phone && showsAvatar)) ...[
+        if (showsAvatar) const SizedBox(width: 8),
+        backSlot,
+      ],
+    ],
+  );
 
   // The real tabs scroll once they outgrow the bar, so they clip here.
   Widget tabs(List<Widget> children) => Align(
@@ -2361,7 +2402,7 @@ Widget _topNavbarPreview(
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Align(alignment: Alignment.centerLeft, child: _navAvatar()),
+            Align(alignment: Alignment.centerLeft, child: start),
             // A phone's buttons can outgrow its bar, so its pill shrinks to
             // fit.
             if (_phone)
@@ -2374,7 +2415,8 @@ Widget _topNavbarPreview(
               // clock on both sides, so its pill stays centered.
               Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: (clock == null ? 44.0 : 96.0) + 14,
+                  horizontal: (clock == null && !keepsBackSlot ? 44.0 : 96.0) +
+                      14,
                 ),
                 child: pill,
               ),
@@ -2388,6 +2430,7 @@ Widget _topNavbarPreview(
         padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
         child: Row(
           children: [
+            if (keepsBackSlot) ...[backSlot, const SizedBox(width: 12)],
             Expanded(
               child: tabs([
                 for (final button in buttons)
@@ -2423,7 +2466,7 @@ Widget _topNavbarPreview(
               clockText,
             ],
             const SizedBox(width: 18),
-            _navAvatar(),
+            if (showsAvatar) _navAvatar() else const SizedBox(width: 40),
           ],
         ),
       );
@@ -2443,7 +2486,7 @@ Widget _topNavbarPreview(
           padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, 0),
           child: Row(
             children: [
-              _navAvatar(),
+              start,
               const SizedBox(width: 12),
               Expanded(
                 child: tabs([
