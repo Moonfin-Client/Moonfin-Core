@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
 import 'package:moonfin/playback/aether_backend.dart';
+import 'package:moonfin/playback/subtitle_style.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,25 +58,41 @@ void main() {
         prefs.dispose();
       });
 
-      if (tv) {
-        test('the system caption style goes along with the style', () async {
-          Object? sent() => (calls.last.arguments as Map)['useSystemStyle'];
-          await backend.configureSubtitleStyle(fontSize: 24);
-          expect(sent(), isFalse);
-          await prefs.set(UserPreferences.subtitlesSystemStyle, true);
-          await backend.configureSubtitleStyle(fontSize: 24);
-          expect(calls.last.method, 'configureSubtitleStyle');
-          expect(sent(), isTrue);
-        });
+      test('the system caption style goes along with the style', () async {
+        Object? sent() => (calls.last.arguments as Map)['useSystemStyle'];
+        await backend.configureSubtitleStyle(fontSize: 24);
+        expect(sent(), isFalse);
+        await prefs.set(UserPreferences.subtitlesSystemStyle, true);
+        await backend.configureSubtitleStyle(fontSize: 24);
+        expect(calls.last.method, 'configureSubtitleStyle');
+        expect(sent(), isTrue);
+      });
 
-        test('a caption style change while the font loads is kept', () async {
-          final pending = backend.configureSubtitleStyle(fontSize: 24);
-          final change = prefs.set(UserPreferences.subtitlesSystemStyle, true);
-          await Future.wait([pending, change]);
-          expect(calls.last.method, 'configureSubtitleStyle');
-          expect((calls.last.arguments as Map)['useSystemStyle'], isTrue);
-        });
-      }
+      test('a caption style change while the font loads is kept', () async {
+        final pending = backend.configureSubtitleStyle(fontSize: 24);
+        final change = prefs.set(UserPreferences.subtitlesSystemStyle, true);
+        await Future.wait([pending, change]);
+        expect(calls.last.method, 'configureSubtitleStyle');
+        expect((calls.last.arguments as Map)['useSystemStyle'], isTrue);
+      });
+
+      test('the system caption style keeps the whole secondary size step', () async {
+        final manager = PlaybackManager()..setBackend(backend);
+        addTearDown(manager.dispose);
+        double sent() => (calls.last.arguments as Map)['fontSize'] as double;
+        await prefs.set(UserPreferences.subtitlesTextSize, 48.0);
+        await prefs.set(UserPreferences.secondarySubtitleSizeAdjustment, 50.0);
+        await syncSecondarySubtitleStyle(manager, prefs);
+        expect(calls.last.method, 'configureSecondarySubtitleStyle');
+        expect(sent(), 48.0);
+        await prefs.set(UserPreferences.subtitlesSystemStyle, true);
+        await syncSecondarySubtitleStyle(manager, prefs);
+        expect(sent(), 72.0);
+        await prefs.set(UserPreferences.subtitlesTextSize, 12.0);
+        await prefs.set(UserPreferences.secondarySubtitleSizeAdjustment, -50.0);
+        await syncSecondarySubtitleStyle(manager, prefs);
+        expect(sent(), 6.0);
+      });
 
       test(
         'zero-track readiness retains choice until its track arrives',

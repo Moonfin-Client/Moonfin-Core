@@ -427,6 +427,23 @@ void main() {
     }
   });
 
+  testWidgets('the system caption style leaves only the position to change', (tester) async {
+    await GetIt.instance<UserPreferences>().set(UserPreferences.subtitlesSystemStyle, true);
+    final manager = _Manager(
+      _Backend(),
+      primaryIndex: 2,
+      resolution: const StreamResolutionResult(
+        streamUrl: 'https://host/stream', mediaSourceId: 'source',
+        playMethod: StreamPlayMethod.directPlay,
+        mediaStreams: [{'Type': 'Subtitle', 'Index': 2, 'Codec': 'subrip'}],
+      ),
+    );
+    addTearDown(manager.dispose);
+    await openPicker(tester, manager, audio: false);
+    expect(find.text(l10n.subtitleSize), findsNothing);
+    expect(find.text(l10n.verticalOffset), findsOneWidget);
+  });
+
   testWidgets('primary offset uses 2% steps and stops at 36%', (tester) async {
     final prefs = GetIt.instance<UserPreferences>();
     final backend = _Backend();

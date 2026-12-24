@@ -3320,6 +3320,24 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('the system caption style leaves the subtitle line out', (
+      tester,
+    ) async {
+      final controller = SettingsPreviewController()
+        ..focus(
+          const SettingsPreviewEntry(
+            title: 'Size',
+            prefKey: 'subtitles_text_size',
+          ),
+        );
+      await pumpPlayer(tester, controller);
+      expect(line('hear'), findsOneWidget);
+      controller.tryValue('subtitles_system_style', true);
+      await pumpPlayer(tester, controller);
+      expect(line('hear'), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('the subtitle line sits on the picture, not a letterbox bar', (
       tester,
     ) async {

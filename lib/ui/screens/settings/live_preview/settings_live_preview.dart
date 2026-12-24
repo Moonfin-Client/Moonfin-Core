@@ -891,6 +891,9 @@ class SettingsPlayerPreview extends StatelessWidget {
         !paused;
     final subtitles =
         !paused &&
+        // Only the native side can read the system's caption style, so there's
+        // no line to show that would look like it.
+        !previewValue(context, UserPreferences.subtitlesSystemStyle) &&
         previewValue(context, UserPreferences.subtitleMode) != SubtitleMode.none;
     final position = switch (moment) {
       _PlayerMoment.intro =>

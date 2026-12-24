@@ -127,20 +127,21 @@ Future<void> syncSecondarySubtitleStyle(
   PlaybackManager manager,
   UserPreferences prefs,
 ) {
-  final primarySize = SubtitleStyle.forResolution(
-    prefs,
-    manager.currentResolution,
-  ).fontSize;
+  final style = SubtitleStyle.forResolution(prefs, manager.currentResolution);
   final adjustment = prefs
       .get(UserPreferences.secondarySubtitleSizeAdjustment)
       .clamp(-50.0, 50.0);
-  final adjustedSize = primarySize * (1 + adjustment / 100);
-  final isApple =
-      manager.backend is AetherBackend || manager.backend is NativeApplePlayerBackend;
+  final adjustedSize = style.fontSize * (1 + adjustment / 100);
+  // The system style only takes the ratio to the primary size from this, which
+  // the limits would change.
+  final limited =
+      !style.useSystemStyle &&
+      (manager.backend is AetherBackend ||
+          manager.backend is NativeApplePlayerBackend);
   return manager.configureSecondarySubtitleStyle(
     fontSize: adjustment == 0
         ? null
-        : (isApple ? adjustedSize.clamp(12.0, 48.0).toDouble() : adjustedSize),
+        : (limited ? adjustedSize.clamp(12.0, 48.0).toDouble() : adjustedSize),
     verticalOffset: PlaybackManager.clampSecondarySubtitleOffset(
       prefs.get(UserPreferences.secondarySubtitleOffsetPosition),
     ),
