@@ -38,7 +38,9 @@ void main() {
 
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
-    await player.dispose();
+    final closing = player.dispose();
+    await tester.pump(const Duration(seconds: 1));
+    await closing;
   }
 
   testWidgets('the keys pause, seek and change the volume', (tester) async {

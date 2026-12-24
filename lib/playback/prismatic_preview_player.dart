@@ -70,7 +70,7 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
   PrismaticWindowTexture? _windowTexture;
   Future<int>? _window;
 
-  /// The one under it for a large video, which the device's decoder draws on.
+  /// The one under it, which the device's decoder draws on.
   PrismaticWindowTexture? _decoderTexture;
   Size _pictureSize = Size.zero;
   Completer<void>? _opening;
@@ -217,7 +217,8 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
     if (windowTexture != null &&
         !ImageFilter.isShaderFilterSupported &&
         picture.hdr != PictureHdr.other &&
-        picture.width * picture.height > 1920 * 1080) {
+        (picture.width * picture.height > 1920 * 1080 ||
+            PlatformDetection.hasAmlogicDecoder && _engine.hardwareDecoding)) {
       underFilter = picture.hdr == PictureHdr.pq ? _hdr10AsSdr : null;
       await _leaveToDecoder(opening, windowTexture);
     }
@@ -228,8 +229,8 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
       throw StateError("Prismatic Engine couldn't open the preview");
 
   /// Has the device's decoder draw the open video on a texture under [top].
-  /// Above 1080p, a TV stick can't copy pictures to the engine as fast as they
-  /// play.
+  /// A TV stick can't copy pictures above 1080p to the engine as fast as they
+  /// play, and an Amlogic box can't even at 720p.
   Future<void> _leaveToDecoder(
     Completer<void> opening,
     PrismaticWindowTexture top,
@@ -335,8 +336,11 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
   Future<void> dispose() async {
     if (_closed) return;
     _closed = true;
-    _giveUpOpening();
     _lifecycle?.dispose();
+    await stop();
+    // The decoder can take half a second to close on a TV stick, and the app
+    // would freeze for that long.
+    if (_engine.isOpen) await Future<void>.delayed(const Duration(seconds: 1));
     // Nothing writes to the texture once this returns.
     _engine.dispose();
     final texture = _texture;

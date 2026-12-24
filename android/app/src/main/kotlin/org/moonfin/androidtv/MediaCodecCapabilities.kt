@@ -323,6 +323,7 @@ object MediaCodecCapabilities {
             "deviceHardware" to Build.HARDWARE,
             "deviceSocModel" to (readBuildStringField("SOC_MODEL") ?: ""),
             "knownHevcDoviHdr10PlusBug" to (Build.MODEL in modelsWithDoViHdr10PlusBug),
+            "amlogicDecoder" to codecInfos.any { it.name.contains("amlogic", ignoreCase = true) },
         )
     }
 

@@ -564,7 +564,7 @@ Future<void> _detectAndSetCodecCapabilities() async {
     );
     // A result saved before a key was added would hide that capability until
     // the next firmware update, so this checks for the newest key.
-    if (cached != null && cached.containsKey('sdkInt')) {
+    if (cached != null && cached.containsKey('amlogicDecoder')) {
       PlatformDetection.setMediaCodecCapabilities(cached);
       return;
     }

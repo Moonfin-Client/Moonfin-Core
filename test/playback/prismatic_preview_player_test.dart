@@ -7,6 +7,7 @@ import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/playback/prismatic_preview_player.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:prismatic_engine/mock.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
 
@@ -147,6 +148,17 @@ void main() {
     await opening;
     await later();
     expect(engine.isOpen, isFalse);
+  });
+
+  test('closing stops it first and gives it time to end', () async {
+    await show(player, api);
+    await player.resume();
+    final closing = player.dispose();
+    expect(engine.isPaused, isTrue);
+    await later();
+    expect(api.isDestroyed(api.lastOpenedMedia), isFalse);
+    await closing;
+    expect(api.isDestroyed(api.lastOpenedMedia), isTrue);
   });
 
   test('a preview is held while the app is hidden', () async {
@@ -324,6 +336,16 @@ void main() {
     expect(open, {1}, reason: 'a large texture is only kept while it shows');
     await showOne(1920, 1080);
     expect((other.textureId, other.underTextureId), (1, null));
+
+    PlatformDetection.setMediaCodecCapabilities({'amlogicDecoder': true});
+    addTearDown(() => PlatformDetection.setMediaCodecCapabilities(null));
+    otherApi.hardwareDecodes = true;
+    await showOne(1280, 720);
+    expect(other.underTextureId, isNotNull, reason: 'copying is slow there');
+    otherApi.hardwareDecodes = false;
+    await showOne(1280, 720);
+    expect(other.underTextureId, isNull, reason: 'its chip decodes nothing');
+
     otherApi.seeks = EngineEventKind.failed;
     await expectLater(showOne(3840, 1600), throwsStateError);
     expect(other.textureId, isNull);

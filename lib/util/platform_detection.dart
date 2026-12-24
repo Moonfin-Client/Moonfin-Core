@@ -249,6 +249,10 @@ class PlatformDetection {
   static bool get knownHevcDoviHdr10PlusBug =>
       _capabilityBool('knownHevcDoviHdr10PlusBug');
 
+  /// Whether the device decodes video on an Amlogic chip, which is slow to
+  /// hand its pictures back to the app.
+  static bool get hasAmlogicDecoder => _capabilityBool('amlogicDecoder');
+
   /// Android's API level, or 0 elsewhere.
   static int get androidSdk => _capabilityInt('sdkInt');
   static String? get deviceModel => _capabilityString('deviceModel');
