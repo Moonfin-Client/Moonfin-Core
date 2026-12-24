@@ -2268,7 +2268,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (item.productionYear != null) parts.add('${item.productionYear}');
     if (item.officialRating != null) parts.add(item.officialRating!);
     final rt = item.runtime;
-    if (rt != null) {
+    // Servers often send a series with a runtime of 0.
+    if (rt != null && rt > Duration.zero) {
       final h = rt.inHours;
       final m = rt.inMinutes % 60;
       if (h > 0) {
@@ -2634,7 +2635,7 @@ class _MetadataRow extends StatelessWidget {
 
     if (item.type != 'Series') {
       final rt = item.runtime;
-      if (rt != null) {
+      if (rt != null && rt > Duration.zero) {
         final h = rt.inHours;
         final m = rt.inMinutes % 60;
         final timeStr = h > 0 ? '${h}h ${m}m' : '${m}m';
