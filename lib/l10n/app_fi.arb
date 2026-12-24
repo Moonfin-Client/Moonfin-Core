@@ -2117,7 +2117,7 @@
     "@guideTimeline": {
         "description": "Section title for the TV guide timeline"
     },
-    "failedToLoadGuide": "Ohjeen lataus epäonnistui: {error}",
+    "failedToLoadGuide": "Oppaan lataaminen epäonnistui: {error}",
     "@failedToLoadGuide": {
         "description": "Error when guide data fails to load",
         "placeholders": {
@@ -2179,15 +2179,15 @@
     "@failedToLoadRecordings": {
         "description": "Error when recordings fail to load"
     },
-    "scheduledInNext24Hours": "Suunniteltu seuraavan 24 tunnin aikana",
+    "scheduledInNext24Hours": "Seuraavan 24 Tunnin Aikana",
     "@scheduledInNext24Hours": {
         "description": "Section title for upcoming scheduled recordings"
     },
-    "recentRecordings": "Viimeaikaiset tallenteet",
+    "recentRecordings": "Viimeisimmät Tallenteet",
     "@recentRecordings": {
         "description": "Section title for recently completed recordings"
     },
-    "tvSeries": "TV sarja",
+    "tvSeries": "TV-sarjat",
     "@tvSeries": {
         "description": "Section title for TV series recordings"
     },
@@ -2199,11 +2199,11 @@
     "@noScheduledRecordings": {
         "description": "Empty state when no recordings are scheduled"
     },
-    "cancelRecording": "Keskeytä tallennus?",
+    "cancelRecording": "Peruuta Tallennus?",
     "@cancelRecording": {
         "description": "Dialog title for cancelling a recording"
     },
-    "cancelScheduledRecordingOf": "Peruuta ajastetun ohjelman tallennus \"{name}\"?",
+    "cancelScheduledRecordingOf": "Peruutetaanko ohjelman \"{name}\" ajastettu tallennus?",
     "@cancelScheduledRecordingOf": {
         "description": "Confirmation message for cancelling a scheduled recording",
         "placeholders": {
@@ -2216,23 +2216,23 @@
     "@no": {
         "description": "Negative dialog button label"
     },
-    "yesCancel": "Kyllä, keskeytä",
+    "yesCancel": "Kyllä, Peruuta",
     "@yesCancel": {
         "description": "Confirmation button to cancel a recording"
     },
-    "failedToCancelRecording": "Tallennuksen keskeytys epäonnistui",
+    "failedToCancelRecording": "Tallennuksen peruuttaminen epäonnistui",
     "@failedToCancelRecording": {
         "description": "Error when cancelling a recording fails"
     },
-    "failedToLoadSeriesRecordings": "Sarjan tallenteiden lataaminen epäonnistui",
+    "failedToLoadSeriesRecordings": "Sarjatallennusten lataaminen epäonnistui",
     "@failedToLoadSeriesRecordings": {
         "description": "Error when series recordings fail to load"
     },
-    "noSeriesRecordings": "Ei sarjan tallenteita",
+    "noSeriesRecordings": "Ei sarjatallenteita",
     "@noSeriesRecordings": {
         "description": "Empty state when no series recordings exist"
     },
-    "cancelSeriesRecording": "Peruuta sarjan tallennus",
+    "cancelSeriesRecording": "Peruuta Sarjan Tallennus",
     "@cancelSeriesRecording": {
         "description": "Button label to cancel a series recording"
     },
@@ -12462,7 +12462,7 @@
     "@playbackStreamLost": {
         "description": "Shown in place of an internal sentinel error code when playback gives up trying to recover a stalled or starved stream"
     },
-    "liveReconnecting": "Yhdistetään uudelleen… ({attempt} of {total})",
+    "liveReconnecting": "Yhdistetään uudelleen... ({attempt}/{total})",
     "@liveReconnecting": {
         "description": "Overlay shown while a live channel's bounded recovery is retrying",
         "placeholders": {
@@ -13397,7 +13397,7 @@
     "@seerrDiscoverSliders": {
         "description": "Seerr Lists heading for the sliders an admin set up on Seerr's discover page"
     },
-    "nextSeriesRecording": "Seuraava sarjan tallennus: {dateTime}",
+    "nextSeriesRecording": "Seuraava sarjatallennus: {dateTime}",
     "@nextSeriesRecording": {
         "description": "Next scheduled recording for the current series, shown in the Live TV recording dialog",
         "placeholders": {
@@ -13407,7 +13407,7 @@
             }
         }
     },
-    "noUpcomingSeriesRecording": "Sarjan tallennus on ajoitettu, mutta ohjelmaoppaassa ei näy tulevia jaksoja",
+    "noUpcomingSeriesRecording": "Tallennus on ajastettu, mutta ohjelmaoppaassa ei ole tulevia jaksoja",
     "@noUpcomingSeriesRecording": {
         "description": "A series recording rule exists but no future episode timer is available"
     },
@@ -13825,7 +13825,7 @@
     "@liveTvJumpToLive": {
         "description": "Live TV player button that leaves a rewound or paused stream and returns to what is airing now"
     },
-    "playbackVideoUnsupported": "Tämä laite ei tue tämän videon tiedostomuotoa. Kokeile ulkoista toistinta.",
+    "playbackVideoUnsupported": "Tämä laite ei voi toistaa tämän videon muotoa. Kokeile ulkoista soitinta.",
     "@playbackVideoUnsupported": {
         "description": "Shown when the player can't show an item's video and no transcode is left to try, instead of playing the audio over a black screen"
     },
@@ -15206,7 +15206,7 @@
     "@seriesRecordingAllEpisodes": {
         "description": "Series recording choice that records every showing, repeats included"
     },
-    "seriesRecordingAllEpisodesDescription": "Jokainen esitys, uusinnat mukaan lukien",
+    "seriesRecordingAllEpisodesDescription": "Jokainen esitys, myös uusinnat",
     "@seriesRecordingAllEpisodesDescription": {
         "description": "Explains the All Episodes series recording choice"
     },
@@ -16630,7 +16630,7 @@
     "@noOtherAudioTracks": {
         "description": "Shown when the remote's Audio button is pressed and the channel has one audio track or none"
     },
-    "playerMatchingDisplayRate": "Näytön sovittaminen {fps} fps:ään…",
+    "playerMatchingDisplayRate": "Sovitetaan näyttöä {fps} fps -taajuuteen…",
     "@playerMatchingDisplayRate": {
         "description": "Shown while playback waits for the TV to switch to the video's frame rate, like 23.976 or 59.94",
         "placeholders": {
