@@ -165,7 +165,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   // clears the shared isFocusedNotifier on dispose.
   bool _toolbarHadFocus = false;
   bool _friendsAvailable = FriendsNavSlot.isAvailable();
-  List<AggregatedLibrary> _libraries = [];
+  List<AggregatedLibrary> _libraries = NavigationLayout.lastLibraries();
   Timer? _clockTimer;
   Timer? _librariesReloadDebounce;
   late final ValueNotifier<String> _currentTime;
@@ -375,6 +375,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   }
 
   Future<void> _loadLibraries() async {
+    final owner = NavigationLayout.librariesOwner();
     try {
       final useMultiServer = _prefs.get(
         UserPreferences.enableMultiServerLibraries,
@@ -395,6 +396,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
       if (mounted && !sameLibraries(_libraries, filtered)) {
         setState(() => _libraries = filtered);
       }
+      NavigationLayout.rememberLibraries(
+        owner,
+        mounted ? _libraries : filtered,
+      );
     } catch (_) {}
   }
 

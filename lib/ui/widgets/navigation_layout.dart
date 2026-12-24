@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
+import 'package:server_core/server_core.dart';
 
+import '../../auth/repositories/user_repository.dart';
+import '../../data/models/aggregated_library.dart';
+import '../../data/repositories/multi_server_repository.dart';
+import '../../data/repositories/user_views_repository.dart';
+import '../../data/services/library_scope_service.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../preview/preview_mode.dart';
@@ -49,6 +55,48 @@ class NavigationLayout extends StatefulWidget {
         (_onRoute[route]?._showsNavbar ?? false) &&
         (_onRoute[below]?._showsNavbar ?? false);
   }
+
+  // The navbar's libraries as last loaded, and whose they were.
+  static (Object, List<AggregatedLibrary>)? _lastLibraries;
+
+  /// Whose libraries a navbar loading them now gets: where they come from,
+  /// the server and the user signed in to it.
+  static Object librariesOwner() {
+    final getIt = GetIt.instance;
+    T? find<T extends Object>() => getIt.isRegistered<T>() ? getIt<T>() : null;
+    try {
+      final multiServer = getIt<UserPreferences>().get(
+        UserPreferences.enableMultiServerLibraries,
+      );
+      final client = find<MediaServerClient>();
+      return (
+        multiServer
+            ? find<MultiServerRepository>()
+            : find<UserViewsRepository>(),
+        multiServer ? find<LibraryScopeService>() : null,
+        client?.baseUrl,
+        client?.userId,
+        find<UserRepository>()?.currentUser?.id,
+      );
+    } catch (_) {
+      // Matches nothing, so nothing carries over.
+      return Object();
+    }
+  }
+
+  /// The libraries last loaded for whoever is signed in now, so a new navbar
+  /// has its buttons from the first frame. None after a switch of user or
+  /// server.
+  static List<AggregatedLibrary> lastLibraries() {
+    final last = _lastLibraries;
+    return last != null && last.$1 == librariesOwner() ? last.$2 : const [];
+  }
+
+  /// Keeps [libraries], loaded for [owner], for the next navbar.
+  static void rememberLibraries(
+    Object owner,
+    List<AggregatedLibrary> libraries,
+  ) => _lastLibraries = (owner, libraries);
 
   static bool get allowBottomNavbar =>
       PlatformDetection.useMobileUi &&

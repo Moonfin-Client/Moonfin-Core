@@ -6,12 +6,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
+import 'package:moonfin/data/models/aggregated_library.dart';
+import 'package:moonfin/data/repositories/user_views_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart' hide AppTheme;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/util/tv_ui_scale.dart';
@@ -26,6 +32,64 @@ final _shotKey = GlobalKey();
 
 /// Builds of each page's content, to see a transition leave it alone.
 final _builds = <String, int>{};
+
+const _libraries = [
+  AggregatedLibrary(
+    id: 'movies',
+    name: 'Movies',
+    collectionType: 'movies',
+    serverId: 'server',
+  ),
+  AggregatedLibrary(
+    id: 'shows',
+    name: 'Shows',
+    collectionType: 'tvshows',
+    serverId: 'server',
+  ),
+  AggregatedLibrary(
+    id: 'tv',
+    name: 'Live TV',
+    collectionType: 'livetv',
+    serverId: 'server',
+  ),
+];
+
+/// Answers the first navbar at once and every later one never, as a server
+/// that takes its time would.
+class _SlowViews extends ChangeNotifier implements UserViewsRepository {
+  int calls = 0;
+
+  @override
+  Future<List<AggregatedLibrary>> getUserViews() =>
+      calls++ == 0 ? Future.value(_libraries) : Completer<Never>().future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+User _user(String id) => PrivateUser(
+  id: id,
+  name: id,
+  serverId: 'server',
+  accessToken: 'token',
+  lastUsed: DateTime(2026),
+);
+
+class _User extends Fake implements UserRepository {
+  @override
+  User? currentUser = _user('user-1');
+
+  @override
+  Stream<User?> get currentUserStream => const Stream.empty();
+}
+
+void _useSlowViews() {
+  GetIt.instance
+    ..unregister<UserViewsRepository>()
+    ..registerSingleton<UserViewsRepository>(_SlowViews())
+    ..unregister<UserRepository>()
+    ..registerSingleton<UserRepository>(_User());
+}
 
 class _Page extends StatelessWidget {
   const _Page(this.label, this.color, {this.navbar = true});
@@ -498,6 +562,83 @@ void main() {
           }
         }
       }
+    }
+  });
+
+  group('a new navbar has its libraries from the first frame', () {
+    // What a navbar shows of the libraries: the Live TV button and the
+    // libraries button, or the Libraries tab.
+    int libraryButtons(NavbarPosition position) => switch (position) {
+      NavbarPosition.top =>
+        find.byKey(const ValueKey('toolbar_libraries')).evaluate().length +
+            find.byKey(const ValueKey('toolbar_livetv')).evaluate().length,
+      NavbarPosition.left =>
+        find.byKey(const ValueKey('sidebar-libraries')).evaluate().length +
+            find.byIcon(Icons.live_tv_rounded).evaluate().length,
+      NavbarPosition.bottom =>
+        find
+            .byWidgetPredicate(
+              (w) => w is BottomNavTabCell && w.item.id == 'libraries',
+            )
+            .evaluate()
+            .length,
+    };
+
+    for (final (layout, position) in [
+      (_Layout.desktop, NavbarPosition.top),
+      (_Layout.desktop, NavbarPosition.left),
+      (_Layout.tv, NavbarPosition.top),
+      (_Layout.phone, NavbarPosition.bottom),
+    ]) {
+      testWidgets('${layout.name} ${position.name}', (tester) async {
+        _useSlowViews();
+        await _prefs.set(UserPreferences.showLiveTvButton, true);
+        await _prefs.set(UserPreferences.navbarPosition, position);
+        final router = await _pumpApp(tester, layout);
+        final onHome = libraryButtons(position);
+        expect(onHome, greaterThan(0));
+
+        final rest = await _shoot(tester);
+        unawaited(router.push('/a'));
+        await tester.pump();
+        // The first frame draws the page fully faded out, the second is the
+        // first to show it.
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(libraryButtons(position), onHome * 2);
+        final worst = await _worstDuring(
+          tester,
+          rest,
+          _contentRect(tester, 'home'),
+          () {},
+        );
+        expect(worst.navbar, lessThanOrEqualTo(2));
+      });
+    }
+
+    for (final change in ['user', 'server']) {
+      testWidgets('none of them after a $change switch', (tester) async {
+        _useSlowViews();
+        await _prefs.set(UserPreferences.showLiveTvButton, true);
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        final router = await _pumpApp(tester, _Layout.desktop);
+        final onHome = libraryButtons(NavbarPosition.top);
+        expect(onHome, greaterThan(0));
+
+        if (change == 'user') {
+          (GetIt.instance<UserRepository>() as _User).currentUser = _user(
+            'user-2',
+          );
+        } else {
+          GetIt.instance
+            ..unregister<UserViewsRepository>()
+            ..registerSingleton<UserViewsRepository>(_SlowViews()..calls = 1);
+        }
+        unawaited(router.push('/a'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(libraryButtons(NavbarPosition.top), onHome);
+        await tester.pumpAndSettle();
+      });
     }
   });
 

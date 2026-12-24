@@ -125,7 +125,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   VoidCallback? _previousFocusAvatarCallback;
   final _scrollController = ScrollController();
 
-  List<AggregatedLibrary> _libraries = [];
+  List<AggregatedLibrary> _libraries = NavigationLayout.lastLibraries();
   bool _isExpanded = false;
   bool _showLabels = false;
   bool _librariesExpanded = false;
@@ -343,6 +343,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   Future<void> _loadLibraries() async {
+    final owner = NavigationLayout.librariesOwner();
     try {
       final useMultiServer = _prefs.get(
         UserPreferences.enableMultiServerLibraries,
@@ -363,6 +364,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
       if (mounted && !sameLibraries(_libraries, filtered)) {
         setState(() => _libraries = filtered);
       }
+      NavigationLayout.rememberLibraries(
+        owner,
+        mounted ? _libraries : filtered,
+      );
     } catch (_) {}
   }
 
