@@ -18056,7 +18056,7 @@
             }
         }
     },
-    "guestStar": "Vierasesiintyjä",
+    "guestStar": "Vieraileva tähti",
     "@guestStar": {
         "description": "Role label for a guest star"
     },
