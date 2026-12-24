@@ -11102,7 +11102,7 @@
     "@keyboardShortcutsSectionReader": {
         "description": "Keyboard shortcut section for the ebook and comic reader"
     },
-    "keyboardShortcutsSectionReaderScope": "Kun luen kirjaa tai sarjakuvia",
+    "keyboardShortcutsSectionReaderScope": "Kirjaa tai sarjakuvaa lukiessa",
     "@keyboardShortcutsSectionReaderScope": {
         "description": "Under the reader section title: when those keys apply"
     },
