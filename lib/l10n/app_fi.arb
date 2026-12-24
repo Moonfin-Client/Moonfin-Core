@@ -13769,7 +13769,7 @@
     "@rendererMode": {
         "description": "Label for the TV graphics renderer setting"
     },
-    "rendererModeSubtitle": "Automaattinen käyttää Impelleria laitteilla, joilla grafiikka toimii sujuvasti, ja Skiaa muualla. Valitse Skia, jos animaatiot tai video näyttävät virheellisiltä. Tulee voimaan seuraavalla käynnistyksellä.",
+    "rendererModeSubtitle": "Sovellus käyttää Impelleriä laatikoissa, joiden grafiikka pyörii sillä sulavasti, ja Skiaa kaikkialla muualla. Valitse Skia, jos animaatiot tai videot näyttävät virheellisiltä. Tulee voimaan seuraavalla käynnistyksellä.",
     "@rendererModeSubtitle": {
         "description": "Explanation under the TV graphics renderer setting"
     },
