@@ -86,7 +86,7 @@ void main() {
         l10n.favorites,
       ]);
       expect(links.first.route, Destinations.library('abc', serverId: 's1'));
-      expect(links[1].route, Destinations.libraryGenresOf('abc'));
+      expect(links[1].route, '/library/abc/genres?serverId=s1');
     });
 
     test('music links to its category screens', () {

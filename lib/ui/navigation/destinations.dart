@@ -44,8 +44,8 @@ extension NavigationX on BuildContext {
     final there = Uri.parse(route);
     return here.path == there.path &&
         mapEquals(
-          {...here.queryParameters, 'serverId': _serverOf(here)},
-          {...there.queryParameters, 'serverId': _serverOf(there)},
+          {...here.queryParameters, 'serverId': pageServerId(here)},
+          {...there.queryParameters, 'serverId': pageServerId(there)},
         );
   }
 
@@ -55,7 +55,7 @@ extension NavigationX on BuildContext {
   bool isOnServer(String serverId) {
     if (!NavigationLayout.isKeptByLibrary(this)) return true;
     try {
-      return _serverOf(GoRouterState.of(this).uri) == _serverIdOf(serverId);
+      return pageServerId(GoRouterState.of(this).uri) == _serverIdOf(serverId);
     } catch (_) {
       return true;
     }
@@ -67,7 +67,8 @@ extension NavigationX on BuildContext {
       NavigationLayout.isKeptByLibrary(this) && isOnRoute(route);
 }
 
-String _serverOf(Uri uri) => _serverIdOf(uri.queryParameters['serverId']);
+/// The id of the server the page at [uri] loads from.
+String pageServerId(Uri uri) => _serverIdOf(uri.queryParameters['serverId']);
 
 /// The id of the server a page given [serverId] loads from. Home names a
 /// server by its address, and the navbar by its id or, on Plex, not at all.
@@ -254,8 +255,11 @@ class Destinations {
   }
 
   static String libraryView(String libraryId) => '/library-view/$libraryId';
-  static String libraryGenresOf(String libraryId) =>
-      '/library/$libraryId/genres';
+  static String libraryGenresOf(String libraryId, {String? serverId}) {
+    final base = '/library/$libraryId/genres';
+    if (serverId == null || serverId.isEmpty) return base;
+    return '$base?serverId=${Uri.encodeQueryComponent(serverId)}';
+  }
   static String libraryLettersOf(String libraryId) =>
       '/library/$libraryId/letters';
   static String librarySuggestionsOf(String libraryId) =>
