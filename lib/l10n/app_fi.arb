@@ -144,7 +144,7 @@
     "@serverAddress": {
         "description": "Label for the server URL input field"
     },
-    "serverAddressHint": "https://sinun palvelimen.osoite.com",
+    "serverAddressHint": "https://palvelimesi.esimerkki.com",
     "@serverAddressHint": {
         "description": "Hint text for the server URL input field"
     },
