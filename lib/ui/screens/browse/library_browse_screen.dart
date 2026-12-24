@@ -1084,10 +1084,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   bool get _keepsNavbar => keepsNavbarInLibraries(context);
 
-  /// A TV page that keeps the navbar leaves Home to the bar.
-  bool get _hidesHomeButton => PlatformDetection.isTV && _keepsNavbar;
+  /// A page that keeps the navbar leaves Home to it on TV, and Back to the
+  /// top bar elsewhere.
+  bool get _hidesHomeButton => !headerShowsHome(context);
 
-  /// The header's first control, which is Sort once Home has gone.
+  /// The header's first control, which is Sort once Home or Back has gone.
   FocusNode get _headerStart =>
       _hidesHomeButton ? _sortFocusNode : _homeButtonFocusNode;
 
@@ -2427,8 +2428,8 @@ class _LibraryHeader extends StatelessWidget {
   final ValueChanged<String> onLetterChanged;
   final FocusNode? homeFocusNode;
 
-  /// False on a TV page that keeps the navbar, which has its own Home. Sort
-  /// takes [sortFocusNode] then, as the first control.
+  /// False on a page that keeps the navbar, when that has Home on TV or Back
+  /// in the top bar. Sort takes [sortFocusNode] then, as the first control.
   final bool showHome;
   final FocusNode? sortFocusNode;
   final KeyEventResult Function(FocusNode, KeyEvent)? onTvSearchKey;
@@ -2496,7 +2497,7 @@ class _LibraryHeader extends StatelessWidget {
                   onTap: () => context.go(Destinations.home),
                   onUpKey: _focusSearch,
                 )
-              else if (!PlatformDetection.isTV)
+              else if (!PlatformDetection.isTV && showHome)
                 FocusableToolbarButton(
                   focusNode: homeFocusNode,
                   icon: Icons.arrow_back,

@@ -247,8 +247,8 @@ class _MusicHeader extends StatelessWidget {
   final MusicBrowseViewModel vm;
   final VoidCallback onFilterTap;
 
-  /// Beside the app's navbar the header goes back instead of Home, and on TV
-  /// leaves that to the remote and Home to the bar.
+  /// Beside the app's navbar the header goes back instead of Home, and leaves
+  /// that to the top bar, or on TV to the remote and Home to the bar.
   final bool besideNavbar;
 
   const _MusicHeader({
@@ -306,7 +306,7 @@ class _MusicHeader extends StatelessWidget {
           ],
           Row(
             children: [
-              if (!besideNavbar || !PlatformDetection.isTV)
+              if (headerShowsHome(context))
                 FocusableToolbarButton(
                   icon: besideNavbar ? Icons.arrow_back : Icons.home,
                   size: 52,
@@ -322,8 +322,7 @@ class _MusicHeader extends StatelessWidget {
                       ? context.popOrHome
                       : () => context.go(Destinations.home),
                 ),
-              if (!besideNavbar || !PlatformDetection.isTV)
-                const SizedBox(width: 12),
+              if (headerShowsHome(context)) const SizedBox(width: 12),
               FocusableToolbarButton(
                 icon: Icons.filter_alt,
                 size: 52,

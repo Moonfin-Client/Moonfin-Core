@@ -4356,6 +4356,66 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    for (final layout in [InterfaceLayout.desktop, InterfaceLayout.phone]) {
+      for (final position in [
+        NavbarPosition.top,
+        NavbarPosition.left,
+        if (layout == InterfaceLayout.phone) NavbarPosition.bottom,
+      ]) {
+        testWidgets('a kept video library on ${layout.name} with the navbar '
+            '${position.name} draws one Back, in the top bar or else in the '
+            'page', (tester) async {
+          debugDefaultTargetPlatformOverride = layout == InterfaceLayout.desktop
+              ? TargetPlatform.linux
+              : TargetPlatform.android;
+          PlatformDetection.setInterfaceLayout(layout);
+          usePreviewScreenOf(layout);
+          SetupPreviewData.debugOverride = ValueNotifier(_fakeItems());
+          SetupPreviewData.libraries.value = [library('films', 'movies')];
+          final prefs = GetIt.instance<UserPreferences>();
+          await prefs.set(UserPreferences.navbarPosition, position);
+          await prefs.set(UserPreferences.keepNavbarInLibraries, true);
+          final controller = SettingsPreviewController()
+            ..focus(
+              const SettingsPreviewEntry(
+                title: 'Keep Navigation Bar in Libraries',
+                prefKey: 'pref_keep_navbar_in_libraries',
+              ),
+            );
+          addTearDown(controller.dispose);
+          await tester.pumpWidget(
+            host(
+              controller,
+              SizedBox(
+                width: layout == InterfaceLayout.phone ? 390 : 480,
+                height: layout == InterfaceLayout.phone ? 844 : 640,
+                child: const SettingsLivePreview(),
+              ),
+            ),
+          );
+          await tester.pump(SettingsPreviewController.focusRest);
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+          expect(find.byType(NavigationLayout), findsNothing);
+          expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(LibraryBrowseScreen),
+              matching: find.byIcon(Icons.arrow_back),
+            ),
+            position == NavbarPosition.top ? findsNothing : findsOneWidget,
+          );
+          if (position == NavbarPosition.top) {
+            // One navbar.
+            expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+          debugDefaultTargetPlatformOverride = null;
+        });
+      }
+    }
+
     for (final style in BottomNavbarStyle.values) {
       testWidgets('on a phone a kept library\'s Docked bar clears the '
           '${style.name} bottom navbar the preview draws', (tester) async {

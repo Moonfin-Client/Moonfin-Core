@@ -475,13 +475,14 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                     showBadges: _prefs.get(UserPreferences.showRatingBadges),
                   ),
                 ),
-                // Beside the navbar the header goes back instead, and on TV
-                // it leaves that to the remote and Home to the bar.
+                // Beside the navbar the header goes back instead, and leaves
+                // that to the top bar, or on TV to the remote and Home to
+                // the bar.
                 onHome: keepsNavbar
                     ? context.popOrHome
                     : () => context.go(Destinations.home),
                 homeIcon: keepsNavbar ? Icons.arrow_back : Icons.home,
-                showHome: !keepsNavbar || !PlatformDetection.isTV,
+                showHome: headerShowsHome(context),
                 onSort: () => _showSortDialog(context),
                 onSettings: () => _showSettingsDialog(context),
               ),

@@ -428,9 +428,10 @@ class _AllGenresScreenState extends State<AllGenresScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Beside the navbar the header goes back instead, and on
-                    // TV it leaves that to the remote and Home to the bar.
-                    if (!keepsNavbar || !PlatformDetection.isTV)
+                    // Beside the navbar the header goes back instead, and
+                    // leaves that to the top bar, or on TV to the remote and
+                    // Home to the bar.
+                    if (headerShowsHome(context))
                       FocusableToolbarButton(
                         icon: keepsNavbar ? Icons.arrow_back : Icons.home,
                         size: 42 * desktopScale,
@@ -442,7 +443,7 @@ class _AllGenresScreenState extends State<AllGenresScreen>
                             ? context.popOrHome
                             : () => context.go(Destinations.home),
                       ),
-                    if (!keepsNavbar || !PlatformDetection.isTV)
+                    if (headerShowsHome(context))
                       SizedBox(width: 4 * desktopScale),
                     FocusableToolbarButton(
                       icon: Icons.settings,

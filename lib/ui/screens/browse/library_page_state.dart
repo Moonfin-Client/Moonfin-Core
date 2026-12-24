@@ -46,6 +46,22 @@ Widget libraryNavigation(
 bool keepsNavbarInLibraries(BuildContext context) =>
     previewValue(context, UserPreferences.keepNavbarInLibraries);
 
+/// Whether a page that keeps the navbar has its Back in it, which the top bar
+/// draws off TV. A bar on the left or bottom leaves Back to the page.
+bool keptNavbarHasBack(BuildContext context) =>
+    keepsNavbarInLibraries(context) &&
+    !PlatformDetection.isTV &&
+    NavigationLayout.sanitizeNavbarPosition(
+          previewValue(context, UserPreferences.navbarPosition),
+        ) ==
+        NavbarPosition.top;
+
+/// Whether a library page's header draws its Home or Back. A page that keeps
+/// the navbar leaves Home to it on TV, and Back to the top bar elsewhere.
+bool headerShowsHome(BuildContext context) =>
+    !keepsNavbarInLibraries(context) ||
+    (!PlatformDetection.isTV && !keptNavbarHasBack(context));
+
 /// The room the navbar takes from the top or left of a page that keeps it.
 /// The page's header already clears the status bar, and the bottom navbar
 /// gives its room through [BottomNavInsetScope]. The top bar is pinned on
@@ -141,8 +157,9 @@ Widget keptNavbarLayer(
   child: libraryNavigation(
     context,
     activeRoute: activeRoute,
-    // The page's header has its own Back, and on TV the bar has Home.
-    showBackButton: false,
+    // Back sits in the top bar off TV, and in the page's header beside a
+    // bar on the left or bottom. On TV the bar has Home.
+    showBackButton: keptNavbarHasBack(context),
     // Holds the bar still on TV, as the header doesn't scroll away either,
     // and has it make room for the music bar.
     pinTopToolbar: true,
@@ -182,9 +199,11 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
       ? Focus(focusNode: keptBodyNode, child: body)
       : body;
 
+  /// A phone hands it to the header's first control instead, as with the
+  /// option off, unless the top bar has taken Back from the header.
   bool get landsFocusOnContent =>
       keepsNavbarInLibraries(context) &&
-      !PlatformDetection.useMobileUi &&
+      (!PlatformDetection.useMobileUi || keptNavbarHasBack(context)) &&
       !inSettingsPreview(context);
 
   /// Focuses [target], or else the first control in [keptBodyNode], or else

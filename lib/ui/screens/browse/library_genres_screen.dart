@@ -436,8 +436,8 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen>
                 libraryName: _libraryName,
                 isMusic: _collectionType == 'music',
                 // Moving around in the navbar can leave nothing to pop, and
-                // on TV the bar has Home.
-                showHome: !keepsNavbar,
+                // on TV the bar has Home, or off TV the top bar has Back.
+                showHome: headerShowsHome(context),
                 onBack: () => PlatformDetection.isWeb || keepsNavbar
                     ? context.popOrHome()
                     : context.pop(),
@@ -553,7 +553,8 @@ class _GenresHeader extends StatelessWidget {
   final bool isMusic;
   final VoidCallback onBack;
 
-  /// Whether TV draws Home, which a page that keeps the navbar leaves to it.
+  /// Whether the header draws Home on TV or Back elsewhere, which a page that
+  /// keeps the navbar leaves to it on TV and to the top bar elsewhere.
   final bool showHome;
 
   const _GenresHeader({
@@ -593,7 +594,7 @@ class _GenresHeader extends StatelessWidget {
               onPressed: () => context.go(Destinations.home),
               tooltip: AppLocalizations.of(context).home,
             )
-          else if (!PlatformDetection.isTV)
+          else if (!PlatformDetection.isTV && showHome)
             IconButton(
               icon: Icon(
                 Icons.arrow_back,
@@ -603,8 +604,7 @@ class _GenresHeader extends StatelessWidget {
               onPressed: onBack,
               tooltip: AppLocalizations.of(context).back,
             ),
-          if (showHome || !PlatformDetection.isTV)
-            SizedBox(width: 12 * desktopScale),
+          if (showHome) SizedBox(width: 12 * desktopScale),
           Text(
             isMusic
                 ? AppLocalizations.of(context).genres

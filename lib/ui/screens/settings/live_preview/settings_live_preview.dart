@@ -192,6 +192,8 @@ Widget _libraryScene(String? focusedKey) => Builder(
             ),
           },
         ),
+        // Library pages in the app's navbar have Back in its top bar.
+        backArrow: true,
       );
     }
     if (music != null &&
@@ -210,7 +212,7 @@ Widget _libraryScene(String? focusedKey) => Builder(
       // the others sit in the app's.
       return style == MusicLibraryStyle.classic && !keepsNavbar
           ? _designCanvas(setupPreviewSize(), screen)
-          : settingsNavbarPreviewOver(screen);
+          : settingsNavbarPreviewOver(screen, backArrow: true);
     }
     if (video == null) return const SizedBox.shrink();
     final library = _onCanvas(
@@ -237,6 +239,7 @@ Widget _libraryScene(String? focusedKey) => Builder(
               child: library,
             )
           : library,
+      backArrow: true,
     );
   },
 );

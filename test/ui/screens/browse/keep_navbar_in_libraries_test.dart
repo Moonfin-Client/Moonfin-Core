@@ -586,6 +586,25 @@ Future<void> _selectInNavbar(
   await settleFocus(tester);
 }
 
+/// Exactly one Back on screen off TV, in the top bar when [inBar] and else in
+/// the page's header, and none on TV.
+void _expectOneBack(_Layout layout, {required bool inBar}) {
+  final backs = find.byIcon(Icons.arrow_back).evaluate().toList();
+  expect(backs, hasLength(layout == _Layout.tv ? 0 : 1));
+  for (final back in backs) {
+    expect(_inChrome(back), inBar, reason: inBar ? 'not in the bar' : 'in the bar');
+    if (inBar) {
+      expect(
+        find.ancestor(
+          of: find.byElementPredicate((e) => identical(e, back)),
+          matching: find.byType(TopToolbar),
+        ),
+        findsOneWidget,
+      );
+    }
+  }
+}
+
 /// The page holds the D-pad, out of the navbar.
 void _expectFocusOnPage() {
   final focused = FocusManager.instance.primaryFocus;
@@ -607,6 +626,12 @@ const _mainOverflows = <(String, _Layout), Set<String>>{
   ('library genres', _Layout.phone): {'library_genres_screen.dart right 96'},
 };
 
+/// What those overflows become with the navbar on top off TV, where the
+/// header leaves Back to the bar and its title gets the room.
+const _keptTopOverflows = <(String, _Layout), Set<String>>{
+  ('library genres', _Layout.phone): {'library_genres_screen.dart right 36'},
+};
+
 /// An overflow error as the file of the widget that overflowed, the edge and
 /// how far, or null for any other error.
 String? _overflowOf(FlutterErrorDetails details) {
@@ -620,13 +645,20 @@ String? _overflowOf(FlutterErrorDetails details) {
 }
 
 /// Runs [body] letting through only the overflows [page] shows on [layout]
-/// on main, and returns those it saw. Any other overflow fails the test.
+/// on main, or with [position] those in [_keptTopOverflows], and returns those
+/// it saw. Any other overflow fails the test.
 Future<Set<String>> _allowingMainOverflows(
   String page,
   _Layout layout,
-  Future<void> Function() body,
-) async {
-  final allowed = _mainOverflows[(page, layout)] ?? const <String>{};
+  Future<void> Function() body, {
+  NavbarPosition? position,
+  Set<String> also = const {},
+}) async {
+  final allowed = {
+    ...?_mainOverflows[(page, layout)],
+    if (position == NavbarPosition.top) ...?_keptTopOverflows[(page, layout)],
+    ...also,
+  };
   final seen = <String>{};
   final original = FlutterError.onError;
   FlutterError.onError = (details) {
@@ -850,20 +882,24 @@ void main() {
             final navigation = tester.widget<NavigationLayout>(
               find.byType(NavigationLayout),
             );
-            expect(navigation.showBackButton, isFalse);
+            final barBack =
+                position == NavbarPosition.top && layout != _Layout.tv;
+            expect(navigation.showBackButton, barBack);
             _expectClearOfNavbar(tester, position);
-            // One Back, in the header off TV, and Home only in the bar.
-            expect(
-              find.byIcon(Icons.arrow_back),
-              layout == _Layout.tv ? findsNothing : findsOneWidget,
-            );
+            // One Back off TV, in the top bar or else in the header, and
+            // Home only in the bar.
+            _expectOneBack(layout, inBar: barBack);
             final homeInPage = find.byIcon(Icons.home).evaluate().where(
               (e) => !_inChrome(e),
             );
             expect(homeInPage, isEmpty);
+            // A phone lands on the header's first control, or on the first
+            // card like elsewhere once the top bar has taken Back from it.
             expect(
               _focusLabel,
-              layout == _Layout.phone ? 'library_home_button' : 'grid_item:0',
+              layout != _Layout.phone || barBack
+                  ? 'grid_item:0'
+                  : 'library_home_button',
             );
             expect(tester.takeException(), isNull);
           });
@@ -1317,15 +1353,17 @@ void main() {
         for (final position in _positionsOn(layout)) {
           testWidgets('$name on ${layout.name} keeps the navbar '
               '${position.name} clear of the page', (tester) async {
-            await _allowingMainOverflows(name, layout, () async {
+            await _allowingMainOverflows(name, layout, position: position, () async {
               await _prefs.set(UserPreferences.navbarPosition, position);
               await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
               await _pumpScreen(tester, layout, page());
+              final barBack =
+                  position == NavbarPosition.top && layout != _Layout.tv;
               expect(
                 tester
                     .widget<NavigationLayout>(find.byType(NavigationLayout))
                     .showBackButton,
-                isFalse,
+                barBack,
               );
               final navbar = _navbarRect(tester, position);
               final buttons = [
@@ -1343,12 +1381,10 @@ void main() {
                   reason: '$rect under the navbar at $navbar',
                 );
               }
-              // One Back, in the header off TV, and Home only in the bar.
+              // One Back off TV, in the top bar or else in the header, and
+              // Home only in the bar.
               bool inPage(Element e) => !_inChrome(e);
-              expect(
-                find.byIcon(Icons.arrow_back).evaluate().where(inPage),
-                hasLength(layout == _Layout.tv ? 0 : 1),
-              );
+              _expectOneBack(layout, inBar: barBack);
               expect(find.byIcon(Icons.home).evaluate().where(inPage), isEmpty);
               if (layout == _Layout.tv) {
                 // Focus lands on the page under its header, out of the bar.
@@ -2005,6 +2041,7 @@ void main() {
           await _allowingMainOverflows(
             name == 'favorites as a grid' ? 'favorites' : name,
             _Layout.phone,
+            position: position,
             () async {
               await _pumpScreen(tester, _Layout.phone, page());
               final focused = FocusManager.instance.primaryFocus;
@@ -2059,4 +2096,272 @@ void main() {
     }
   });
 
+
+  group('Back with the option on and the navbar on top', () {
+    // The five pages, the library in each of its styles, by the name the
+    // overflow lists know them by.
+    final pages = <(String, String, Widget Function(), LibraryStyle?, Finder)>[
+      for (final style in LibraryStyle.values)
+        (
+          '${style.name} library',
+          'library',
+          () => const LibraryBrowseScreen(libraryId: 'lib-1'),
+          style,
+          find.byType(MediaCard),
+        ),
+      (
+        'favorites',
+        'favorites',
+        () => const FavoritesScreen(),
+        null,
+        find.byType(MediaCard),
+      ),
+      (
+        'all genres',
+        'all genres',
+        () => const AllGenresScreen(),
+        null,
+        find.byType(GenreGridCard),
+      ),
+      (
+        'library genres',
+        'library genres',
+        () => const LibraryGenresScreen(libraryId: 'lib-1'),
+        null,
+        find.byType(GenreGridCard),
+      ),
+      (
+        'Classic music',
+        'Classic music',
+        () => const MusicBrowseScreen(libraryId: 'lib-1'),
+        null,
+        find.text('Movie 0'),
+      ),
+    ];
+
+    // Favorites' cards overflow by a pixel at the desktop size, which has
+    // nothing to do with the navbar.
+    Set<String> desktopOverflows(String page, _Layout layout) =>
+        page == 'favorites' && layout == _Layout.desktop
+        ? const {'media_card.dart bottom 1.3'}
+        : const {};
+
+    Future<void> pumpPage(
+      WidgetTester tester,
+      _Layout layout,
+      NavbarPosition position,
+      Widget page,
+      LibraryStyle? style,
+    ) async {
+      if (style != null) {
+        await _prefs.set(UserPreferences.libraryStyle, style);
+      }
+      await _prefs.set(
+        UserPreferences.favoritesViewStyle,
+        FavoritesViewStyle.library,
+      );
+      await _prefs.set(UserPreferences.navbarPosition, position);
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+      await _pumpScreen(tester, layout, page);
+    }
+
+    for (final (name, overflows, page, style, card) in pages) {
+      for (final layout in [_Layout.desktop, _Layout.phone]) {
+        for (final position in _positionsOn(layout)) {
+          testWidgets('$name on ${layout.name} with the navbar '
+              '${position.name} has one Back, which leaves the page', (
+            tester,
+          ) async {
+            await _allowingMainOverflows(
+              overflows,
+              layout,
+              position: position,
+              also: desktopOverflows(overflows, layout),
+              () async {
+                final screen = page();
+                await pumpPage(tester, layout, position, screen, style);
+                final inBar = position == NavbarPosition.top;
+                expect(
+                  tester
+                      .widget<NavigationLayout>(find.byType(NavigationLayout))
+                      .showBackButton,
+                  inBar,
+                );
+                _expectOneBack(layout, inBar: inBar);
+                await tester.tap(find.byIcon(Icons.arrow_back));
+                await tester.pumpAndSettle();
+                expect(find.byType(screen.runtimeType), findsNothing);
+              },
+            );
+          });
+        }
+      }
+
+      testWidgets('$name on desktop opens on its first card, below the '
+          'header', (tester) async {
+        await _allowingMainOverflows(
+          overflows,
+          _Layout.desktop,
+          position: NavbarPosition.top,
+          also: desktopOverflows(overflows, _Layout.desktop),
+          () async {
+            await pumpPage(
+              tester,
+              _Layout.desktop,
+              NavbarPosition.top,
+              page(),
+              style,
+            );
+            _expectFocusOnPage();
+            if (style != null) {
+              expect(_focusLabel, 'grid_item:0');
+            }
+            final buttons = [
+              for (final element in find
+                  .byWidgetPredicate(
+                    (w) => w is FocusableToolbarButton || w is IconButton,
+                  )
+                  .evaluate())
+                if (!_inChrome(element))
+                  tester.getRect(
+                    find.byElementPredicate((e) => identical(e, element)),
+                  ),
+            ];
+            expect(
+              FocusManager.instance.primaryFocus!.rect.top,
+              greaterThanOrEqualTo(
+                buttons.isEmpty
+                    ? tester.getRect(card.first).top - 1
+                    : buttons.first.bottom,
+              ),
+            );
+          },
+        );
+      });
+    }
+
+    for (final (name, page) in [
+      ('favorites', () => const FavoritesScreen() as Widget),
+      ('all genres', () => const AllGenresScreen()),
+      ('video library', () => const LibraryBrowseScreen(libraryId: 'lib-1')),
+    ]) {
+      testWidgets('$name on desktop with nothing in it lands on the header\'s '
+          'first control, and Up goes on from there', (tester) async {
+        when(() => _client.itemsApi).thenReturn(_MoviesItemsApi(total: 0));
+        await pumpPage(
+          tester,
+          _Layout.desktop,
+          NavbarPosition.top,
+          page(),
+          null,
+        );
+        _expectFocusOnPage();
+        final focused = FocusManager.instance.primaryFocus!;
+        final first = find
+            .byType(FocusableToolbarButton)
+            .evaluate()
+            .where((e) => !_inChrome(e))
+            .first;
+        expect(
+          focused.rect,
+          tester.getRect(find.byElementPredicate((e) => identical(e, first))),
+        );
+        if (name == 'video library') {
+          // Sort, which hands Up to the search field as Back did. A desktop
+          // field keeps its arrows for the caret.
+          expect(_focusLabel, 'library_sort_button');
+          await _press(tester, LogicalKeyboardKey.arrowUp);
+          expect(
+            tester
+                .widget<LocalSearchField>(find.byType(LocalSearchField))
+                .focusNode
+                .hasFocus,
+            isTrue,
+          );
+          return;
+        }
+        for (var i = 0; i < 6 && !_navbarFocused; i++) {
+          await _press(tester, LogicalKeyboardKey.arrowUp);
+        }
+        expect(TopToolbar.isFocusedNotifier.value, isTrue);
+      });
+    }
+
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name}: Up from the top row on desktop goes on, '
+          'to the header or else the navbar', (tester) async {
+        await _prefs.set(UserPreferences.showAlphabeticalFilters, false);
+        await _pumpLibrary(tester, _Layout.desktop, style: style);
+        expect(_focusLabel, 'grid_item:0');
+        await _press(tester, LogicalKeyboardKey.arrowUp);
+        final focused = FocusManager.instance.primaryFocus;
+        expect(focused, isNot(isA<FocusScopeNode>()));
+        expect(_focusLabel, isNot(startsWith('grid_item')));
+        // Docked has nothing above its grid.
+        expect(_focusInNavbar, style == LibraryStyle.docked);
+      });
+    }
+
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name}: the keys reach every control on desktop', (
+        tester,
+      ) async {
+        Future<void> pump() =>
+            _pumpLibrary(tester, _Layout.desktop, style: style);
+        await pump();
+        final problems = await crawlFocus(
+          tester,
+          screen: find.byType(LibraryBrowseScreen),
+          repump: pump,
+          isTarget: (node) {
+            final element = node.context;
+            return element is Element && !_inChrome(element);
+          },
+        );
+        expect(problems, isEmpty, reason: problems.join('\n'));
+      });
+    }
+
+    testWidgets('Back on desktop leaves from the page and from the navbar', (
+      tester,
+    ) async {
+      final screen = find.byType(LibraryBrowseScreen);
+      await _pumpLibrary(tester, _Layout.desktop);
+      await expectBackPops(
+        tester,
+        screen,
+        from: FocusManager.instance.primaryFocus,
+      );
+      await _pumpLibrary(tester, _Layout.desktop);
+      NavigationLayout.focusNavbar();
+      await settleFocus(tester);
+      expect(_navbarFocused, isTrue);
+      await expectBackPops(tester, screen);
+    });
+
+    for (final layout in [_Layout.desktop, _Layout.phone]) {
+      testWidgets('moving the navbar on ${layout.name} moves Back with it at '
+          'once', (tester) async {
+        await _pumpLibrary(tester, layout);
+        _expectOneBack(layout, inBar: true);
+        for (final position in [..._positionsOn(layout), NavbarPosition.top]) {
+          await _prefs.set(UserPreferences.navbarPosition, position);
+          await tester.pump();
+          final inBar = position == NavbarPosition.top;
+          expect(
+            tester
+                .widget<NavigationLayout>(find.byType(NavigationLayout))
+                .showBackButton,
+            inBar,
+            reason: position.name,
+          );
+          _expectOneBack(layout, inBar: inBar);
+          await settleFocus(tester);
+          _expectOneBack(layout, inBar: inBar);
+          _expectClearOfNavbar(tester, position);
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }

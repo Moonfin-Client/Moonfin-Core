@@ -68,7 +68,8 @@ class LibraryHeaderModel {
   /// Home on TV and Back everywhere else, and where the screen's focus starts.
   final FocusNode homeFocusNode;
 
-  /// False on a TV page that keeps the navbar, which has its own Home.
+  /// False on a page that keeps the navbar, when that has Home on TV or Back
+  /// in the top bar.
   final bool showHome;
   final FocusNode sortFocusNode;
   final FocusNode searchFocusNode;
@@ -291,8 +292,10 @@ class CompactLibraryHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              _homeButton(m, 40, 24),
-              const SizedBox(width: 8),
+              if (m.showHome) ...[
+                _homeButton(m, 40, 24),
+                const SizedBox(width: 8),
+              ],
               Expanded(child: _LibraryTitle(m, fontSize: 24)),
               if (showControls && m.onShuffle != null)
                 FocusableToolbarButton(
