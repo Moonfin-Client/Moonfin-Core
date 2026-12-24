@@ -3629,7 +3629,11 @@ void main() {
       await tester.pumpAndSettle();
 
       Future<void> pick() async {
-        await tester.ensureVisible(find.text(l10n.subtitleFont));
+        await tester.scrollUntilVisible(
+          find.text(l10n.subtitleFont),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.subtitleFont));
         await tester.pumpAndSettle();
