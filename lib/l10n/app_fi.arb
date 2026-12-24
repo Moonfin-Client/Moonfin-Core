@@ -240,7 +240,7 @@
     "@invalidServerExchangeResponse": {
         "description": "Error when server exchange returns invalid data"
     },
-    "unableToConnectTo": "Kohteeseen {target} ei voitu muodostaa yhteyttä",
+    "unableToConnectTo": "Yhteyden muodostaminen kohteeseen {target} epäonnistui",
     "@unableToConnectTo": {
         "description": "Error when connection to a specific server or address fails",
         "placeholders": {
