@@ -1191,6 +1191,39 @@ void main() {
         expect(worst.navbar, lessThanOrEqualTo(2), reason: 'pop');
       });
 
+      // go() takes each page away once the next is in, the page whose
+      // scroll the next one took among them.
+      _testWidgets('scrolled sideways on a phone, through one go() after '
+          'another', (tester) async {
+        _useSlowViews();
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+        await _prefs.set(UserPreferences.showLiveTvButton, true);
+        final router = await _pumpApp(tester, _Layout.phone);
+        final content = _contentRect(tester, 'home');
+        final row = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(TopToolbar),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        row.position.jumpTo(40);
+        await tester.pump();
+
+        for (final to in ['/s', '/', '/s']) {
+          final rest = await _shoot(tester);
+          final worst = await _worstDuring(
+            tester,
+            rest,
+            content,
+            () => router.go(to),
+          );
+          expect(worst.navbar, lessThanOrEqualTo(2), reason: 'to $to');
+        }
+      });
+
       _testWidgets('focused on a TV', (tester) async {
         await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
         final router = await _pumpApp(tester, _Layout.tv);

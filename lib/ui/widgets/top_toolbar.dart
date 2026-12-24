@@ -191,6 +191,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   @override
   void initState() {
     super.initState();
+    // Holds the buttons' place for the next navbar after the page this one
+    // took it from is gone, as a go() takes that page away.
+    final shared = _sharedScroll;
+    if (shared != null) _sharedScroll = (offset: shared.offset, owner: this);
     _currentTime = ValueNotifier<String>('');
     // Guarded so a stale registration from a torn-down toolbar is a safe
     // no-op instead of focusing a disposed node.
@@ -241,6 +245,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
       _centerScroll.jumpTo(
         shared.offset.clamp(0.0, _centerScroll.position.maxScrollExtent),
       );
+      _sharedScroll = (offset: _centerScroll.offset, owner: this);
     }
     // Our route is current again. An out of order route teardown can leave
     // the focus bridge pointing at a torn-down chrome instance, so re-assert
