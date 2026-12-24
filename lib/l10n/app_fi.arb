@@ -1547,7 +1547,7 @@
             }
         }
     },
-    "remoteSubtitleGenericError": "Ei voitu {action} etätekstityksiä.",
+    "remoteSubtitleGenericError": "Palvelimen tekstitysten {action} epäonnistui.",
     "@remoteSubtitleGenericError": {
         "description": "Generic error message for subtitle operation",
         "placeholders": {
@@ -1556,7 +1556,7 @@
             }
         }
     },
-    "deleteSeriesFiles": "kaikki ladatut jaksot sarjasta \"{name}\"",
+    "deleteSeriesFiles": "kaikki ladatut jaksot nimelle \"{name}\"",
     "@deleteSeriesFiles": {
         "description": "Type label for series file deletion",
         "placeholders": {
