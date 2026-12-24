@@ -213,12 +213,9 @@ abstract class MpvLetterboxHost {
 }
 
 abstract class MpvFrameSampleHost {
-  /// Software screenshots include the coded bars even under video-crop.
-  Future<MpvFrameSample?> sampleFrame(
-    int width,
-    int height, {
-    bool subtitles = false,
-  });
+  /// Only called while no `video-crop` is on screen, so the shot is the
+  /// coded frame.
+  Future<MpvFrameSample?> sampleFrame(int width, int height);
 }
 
 /// How a one-shot scan ended.
@@ -278,12 +275,6 @@ class MpvLetterboxCropper extends LetterboxCropper {
   int? _reportGeneration;
   bool _applied = false;
   MpvCropGeometry? _geometry;
-  (int, int)? _pgsSource;
-  double? _pgsScale;
-  bool _changedOverride = false;
-  bool get scalingPgs => _pgsScale != null;
-  String? _lastCue;
-  int _subtitleGeneration = 0;
   String? _doneUrl;
   String? _loopUrl;
   bool _inFlight = false;
@@ -448,7 +439,6 @@ class MpvLetterboxCropper extends LetterboxCropper {
   @override
   Future<void> reset() async {
     if (!_host.hasNativePlayer) return;
-    _subtitleGeneration++;
     await _serialized(() async {
       await _removeDetectFilter();
       if (_applied || _hwdecBackup != null) {
@@ -462,7 +452,6 @@ class MpvLetterboxCropper extends LetterboxCropper {
   /// Stale in-flight detect without touching filters during player teardown.
   void cancel() {
     _generation++;
-    _subtitleGeneration++;
     _inFlight = false;
     _setGeometry(null);
   }
@@ -1072,9 +1061,6 @@ class MpvLetterboxCropper extends LetterboxCropper {
     }
     _setGeometry(MpvCropGeometry(rect));
     _setApplied(true);
-    _pgsSource = source;
-    _lastCue = null;
-    await _syncPgsBlend(++_subtitleGeneration);
     return true;
   }
 
@@ -1087,135 +1073,6 @@ class MpvLetterboxCropper extends LetterboxCropper {
     await _host.command(['set', 'video-crop', '']);
     await _host.command(['set', 'file-local-options/video-crop', '']);
     _setGeometry(null);
-    _pgsSource = null;
-    _lastCue = null;
-    await _syncPgsBlend(++_subtitleGeneration);
-  }
-
-  /// mpv fits PGS's whole canvas into the cropped image, moving top and
-  /// bottom captions inward. Blending uses the original video coordinates.
-  /// Check each new cue first: a bitmap in a removed bar would be cut off.
-  Future<void> onSubtitleChanged({String? cue, String? scale}) {
-    // Ignore notifications from our own scale writes and restores.
-    if (scale != null && _matchesScale(scale, _pgsScale ?? 1)) {
-      return Future.value();
-    }
-    if (!_enabled || _pgsSource == null || _host.isDisposed) {
-      return Future.value();
-    }
-    if (cue != null && cue == _lastCue) return Future.value();
-    _lastCue = cue;
-    final generation = ++_subtitleGeneration;
-    return _serialized(() => _syncPgsBlend(generation));
-  }
-
-  Future<bool> _canBlendPgs() async {
-    final source = _pgsSource;
-    final crop = _geometry?.rect;
-    final host = _host;
-    if (host is! MpvFrameSampleHost ||
-        source == null ||
-        crop == null ||
-        crop.h >= source.$2 ||
-        crop.w != source.$1) {
-      return false;
-    }
-    final codec = await _host.getProperty('current-tracks/sub/codec');
-    if (!MediaStreamResolver.isPgsCodec(codec)) return false;
-    // Blending affects both tracks. Preserve dual subtitles, custom
-    // positioning, and any scaling the viewer already chose.
-    if (!scalingPgs && await _host.getProperty('blend-subtitles') != 'no') {
-      return false;
-    }
-    if (await _host.getProperty('secondary-sid') != 'no' ||
-        double.tryParse(await _host.getProperty('sub-pos') ?? '') != 100 ||
-        !_matchesScale(await _host.getProperty('sub-scale'), _pgsScale ?? 1) ||
-        await _host.getProperty('stretch-image-subs-to-screen') == 'yes' ||
-        await _host.getProperty('image-subs-video-resolution') == 'yes' ||
-        await _host.getProperty('sub-start') == null) {
-      return false;
-    }
-    try {
-      final sample = await (host as MpvFrameSampleHost).sampleFrame(
-        source.$1,
-        source.$2,
-        subtitles: true,
-      );
-      final lit = sample?.rect;
-      // Round the sampled edges outwards by up to two pixels.
-      return lit != null &&
-          lit.y >= crop.y - 2 &&
-          lit.y + lit.h <= crop.y + crop.h + 2;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  // mpv reports floats rounded to six decimal places.
-  static bool _matchesScale(String? value, double expected) =>
-      ((double.tryParse(value ?? '') ?? double.nan) - expected).abs() < 1e-6;
-
-  Future<void> _restorePgsOptions() async {
-    final applied = _pgsScale;
-    if (applied == null) return;
-    _pgsScale = null;
-    // Only undo values we set. A live change belongs to the viewer.
-    if (await _host.getProperty('blend-subtitles') == 'yes') {
-      await _host.setProperty('file-local-options/blend-subtitles', 'no');
-    }
-    if (_matchesScale(await _host.getProperty('sub-scale'), applied)) {
-      await _host.setProperty('file-local-options/sub-scale', '1');
-    }
-    if (_changedOverride &&
-        await _host.getProperty('sub-ass-override') == 'scale') {
-      await _host.setProperty('file-local-options/sub-ass-override', 'no');
-    }
-    _changedOverride = false;
-  }
-
-  Future<void> _syncPgsBlend(int generation) async {
-    bool stale() => _host.isDisposed || generation != _subtitleGeneration;
-    if (stale() || (_pgsSource == null && !scalingPgs)) return;
-    final useBlend = await _canBlendPgs();
-    if (stale()) return;
-    if (!useBlend) return _restorePgsOptions();
-
-    // Blending maps the entire PGS canvas to the original frame. Cancel
-    // the resulting enlargement around each bitmap's own centre.
-    final scale = _geometry!.rect.h / _pgsSource!.$2;
-    final blend = await _host.getProperty('blend-subtitles');
-    final current = await _host.getProperty('sub-scale');
-    final mode = await _host.getProperty('sub-ass-override');
-    if (stale()) return;
-    if (blend != (scalingPgs ? 'yes' : 'no') ||
-        !_matchesScale(current, _pgsScale ?? 1) ||
-        mode == null ||
-        (scalingPgs && mode == 'no')) {
-      _pgsSource = null;
-      return _restorePgsOptions();
-    }
-    if (_pgsScale == scale) return;
-    final starting = !scalingPgs;
-    _pgsScale = scale;
-    // With override off, mpv ignores scaling even for bitmap tracks.
-    // Leave an already active override mode alone.
-    if (mode == 'no') {
-      _changedOverride = true;
-      await _host.setProperty('file-local-options/sub-ass-override', 'scale');
-    }
-    await _host.setProperty('file-local-options/sub-scale', '$scale');
-    if (!_matchesScale(await _host.getProperty('sub-scale'), scale) ||
-        (_changedOverride &&
-            await _host.getProperty('sub-ass-override') != 'scale') ||
-        stale()) {
-      return _restorePgsOptions();
-    }
-    if (starting) {
-      await _host.setProperty('file-local-options/blend-subtitles', 'yes');
-      if (await _host.getProperty('blend-subtitles') != 'yes') {
-        await _restorePgsOptions();
-      }
-    }
   }
 
   void _setGeometry(MpvCropGeometry? geometry) {

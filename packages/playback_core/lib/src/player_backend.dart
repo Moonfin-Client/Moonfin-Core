@@ -76,6 +76,11 @@ abstract interface class SubtitleLoadingBackend {
   Stream<bool> get subtitleLoadingStream;
 }
 
+/// Opt in to receiving on-demand SUP URLs for embedded PGS tracks.
+abstract interface class EmbeddedPgsCropBackend {
+  bool get supportsEmbeddedPgsCrop;
+}
+
 /// Reports which secondary subtitle controls a backend supports.
 abstract interface class SecondarySubtitleBackend {
   bool get supportsSecondarySubtitleDelay;

@@ -3998,6 +3998,18 @@ class PlaybackManager implements AudioOwnable {
             ? _subtitleLanguageForStream(_secondarySubtitleStreamIndex!)
             : null,
       );
+      if (_backend case EmbeddedPgsCropBackend(supportsEmbeddedPgsCrop: true)
+          when resolution.embeddedPgsUrls.isNotEmpty &&
+              resolution.playMethod == StreamPlayMethod.directPlay &&
+              resolution.liveStreamId == null &&
+              !resolution.isLocalMedia &&
+              resolution.timelineOffset == Duration.zero) {
+        backendMediaPayload['embeddedPgsUrls'] = <int, String>{
+          for (final entry in resolution.embeddedPgsUrls.entries)
+            if (_mpvTrackIdForStream(entry.key, 'Subtitle') case final int ordinal)
+              ordinal: entry.value,
+        };
+      }
       await _arbiter?.acquire(AudioProducer.mainPlayback);
       if (sessionToken != _playbackSessionToken) {
         _cleanupPreemptedSession(item, resolution, startPosition);

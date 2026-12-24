@@ -19,7 +19,9 @@ const _transcodedDownloadStreams = <Map<String, dynamic>>[
 ];
 
 class _CapturingBackend extends Fake
-    implements PlayerBackend, SecondarySubtitleBackend {
+    implements PlayerBackend, SecondarySubtitleBackend, EmbeddedPgsCropBackend {
+  @override
+  bool supportsEmbeddedPgsCrop = true;
   Map<String, dynamic>? payload;
   String? selectedSecondaryLanguage;
 
@@ -125,10 +127,12 @@ class _StubResolver extends MediaStreamResolver {
   _StubResolver({
     required this.mediaStreams,
     required this.externalSubtitles,
+    this.pgsUrls = const {},
     this.playMethod = StreamPlayMethod.directPlay,
   });
 
   final StreamPlayMethod playMethod;
+  final Map<int, String> pgsUrls;
 
   final List<Map<String, dynamic>> mediaStreams;
   final List<ExternalSubtitle> externalSubtitles;
@@ -153,25 +157,29 @@ class _StubResolver extends MediaStreamResolver {
     playMethod: playMethod,
     mediaStreams: mediaStreams,
     externalSubtitles: externalSubtitles,
-    isLocalMedia: true,
+    isLocalMedia: pgsUrls.isEmpty,
+    embeddedPgsUrls: pgsUrls,
   );
 }
 
 Future<Map<String, dynamic>> _payloadFor({
   required List<Map<String, dynamic>> mediaStreams,
   required List<ExternalSubtitle> externalSubtitles,
+  Map<int, String> pgsUrls = const {},
+  bool supportsPgs = true,
   int? subtitleStreamIndex,
   int? secondarySubtitleStreamIndex,
   Future<void> Function(PlaybackManager, _CapturingBackend)? onStarted,
   StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
 }) async {
-  final backend = _CapturingBackend();
+  final backend = _CapturingBackend()..supportsEmbeddedPgsCrop = supportsPgs;
   final manager = PlaybackManager()
     ..secondarySubtitleTrackSelector = ((_, _) => secondarySubtitleStreamIndex)
     ..setBackend(backend)
     ..setResolver(
       _StubResolver(
         mediaStreams: mediaStreams,
+        pgsUrls: pgsUrls,
         externalSubtitles: externalSubtitles,
         playMethod: playMethod,
       ),
@@ -189,6 +197,31 @@ List<Map<String, dynamic>> _declared(Map<String, dynamic> payload) =>
         .cast<Map<String, dynamic>>();
 
 void main() {
+  test('only opted-in direct play receives PGS by embedded ordinal', () async {
+    const url = 'https://server/sub.sup';
+    for (final method in StreamPlayMethod.values) {
+      for (final enabled in [true, false]) {
+        final payload = await _payloadFor(
+          mediaStreams: const [
+            {'Type': 'Video', 'Index': 0},
+            {'Type': 'Subtitle', 'Index': 2, 'Codec': 'srt', 'IsExternal': true},
+            {'Type': 'Subtitle', 'Index': 5, 'Codec': 'subrip'},
+            {'Type': 'Subtitle', 'Index': 42, 'Codec': 'pgssub'},
+          ],
+          externalSubtitles: const [],
+          subtitleStreamIndex: 42,
+          pgsUrls: const {42: url},
+          supportsPgs: enabled,
+          playMethod: method,
+        );
+        final expected = enabled && method == StreamPlayMethod.directPlay;
+        expect(payload['embeddedPgsUrls'], expected ? {2: url} : null);
+        expect(_declared(payload), isEmpty);
+      }
+    }
+  });
+
+
   for (final remux in [false, true]) {
     test('secondary startup uses ${remux ? "server file" : "embedded ordinal"} and retains language', () async {
       const url = 'https://server/sub.srt';

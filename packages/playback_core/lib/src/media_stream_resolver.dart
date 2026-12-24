@@ -387,6 +387,30 @@ abstract class MediaStreamResolver {
       stream['IsExternal'] != true &&
       isPgsCodec(stream['Codec'] as String?);
 
+  static Map<int, String> embeddedPgsUrls(
+    List<Map<String, dynamic>> streams,
+    String baseUrl, {
+    required String itemId,
+    required String mediaSourceId,
+    required String Function(String) authenticate,
+    bool emby = false,
+  }) {
+    if (itemId.isEmpty || mediaSourceId.isEmpty) return const {};
+    final base = Uri.parse(baseUrl);
+    final urls = <int, String>{};
+    for (final stream in streams) {
+      final index = stream['Index'];
+      if (index is! int || index < 0 || !isEmbeddedPgsSubtitle(stream)) continue;
+      final url = base.replace(pathSegments: [
+        ...base.pathSegments.where((s) => s.isNotEmpty),
+        'Videos', itemId, mediaSourceId, 'Subtitles', '$index', '0',
+        emby ? 'Stream.sup' : 'Stream.pgssub',
+      ]);
+      urls[index] = authenticate(url.toString());
+    }
+    return urls;
+  }
+
   static List<ExternalSubtitle> extractExternalSubtitles(
     List<Map<String, dynamic>> mediaStreams,
     String baseUrl,

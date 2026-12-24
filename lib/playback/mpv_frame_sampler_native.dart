@@ -12,12 +12,7 @@ import 'mpv_frame_sample.dart';
 class MpvFrameSampler {
   bool _busy = false;
 
-  Future<MpvFrameSample?> capture(
-    int handle,
-    int width,
-    int height, {
-    bool subtitles = false,
-  }) async {
+  Future<MpvFrameSample?> capture(int handle, int width, int height) async {
     if (_busy || handle == 0 || width <= 0 || height <= 0) return null;
     _busy = true;
     final path = NativeLibrary.path;
@@ -32,9 +27,7 @@ class MpvFrameSampler {
     try {
       if (client == nullptr) return null;
       final address = client.address;
-      return await Isolate.run(
-        () => _capture(path, address, width, height, subtitles),
-      );
+      return await Isolate.run(() => _capture(path, address, width, height));
     } finally {
       // The worker has completed before this client reference is released.
       if (client != nullptr) api.mpv_destroy(client);
@@ -43,13 +36,7 @@ class MpvFrameSampler {
   }
 }
 
-MpvFrameSample? _capture(
-  String path,
-  int address,
-  int width,
-  int height,
-  bool subtitles,
-) {
+MpvFrameSample? _capture(String path, int address, int width, int height) {
   final watch = Stopwatch()..start();
   final api = mpv.MPV(DynamicLibrary.open(path));
   final client = Pointer<mpv.mpv_handle>.fromAddress(address);
@@ -63,7 +50,7 @@ MpvFrameSample? _capture(
   final result = calloc<mpv.mpv_node>();
   final args = [
     'screenshot-raw',
-    subtitles ? 'subtitles' : 'video',
+    'video',
     'bgr0',
   ].map((value) => value.toNativeUtf8()).toList();
   final argv = calloc<Pointer<Char>>(args.length + 1);

@@ -46,6 +46,10 @@ class StreamResolutionResult {
   /// Embedded SRT and WebVTT tracks the server can serve as files, offered
   /// only as a secondary subtitle.
   final List<ExternalSubtitle> embeddedTextSubtitles;
+
+  /// On-demand SUP endpoints keyed by server stream index. These tracks
+  /// remain embedded for track selection and are never added at startup.
+  final Map<int, String> embeddedPgsUrls;
   final List<Map<String, dynamic>> mediaStreams;
   final int? selectedAudioStreamIndex;
   final int? selectedSubtitleStreamIndex;
@@ -110,6 +114,7 @@ class StreamResolutionResult {
     this.normalizationGainDb,
     this.externalSubtitles = const [],
     this.embeddedTextSubtitles = const [],
+    this.embeddedPgsUrls = const {},
     this.mediaStreams = const [],
     this.selectedAudioStreamIndex,
     this.selectedSubtitleStreamIndex,
