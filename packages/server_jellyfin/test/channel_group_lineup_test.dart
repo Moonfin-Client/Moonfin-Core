@@ -10,7 +10,7 @@ Dio fixture(int status, {Object? body}) => Dio()
   ..interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
     expect(request.path, '/Moonfin/LiveTv/ChannelGroups');
     expect(request.followRedirects, isFalse);
-    expect(request.receiveTimeout, const Duration(seconds: 6));
+    expect(request.receiveTimeout, const Duration(seconds: 10));
     expect(request.extra[sameOriginRedirectsOnly], isTrue);
     final response = Response(requestOptions: request, data: body, statusCode: status);
     if (status == 200) {

@@ -46,7 +46,7 @@ class JellyfinLiveTvApi implements LiveTvApi, ChannelGroupApi {
         options: Options(
           // Dio adds the connect and receive timeouts together on web.
           connectTimeout: web ? Duration.zero : null,
-          receiveTimeout: const Duration(seconds: 6),
+          receiveTimeout: const Duration(seconds: 10),
           followRedirects: false,
           extra: {if (!web) sameOriginRedirectsOnly: true},
         ),
