@@ -7363,7 +7363,7 @@
     "@glassQuality": {
         "description": "Label for the glass rendering quality setting"
     },
-    "glassQualitySubtitle": "Valitsee automaattisesti tälle laitteelle parhaan lasitehosteen. Täysi pakottaa aidon sumennuksen; Vaimennettu käyttää kevyttä lasitehostetta, joka säästää näytönohjaimen tehoa.",
+    "glassQualitySubtitle": "Valitsee tälle laitteelle parhaan lasitehosteen. Täysi pakottaa aidon sumennuksen; Vähennetty käyttää kevyttä lasia, joka säästää grafiikkasuorittimen tehoa.",
     "@glassQualitySubtitle": {
         "description": "Explanation under the glass quality setting"
     },
