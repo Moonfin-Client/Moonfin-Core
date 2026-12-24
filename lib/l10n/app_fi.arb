@@ -18047,7 +18047,7 @@
     "@episodeWriter": {
         "description": "Role label for an episode writer"
     },
-    "episodeWriterWithRole": "{role} (jakson kirjoittaja)",
+    "episodeWriterWithRole": "{role} (Jakson Kirjoittaja)",
     "@episodeWriterWithRole": {
         "description": "Role label formatting an episode writer with an existing role description",
         "placeholders": {
@@ -18056,7 +18056,7 @@
             }
         }
     },
-    "guestStar": "Vieraileva tähti",
+    "guestStar": "Vieraileva Tähti",
     "@guestStar": {
         "description": "Role label for a guest star"
     },
