@@ -1526,7 +1526,12 @@ class PrismaticBackend
   }
 
   @override
-  Future<bool> resumeLiveEdge() async => false;
+  Future<bool> resumeLiveEdge() async {
+    final edge = liveSeekWindow?.edge;
+    if (_ended || edge == null) return false;
+    await seekTo(edge);
+    return true;
+  }
 
   @override
   Future<bool> updateStreamCredentials(StreamCredentials credentials) async {

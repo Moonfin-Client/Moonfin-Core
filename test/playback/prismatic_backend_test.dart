@@ -635,6 +635,20 @@ void main() {
     expect(window.edge, const Duration(seconds: 90));
   });
 
+  test('a stalled live playlist picks up at its live edge', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'http://host/live.m3u8', 'isLive': true});
+    expect(await backend.resumeLiveEdge(), isFalse);
+    api.liveAtUs = 90000000;
+    expect(await backend.resumeLiveEdge(), isTrue);
+    expect(api.seeks, [90000000]);
+
+    api.queue(EngineEventKind.failed);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(await backend.resumeLiveEdge(), isFalse);
+  });
+
   test("a tuner's stream opens as one that never ends", () async {
     final backend = await makeBackend(controller);
     addTearDown(backend.dispose);
