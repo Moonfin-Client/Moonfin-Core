@@ -1631,7 +1631,7 @@
             }
         }
     },
-    "deviceVolume": "Laitteen äänenvoimakkuus",
+    "deviceVolume": "Laitteen Äänenvoimakkuus",
     "@deviceVolume": {
         "description": "Label for device volume control in cast dialog"
     },
