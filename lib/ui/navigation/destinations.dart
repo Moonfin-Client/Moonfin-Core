@@ -70,6 +70,22 @@ extension NavigationX on BuildContext {
 /// The id of the server the page at [uri] loads from.
 String pageServerId(Uri uri) => _serverIdOf(uri.queryParameters['serverId']);
 
+/// [route] with the query of the library page at [here] when it opens a page
+/// under that library on the same server, such as its Genres. The web then
+/// keeps that library page, filter included, under it and after Back.
+String withLibraryQuery(String route, Uri here) {
+  final there = Uri.parse(route);
+  final segments = here.pathSegments;
+  if (segments.length < 2 || segments.first != 'library') return route;
+  if (!there.path.startsWith('/library/${segments[1]}/') ||
+      pageServerId(there) != pageServerId(here)) {
+    return route;
+  }
+  final query = {...here.queryParameters, ...there.queryParameters};
+  if (mapEquals(query, there.queryParameters)) return route;
+  return there.replace(queryParameters: query).toString();
+}
+
 /// The id of the server a page given [serverId] loads from. Home names a
 /// server by its address, and the navbar by its id or, on Plex, not at all.
 String _serverIdOf(String? serverId) {

@@ -519,6 +519,10 @@ String _atlasLink(
   ).firstWhere((link) => link.label == label(l10n)).route;
 }
 
+/// [route] as the Atlas panel opens it from the page [router] is on.
+String _fromPanel(GoRouter router, String route) =>
+    withLibraryQuery(route, router.routerDelegate.currentConfiguration.uri);
+
 GoRoute _appRoute(String path) => appRouter.configuration.routes
     .whereType<GoRoute>()
     .firstWhere((route) => route.path == path);
@@ -1916,6 +1920,61 @@ void main() {
       }
     }
 
+    // The panel's Genres link takes the filter of the library page it opens
+    // from, so go() keeps that page under Genres.
+    for (final from in [
+      _atlasLink(_moviesLib, (l10n) => l10n.favorites),
+      Destinations.library('lib-1', favorites: true),
+    ]) {
+      for (final back in ['in the app', 'in the browser']) {
+        testWidgets('from $from keeps the filtered library page as it was, '
+            'back $back', (tester) async {
+          final router = await _pumpApp(tester, _Layout.desktop, from);
+          router.go(from);
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+          final library = find.byType(LibraryBrowseScreen, skipOffstage: false);
+          final state = tester.state(library);
+          tester
+              .widget<LocalSearchField>(find.byType(LocalSearchField))
+              .controller
+              .text = '3';
+          await tester.pump(const Duration(seconds: 1));
+
+          router.go(
+            _fromPanel(router, _atlasLink(_moviesLib, (l10n) => l10n.genres)),
+          );
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+          expect(find.byType(LibraryGenresScreen), findsOneWidget);
+          expect(tester.state(library), same(state), reason: 'under Genres');
+
+          if (back == 'in the app') {
+            router.pop();
+          } else {
+            router.go(from);
+          }
+          await tester.pump(const Duration(seconds: 2));
+          await settleFocus(tester);
+          expect(find.byType(LibraryGenresScreen), findsNothing);
+          expect(tester.state(library), same(state), reason: 'back');
+          expect(
+            tester
+                .widget<LocalSearchField>(find.byType(LocalSearchField))
+                .controller
+                .text,
+            '3',
+          );
+          expect(find.textContaining('Favorite 3'), findsWidgets);
+          expect(
+            router.routerDelegate.currentConfiguration.uri
+                .queryParameters['favorites'],
+            '1',
+          );
+        });
+      }
+    }
+
     testWidgets('back from Genres, a title opened over the library and a '
         'rebuild leave it as it was', (tester) async {
       final from = Destinations.library('lib-1', favorites: true);
@@ -2079,6 +2138,177 @@ void main() {
         expect(find.textContaining(gone), findsNothing);
       });
     }
+  });
+
+  group('the browser following the panel from a filtered library', () {
+    // Each step goes as the panel opens it, and Back pops in the app or goes
+    // to the URL before in the browser.
+    final favorites = _atlasLink(_moviesLib, (l10n) => l10n.favorites);
+    final genres = _atlasLink(_moviesLib, (l10n) => l10n.genres);
+    final browseAll = _atlasLink(_moviesLib, (l10n) => l10n.browseAll);
+    const back = 'back';
+    // What shows at the end, (shown, gone, filtered), Back in the app and in
+    // the browser, which goes to the URL before.
+    const favoritesShown = ('Favorite 0', 'Movie 0', true);
+    for (final (name, steps, inApp, inBrowser) in [
+      ('Favorites, Genres, Back', [favorites, genres, back], favoritesShown,
+          favoritesShown),
+      (
+        'Favorites without a server, Genres, Back',
+        [Destinations.library('lib-1', favorites: true), genres, back],
+        favoritesShown,
+        favoritesShown,
+      ),
+      ('Favorites, Genres, Genres, Back', [favorites, genres, genres, back],
+          favoritesShown, favoritesShown),
+      ('Favorites, Genres, Browse All', [favorites, genres, browseAll],
+          ('Movie 0', 'Favorite 0', false), null),
+      ('Favorites, Genres, Favorites', [favorites, genres, favorites],
+          favoritesShown, null),
+      (
+        'Favorites, another library, its Genres, Back',
+        [
+          favorites,
+          _atlasLink(_showsLib, (l10n) => l10n.browseAll),
+          _atlasLink(_showsLib, (l10n) => l10n.genres),
+          back,
+        ],
+        ('Show 0', 'Favorite 0', false),
+        ('Show 0', 'Favorite 0', false),
+      ),
+      (
+        'Favorites, the same library on another server, its Genres, Back',
+        [
+          favorites,
+          _atlasLink(_filmsLib, (l10n) => l10n.browseAll),
+          _atlasLink(_filmsLib, (l10n) => l10n.genres),
+          back,
+        ],
+        ('Film 0', 'Favorite 0', false),
+        ('Film 0', 'Favorite 0', false),
+      ),
+      (
+        "Favorites, another server's Genres, Back",
+        [favorites, _atlasLink(_filmsLib, (l10n) => l10n.genres), back],
+        ('Film 0', 'Favorite 0', false),
+        ('Favorite 0', 'Film 0', true),
+      ),
+      ('Favorites, Home, Genres, Back', [favorites, Destinations.home,
+          genres, back], ('Movie 0', 'Favorite 0', false), null),
+    ]) {
+      for (final app in [true, false]) {
+        final expected = app ? inApp : inBrowser;
+        if (expected == null) continue;
+        final (shown, gone, filtered) = expected;
+        testWidgets('$name${steps.contains(back) ? (app ? ' in the app' : ' '
+            'in the browser') : ''}', (tester) async {
+          final router = await _pumpApp(tester, _Layout.desktop, steps.first);
+          final before = <String>[];
+          for (final step in steps) {
+            final here = router.routerDelegate.currentConfiguration.uri;
+            if (step == back) {
+              app ? router.pop() : router.go(before.removeLast());
+            } else {
+              final there = Uri.parse(_fromPanel(router, step));
+              // The panel stays on the page it would open.
+              if (there.path == here.path &&
+                  mapEquals(there.queryParameters, here.queryParameters)) {
+                continue;
+              }
+              before.add(here.toString());
+              router.go(there.toString());
+            }
+            await tester.pump(const Duration(seconds: 2));
+            await settleFocus(tester);
+          }
+          expect(find.byType(LibraryGenresScreen), findsNothing);
+          expect(find.textContaining(shown), findsWidgets);
+          expect(find.textContaining(gone), findsNothing);
+          expect(
+            router.routerDelegate.currentConfiguration.uri
+                .queryParameters['favorites'],
+            filtered ? '1' : isNull,
+          );
+        });
+      }
+    }
+
+    test('only a page under the library on its server takes its query', () {
+      final here = Uri.parse(favorites);
+      expect(Uri.parse(withLibraryQuery(genres, here)).queryParameters, {
+        'favorites': '1',
+        'serverId': 'server',
+      });
+      expect(withLibraryQuery(browseAll, here), browseAll);
+      expect(withLibraryQuery(favorites, here), favorites);
+      final filmsGenres = _atlasLink(_filmsLib, (l10n) => l10n.genres);
+      expect(withLibraryQuery(filmsGenres, here), filmsGenres);
+      final showsGenres = _atlasLink(_showsLib, (l10n) => l10n.genres);
+      expect(withLibraryQuery(showsGenres, here), showsGenres);
+      expect(withLibraryQuery(genres, Uri.parse(Destinations.home)), genres);
+      // On Genres with the filter, its own link is the page it is on.
+      final filteredGenres = Uri.parse(withLibraryQuery(genres, here));
+      expect(
+        Uri.parse(withLibraryQuery(genres, filteredGenres)).queryParameters,
+        filteredGenres.queryParameters,
+      );
+    });
+  });
+
+  group('the panel opening Genres off the web', () {
+    testWidgets('keeps the filtered library page under it once, and Genres '
+        'again stays on it', (tester) async {
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      await _prefs.set(UserPreferences.topNavbarStyle, TopNavbarStyle.atlas);
+      final router = await _pumpApp(
+        tester,
+        _Layout.tv,
+        _atlasLink(_moviesLib, (l10n) => l10n.favorites),
+      );
+      final library = find.byType(LibraryBrowseScreen, skipOffstage: false);
+      final state = tester.state(library);
+
+      Future<void> openGenres() async {
+        NavigationLayout.focusNavbar();
+        await settleFocus(tester);
+        for (var i = 0; i < 12 && !_focusIsIn(const ObjectKey(_moviesLib));
+            i++) {
+          await _press(tester, LogicalKeyboardKey.arrowRight);
+        }
+        await _press(tester, LogicalKeyboardKey.arrowDown);
+        await tester.pump(const Duration(milliseconds: 500));
+        for (var i = 0; i < 4 && !_focusedText('Genres'); i++) {
+          await _press(tester, LogicalKeyboardKey.arrowDown);
+        }
+        expect(_focusedText('Genres'), isTrue);
+        await _press(tester, LogicalKeyboardKey.select);
+        await tester.pump(const Duration(seconds: 2));
+        await settleFocus(tester);
+      }
+
+      await openGenres();
+      expect(find.byType(LibraryGenresScreen), findsOneWidget);
+      expect(_libraryPages, 1);
+      expect(
+        GoRouterState.of(
+          tester.element(find.byType(LibraryGenresScreen)),
+        ).uri.queryParameters['favorites'],
+        '1',
+      );
+
+      await openGenres();
+      expect(
+        find.byType(LibraryGenresScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+
+      router.pop();
+      await tester.pump(const Duration(seconds: 2));
+      await settleFocus(tester);
+      expect(find.byType(LibraryGenresScreen), findsNothing);
+      expect(tester.state(library), same(state));
+      expect(find.textContaining('Favorite 0'), findsWidgets);
+    });
   });
 
   group('typing in the search field', () {

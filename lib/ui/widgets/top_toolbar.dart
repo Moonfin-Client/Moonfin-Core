@@ -766,6 +766,9 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   void _openFromAtlas(String route, {required bool topLevel}) {
     _closeAtlas();
+    try {
+      route = withLibraryQuery(route, GoRouterState.of(context).uri);
+    } catch (_) {}
     if (_stayOnPage(route)) return;
     // The link goes with the panel, so Back to a kept library page would
     // find nothing to focus. The page holds it meanwhile instead.
