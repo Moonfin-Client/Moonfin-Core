@@ -1,13 +1,28 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/repositories/mdblist_repository.dart';
+import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/services/background_service.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
+import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/row_data_source.dart';
+import 'package:moonfin/ui/navigation/app_router.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
+import 'package:moonfin/ui/navigation/focus_route_observer.dart';
+import 'package:moonfin/ui/screens/browse/all_genres_screen.dart';
+import 'package:moonfin/ui/screens/browse/favorites_screen.dart';
+import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
+import 'package:server_core/server_core.dart';
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_library.dart';
@@ -19,6 +34,8 @@ import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
+import 'package:moonfin/ui/widgets/top_toolbar.dart';
+import 'package:moonfin/util/game_library.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/util/tv_ui_scale.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -83,8 +100,18 @@ class _User extends Fake implements UserRepository {
   Stream<User?> get currentUserStream => const Stream.empty();
 }
 
+class _NoGames extends Fake implements GameLibraryRegistry {
+  @override
+  bool get loaded => false;
+
+  @override
+  Future<void> refresh() async {}
+}
+
 void _useSlowViews() {
   GetIt.instance
+    ..unregister<GameLibraryRegistry>()
+    ..registerSingleton<GameLibraryRegistry>(_NoGames())
     ..unregister<UserViewsRepository>()
     ..registerSingleton<UserViewsRepository>(_SlowViews())
     ..unregister<UserRepository>()
@@ -336,8 +363,9 @@ Future<({int navbar, int content})> _worstDuring(
   WidgetTester tester,
   _Frame rest,
   Rect content,
-  FutureOr<void> Function() navigate,
-) async {
+  FutureOr<void> Function() navigate, {
+  int afterwards = 4,
+}) async {
   unawaited(Future.sync(navigate));
   final speed = _prefs.get(UserPreferences.pageTransitionSpeed);
   // Off still takes Flutter's default to close a page, as it does on main.
@@ -346,7 +374,7 @@ Future<({int navbar, int content})> _worstDuring(
       : speed.duration;
   var navbar = 0;
   var inside = 0;
-  for (var i = 0; i < duration.inMilliseconds ~/ 16 + 4; i++) {
+  for (var i = 0; i < duration.inMilliseconds ~/ 16 + afterwards; i++) {
     await tester.pump(const Duration(milliseconds: 16));
     final shot = await _shoot(tester);
     navbar = max(navbar, shot.diffOutside(rest, content));
@@ -370,6 +398,167 @@ double _scaleOf(WidgetTester tester, String label) => tester
     )
     .scale
     .value;
+
+class _MockClient extends Mock implements MediaServerClient {}
+
+class _MockPluginSync extends Mock implements PluginSyncService {}
+
+class _MockImageApi extends Mock implements ImageApi {}
+
+class _FakeBackgroundService extends Fake implements BackgroundService {
+  @override
+  Stream<String?> get backgroundStream => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// A movie library of twelve titles, and six genres.
+class _MoviesItemsApi extends Fake implements ItemsApi {
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #getItem) {
+      final id = invocation.positionalArguments.first as String;
+      return Future.value({
+        'Id': id,
+        'Name': 'Movies',
+        'Type': 'CollectionFolder',
+        'CollectionType': 'movies',
+      });
+    }
+    if (invocation.memberName == #getGenres) {
+      return Future.value({
+        'Items': [
+          for (var i = 0; i < 6; i++)
+            {'Id': 'genre-$i', 'Name': 'Genre $i', 'Type': 'Genre'},
+        ],
+        'TotalRecordCount': 6,
+      });
+    }
+    return Future.value({
+      'Items': [
+        for (var i = 0; i < 12; i++)
+          {
+            'Id': 'movie-$i',
+            'Name': 'Movie $i',
+            'Type': 'Movie',
+            'ServerId': 'server',
+            'ProductionYear': 2000 + i,
+            'UserData': {'Played': false, 'IsFavorite': false},
+          },
+      ],
+      'TotalRecordCount': 12,
+    });
+  }
+}
+
+const _movies = AggregatedLibrary(
+  id: 'lib-1',
+  name: 'Movies',
+  collectionType: 'movies',
+  serverId: 'server',
+);
+
+class _AppLibraries extends ChangeNotifier implements UserViewsRepository {
+  @override
+  Future<List<AggregatedLibrary>> getUserViews() async => const [_movies];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// What the app's browse screens reach for, with one movie library.
+void _registerAppRoutes() {
+  final client = _MockClient();
+  when(() => client.baseUrl).thenReturn('http://server');
+  when(() => client.userId).thenReturn('user-1');
+  when(() => client.serverType).thenReturn(ServerType.jellyfin);
+  when(() => client.itemsApi).thenReturn(_MoviesItemsApi());
+  when(() => client.imageApi).thenReturn(_MockImageApi());
+  final factory = MediaServerClientFactory(
+    deviceInfo: const DeviceInfo(
+      id: 'device-1',
+      name: 'Test',
+      appName: 'Moonfin',
+      appVersion: '0.0.0',
+    ),
+  )..putClient('server', client);
+  final plugin = _MockPluginSync();
+  when(() => plugin.seerrAvailable).thenReturn(false);
+  when(() => plugin.seerrEntryAvailable).thenReturn(false);
+  when(() => plugin.pluginAvailable).thenReturn(false);
+  when(() => plugin.calendarAvailable).thenReturn(false);
+  GetIt.instance
+    ..unregister<GameLibraryRegistry>()
+    ..registerSingleton<GameLibraryRegistry>(_NoGames())
+    ..unregister<PluginSyncService>()
+    ..registerSingleton<PluginSyncService>(plugin)
+    ..unregister<MediaServerClientFactory>()
+    ..registerSingleton<MediaServerClientFactory>(factory)
+    ..unregister<UserViewsRepository>()
+    ..registerSingleton<UserViewsRepository>(_AppLibraries())
+    ..registerSingleton<MediaServerClient>(client)
+    ..registerSingleton<MdbListRepository>(
+      MdbListRepository(client, TmdbRepository(client)),
+    )
+    ..registerSingleton<RowDataSource>(RowDataSource(client))
+    ..registerSingleton<BackgroundService>(_FakeBackgroundService());
+}
+
+GoRoute _appRoute(String path) => appRouter.configuration.routes
+    .whereType<GoRoute>()
+    .firstWhere((route) => route.path == path);
+
+/// Home as a page with the navbar, and the app's own library, genres and
+/// favorites pages.
+Future<GoRouter> _pumpAppRoutes(WidgetTester tester) async {
+  _useLayout(tester, _Layout.desktop);
+  final library = _appRoute(Destinations.libraryBrowse);
+  final router = GoRouter(
+    initialLocation: Destinations.home,
+    observers: [routeLifecycleObserver, FocusRouteObserver()],
+    routes: [
+      GoRoute(
+        path: Destinations.home,
+        builder: (_, _) => const Scaffold(
+          body: NavigationLayout(
+            activeRoute: Destinations.home,
+            child: SizedBox.expand(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: library.path,
+        builder: library.builder,
+        routes: [
+          for (final child in library.routes.whereType<GoRoute>())
+            GoRoute(path: child.path, builder: child.builder),
+        ],
+      ),
+      for (final path in [Destinations.allFavorites, Destinations.allGenres])
+        GoRoute(path: path, builder: _appRoute(path).builder),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _shotKey,
+      child: MaterialApp.router(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pump(const Duration(seconds: 2));
+  await settleFocus(tester);
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
+  await tester.pump();
+  return router;
+}
 
 void main() {
   setUp(() async {
@@ -640,6 +829,228 @@ void main() {
         await tester.pumpAndSettle();
       });
     }
+  });
+
+  group(
+    'the button under the pointer or focus looks the same on both pages',
+    () {
+      testWidgets('hovered on desktop', (tester) async {
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        final router = await _pumpApp(tester, _Layout.desktop);
+        final content = _contentRect(tester, 'home');
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(
+          tester.getCenter(find.byKey(const ValueKey('toolbar_search'))),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Search'), findsOneWidget, reason: 'not opened');
+
+        var rest = await _shoot(tester);
+        var worst = await _worstDuring(
+          tester,
+          rest,
+          content,
+          () => router.push('/a'),
+        );
+        expect(worst.navbar, lessThanOrEqualTo(2), reason: 'push');
+        expect(find.text('Search'), findsOneWidget, reason: 'closed after');
+
+        rest = await _shoot(tester);
+        worst = await _worstDuring(tester, rest, content, router.pop);
+        expect(worst.navbar, lessThanOrEqualTo(2), reason: 'pop');
+        expect(find.text('Search'), findsOneWidget, reason: 'closed after pop');
+      });
+
+      testWidgets('the library row a TV opens in the toolbar', (tester) async {
+        _useSlowViews();
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        final router = await _pumpApp(tester, _Layout.tv);
+        final content = _contentRect(tester, 'home');
+        await tester.tap(
+          find.byKey(const ValueKey('toolbar_libraries_trigger')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('Shows'), findsOneWidget, reason: 'not opened');
+
+        final rest = await _shoot(tester);
+        final worst = await _worstDuring(
+          tester,
+          rest,
+          content,
+          () => router.push('/a'),
+          afterwards: 0,
+        );
+        expect(worst.navbar, lessThanOrEqualTo(2));
+        // Focus isn't in it, so it closes once the page is in.
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Shows'), findsNothing);
+      });
+
+      testWidgets('scrolled sideways on a phone', (tester) async {
+        _useSlowViews();
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+        await _prefs.set(UserPreferences.showLiveTvButton, true);
+        final router = await _pumpApp(tester, _Layout.phone);
+        final content = _contentRect(tester, 'home');
+        final row = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(TopToolbar),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(row.position.maxScrollExtent, greaterThan(40));
+        row.position.jumpTo(40);
+        await tester.pump();
+
+        var rest = await _shoot(tester);
+        var worst = await _worstDuring(
+          tester,
+          rest,
+          content,
+          () => router.push('/a'),
+        );
+        expect(worst.navbar, lessThanOrEqualTo(2), reason: 'push');
+
+        final top = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(TopToolbar),
+                matching: find.byType(Scrollable),
+              )
+              .last,
+        );
+        top.position.jumpTo(10);
+        await tester.pump();
+        rest = await _shoot(tester);
+        worst = await _worstDuring(tester, rest, content, router.pop);
+        expect(worst.navbar, lessThanOrEqualTo(2), reason: 'pop');
+      });
+
+      testWidgets('focused on a TV', (tester) async {
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        final router = await _pumpApp(tester, _Layout.tv);
+        final content = _contentRect(tester, 'home');
+        NavigationLayout.focusNavbar();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await settleFocus(tester);
+        expect(find.text('Search'), findsOneWidget, reason: 'not focused');
+
+        final rest = await _shoot(tester);
+        // Focus goes to the page that opens, so the button may close once that
+        // is in, though not before.
+        final worst = await _worstDuring(
+          tester,
+          rest,
+          content,
+          () => router.push('/a'),
+          afterwards: 0,
+        );
+        expect(worst.navbar, lessThanOrEqualTo(2));
+      });
+    },
+  );
+
+  group('a click in the app\'s own routes with the option on', () {
+    setUp(() async {
+      _registerAppRoutes();
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, true);
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      await _prefs.set(UserPreferences.showGenresButton, true);
+      await _prefs.set(UserPreferences.showFavoritesButton, true);
+    });
+
+    for (final (name, button, page) in [
+      ('a library', ObjectKey(_movies) as Key, LibraryBrowseScreen),
+      ('Genres', const ValueKey('toolbar_genres') as Key, AllGenresScreen),
+      (
+        'Favorites',
+        const ValueKey('toolbar_favorites') as Key,
+        FavoritesScreen,
+      ),
+    ]) {
+      testWidgets('from Home to $name leaves the label and the buttons '
+          'beside it in place', (tester) async {
+        // Favorites' cards overflow by a pixel at this size, which has
+        // nothing to do with the navbar.
+        final original = FlutterError.onError;
+        FlutterError.onError = (details) {
+          final text = details.toString();
+          if (page == FavoritesScreen &&
+              text.contains('overflowed by 1.3 pixels on the bottom') &&
+              text.contains('media_card.dart')) {
+            return;
+          }
+          original?.call(details);
+        };
+        addTearDown(() => FlutterError.onError = original);
+        await _pumpAppRoutes(tester);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        final target = tester.getCenter(find.byKey(button));
+        await mouse.moveTo(target);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        final row = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(TopToolbar),
+                matching: find.byType(SingleChildScrollView),
+              )
+              .first,
+        );
+        final rest = await _shoot(tester);
+
+        await mouse.down(target);
+        await mouse.up();
+        var worst = 0;
+        for (var i = 0; i < 300 ~/ 16 + 4; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          worst = max(worst, (await _shoot(tester)).diffIn(rest, row));
+        }
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(page), findsOneWidget);
+        expect(worst, lessThanOrEqualTo(2));
+      });
+    }
+
+    testWidgets('a library with the option off scales in as on main', (
+      tester,
+    ) async {
+      await _prefs.set(UserPreferences.keepNavbarInLibraries, false);
+      final router = await _pumpAppRoutes(tester);
+      unawaited(router.push('/library/lib-1'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final scale = tester
+          .widget<ScaleTransition>(
+            find
+                .ancestor(
+                  of: find.byType(LibraryBrowseScreen),
+                  matching: find.byType(ScaleTransition),
+                )
+                .first,
+          )
+          .scale
+          .value;
+      expect(scale, lessThan(0.99));
+      expect(
+        find.descendant(
+          of: find.byType(LibraryBrowseScreen),
+          matching: find.byType(NavigationLayout),
+        ),
+        findsNothing,
+      );
+      await tester.pumpAndSettle();
+    });
   });
 
   group('pages join in by having a navbar', () {
