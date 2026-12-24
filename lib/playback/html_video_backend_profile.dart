@@ -11,20 +11,7 @@ Map<String, dynamic> buildHtmlVideoBackendDeviceProfile(
   bool useProgressiveTranscode = false,
 }) {
   return DeviceProfileBuilder.build(
-    settings: DeviceProfileSettings(
-      maxBitrateMbps: int.tryParse(prefs.get(UserPreferences.maxBitrate)),
-      maxResolution: prefs.get(UserPreferences.maxVideoResolution),
-      audioCapabilityProfile: prefs.detectedAudioCapabilities,
-      audioFallbackCodec: prefs.resolveAudioFallbackCodec(),
-      ac3PassthroughEnabled: prefs.resolveAc3PassthroughEnabled(),
-      eac3PassthroughEnabled: prefs.resolveEac3PassthroughEnabled(),
-      dtsCorePassthroughEnabled: prefs.resolveDtsCorePassthroughEnabled(),
-      trueHdPassthroughEnabled: prefs.resolveTrueHdPassthroughEnabled(),
-      maxAudioChannels: prefs.resolveMaxAudioChannels(),
-      downmixToStereo: prefs.get(UserPreferences.downmixToStereo),
-      pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay),
-      assDirectPlay: prefs.get(UserPreferences.assDirectPlay),
-    ),
+    settings: DeviceProfileSettings.of(prefs),
     supportsEmbeddedSubtitles: false,
     supportsExternalTextSubtitles: false,
     supportsAvc: PlatformDetection.supportsAvc,
