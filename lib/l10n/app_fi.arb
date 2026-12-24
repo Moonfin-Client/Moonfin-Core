@@ -8962,7 +8962,7 @@
     "@oledMode": {
         "description": "Label for the setting that deepens blacks and enriches artwork on OLED displays"
     },
-    "oledModeSubtitle": "Syventää mustia sävyjä ja tuo lisää syvyyttä. Toimii parhaiten OLED näytöillä.",
+    "oledModeSubtitle": "Syvennä mustan sävyjä ja tee taiteesta elävämpää. Toimii parhaiten OLED-näytöillä.",
     "@oledModeSubtitle": {
         "description": "Explanation under the OLED Mode setting"
     },
