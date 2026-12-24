@@ -345,7 +345,9 @@ class LetterboxCropStabilizer {
   }
 
   /// Seek / discontinuity. Keep trusted crops; drop the in-progress streak.
-  void resetCandidate() {
+  /// Supply [applied] when a one-shot scan cropped outside [observe].
+  void resetCandidate({LetterboxCropRect? applied}) {
+    if (applied != null) _applied = applied;
     _hits = 0;
     _candidateKind = null;
     _candidateRect = null;

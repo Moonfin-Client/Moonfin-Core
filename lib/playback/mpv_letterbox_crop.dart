@@ -418,7 +418,9 @@ class MpvLetterboxCropper extends LetterboxCropper {
     _loopUrl = url;
     _doneUrl = null;
     if (keepCrop) {
-      _stabilizer.resetCandidate();
+      // A one-shot filter scan applies directly, bypassing observe(). Seed
+      // the stabilizer so it can recognize a return to the full picture.
+      _stabilizer.resetCandidate(applied: _geometry?.rect);
     } else {
       _stabilizer.reset();
     }
@@ -447,6 +449,16 @@ class MpvLetterboxCropper extends LetterboxCropper {
         await _restoreHwdec();
       }
     });
+  }
+
+  /// The backend reuses this player. Stop scanning and restore any copy-back
+  /// override before the next title opens, even if the old one was paused.
+  Future<void> onSourceClosed() async {
+    if (!_inFlight && !_applied && _hwdecBackup == null) return;
+    _generation++;
+    _inFlight = false;
+    _loopUrl = null;
+    await reset();
   }
 
   /// Stale in-flight detect without touching filters during player teardown.
@@ -485,7 +497,6 @@ class MpvLetterboxCropper extends LetterboxCropper {
       if (!_isCurrent(generation)) return;
 
       final hwdecCurrent = await _host.getProperty('hwdec-current');
-      final source = await _sourceSize();
       if (!_isCurrent(generation)) return;
       // screenshot-sw converts off the video-output thread, so it does not
       // reinitialize the renderer. A zero-copy hwdec frame is a hardware
@@ -497,10 +508,6 @@ class MpvLetterboxCropper extends LetterboxCropper {
         if (await _runFrameSamples(generation)) return;
         if (!_isCurrent(generation)) return;
       }
-      final highResolution = source.$1 * source.$2 >= 3840 * 2160;
-      final expensiveDecode =
-          highResolution &&
-          (hwdecCurrent == 'no' || (hwdecCurrent?.endsWith('-copy') ?? false));
       // Zero-copy hwdec used to force one scan because switching to copy-back
       // restarted the decoder. A short hwdownload does not, so repeated scans
       // stay cheap.
@@ -512,7 +519,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
       final downloadFormat = needsDownload
           ? MpvLetterboxCrop.downloadFormatFor(hwPixel, averageBpp: averageBpp)
           : null;
-      if (_continuous && !expensiveDecode) {
+      if (_continuous) {
         await _runContinuous(
           generation,
           needsDownload: needsDownload,
@@ -655,7 +662,11 @@ class MpvLetterboxCropper extends LetterboxCropper {
           return true;
         }
       }
-      final requested = _continuous
+      final confirmManual =
+          _reportGeneration == generation &&
+          samples == 1 &&
+          _stabilizer.hasCandidate;
+      final requested = _continuous && !confirmManual
           ? _recropInterval
           : const Duration(milliseconds: 250);
       final delay = requested > adaptiveInterval ? requested : adaptiveInterval;
@@ -766,69 +777,61 @@ class MpvLetterboxCropper extends LetterboxCropper {
     required bool needsDownload,
     required String? downloadFormat,
   }) async {
-    var scanDrops = 0;
-    try {
-      while (_isCurrent(generation) && _enabled && _continuous) {
-        if (!await _waitWhileCurrent(generation, untilPlaying: true)) return;
-        final before = _host.position;
-        final dropsBefore = int.tryParse(
-          await _host.getProperty('frame-drop-count') ?? '',
-        );
-        final scanWindow = downloadFormat != null
-            ? MpvLetterboxCrop.downloadWindow
-            : const Duration(milliseconds: 250);
-        final measured = await _readOrCopyBack(
-          generation,
-          needsDownload: needsDownload,
-          downloadFormat: downloadFormat,
-          resetEachFrame: downloadFormat != null,
-          window: scanWindow,
-        );
-        if (measured == null || !_isCurrent(generation)) return;
-        if (measured.copyBack) {
-          // This reading already accumulated for a second, and the fallback
-          // does not take a second one. Apply it instead of waiting for
-          // another hit that never comes.
-          final holds = await _windowboxHolds(
-            generation,
-            measured,
-            () => _copyBackSample(generation),
-          );
-          if (holds) await _commitSample(generation, measured);
-          return;
-        }
-        await _applyMeasured(generation, measured);
-        if (!await _delay(generation, const Duration(milliseconds: 100))) {
-          return;
-        }
-        final dropsAfter = int.tryParse(
-          await _host.getProperty('frame-drop-count') ?? '',
-        );
-        if (dropsBefore != null && dropsAfter != null) {
-          if (dropsAfter > dropsBefore) {
-            scanDrops += dropsAfter - dropsBefore;
-          }
-          if (scanDrops >= 3) {
-            return;
-          }
-        }
-        if (!await _delay(generation, _recropInterval)) return;
-        final speed =
-            double.tryParse(await _host.getProperty('speed') ?? '') ?? 1;
-        if (LetterboxCrop.seeked(
-          before: before,
-          after: _host.position,
-          elapsed:
-              scanWindow + const Duration(milliseconds: 100) + _recropInterval,
-          speed: speed,
-        )) {
-          _stabilizer.resetCandidate();
-        }
+    const scanWindow = MpvLetterboxCrop.downloadWindow;
+    const settle = Duration(milliseconds: 100);
+    var backoff = Duration.zero;
+    var manual = _reportGeneration == generation;
+    while (_isCurrent(generation) && _enabled && _continuous) {
+      if (!await _waitWhileCurrent(generation, untilPlaying: true)) return;
+      final before = _host.position;
+      final dropsBefore = int.tryParse(
+        await _host.getProperty('frame-drop-count') ?? '',
+      );
+      final measured = await _readOrCopyBack(
+        generation,
+        needsDownload: needsDownload,
+        downloadFormat: downloadFormat,
+        resetEachFrame: downloadFormat != null,
+        window: scanWindow,
+      );
+      if (measured == null || !_isCurrent(generation)) return;
+      if (measured.copyBack) {
+        // Keep copy-back until the scan loop ends. Switching back and forth
+        // would restart the decoder twice per interval.
+        needsDownload = false;
+        downloadFormat = null;
       }
-    } finally {
-      if (generation == _generation) {
-        await _removeDetectFilter();
-        await _restoreHwdec();
+      await _applyMeasured(generation, measured);
+      if (!await _delay(generation, settle)) return;
+      final dropsAfter = int.tryParse(
+        await _host.getProperty('frame-drop-count') ?? '',
+      );
+      if (dropsBefore != null &&
+          dropsAfter != null &&
+          dropsAfter > dropsBefore) {
+        // A slow readback must not freeze the last crop for the whole film.
+        backoff = Duration(seconds: (backoff.inSeconds * 2).clamp(2, 10));
+      } else {
+        backoff = Duration(seconds: backoff.inSeconds ~/ 2);
+      }
+      // Confirm returned picture promptly, still requiring a second hit.
+      final confirm =
+          _stabilizer.hasCandidate &&
+          (manual || measured.sample?.kind == LetterboxSampleKind.fullFrame);
+      manual = false;
+      final requested = confirm ? Duration.zero : _recropInterval;
+      final interval = requested > backoff ? requested : backoff;
+      final wait = interval - scanWindow - settle;
+      if (!await _delay(generation, wait)) return;
+      final speed =
+          double.tryParse(await _host.getProperty('speed') ?? '') ?? 1;
+      if (LetterboxCrop.seeked(
+        before: before,
+        after: _host.position,
+        elapsed: wait > Duration.zero ? interval : scanWindow + settle,
+        speed: speed,
+      )) {
+        _stabilizer.resetCandidate();
       }
     }
   }
@@ -882,6 +885,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
     required bool resetEachFrame,
     required Duration window,
   }) async {
+    if (!_isCurrent(generation)) return null;
     final inserted = await _host.command([
       'vf',
       'pre',
@@ -911,7 +915,11 @@ class MpvLetterboxCropper extends LetterboxCropper {
       await _host.getProperty('hwdec-current'),
     );
     if (mode != null && _hwdecBackup == null) {
-      _hwdecBackup = await _host.getProperty('hwdec');
+      final backup = await _host.getProperty('hwdec');
+      if (!_isCurrent(generation) || backup == null || backup.isEmpty) {
+        return null;
+      }
+      _hwdecBackup = backup;
       await _host.setProperty('hwdec', mode);
       if (!await _delay(generation, const Duration(milliseconds: 400))) {
         return null;
@@ -922,11 +930,11 @@ class MpvLetterboxCropper extends LetterboxCropper {
         generation,
         downloadFormat: null,
         resetEachFrame: false,
-        window: detectDuration,
+        window: _continuous ? MpvLetterboxCrop.downloadWindow : detectDuration,
       );
       return measured?.asCopyBack();
     } finally {
-      await _restoreHwdec();
+      if (!_continuous && generation == _generation) await _restoreHwdec();
     }
   }
 

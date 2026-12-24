@@ -129,6 +129,47 @@ class _RecordingHost implements MpvLetterboxHost {
   }
 }
 
+class _VariableAspectHost extends _MpvShotHost {
+  _VariableAspectHost(String decoder)
+    : super([const LetterboxCropRect(w: 3840, h: 1608, x: 0, y: 276)]) {
+    hwdecCurrent = decoder;
+  }
+
+  bool bars = true;
+  bool failDownload = false;
+  int scans = 0;
+  int drops = 0;
+  final decoderChanges = <String>[];
+
+  @override
+  Future<bool> command(List<String> args) async {
+    if (args[0] == 'vf' && args[1] == 'pre') {
+      scans++;
+      if (failDownload && args[2].contains('hwdownload')) return false;
+      lavfi = bars
+          ? {'w': '3840', 'h': '1608', 'x': '0', 'y': '276'}
+          : {'w': '3840', 'h': '2160', 'x': '0', 'y': '0'};
+    }
+    return super.command(args);
+  }
+
+  @override
+  Future<String?> getProperty(String key) async {
+    if (key == 'width') return '3840';
+    if (key == 'height') return '2160';
+    if (key == 'frame-drop-count') return '$drops';
+    if (key == 'video-params/hw-pixelformat') return 'p010';
+    if (key == 'hwdec') return 'auto';
+    return super.getProperty(key);
+  }
+
+  @override
+  Future<void> setProperty(String key, String value) async {
+    if (key == 'hwdec') decoderChanges.add(value);
+    await super.setProperty(key, value);
+  }
+}
+
 void main() {
   group('MpvLetterboxCrop.parseVfMetadata', () {
     test('reads JSON lavfi keys', () {
@@ -1189,6 +1230,128 @@ void main() {
         );
         cropper.cancel();
         async.flushMicrotasks();
+      });
+    });
+  });
+
+  group('mpv continuous recrop', () {
+    MpvLetterboxCropper start(_VariableAspectHost host) {
+      final cropper = MpvLetterboxCropper(
+        host,
+        supported: true,
+        autoDelay: Duration.zero,
+      );
+      cropper.setRecropInterval(const Duration(seconds: 1));
+      cropper.setEnabled(true);
+      return cropper;
+    }
+
+    for (final decoder in ['no', 'd3d11va-copy', 'd3d11va']) {
+      test('4K $decoder follows bars, full picture, then bars again', () {
+        fakeAsync((async) {
+          final host = _VariableAspectHost(decoder);
+          final cropper = start(host);
+          async.elapse(const Duration(seconds: 4));
+          expect(cropper.isApplied, isTrue);
+          host.bars = false;
+          async.elapse(const Duration(seconds: 2));
+          expect(cropper.isApplied, isFalse);
+          expect(host.commands.any((args) => _isVideoCrop(args, '')), isTrue);
+          host.bars = true;
+          async.elapse(const Duration(seconds: 2));
+          expect(cropper.isApplied, isTrue);
+          expect(host.decoderChanges, isEmpty);
+          cropper.cancel();
+        });
+      });
+    }
+
+    test('a burst of drops slows scans without stranding the crop', () {
+      fakeAsync((async) {
+        final host = _VariableAspectHost('d3d11va');
+        final cropper = start(host);
+        async.elapse(const Duration(milliseconds: 1200));
+        host.drops = 3;
+        async.elapse(const Duration(milliseconds: 300));
+        expect(cropper.isApplied, isTrue);
+        host.bars = false;
+        async.elapse(const Duration(seconds: 1));
+        expect(host.scans, 2);
+        async.elapse(const Duration(seconds: 2));
+        expect(cropper.isApplied, isFalse);
+        cropper.cancel();
+      });
+    });
+
+    test('a failed download switches decoder once and restores it on stop', () {
+      fakeAsync((async) {
+        final host = _VariableAspectHost('d3d11va')..failDownload = true;
+        final cropper = start(host);
+        async.elapse(const Duration(seconds: 3));
+        expect(cropper.isApplied, isTrue);
+        host.bars = false;
+        async.elapse(const Duration(seconds: 3));
+        expect(cropper.isApplied, isFalse);
+        expect(host.decoderChanges, ['d3d11va-copy']);
+        cropper.setRecropInterval(Duration.zero);
+        async.flushMicrotasks();
+        expect(host.decoderChanges, ['d3d11va-copy', 'auto']);
+        final scans = host.scans;
+        async.elapse(const Duration(seconds: 3));
+        expect(host.scans, scans);
+        cropper.cancel();
+      });
+    });
+
+    test('closing a paused source releases the copy-back decoder', () {
+      fakeAsync((async) {
+        final host = _VariableAspectHost('d3d11va')..failDownload = true;
+        final cropper = start(host);
+        async.elapse(const Duration(seconds: 2));
+        host.isPlaying = false;
+        cropper.onSourceClosed();
+        async.flushMicrotasks();
+        expect(host.decoderChanges, ['d3d11va-copy', 'auto']);
+        expect(cropper.isApplied, isFalse);
+        final scans = host.scans;
+        host.isPlaying = true;
+        async.elapse(const Duration(seconds: 3));
+        expect(host.scans, scans);
+      });
+    });
+
+    test('manual recrop confirms a full frame within a second', () {
+      fakeAsync((async) {
+        final host = _VariableAspectHost('d3d11va-copy');
+        final cropper = start(host);
+        async.elapse(const Duration(seconds: 4));
+        expect(cropper.isApplied, isTrue);
+        host.bars = false;
+        cropper.recrop();
+        async.elapse(const Duration(milliseconds: 300));
+        expect(cropper.isApplied, isTrue);
+        async.elapse(const Duration(milliseconds: 400));
+        expect(cropper.isApplied, isFalse);
+        cropper.cancel();
+      });
+    });
+
+    test('switching from one-shot to continuous can undo the first crop', () {
+      fakeAsync((async) {
+        final host = _VariableAspectHost('d3d11va');
+        final cropper = MpvLetterboxCropper(
+          host,
+          supported: true,
+          autoDelay: Duration.zero,
+        );
+        cropper.setEnabled(true);
+        async.elapse(const Duration(seconds: 1));
+        expect(cropper.isApplied, isTrue);
+        host.bars = false;
+        cropper.setRecropInterval(const Duration(seconds: 1));
+        async.elapse(const Duration(seconds: 2));
+        expect(cropper.isApplied, isFalse);
+        cropper.cancel();
       });
     });
   });
