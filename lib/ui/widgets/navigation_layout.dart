@@ -218,6 +218,8 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _contentFocusNode = FocusNode(debugLabel: 'NavigationContent');
   final _contentKey = GlobalKey(debugLabel: 'navigationLayoutContent');
   final ValueNotifier<double> _toolbarScrollOffset = ValueNotifier<double>(0.0);
+  // Where the TV toolbar stood when another page covered this one.
+  double _coveredTranslate = 0;
   late NavbarPosition _position;
   late BottomNavbarStyle _bottomStyle;
   bool _keyboardVisible = false;
@@ -544,11 +546,18 @@ class _NavigationLayoutState extends State<NavigationLayout>
                       // A focused toolbar must be visible. Screens can hand
                       // focus to it while the content is scrolled down, which
                       // would leave focus in a toolbar translated off screen.
-                      final translate = !widget.showNavigationChrome
+                      var translate = !widget.showNavigationChrome
                           ? maxTranslate
                           : toolbarFocused
                           ? 0.0
                           : offset.clamp(0.0, maxTranslate);
+                      // A covered page's toolbar holds still, whatever
+                      // focus and scrolling do under the page on top.
+                      if (_route?.isCurrent ?? true) {
+                        _coveredTranslate = translate;
+                      } else {
+                        translate = _coveredTranslate;
+                      }
                       return Positioned(
                         left: 0,
                         right: 0,

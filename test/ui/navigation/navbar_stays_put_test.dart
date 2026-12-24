@@ -1123,6 +1123,62 @@ void main() {
     });
   });
 
+  _testWidgets('a TV toolbar scrolled away holds still while a page covers '
+      'it', (tester) async {
+    useTvView(tester);
+    await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+    final router = GoRouter(
+      initialLocation: '/',
+      observers: [routeLifecycleObserver],
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => Scaffold(
+            body: NavigationLayout(
+              child: ListView(
+                children: [
+                  for (var i = 0; i < 40; i++)
+                    SizedBox(height: 80, child: Text('row $i')),
+                ],
+              ),
+            ),
+          ),
+          routes: [
+            GoRoute(
+              path: 'a',
+              builder: (_, _) => const _Page('a', Colors.blue),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: tvAppBuilder,
+        routerConfig: router,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.text('row 3'), const Offset(0, -400));
+    await tester.pump(const Duration(seconds: 1));
+    final away = tester.getRect(find.byType(TopToolbar)).top;
+    expect(away, lessThan(-20), reason: 'toolbar not scrolled away');
+
+    unawaited(router.push('/a'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // The page on top taking focus into its toolbar brings toolbars in.
+    TopToolbar.isFocusedNotifier.value = true;
+    addTearDown(() => TopToolbar.isFocusedNotifier.value = false);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.getRect(find.byType(TopToolbar).first).top, away);
+    await tester.pumpAndSettle();
+  });
+
   group('pages join in by having a navbar', () {
     // Medium scales from 0.94 on an ease out cubic.
     final medium = 0.94 + 0.06 * Curves.easeOutCubic.transform(100 / 300);

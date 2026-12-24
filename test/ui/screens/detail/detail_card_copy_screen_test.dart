@@ -20,6 +20,7 @@ import 'package:moonfin/preference/preference_constants.dart'
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -508,6 +509,46 @@ void main() {
     await tester.pump();
     expect(themeMusic.played, ['item-1']);
 
+    await unmount(tester);
+  });
+
+  testWidgets('the navbar stays up while a title loads, except over an '
+      "album's hero on TV", (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1920, 1080);
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    bool chrome() => tester
+        .widget<NavigationLayout>(find.byType(NavigationLayout).first)
+        .showNavigationChrome;
+
+    // No card to start from, so nothing is known until the item comes.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ItemDetailScreen(itemId: 'item-1'),
+      ),
+    );
+    await tester.pump();
+    expect(chrome(), isTrue, reason: 'hidden while the title loads');
+    itemsApi.pending['item-1']!.complete(_movieCard.rawData);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(chrome(), isTrue);
+    await unmount(tester);
+
+    await pumpScreen(
+      tester,
+      const AggregatedItem(
+        id: 'album-1',
+        serverId: 'srv1',
+        rawData: {'Id': 'album-1', 'Name': 'An album', 'Type': 'MusicAlbum'},
+      ),
+    );
+    await tester.pump();
+    expect(chrome(), isFalse, reason: "shown over the album's hero");
     await unmount(tester);
   });
 }
