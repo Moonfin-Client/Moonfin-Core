@@ -1219,6 +1219,48 @@ void main() {
         }
       }
     }
+
+    // Classic centers its pill in the room the avatar and the clock leave,
+    // so only a pill that fills that room shows a change in it.
+    _testWidgets('desktop classic with a pill that fills the bar', (
+      tester,
+    ) async {
+      _useSlowViews();
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+      await _prefs.set(UserPreferences.topNavbarStyle, TopNavbarStyle.classic);
+      await _prefs.set(UserPreferences.clockBehavior, ClockBehavior.never);
+      await _prefs.set(UserPreferences.navbarAlwaysExpanded, true);
+      await _prefs.set(UserPreferences.showLibrariesIndividually, true);
+      await _prefs.set(UserPreferences.showLiveTvButton, true);
+      await _prefs.set(UserPreferences.showGenresButton, true);
+      await _prefs.set(UserPreferences.showFavoritesButton, true);
+      _useLayout(tester, _Layout.desktop);
+      final router = await _pumpBackPages(tester, const Size(1280, 800));
+      final pill = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(TopToolbar),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(pill.position.maxScrollExtent, greaterThan(0));
+      final home = _homeToolbar();
+      await _expectStillThrough(
+        tester,
+        home,
+        'to Back',
+        () => router.push('/back'),
+      );
+      await _expectStillThrough(
+        tester,
+        home,
+        'to no Back',
+        () => router.push('/back/none'),
+      );
+      await _expectStillThrough(tester, home, 'back to Back', router.pop);
+      await _expectStillThrough(tester, home, 'back to Home', router.pop);
+    });
   });
 
   group('Back in the toolbar leaves its buttons in place in the app\'s own '
