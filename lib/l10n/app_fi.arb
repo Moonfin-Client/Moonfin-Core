@@ -1765,7 +1765,7 @@
     "@unknown": {
         "description": "Fallback label for unknown items"
     },
-    "playbackInformation": "Toistotiedot",
+    "playbackInformation": "Toiston Tiedot",
     "@playbackInformation": {
         "description": "Title for stream info sheet"
     },
