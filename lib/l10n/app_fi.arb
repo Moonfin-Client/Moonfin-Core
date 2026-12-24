@@ -1871,7 +1871,7 @@
             }
         }
     },
-    "epubUnavailableOnPlatform": "EPUB renderöinti sovelluksen sisällä ei ole vielä saatavilla tällä alustalla.",
+    "epubUnavailableOnPlatform": "EPUB tiedostojen hahmennus sovelluksen sisällä ei ole vielä saatavilla tällä alustalla.",
     "@epubUnavailableOnPlatform": {
         "description": "Fallback message when EPUB cannot render on current platform"
     },
@@ -1919,7 +1919,7 @@
             }
         }
     },
-    "noBookmarksYet": "Ei vielä kirjanmerkkejä.\nTallenna sijaintisi napauttamalla kirjanmerkkikuvaketta lukiessasi.",
+    "noBookmarksYet": "Ei kirjanmerkkejä vielä.\nNapauta kirjanmerkkikuvaketta lukemisen aikana tallentaaksesi sijaintisi.",
     "@noBookmarksYet": {
         "description": "Empty state for bookmarks sheet"
     },
@@ -14789,11 +14789,11 @@
     },
     "cinemaSkipPrerolls": "Elokuvamoodin ohituspainike",
     "cinemaSkipPrerollsDescription": "Näytä Ohita-painike Cinema-tilan elokuvatrailereiden, mainosten ja muiden esittelyvideoiden aikana.",
-    "bookReadingUnavailableTitle": "Apple TV:llä ei voi lukea kirjoja",
+    "bookReadingUnavailableTitle": "Kirjoja ei voi lukea Apple TV:ssä",
     "@bookReadingUnavailableTitle": {
         "description": "Title of the dialog shown on Apple TV when the user tries to open a book or comic, which tvOS has no reader for"
     },
-    "bookReadingUnavailableMessage": "Avaa se Moonfin-sovelluksessa puhelimella, tabletilla tai tietokoneella lukeaksesi sen. Äänikirjat toimivat edelleen tässä sovelluksessa.",
+    "bookReadingUnavailableMessage": "Avaa se Moonfinissa puhelimella, tabletilla tai tietokoneella lukeaksesi sen. Äänikirjat toistuvat edelleen täällä.",
     "@bookReadingUnavailableMessage": {
         "description": "Body of the dialog shown on Apple TV when the user tries to open a book or comic"
     },
