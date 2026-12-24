@@ -49,9 +49,18 @@ class RouteLifecycleObserver extends RouteObserver<ModalRoute<dynamic>> {
 /// Whatever calls [ModalRoute.of] rebuilds each time that happens, so this
 /// calls it in place of the [listener], and [child] is left as it was.
 class RouteListener extends StatefulWidget {
-  const RouteListener({super.key, required this.listener, required this.child});
+  const RouteListener({
+    super.key,
+    required this.listener,
+    this.onRoute,
+    required this.child,
+  });
 
   final RouteAware listener;
+
+  /// Told which route this is on, and again if that changes.
+  final ValueChanged<ModalRoute<dynamic>>? onRoute;
+
   final Widget child;
 
   /// The route [context] is on, found through the [RouteListener] around it
@@ -75,6 +84,7 @@ class _RouteListenerState extends State<RouteListener> {
     routeLifecycleObserver
       ..unsubscribe(widget.listener)
       ..subscribe(widget.listener, route);
+    widget.onRoute?.call(route);
   }
 
   @override

@@ -38,6 +38,18 @@ class NavigationLayout extends StatefulWidget {
       context.findAncestorWidgetOfExactType<NavigationLayout>()?.keptByLibrary ??
       false;
 
+  // The layout each route shows, so a transition can see both pages.
+  static final _onRoute = Expando<_NavigationLayoutState>('NavigationLayout');
+
+  /// Whether [route] and the page under it both show a navbar. A transition
+  /// between them leaves the navbar standing and changes only the page.
+  static bool navbarStays(Route<dynamic> route) {
+    final below = routeLifecycleObserver.pageBelow(route);
+    return below != null &&
+        (_onRoute[route]?._showsNavbar ?? false) &&
+        (_onRoute[below]?._showsNavbar ?? false);
+  }
+
   static bool get allowBottomNavbar =>
       PlatformDetection.useMobileUi &&
       (!PlatformDetection.isWeb || PreviewMode.active);
@@ -170,6 +182,23 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _playbackManager = GetIt.instance<PlaybackManager>();
   StreamSubscription? _playSub;
   StreamSubscription? _queueSub;
+  ModalRoute<dynamic>? _route;
+
+  bool get _showsNavbar => mounted && widget.showNavigationChrome;
+
+  void _onRouteChanged(ModalRoute<dynamic> route) {
+    _leaveRoute();
+    _route = route;
+    NavigationLayout._onRoute[route] = this;
+  }
+
+  // Another layout may have taken the route over since.
+  void _leaveRoute() {
+    final route = _route;
+    if (route != null && identical(NavigationLayout._onRoute[route], this)) {
+      NavigationLayout._onRoute[route] = null;
+    }
+  }
 
   @override
   void initState() {
@@ -247,6 +276,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
 
   @override
   void dispose() {
+    _leaveRoute();
     _bottomMinimized.dispose();
     _prefs.removeListener(_onPrefsChanged);
     NavigationLayout.positionNotifier.removeListener(_onPositionNotified);
@@ -325,6 +355,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
     // sheen tier never does.
     return RouteListener(
       listener: this,
+      onRoute: _onRouteChanged,
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerHover: (_) => NavigationLayout._wakeTrailerChrome(),

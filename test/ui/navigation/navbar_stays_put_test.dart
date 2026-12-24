@@ -24,30 +24,44 @@ late UserPreferences _prefs;
 
 final _shotKey = GlobalKey();
 
+/// Builds of each page's content, to see a transition leave it alone.
+final _builds = <String, int>{};
+
 class _Page extends StatelessWidget {
-  const _Page(this.label, this.color);
+  const _Page(this.label, this.color, {this.navbar = true});
 
   final String label;
   final Color color;
 
+  /// Without, the page is only a Scaffold.
+  final bool navbar;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: NavigationLayout(
-      activeRoute: '/$label',
-      child: Center(
-        child: Focus(
-          autofocus: true,
-          child: Container(
-            key: ValueKey('content-$label'),
-            width: 120,
-            height: 80,
-            color: color,
-            child: Text(label),
-          ),
+  Widget build(BuildContext context) {
+    final content = Center(
+      child: Focus(
+        autofocus: true,
+        child: Builder(
+          builder: (context) {
+            _builds[label] = (_builds[label] ?? 0) + 1;
+            return Container(
+              key: ValueKey('content-$label'),
+              width: 120,
+              height: 80,
+              color: color,
+              child: Text(label),
+            );
+          },
         ),
       ),
-    ),
-  );
+    );
+    return Scaffold(
+      body: navbar
+          // No page is one the navbar marks, so the navbar is the same on all.
+          ? NavigationLayout(activeRoute: '/pages', child: content)
+          : content,
+    );
+  }
 }
 
 class _Frame {
@@ -69,6 +83,31 @@ class _Frame {
         final i = (y * width + x) * 4;
         for (var c = 0; c < 4; c++) {
           final d = (rgba[i + c] - other.rgba[i + c]).abs();
+          if (d > worst) worst = d;
+        }
+      }
+    }
+    return worst;
+  }
+
+  /// Largest per-channel difference to [other] outside [exclude].
+  int diffOutside(_Frame other, Rect exclude) {
+    final l = exclude.left.floor();
+    final t = exclude.top.floor();
+    final r = exclude.right.ceil();
+    final b = exclude.bottom.ceil();
+    var worst = 0;
+    final pa = rgba, pb = other.rgba;
+    for (var y = 0; y < height; y++) {
+      final skips = y >= t && y < b;
+      for (var x = 0; x < width; x++) {
+        if (skips && x >= l && x < r) {
+          x = r - 1;
+          continue;
+        }
+        final i = (y * width + x) * 4;
+        for (var c = 0; c < 4; c++) {
+          final d = (pa[i + c] - pb[i + c]).abs();
           if (d > worst) worst = d;
         }
       }
@@ -112,23 +151,65 @@ void _useLayout(WidgetTester tester, _Layout layout) {
   }
 }
 
+/// Pages with a navbar: home, a over it, b and c above that, and x. plain has
+/// no navbar, and over, which has one, goes on top of it.
 Future<GoRouter> _pumpApp(
   WidgetTester tester,
   _Layout layout, {
-  ThemeData? theme,
-  Widget? backdrop,
-  double strip = 0,
+  bool glass = false,
 }) async {
   _useLayout(tester, layout);
+  if (glass) {
+    ThemeRegistry.setActiveById(ThemeRegistry.glassId);
+    // What each layout gets in the app: the cheap tier on a TV, blur
+    // elsewhere.
+    GlassSettings.tier = layout == _Layout.tv
+        ? GlassTier.sheen
+        : GlassTier.frost;
+  }
+  GoRoute page(
+    String path,
+    String label,
+    Color color, {
+    bool navbar = true,
+    List<RouteBase> routes = const [],
+  }) {
+    // The same widget each time, so the router going through its pages
+    // builds none of them again.
+    final page = _Page(label, color, navbar: navbar);
+    return GoRoute(path: path, builder: (_, _) => page, routes: routes);
+  }
+
   final router = GoRouter(
-    initialLocation: '/a',
+    initialLocation: '/',
     observers: [routeLifecycleObserver],
     routes: [
-      GoRoute(
-        path: '/a',
-        builder: (_, _) => const _Page('a', Colors.red),
+      page(
+        '/',
+        'home',
+        Colors.red,
         routes: [
-          GoRoute(path: 'b', builder: (_, _) => const _Page('b', Colors.blue)),
+          page(
+            'a',
+            'a',
+            Colors.blue,
+            routes: [
+              page(
+                'b',
+                'b',
+                Colors.green,
+                routes: [page('c', 'c', Colors.orange)],
+              ),
+            ],
+          ),
+          page('x', 'x', Colors.purple),
+          page(
+            'plain',
+            'plain',
+            Colors.teal,
+            navbar: false,
+            routes: [page('over', 'over', Colors.pink)],
+          ),
         ],
       ),
     ],
@@ -138,26 +219,24 @@ Future<GoRouter> _pumpApp(
     RepaintBoundary(
       key: _shotKey,
       child: MaterialApp.router(
-        theme: theme ?? AppTheme.buildTheme(ThemeRegistry.active),
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) {
-          // As app.dart lays it out: the backdrop fills the window and the
-          // mini players take a strip below the navigator.
+          // As app.dart lays it out: the glass backdrop under the navigator,
+          // and on a TV the canvas scaled inside the text scale, so routes
+          // see the canvas size.
           final Widget app = Stack(
             fit: StackFit.expand,
             children: [
-              Positioned.fill(child: backdrop ?? const SizedBox.shrink()),
-              Column(
-                children: [
-                  Expanded(child: child!),
-                  SizedBox(height: strip),
-                ],
+              Positioned.fill(
+                child: glass
+                    ? const GlassBackdrop(animated: false)
+                    : const SizedBox.shrink(),
               ),
+              child!,
             ],
           );
-          // app.dart scales the canvas inside the text scale, so routes see
-          // the canvas size.
           return layout == _Layout.tv
               ? MediaQuery(
                   data: MediaQuery.of(context).copyWith(
@@ -183,38 +262,9 @@ Future<GoRouter> _pumpApp(
   return router;
 }
 
-/// Everything but the page's own content box.
+/// The page's own box, which is meant to change.
 Rect _contentRect(WidgetTester tester, String label) =>
     tester.getRect(find.byKey(ValueKey('content-$label'))).inflate(1);
-
-int _worstOutside(_Frame a, _Frame b, List<Rect> exclude) {
-  final boxes = [
-    for (final r in exclude)
-      (r.left.floor(), r.top.floor(), r.right.ceil(), r.bottom.ceil()),
-  ];
-  var worst = 0;
-  final pa = a.rgba, pb = b.rgba;
-  for (var y = 0; y < a.height; y++) {
-    var x = 0;
-    while (x < a.width) {
-      var skipTo = -1;
-      for (final (l, t, r, bt) in boxes) {
-        if (y >= t && y < bt && x >= l && x < r) skipTo = r;
-      }
-      if (skipTo >= 0) {
-        x = skipTo;
-        continue;
-      }
-      final i = (y * a.width + x) * 4;
-      for (var c = 0; c < 4; c++) {
-        final d = (pa[i + c] - pb[i + c]).abs();
-        if (d > worst) worst = d;
-      }
-      x++;
-    }
-  }
-  return worst;
-}
 
 /// Steps through a transition 16ms at a time. Returns the worst difference
 /// to [rest] outside [content], and the worst inside it.
@@ -222,72 +272,54 @@ Future<({int navbar, int content})> _worstDuring(
   WidgetTester tester,
   _Frame rest,
   Rect content,
-  void Function() navigate,
+  FutureOr<void> Function() navigate,
 ) async {
-  navigate();
+  unawaited(Future.sync(navigate));
+  final speed = _prefs.get(UserPreferences.pageTransitionSpeed);
+  // Off still takes Flutter's default to close a page, as it does on main.
+  final duration = speed == PageTransitionSpeed.off
+      ? const Duration(milliseconds: 450)
+      : speed.duration;
   var navbar = 0;
   var inside = 0;
-  for (var i = 0; i < 40; i++) {
+  for (var i = 0; i < duration.inMilliseconds ~/ 16 + 4; i++) {
     await tester.pump(const Duration(milliseconds: 16));
     final shot = await _shoot(tester);
-    navbar = max(navbar, _worstOutside(shot, rest, [content]));
+    navbar = max(navbar, shot.diffOutside(rest, content));
     inside = max(inside, shot.diffIn(rest, content.deflate(2)));
   }
   await tester.pump(const Duration(seconds: 1));
+  await settleFocus(tester);
   return (navbar: navbar, content: inside);
 }
 
-/// Fades a page in without scaling it, the transition the change aims for,
-/// over [underlay] when given.
-class _FadeOnlyBuilder extends PageTransitionsBuilder {
-  const _FadeOnlyBuilder({this.underlay});
-
-  final Widget? underlay;
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) => FadeTransition(
-    opacity: CurvedAnimation(
-      parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    ),
-    child: underlay == null
-        ? child
-        : Stack(
-            fit: StackFit.passthrough,
-            children: [
-              Positioned.fill(
-                child: ClipRect(
-                  child: OverflowBox(
-                    alignment: Alignment.topLeft,
-                    minWidth: MediaQuery.sizeOf(context).width,
-                    maxWidth: MediaQuery.sizeOf(context).width,
-                    minHeight: MediaQuery.sizeOf(context).height,
-                    maxHeight: MediaQuery.sizeOf(context).height,
-                    child: underlay,
-                  ),
-                ),
-              ),
-              child,
-            ],
-          ),
-  );
-}
+/// The scale the transition gives the page showing [label], on the frame
+/// just pumped.
+double _scaleOf(WidgetTester tester, String label) => tester
+    .widget<ScaleTransition>(
+      find
+          .ancestor(
+            of: find.byKey(ValueKey('content-$label')),
+            matching: find.byType(ScaleTransition),
+          )
+          .first,
+    )
+    .scale
+    .value;
 
 void main() {
   setUp(() async {
+    _builds.clear();
     _prefs = (await setUpBottomNav()).prefs;
     await _prefs.set(UserPreferences.navbarOpacity, 50);
+    // A minute turning over halfway would change the navbar.
     await _prefs.set(UserPreferences.clockBehavior, ClockBehavior.never);
   });
 
-  tearDown(tearDownBottomNav);
+  tearDown(() async {
+    GlassSettings.tier = GlassTier.solid;
+    await tearDownBottomNav();
+  });
 
   group('the page below', () {
     late GoRouter router;
@@ -320,6 +352,9 @@ void main() {
     Route<dynamic> routeOf(WidgetTester tester, String label) =>
         ModalRoute.of(tester.element(find.text(label)))!;
 
+    Route<dynamic> coveredRouteOf(WidgetTester tester, String label) =>
+        ModalRoute.of(tester.element(find.text(label, skipOffstage: false)))!;
+
     // Asked halfway through the transition, where the answer is used.
     Future<Route<dynamic>?> belowDuring(
       WidgetTester tester,
@@ -349,11 +384,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       // The pages in between are only added once the top one is in, so
       // home is what shows under it.
-      final home = ModalRoute.of(
-        tester.element(find.text('home', skipOffstage: false)),
-      );
       expect(find.text('b', skipOffstage: false), findsNothing);
-      expect(routeLifecycleObserver.pageBelow(routeOf(tester, 'c')), home);
+      expect(
+        routeLifecycleObserver.pageBelow(routeOf(tester, 'c')),
+        coveredRouteOf(tester, 'home'),
+      );
       await tester.pumpAndSettle();
     });
 
@@ -361,19 +396,15 @@ void main() {
       await pumpPlain(tester);
       router.go('/a/b/c');
       await tester.pumpAndSettle();
-      final home = ModalRoute.of(
-        tester.element(find.text('home', skipOffstage: false)),
-      );
+      final home = coveredRouteOf(tester, 'home');
       expect(await belowDuring(tester, 'c', () => router.go('/')), home);
     });
 
     testWidgets('pushReplacement', (tester) async {
       await pumpPlain(tester);
-      router.push('/a');
+      unawaited(router.push('/a'));
       await tester.pumpAndSettle();
-      final home = ModalRoute.of(
-        tester.element(find.text('home', skipOffstage: false)),
-      );
+      final home = coveredRouteOf(tester, 'home');
       expect(
         await belowDuring(tester, 'x', () => router.pushReplacement('/x')),
         home,
@@ -383,13 +414,10 @@ void main() {
 
     testWidgets('a Navigator replace', (tester) async {
       await pumpPlain(tester);
-      router.push('/a');
+      unawaited(router.push('/a'));
       await tester.pumpAndSettle();
-      final home = ModalRoute.of(
-        tester.element(find.text('home', skipOffstage: false)),
-      );
-      final navigator = Navigator.of(tester.element(find.text('a')));
-      navigator.replace(
+      final home = coveredRouteOf(tester, 'home');
+      Navigator.of(tester.element(find.text('a'))).replace(
         oldRoute: routeOf(tester, 'a'),
         newRoute: MaterialPageRoute<void>(
           builder: (_) => const Scaffold(body: Text('y')),
@@ -401,7 +429,7 @@ void main() {
 
     testWidgets('a dialog in between is passed over', (tester) async {
       await pumpPlain(tester);
-      router.push('/a');
+      unawaited(router.push('/a'));
       await tester.pumpAndSettle();
       final a = routeOf(tester, 'a');
       unawaited(
@@ -416,80 +444,130 @@ void main() {
     });
   });
 
-  // Fading an opaque page over one with the same navbar draws that navbar
-  // unchanged on every frame. Only the scale moves it. A see-through page
-  // needs what lies under the navigator drawn under it as well.
-  group('fading alone keeps the navbar in place', () {
-    tearDown(() => GlassSettings.tier = GlassTier.solid);
+  group('the navbar stands still between two pages that have it', () {
     for (final glass in [false, true]) {
       for (final layout in _Layout.values) {
         for (final position in NavbarPosition.values) {
           if (position == NavbarPosition.bottom && layout != _Layout.phone) {
             continue;
           }
-          for (final variant in ['scale', 'fade', 'fade+underlay']) {
-            if (variant == 'fade+underlay' && !glass) continue;
+          for (final speed in PageTransitionSpeed.values) {
             final name =
                 '${glass ? 'glass' : 'moonfin'} ${layout.name} '
-                '${position.name} $variant';
+                '${position.name} ${speed.name}';
             testWidgets(name, (tester) async {
-              if (glass) {
-                ThemeRegistry.setActiveById(ThemeRegistry.glassId);
-                GlassSettings.tier = GlassTier.frost;
-              }
               await _prefs.set(UserPreferences.navbarPosition, position);
-              final base = AppTheme.buildTheme(ThemeRegistry.active);
-              const backdrop = GlassBackdrop(animated: false);
-              final theme = variant == 'scale'
-                  ? base
-                  : base.copyWith(
-                      pageTransitionsTheme: PageTransitionsTheme(
-                        builders: {
-                          TargetPlatform.android: _FadeOnlyBuilder(
-                            underlay: variant == 'fade+underlay'
-                                ? backdrop
-                                : null,
-                          ),
-                        },
-                      ),
-                    );
-              final router = await _pumpApp(
-                tester,
-                layout,
-                theme: theme,
-                backdrop: glass ? backdrop : null,
-                // A mini player under the navigator. A blurred bottom navbar
-                // would blur it, which a page fading in can't see.
-                strip: glass && position != NavbarPosition.bottom ? 60 : 0,
-              );
-              // Both boxes sit in the middle, and the scale only shrinks.
-              final content = _contentRect(tester, 'a');
-              final rest = await _shoot(tester);
-              final push = await _worstDuring(
-                tester,
-                rest,
-                content,
-                () => router.push('/a/b'),
-              );
-              expect(find.byKey(const ValueKey('content-b')), findsOneWidget);
-              final pop = await _worstDuring(tester, rest, content, router.pop);
-              expect(find.byKey(const ValueKey('content-b')), findsNothing);
-              // The pages themselves do change.
-              expect(push.content, greaterThan(100));
-              expect(pop.content, greaterThan(100));
-              final kept =
-                  variant == 'fade+underlay' || (variant == 'fade' && !glass);
-              if (kept) {
-                expect(push.navbar, lessThanOrEqualTo(2));
-                expect(pop.navbar, lessThanOrEqualTo(2));
-              } else {
-                expect(push.navbar, greaterThan(2));
-                expect(pop.navbar, greaterThan(2));
+              await _prefs.set(UserPreferences.pageTransitionSpeed, speed);
+              final router = await _pumpApp(tester, layout, glass: glass);
+              // Every page's box sits in the same place.
+              final content = _contentRect(tester, 'home');
+
+              Future<void> expectStill(
+                String what,
+                FutureOr<void> Function() navigate,
+                String arrives,
+              ) async {
+                final rest = await _shoot(tester);
+                final worst = await _worstDuring(
+                  tester,
+                  rest,
+                  content,
+                  navigate,
+                );
+                expect(
+                  find.byKey(ValueKey('content-$arrives')),
+                  findsOneWidget,
+                  reason: what,
+                );
+                expect(worst.navbar, lessThanOrEqualTo(2), reason: what);
+                expect(worst.content, greaterThan(100), reason: what);
               }
+
+              await expectStill('push', () => router.push('/a'), 'a');
+              await expectStill('pop', router.pop, 'home');
+              await expectStill('go forward', () => router.go('/a/b/c'), 'c');
+              await expectStill('go home', () => router.go('/'), 'home');
+              unawaited(router.push('/a'));
+              await tester.pumpAndSettle();
+              await expectStill(
+                'pushReplacement',
+                () => router.pushReplacement('/x'),
+                'x',
+              );
             });
           }
         }
       }
     }
+  });
+
+  group('pages join in by having a navbar', () {
+    // Medium scales from 0.94 on an ease out cubic.
+    final medium = 0.94 + 0.06 * Curves.easeOutCubic.transform(100 / 300);
+
+    Future<void> pumpTo(
+      WidgetTester tester,
+      FutureOr<void> Function() navigate,
+    ) async {
+      unawaited(Future.sync(navigate));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('a page without NavigationLayout scales as on main', (
+      tester,
+    ) async {
+      final router = await _pumpApp(tester, _Layout.desktop);
+      await pumpTo(tester, () => router.push('/plain'));
+      expect(_scaleOf(tester, 'plain'), closeTo(medium, 0.01));
+      await tester.pumpAndSettle();
+
+      // A page with a navbar over one without scales too, there being no
+      // navbar to keep.
+      await pumpTo(tester, () => router.push('/plain/over'));
+      expect(_scaleOf(tester, 'over'), closeTo(medium, 0.01));
+      await tester.pumpAndSettle();
+
+      await pumpTo(tester, router.pop);
+      expect(_scaleOf(tester, 'over'), lessThan(0.99));
+      await tester.pumpAndSettle();
+
+      await pumpTo(tester, router.pop);
+      expect(_scaleOf(tester, 'plain'), lessThan(0.99));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a page with only a Scaffold and NavigationLayout keeps the '
+        'navbar without being listed anywhere', (tester) async {
+      final router = await _pumpApp(tester, _Layout.desktop);
+      await pumpTo(tester, () => router.push('/a'));
+      expect(_scaleOf(tester, 'a'), 1);
+      await tester.pumpAndSettle();
+      await pumpTo(tester, router.pop);
+      expect(_scaleOf(tester, 'a'), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the pages are not built again', (tester) async {
+      final router = await _pumpApp(tester, _Layout.desktop, glass: true);
+      final element = tester.element(
+        find.byKey(const ValueKey('content-home')),
+      );
+      _builds.clear();
+      unawaited(router.push('/a'));
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      router.pop();
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(_builds['home'], isNull, reason: 'home built again');
+      expect(_builds['a'], 1, reason: 'a built more than once');
+      expect(
+        tester.element(find.byKey(const ValueKey('content-home'))),
+        same(element),
+      );
+    });
   });
 }

@@ -10,6 +10,7 @@ import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/idiom/app_ui_idiom.dart';
 import '../../util/platform_detection.dart';
+import '../widgets/navigation_layout.dart';
 
 class AppTheme {
   const AppTheme._();
@@ -304,7 +305,10 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
 
     switch (speed) {
       case PageTransitionSpeed.off:
-        return child;
+        // Nothing moves, but the page keeps the shape the other speeds give
+        // it, so a see-through one still gets what goes under it.
+        curved = kAlwaysCompleteAnimation;
+        scaleTween = Tween<double>(begin: 1.0, end: 1.0);
       case PageTransitionSpeed.fast:
         // Snappy fade (150ms feel) with subtle scale
         curved = CurvedAnimation(
@@ -331,13 +335,86 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
         scaleTween = Tween<double>(begin: 0.90, end: 1.0);
     }
 
+    // Between two pages with a navbar only the page fades, so the navbar
+    // stands still. The tree keeps one shape so the page never rebuilds.
+    final stays = _navbarStays(route, animation);
     return FadeTransition(
       opacity: curved,
       child: ScaleTransition(
-        scale: scaleTween.animate(curved),
-        child: PlatformDetection.isTV
-            ? _ClosingPicture(animation: animation, child: child)
-            : child,
+        scale: stays ? kAlwaysCompleteAnimation : scaleTween.animate(curved),
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Positioned.fill(
+              child: stays && _seeThroughPages(context)
+                  ? const _Underlay()
+                  : const SizedBox.shrink(),
+            ),
+            PlatformDetection.isTV
+                ? _ClosingPicture(
+                    // A page that closes at once has no fade to picture.
+                    animation: speed == PageTransitionSpeed.off
+                        ? kAlwaysCompleteAnimation
+                        : animation,
+                    child: child,
+                  )
+                : child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  static final _staysFor = Expando<(AnimationStatus, bool)>('navbar stays');
+
+  // Decided once per direction, so it can't change halfway through.
+  static bool _navbarStays(
+    PageRoute<dynamic> route,
+    Animation<double> animation,
+  ) {
+    final status = animation.status;
+    if (!status.isAnimating) {
+      _staysFor[route] = null;
+      return false;
+    }
+    final decided = _staysFor[route];
+    if (decided != null && decided.$1 == status) return decided.$2;
+    // A page opening hasn't built its navbar yet on the first frame, which
+    // it draws fully faded out anyway.
+    if (status == AnimationStatus.forward && animation.value == 0) {
+      return false;
+    }
+    final stays = NavigationLayout.navbarStays(route);
+    _staysFor[route] = (status, stays);
+    return stays;
+  }
+
+  // A see-through page fading in would show the page under it through
+  // itself, and with it a second navbar.
+  static bool _seeThroughPages(BuildContext context) =>
+      Theme.of(context).scaffoldBackgroundColor.a < 1;
+}
+
+/// What app.dart draws under the navigator, for a see-through page to fade in
+/// over. The navigator starts where that does, so it lines up.
+class _Underlay extends StatelessWidget {
+  const _Underlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return IgnorePointer(
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: size.width,
+          maxWidth: size.width,
+          minHeight: size.height,
+          maxHeight: size.height,
+          child: AppColorScheme.isGlass
+              ? const GlassBackdrop(animated: false)
+              : const ColoredBox(color: Color(0xFF000000)),
+        ),
       ),
     );
   }
