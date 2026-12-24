@@ -2,11 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import 'loading_animation_widget.dart';
-
-const streamLoadingLabel = 'Loading Stream...';
 
 /// The loading animation where the viewer's settings put it on the screen.
 class PlacedPlayerLoadingOverlay extends StatelessWidget {
@@ -50,8 +49,10 @@ class NativePlayerLoadingOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([awaitingPicture]),
-    builder: (_, _) => preparing || awaitingPicture?.value == true
-        ? const PlacedPlayerLoadingOverlay(label: streamLoadingLabel)
+    builder: (context, _) => preparing || awaitingPicture?.value == true
+        ? PlacedPlayerLoadingOverlay(
+            label: AppLocalizations.of(context).playerLoadingStream,
+          )
         : const SizedBox.expand(),
   );
 }

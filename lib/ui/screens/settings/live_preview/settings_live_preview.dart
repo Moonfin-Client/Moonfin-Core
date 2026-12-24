@@ -1820,7 +1820,7 @@ class _PlayerLoadingPreview extends StatelessWidget {
       UserPreferences.showLoadingAnimationText,
     );
     Widget overlay({bool? movingLeft}) => PlayerLoadingOverlay(
-      label: streamLoadingLabel,
+      label: AppLocalizations.of(context).playerLoadingStream,
       customImage: image,
       customSize: size,
       customPosition: position,

@@ -3997,6 +3997,18 @@
             }
         }
     },
+    "playerLoadingStream": "Loading Stream...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "playerStoppingPrevious": "Stopping previous playback...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "Restoring position...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
     "failedToLoadRecordings": "Failed to load recordings",
     "@failedToLoadRecordings": {
         "description": "Error when recordings fail to load"
