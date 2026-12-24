@@ -11222,7 +11222,7 @@
     "@shortcutPlaybackInfo": {
         "description": "Player shortcut action"
     },
-    "shortcutMpvStats": "mpv-tilastojen käyttöönotto tai poistaminen käytöstä",
+    "shortcutMpvStats": "mpv-tilastot päälle tai pois",
     "@shortcutMpvStats": {
         "description": "Player shortcut action, Windows only"
     },
