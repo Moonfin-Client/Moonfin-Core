@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin ei voinut käyttää järjestelmän avainnippua. Kirjautumista voidaan jatkaa, mutta suojattu tunnusten tallennus ei välttämättä ole käytettävissä ennen kuin avainnipun lukitus on avattu.",
+    "secureStorageUnavailableMessage": "Moonfin ei päässyt käsiksi järjestelmäsi avainnippuun. Kirjautumista voidaan jatkaa, mutta turvallinen tunnisteiden tallennus ei ehkä ole käytettävissä ennen kuin avainnippu avataan.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
