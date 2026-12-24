@@ -550,5 +550,27 @@ void main() {
     await tester.pump();
     expect(chrome(), isFalse, reason: "shown over the album's hero");
     await unmount(tester);
+
+    // Without a card nothing says it's an album until it loads, so the navbar
+    // goes once it does.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ItemDetailScreen(itemId: 'album-2'),
+      ),
+    );
+    await tester.pump();
+    expect(chrome(), isTrue);
+    itemsApi.pending['album-2']!.complete({
+      'Id': 'album-2',
+      'Name': 'Another album',
+      'Type': 'MusicAlbum',
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(chrome(), isFalse);
+    await unmount(tester);
   });
 }
