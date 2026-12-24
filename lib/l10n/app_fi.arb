@@ -1853,7 +1853,7 @@
     "@embedded": {
         "description": "Subtitle type label for embedded subtitles"
     },
-    "castSessionError": "{protocol} istuntovirhe",
+    "castSessionError": "{protocol} istunnon virhe",
     "@castSessionError": {
         "description": "Fallback error message for cast session errors",
         "placeholders": {
@@ -1884,7 +1884,7 @@
             }
         }
     },
-    "embeddedRenderingUnavailable": "Upotettu asiakirjojen renderöinti ei ole käytettävissä tällä alustalla.",
+    "embeddedRenderingUnavailable": "Upotettujen asiakirjojen hahmonnus ei ole käytettävissä tällä alustalla.",
     "@embeddedRenderingUnavailable": {
         "description": "Fallback message when embedded renderer unavailable"
     },
@@ -11242,7 +11242,7 @@
     "@shortcutPreviousItem": {
         "description": "Player shortcut action for the previous-track media key"
     },
-    "shortcutShowShortcuts": "Näytä tämä lista",
+    "shortcutShowShortcuts": "Näytä tämä luettelo",
     "@shortcutShowShortcuts": {
         "description": "What ? and F1 do in the player"
     },
@@ -11266,7 +11266,7 @@
     "@shortcutLastPage": {
         "description": "Reader shortcut action"
     },
-    "shortcutZoom": "Lähentäminen tai loitontaminen (sarjakuvat)",
+    "shortcutZoom": "Lähennä tai loitonna (sarjakuvat)",
     "@shortcutZoom": {
         "description": "Reader shortcut action"
     },
@@ -13678,19 +13678,19 @@
     "@videoRenderer": {
         "description": "Settings label for choosing where Windows draws video, in its own window or inside the app"
     },
-    "videoRendererDescription": "Native-ikkuna tarjoaa sulavimman liikkeen ja välittää HDR-kuvan näytölle muokkaamattomana. Kokeile toista vaihtoehtoa, jos videossa ilmenee ongelmia.",
+    "videoRendererDescription": "Älykkäät ikkunat tuottavat sulavimman liikkeen ja siirtävät HDR:n näytölle sellaisenaan. Kokeile toista vaihtoehtoa, mikäli videon toistossa ilmenee ongelmia.",
     "@videoRendererDescription": {
         "description": "Settings description for the video renderer choice"
     },
-    "videoRendererNativeWindow": "Alkuperäinen ikkuna (suositeltava)",
+    "videoRendererNativeWindow": "Natiivi ikkuna (suositeltava)",
     "@videoRendererNativeWindow": {
         "description": "Video renderer option that plays every title in its own window"
     },
-    "videoRendererNativeHdrOnly": "Vain HDR:ää varten tarkoitettu natiivi-ikkuna",
+    "videoRendererNativeHdrOnly": "Natiivi ikkuna vain HDR:lle",
     "@videoRendererNativeHdrOnly": {
         "description": "Video renderer option that uses its own window for HDR titles and the in-app renderer for SDR"
     },
-    "videoRendererInApp": "Sovelluksen sisäinen (vanha versio)",
+    "videoRendererInApp": "Sovelluksen sisäinen (perinteinen)",
     "@videoRendererInApp": {
         "description": "Video renderer option that draws every title inside the app and converts HDR to SDR"
     },
@@ -13936,7 +13936,7 @@
     "@clientCertAddHostPrompt": {
         "description": "Title of the prompt that asks which host a new certificate is for"
     },
-    "shortcutSkipSegment": "Ohita alkutekstit tai lopputekstit, kun sitä pyydetään",
+    "shortcutSkipSegment": "Ohita intro tai tekijätiedot, kun se on mahdollista",
     "@shortcutSkipSegment": {
         "description": "Player shortcut action that presses the skip intro or credits button while it is showing"
     },
