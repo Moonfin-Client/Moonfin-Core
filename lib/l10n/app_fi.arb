@@ -10168,7 +10168,7 @@
     "@performanceMode": {
         "description": "Label for the device performance setting"
     },
-    "performanceModeSubtitle": "Auto mittaa tämän laitteen ja pidättelee niitä, joissa on vähän muistia, mikä pitää vähemmän kuvia muistissa ja jättää trailerit still kuviksi. Tulee täysimääräisesti voimaan seuraavalla käynnistyskerralla.",
+    "performanceModeSubtitle": "Automaattisesti mittaa tämän laitteen ja rajoittaa vähän muistia sisältäviä laitteita, mikä pitää vähemmän kuvia muistissa ja jättää trailerit still-kuviksi. Tulee täysimääräisesti voimaan seuraavalla käynnistyksellä.",
     "@performanceModeSubtitle": {
         "description": "Explanation under the device performance setting"
     },
