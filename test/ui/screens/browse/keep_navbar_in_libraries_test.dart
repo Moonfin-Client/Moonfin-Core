@@ -490,6 +490,9 @@ class _NavLibraries extends ChangeNotifier implements UserViewsRepository {
   Future<List<AggregatedLibrary>> getUserViews() async => libraries;
 
   @override
+  List<String>? get cachedMyMediaExcludes => const [];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
