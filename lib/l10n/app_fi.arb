@@ -16486,7 +16486,7 @@
     "@settingsPreviewSaved": {
         "description": "Tag on the option that is saved while another option is being tried in the Settings live preview"
     },
-    "signedInOnThisDevice": "Kirjautunut sisään tällä laitteella",
+    "signedInOnThisDevice": "Kirjautunut tälle laitteelle",
     "@signedInOnThisDevice": {
         "description": "Status under a user on the Who's watching screen when this device already has their session"
     },
