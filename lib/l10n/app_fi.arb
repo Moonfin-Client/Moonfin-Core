@@ -7556,7 +7556,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Kirjaudu Moonfiniin puhelimellasi",
+    "carSignInPrompt": "Kirjaudu sisään Moonfiniin puhelimellasi",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
