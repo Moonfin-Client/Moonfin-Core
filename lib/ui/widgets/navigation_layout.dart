@@ -59,9 +59,30 @@ class NavigationLayout extends StatefulWidget {
   // The navbar's libraries as last loaded, and whose they were.
   static (Object, List<AggregatedLibrary>)? _lastLibraries;
 
+  // Counts the times the libraries changed on the server, as hiding one from
+  // My Media does. Each change drops the ones kept, and those of any load
+  // that started before it.
+  static int _librariesChanged = 0;
+  static Listenable? _librariesSource;
+
+  static void _watchLibraries(Listenable? source) {
+    if (identical(source, _librariesSource)) return;
+    try {
+      _librariesSource?.removeListener(_onLibrariesChanged);
+    } catch (_) {
+      // Disposed with the server it was for.
+    }
+    _librariesSource = source?..addListener(_onLibrariesChanged);
+  }
+
+  static void _onLibrariesChanged() {
+    _librariesChanged++;
+    _lastLibraries = null;
+  }
+
   /// Whose libraries a navbar loading them now gets: where they come from,
-  /// the server and the user signed in to it, and the settings that change
-  /// which ones there are.
+  /// the server and the user signed in to it, the settings that change which
+  /// ones there are, and the changes to them since.
   static Object librariesOwner() {
     final getIt = GetIt.instance;
     T? find<T extends Object>() => getIt.isRegistered<T>() ? getIt<T>() : null;
@@ -69,7 +90,10 @@ class NavigationLayout extends StatefulWidget {
       final prefs = getIt<UserPreferences>();
       final multiServer = prefs.get(UserPreferences.enableMultiServerLibraries);
       final client = find<MediaServerClient>();
+      // Its My Media exclusions apply to both lists.
+      _watchLibraries(find<UserViewsRepository>());
       return (
+        _librariesChanged,
         prefs.effectiveMergeLibrariesByType,
         multiServer
             ? find<MultiServerRepository>()

@@ -269,23 +269,12 @@ class BottomNavController extends ChangeNotifier {
               .withoutHiddenLibraries(libs)
           : libs;
 
-      final same = _sameLibraries(_libraries, filtered);
+      final same = sameLibraries(_libraries, filtered);
       NavigationLayout.rememberLibraries(owner, same ? _libraries : filtered);
       if (_disposed || same) return;
       _libraries = filtered;
       notifyListeners();
     } catch (_) {}
-  }
-
-  static bool _sameLibraries(
-    List<AggregatedLibrary> a,
-    List<AggregatedLibrary> b,
-  ) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i].id != b[i].id) return false;
-    }
-    return true;
   }
 
   @override

@@ -39,6 +39,7 @@ import 'package:moonfin/preference/preference_constants.dart' hide AppTheme;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_controller.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
 import 'package:moonfin/ui/widgets/expandable_icon_button.dart';
 import 'package:moonfin/ui/widgets/left_sidebar.dart';
@@ -91,6 +92,38 @@ class _SlowViews extends ChangeNotifier implements UserViewsRepository {
   @override
   Future<List<AggregatedLibrary>> getUserViews() =>
       calls++ == 0 ? Future.value(_libraries) : Completer<Never>().future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Holds what it is asked before [changed] until [held] completes, and never
+/// answers what it is asked after.
+class _HeldViews extends ChangeNotifier implements UserViewsRepository {
+  final held = Completer<List<AggregatedLibrary>>();
+  bool changed = false;
+
+  @override
+  Future<List<AggregatedLibrary>> getUserViews() =>
+      changed ? Completer<Never>().future : held.future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// One movie library, which the server renames once [renamed] is set.
+class _RenamingViews extends ChangeNotifier implements UserViewsRepository {
+  bool renamed = false;
+
+  @override
+  Future<List<AggregatedLibrary>> getUserViews() async => [
+    AggregatedLibrary(
+      id: 'movies',
+      name: renamed ? 'Films' : 'Movies',
+      collectionType: 'movies',
+      serverId: 'server',
+    ),
+  ];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -1061,6 +1094,93 @@ void main() {
         await tester.pumpAndSettle();
       });
     }
+
+    // Hiding a library from My Media tells the repository's listeners, and
+    // the reload that follows may never answer.
+    _testWidgets('none of them after the libraries change', (tester) async {
+      _useSlowViews();
+      await _prefs.set(UserPreferences.showLiveTvButton, true);
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+      final router = await _pumpApp(tester, _Layout.desktop);
+      final onHome = libraryButtons(NavbarPosition.top);
+      expect(onHome, greaterThan(0));
+
+      (GetIt.instance<UserViewsRepository>() as _SlowViews).notifyListeners();
+      unawaited(router.push('/a'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(libraryButtons(NavbarPosition.top), onHome);
+      await tester.pumpAndSettle();
+    });
+
+    _testWidgets('none of them after the libraries change with no navbar '
+        'on screen', (tester) async {
+      _useSlowViews();
+      await _prefs.set(UserPreferences.showLiveTvButton, true);
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+      await _pumpApp(tester, _Layout.desktop);
+      expect(libraryButtons(NavbarPosition.top), greaterThan(0));
+
+      await tester.pumpWidget(const SizedBox());
+      (GetIt.instance<UserViewsRepository>() as _SlowViews).notifyListeners();
+      await _pumpApp(tester, _Layout.desktop);
+      expect(libraryButtons(NavbarPosition.top), 0);
+    });
+
+    _testWidgets('none of them from a load the change overtook', (
+      tester,
+    ) async {
+      final views = _HeldViews();
+      _useSlowViews();
+      GetIt.instance
+        ..unregister<UserViewsRepository>()
+        ..registerSingleton<UserViewsRepository>(views);
+      await _prefs.set(UserPreferences.showLiveTvButton, true);
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+      final router = await _pumpApp(tester, _Layout.desktop);
+      expect(libraryButtons(NavbarPosition.top), 0, reason: 'not held');
+
+      // The answer to a request made before the change comes after it.
+      views
+        ..changed = true
+        ..notifyListeners()
+        ..held.complete(_libraries);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      final onHome = libraryButtons(NavbarPosition.top);
+      expect(onHome, greaterThan(0));
+      unawaited(router.push('/a'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.byType(TopToolbar), findsNWidgets(2), reason: 'not opened');
+      expect(libraryButtons(NavbarPosition.top), onHome);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a renamed library has its new name in the next bottom bar', (
+      tester,
+    ) async {
+      final views = _RenamingViews();
+      GetIt.instance
+        ..unregister<GameLibraryRegistry>()
+        ..registerSingleton<GameLibraryRegistry>(_NoGames())
+        ..unregister<UserViewsRepository>()
+        ..registerSingleton<UserViewsRepository>(views)
+        ..unregister<UserRepository>()
+        ..registerSingleton<UserRepository>(_User());
+      final first = BottomNavController();
+      addTearDown(first.dispose);
+      await tester.pump();
+      expect(first.navLibraries.map((l) => l.name), ['Movies']);
+
+      views.renamed = true;
+      final next = BottomNavController();
+      addTearDown(next.dispose);
+      // From the first frame, as the last bar had it.
+      expect(next.navLibraries.map((l) => l.name), ['Movies']);
+      await tester.pump();
+      expect(next.navLibraries.map((l) => l.name), ['Films']);
+    });
   });
 
   group(
