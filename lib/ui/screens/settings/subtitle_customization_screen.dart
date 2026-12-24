@@ -631,14 +631,16 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
     _pickerOpen = true;
     final l10n = AppLocalizations.of(context);
     final stored = _prefs.get(widget.preference);
-    final opacity = subtitleOpacityPercent(stored);
     final preview = SettingsPreviewScope.maybeOf(context);
     final key = widget.preference.key;
     final entries = widget.separateOpacity
         ? subtitlePresetColors.entries.where((e) => Color(e.value).a == 1)
         : subtitlePresetColors.entries;
-    int toStored(int color) =>
-        widget.separateOpacity ? withSubtitleOpacity(color, opacity) : color;
+    // Takes the opacity from what is stored now, since a sync can change it
+    // while the picker is open.
+    int toStored(int color) => widget.separateOpacity
+        ? (_prefs.get(widget.preference) & 0xFF000000) | (color & 0x00FFFFFF)
+        : color;
     final names = {for (final e in entries) e.value: e.key};
     final result = await showSettingsPicker<int>(
       context,
@@ -669,8 +671,10 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
     preview?.clearTry(key);
     if (!mounted) return;
     _pickerOpen = false;
-    if (result == null || toStored(result) == stored) return;
-    await _prefs.set(widget.preference, toStored(result));
+    if (result == null) return;
+    final next = toStored(result);
+    if (next == _prefs.get(widget.preference)) return;
+    await _prefs.set(widget.preference, next);
   }
 }
 

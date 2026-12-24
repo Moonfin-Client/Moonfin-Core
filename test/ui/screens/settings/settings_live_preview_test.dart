@@ -3581,6 +3581,25 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('a text color keeps an opacity synced while picking it', (
+      tester,
+    ) async {
+      final controller = SettingsPreviewController();
+      await tester.pumpWidget(
+        host(controller, const SubtitleCustomizationScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.textFillColor));
+      await tester.pumpAndSettle();
+      // Not a whole percentage, so rounding it would show.
+      await prefs.set(UserPreferences.subtitlesTextColor, 0x41FFFFFF);
+      await tester.tap(find.text(l10n.lightGray));
+      await tester.pumpAndSettle();
+      expect(prefs.get(UserPreferences.subtitlesTextColor), 0x41CCCCCC);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('the line follows the stroke width and shadow', (
       tester,
     ) async {
