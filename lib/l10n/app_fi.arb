@@ -1573,11 +1573,11 @@
     "@stillWatching": {
         "description": "Title for the still watching screen"
     },
-    "unableToLoadTrailerStream": "Trailerstreamiä ei voi ladata.",
+    "unableToLoadTrailerStream": "Trailerin suoratoistoa ei voitu ladata.",
     "@unableToLoadTrailerStream": {
         "description": "Error when trailer stream cannot be loaded"
     },
-    "trailerTimedOut": "Trailerin lataaminen keskeytyi aikarajan umpeuduttua.",
+    "trailerTimedOut": "Trailerin lataaminen aikakatkaistiin.",
     "@trailerTimedOut": {
         "description": "Error when trailer loading times out"
     },
