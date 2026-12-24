@@ -2372,6 +2372,7 @@ class MediaKitPlayerBackend extends PlayerBackend
           unawaited(
             _letterboxCropper.onSubtitleChanged(
               cue: key == 'sub-start' ? value : null,
+              scale: key == 'sub-scale' ? value : null,
             ),
           );
         });
@@ -2890,6 +2891,12 @@ class MediaKitPlayerBackend extends PlayerBackend
   Future<void> _applyAssOverrideMode() async {
     try {
       final native = _player.platform as NativePlayer;
+      // A track switch must release the temporary PGS scale before text
+      // styling takes over. A refresh on the same bitmap keeps that scale.
+      if (_letterboxCropper.scalingPgs) {
+        if (_primaryIsBitmapSubtitle) return;
+        await _letterboxCropper.onSubtitleChanged();
+      }
       final assEnabled = _prefs.get(UserPreferences.assDirectPlay);
       // Scale keeps the authored ASS styling and only applies sub-scale. At
       // the default size the track stays exactly as authored.

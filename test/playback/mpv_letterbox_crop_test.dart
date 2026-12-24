@@ -100,10 +100,12 @@ class _PgsHost extends _MpvShotHost {
     'secondary-sid': 'no',
     'sub-start': '0',
     'sub-scale': '1',
+    'sub-ass-override': 'no',
     'blend-subtitles': 'no',
   };
   LetterboxCropRect? withSubtitles = picture;
   int cueSamples = 0;
+  String? unsupported;
   Completer<void>? cueGate;
 
   @override
@@ -112,8 +114,9 @@ class _PgsHost extends _MpvShotHost {
 
   @override
   Future<void> setProperty(String key, String value) async {
-    if (key == 'file-local-options/blend-subtitles') {
-      options['blend-subtitles'] = value;
+    if (key == 'file-local-options/$unsupported') return;
+    if (key.startsWith('file-local-options/')) {
+      options[key.split('/').last] = value;
     }
     await super.setProperty(key, value);
   }
@@ -193,11 +196,15 @@ void main() {
         final cropper = apply(async, host);
         expect(host.setProperties, {
           'file-local-options/blend-subtitles': 'yes',
+          'file-local-options/sub-scale': '${804 / 1080}',
+          'file-local-options/sub-ass-override': 'scale',
         });
         cropper.setEnabled(false);
         async.flushMicrotasks();
         expect(host.setProperties, {
           'file-local-options/blend-subtitles': 'no',
+          'file-local-options/sub-scale': '1',
+          'file-local-options/sub-ass-override': 'no',
         });
         cropper.onSubtitleChanged(cue: '2');
         async.flushMicrotasks();
@@ -222,6 +229,8 @@ void main() {
             cropper.onSubtitleChanged(cue: '$cue');
             async.flushMicrotasks();
             expect(host.options['blend-subtitles'], 'no');
+            expect(host.options['sub-scale'], '1');
+            expect(host.options['sub-ass-override'], 'no');
             host.withSubtitles = _PgsHost.picture;
             cropper.onSubtitleChanged(cue: '${++cue}');
             async.flushMicrotasks();
@@ -246,6 +255,8 @@ void main() {
             cropper.onSubtitleChanged();
             async.flushMicrotasks();
             expect(host.options['blend-subtitles'], 'no');
+            expect(host.options['sub-scale'], '1');
+            expect(host.options['sub-ass-override'], 'no');
             expect(host.cueSamples, 1);
           });
         }
@@ -271,6 +282,54 @@ void main() {
           expect(host.setProperties, isEmpty);
         });
       }
+    });
+
+    test('keeps a pre-existing override and ignores its own scale event', () {
+      for (final mode in ['scale', 'yes', 'force']) {
+        fakeAsync((async) {
+          final host = _PgsHost();
+          host.options['sub-ass-override'] = mode;
+          final cropper = apply(async, host);
+          expect(host.options['blend-subtitles'], 'yes');
+          cropper.onSubtitleChanged(scale: '0.744444');
+          async.flushMicrotasks();
+          expect(host.cueSamples, 1);
+          cropper.reset();
+          async.flushMicrotasks();
+          expect(host.options['sub-ass-override'], mode);
+          expect(
+            host.setProperties,
+            isNot(contains('file-local-options/sub-ass-override')),
+          );
+          expect(host.options['sub-scale'], '1');
+        });
+      }
+    });
+
+    test('rolls back the other options if a write is unsupported', () {
+      for (final key in ['sub-ass-override', 'sub-scale', 'blend-subtitles']) {
+        fakeAsync((async) {
+          final host = _PgsHost()..unsupported = key;
+          final cropper = apply(async, host);
+          expect(cropper.scalingPgs, isFalse);
+          expect(host.options['sub-scale'], '1');
+          expect(host.options['blend-subtitles'], 'no');
+          expect(host.options['sub-ass-override'], 'no');
+        });
+      }
+    });
+
+    test('leaves a live scale change alone while releasing blending', () {
+      fakeAsync((async) {
+        final host = _PgsHost();
+        final cropper = apply(async, host);
+        host.options['sub-scale'] = '1.3';
+        cropper.onSubtitleChanged(scale: '1.3');
+        async.flushMicrotasks();
+        expect(host.options['sub-scale'], '1.3');
+        expect(host.options['blend-subtitles'], 'no');
+        expect(host.options['sub-ass-override'], 'no');
+      });
     });
 
     test('does not undo a live change to the blend mode', () {
