@@ -18948,11 +18948,11 @@
     "@seerrPushDeviceNotRegistered": {
         "description": "Status indicating this device is not registered for push"
     },
-    "carListenNow": "Kuuntele nyt",
+    "carListenNow": "Kuuntele Nyt",
     "@carListenNow": {
         "description": "Car tab with quick starts, recently played and in-progress items"
     },
-    "carRecentlyPlayed": "Äskettäin soitettu",
+    "carRecentlyPlayed": "Äskettäin Soitetut",
     "@carRecentlyPlayed": {
         "description": "Car shelf and tile listing the music played most recently"
     },
