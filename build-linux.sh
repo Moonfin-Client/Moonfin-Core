@@ -376,11 +376,13 @@ runtime_skip_pattern() {
   skip="$skip"'|libatk|libgdk|libgtk|libepoxy|libgdk_pixbuf|libglycin|librsvg'
   skip="$skip"'|libmount|libblkid|libuuid|libresolv|libnss3|libnssutil'
   skip="$skip"'|libsystemd'
-  # OpenSSL finds its trust store and its provider modules through a directory
-  # fixed when it was built, so a copy carried from another distro can stop
-  # verifying certificates. Both halves stay with the host for that reason, and
-  # they stay together: a bundled libssl against a system libcrypto is the
-  # mismatch that has to be avoided.
+  # OpenSSL finds its trust store and its config through a directory fixed
+  # when it was built, so a copy carried from another distro doesn't find the
+  # system's certificates by itself. The system's is used wherever there is
+  # one, and both halves stay together: a bundled libssl against a system
+  # libcrypto is the mismatch that has to be avoided. Distros that moved on to
+  # OpenSSL 4 have no libssl.so.3, so the AppImage and tarball also carry the
+  # build host's as a fallback (see bundle_fallback_openssl).
   skip="$skip"'|libssl[.]so|libcrypto[.]so'
   printf '%s\n' "$skip"
 }
@@ -474,6 +476,25 @@ separate_bundled_libva() {
   find "$dest_lib" -maxdepth 1 -name 'libva[.-]*' -exec mv -f -t "$dest_lib/libva/" {} +
 }
 
+# Distros that moved on to OpenSSL 4, such as Fedora and Arch, have no
+# libssl.so.3. The AppImage and tarball launchers then fall back to the build
+# host's copy kept here, point it at the system's certificates and give it the
+# empty config written here, since the system's is meant for the newer
+# OpenSSL. The deb and rpm drop the folder and depend on the system's OpenSSL.
+bundle_fallback_openssl() {
+  local dest_lib="$1" lib_paths="$2" lib_path name
+
+  mkdir -p "$dest_lib/openssl" || return 1
+  while IFS= read -r lib_path; do
+    name="$(basename "$lib_path")"
+    case "$name" in
+      libssl.so.3|libcrypto.so.3) cp -L "$lib_path" "$dest_lib/openssl/$name" || return 1 ;;
+    esac
+  done <<< "$lib_paths"
+  echo '# Keeps the bundled OpenSSL from reading a config meant for another version.' \
+    > "$dest_lib/openssl/openssl.cnf"
+}
+
 inject_linux_runtime_libs() {
   local bundle_dir="$1"
 
@@ -499,6 +520,7 @@ inject_linux_runtime_libs() {
   ensure_sqlite_unversioned_link "$bundle_dir/lib" || return 1
   ensure_mpv_compat_symlinks "$bundle_dir/lib" || return 1
   separate_bundled_libva "$bundle_dir/lib" || return 1
+  bundle_fallback_openssl "$bundle_dir/lib" "$all_deps" || return 1
   echo "Bundled $bundled_count runtime libraries for AppImage/Tarball"
 
   verify_host_dependencies "$bundle_dir" || return 1
@@ -757,6 +779,29 @@ if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[
   ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin" 2>/dev/null || true)"
 fi
 
+# OpenSSL the same way: the system's when it has OpenSSL 3, since that one
+# knows where the system keeps its certificates. Where it has moved on to a
+# newer OpenSSL, the bundled one is used and told where they are, and gets a
+# config of its own instead of one meant for the newer version.
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*lib(ssl|crypto)[.]so[.]3 => not found'; then
+  export LD_LIBRARY_PATH="$APPDIR/lib/openssl:$LD_LIBRARY_PATH"
+  check_lib_path="$APPDIR/lib/openssl:$check_lib_path"
+  export OPENSSL_CONF="${OPENSSL_CONF:-$APPDIR/lib/openssl/openssl.cnf}"
+  if [ -z "${SSL_CERT_FILE:-}" ]; then
+    for cert_file in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt \
+        /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem; do
+      if [ -f "$cert_file" ]; then
+        export SSL_CERT_FILE="$cert_file"
+        break
+      fi
+    done
+  fi
+  if [ -z "${SSL_CERT_DIR:-}" ] && [ -d /etc/ssl/certs ]; then
+    export SSL_CERT_DIR=/etc/ssl/certs
+  fi
+  ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin" 2>/dev/null || true)"
+fi
+
 # Only "libfoo.so => not found" lines name a missing library. Symbol version
 # lines start with the binary path, so matching bare "not found" reports the
 # binary itself as missing.
@@ -879,6 +924,29 @@ if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[
   ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev/null || true)"
 fi
 
+# OpenSSL the same way: the system's when it has OpenSSL 3, since that one
+# knows where the system keeps its certificates. Where it has moved on to a
+# newer OpenSSL, the bundled one is used and told where they are, and gets a
+# config of its own instead of one meant for the newer version.
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*lib(ssl|crypto)[.]so[.]3 => not found'; then
+  export LD_LIBRARY_PATH="$APPDIR/lib/openssl:$LD_LIBRARY_PATH"
+  check_lib_path="$APPDIR/lib/openssl:$check_lib_path"
+  export OPENSSL_CONF="${OPENSSL_CONF:-$APPDIR/lib/openssl/openssl.cnf}"
+  if [ -z "${SSL_CERT_FILE:-}" ]; then
+    for cert_file in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt \
+        /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem; do
+      if [ -f "$cert_file" ]; then
+        export SSL_CERT_FILE="$cert_file"
+        break
+      fi
+    done
+  fi
+  if [ -z "${SSL_CERT_DIR:-}" ] && [ -d /etc/ssl/certs ]; then
+    export SSL_CERT_DIR=/etc/ssl/certs
+  fi
+  ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev/null || true)"
+fi
+
 # Only "libfoo.so => not found" lines name a missing library. Symbol version
 # lines start with the binary path, so matching bare "not found" reports the
 # binary itself as missing.
@@ -998,6 +1066,11 @@ check_symbol_version_ceilings() {
 
   for prefix in GLIBC GLIBCXX CXXABI GCC OPENSSL; do
     versions="$(required_symbol_versions "$bundle_dir" "$prefix")"
+    # The fallback OpenSSL's libssl asks for its own libcrypto, which travels
+    # with it, so only the system's OpenSSL is held to the ceiling.
+    if [ "$prefix" = OPENSSL ]; then
+      versions="$(printf '%s\n' "$versions" | grep -v '/lib/openssl/' || true)"
+    fi
     need="$(printf '%s\n' "$versions" | cut -f1 | grep -v '^$' | sort -uV | tail -n1 || true)"
     [ -n "$need" ] || continue
     max="$(printenv "MOONFIN_MAX_${prefix}" || true)"
@@ -1036,8 +1109,9 @@ build_deb() {
   cp -r "$BUILD_DIR"/* "$pkg_root/usr/lib/moonfin/"
 
   inject_linux_runtime_libs "$pkg_root/usr/lib/moonfin"
-  # The libva packages in Depends match the system's VA drivers.
-  rm -rf "$pkg_root/usr/lib/moonfin/lib/libva"
+  # The libva packages in Depends match the system's VA drivers, and the
+  # system's OpenSSL is the one that finds its certificates.
+  rm -rf "$pkg_root/usr/lib/moonfin/lib/libva" "$pkg_root/usr/lib/moonfin/lib/openssl"
 
   cat > "$pkg_root/usr/bin/moonfin" << 'EOF'
 #!/bin/sh
@@ -1178,8 +1252,9 @@ build_rpm() {
     return 1
   fi
   verify_bundled_video_decoders "$stage_dir/lib" || return 1
-  # rpm then requires the system's libva, which matches its VA drivers.
-  rm -rf "$stage_dir/lib/libva"
+  # rpm then requires the system's libva, which matches its VA drivers, and
+  # the system's OpenSSL, which finds its certificates.
+  rm -rf "$stage_dir/lib/libva" "$stage_dir/lib/openssl"
 
   # The bundled libraries are private to Moonfin. Keep rpm from advertising
   # them to the rest of the system, and from asking the system for them.
