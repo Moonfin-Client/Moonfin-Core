@@ -1565,11 +1565,11 @@
             }
         }
     },
-    "deleteSeasonFiles": "kaikki ladatut jaksot tällä kaudella",
+    "deleteSeasonFiles": "kaikki tämän kauden ladatut jaksojen tiedostot",
     "@deleteSeasonFiles": {
         "description": "Type label for season file deletion"
     },
-    "stillWatching": "Katsotko edelleen?",
+    "stillWatching": "Vieläkö Katsot?",
     "@stillWatching": {
         "description": "Title for the still watching screen"
     },
