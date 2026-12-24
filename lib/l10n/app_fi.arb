@@ -265,7 +265,7 @@
     "@noHomeRowsLoaded": {
         "description": "Heading when home screen has no rows to display"
     },
-    "noHomeRowsHint": "Yritä päivittää sivu tai vähentää aktiivisten aloitusnäytön osioiden määrää.",
+    "noHomeRowsHint": "Yritä päivittää sivu tai vähentää aktiivisia kotinäkymän osioita.",
     "@noHomeRowsHint": {
         "description": "Hint text below the no-home-rows heading"
     },
@@ -552,7 +552,7 @@
     "@scrollRight": {
         "description": "Tooltip for scroll right button"
     },
-    "couldNotLoadGenre": "Tämän genren lataaminen ei onnistu juuri nyt.",
+    "couldNotLoadGenre": "Tätä genreä ei voitu ladata juuri nyt.",
     "@couldNotLoadGenre": {
         "description": "Error when a genre row fails to load"
     },
@@ -616,11 +616,11 @@
     "@booksWithHighlights": {
         "description": "Subtitle for bookmarks secondary rail"
     },
-    "jumpBackNarration": "Hyppää takaisin kerrontaan etsimättä kohtaasi uudelleen.",
+    "jumpBackNarration": "Palaa takaisin kerrontaan etsimättä kohtaasi uudelleen.",
     "@jumpBackNarration": {
         "description": "Subtitle for audiobook continue listening rail"
     },
-    "unreadBooksReady": "Lukemattomat kirjat valmiina seuraavaan rauhalliseen hetkeen.",
+    "unreadBooksReady": "Lukemattomat kirjat odottavat seuraavaa rauhallista hetkeä.",
     "@unreadBooksReady": {
         "description": "Subtitle for unread discoveries rail"
     },
@@ -687,7 +687,7 @@
     "@bookmarksAndProgress": {
         "description": "Panel header for bookmarks section"
     },
-    "titlesArrangedForBrowsing": "{count} otsikot on järjestetty niin, että niitä on helppo selata.",
+    "titlesArrangedForBrowsing": "{count} otsikkoa sovitettuna lukukeskeiseen selailuun.",
     "@titlesArrangedForBrowsing": {
         "description": "Panel subtitle showing total titles",
         "placeholders": {
@@ -724,7 +724,7 @@
     "@noBookmarkedItems": {
         "description": "Empty state for bookmarks grid"
     },
-    "nothingMatchesSection": "Tälle osiolle ei löydy vielä mitään. Kokeile toista välilehteä tai palaa asiaan kirjaston synkronoinnin päätyttyä.",
+    "nothingMatchesSection": "Tässä osiossa ei ole vielä mitään. Kokeile toista välilehteä tai palaa asiaan kirjaston synkronoinnin päätyttyä.",
     "@nothingMatchesSection": {
         "description": "Empty state for book experience when no items match"
     },
@@ -847,7 +847,7 @@
             }
         }
     },
-    "noOpenLibraryOverview": "Open Library ei ole vielä saatavilla yleiskatsausta tälle nimikkeelle.",
+    "noOpenLibraryOverview": "Open Library tarjoaa tälle niteelle toistaiseksi vain vähän tietoja.",
     "@noOpenLibraryOverview": {
         "description": "Fallback when Open Library has no description"
     },
@@ -1007,7 +1007,7 @@
     "@publicationDateUnknown": {
         "description": "Placeholder when publication date is unknown"
     },
-    "seasonCount": "{count, plural, =1{1 kausi} other{{count} kautta}}",
+    "seasonCount": "{count, plural, =1{1 tuotantokausi} other{{count} tuotantokautta}}",
     "@seasonCount": {
         "description": "Number of seasons for a series",
         "placeholders": {
@@ -1016,7 +1016,7 @@
             }
         }
     },
-    "endsAt": "Päättyy {time}",
+    "endsAt": "Päättyy klo {time}",
     "@endsAt": {
         "description": "Label showing when media will end",
         "placeholders": {
@@ -1142,7 +1142,7 @@
     "@deletePlaylist": {
         "description": "Dialog title for deleting a playlist"
     },
-    "deletePlaylistMessage": "Haluatko poistaa tämän soittolistan palvelimelta?",
+    "deletePlaylistMessage": "Poistetaanko tämä soittolista palvelimelta?",
     "@deletePlaylistMessage": {
         "description": "Confirmation message for deleting a playlist"
     },
@@ -1212,7 +1212,7 @@
             }
         }
     },
-    "deleteConfirmMessage": "Haluatko varmasti poistaa \"{name}\" palvelimelta? Tätä toimintoa ei voi kumota.",
+    "deleteConfirmMessage": "Haluatko varmasti poistaa kohteen \"{name}\" palvelimelta? Tätä toimintoa ei voi kumota.",
     "@deleteConfirmMessage": {
         "description": "Confirmation message for permanently deleting an item",
         "placeholders": {
@@ -1275,11 +1275,11 @@
             }
         }
     },
-    "subtitleDownloadedPending": "Tekstitys ladattu. Sen näkymisessä voi kestää hetki, kun Jellyfin päivittää kohdetta.",
+    "subtitleDownloadedPending": "Tekstitys ladattu. Sen näkymisessä saattaa kestää hetki, kun Jellyfin päivittää kohdetta.",
     "@subtitleDownloadedPending": {
         "description": "Message when subtitle was downloaded but not yet visible"
     },
-    "noRemoteSubtitlesFound": "Kielelle {language} ei löytynyt etätekstityksiä.",
+    "noRemoteSubtitlesFound": "Kielelle {language} ei löytynyt tekstityksiä verkosta.",
     "@noRemoteSubtitlesFound": {
         "description": "Message when no remote subtitles were found",
         "placeholders": {
@@ -7498,7 +7498,7 @@
     "@items": {
         "description": "Tab label for the items in a collection/box set"
     },
-    "extras": "Lisämateriaali",
+    "extras": "Ekstrat",
     "@extras": {
         "description": "Tab label for special features / extras"
     },
@@ -7518,11 +7518,11 @@
     "@interviews": {
         "description": "Tab label for interviews special features"
     },
-    "scenes": "Kohtaukset",
+    "scenes": "Tilanteet",
     "@scenes": {
         "description": "Tab label for scenes special features"
     },
-    "shorts": "Lyhytelokuvat",
+    "shorts": "Lyhyt elokuvat",
     "@shorts": {
         "description": "Tab label for shorts special features"
     },
@@ -10434,7 +10434,7 @@
     "@screensaverSourceLibrariesDefault": {
         "description": "Subtitle when no source libraries are explicitly filtered in screensaver"
     },
-    "queuedMoreCount": "{count, plural, =1{1 jonoissa lisää} other{{count} muuta jonoissa}}",
+    "queuedMoreCount": "{count, plural, =1{1 jonossa enemmän} other{{count} jonossa enemmän}}",
     "@queuedMoreCount": {
         "description": "Row under the active downloads list standing in for queued items not shown individually",
         "placeholders": {
@@ -10535,7 +10535,7 @@
     "@bookFormatComic": {
         "description": "Semantic label for the comic format badge on library cards"
     },
-    "noBooksFoundDescription": "Tässä kirjastossa ei ole vielä yhtään kirjaa, äänikirjaa tai sarjakuvaa.",
+    "noBooksFoundDescription": "Tässä kirjastossa ei ole vielä kirjoja, äänikirjoja tai sarjakuvia.",
     "@noBooksFoundDescription": {
         "description": "Description shown when a books library has no items"
     },
@@ -13781,7 +13781,7 @@
     "@rendererModeSkia": {
         "description": "Renderer option: always use the Skia renderer"
     },
-    "additionalParts": "Oheisosat",
+    "additionalParts": "Muut osat",
     "@additionalParts": {
         "description": "Heading for the other files of a movie split across several files, like DVD1 and DVD2"
     },
@@ -13817,7 +13817,7 @@
     "@gameSavingBeforeExit": {
         "description": "Shown over the paused game while it saves on the way out"
     },
-    "gameSaveFailedStillPlaying": "Tilaa ei voitu tallentaa. Peli jatkuu edelleen.",
+    "gameSaveFailedStillPlaying": "Tilan tallennus epäonnistui. Peli jatkuu.",
     "@gameSaveFailedStillPlaying": {
         "description": "Message shown when Save & exit could not save, so the game keeps running"
     },
