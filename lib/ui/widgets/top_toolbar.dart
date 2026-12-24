@@ -2207,7 +2207,8 @@ class _AndroidTvExpandableLibrariesButtonState
     final ctx = _libraryItemKeys[index].currentContext;
     if (ctx == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      // The row can close in between, as it does to match the page leaving.
+      if (!mounted || !ctx.mounted) return;
       Scrollable.ensureVisible(
         ctx,
         duration: const Duration(milliseconds: 180),
