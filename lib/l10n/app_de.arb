@@ -2376,7 +2376,7 @@
             }
         }
     },
-    "seasonEpisodeLabel": "S{season} E{episode}",
+    "seasonEpisodeLabel": "S{season}:E{episode}",
     "@seasonEpisodeLabel": {
         "description": "Season and episode label like S1 E2",
         "placeholders": {
@@ -3329,7 +3329,7 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInButton": "Bibliotheken in der Symbolleiste anzeigen",
+    "showLibrariesInButton": "Bibliotheken-Schaltfläche anzeigen",
     "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
@@ -6611,7 +6611,7 @@
     "settingsOpenGroupsSubtitle": "Starte eine oder tritt einer laufenden bei",
     "settingsSyncplayEnabled": "Watch Partys",
     "settingsSyncplayEnabledSubtitle": "Schau gemeinsam mit Freunden auf diesem Server, alle synchron",
-    "settingsSyncplayButton": "Watch-Partys-Schaltfläche",
+    "settingsSyncplayButton": "Watch-Partys-Schaltfläche anzeigen",
     "settingsSyncplayButtonSubtitle": "Die Watch-Partys-Schaltfläche in der Navigationsleiste anzeigen",
     "settingsSyncplayAdvancedCorrection": "Erweiterte Korrektur",
     "settingsSyncplayAdvancedCorrectionSubtitle": "Verzögerungen und zusätzlicher Versatz",
@@ -17440,7 +17440,7 @@
     "@recordPromptDescriptionsDiffer": {
         "description": "Caution under the future showing when its description differs from the program airing now"
     },
-    "recordPromptSameEpisode": "Gleiche Episode (S{season}E{episode})",
+    "recordPromptSameEpisode": "Gleiche Episode (S{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -21435,7 +21435,7 @@
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     },
-    "seasonEpisodeRangeLabel": "S{season} E{first}–{last}",
+    "seasonEpisodeRangeLabel": "S{season}:E{first}–{last}",
     "@seasonEpisodeRangeLabel": {
         "description": "Season and episode label for one file holding several episodes, like S1 E1-2",
         "placeholders": {
@@ -21524,5 +21524,56 @@
     "favoriteSongsRow": "Lieblingstitel",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "contextMenuGoToSeason": "Zur Staffel gehen",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "detailScreenStyleTreeDescription": "Wird für Musik, Bücher und Wiedergabelisten verwendet, solange das Layout von {themeName} aktiv ist",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "unknownSize": "Unbekannte Größe",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "playlistSortPill": "Sortierung: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filter: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackTranscodeMedium": "Stream transkodieren: Mittlere Qualität (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Stream transkodieren: Niedrige Qualität (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
+    },
+    "advancedPlaybackTranscodeHigh": "Stream transkodieren: Hohe Qualität (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackOpenInExternalPlayer": "In externem Player öffnen",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
     }
 }
