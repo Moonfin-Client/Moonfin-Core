@@ -2019,7 +2019,7 @@
     "@markedAsUnread": {
         "description": "Snackbar confirming item marked as unread"
     },
-    "failedToUpdateReadState": "Lukutilan päivittäminen epäonnistui: {error}",
+    "failedToUpdateReadState": "Lukutilan päivitys epäonnistui: {error}",
     "@failedToUpdateReadState": {
         "description": "Error when marking read/unread fails",
         "placeholders": {
@@ -2064,7 +2064,7 @@
     "@readerFallbackModeActive": {
         "description": "Title for fallback reader mode"
     },
-    "platformCannotHostDocumentEngine": "Tämä alusta ei tue {extension}tiedostojen upotettua dokumenttimoottoria.",
+    "platformCannotHostDocumentEngine": "Tämä alusta ei voi isännöidä upotettua asiakirjamoottoria tiedostomuodolle {extension}.",
     "@platformCannotHostDocumentEngine": {
         "description": "Fallback description when platform lacks document engine",
         "placeholders": {
