@@ -3600,7 +3600,7 @@
     "@episodePreviewDescription": {
         "description": "Description for episode preview"
     },
-    "previewAudio": "Garso peržiūra",
+    "previewAudio": "Peržiūros garsas",
     "@previewAudio": {
         "description": "Setting for preview audio"
     },
@@ -14367,5 +14367,21 @@
     "detailsPage": "Išsamios informacijos puslapis",
     "@detailsPage": {
         "description": "Settings entry and screen for options that shape the details page"
+    },
+    "holidayValentines": "Šv. Valentino diena",
+    "@holidayValentines": {
+        "description": "Seasonal row title for Valentine's Day"
+    },
+    "siloSectionSeasonalValentinesRomcoms": "Valentino dienos romantinės komedijos",
+    "@siloSectionSeasonalValentinesRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomanticDramas": "Romantinės dramos",
+    "@siloSectionSeasonalValentinesRomanticDramas": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesLoveStories": "Klasikinės meilės istorijos",
+    "@siloSectionSeasonalValentinesLoveStories": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
     }
 }
