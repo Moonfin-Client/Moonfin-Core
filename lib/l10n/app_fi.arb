@@ -7339,7 +7339,7 @@
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
-    "interfaceStyle": "Käyttöliittymätyyli",
+    "interfaceStyle": "Käyttöliittymän tyyli",
     "@interfaceStyle": {
         "description": "Label for the Automatic/Apple/Material interface style setting"
     },
