@@ -2322,6 +2322,21 @@ void main() {
       });
     }
 
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name}: an empty library on a phone lands on a '
+          'control on the page, and not in the search field', (tester) async {
+        when(() => _client.itemsApi).thenReturn(_MoviesItemsApi(total: 0));
+        await _pumpLibrary(tester, _Layout.phone, style: style);
+        _expectFocusOnPage();
+        // A phone would open its keyboard for the field.
+        expect(
+          FocusManager.instance.primaryFocus!.context!
+              .findAncestorWidgetOfExactType<EditableText>(),
+          isNull,
+        );
+      });
+    }
+
     testWidgets('Back on desktop leaves from the page and from the navbar', (
       tester,
     ) async {

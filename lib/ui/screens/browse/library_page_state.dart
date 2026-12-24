@@ -233,7 +233,10 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
           (wanted != null && usable(wanted) ? wanted : null) ??
           keptBodyNode.traversalDescendants.where(usable).firstOrNull ??
           FocusScope.of(context).traversalDescendants
-              .where((node) => usable(node) && !_inChrome(node))
+              .where(
+                (node) =>
+                    usable(node) && !_inChrome(node) && !_opensKeyboard(node),
+              )
               .firstOrNull;
       _landedOnContent = true;
       // A page with nothing to focus, such as no genres on TV, would leave
@@ -264,6 +267,12 @@ mixin KeptNavbarFocus<T extends StatefulWidget> on State<T> {
         .firstOrNull;
     return !identical(primary, parked);
   }
+
+  /// Whether focusing [node] would open a phone's keyboard, which the page
+  /// opening mustn't do.
+  static bool _opensKeyboard(FocusNode node) =>
+      PlatformDetection.useMobileUi &&
+      node.context?.findAncestorWidgetOfExactType<EditableText>() != null;
 
   static bool _inChrome(FocusNode node) {
     for (FocusNode? n = node; n != null; n = n.parent) {

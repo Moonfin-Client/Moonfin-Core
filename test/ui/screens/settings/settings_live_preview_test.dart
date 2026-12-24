@@ -4416,6 +4416,72 @@ void main() {
       }
     }
 
+    for (final layout in [InterfaceLayout.desktop, InterfaceLayout.phone]) {
+      testWidgets('a kept Classic music library on ${layout.name} draws one '
+          'Back, in the top bar', (tester) async {
+        debugDefaultTargetPlatformOverride = layout == InterfaceLayout.desktop
+            ? TargetPlatform.linux
+            : TargetPlatform.android;
+        PlatformDetection.setInterfaceLayout(layout);
+        usePreviewScreenOf(layout);
+        SetupPreviewData.debugOverride = ValueNotifier(_fakeItems());
+        SetupPreviewData.libraries.value = [
+          library('films', 'movies'),
+          library('tunes', 'music'),
+        ];
+        final playback = _Playback();
+        when(() => playback.queueService).thenReturn(QueueService());
+        GetIt.instance
+          ..registerSingleton<PlaybackManager>(playback)
+          ..registerSingleton<RowDataSource>(_Rows())
+          ..registerSingleton<MediaServerClient>(
+            GetIt.instance<MediaServerClientFactory>().clientForServerOrActive(
+              null,
+            ),
+          );
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        await prefs.set(UserPreferences.keepNavbarInLibraries, true);
+        await prefs.set(
+          UserPreferences.musicLibraryStyle,
+          MusicLibraryStyle.classic,
+        );
+        final controller = SettingsPreviewController()
+          ..focus(
+            const SettingsPreviewEntry(
+              title: 'Music Library Style',
+              prefKey: 'pref_music_library_style',
+            ),
+          );
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          host(
+            controller,
+            SizedBox(
+              width: layout == InterfaceLayout.phone ? 390 : 480,
+              height: layout == InterfaceLayout.phone ? 844 : 640,
+              child: const SettingsLivePreview(),
+            ),
+          ),
+        );
+        await tester.pump(SettingsPreviewController.focusRest);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(MusicBrowseScreen), findsOneWidget);
+        expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(MusicBrowseScreen),
+            matching: find.byIcon(Icons.arrow_back),
+          ),
+          findsNothing,
+        );
+        expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
     for (final style in BottomNavbarStyle.values) {
       testWidgets('on a phone a kept library\'s Docked bar clears the '
           '${style.name} bottom navbar the preview draws', (tester) async {
