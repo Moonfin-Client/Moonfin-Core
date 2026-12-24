@@ -7319,7 +7319,7 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Käytä Moonfin Recommends paikalliskirjastoalgoritmia, mediapalvelimesi Server Recommends toimintoa tai verkkopohjaisia TMDb:n samankaltaisuusmittareita. Huomaa: Verkkosuositukset edellyttävät Seerr integraatiota.",
+    "recommendationSystemSubtitle": "Käytä Moonfin Recommendsin paikallisen kirjaston algoritmia, mediapalvelimesi Server Recommends -toimintoa tai verkossa olevan TMDb:n samankaltaisuusmottreita. Huom: Verkkosuositukset vaativat Seerr-integraation.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
