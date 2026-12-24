@@ -1613,7 +1613,7 @@
             }
         }
     },
-    "failedToSetCastVolume": "Suoratoiston äänenvoimakkuuden asettaminen epäonnistui: {error}",
+    "failedToSetCastVolume": "Äänenvoimakkuuden asettaminen epäonnistui: {error}",
     "@failedToSetCastVolume": {
         "description": "Error when setting cast volume fails",
         "placeholders": {
@@ -1622,7 +1622,7 @@
             }
         }
     },
-    "castControlsTitle": "{label} Ohjaimet",
+    "castControlsTitle": "{label}-Ohjaimet",
     "@castControlsTitle": {
         "description": "Title for cast controls dialog",
         "placeholders": {
