@@ -18060,7 +18060,7 @@
     "@guestStar": {
         "description": "Role label for a guest star"
     },
-    "guestStarWithRole": "{role} (Vierasesiintyjä)",
+    "guestStarWithRole": "{role} (Vieraileva tähti)",
     "@guestStarWithRole": {
         "description": "Role label formatting a character role as a guest star",
         "placeholders": {
