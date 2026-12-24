@@ -15529,7 +15529,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "Native käyttää televisiosi omaa näppäimistöä. Classic on alkuperäinen Moonfin-näppäimistö.Lasi on huurrettu paneeli suuremmilla näppäimillä. Telakoitu täyttää näytön alaosan ja näyttää kirjoittamasi tekstin näppäinten yläpuolella.",
+    "keyboardStyleDescription": "Natiivi käyttää televisiosi omaa näppäimistöä. Klassinen on alkuperäinen Moonfin-näppäimistö. Lasi on huurrettu paneeli suuremmilla näppäimillä. Telakoitu täyttää ruudun alareunan ja näyttää kirjoittamasi tekstin näppäimien yläpuolella.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
