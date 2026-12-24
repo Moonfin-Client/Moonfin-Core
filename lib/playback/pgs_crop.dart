@@ -12,10 +12,18 @@ Uint8List? croppedPgsTrack(
   required int height,
 }) {
   if (top <= 0 || height <= 0 || top + height >= sourceHeight) return null;
+  return _indexedPgs(sup, (cue) => cue.move(sourceHeight, top, height));
+}
+
+/// Raw SUP seeks may start halfway through a display set. The unmodified
+/// sidecar needs the same index as the cropped one when switching back.
+Uint8List? indexedPgsTrack(Uint8List sup) => _indexedPgs(sup, null);
+
+Uint8List? _indexedPgs(Uint8List sup, bool? Function(_DisplaySet)? move) {
   final input = ByteData.sublistView(sup);
   final cues = <_DisplaySet>[];
   _DisplaySet? cue;
-  var moved = false;
+  var moved = move == null;
   for (var p = 0; p < sup.length;) {
     if (p + 13 > sup.length || input.getUint16(p) != 0x5047) return null;
     final pts = (input.getUint32(p + 2) / 90).round();
@@ -79,8 +87,8 @@ Uint8List? croppedPgsTrack(
         }
       case 0x80: // End of display set
         if (size != 0 || cue.remaining != 0) return null;
-        if (cue.count != 0) {
-          final changed = cue.move(sourceHeight, top, height);
+        if (cue.count != 0 && move != null) {
+          final changed = move(cue);
           if (changed == null) return null;
           moved |= changed;
         }
@@ -91,7 +99,9 @@ Uint8List? croppedPgsTrack(
     }
     p += size;
   }
-  if (!moved || cue != null || cues.last.count != 0) return null;
+  if (!moved || cue != null || cues.isEmpty || cues.last.count != 0) {
+    return null;
+  }
   // Give backward seeks before the first subtitle a clear frame at zero.
   if (cues.first.ms > 0) {
     final clear = _DisplaySet(0);

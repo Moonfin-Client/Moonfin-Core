@@ -196,7 +196,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     with SubtitleDelayState, WidgetsBindingObserver
     implements
         SubtitleLoadingBackend,
-        EmbeddedPgsCropBackend,
+        PgsCropBackend,
         SecondarySubtitleBackend,
         SecondarySubtitleAppearanceBackend,
         SavedAudioDelay {
@@ -227,6 +227,8 @@ class MediaKitPlayerBackend extends PlayerBackend
   late final _MediaKitLetterboxHost _letterboxHost;
   late final MpvPgsCrop _pgsCrop;
   Map<int, String> _pgsUrls = const {};
+  String? _externalPgsUrl;
+  String? _externalPgsPath;
   ({String sid, String url})? _pgsSelection;
   StreamSubscription<MpvCropGeometry?>? _letterboxGeometrySub;
   String? _appliedCustomMpvConfPath;
@@ -389,7 +391,7 @@ class MediaKitPlayerBackend extends PlayerBackend
   }
 
   @override
-  bool get supportsEmbeddedPgsCrop =>
+  bool get supportsPgsCrop =>
       PlatformDetection.isLinux && supportsLetterboxCrop;
 
   void _refreshPgsCrop() {
@@ -405,6 +407,8 @@ class MediaKitPlayerBackend extends PlayerBackend
 
   void _resetSubtitleState() {
     _pgsUrls = const {};
+    _externalPgsUrl = null;
+    _externalPgsPath = null;
     _pgsSelection = null;
     unawaited(_pgsCrop.clear(unloading: true));
     _subtitleSelectionGeneration++;
@@ -1110,8 +1114,17 @@ class MediaKitPlayerBackend extends PlayerBackend
     _liveStartupGate = null;
 
     _resetSubtitleState();
-    if (supportsEmbeddedPgsCrop && payload['isLive'] != true) {
+    if (supportsPgsCrop && payload['isLive'] != true) {
       _pgsUrls = payload['embeddedPgsUrls'] as Map<int, String>? ?? const {};
+      final sidecar = payload['externalPgsUrl'] as String?;
+      final uri = sidecar == null ? null : Uri.tryParse(sidecar);
+      if (uri != null &&
+          (uri.scheme == 'https' || uri.scheme == 'http') &&
+          const {'sup', 'pgssub', 'pgs'}.contains(
+            uri.path.toLowerCase().split('.').last,
+          )) {
+        _externalPgsUrl = sidecar;
+      }
     }
     if (!_ownsPlayback(generation)) return;
     // Seed this source before awaiting preparation. Later user changes must
@@ -3235,9 +3248,12 @@ class MediaKitPlayerBackend extends PlayerBackend
     final generation = ++_subtitleSelectionGeneration;
     _pendingEmbeddedSubtitle = null;
     bool isCurrentSelection() => _isLatestSubtitleSelection(generation);
-    if (_pgsSelection != null) {
-      final sameTrack = !isExternalSubtitle &&
-          _pgsUrls[mpvTrackId] == _pgsSelection!.url;
+    final pgsUrl = isExternalSubtitle
+        ? (externalSubtitleUrl == _externalPgsUrl ? externalSubtitleUrl : null)
+        : _pgsUrls[mpvTrackId];
+    if (_pgsSelection != null || _pgsCrop.cachedUrl != null) {
+      final sameTrack = pgsUrl != null &&
+          pgsUrl == (_pgsSelection?.url ?? _pgsCrop.cachedUrl);
       _pgsSelection = null;
       await _pgsCrop.clear(keepSource: sameTrack);
       if (!isCurrentSelection()) return;
@@ -3272,7 +3288,10 @@ class MediaKitPlayerBackend extends PlayerBackend
       if (isExternalSubtitle) {
         sidToApply = externalSubtitleUrl == null
             ? null
-            : _externalSubtitleSid(trackListBefore, externalSubtitleUrl);
+            : _externalSubtitleSid(
+                trackListBefore,
+                _subtitlePath(externalSubtitleUrl),
+              );
       } else {
         final embedded = subEntries.where((e) => !e.external).toList();
         sidToApply = mpvTrackId <= embedded.length
@@ -3304,6 +3323,11 @@ class MediaKitPlayerBackend extends PlayerBackend
           unawaited(_retryPendingEmbeddedSubtitle());
         }
         if (isExternalSubtitle && externalSubtitleUrl != null) {
+          // The shared download already owns its bounded gateway retries.
+          if (externalSubtitleUrl == _pgsCrop.cachedUrl) {
+            _setSubtitleLoading(false);
+            return;
+          }
           Future<void> selectTrack() => setSubtitleTrack(
             mpvTrackId,
             isBitmapSubtitle: isBitmapSubtitle,
@@ -3369,8 +3393,7 @@ class MediaKitPlayerBackend extends PlayerBackend
       if (!isCurrentSelection()) return;
       await _applyAssOverrideMode();
       if (!isCurrentSelection()) return;
-      final pgsUrl = _pgsUrls[mpvTrackId];
-      if (!isExternalSubtitle && pgsUrl != null && sidAfter == sidToApply) {
+      if (pgsUrl != null && sidAfter == sidToApply) {
         _pgsSelection = (sid: sidToApply, url: pgsUrl);
         _refreshPgsCrop();
       }
@@ -3396,6 +3419,9 @@ class MediaKitPlayerBackend extends PlayerBackend
       }
     }
   }
+
+  String _subtitlePath(String url) =>
+      url == _externalPgsUrl ? _externalPgsPath ?? url : url;
 
   static String? _externalSubtitleSid(String? trackList, String url) {
     for (final entry in _extractTrackEntries(trackList, type: 'sub')) {
@@ -3433,7 +3459,7 @@ class MediaKitPlayerBackend extends PlayerBackend
       if (!isCurrentSelection()) return;
       final tracks = await _tryNativeGetProperty(native, 'track-list');
       if (!isCurrentSelection()) return;
-      if (_externalSubtitleSid(tracks, url) != null) {
+      if (_externalSubtitleSid(tracks, _subtitlePath(url)) != null) {
         await selectTrack();
         return;
       }
@@ -3513,7 +3539,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     if (id <= 0 || id > _ccTrackSids.length) return;
     _setSelectedExternalSubtitle(null);
     final generation = ++_subtitleSelectionGeneration;
-    if (_pgsSelection != null) {
+    if (_pgsSelection != null || _pgsCrop.cachedUrl != null) {
       _pgsSelection = null;
       await _pgsCrop.clear();
       if (!_isLatestSubtitleSelection(generation)) return;
@@ -3548,7 +3574,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     _setSelectedExternalSubtitle(null);
     final generation = ++_subtitleSelectionGeneration;
     _pendingEmbeddedSubtitle = null;
-    if (_pgsSelection != null) {
+    if (_pgsSelection != null || _pgsCrop.cachedUrl != null) {
       _pgsSelection = null;
       await _pgsCrop.clear();
       if (!_isLatestSubtitleSelection(generation)) return;
@@ -4072,8 +4098,25 @@ class MediaKitPlayerBackend extends PlayerBackend
       if (_isDisposed || sourceGeneration != _pendingSubtitleChoice.source) {
         return;
       }
-      if (_externalSubtitleSid(raw, url) != null) {
+      if (_externalSubtitleSid(raw, _subtitlePath(url)) != null) {
         await _pendingSubtitleChoice.added(url, sourceGeneration);
+        return;
+      }
+    }
+    // mpv normally owns the HTTP download. When cropping is enabled,
+    // share the selected SUP with the cropper instead of requesting it twice.
+    if (url == _externalPgsUrl &&
+        _isSelectedExternalSubtitle(url) &&
+        _prefs.get(UserPreferences.cropBlackBars)) {
+      final path = await _pgsCrop.cacheSidecar(url);
+      if (_isDisposed ||
+          sourceGeneration != _pendingSubtitleChoice.source ||
+          !_isSelectedExternalSubtitle(url)) {
+        return;
+      }
+      _externalPgsPath = path;
+      if (path == null) {
+        _setSubtitleLoading(false);
         return;
       }
     }
@@ -4094,7 +4137,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     final subtitle = _externalSubtitles[url];
     final load = _nativeCommand(_player.platform as NativePlayer, [
       'sub-add',
-      url,
+      _subtitlePath(url),
       'auto',
       subtitle?.title ?? 'external',
       subtitle?.language ?? '',

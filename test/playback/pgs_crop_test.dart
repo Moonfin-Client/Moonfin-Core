@@ -304,6 +304,26 @@ void main() {
       expect(host.props['sid'], '2');
     });
 
+    test('the original sidecar and cropped track share one download', () async {
+      final path = await controller.cacheSidecar(url);
+      final original = latin1.decode(await File(path!).readAsBytes());
+      expect(original, contains('S_HDMV/PGS'));
+      expect(original, contains(latin1.decode(_composition([163, 847]))));
+      await controller.update(url, '1', _rect);
+      expect(host.writes, ['sub-add', 'sid=3']);
+      await controller.clear(keepSource: true);
+      expect(host.props['sid'], '1');
+      expect(await controller.cacheSidecar(url), path);
+      expect(calls, 1);
+    });
+
+    test('an error document cannot be loaded as a SUP file', () async {
+      body = Uint8List.fromList(utf8.encode('<html>error</html>'));
+      expect(await controller.cacheSidecar(url), isNull);
+      expect(host.writes, isEmpty);
+      expect(calls, 1);
+    });
+
     test('a seek before attachment reopens only the local subtitle', () async {
       await controller.update(url, '1', _rect);
       await controller.afterSeek(const Duration(seconds: 8));

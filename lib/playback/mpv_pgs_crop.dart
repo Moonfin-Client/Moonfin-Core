@@ -10,7 +10,7 @@ import 'pgs_crop.dart';
 typedef _Request = ({String url, String sid, LetterboxCropRect crop});
 typedef _Track = ({String path, String sid, String original});
 
-/// Only used for single-track PGS direct play on Linux. A sidecar is
+/// Only used for single-track PGS playback on Linux. A sidecar is
 /// private to this selection and must never become a server track.
 class MpvPgsCrop {
   MpvPgsCrop(this.host, this.findTrack, {this.wait = Future<void>.delayed});
@@ -25,7 +25,21 @@ class MpvPgsCrop {
   Future<void> _cleanup = Future.value();
   int _generation = 0;
 
+  String? get cachedUrl => _file?.url;
+
   String originalSid(String sid) => _track?.sid == sid ? _track!.original : sid;
+
+  // Share one server download with mpv, preserving the authored coordinates.
+  Future<String?> cacheSidecar(String url) async {
+    final file = _file ??= _SubtitleFile(url, wait);
+    if (file.url != url) return null;
+    try {
+      final path = await file.original;
+      return host.isDisposed || _file != file ? null : path;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<void> update(String url, String sid, LetterboxCropRect crop) {
     final request = (url: url, sid: sid, crop: crop);
@@ -158,6 +172,21 @@ class _SubtitleFile {
   final String url;
   final _client = HttpClient();
   late final Future<File> source = _download();
+  late final Future<String?> original = source.then(
+    (file) => _index(file.path),
+  );
+
+  static Future<String?> _index(String path) => Isolate.run(() {
+    final sup = File(path).readAsBytesSync();
+    if (sup.length < 13 || sup[0] != 0x50 || sup[1] != 0x47) return null;
+    final indexed = indexedPgsTrack(sup);
+    // Let mpv read the original format for unsupported PGS layouts.
+    if (indexed == null) return path;
+    final output = '${File(path).parent.path}/original.mks';
+    File(output).writeAsBytesSync(indexed);
+    return output;
+  });
+
   Directory? _directory;
   bool _disposed = false;
   ({LetterboxCropRect crop, int height})? _geometry;

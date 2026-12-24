@@ -3998,17 +3998,32 @@ class PlaybackManager implements AudioOwnable {
             ? _subtitleLanguageForStream(_secondarySubtitleStreamIndex!)
             : null,
       );
-      if (_backend case EmbeddedPgsCropBackend(supportsEmbeddedPgsCrop: true)
-          when resolution.embeddedPgsUrls.isNotEmpty &&
-              resolution.playMethod == StreamPlayMethod.directPlay &&
-              resolution.liveStreamId == null &&
+      if (_backend case PgsCropBackend(supportsPgsCrop: true)
+          when backendMediaPayload['isLive'] != true &&
               !resolution.isLocalMedia &&
               resolution.timelineOffset == Duration.zero) {
-        backendMediaPayload['embeddedPgsUrls'] = <int, String>{
-          for (final entry in resolution.embeddedPgsUrls.entries)
-            if (_mpvTrackIdForStream(entry.key, 'Subtitle') case final int ordinal)
-              ordinal: entry.value,
-        };
+        if (resolution.playMethod == StreamPlayMethod.directPlay &&
+            resolution.embeddedPgsUrls.isNotEmpty) {
+          backendMediaPayload['embeddedPgsUrls'] = <int, String>{
+            for (final entry in resolution.embeddedPgsUrls.entries)
+              if (_mpvTrackIdForStream(entry.key, 'Subtitle') case final int ordinal)
+                ordinal: entry.value,
+          };
+        }
+        // Remuxes and transcodes have no usable source-track ordinals.
+        // Only accept an actual sidecar selected for external delivery.
+        // Never request extraction or change the server's burn-in decision.
+        final index = _subtitleStreamIndex;
+        final sidecar = backendMediaPayload['selectedExternalSubtitleUrl'];
+        if (index != null &&
+            sidecar is String &&
+            _isSubtitleExternal(index) &&
+            MediaStreamResolver.isPgsCodec(_subtitleCodecForStream(index)) &&
+            resolution.externalSubtitles.any(
+              (s) => s.streamIndex == index && MediaStreamResolver.isPgsCodec(s.codec),
+            )) {
+          backendMediaPayload['externalPgsUrl'] = sidecar;
+        }
       }
       await _arbiter?.acquire(AudioProducer.mainPlayback);
       if (sessionToken != _playbackSessionToken) {
