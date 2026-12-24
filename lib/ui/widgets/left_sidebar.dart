@@ -103,10 +103,14 @@ class LeftSidebar extends StatefulWidget {
 class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   // How the desktop rail stood on the page in front, so the rail of the page
   // opening or coming back stands the same.
-  static ({bool expanded, bool labels, State owner})? _sharedRail;
+  static ({bool expanded, bool labels, bool libraries, State owner})?
+  _sharedRail;
 
   ModalRoute<dynamic>? _route;
   bool _railHovered = false;
+  // Bumped to take the other page's Libraries group at once, which
+  // AnimatedSize can't do with a zero duration.
+  int _railTaken = 0;
 
   bool get _desktopRail =>
       (PlatformDetection.isDesktop ||
@@ -129,11 +133,11 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     final route = _route!;
     final shared = _sharedRail;
     if (route.secondaryAnimation?.status == AnimationStatus.reverse) {
-      if (shared != null && shared.expanded != _isExpanded) {
-        setState(() {
-          _isExpanded = shared.expanded;
-          _showLabels = shared.labels;
-        });
+      if (shared != null &&
+          (shared.expanded != _isExpanded ||
+              shared.labels != _showLabels ||
+              shared.libraries != _librariesExpanded)) {
+        setState(() => _takeRail(shared));
       }
     } else if (!_routeMoving &&
         route.isCurrent &&
@@ -141,6 +145,17 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
         !_sidebarFocus.hasFocus) {
       _collapse();
     }
+  }
+
+  // Takes the rail as [shared] has it, and the labels it has yet to show.
+  void _takeRail(
+    ({bool expanded, bool labels, bool libraries, State owner}) shared,
+  ) {
+    _isExpanded = shared.expanded;
+    _showLabels = shared.labels;
+    _librariesExpanded = shared.libraries;
+    _railTaken++;
+    if (_isExpanded && !_showLabels) _revealLabelsSoon();
   }
 
   final _userRepo = GetIt.instance<UserRepository>();
@@ -263,10 +278,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _route?.animation?.addStatusListener(_onRouteMoved);
     _route?.secondaryAnimation?.addStatusListener(_onRouteMoved);
     final shared = _sharedRail;
-    if (_desktopRail && shared != null) {
-      _isExpanded = shared.expanded;
-      _showLabels = shared.labels;
-    }
+    if (_desktopRail && shared != null) _takeRail(shared);
   }
 
   @override
@@ -469,6 +481,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     if (style == SidebarStyle.mosaic && !_isMobile) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusMosaicTile());
     }
+    _revealLabelsSoon();
+  }
+
+  void _revealLabelsSoon() {
     _labelTimer?.cancel();
     final delay = PlatformDetection.isTV
         ? const Duration(milliseconds: 150)
@@ -730,7 +746,12 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   Widget build(BuildContext context) {
     final style = _style;
     if (_desktopRail && !_routeMoving && (_route?.isCurrent ?? true)) {
-      _sharedRail = (expanded: _isExpanded, labels: _showLabels, owner: this);
+      _sharedRail = (
+        expanded: _isExpanded,
+        labels: _showLabels,
+        libraries: _librariesExpanded,
+        owner: this,
+      );
     }
     return RouteListener(
       listener: this,
@@ -1772,7 +1793,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
                     ),
                   ),
                   AnimatedSize(
-                    key: const ValueKey('sidebar-libraries-children'),
+                    key: ValueKey('sidebar-libraries-children-$_railTaken'),
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeInOut,
                     child: _librariesExpanded

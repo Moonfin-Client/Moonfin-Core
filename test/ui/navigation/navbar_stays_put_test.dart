@@ -1530,6 +1530,79 @@ void main() {
       expect(find.byType(LibraryBrowseScreen), findsOneWidget);
     });
 
+    _testWidgets('the Libraries group in the desktop rail stands as on the '
+        'page in front, there and back', (
+      tester,
+    ) async {
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
+      await _prefs.set(UserPreferences.showLibrariesIndividually, false);
+      final router = await _pumpAppRoutes(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      final group = tester.getCenter(
+        find.byKey(const ValueKey('sidebar-libraries')),
+      );
+      await mouse.moveTo(group);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await mouse.down(group);
+      await mouse.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      const item = ObjectKey('lib-1');
+      expect(find.byKey(item), findsOneWidget, reason: 'group not open');
+      final target = tester.getCenter(find.byKey(item));
+      await mouse.moveTo(target);
+      await tester.pump();
+
+      // The group stands as on the page in front, on both rails.
+      Future<void> expectGroupThrough(String what, {required bool open}) async {
+        for (var i = 0; i < 300 ~/ 16 + 4; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          final rails = find.byType(LeftSidebar).evaluate().length;
+          expect(
+            find.byKey(item),
+            findsNWidgets(open ? rails : 0),
+            reason: '$what $i',
+          );
+          final heights = find
+              .byWidgetPredicate(
+                (w) =>
+                    w is AnimatedSize &&
+                    '${w.key}'.contains('sidebar-libraries-children'),
+              )
+              .evaluate()
+              .map((e) => (e.renderObject! as RenderBox).size.height)
+              .toSet();
+          expect(heights, hasLength(1), reason: '$what $i');
+        }
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          find.byKey(item),
+          open ? findsOneWidget : findsNothing,
+          reason: '$what, after',
+        );
+      }
+
+      await mouse.down(target);
+      await mouse.up();
+      await expectGroupThrough('to the library', open: true);
+      expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+
+      // Closed on the library page, it closes on Home as that comes back.
+      await mouse.moveTo(group);
+      await tester.pump();
+      await mouse.down(group);
+      await mouse.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(item), findsNothing, reason: 'group not closed');
+      router.pop();
+      await expectGroupThrough('back', open: false);
+      expect(find.byType(LibraryBrowseScreen), findsNothing);
+    });
+
     _testWidgets('a library picked in the toolbar row a TV opens leaves the '
         'row open on both pages', (tester) async {
       await _prefs.set(UserPreferences.showLibrariesIndividually, false);
@@ -1648,6 +1721,54 @@ void main() {
       await mouse.moveTo(const Offset(640, 700));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Home'), findsNothing);
+    });
+
+    // go() takes each page away once the next is in, the page whose rail the
+    // next one took among them.
+    _testWidgets('stays open through one go() after another', (tester) async {
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
+      final router = await _pumpApp(tester, _Layout.desktop);
+      final content = _contentRect(tester, 'home');
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(onRail(tester));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Home'), findsOneWidget, reason: 'not opened');
+
+      for (final to in ['/s', '/', '/s']) {
+        final rest = await _shoot(tester);
+        final worst = await _worstDuring(
+          tester,
+          rest,
+          content,
+          () => router.go(to),
+        );
+        expect(worst.navbar, lessThanOrEqualTo(2), reason: 'to $to');
+        expect(find.text('Home'), findsOneWidget, reason: 'folded at $to');
+      }
+    });
+
+    _testWidgets('shows its labels on the next page opened before they '
+        'showed', (tester) async {
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
+      final router = await _pumpApp(tester, _Layout.desktop);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(onRail(tester));
+      // The rail opens on this frame, and its labels follow 100ms later.
+      await tester.pump();
+      expect(find.text('Home'), findsNothing, reason: 'labels already in');
+
+      unawaited(router.push('/a'));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const ValueKey('content-a')), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
     });
   });
 
