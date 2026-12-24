@@ -2137,7 +2137,13 @@ class _AndroidTvExpandableLibrariesButtonState
     _route = RouteListener.routeOf(context);
     _route?.animation?.addStatusListener(_onRouteMoved);
     _route?.secondaryAnimation?.addStatusListener(_onRouteMoved);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fresh = false);
+    // No Fade can finish opening the page before this frame ends, which
+    // leaves no later move to close the row.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _fresh = false;
+      if (_settled && _expanded && !_hasFocus) _setExpanded(false);
+    });
   }
 
   bool get _routeMoving {

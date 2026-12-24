@@ -1122,6 +1122,32 @@ void main() {
         expect(find.text('Shows'), findsNothing);
       });
 
+      _testWidgets('the library row a TV opens in the toolbar with No Fade', (
+        tester,
+      ) async {
+        _useSlowViews();
+        await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
+        await _prefs.set(
+          UserPreferences.pageTransitionSpeed,
+          PageTransitionSpeed.off,
+        );
+        final router = await _pumpApp(tester, _Layout.tv);
+        await tester.tap(
+          find.byKey(const ValueKey('toolbar_libraries_trigger')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('Shows'), findsOneWidget, reason: 'not opened');
+
+        unawaited(router.push('/a'));
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byKey(const ValueKey('content-a')), findsOneWidget);
+        expect(find.text('Shows'), findsNothing);
+      });
+
       _testWidgets('scrolled sideways on a phone', (tester) async {
         _useSlowViews();
         await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
