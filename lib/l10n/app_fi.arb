@@ -58,7 +58,7 @@
             }
         }
     },
-    "quickConnectUnavailableWithStatus": "Pikayhdistys ei käytettävissä ({status}): {detail}",
+    "quickConnectUnavailableWithStatus": "QuickConnect ei ole käytettävissä ({status}): {detail}",
     "@quickConnectUnavailableWithStatus": {
         "description": "Quick Connect error message with HTTP status info",
         "placeholders": {
@@ -70,7 +70,7 @@
             }
         }
     },
-    "whosWatching": "Kuka katselee?",
+    "whosWatching": "Kuka katsoo?",
     "@whosWatching": {
         "description": "Server user selection heading"
     },
