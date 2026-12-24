@@ -123,6 +123,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
   required VoidCallback openThemeEditor,
 }) {
   final prefs = GetIt.instance<UserPreferences>();
+  final engine = prefs.get(UserPreferences.playbackEnginePreference);
   final detailStyle = detailSettingsStyle(prefs);
   final seerrAvailable = GetIt.instance<PluginSyncService>().seerrAvailable;
   final tmdbAvailable = GetIt.instance<PluginSyncService>().tmdbAvailable;
@@ -1739,18 +1740,18 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.keepVideoClearOfDynamicIslandDescription,
         keywords: ['notch', 'dynamic island', 'camera', 'safe area'],
       ),
-    if (letterboxCropSettingVisible()) ...[
+    if (letterboxCropAvailable(engine: engine))
       video.leaf(
         'crop_black_bars',
         l10n.cropBlackBars,
         keywords: ['letterbox', 'cropdetect', 'black bars', 'mpv', 'android'],
       ),
+    if (letterboxCropAvailable(engine: engine, continuous: true))
       video.leaf(
         'crop_black_bars_interval_seconds',
         l10n.cropBlackBarsRecropInterval,
         keywords: ['letterbox', 'dynamic crop', 'aspect ratio', 'imax'],
       ),
-    ],
     playbackTime.screen(keywords: [
       'time left',
       'time remaining',

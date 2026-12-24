@@ -7,7 +7,34 @@ import 'package:media_kit/generated/libmpv/bindings.dart' as mpv;
 // ignore: implementation_imports
 import 'package:media_kit/src/player/native/core/native_library.dart';
 
+import 'mpv_crop_capabilities.dart';
 import 'mpv_frame_sample.dart';
+
+/// Probe once on a disposable, uninitialized handle. No player options,
+/// media or filter metadata are touched on the playback handle.
+MpvCropCapabilities probeMpvCropCapabilities() {
+  try {
+    final api = mpv.MPV(DynamicLibrary.open(NativeLibrary.path));
+    final handle = api.mpv_create();
+    if (handle == nullptr) return const MpvCropCapabilities();
+    try {
+      return using(
+        (arena) => MpvCropCapabilities.probe((name, value) {
+          final status = api.mpv_set_option_string(
+            handle,
+            name.toNativeUtf8(allocator: arena).cast(),
+            value.toNativeUtf8(allocator: arena).cast(),
+          );
+          return status >= 0;
+        }),
+      );
+    } finally {
+      api.mpv_destroy(handle);
+    }
+  } catch (_) {
+    return const MpvCropCapabilities();
+  }
+}
 
 class MpvFrameSampler {
   bool _busy = false;
@@ -48,10 +75,11 @@ MpvFrameSample? _capture(String path, int address, int width, int height) {
   final previous = api.mpv_get_property_string(client, option.cast());
   final enabled = 'yes'.toNativeUtf8();
   final result = calloc<mpv.mpv_node>();
+  // Older mpv accepts only the capture mode. Its default is bgr0, as on
+  // newer versions, so check the result instead of passing a format argument.
   final args = [
     'screenshot-raw',
     'video',
-    'bgr0',
   ].map((value) => value.toNativeUtf8()).toList();
   final argv = calloc<Pointer<Char>>(args.length + 1);
   for (var i = 0; i < args.length; i++) {
@@ -74,6 +102,7 @@ MpvFrameSample? _capture(String path, int address, int width, int height) {
     }
     final map = result.ref.u.list.ref;
     var w = 0, h = 0, stride = 0;
+    String? format;
     Pointer<mpv.mpv_byte_array>? data;
     for (var i = 0; i < map.num; i++) {
       final key = map.keys[i].cast<Utf8>().toDartString();
@@ -82,12 +111,16 @@ MpvFrameSample? _capture(String path, int address, int width, int height) {
         if (key == 'w') w = value.u.int64;
         if (key == 'h') h = value.u.int64;
         if (key == 'stride') stride = value.u.int64;
+      } else if (key == 'format' &&
+          value.format == mpv.mpv_format.MPV_FORMAT_STRING) {
+        format = value.u.string.cast<Utf8>().toDartString();
       } else if (key == 'data' &&
           value.format == mpv.mpv_format.MPV_FORMAT_BYTE_ARRAY) {
         data = value.u.ba;
       }
     }
-    if (data == null ||
+    if (format != 'bgr0' ||
+        data == null ||
         data == nullptr ||
         w <= 0 ||
         h <= 0 ||

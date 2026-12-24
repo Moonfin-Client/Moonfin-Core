@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/letterbox_croppers.dart';
 import '../../../playback/player_key_bindings.dart';
+import '../../../preference/preference_constants.dart';
+import '../../../preference/user_preferences.dart';
 import '../../../util/focus/key_event_utils.dart';
 import '../../../util/platform_detection.dart';
 import '../track_selector_dialog.dart';
@@ -68,6 +71,9 @@ List<KeyboardShortcutSection> keyboardShortcutSections(
   final ctrl = isMac ? '⌘' : l10n.keyNameCtrl;
   final alt = isMac ? '⌥' : l10n.keyNameAlt;
   final desktopUi = PlatformDetection.useDesktopUi;
+  final engine = GetIt.I.isRegistered<UserPreferences>()
+      ? GetIt.I<UserPreferences>().get(UserPreferences.playbackEnginePreference)
+      : PlaybackEnginePreference.media3;
 
   // A player row can gather several actions (the held-key seek and the
   // media-key skip both read as "seek back" to the user). Aliases that share
@@ -171,7 +177,7 @@ List<KeyboardShortcutSection> keyboardShortcutSections(
             player([PlayerAction.playbackInfo], l10n.shortcutPlaybackInfo),
             if (PlatformDetection.isWindows)
               player([PlayerAction.mpvStats], l10n.shortcutMpvStats),
-            if (letterboxCropAvailable())
+            if (letterboxCropAvailable(engine: engine))
               player([
                 PlayerAction.recropBlackBars,
               ], l10n.shortcutRecropBlackBars),

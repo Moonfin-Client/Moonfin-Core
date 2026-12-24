@@ -1,18 +1,28 @@
 import 'package:playback_core/playback_core.dart';
 
+import '../preference/preference_constants.dart';
 import '../util/platform_detection.dart';
+import 'mpv_crop_capabilities.dart';
+import 'mpv_frame_sampler.dart';
 
-/// True where a cropper actually runs: Linux/Windows libmpv, Android Media3
-/// (and libmpv if that engine is selected).
-///
-/// Hidden on iOS, macOS, web, and tvOS.
-bool letterboxCropAvailable() =>
-    PlatformDetection.isLinux ||
-    PlatformDetection.isWindows ||
-    PlatformDetection.isAndroid;
+/// MediaKit is initialized before the playback backends and settings.
+final mpvCropCapabilities = probeMpvCropCapabilities();
 
-/// Settings / search-index gate. Same as [letterboxCropAvailable].
-bool letterboxCropSettingVisible() => letterboxCropAvailable();
+/// Media3 uses PixelCopy. With screenshots alone mpv can detect once or on
+/// demand, but cannot keep inspecting the original picture under video-crop.
+bool letterboxCropAvailable({
+  PlaybackEnginePreference engine = PlaybackEnginePreference.media3,
+  bool continuous = false,
+  MpvCropCapabilities? capabilities,
+}) {
+  if (PlatformDetection.isAndroid &&
+      engine == PlaybackEnginePreference.media3) {
+    return true;
+  }
+  if (PlatformDetection.isApple || PlatformDetection.isWeb) return false;
+  final mpv = capabilities ?? mpvCropCapabilities;
+  return continuous ? mpv.cropdetect : mpv.available;
+}
 
 /// iOS/macOS Aether. Sample via AVPlayerItemVideoOutput, crop with
 /// AVVideoComposition. HDR / Dolby Vision make a composition path painful.

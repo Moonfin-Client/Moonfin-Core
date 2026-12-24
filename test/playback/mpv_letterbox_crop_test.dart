@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/letterbox_croppers.dart';
 import 'package:moonfin/playback/media3_letterbox_crop.dart';
+import 'package:moonfin/playback/mpv_crop_capabilities.dart';
 import 'package:moonfin/playback/mpv_frame_sample.dart';
 import 'package:moonfin/playback/mpv_letterbox_crop.dart';
 import 'package:playback_core/playback_core.dart';
@@ -670,6 +671,23 @@ void main() {
       expect(host.commands, isEmpty);
     });
 
+    test('cropdetect without hwdownload uses copy-back without a graph', () {
+      fakeAsync((async) {
+        final host = _MpvDetectHost()..hwdecCurrent = 'd3d11va';
+        final cropper = MpvLetterboxCropper(
+          host,
+          capabilities: const MpvCropCapabilities(cropdetect: true),
+          autoDelay: Duration.zero,
+        );
+        cropper.setEnabled(true);
+        async.elapse(const Duration(seconds: 2));
+        expect(cropper.isApplied, isTrue);
+        final filters = host.commands.where((args) => args[1] == 'pre');
+        expect(filters.single.last, MpvLetterboxCrop.filterSpec());
+        cropper.cancel();
+      });
+    });
+
     for (final decoder in ['no', 'mediacodec']) {
       test('without cropdetect, $decoder never queries filter metadata', () {
         fakeAsync((async) {
@@ -677,7 +695,7 @@ void main() {
           final cropper = MpvLetterboxCropper(
             host,
             supported: true,
-            supportsCropdetect: false,
+            capabilities: const MpvCropCapabilities(screenshots: true),
           );
           final results = <LetterboxScanResult>[];
           cropper.scanResults.listen(results.add);
@@ -687,7 +705,8 @@ void main() {
           expect(results, [LetterboxScanResult.inconclusive]);
           cropper.setRecropInterval(const Duration(seconds: 1));
           async.elapse(const Duration(seconds: 6));
-          expect(host.attempts, decoder == 'no' ? 6 : 0);
+          expect(host.attempts, decoder == 'no' ? 3 : 0);
+          expect(cropper.reportsScanResults, isTrue);
           expect(host.commands, isEmpty);
           expect(host.setProperties, isEmpty);
           expect(
@@ -707,7 +726,7 @@ void main() {
         final cropper = MpvLetterboxCropper(
           host,
           supported: true,
-          supportsCropdetect: false,
+          capabilities: const MpvCropCapabilities(screenshots: true),
           autoDelay: Duration.zero,
         );
         cropper.setEnabled(true);
