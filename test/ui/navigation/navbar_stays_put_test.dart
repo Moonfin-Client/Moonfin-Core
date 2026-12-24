@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -33,6 +34,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_tab.dart';
+import 'package:moonfin/ui/widgets/left_sidebar.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 import 'package:moonfin/util/game_library.dart';
@@ -230,6 +232,8 @@ void _useLayout(WidgetTester tester, _Layout layout) {
     case _Layout.tv:
       useTvView(tester);
     case _Layout.desktop:
+      // Windows, so the sidebar is the rail it is there and not a drawer.
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1;
@@ -560,6 +564,17 @@ Future<GoRouter> _pumpAppRoutes(WidgetTester tester) async {
   return router;
 }
 
+/// [testWidgets], putting back the platform a desktop layout switches to
+/// before Flutter checks it was.
+void _testWidgets(String name, WidgetTesterCallback body) =>
+    testWidgets(name, (tester) async {
+      try {
+        await body(tester);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
 void main() {
   setUp(() async {
     _builds.clear();
@@ -622,14 +637,14 @@ void main() {
       return below;
     }
 
-    testWidgets('push and pop', (tester) async {
+    _testWidgets('push and pop', (tester) async {
       await pumpPlain(tester);
       final home = routeOf(tester, 'home');
       expect(await belowDuring(tester, 'a', () => router.push('/a')), home);
       expect(await belowDuring(tester, 'a', router.pop), home);
     });
 
-    testWidgets('go forward over several pages', (tester) async {
+    _testWidgets('go forward over several pages', (tester) async {
       await pumpPlain(tester);
       expect(routeLifecycleObserver.pageBelow(routeOf(tester, 'home')), isNull);
       router.go('/a/b/c');
@@ -645,7 +660,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('go home from several pages up', (tester) async {
+    _testWidgets('go home from several pages up', (tester) async {
       await pumpPlain(tester);
       router.go('/a/b/c');
       await tester.pumpAndSettle();
@@ -653,7 +668,7 @@ void main() {
       expect(await belowDuring(tester, 'c', () => router.go('/')), home);
     });
 
-    testWidgets('pushReplacement', (tester) async {
+    _testWidgets('pushReplacement', (tester) async {
       await pumpPlain(tester);
       unawaited(router.push('/a'));
       await tester.pumpAndSettle();
@@ -665,7 +680,7 @@ void main() {
       expect(await belowDuring(tester, 'x', router.pop), home);
     });
 
-    testWidgets('a Navigator replace', (tester) async {
+    _testWidgets('a Navigator replace', (tester) async {
       await pumpPlain(tester);
       unawaited(router.push('/a'));
       await tester.pumpAndSettle();
@@ -680,7 +695,7 @@ void main() {
       expect(routeLifecycleObserver.pageBelow(routeOf(tester, 'y')), home);
     });
 
-    testWidgets('a dialog in between is passed over', (tester) async {
+    _testWidgets('a dialog in between is passed over', (tester) async {
       await pumpPlain(tester);
       unawaited(router.push('/a'));
       await tester.pumpAndSettle();
@@ -708,7 +723,7 @@ void main() {
             final name =
                 '${glass ? 'glass' : 'moonfin'} ${layout.name} '
                 '${position.name} ${speed.name}';
-            testWidgets(name, (tester) async {
+            _testWidgets(name, (tester) async {
               await _prefs.set(UserPreferences.navbarPosition, position);
               await _prefs.set(UserPreferences.pageTransitionSpeed, speed);
               final router = await _pumpApp(tester, layout, glass: glass);
@@ -779,7 +794,7 @@ void main() {
       (_Layout.tv, NavbarPosition.top),
       (_Layout.phone, NavbarPosition.bottom),
     ]) {
-      testWidgets('${layout.name} ${position.name}', (tester) async {
+      _testWidgets('${layout.name} ${position.name}', (tester) async {
         _useSlowViews();
         await _prefs.set(UserPreferences.showLiveTvButton, true);
         await _prefs.set(UserPreferences.navbarPosition, position);
@@ -805,7 +820,7 @@ void main() {
     }
 
     for (final change in ['user', 'server']) {
-      testWidgets('none of them after a $change switch', (tester) async {
+      _testWidgets('none of them after a $change switch', (tester) async {
         _useSlowViews();
         await _prefs.set(UserPreferences.showLiveTvButton, true);
         await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
@@ -834,7 +849,7 @@ void main() {
   group(
     'the button under the pointer or focus looks the same on both pages',
     () {
-      testWidgets('hovered on desktop', (tester) async {
+      _testWidgets('hovered on desktop', (tester) async {
         await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
         final router = await _pumpApp(tester, _Layout.desktop);
         final content = _contentRect(tester, 'home');
@@ -864,7 +879,7 @@ void main() {
         expect(find.text('Search'), findsOneWidget, reason: 'closed after pop');
       });
 
-      testWidgets('the library row a TV opens in the toolbar', (tester) async {
+      _testWidgets('the library row a TV opens in the toolbar', (tester) async {
         _useSlowViews();
         await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
         final router = await _pumpApp(tester, _Layout.tv);
@@ -890,7 +905,7 @@ void main() {
         expect(find.text('Shows'), findsNothing);
       });
 
-      testWidgets('scrolled sideways on a phone', (tester) async {
+      _testWidgets('scrolled sideways on a phone', (tester) async {
         _useSlowViews();
         await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
         await _prefs.set(UserPreferences.showLibrariesIndividually, true);
@@ -933,7 +948,7 @@ void main() {
         expect(worst.navbar, lessThanOrEqualTo(2), reason: 'pop');
       });
 
-      testWidgets('focused on a TV', (tester) async {
+      _testWidgets('focused on a TV', (tester) async {
         await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.top);
         final router = await _pumpApp(tester, _Layout.tv);
         final content = _contentRect(tester, 'home');
@@ -976,7 +991,7 @@ void main() {
         FavoritesScreen,
       ),
     ]) {
-      testWidgets('from Home to $name leaves the label and the buttons '
+      _testWidgets('from Home to $name leaves the label and the buttons '
           'beside it in place', (tester) async {
         // Favorites' cards overflow by a pixel at this size, which has
         // nothing to do with the navbar.
@@ -1022,7 +1037,7 @@ void main() {
       });
     }
 
-    testWidgets('a library with the option off scales in as on main', (
+    _testWidgets('a library with the option off scales in as on main', (
       tester,
     ) async {
       await _prefs.set(UserPreferences.keepNavbarInLibraries, false);
@@ -1053,6 +1068,61 @@ void main() {
     });
   });
 
+  group('the desktop rail opened by the pointer', () {
+    // A spot on the rail below its items.
+    Offset onRail(WidgetTester tester) =>
+        Offset(30, tester.getRect(find.byType(LeftSidebar).first).bottom - 20);
+
+    _testWidgets('stays open into the next page and back', (tester) async {
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
+      final router = await _pumpApp(tester, _Layout.desktop);
+      final content = _contentRect(tester, 'home');
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(onRail(tester));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Home'), findsOneWidget, reason: 'not opened');
+
+      var rest = await _shoot(tester);
+      var worst = await _worstDuring(
+        tester,
+        rest,
+        content,
+        () => router.push('/a'),
+      );
+      expect(worst.navbar, lessThanOrEqualTo(2), reason: 'push');
+      expect(find.text('Home'), findsOneWidget, reason: 'folded after');
+
+      rest = await _shoot(tester);
+      worst = await _worstDuring(tester, rest, content, router.pop);
+      expect(worst.navbar, lessThanOrEqualTo(2), reason: 'pop');
+      expect(find.text('Home'), findsOneWidget, reason: 'folded after pop');
+    });
+
+    _testWidgets('folds once the next page is in without the pointer', (
+      tester,
+    ) async {
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
+      final router = await _pumpApp(tester, _Layout.desktop);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(onRail(tester));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      unawaited(router.push('/a'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text('Home'), findsNWidgets(2), reason: 'new rail folded');
+      await mouse.moveTo(const Offset(640, 700));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Home'), findsNothing);
+    });
+  });
+
   group('pages join in by having a navbar', () {
     // Medium scales from 0.94 on an ease out cubic.
     final medium = 0.94 + 0.06 * Curves.easeOutCubic.transform(100 / 300);
@@ -1066,7 +1136,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    testWidgets('a page without NavigationLayout scales as on main', (
+    _testWidgets('a page without NavigationLayout scales as on main', (
       tester,
     ) async {
       final router = await _pumpApp(tester, _Layout.desktop);
@@ -1089,7 +1159,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a page with only a Scaffold and NavigationLayout keeps the '
+    _testWidgets('a page with only a Scaffold and NavigationLayout keeps the '
         'navbar without being listed anywhere', (tester) async {
       final router = await _pumpApp(tester, _Layout.desktop);
       await pumpTo(tester, () => router.push('/a'));
@@ -1100,7 +1170,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('the pages are not built again', (tester) async {
+    _testWidgets('the pages are not built again', (tester) async {
       final router = await _pumpApp(tester, _Layout.desktop, glass: true);
       final element = tester.element(
         find.byKey(const ValueKey('content-home')),

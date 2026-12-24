@@ -101,6 +101,48 @@ class LeftSidebar extends StatefulWidget {
 }
 
 class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
+  // How the desktop rail stood on the page in front, so the rail of the page
+  // opening or coming back stands the same.
+  static ({bool expanded, bool labels, State owner})? _sharedRail;
+
+  ModalRoute<dynamic>? _route;
+  bool _railHovered = false;
+
+  bool get _desktopRail =>
+      (PlatformDetection.isDesktop ||
+          (PlatformDetection.isWeb && !PlatformDetection.useMobileUi)) &&
+      !PlatformDetection.isTV &&
+      _style == SidebarStyle.classic;
+
+  bool get _routeMoving {
+    final route = _route;
+    return route != null &&
+        ((route.animation?.isAnimating ?? false) ||
+            (route.secondaryAnimation?.isAnimating ?? false));
+  }
+
+  // Coming back takes the rail as the page leaving has it. A page that has
+  // come in folds a rail it started open once neither the pointer nor focus
+  // is in it.
+  void _onRouteMoved(AnimationStatus _) {
+    if (!mounted || !_desktopRail) return;
+    final route = _route!;
+    final shared = _sharedRail;
+    if (route.secondaryAnimation?.status == AnimationStatus.reverse) {
+      if (shared != null && shared.expanded != _isExpanded) {
+        setState(() {
+          _isExpanded = shared.expanded;
+          _showLabels = shared.labels;
+        });
+      }
+    } else if (!_routeMoving &&
+        route.isCurrent &&
+        !_railHovered &&
+        !_sidebarFocus.hasFocus) {
+      _collapse();
+    }
+  }
+
   final _userRepo = GetIt.instance<UserRepository>();
   final _prefs = GetIt.instance<UserPreferences>();
   final _viewsRepo = GetIt.instance<UserViewsRepository>();
@@ -217,6 +259,14 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _profileFocusNode.addListener(() {
       if (mounted) setState(() {});
     });
+    _route = RouteListener.routeOf(context);
+    _route?.animation?.addStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.addStatusListener(_onRouteMoved);
+    final shared = _sharedRail;
+    if (_desktopRail && shared != null) {
+      _isExpanded = shared.expanded;
+      _showLabels = shared.labels;
+    }
   }
 
   @override
@@ -232,6 +282,9 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
 
   @override
   void dispose() {
+    _route?.animation?.removeStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.removeStatusListener(_onRouteMoved);
+    if (identical(_sharedRail?.owner, this)) _sharedRail = null;
     if (identical(
       NavigationLayout.focusNavbarNotifier.value,
       _focusNavbarCallback,
@@ -432,7 +485,8 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   }
 
   void _collapse() {
-    if (!_isExpanded) return;
+    // A page moving keeps its rail as it stood.
+    if (!_isExpanded || (_desktopRail && _routeMoving)) return;
     _labelTimer?.cancel();
     setState(() {
       _isExpanded = false;
@@ -675,6 +729,9 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final style = _style;
+    if (_desktopRail && !_routeMoving && (_route?.isCurrent ?? true)) {
+      _sharedRail = (expanded: _isExpanded, labels: _showLabels, owner: this);
+    }
     return RouteListener(
       listener: this,
       child: style == SidebarStyle.classic
@@ -1298,8 +1355,10 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
         (PlatformDetection.isDesktop || (PlatformDetection.isWeb && !PlatformDetection.useMobileUi)) && !PlatformDetection.isTV;
     final railWidth = _isExpanded ? _kExpandedWidthTV : _kCollapsedWidthTV;
 
+    // Taking the other page's rail happens at once.
+    final expandDuration = _routeMoving ? Duration.zero : _kExpandDuration;
     final rail = AnimatedContainer(
-      duration: _kExpandDuration,
+      duration: expandDuration,
       curve: Curves.easeInOut,
       width: railWidth,
       child: ClipRect(
@@ -1360,7 +1419,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
               Align(
                 alignment: Alignment.centerLeft,
                 child: AnimatedContainer(
-                  duration: _kExpandDuration,
+                  duration: expandDuration,
                   curve: Curves.easeInOut,
                   width: _isExpanded ? _kExpandedBackdropWidthTV : _kCollapsedWidthTV,
                   child: _buildContent(),
@@ -1375,8 +1434,14 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     if (!desktopHoverRail) return rail;
 
     return MouseRegion(
-      onEnter: (_) => _expand(),
-      onExit: (_) => _collapse(),
+      onEnter: (_) {
+        _railHovered = true;
+        _expand();
+      },
+      onExit: (_) {
+        _railHovered = false;
+        _collapse();
+      },
       child: rail,
     );
   }
