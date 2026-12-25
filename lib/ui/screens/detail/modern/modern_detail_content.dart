@@ -4729,7 +4729,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             maxVisibleButtonsOverride: null,
             rowMaxWidth: _landscape
                 ? ModernLandscapeLayout.heroWidthFor(
-                    MediaQuery.sizeOf(context),
+                    context,
                     hasUpNext: hasUpNext,
                     isBoxSet: item.type == 'BoxSet',
                   )
