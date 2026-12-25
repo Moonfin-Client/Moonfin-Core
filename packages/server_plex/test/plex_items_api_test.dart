@@ -1093,7 +1093,24 @@ void main() {
         '/library/metadata/11/children': [smart.first],
         '/library/metadata/11/allLeaves': const [],
         '/library/collections/11/children': [smart.first],
+        '/library/metadata/12/allLeaves': const [],
+        '/library/collections/12/children': const [
+          {'ratingKey': '50', 'type': 'artist', 'title': 'Daft Punk'},
+          {'ratingKey': '60', 'type': 'album', 'title': 'Discovery'},
+        ],
+        '/library/metadata/20/allLeaves': [
+          _episode('21', 'Kassa'),
+          {..._episode('22', 'Reckoning'), 'viewCount': 1},
+        ],
+        '/library/metadata/30/children': [_episode('31', 'Pilot')],
         '/library/metadata/40/children': const [],
+        '/library/metadata/40/allLeaves': const [],
+        '/library/metadata/50/allLeaves': const [
+          {'ratingKey': '51', 'type': 'track', 'title': 'Around the World'},
+        ],
+        '/library/metadata/60/children': const [
+          {'ratingKey': '61', 'type': 'track', 'title': 'One More Time'},
+        ],
       };
       final dio = Dio()
         ..interceptors.add(
@@ -1142,6 +1159,7 @@ void main() {
     List<String> paths(List<RequestOptions> requests) => [
       for (final request in requests) request.path,
     ];
+    const playable = ['Episode', 'Movie', 'Video', 'Audio'];
 
     test('a smart one is read as a collection on each page', () async {
       final (api, requests) = server();
@@ -1182,13 +1200,83 @@ void main() {
       expect(result['TotalRecordCount'], 0);
     });
 
-    test('an allLeaves request makes no collection request', () async {
+    test('playable items open its shows and seasons in order', () async {
       final (api, requests) = server();
 
       final result = await api.getItems(
         parentId: '10',
         recursive: true,
-        includeItemTypes: ['Episode', 'Movie', 'Video', 'Audio'],
+        includeItemTypes: playable,
+      );
+
+      expect(names(result), ['Alien', 'Kassa', 'Reckoning', 'Pilot', 'Zodiac']);
+      expect(result['TotalRecordCount'], 5);
+      expect(paths(requests), [
+        '/library/metadata/10/allLeaves',
+        '/library/collections/10/children',
+        '/library/metadata/20/allLeaves',
+        '/library/metadata/30/children',
+      ]);
+    });
+
+    test('playable items open its artists and albums too', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '12',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+
+      expect(names(result), ['Around the World', 'One More Time']);
+      expect(result['TotalRecordCount'], 2);
+    });
+
+    test('playable items are paged after they are opened', () async {
+      final (api, requests) = server();
+
+      final page = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+        startIndex: 1,
+        limit: 2,
+      );
+
+      expect(names(page), ['Kassa', 'Reckoning']);
+      expect(page['StartIndex'], 1);
+      expect(page['TotalRecordCount'], 5);
+      final collectionRequest = requests.firstWhere(
+        (r) => r.path == '/library/collections/10/children',
+      );
+      expect(
+        collectionRequest.queryParameters,
+        isNot(contains('X-Plex-Container-Size')),
+      );
+    });
+
+    test('watched playable items are left out when asked', () async {
+      final (api, _) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+        filters: ['IsUnplayed'],
+      );
+
+      expect(names(result), ['Kassa', 'Pilot', 'Zodiac']);
+      expect(result['TotalRecordCount'], 3);
+    });
+
+    test('episodes alone make no collection request', () async {
+      final (api, requests) = server();
+
+      final result = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: ['Episode'],
+        limit: 2,
       );
 
       expect(result['Items'], isEmpty);
@@ -1196,17 +1284,56 @@ void main() {
       expect(paths(requests), ['/library/metadata/10/allLeaves']);
     });
 
+    test('playable items of a non collection stay empty', () async {
+      final (api, requests) = server();
+
+      final result = await api.getItems(
+        parentId: '40',
+        recursive: true,
+        includeItemTypes: playable,
+      );
+
+      expect(result['Items'], isEmpty);
+      expect(result['TotalRecordCount'], 0);
+      expect(paths(requests), [
+        '/library/metadata/40/allLeaves',
+        '/library/collections/40/children',
+      ]);
+    });
+
+    test("an error reading a show's episodes surfaces", () async {
+      final (api, _) = server();
+      lists.remove('/library/metadata/20/allLeaves');
+
+      await expectLater(
+        api.getItems(
+          parentId: '10',
+          recursive: true,
+          includeItemTypes: playable,
+        ),
+        throwsA(isA<DioException>()),
+      );
+    });
+
     test('a filtered read makes no collection request', () async {
       final (api, requests) = server();
 
       final byYear = await api.getItems(parentId: '10', years: [1800]);
       final played = await api.getItems(parentId: '10', filters: ['IsPlayed']);
+      final playedLeaves = await api.getItems(
+        parentId: '10',
+        recursive: true,
+        includeItemTypes: playable,
+        filters: ['IsPlayed'],
+      );
 
       expect(byYear['Items'], isEmpty);
       expect(played['Items'], isEmpty);
+      expect(playedLeaves['Items'], isEmpty);
       expect(paths(requests), [
         '/library/metadata/10/children',
         '/library/metadata/10/children',
+        '/library/metadata/10/allLeaves',
       ]);
     });
 
