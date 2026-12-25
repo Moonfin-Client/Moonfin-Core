@@ -557,7 +557,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       });
       return;
     }
-    setState(() {});
+    setState(() {
+      if (_viewModel.state == ItemDetailState.loading) _showNavbar = true;
+    });
     final item = _viewModel.item;
     if (item != null &&
         widget.quickLook &&
@@ -741,7 +743,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     final sections = DetailSectionVisibility.of(_prefs);
     final sectionsChanged = sections != _sectionVisibility;
     _sectionVisibility = sections;
-    setState(() {});
+    setState(() {
+      _showNavbar = true;
+    });
     _maybeLoadParentCollections();
     if (sectionsChanged) _recoverFocusAfterSectionChange();
   }
@@ -1055,6 +1059,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         onSelectedMediaSourceChanged: a.onSelectedMediaSourceChanged,
         onBackdropItemFocused: a.onBackdropItemFocused,
         autoPlay: a.autoPlay,
+        onToggleNavbar: a.onToggleNavbar,
       ),
       DetailScreen.modern => ModernDetailContent(
         viewModel: a.viewModel,
@@ -1097,6 +1102,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         onBackdropItemFocused: a.onBackdropItemFocused,
         autoPlay: a.autoPlay,
         onPlayFromChapter: a.onPlayFromChapter,
+        onToggleNavbar: a.onToggleNavbar,
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
       ),
@@ -1168,6 +1174,7 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         initialFocusNode: a.initialFocusNode,
         onSelectedMediaSourceChanged: a.onSelectedMediaSourceChanged,
         autoPlay: a.autoPlay,
+        onToggleNavbar: a.onToggleNavbar,
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
         onPlayFromChapter: a.onPlayFromChapter,

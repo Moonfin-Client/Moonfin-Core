@@ -18,6 +18,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../util/original_title.dart';
 import '../../../util/overview_text.dart';
 import '../../../util/playback_time_label.dart';
+import '../../../util/platform_detection.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
@@ -168,6 +169,8 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
       pagePrefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
 
   void _onScroll() {
+    final navbarIsLeft = pagePrefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
+    if (PlatformDetection.isTV && navbarIsLeft) return;
     final shown = pageScroll.offset < 24;
     if (shown == _navbarShown) return;
     _navbarShown = shown;
