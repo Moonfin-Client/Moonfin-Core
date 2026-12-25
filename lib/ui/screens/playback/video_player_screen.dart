@@ -515,6 +515,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final _tvNextUpDismissFocus = FocusNode(
     debugLabel: 'video_player_tv_next_up_dismiss',
   );
+  final _tvNextUpExitFocus = FocusNode(
+    debugLabel: 'video_player_tv_next_up_exit',
+  );
   final _tvTransportFirstFocus = FocusNode(
     debugLabel: 'video_player_tv_transport_first',
   );
@@ -1293,6 +1296,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvSkipSegmentFocus.dispose();
     _tvNextUpPlayFocus.dispose();
     _tvNextUpDismissFocus.dispose();
+    _tvNextUpExitFocus.dispose();
     _tvTransportFirstFocus.dispose();
     _primaryPlayFocus.dispose();
     _kidsHomeFocus.dispose();
@@ -2724,7 +2728,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   Future<void> _handleNextUpPlay() async {
-    if (_isNextUpAdvancing) return;
+    if (_isNextUpAdvancing || _isStopping) return;
     if (!_hasDistinctQueueNextItem()) {
       _handleNextUpCancel();
       return;
@@ -2752,6 +2756,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _handleNextUpCancel() {
+    if (_isNextUpAdvancing || _isStopping) return;
     _suppressBackNavigation(duration: const Duration(milliseconds: 500));
     _markCurrentItemPlayedForOutroSkip();
     setState(() {
@@ -3951,23 +3956,35 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     final primaryFocus = FocusManager.instance.primaryFocus;
     final fromRemote = GamepadKeySynthesizer.isRemote(event.physicalKey);
+    final fromSynthetic = GamepadKeySynthesizer.isSynthetic(event.physicalKey);
+    if (fromSynthetic &&
+        !PlatformDetection.isTV &&
+        _showNextUp &&
+        (event.logicalKey.isDirectional ||
+            event.logicalKey == LogicalKeyboardKey.select)) {
+      // A prompt above the player owns navigation even when the OSD is hidden.
+      if (event.logicalKey == LogicalKeyboardKey.arrowUp &&
+          _tvNextUpExitFocus.context?.mounted == true) {
+        _tvNextUpExitFocus.requestFocus();
+      } else if (event.logicalKey == LogicalKeyboardKey.arrowDown &&
+          primaryFocus == _tvNextUpExitFocus) {
+        _tvNextUpPlayFocus.requestFocus();
+      } else if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
+        _tvNextUpDismissFocus.requestFocus();
+      } else if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
+          (primaryFocus != _tvNextUpPlayFocus &&
+              primaryFocus != _tvNextUpDismissFocus &&
+              primaryFocus != _tvNextUpExitFocus)) {
+        _tvNextUpPlayFocus.requestFocus();
+      } else if (event.logicalKey == LogicalKeyboardKey.select) {
+        return KeyEventResult.ignored;
+      }
+      return KeyEventResult.handled;
+    }
     if (fromRemote &&
         !PlatformDetection.isTV &&
         (event.logicalKey.isDirectional ||
             event.logicalKey == LogicalKeyboardKey.select)) {
-      // A prompt above the player owns navigation even when the OSD is hidden.
-      if (_showNextUp) {
-        if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-          _tvNextUpDismissFocus.requestFocus();
-        } else if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
-            (primaryFocus != _tvNextUpPlayFocus &&
-                primaryFocus != _tvNextUpDismissFocus)) {
-          _tvNextUpPlayFocus.requestFocus();
-        } else if (event.logicalKey == LogicalKeyboardKey.select) {
-          return KeyEventResult.ignored;
-        }
-        return KeyEventResult.handled;
-      }
       if (_quickSubtitleUp(event)) return KeyEventResult.handled;
       // A session D-pad navigates the visible controls. Desktop arrow-key
       // seek/volume shortcuts remain available to the local keyboard.
@@ -4617,12 +4634,18 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                           onDismiss: PlatformDetection.isTV
                               ? _handleNextUpCancel
                               : _handleNextUpDismiss,
+                          onExit: PlatformDetection.isTV
+                              ? null
+                              : _handleNextUpCancel,
                           onTimeout:
                               _prefs.get(UserPreferences.autoplayNextEpisode)
                               ? _handleNextUpPlay
                               : _handleNextUpCancel,
                           focusNode: _tvNextUpPlayFocus,
                           dismissFocusNode: _tvNextUpDismissFocus,
+                          exitFocusNode: PlatformDetection.isTV
+                              ? null
+                              : _tvNextUpExitFocus,
                         )
                       else if (_showNextUp && _nextAirDate != null)
                         NextUpOverlay.airDate(
