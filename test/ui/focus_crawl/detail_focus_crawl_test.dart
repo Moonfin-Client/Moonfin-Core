@@ -266,6 +266,7 @@ void main() {
     Duration wait = const Duration(seconds: 3),
     ThemeSpec? spec,
     NavbarPosition navbar = NavbarPosition.top,
+    Locale? locale,
   }) async {
     useTvView(tester);
     if (spec != null) {
@@ -309,6 +310,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         theme: AppTheme.buildTheme(ThemeRegistry.active),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: tvAppBuilder,
@@ -325,11 +327,13 @@ void main() {
   Future<void> crawl(
     WidgetTester tester, {
     Future<void> Function()? repump,
+    bool arrowsFollowScreen = false,
   }) async {
     final problems = await crawlFocus(
       tester,
       screen: find.byType(ItemDetailScreen),
       repump: repump,
+      arrowsFollowScreen: arrowsFollowScreen,
     );
     expect(problems, isEmpty, reason: problems.join('\n'));
   }
@@ -362,6 +366,21 @@ void main() {
         );
       });
     }
+  }
+
+  for (final navbar in NavbarPosition.values) {
+    testWidgets('right to left, Left and Right on Frost details go the way '
+        'they point with the navbar at the ${navbar.name}', (tester) async {
+      await pumpDetails(
+        tester,
+        ThemeRegistry.moonfinId,
+        DetailScreenStyle.frost,
+        item: _fullMovie,
+        navbar: navbar,
+        locale: const Locale('he'),
+      );
+      await crawl(tester, arrowsFollowScreen: true);
+    });
   }
 
   // A theme's tree lays the page out from Stage's parts, and focus moves

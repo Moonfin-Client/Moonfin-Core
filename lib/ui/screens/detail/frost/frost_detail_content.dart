@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../data/models/aggregated_item.dart';
@@ -341,6 +341,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   void _toSidebar() {
     if (!navbarIsTop) NavigationLayout.focusNavbarNotifier.value?.call();
+  }
+
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// The sidebar stays on the left of the screen, which is where a row starts
+  /// reading left to right and where it ends reading right to left.
+  void _offRowStart() {
+    if (!_rtl) _toSidebar();
+  }
+
+  void _offRowEnd() {
+    if (_rtl) _toSidebar();
   }
 
   /// Moves the Details cards a step, and says whether there was room to.
@@ -1143,10 +1155,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       onSelect: selected ? _enterContent : _tabNode(tab).requestFocus,
       onLeft: index > 0
           ? () => _tabNode(tabs[index - 1]).requestFocus()
-          : _toSidebar,
-      onRight: () {
-        if (index + 1 < tabs.length) _tabNode(tabs[index + 1]).requestFocus();
-      },
+          : _offRowStart,
+      onRight: index + 1 < tabs.length
+          ? () => _tabNode(tabs[index + 1]).requestFocus()
+          : _offRowEnd,
       onUp: _toActions,
       onDown: () {},
       builder: (context, focused) => AnimatedScale(
@@ -1530,10 +1542,12 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             onFocusChange: (focused) =>
                 _remember(_Tab.overview, textNode, focused),
             onSelect: () => _readMore(item, overview),
-            onLeft: _toSidebar,
+            onLeft: _offRowStart,
             onRight: () {
               if (choices.isNotEmpty) {
                 _node(_Tab.overview, 'track-0').requestFocus();
+              } else {
+                _offRowEnd();
               }
             },
             onUp: _toNavbar,
@@ -1737,10 +1751,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         if (hasText) {
           _node(_Tab.overview, 'text').requestFocus();
         } else {
-          _toSidebar();
+          _offRowStart();
         }
       },
-      onRight: () {},
+      onRight: _offRowEnd,
       onUp: () {
         if (index > 0) {
           _node(_Tab.overview, 'track-${index - 1}').requestFocus();
@@ -1807,8 +1821,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     VoidCallback? down,
   })
   _gridKeys(int index, int count, int columns, {VoidCallback? upFromTop}) => (
-    left: index % columns == 0 ? _toSidebar : null,
-    right: index % columns == columns - 1 || index == count - 1 ? () {} : null,
+    left: index % columns == 0 ? _offRowStart : null,
+    right: index % columns == columns - 1 || index == count - 1
+        ? _offRowEnd
+        : null,
     up: index < columns ? (upFromTop ?? _toNavbar) : null,
     down: index ~/ columns == (count - 1) ~/ columns ? _toActions : null,
   );
@@ -1827,8 +1843,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         _FrostFocus(
           focusNode: _node(tab, 'seg-$index'),
           onSelect: () => onPick(index),
-          onLeft: index == 0 ? _toSidebar : null,
-          onRight: index == labels.length - 1 ? () {} : null,
+          onLeft: index == 0 ? _offRowStart : null,
+          onRight: index == labels.length - 1 ? _offRowEnd : null,
           onUp: _toNavbar,
           onDown: onDown,
           autoScroll: true,
@@ -2419,8 +2435,9 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         final VoidCallback? move = switch (event.logicalKey) {
           LogicalKeyboardKey.arrowUp => _toNavbar,
           LogicalKeyboardKey.arrowDown => _toActions,
-          LogicalKeyboardKey.arrowLeft when index == 0 => _toSidebar,
-          LogicalKeyboardKey.arrowRight when index == last => () {},
+          LogicalKeyboardKey.arrowLeft when index == (_rtl ? last : 0) =>
+            _toSidebar,
+          LogicalKeyboardKey.arrowRight when index == (_rtl ? 0 : last) => () {},
           _ => null,
         };
         if (move == null) return KeyEventResult.ignored;
@@ -2688,8 +2705,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final split = groups.length > 1 ? 1 : groups.length;
     return _FrostFocus(
       focusNode: _node(_tab, 0),
-      onLeft: _toSidebar,
-      onRight: () {},
+      onLeft: _offRowStart,
+      onRight: _offRowEnd,
       onUp: () {
         if (!_scrollDetails(-160)) (upFromTop ?? _toNavbar)();
       },
@@ -3150,7 +3167,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 /// A focus stop that draws its own focus through [builder], since Frost
 /// shows focus as a lighter platter rather than a ring. Each arrow callback
 /// takes the press when it's set, and a press with none set moves focus the
-/// usual way.
+/// usual way. [onLeft] and [onRight] are named for reading left to right,
+/// and trade keys right to left so they still lead to a row's start and end.
 class _FrostFocus extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onSelect;
@@ -3205,9 +3223,10 @@ class _FrostFocusState extends State<_FrostFocus> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final action = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowLeft => widget.onLeft,
-      LogicalKeyboardKey.arrowRight => widget.onRight,
+      LogicalKeyboardKey.arrowLeft => rtl ? widget.onRight : widget.onLeft,
+      LogicalKeyboardKey.arrowRight => rtl ? widget.onLeft : widget.onRight,
       LogicalKeyboardKey.arrowUp => widget.onUp,
       LogicalKeyboardKey.arrowDown => widget.onDown,
       _ => null,
