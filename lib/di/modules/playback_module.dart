@@ -867,9 +867,10 @@ void _onItemStopped(
     }
     removeWatched.onItemStopped(item.id);
   }
-  // Plex sends no user data events, so the new resume point and watched state
-  // have to be asked for. Plex items don't name their server, so one without
-  // an id belongs to the active client.
+  // Plex sends no user data events, and the other servers' event is lost when
+  // the socket is down, so the new resume point and watched state are asked
+  // for. Plex items don't name their server, so one without an id belongs to
+  // the active client.
   if (!_getIt.isRegistered<MediaServerClientFactory>() ||
       !_getIt.isRegistered<MediaServerClient>()) {
     return;
@@ -877,15 +878,13 @@ void _onItemStopped(
   final client = _getIt<MediaServerClientFactory>().clientForServerOrActive(
     item.serverId,
   );
-  if (client.serverType == ServerType.plex) {
-    unawaited(
-      userDataSync.refreshFromServer(client, [
-        item.id,
-        ?item.seasonId,
-        ?item.seriesId,
-      ]),
-    );
-  }
+  unawaited(
+    userDataSync.refreshFromServer(client, [
+      item.id,
+      ?item.seasonId,
+      ?item.seriesId,
+    ]),
+  );
 }
 
 Future<void> _ensureResolverForItem(dynamic item) async {
