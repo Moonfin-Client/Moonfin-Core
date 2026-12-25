@@ -310,6 +310,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   };
   final Map<String, List<GuideProgram>> _categoryPrograms = {};
   int _categoryHighWater = 0;
+
+  /// The window moved, and the category's rows still show the old one.
+  bool _categoryStale = false;
   final Map<String, int> _categoryReadsByChannel = {};
   int _categoryRead = 0;
   GuideFilter? _categoryLoadedFor;
@@ -336,7 +339,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// True while more channels remain to lazily load in scroll order.
   bool get hasMorePrograms => _filter.isProgrammeCategory
-      ? _categoryHighWater < _channels.length
+      ? !_categoryStale && _categoryHighWater < _channels.length
       : _programsHighWater < _listingChannels.length;
 
   /// How many channels (in list order) have been requested so far.
@@ -403,7 +406,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _notifyListeners();
     if (restoreFavorites) {
       unawaited(_restoreFavoriteListings());
-    } else if (_loadingCategory) {
+    } else if (_loadingCategory ||
+        (_filter.isProgrammeCategory && _categoryStale)) {
       unawaited(_reloadPrograms());
     } else {
       unawaited(loadMorePrograms());
@@ -905,12 +909,12 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// A category view keeps its own program lists. A recording change doesn't
   /// change which programs belong to the category, so the channels already
-  /// shown are fetched again and their lists swapped. A [newWindow] can change
+  /// shown are fetched again and their lists swapped. A new window can change
   /// them, so every channel checked so far is fetched.
-  Future<void> _refreshCategoryRows({bool newWindow = false}) async {
+  Future<void> _refreshCategoryRows() async {
     final scope = _categoryWindowScope;
     final filter = _filter;
-    final checked = newWindow ? _categoryHighWater : 0;
+    final checked = _categoryStale ? _categoryHighWater : 0;
     final channels = [
       for (final (index, channel) in _channels.indexed)
         if (index < checked || _categoryPrograms.containsKey(channel.id))
@@ -925,6 +929,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       if (_disposed || scope != _categoryWindowScope) return;
     }
     _storeCategoryBatch(channels, fetched, read);
+    _categoryStale = false;
     _notifyListeners();
   }
 
@@ -1154,9 +1159,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       unawaited(_reloadPrograms());
       return;
     }
-    // Moving the window clears the reads until its rows arrive.
     if (value.isProgrammeCategory &&
-        (_categoryLoadedFor != value || _categoryReadsByChannel.isEmpty)) {
+        (_categoryLoadedFor != value || _categoryStale)) {
       unawaited(_loadCategoryPrograms());
       return;
     }
@@ -1282,6 +1286,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _categoryPrograms.clear();
     _categoryReadsByChannel.clear();
     _categoryHighWater = 0;
+    _categoryStale = false;
     _categoryLoadedFor = null;
     _categoryFetchInFlight = false;
     _categoryRequest++;
@@ -1327,6 +1332,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     }
     // A lookup may have checked stations beyond the current page in the old window.
     _categoryReadsByChannel.clear();
+    _categoryStale = true;
     final ids = _programsLoadedWindows.keys.toList();
     final end = _windowEnd;
     final restoreFavorites = _hasCurrentFavoritesRestore;
@@ -1334,10 +1340,20 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     if (restoreFavorites) unawaited(_restoreFavoriteListings());
     _notifyListeners();
     if (_categoryLoadedFor == _filter && _state == GuideState.ready) {
-      await _refreshCategoryRows(newWindow: true);
-      if (_disposed || generation != _programGeneration) return;
-      if (_categoryPrograms.isEmpty) unawaited(loadMorePrograms());
+      final scope = _categoryWindowScope;
+      try {
+        await _refreshCategoryRows();
+      } catch (_) {
+        // Still stale, so the rows load again in full below.
+      }
+      if (!_disposed &&
+          scope == _categoryWindowScope &&
+          (_categoryStale || (_categoryPrograms.isEmpty && hasMorePrograms))) {
+        await _reloadPrograms();
+        return;
+      }
     }
+    if (_disposed || generation != _programGeneration) return;
     if (ids.isEmpty) return;
 
     final replacements = <String, List<GuideProgram>>{};
