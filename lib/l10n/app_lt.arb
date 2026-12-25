@@ -8990,7 +8990,7 @@
     "@interfaceLayoutDesktop": {
         "description": "Interface layout option: desktop layout"
     },
-    "mediaBarModeBanner": "Reklamjuostė",
+    "mediaBarModeBanner": "Banner",
     "@mediaBarModeBanner": {
         "description": "Media bar style option: Banner"
     },
@@ -10617,7 +10617,7 @@
     "@showNextAirDate": {
         "description": "Playback setting that says when the next episode airs at the end of an episode"
     },
-    "setupMediaBarGalleryHint": "Pagrindinis pavadinimas išsiskleidė, o keli kiti išrikiuoti šalia jo.",
+    "setupMediaBarGalleryHint": "Išskleistas pristatomas turinys, o šalia jo išsirikiuoti kiti.",
     "@setupMediaBarGalleryHint": {
         "description": "What the Gallery media bar style looks like"
     },
@@ -14384,5 +14384,9 @@
     "@siloSectionSeasonalValentinesLoveStories": {
         "description": "Title of a seasonal row on a Silo server's Home (valentines)"
     },
-    "adminDrawerDatabase": "Duomenų bazė"
+    "adminDrawerDatabase": "Duomenų bazė",
+    "libraryCardTitles": "Pavadinimai po plakatais",
+    "@libraryCardTitles": {
+        "description": "Setting that shows or hides the title and details under each card in library grids"
+    }
 }
