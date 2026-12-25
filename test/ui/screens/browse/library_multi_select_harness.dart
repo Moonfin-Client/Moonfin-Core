@@ -157,6 +157,9 @@ class FakeItemsApi extends Fake implements ItemsApi {
   /// The pages after the first fail while this is on.
   bool failsLater = false;
 
+  /// Holds the pages after the first until it completes.
+  Completer<void>? laterGate;
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
     final named = invocation.namedArguments;
@@ -203,6 +206,7 @@ class FakeItemsApi extends Fake implements ItemsApi {
     final light = (named[#fields] as String?)?.startsWith('ProviderIds');
     if (ids == null && light != true) {
       pages.add(start);
+      if (start > 0) await laterGate?.future;
       if (start > 0 && failsLater) throw StateError('offline');
     }
     final unplayed =
@@ -231,6 +235,9 @@ late UserPreferences prefs;
 late FakeServer server;
 late MockSession session;
 late GoRouter router;
+
+/// What the app told Android each time about taking Back itself.
+final systemBacks = <bool>[];
 
 /// Registers what the library page reaches for, with [server] signed in and
 /// [others] merged with it when there are any.
@@ -331,24 +338,30 @@ void useLayout(WidgetTester tester, Layout layout, {Size? size}) {
   }
 }
 
-/// Pumps [screen] over an empty home page, the way the router shows it.
+/// Pumps [screen] over an empty home page, the way the router shows it, or
+/// with nothing under it when it's the [onlyPage].
 Future<void> pumpLibrary(
   WidgetTester tester,
   Layout layout, {
   LibraryBrowseScreen screen = const LibraryBrowseScreen(libraryId: 'lib-1'),
   LibraryStyle style = LibraryStyle.classic,
   Size? size,
+  bool onlyPage = false,
 }) async {
+  systemBacks.clear();
   useLayout(tester, layout, size: size);
   await prefs.set(UserPreferences.libraryStyle, style);
   router = GoRouter(
     initialLocation: '/library',
     observers: [routeLifecycleObserver],
     routes: [
+      if (onlyPage) GoRoute(path: '/library', builder: (_, _) => screen),
       GoRoute(
         path: '/',
         builder: (_, _) => const Scaffold(body: Text('home page')),
-        routes: [GoRoute(path: 'library', builder: (_, _) => screen)],
+        routes: [
+          if (!onlyPage) GoRoute(path: 'library', builder: (_, _) => screen),
+        ],
       ),
     ],
     errorBuilder: (_, state) => Scaffold(body: Text('opened ${state.uri}')),
@@ -361,6 +374,10 @@ Future<void> pumpLibrary(
       supportedLocales: AppLocalizations.supportedLocales,
       builder: layout == Layout.tv ? tvAppBuilder : null,
       routerConfig: router,
+      onNavigationNotification: (notification) {
+        systemBacks.add(notification.canHandlePop);
+        return true;
+      },
     ),
   );
   await tester.pump(const Duration(seconds: 2));

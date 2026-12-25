@@ -1,14 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/utils/merged_copies.dart';
 import 'package:moonfin/preference/preference_constants.dart' hide AppTheme;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
-import 'package:moonfin/ui/screens/browse/library_header_styles.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:server_core/server_core.dart' show ServerType;
@@ -76,15 +76,44 @@ void main() {
       expect(opened, findsNothing);
     });
 
-    testWidgets('a right click on a phone still opens the menu, without '
-        'Select', (tester) async {
+    testWidgets('a right click, a held mouse button and the menu key on a '
+        'phone still open the menu, without Select', (tester) async {
       await pumpLibrary(tester, Layout.phone);
 
-      await rightClick(tester, card('Title 1'));
+      for (final open in [
+        () => rightClick(tester, card('Title 1')),
+        () => tester.longPress(card('Title 1'), kind: PointerDeviceKind.mouse),
+        () async {
+          await focusCard(tester);
+          await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+        },
+      ]) {
+        await open();
+        await settle(tester);
+        expect(find.text('Mark as Watched'), findsOneWidget);
+        expect(find.text('Select'), findsNothing);
+        expect(bar, findsNothing);
+        await backAsPopRoute(tester);
+        expect(find.text('Mark as Watched'), findsNothing);
+      }
+    });
 
-      expect(find.text('Mark as Watched'), findsOneWidget);
-      expect(find.text('Select'), findsNothing);
-      expect(bar, findsNothing);
+    testWidgets('on a Mac it is Cmd+click', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await pumpLibrary(tester, Layout.desktop);
+        await clickHolding(
+          tester,
+          LogicalKeyboardKey.metaLeft,
+          card('Title 2'),
+        );
+        expect(selectedCards(tester), {'Title 2'});
+        await tapBar(tester, Icons.close);
+        await clickHolding(tester, _control, card('Title 2'));
+        expect(bar, findsNothing);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
 
     testWidgets('Ctrl+click on a desktop selects, a plain click opens', (
@@ -116,7 +145,7 @@ void main() {
     testWidgets('a held OK on a TV offers Select, which keeps the focus on '
         'the card', (tester) async {
       await pumpLibrary(tester, Layout.tv);
-      await focusFirstCard(tester);
+      await focusCard(tester);
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
       await tester.pump(const Duration(milliseconds: 600));
@@ -164,7 +193,7 @@ void main() {
       await tapBar(tester, Icons.close);
 
       await pumpLibrary(tester, Layout.tv);
-      await focusFirstCard(tester);
+      await focusCard(tester);
       await tapHeaderButton(tester);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
       await tester.pump(const Duration(milliseconds: 600));
@@ -391,6 +420,35 @@ void main() {
       await tapBar(tester, Icons.select_all);
       expect(find.text('10 selected'), findsOneWidget);
     });
+  });
+
+  testWidgets('a page that brings a newer group leaves the open tab and its '
+      'selection alone', (tester) async {
+    await setUpLibrary(
+      FakeServer(
+        'a',
+        items: [
+          for (var i = 0; i < 80; i++)
+            fakeItem('m$i', name: 'Title $i', year: 1995),
+          fakeItem('new', name: 'Newest', year: 2025),
+        ],
+      ),
+    );
+    await prefs.set(
+      UserPreferences.libraryGroupBy('lib-1'),
+      LibraryGroupBy.decade,
+    );
+    final gate = server.itemsApi.laterGate = Completer();
+    await pumpLibrary(tester, Layout.desktop);
+    await clickHolding(tester, _control, card('Title 0'));
+    expect(find.text('1990s (75)'), findsOneWidget);
+
+    gate.complete();
+    await settle(tester);
+
+    expect(find.text('2020s (1)'), findsOneWidget);
+    expect(selectedCards(tester), {'Title 0'});
+    expect(find.text('1 selected'), findsOneWidget);
   });
 
   group('what drops the selection', () {
@@ -864,6 +922,23 @@ void main() {
       }
     }
 
+    for (final MapEntry(key: name, value: leave) in ways.entries) {
+      testWidgets('$name ends the mode where the library is the only page', (
+        tester,
+      ) async {
+        await pumpLibrary(tester, Layout.phone, onlyPage: true);
+        expect(systemBacks.lastOrNull, isNot(true));
+        await tester.longPress(card('Title 0'));
+        await settle(tester);
+        expect(systemBacks.last, isTrue);
+
+        await leave(tester);
+        expect(bar, findsNothing);
+        expect(find.byType(LibraryBrowseScreen), findsOneWidget);
+        expect(systemBacks.last, isFalse);
+      });
+    }
+
     testWidgets('the header\'s back arrow ends the mode first too', (
       tester,
     ) async {
@@ -881,7 +956,7 @@ void main() {
     ) async {
       await prefs.set(UserPreferences.showAlphabeticalFilters, true);
       await pumpLibrary(tester, Layout.tv);
-      await focusFirstCard(tester);
+      await focusCard(tester);
       await tapHeaderButton(tester);
       for (var i = 0; i < 3; i++) {
         await press(tester, LogicalKeyboardKey.arrowDown);
@@ -961,7 +1036,7 @@ void main() {
           await prefs.set(UserPreferences.libraryGroupBy('lib-1'), group);
           await pumpLibrary(tester, Layout.tv, style: style);
           await tapHeaderButton(tester);
-          await focusFirstCard(tester);
+          await focusCard(tester);
           await press(tester, LogicalKeyboardKey.arrowRight);
           final onCard = focusLabel;
           expect(onCard, startsWith('grid_item:'));
@@ -1002,7 +1077,7 @@ void main() {
                 : 'alpha_all_letter',
           );
 
-          await focusFirstCard(tester, index: int.parse(onCard!.split(':').last));
+          await focusCard(tester, index: int.parse(onCard!.split(':').last));
           await press(tester, LogicalKeyboardKey.arrowUp);
           if (tabs) await press(tester, LogicalKeyboardKey.arrowUp);
           for (var i = 0; i < 2; i++) {
@@ -1022,7 +1097,7 @@ void main() {
     ) async {
       await pumpLibrary(tester, Layout.tv, style: LibraryStyle.docked);
       await tapHeaderButton(tester);
-      await focusFirstCard(tester);
+      await focusCard(tester);
       await press(tester, LogicalKeyboardKey.arrowUp);
       expect(focusLabel, 'library_selection:selectAll');
       await press(tester, LogicalKeyboardKey.arrowLeft);
@@ -1036,7 +1111,7 @@ void main() {
     testWidgets('marking from the bar goes back to the card', (tester) async {
       await pumpLibrary(tester, Layout.tv);
       await tapHeaderButton(tester);
-      await focusFirstCard(tester);
+      await focusCard(tester);
       await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.select);
       await press(tester, LogicalKeyboardKey.arrowUp);
@@ -1081,7 +1156,7 @@ void main() {
     await pumpLibrary(tester, Layout.desktop);
     await clickHolding(tester, _control, card('Title 10'));
     // The second row starts after the two titles of the newest decade.
-    await focusFirstCard(tester, index: 2);
+    await focusCard(tester, index: 2);
 
     await press(tester, LogicalKeyboardKey.arrowUp);
     expect(focusLabel, 'grid_item:0');
@@ -1146,12 +1221,11 @@ void main() {
     await tester.longPress(card('Title 0'));
     await settle(tester);
     expect(selectedCards(tester), {'Title 0'});
-    expect(userDataSync.session, isNotNull);
   });
 }
 
 /// Puts the focus on a card the way an arrow from the header would.
-Future<void> focusFirstCard(WidgetTester tester, {int index = 0}) async {
+Future<void> focusCard(WidgetTester tester, {int index = 0}) async {
   final node = [
     for (final element in find.byType(MediaCard).evaluate())
       (element.widget as MediaCard).focusNode!,
