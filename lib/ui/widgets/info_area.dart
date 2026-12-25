@@ -497,10 +497,18 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
     // already grows with it through the text scaler.
     double box(double px) => tvPx(px) * scale;
 
-    final showRatings =
-        _ratings.isNotEmpty ||
-        item.communityRating != null ||
-        item.criticRating != null;
+    final ratings = RatingsRow(
+      ratings: _ratings,
+      communityRating: item.communityRating,
+      criticRating: item.criticRating,
+      enableAdditionalRatings: _prefs.get(
+        UserPreferences.homeRowsEnableAdditionalRatings,
+      ),
+      enabledRatings: _prefs.get(UserPreferences.homeRowsEnabledRatings),
+      showLabels: _prefs.get(UserPreferences.homeRowsShowRatingLabels),
+      showBadges: _prefs.get(UserPreferences.homeRowsShowRatingBadges),
+      inlineChips: true,
+    ).orNull;
 
     // An episode is titled by its series, and the info line leads with the
     // episode itself.
@@ -590,30 +598,13 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
               metadataSummary: _metadataSummary,
             ),
           ),
-          if (showRatings) ...[
+          if (ratings != null) ...[
             SizedBox(height: box(12)),
             SizedBox(
               height: box(40),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: RatingsRow(
-                  ratings: _ratings,
-                  communityRating: item.communityRating,
-                  criticRating: item.criticRating,
-                  enableAdditionalRatings: _prefs.get(
-                    UserPreferences.homeRowsEnableAdditionalRatings,
-                  ),
-                  enabledRatings: _prefs.get(
-                    UserPreferences.homeRowsEnabledRatings,
-                  ),
-                  showLabels: _prefs.get(
-                    UserPreferences.homeRowsShowRatingLabels,
-                  ),
-                  showBadges: _prefs.get(
-                    UserPreferences.homeRowsShowRatingBadges,
-                  ),
-                  inlineChips: true,
-                ),
+                child: ratings,
               ),
             ),
           ],

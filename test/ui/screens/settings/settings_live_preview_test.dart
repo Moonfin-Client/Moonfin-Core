@@ -1580,11 +1580,18 @@ void main() {
       await pumpPreview(tester, controller);
       expect(find.text(l10n.letterboxd), findsNothing);
 
-      // With the extra ratings off only the server's own ones are left.
-      controller.clearTry('mediaBarEnableAdditionalRatings');
+      // With the extra ratings off only the server's own ones are left, and
+      // of those only the checked ones.
+      controller
+        ..clearTry('mediaBarEnableAdditionalRatings')
+        ..tryValue('mediaBarEnabledRatings', 'letterboxd,tomatoes');
       await pumpPreview(tester, controller);
       expect(find.text('87%'), findsOneWidget);
       expect(find.text('3.9/5'), findsNothing);
+
+      controller.tryValue('mediaBarEnabledRatings', 'letterboxd,imdb');
+      await pumpPreview(tester, controller);
+      expect(find.text('87%'), findsNothing);
 
       controller
         ..focus(

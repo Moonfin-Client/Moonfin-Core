@@ -56,11 +56,6 @@ class CarouselPanel extends StatelessWidget {
     Map<String, double> additionalRatings = const {},
     RatingSettings? settings,
   }) {
-    if (item.communityRating == null &&
-        item.criticRating == null &&
-        additionalRatings.isEmpty) {
-      return null;
-    }
     settings ??= UserPreferences.homeRowsRatings;
     return RatingsRow(
       ratings: additionalRatings,
@@ -73,7 +68,7 @@ class CarouselPanel extends StatelessWidget {
       showBadges: prefs.get(settings.badges),
       // A phone's panel is too narrow to shrink every source onto one line.
       singleLine: !PlatformDetection.useMobileUi,
-    );
+    ).orNull;
   }
 
   @override
