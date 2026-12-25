@@ -36,6 +36,7 @@ import '../../widgets/local_search_field.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/key_event_utils.dart';
+import '../../../util/focus/siri_remote_glide.dart';
 import '../../../playback/external_player_policy.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../preference/preference_constants.dart';
@@ -1998,9 +1999,13 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     }
   }
 
-  /// A held key stops at the edge instead of running on into the filter menu.
+  /// A held key or a long swipe stops at the edge instead of running on into
+  /// the filter menu.
   void _openFilterPickerOnPress(KeyEvent event) {
-    if (event is! KeyRepeatEvent) unawaited(_openFilterPicker());
+    if (event is KeyRepeatEvent || SiriRemoteGlide.instance.isContinuingSwipe) {
+      return;
+    }
+    unawaited(_openFilterPicker());
   }
 
   Future<void> _openFilterPicker() async {

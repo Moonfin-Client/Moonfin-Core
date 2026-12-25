@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_tvos/flutter_tvos.dart'
+    show TvRemoteTouchEvent, TvRemoteTouchPhase;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -26,6 +28,7 @@ import 'package:moonfin/ui/widgets/local_search_field.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_hero_preview.dart';
 import 'package:moonfin/ui/screens/livetv/guide/guide_window.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_guide_screen.dart';
+import 'package:moonfin/util/focus/siri_remote_glide.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -995,6 +998,38 @@ void main() {
       await press(tester, left);
       expect(picker, findsOneWidget);
       if (search != null) expect(search.controller.text, isEmpty);
+    });
+  }
+
+  // The Apple TV pad sends every step of one swipe as its own press.
+  Future<void> swipeLeft(WidgetTester tester, {bool lift = true}) async {
+    final glide = SiriRemoteGlide.instance;
+    void touch(TvRemoteTouchPhase phase, double x) =>
+        glide.debugHandleTouch(TvRemoteTouchEvent(phase: phase, x: x, y: 0));
+    addTearDown(glide.debugReset);
+    touch(TvRemoteTouchPhase.started, 0.9);
+    for (var i = 1; i <= 18; i++) {
+      touch(TvRemoteTouchPhase.move, 0.9 - i * 0.1);
+      await _pumpFrames(tester);
+    }
+    if (lift) touch(TvRemoteTouchPhase.ended, -0.9);
+  }
+
+  for (final next in ['a new swipe', 'a click', 'a click with the finger still down']) {
+    testTvGuide('a swipe left stops at the channel column until $next', (tester) async {
+      stubLocalGroup();
+      await pumpGuide(tester);
+      final search = await searchFor(tester, 'Channel');
+      await focus(tester, 'GuideProgramRow0:1');
+
+      await swipeLeft(tester, lift: next != 'a click with the finger still down');
+      expect(picker, findsNothing, reason: 'one swipe must not run on into Browse');
+      expect(_focusedLabel(), 'GuideChannel:0');
+      expect(search.controller.text, 'Channel');
+
+      next == 'a new swipe' ? await swipeLeft(tester) : await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(picker, findsOneWidget);
+      expect(search.controller.text, isEmpty);
     });
   }
 
