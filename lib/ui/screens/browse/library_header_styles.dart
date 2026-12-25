@@ -56,6 +56,8 @@ class LibraryHeaderModel {
     this.displayLabel,
     this.onDisplay,
     this.onShuffle,
+    this.onSelect,
+    this.selecting = false,
     this.hud,
   });
 
@@ -91,6 +93,11 @@ class LibraryHeaderModel {
   final String? displayLabel;
   final VoidCallback? onDisplay;
   final VoidCallback? onShuffle;
+
+  /// Turns selection mode on and off, set when the list can hold something to
+  /// select.
+  final VoidCallback? onSelect;
+  final bool selecting;
 
   /// Whether the current sort can jump by letter at all.
   final bool alphabetApplies;
@@ -235,6 +242,15 @@ class ModernLibraryHeader extends StatelessWidget {
                                 onTap: m.onDisplay!,
                               ),
                             ],
+                            if (m.onSelect != null) ...[
+                              gap,
+                              SelectItemsButton(
+                                onTap: m.onSelect!,
+                                selecting: m.selecting,
+                                size: 44 * scale,
+                                iconSize: 22 * scale,
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -305,6 +321,15 @@ class CompactLibraryHeader extends StatelessWidget {
                   size: 40,
                   iconSize: 22,
                   onTap: m.onDisplay!,
+                ),
+              // Docked keeps this one here too, since its bar has no room for
+              // another name.
+              if (m.onSelect != null)
+                SelectItemsButton(
+                  onTap: m.onSelect!,
+                  selecting: m.selecting,
+                  size: 40,
+                  iconSize: 22,
                 ),
             ],
           ),
@@ -490,6 +515,17 @@ class DockedLibraryPanel extends StatelessWidget {
                   onTap: m.onDisplay!,
                 ),
               ],
+              if (m.onSelect != null) ...[
+                rowGap,
+                Semantics(
+                  toggled: m.selecting,
+                  child: _PanelRow(
+                    icon: Icons.checklist,
+                    label: l10n.savedMediaSelectItems,
+                    onTap: m.onSelect!,
+                  ),
+                ),
+              ],
               if (m.showAlpha) ...[
                 SizedBox(height: 12 * scale),
                 Divider(
@@ -585,6 +621,40 @@ class DockedLibraryBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The header button for selection mode, named and drawn as in Downloads.
+class SelectItemsButton extends StatelessWidget {
+  const SelectItemsButton({
+    super.key,
+    required this.onTap,
+    required this.selecting,
+    required this.size,
+    required this.iconSize,
+    this.unfocusedIconAlpha = 179,
+    this.onUpKey,
+  });
+
+  final VoidCallback onTap;
+  final bool selecting;
+  final double size;
+  final double iconSize;
+  final int unfocusedIconAlpha;
+  final VoidCallback? onUpKey;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    toggled: selecting,
+    child: FocusableToolbarButton(
+      icon: Icons.checklist,
+      tooltip: AppLocalizations.of(context).savedMediaSelectItems,
+      size: size,
+      iconSize: iconSize,
+      unfocusedIconAlpha: unfocusedIconAlpha,
+      onTap: onTap,
+      onUpKey: onUpKey,
+    ),
+  );
 }
 
 /// The library's A to Z row on TV and desktop.
@@ -968,6 +1038,16 @@ class _PanelRow extends StatelessWidget {
       onTap: onTap,
       builder: (focused, highlighted, focusColor) {
         final fg = _foreground(focused);
+        final name = Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 15 * scale,
+            fontWeight: FontWeight.w500,
+            color: fg,
+          ),
+        );
         return AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           height: 48 * scale,
@@ -982,27 +1062,22 @@ class _PanelRow extends StatelessWidget {
             children: [
               Icon(icon, size: 20 * scale, color: fg.withValues(alpha: 0.7)),
               SizedBox(width: 12 * scale),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15 * scale,
-                  fontWeight: FontWeight.w500,
-                  color: fg,
-                ),
-              ),
+              // Without a value the name gets the whole row.
+              if (value == null) Expanded(child: name) else name,
               SizedBox(width: 8 * scale),
-              Expanded(
-                child: Text(
-                  value ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    fontSize: 14 * scale,
-                    color: fg.withValues(alpha: 0.6),
+              if (value != null)
+                Expanded(
+                  child: Text(
+                    value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 14 * scale,
+                      color: fg.withValues(alpha: 0.6),
+                    ),
                   ),
                 ),
-              ),
               if (trailing != null) ...[
                 SizedBox(width: 4 * scale),
                 Icon(trailing, size: 16 * scale, color: fg),

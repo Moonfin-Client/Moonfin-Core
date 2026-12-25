@@ -1,0 +1,768 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+
+import '../../../data/models/aggregated_item.dart';
+import '../../../data/utils/merged_copies.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../preference/user_preferences.dart';
+import '../../../util/focus/dpad_keys.dart';
+import '../../../util/platform_detection.dart';
+import '../../mixins/focus_state_mixin.dart';
+import '../../navigation/route_lifecycle_observer.dart';
+import '../../widgets/adaptive/adaptive_dialog.dart';
+import '../../widgets/add_to_collection_dialog.dart';
+import '../../widgets/add_to_playlist_dialog.dart';
+import '../../widgets/focus/context_action.dart';
+import '../../widgets/focus/context_menu_sheet.dart';
+import '../../widgets/focus/focus_theme.dart';
+import '../../widgets/media_badge.dart';
+import '../../widgets/merged_copy_picker.dart';
+import '../../widgets/overlay_sheet.dart';
+import 'library_selection.dart';
+
+/// Narrower than this the buttons drop their names.
+const _kLabelsMinWidth = 900.0;
+
+/// The mark on a card while a library is in selection mode. It sits in the
+/// middle, the one spot the watched tick, the favorite heart, the server count
+/// and an admin's poster labels in any corner all leave free.
+class LibrarySelectionMark extends StatelessWidget {
+  const LibrarySelectionMark({super.key, required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AppColorScheme.accent;
+    return Positioned.fill(
+      child: Semantics(
+        selected: selected,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected ? accent.withValues(alpha: 0.28) : null,
+              border: selected ? Border.all(color: accent, width: 3) : null,
+              borderRadius: ThemeRegistry.active.borders.cardRadius,
+            ),
+            child: Center(
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? accent
+                      : AppColorScheme.scrim.withValues(alpha: 0.45),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColorScheme.onBadge, width: 2),
+                  boxShadow: kMediaBadgeShadow,
+                ),
+                child: selected
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: 24,
+                        color: AppColorScheme.onAccent,
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Gives Back and Ctrl+A to [selection] while it's active.
+///
+/// Back goes through the route's local history rather than a PopScope: Esc and
+/// a mouse's back button pop the route directly, which a PopScope can't stop,
+/// and this also catches both ways Android sends Back.
+class LibrarySelectionScope extends StatefulWidget {
+  const LibrarySelectionScope({
+    super.key,
+    required this.selection,
+    required this.searchFocusNode,
+    required this.onSelectAll,
+    required this.child,
+  });
+
+  final LibrarySelection selection;
+
+  /// Ctrl+A in the search field selects its text instead.
+  final FocusNode searchFocusNode;
+  final VoidCallback onSelectAll;
+  final Widget child;
+
+  @override
+  State<LibrarySelectionScope> createState() => _LibrarySelectionScopeState();
+}
+
+class _LibrarySelectionScopeState extends State<LibrarySelectionScope> {
+  LocalHistoryEntry? _backEntry;
+  bool _listening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.selection.addListener(_sync);
+  }
+
+  @override
+  void dispose() {
+    widget.selection.removeListener(_sync);
+    if (_listening) HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  void _sync() {
+    final active = widget.selection.active;
+    if (active != _listening) {
+      _listening = active;
+      active
+          ? HardwareKeyboard.instance.addHandler(_onKey)
+          : HardwareKeyboard.instance.removeHandler(_onKey);
+    }
+    if (active && _backEntry == null) {
+      final entry = LocalHistoryEntry(onRemove: _onBack);
+      _backEntry = entry;
+      RouteListener.routeOf(context)?.addLocalHistoryEntry(entry);
+      _tellSystem();
+    } else if (!active && _backEntry != null) {
+      final entry = _backEntry!;
+      _backEntry = null;
+      entry.remove();
+      _tellSystem();
+    }
+  }
+
+  /// Android 13 and newer only sends the app a Back it says it can take. A
+  /// route's local history doesn't say so by itself, which matters when the
+  /// library is the only page.
+  void _tellSystem() => NavigationNotification(
+    canHandlePop: Navigator.canPop(context),
+  ).dispatch(context);
+
+  void _onBack() {
+    // Null when the mode ended some other way and took the entry with it.
+    if (_backEntry == null || !mounted) return;
+    _backEntry = null;
+    // Going to another page takes the entry off too, while the navigator
+    // rebuilds. That isn't a Back, so a run goes on without the page.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      return;
+    }
+    widget.selection.close();
+    // A Back that canceled a run leaves the mode on, and the next one needs
+    // an entry of its own.
+    _sync();
+    _tellSystem();
+  }
+
+  /// The search field, or any other text field on the page.
+  bool get _typing =>
+      widget.searchFocusNode.hasFocus ||
+      FocusManager.instance.primaryFocus?.context
+              ?.findAncestorWidgetOfExactType<EditableText>() !=
+          null;
+
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyA ||
+        !selectionModifierPressed ||
+        _typing ||
+        OverlaySheetController.hasOpenSheet ||
+        RouteListener.routeOf(context)?.isCurrent == false) {
+      return false;
+    }
+    widget.onSelectAll();
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Selects everything and says so when part of the list couldn't load.
+Future<void> selectAllShown(
+  BuildContext context,
+  LibrarySelection selection,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final message = AppLocalizations.of(context).librarySelectionNotAllLoaded;
+  if (await selection.selectAll() || !messenger.mounted) return;
+  messenger.showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// The bar over the grid in selection mode: what is selected and what to do
+/// with it. It sits over the grid rather than under it because a remote can't
+/// leave the grid downwards while there is more to load.
+class LibrarySelectionBar extends StatefulWidget {
+  const LibrarySelectionBar({
+    super.key,
+    required this.selection,
+    required this.compact,
+    required this.onLeaveUp,
+    required this.onLeaveDown,
+    required this.onLeaveLeft,
+    required this.onItemChanged,
+  });
+
+  final LibrarySelection selection;
+
+  /// The phone layout, sized for touch rather than the UI scale.
+  final bool compact;
+  final VoidCallback onLeaveUp;
+  final VoidCallback onLeaveDown;
+
+  /// Where Left goes from the first button, null when nothing is there.
+  final VoidCallback? onLeaveLeft;
+
+  /// Runs after an action from a card's own menu changed it.
+  final VoidCallback onItemChanged;
+
+  @override
+  State<LibrarySelectionBar> createState() => LibrarySelectionBarState();
+}
+
+enum _BarButton { close, selectAll, watched, unwatched, collection, playlist, menu }
+
+class LibrarySelectionBarState extends State<LibrarySelectionBar> {
+  final _nodes = {
+    for (final button in _BarButton.values)
+      button: FocusNode(debugLabel: 'library_selection:${button.name}'),
+  };
+  final _scope = FocusNode(
+    debugLabel: 'library_selection_bar',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  /// Set from a press until its dialogs are done, so a second press can't
+  /// stack another.
+  bool _asking = false;
+
+  LibrarySelection get _selection => widget.selection;
+
+  bool get hasFocus => _scope.hasFocus;
+
+  @override
+  void dispose() {
+    for (final node in _nodes.values) {
+      node.dispose();
+    }
+    _scope.dispose();
+    super.dispose();
+  }
+
+  /// Lands on what a selection is usually for, or on Select All without one.
+  void focus() => _nodes[_selection.count > 0
+          ? _BarButton.watched
+          : _BarButton.selectAll]!
+      .requestFocus();
+
+  Future<bool> _confirm({
+    required String title,
+    required String question,
+    required String action,
+    required bool includesContents,
+    required List<AggregatedItem> items,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final holdsMore =
+        includesContents && items.any((item) => item.type != 'Movie');
+    final confirmed = await showFocusRestoringDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        backgroundColor: const Color(0xFF171717),
+        title: Text(title, style: const TextStyle(color: Colors.white)),
+        content: Text(
+          holdsMore
+              ? '$question\n\n${l10n.librarySelectionIncludesContents}'
+              : question,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          adaptiveDialogAction(
+            onPressed: () => Navigator.pop(ctx, false),
+            focusRingColor: AppColorScheme.accent,
+            child: Text(l10n.cancel),
+          ),
+          adaptiveDialogAction(
+            onPressed: () => Navigator.pop(ctx, true),
+            focusRingColor: AppColorScheme.accent,
+            child: Text(
+              action,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+    // A reload behind the dialog drops the selection the question was about.
+    return confirmed == true &&
+        mounted &&
+        _selection.count == items.length &&
+        items.every(_selection.contains);
+  }
+
+  /// Runs [action] on the selected items, one at a time.
+  Future<void> _ask(Future<void> Function(List<AggregatedItem>) action) async {
+    if (_asking || _selection.busy) return;
+    final items = _selection.items;
+    if (items.isEmpty) return;
+    _asking = true;
+    try {
+      await action(items);
+    } finally {
+      _asking = false;
+    }
+  }
+
+  Future<void> _mark(List<AggregatedItem> items, {required bool played}) async {
+    final l10n = AppLocalizations.of(context);
+    // The run goes on when the page is left, and still says what failed.
+    final messenger = ScaffoldMessenger.of(context);
+    final title = played
+        ? l10n.contextMenuMarkWatched
+        : l10n.contextMenuMarkUnwatched;
+    final confirmed = await _confirm(
+      title: title,
+      question: played
+          ? l10n.librarySelectionMarkWatchedConfirm(items.length)
+          : l10n.librarySelectionMarkUnwatchedConfirm(items.length),
+      action: title,
+      includesContents: true,
+      items: items,
+    );
+    if (!confirmed) return;
+    final failures = await _selection.markAll(played: played);
+    if (failures == null || failures.count == 0 || !messenger.mounted) return;
+    final servers = failures.serverIds.map(mergedServerName).join(', ');
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          [
+            l10n.librarySelectionFailed(failures.count),
+            if (servers.isNotEmpty) l10n.mergedCopiesNotChanged(servers),
+          ].join('. '),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addToCollection(List<AggregatedItem> items) => _addTo(
+    items,
+    allows: canManageCollectionsOn,
+    title: AppLocalizations.of(context).contextMenuAddToCollection,
+    question: AppLocalizations.of(
+      context,
+    ).librarySelectionAddToCollectionConfirm(items.length),
+    // A show or collection goes in as itself.
+    includesContents: false,
+    show: (ids, serverId) => AddToCollectionDialog.show(
+      context,
+      itemIds: ids,
+      serverId: serverId,
+    ),
+  );
+
+  Future<void> _addToPlaylist(List<AggregatedItem> items) => _addTo(
+    items,
+    allows: canAddToPlaylistOn,
+    title: AppLocalizations.of(context).addToPlaylist,
+    question: AppLocalizations.of(
+      context,
+    ).librarySelectionAddToPlaylistConfirm(items.length),
+    includesContents: true,
+    show: (ids, serverId) => AddToPlaylistDialog.show(
+      context,
+      itemIds: ids,
+      serverId: serverId,
+    ),
+  );
+
+  /// A collection and a playlist live on one server, so titles from several
+  /// only go in when one server holds them all, under its own ids.
+  Future<void> _addTo(
+    List<AggregatedItem> items, {
+    required bool Function(String serverId) allows,
+    required String title,
+    required String question,
+    required bool includesContents,
+    required Future<bool?> Function(List<String> ids, String serverId) show,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final target = serverHoldingAll(items, allows: allows);
+    if (target == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.librarySelectionNoSharedServer)),
+      );
+      return;
+    }
+    final confirmed = await _confirm(
+      title: title,
+      question: question,
+      action: l10n.add,
+      includesContents: includesContents,
+      items: items,
+    );
+    if (!confirmed) return;
+    if (await show(target.ids, target.serverId) == true) _selection.stop();
+  }
+
+  void _openMenu() {
+    final item = _selection.items.firstOrNull;
+    if (item == null || _selection.busy) return;
+    unawaited(
+      showContextMenu(context, item, onChanged: widget.onItemChanged),
+    );
+  }
+
+  /// The servers behind the first selected title, or behind the first card
+  /// before anything is selected.
+  Set<String> _servers() {
+    final cards = _selection.shownCards();
+    final item =
+        cards.where(_selection.contains).firstOrNull ?? cards.firstOrNull;
+    return {
+      if (item != null)
+        for (final copy in copiesOf(item)) copy.serverId,
+    };
+  }
+
+  /// Left and Right walk the buttons in order, and Up and Down leave the bar,
+  /// so no press depends on which card or letter happens to be nearest.
+  KeyEventResult _onKey(KeyEvent event, List<_BarButton> shown) {
+    if (!event.isActionable) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key.isUpKey) {
+      widget.onLeaveUp();
+    } else if (key.isDownKey) {
+      widget.onLeaveDown();
+    } else if (key.isLeftKey || key.isRightKey) {
+      final at = shown.indexWhere((button) => _nodes[button]!.hasFocus);
+      final forward =
+          key.isRightKey == (Directionality.of(context) == TextDirection.ltr);
+      final next = at + (forward ? 1 : -1);
+      if (at >= 0 && next >= 0 && next < shown.length) {
+        _nodes[shown[next]]!.requestFocus();
+      } else if (key.isLeftKey) {
+        widget.onLeaveLeft?.call();
+      }
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scale = widget.compact
+        ? 1.0
+        : GetIt.instance<UserPreferences>()
+              .get(UserPreferences.desktopUiScale)
+              .scaleFactor;
+    final progress = _selection.progress;
+    final loading = _selection.loadingAll;
+    final usable = _selection.count > 0 && !_selection.busy;
+    final showsMenu =
+        PlatformDetection.useMobileUi &&
+        _selection.count == 1 &&
+        !_selection.busy;
+    final servers = _servers();
+    final actions = <(_BarButton, IconData, String, bool, VoidCallback)>[
+      (
+        _BarButton.selectAll,
+        Icons.select_all,
+        l10n.selectAll,
+        !_selection.busy,
+        () => unawaited(selectAllShown(context, _selection)),
+      ),
+      (
+        _BarButton.watched,
+        Icons.visibility_outlined,
+        l10n.contextMenuMarkWatched,
+        usable,
+        () => _ask((items) => _mark(items, played: true)),
+      ),
+      (
+        _BarButton.unwatched,
+        Icons.visibility_off_outlined,
+        l10n.contextMenuMarkUnwatched,
+        usable,
+        () => _ask((items) => _mark(items, played: false)),
+      ),
+      if (servers.any(canManageCollectionsOn))
+        (
+          _BarButton.collection,
+          Icons.collections_bookmark,
+          l10n.contextMenuAddToCollection,
+          usable,
+          () => _ask(_addToCollection),
+        ),
+      if (servers.any(canAddToPlaylistOn))
+        (
+          _BarButton.playlist,
+          Icons.playlist_add,
+          l10n.addToPlaylist,
+          usable,
+          () => _ask(_addToPlaylist),
+        ),
+    ];
+    final order = [
+      _BarButton.close,
+      for (final action in actions) action.$1,
+      if (showsMenu) _BarButton.menu,
+    ];
+    final gutter = widget.compact ? 8.0 : 60.0 * scale;
+    final insets = MediaQuery.paddingOf(context);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        gutter + insets.left,
+        4,
+        gutter + insets.right,
+        4,
+      ),
+      child: Focus(
+        focusNode: _scope,
+        onKeyEvent: (_, event) => _onKey(event, order),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColorScheme.surface.withValues(alpha: 0.85),
+            borderRadius: AppRadius.circular(14),
+            border: Border.all(
+              color: AppColorScheme.onSurface.withValues(alpha: 0.08),
+            ),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final labels =
+                  PlatformDetection.isTV ||
+                  constraints.maxWidth >= _kLabelsMinWidth * scale;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(4 * scale),
+                    child: Row(
+                      children: [
+                        _SelectionButton(
+                          focusNode: _nodes[_BarButton.close]!,
+                          icon: Icons.close,
+                          label: progress != null ? l10n.cancel : l10n.close,
+                          showLabel: false,
+                          scale: scale,
+                          onTap: _selection.close,
+                        ),
+                        SizedBox(width: 6 * scale),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * 0.4,
+                          ),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              progress != null
+                                  ? l10n.librarySelectionProgress(
+                                      progress.done,
+                                      progress.total,
+                                    )
+                                  : loading
+                                  ? l10n.downloadScopeLoading
+                                  : l10n.itemsSelected(_selection.count),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14 * scale,
+                                fontWeight: FontWeight.w600,
+                                color: AppColorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 6 * scale),
+                        // Scrolls once a narrow screen or a long language
+                        // can't fit every button.
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  for (final (button, icon, label, on, onTap)
+                                      in actions)
+                                    _SelectionButton(
+                                      focusNode: _nodes[button]!,
+                                      icon: icon,
+                                      label: label,
+                                      showLabel: labels,
+                                      scale: scale,
+                                      onTap: on ? onTap : null,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (showsMenu)
+                          _SelectionButton(
+                            focusNode: _nodes[_BarButton.menu]!,
+                            icon: Icons.more_vert,
+                            label: l10n.more,
+                            showLabel: false,
+                            scale: scale,
+                            onTap: _openMenu,
+                          ),
+                      ],
+                    ),
+                  ),
+                  // Always there, so the grid doesn't move when a run starts.
+                  SizedBox(
+                    height: 3,
+                    child: _selection.busy
+                        ? LinearProgressIndicator(
+                            value: progress == null
+                                ? null
+                                : progress.done / progress.total,
+                            backgroundColor: Colors.transparent,
+                            color: AppColorScheme.accent,
+                          )
+                        : null,
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the bar's buttons. Without [onTap] it's dimmed but still takes
+/// focus, so a remote on it isn't left nowhere when it turns off.
+class _SelectionButton extends StatefulWidget {
+  const _SelectionButton({
+    required this.focusNode,
+    required this.icon,
+    required this.label,
+    required this.showLabel,
+    required this.scale,
+    required this.onTap,
+  });
+
+  final FocusNode focusNode;
+  final IconData icon;
+  final String label;
+  final bool showLabel;
+  final double scale;
+  final VoidCallback? onTap;
+
+  @override
+  State<_SelectionButton> createState() => _SelectionButtonState();
+}
+
+class _SelectionButtonState extends State<_SelectionButton>
+    with FocusStateMixin {
+  void _onFocusChange(bool hasFocus) {
+    setFocused(hasFocus);
+    if (!hasFocus || !mounted) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = widget.scale;
+    final enabled = widget.onTap != null;
+    final color = (focused ? AppColors.black : AppColorScheme.onSurface)
+        .withValues(alpha: enabled ? 1 : 0.38);
+    final decoration = FocusTheme.focusDecoration(
+      isFocused: focused || (hovered && enabled),
+      radius: 8,
+      color: focusColor,
+      backgroundColor: focused ? AppColorScheme.onSurface : Colors.transparent,
+      suppressFocusGlow: AppColorScheme.edgeGlow,
+    );
+    final button = MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+      onEnter: (_) => setHovered(true),
+      onExit: (_) => setHovered(false),
+      child: Focus(
+        focusNode: widget.focusNode,
+        onFocusChange: _onFocusChange,
+        onKeyEvent: (_, event) {
+          if (!isActivateKey(event)) return KeyEventResult.ignored;
+          widget.onTap?.call();
+          return KeyEventResult.handled;
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            height: 40 * scale,
+            constraints: BoxConstraints(minWidth: 40 * scale),
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.showLabel ? 10 * scale : 0,
+            ),
+            // The border is always there so the button doesn't grow with it.
+            decoration: decoration.border != null
+                ? decoration
+                : decoration.copyWith(
+                    border: Border.all(
+                      color: Colors.transparent,
+                      width: FocusTheme.borderWidth,
+                    ),
+                  ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(widget.icon, size: 22 * scale, color: color),
+                if (widget.showLabel) ...[
+                  SizedBox(width: 6 * scale),
+                  Text(
+                    widget.label,
+                    style: TextStyle(
+                      fontSize: 14 * scale,
+                      fontWeight: FontWeight.w500,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.showLabel ? null : widget.label,
+      child: widget.showLabel
+          ? button
+          : Tooltip(
+              message: widget.label,
+              excludeFromSemantics: true,
+              child: button,
+            ),
+    );
+  }
+}

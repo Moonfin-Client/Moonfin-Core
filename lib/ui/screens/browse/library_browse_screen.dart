@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'package:flutter/services.dart' show HapticFeedback, HardwareKeyboard;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -46,6 +47,8 @@ import '../detail/item_detail_screen.dart';
 import '../detail/playlist_sort_filter_bar.dart';
 import 'browse_backdrop.dart';
 import 'library_header_styles.dart';
+import 'library_selection.dart';
+import 'library_selection_bar.dart';
 import '../../widgets/local_search_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../l10n/app_localizations.dart';
@@ -194,6 +197,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   final _sortFocusNode = FocusNode(debugLabel: 'library_sort_button');
   final _dockedPanelScope = FocusScopeNode(debugLabel: 'library_docked_panel');
   final _groupChipFocusNodes = <String, FocusNode>{};
+  final _selectionBarKey = GlobalKey<LibrarySelectionBarState>();
+  late final _selection = LibrarySelection(
+    vm: _vm,
+    shownCards: () => _shownCards,
+  );
   bool? _hasSubtitlesCache;
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
@@ -221,6 +229,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
               mergedType,
             ),
     );
+    _selection.addListener(_onSelectionChanged);
     _vm.addListener(_onChanged);
     _vm.load();
     _scrollController.addListener(_onScroll);
@@ -249,6 +258,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// pops, which a card's key handler can't do.
   bool _backToAlphabet() {
     if (!PlatformDetection.isTV ||
+        _selection.active ||
         !_alphabetBarShown ||
         !_gridAreaFocusNode.hasFocus) {
       return false;
@@ -280,6 +290,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     _scrollController.dispose();
     _vm.removeListener(_onChanged);
     _prefs.removeListener(_onChanged);
+    _selection.dispose();
     _vm.dispose();
     disposeGridFocusNodes();
     super.dispose();
@@ -319,6 +330,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       _lastGridItemsLength = -1;
     }
     _lastState = _vm.state;
+    _selection.listChanged();
     _hasSubtitlesCache = null;
     if (widget.previewStyle != null &&
         _vm.focused.value.item == null &&
@@ -624,6 +636,117 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           });
     });
   }
+
+  /// The cards in the order the page draws them, which their focus index
+  /// counts too. Sideways rows show every group at once, tabs only one.
+  List<AggregatedItem> get _shownCards {
+    if (!_vm.isGrouping) return _vm.visiblePlaylists;
+    if (_vm.scrollDirection != LibraryScrollDirection.horizontal) {
+      return _vm.currentCategoryItems;
+    }
+    return [for (final cards in _vm.groupedCategories.values) ...cards];
+  }
+
+  /// The settings live preview draws the button but selects nothing.
+  bool get _canSelect => widget.previewStyle == null;
+
+  bool _wasSelecting = false;
+
+  /// Set while the header's own button ends selection mode, which leaves a
+  /// remote on that button.
+  bool _keepsHeaderFocus = false;
+
+  void _onSelectionChanged() {
+    if (!mounted) return;
+    final ended = _wasSelecting && !_selection.active;
+    _wasSelecting = _selection.active;
+    // The bar goes away with the focus in it, and a remote goes on from the
+    // card it was on. A mouse may have the grid scrolled elsewhere.
+    if (ended &&
+        !_keepsHeaderFocus &&
+        (PlatformDetection.isTV ||
+            (_selectionBarKey.currentState?.hasFocus ?? false))) {
+      if (!_focusGrid()) _focusAboveSelectionBar();
+    }
+    setState(() {});
+  }
+
+  void _toggleSelecting() {
+    if (!_canSelect) return;
+    _keepsHeaderFocus = true;
+    _selection.active ? _selection.close() : _selection.start();
+    _keepsHeaderFocus = false;
+  }
+
+  /// Takes a tap on a card that selects rather than opens it.
+  bool _tapSelects(AggregatedItem item, int index) {
+    if (!isSelectableItem(item)) return false;
+    if (_selection.active) {
+      PlatformDetection.useDesktopUi && HardwareKeyboard.instance.isShiftPressed
+          ? _selection.selectThrough(index)
+          : _selection.toggle(index);
+      return true;
+    }
+    if (!_canSelect ||
+        !PlatformDetection.useDesktopUi ||
+        !selectionModifierPressed) {
+      return false;
+    }
+    _selection.start(index);
+    return true;
+  }
+
+  /// The secondary click, a held OK and the menu key. The menu stays shut in
+  /// selection mode, where a phone selects instead.
+  void _onCardMenu(AggregatedItem item, int index) {
+    final selectable = isSelectableItem(item);
+    if (selectable && _selection.active) {
+      if (PlatformDetection.useMobileUi) _selection.toggle(index);
+      return;
+    }
+    showContextMenu(
+      context,
+      item,
+      onChanged: () => setState(() {}),
+      onStartSelecting:
+          selectable && _canSelect && !PlatformDetection.useMobileUi
+          ? () => _startSelectingWith(item, index)
+          : null,
+    );
+  }
+
+  /// The list can have moved on while the menu was open, so the card is looked
+  /// up again.
+  void _startSelectingWith(AggregatedItem item, int index) {
+    if (!mounted) return;
+    final key = LibrarySelection.keyOf(item);
+    final cards = _shownCards;
+    final at =
+        index < cards.length && LibrarySelection.keyOf(cards[index]) == key
+        ? index
+        : cards.indexWhere((card) => LibrarySelection.keyOf(card) == key);
+    if (at >= 0) _selection.start(at);
+  }
+
+  /// On phones and tablets a finger's long press selects rather than opening
+  /// the menu, which moves to the bar.
+  VoidCallback? _onCardTouchLongPress(AggregatedItem item, int index) {
+    if (!PlatformDetection.useMobileUi ||
+        !_canSelect ||
+        !isSelectableItem(item)) {
+      return null;
+    }
+    return () {
+      HapticFeedback.mediumImpact();
+      _selection.active ? _selection.toggle(index) : _selection.start(index);
+    };
+  }
+
+  List<Widget> _cardOverlays(AggregatedItem item) => [
+    ...mergedServerCountOverlays(context, item),
+    if (_selection.active && isSelectableItem(item))
+      LibrarySelectionMark(selected: _selection.contains(item)),
+  ];
 
   double? _displayPlayedPercentage(AggregatedItem item) {
     final server = item.playedPercentage;
@@ -996,6 +1119,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       // cleanupGridFocusNodes disposes node 0 once the list empties, and
       // the wrapper would keep holding it, so pass nothing instead.
       topFocusNode: _vm.items.isNotEmpty ? getGridItemFocusNode(0) : null,
+      takesBack: !_selection.active,
       child: _buildContent(context),
     );
     // The wrapper floats its button above whatever this scope says covers
@@ -1010,7 +1134,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       listener: this,
       child: RequestInitialFocus(
         targetNode: _homeButtonFocusNode,
-        child: screen,
+        child: LibrarySelectionScope(
+          selection: _selection,
+          searchFocusNode: _searchFocusNode,
+          onSelectAll: () => unawaited(selectAllShown(context, _selection)),
+          child: screen,
+        ),
       ),
     );
   }
@@ -1107,6 +1236,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             },
       onDisplay: _vm.isMusicBrowse ? null : () => _showSettingsDialog(context),
       onShuffle: _isSongsBrowse ? _shuffleSongsLibrary : null,
+      onSelect: _onSelect,
+      selecting: _selection.active,
       alphabetApplies: _alphabetApplies,
       alphabetOn: _prefs.get(UserPreferences.showAlphabeticalFilters),
       onToggleAlphabet: () => _prefs.set(
@@ -1117,6 +1248,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       hud: _focusedItemHud(isMobile),
     );
   }
+
+  /// Null for a list with nothing to select. Selection mode keeps its button
+  /// while a search finds nothing.
+  VoidCallback? get _onSelect =>
+      _selection.active || holdsSelectableItems(_vm) ? _toggleSelecting : null;
 
   /// The focused item's details over the grid, null on phones and with them
   /// turned off.
@@ -1155,8 +1291,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }
 
   /// Right out of the panel and Down from a group chip go back to the card
-  /// focused last, or the first.
-  void _focusGrid() {
+  /// focused last, or the first. False when no card is on screen.
+  bool _focusGrid() {
     final last = lastFocusedGridIndex;
     final remembered = last == null ? null : gridItemFocusNodes[last];
     final target = _isShown(remembered)
@@ -1164,7 +1300,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         : _vm.items.isNotEmpty
         ? getGridItemFocusNode(0)
         : null;
-    if (_isShown(target)) target!.requestFocus();
+    if (!_isShown(target)) return false;
+    target!.requestFocus();
+    return true;
   }
 
   /// The selected chip, or any chip still built once the row has scrolled the
@@ -1185,7 +1323,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     final key = event.logicalKey;
     if (key.isLeftKey && index == 0 && _usesDockedPanel) {
       _focusDockedPanel();
-    } else if (PlatformDetection.isTV && key.isUpKey) {
+    } else if ((PlatformDetection.isTV || _selection.active) && key.isUpKey) {
       _focusAboveGroupChips();
     } else if (PlatformDetection.isTV && key.isDownKey) {
       _focusGrid();
@@ -1212,7 +1350,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     final buttonBottom = _usesDockedBar
         ? _dockedBarInset(context) + 12
         : 24 + padding.bottom;
-    return Stack(
+    final area = Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
@@ -1232,6 +1370,23 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
               onLetter: (letter) => _jumpToLetter(letter, scrubbing: true),
             ),
           ),
+      ],
+    );
+    return Column(
+      children: [
+        if (_selection.active)
+          LibrarySelectionBar(
+            key: _selectionBarKey,
+            selection: _selection,
+            compact: _isCompact(context),
+            onLeaveUp: _focusAboveSelectionBar,
+            onLeaveDown: () {
+              if (!_focusGroupChips()) _focusGrid();
+            },
+            onLeaveLeft: _usesDockedPanel ? _focusDockedPanel : null,
+            onItemChanged: () => setState(() {}),
+          ),
+        Expanded(child: area),
       ],
     );
   }
@@ -1270,6 +1425,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             onSettings: () => _showSettingsDialog(context),
             onShuffle: _isSongsBrowse ? () => _shuffleSongsLibrary() : null,
             onLetterChanged: (l) => _jumpToLetter(l),
+            onSelect: _onSelect,
+            selecting: _selection.active,
           ),
           Expanded(child: _buildGridArea(context)),
         ],
@@ -1873,10 +2030,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (!_focusGroupChips()) _focusAboveGroupChips();
   }
 
+  /// The selection bar comes next while it's up.
+  void _focusAboveGroupChips() {
+    final bar = _selectionBarKey.currentState;
+    bar != null ? bar.focus() : _focusAboveSelectionBar();
+  }
+
   /// The alphabet bar sits directly above the grid, so it takes focus from the
   /// top row, and the header button covers a page that shows no bar. Nothing
   /// sits above the grid in Docked, so the panel takes it there.
-  void _focusAboveGroupChips() {
+  void _focusAboveSelectionBar() {
     if (_usesDockedPanel) {
       _focusDockedPanel();
     } else if (_alphabetBarShown) {
@@ -1921,7 +2084,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         animeMarkerItemId: item.id,
         posterBadgeItemId: item.id,
         recordingItemId: item.id,
-        imageOverlays: mergedServerCountOverlays(context, item),
+        imageOverlays: _cardOverlays(item),
         title: _title(item),
         subtitle: _cardSubtitle(item),
         showLabel: _showCardTitles,
@@ -1966,6 +2129,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
               positionInSection % crossAxisCount == 0 &&
               _usesDockedPanel) {
             _focusDockedPanel();
+            return KeyEventResult.handled;
+          }
+          if (_selection.active &&
+              event.isActionable &&
+              event.logicalKey.isUpKey &&
+              positionInSection < crossAxisCount &&
+              // Rows under the first one start counting past zero.
+              index == positionInSection &&
+              onTvUp == null) {
+            _focusAboveGrid();
             return KeyEventResult.handled;
           }
           if (PlatformDetection.isTV &&
@@ -2014,9 +2187,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           _vm.loadMore();
           return KeyEventResult.handled;
         },
-        onLongPress: () =>
-            showContextMenu(context, item, onChanged: () => setState(() {})),
-        onTap: () => _onItemTap(item),
+        onLongPress: () => _onCardMenu(item, index),
+        onTouchLongPress: _onCardTouchLongPress(item, index),
+        onTap: () {
+          if (!_tapSelects(item, index)) _onItemTap(item);
+        },
       );
     }
 
@@ -2190,7 +2365,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                       return MediaCard(
                         posterBadgeItemId: item.id,
                         recordingItemId: item.id,
-                        imageOverlays: mergedServerCountOverlays(context, item),
+                        imageOverlays: _cardOverlays(item),
                         title: _title(item),
                         subtitle: _cardSubtitle(item),
                         showLabel: _showCardTitles,
@@ -2219,6 +2394,15 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                             _focusDockedPanel();
                             return KeyEventResult.handled;
                           }
+                          // Nothing else sends Up out of this grid, and the
+                          // nearest thing above can be a letter past the bar.
+                          if (_selection.active &&
+                              event.isActionable &&
+                              event.logicalKey.isUpKey &&
+                              index % rowCount == 0) {
+                            _focusAboveGrid();
+                            return KeyEventResult.handled;
+                          }
                           if (!_vm.hasMore && !_vm.loadingMore) {
                             return KeyEventResult.ignored;
                           }
@@ -2233,12 +2417,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                           _vm.loadMore();
                           return KeyEventResult.handled;
                         },
-                        onLongPress: () => showContextMenu(
-                          context,
-                          item,
-                          onChanged: () => setState(() {}),
-                        ),
-                        onTap: () => _onItemTap(item),
+                        onLongPress: () => _onCardMenu(item, index),
+                        onTouchLongPress: _onCardTouchLongPress(item, index),
+                        onTap: () {
+                          if (!_tapSelects(item, index)) _onItemTap(item);
+                        },
                       );
                     },
                     childCount: items.length,
@@ -2378,6 +2561,8 @@ class _LibraryHeader extends StatelessWidget {
   final TextEditingController? searchController;
   final FocusNode? searchFocusNode;
   final ValueChanged<String>? onSearchChanged;
+  final VoidCallback? onSelect;
+  final bool selecting;
 
   const _LibraryHeader({
     required this.libraryName,
@@ -2399,6 +2584,8 @@ class _LibraryHeader extends StatelessWidget {
     this.searchController,
     this.searchFocusNode,
     this.onSearchChanged,
+    this.onSelect,
+    this.selecting = false,
   });
 
   @override
@@ -2486,6 +2673,17 @@ class _LibraryHeader extends StatelessWidget {
                   iconSize: 20 * desktopScale,
                   unfocusedIconAlpha: 128,
                   onTap: onSettings,
+                  onUpKey: _focusSearch,
+                ),
+              ],
+              if (onSelect != null) ...[
+                SizedBox(width: 2 * desktopScale),
+                SelectItemsButton(
+                  onTap: onSelect!,
+                  selecting: selecting,
+                  size: 30 * desktopScale,
+                  iconSize: 20 * desktopScale,
+                  unfocusedIconAlpha: 128,
                   onUpKey: _focusSearch,
                 ),
               ],

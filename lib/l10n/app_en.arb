@@ -20935,5 +20935,74 @@
     "favoriteSongsRow": "Favorite Songs",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "librarySelectionMarkWatchedConfirm": "{count, plural, =1{Mark 1 item as watched?} other{Mark {count} items as watched?}}",
+    "@librarySelectionMarkWatchedConfirm": {
+        "description": "Confirmation before marking the items selected in a library as watched",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "librarySelectionMarkUnwatchedConfirm": "{count, plural, =1{Mark 1 item as unwatched? Its resume position will be lost.} other{Mark {count} items as unwatched? Their resume positions will be lost.}}",
+    "@librarySelectionMarkUnwatchedConfirm": {
+        "description": "Confirmation before marking the items selected in a library as unwatched, which also clears where playback stopped",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "librarySelectionAddToCollectionConfirm": "{count, plural, =1{Add 1 item to a collection?} other{Add {count} items to a collection?}}",
+    "@librarySelectionAddToCollectionConfirm": {
+        "description": "Confirmation before picking the collection the items selected in a library are added to",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "librarySelectionAddToPlaylistConfirm": "{count, plural, =1{Add 1 item to a playlist?} other{Add {count} items to a playlist?}}",
+    "@librarySelectionAddToPlaylistConfirm": {
+        "description": "Confirmation before picking the playlist the items selected in a library are added to",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "librarySelectionIncludesContents": "Shows and collections include everything in them.",
+    "@librarySelectionIncludesContents": {
+        "description": "Extra line in the confirmation for a library selection that holds a show or a collection, whose episodes and titles are changed or added too"
+    },
+    "librarySelectionProgress": "{done} of {total}",
+    "@librarySelectionProgress": {
+        "description": "How many of the items selected in a library have been marked watched or unwatched so far",
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "librarySelectionFailed": "{count, plural, =1{1 item couldn't be changed} other{{count} items couldn't be changed}}",
+    "@librarySelectionFailed": {
+        "description": "Message shown when some of the items selected in a library couldn't be marked watched or unwatched",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "librarySelectionNoSharedServer": "No server can take all the selected items together, so nothing was added",
+    "@librarySelectionNoSharedServer": {
+        "description": "Message shown when the items selected in a library that merges several servers can't be added to one collection or playlist, because no single server holds them all"
+    },
+    "librarySelectionNotAllLoaded": "Couldn't load the whole list, so only what is loaded is selected",
+    "@librarySelectionNotAllLoaded": {
+        "description": "Message shown when Select All in a library couldn't load the rest of the list"
     }
 }
