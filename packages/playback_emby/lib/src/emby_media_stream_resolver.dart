@@ -7,6 +7,14 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
 
   EmbyMediaStreamResolver(this._client);
 
+  String _directPlayStreamUrl(String itemId, String? mediaSourceId) {
+    final streamUrl = _client.playbackApi.getStreamUrl(
+      itemId,
+      mediaSourceId: mediaSourceId,
+    );
+    return '$streamUrl&DeviceId=${Uri.encodeComponent(_client.deviceInfo.id)}';
+  }
+
   @override
   Future<StreamResolutionResult> resolve(
     dynamic mediaItem, {
@@ -297,7 +305,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
 
     if (source.supportsDirectPlay) {
       return (
-        _client.playbackApi.getStreamUrl(itemId, mediaSourceId: source.id),
+        _directPlayStreamUrl(itemId, source.id),
         StreamPlayMethod.directPlay,
       );
     }
@@ -314,7 +322,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
       );
     }
     return (
-      _client.playbackApi.getStreamUrl(itemId, mediaSourceId: source.id),
+      _directPlayStreamUrl(itemId, source.id),
       StreamPlayMethod.directPlay,
     );
   }
