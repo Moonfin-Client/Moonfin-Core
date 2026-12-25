@@ -903,22 +903,26 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// A category view keeps its own program lists. A recording change doesn't
   /// change which programs belong to the category, so the channels already
-  /// shown are fetched again and their lists swapped.
-  Future<void> _refreshCategoryRows() async {
+  /// shown are fetched again and their lists swapped. A [newWindow] can change
+  /// them, so every channel checked so far is fetched.
+  Future<void> _refreshCategoryRows({bool newWindow = false}) async {
     final scope = _categoryWindowScope;
     final filter = _filter;
-    final channels = _categoryPrograms.keys
-        .map(channelForId)
-        .whereType<GuideChannel>()
-        .toList();
+    final checked = newWindow ? _categoryHighWater : 0;
+    final channels = [
+      for (final (index, channel) in _channels.indexed)
+        if (index < checked || _categoryPrograms.containsKey(channel.id))
+          channel,
+    ];
     final size = _categoryRequestSize(filter);
+    final read = ++_categoryRead;
+    final fetched = <String, List<GuideProgram>>{};
     for (var i = 0; i < channels.length; i += size) {
       final batch = channels.sublist(i, min(i + size, channels.length));
-      final read = ++_categoryRead;
-      final fetched = await _fetchPrograms(batch, category: filter);
+      fetched.addAll(await _fetchPrograms(batch, category: filter));
       if (_disposed || scope != _categoryWindowScope) return;
-      _storeCategoryBatch(batch, fetched, read);
     }
+    _storeCategoryBatch(channels, fetched, read);
     _notifyListeners();
   }
 
@@ -1142,7 +1146,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       unawaited(_reloadPrograms());
       return;
     }
-    if (value.isProgrammeCategory && _categoryLoadedFor != value) {
+    // Moving the window clears the reads until its rows arrive.
+    if (value.isProgrammeCategory &&
+        (_categoryLoadedFor != value || _categoryReadsByChannel.isEmpty)) {
       unawaited(_loadCategoryPrograms());
       return;
     }
@@ -1311,16 +1317,19 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       await _reloadPrograms();
       return;
     }
-    if (_categoryLoadedFor != null) {
-      // A lookup may have checked stations beyond the current page in the old window.
-      _categoryReadsByChannel.clear();
-    }
+    // A lookup may have checked stations beyond the current page in the old window.
+    _categoryReadsByChannel.clear();
     final ids = _programsLoadedWindows.keys.toList();
     final end = _windowEnd;
     final restoreFavorites = _hasCurrentFavoritesRestore;
     final generation = ++_programGeneration;
     if (restoreFavorites) unawaited(_restoreFavoriteListings());
     _notifyListeners();
+    if (_categoryLoadedFor == _filter && _state == GuideState.ready) {
+      await _refreshCategoryRows(newWindow: true);
+      if (_disposed || generation != _programGeneration) return;
+      if (_categoryPrograms.isEmpty) unawaited(loadMorePrograms());
+    }
     if (ids.isEmpty) return;
 
     final replacements = <String, List<GuideProgram>>{};
