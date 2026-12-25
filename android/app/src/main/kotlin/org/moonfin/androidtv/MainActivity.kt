@@ -321,11 +321,8 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         discardHeadlessEngine()
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // A key or pad press leaves touch mode, and Android then outlines
-            // the focused FlutterView in green around the whole screen. The
-            // theme's defaultFocusHighlightEnabled doesn't reach the
-            // FlutterView on Android 17, so it's switched off on whichever
-            // view takes focus, platform views included (#2682, #2877).
+            // The theme's defaultFocusHighlightEnabled doesn't reach the
+            // FlutterView on Android 17, so each view loses it on focus.
             window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
                 focused?.defaultFocusHighlightEnabled = false
             }
