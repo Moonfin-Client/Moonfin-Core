@@ -12837,7 +12837,7 @@
     "@musicLibraryStyleImmersive": {
         "description": "Music library style option: a full-width album hero over the rows"
     },
-    "trickplayDisplayStyleStrip": "Filmo juosta",
+    "trickplayDisplayStyleStrip": "Kino juosta",
     "@trickplayDisplayStyleStrip": {
         "description": "Trickplay display style option: a row of 5 thumbnails around the scrub position"
     },
@@ -14596,5 +14596,93 @@
     "playbackInfoWhyAnamorphic": "Šis įrenginys negali atkurti anamorfinio vaizdo įrašo",
     "@playbackInfoWhyAnamorphic": {
         "description": "Playback information reason: anamorphic video isn't supported"
+    },
+    "seasonalRow": "Sezoninės eilutės",
+    "@seasonalRow": {
+        "description": "Name of the Home row that shows holiday movies"
+    },
+    "seasonalRowHolidays": "Šventės",
+    "@seasonalRowHolidays": {
+        "description": "Heading for the list of holidays the seasonal row can show"
+    },
+    "seasonalRowAllYear": "Rodyti visus metus",
+    "@seasonalRowAllYear": {
+        "description": "Setting that shows the seasonal row outside the holiday dates"
+    },
+    "siloSectionSeasonalSummerNostalgia": "Vasaros nostalgija",
+    "@siloSectionSeasonalSummerNostalgia": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerClassicSummer": "Klasikiniai vasaros filmai",
+    "@siloSectionSeasonalSummerClassicSummer": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerBlockbusters": "Vasaros kino hitai",
+    "@siloSectionSeasonalSummerBlockbusters": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalStPatricksIrishTv": "Airijos TV",
+    "@siloSectionSeasonalStPatricksIrishTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalStPatricksIrishFilm": "Airijos kinas",
+    "@siloSectionSeasonalStPatricksIrishFilm": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "achievementsStatMovies": "Peržiūrėti filmai",
+    "@achievementsStatMovies": {
+        "description": "Counter label"
+    },
+    "achievementsStatMostMovies": "Daugiausia filmų per dieną",
+    "@achievementsStatMostMovies": {
+        "description": "Counter label"
+    },
+    "spotlightFilmography": "Filmografija",
+    "@spotlightFilmography": {
+        "description": "Title of the spotlight summary card that opens a person's filmography modal"
+    },
+    "siloSectionSeasonalSaturdayMorningCartoons": "Šeštadienio ryto animaciniai filmukai",
+    "@siloSectionSeasonalSaturdayMorningCartoons": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalHalloweenTv": "Helovino TV",
+    "@siloSectionSeasonalHalloweenTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenHorror": "Helovino siaubas",
+    "@siloSectionSeasonalHalloweenHorror": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFamily": "Helovinas šeimai",
+    "@siloSectionSeasonalHalloweenFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalFamilyMovieNight": "Šeimos filmų vakaras",
+    "@siloSectionSeasonalFamilyMovieNight": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalEasterFamily": "Velykiniai filmai",
+    "@siloSectionSeasonalEasterFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalEasterFaith": "Velykų istorijos",
+    "@siloSectionSeasonalEasterFaith": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalChristmasRomcoms": "Kalėdinės romantinės komedijos",
+    "@siloSectionSeasonalChristmasRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFamily": "Kalėdos šeimai",
+    "@siloSectionSeasonalChristmasFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasComedies": "Kalėdinės komedijos",
+    "@siloSectionSeasonalChristmasComedies": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasClassics": "Kalėdinė klasika",
+    "@siloSectionSeasonalChristmasClassics": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
     }
 }
