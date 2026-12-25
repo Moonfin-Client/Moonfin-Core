@@ -3656,7 +3656,7 @@
     "@resetToDefaults": {
         "description": "Tooltip for reset to defaults button"
     },
-    "homeRowPosterSize": "Namų eilutės plakato dydis",
+    "homeRowPosterSize": "Pagrindinio ekrano eilutės plakato dydis",
     "@homeRowPosterSize": {
         "description": "Setting for home row poster size"
     },
@@ -14592,5 +14592,9 @@
     "themePreview": "Peržiūra",
     "@themePreview": {
         "description": "Button that draws a theme on screen without saving it"
+    },
+    "playbackInfoWhyAnamorphic": "Šis įrenginys negali atkurti anamorfinio vaizdo įrašo",
+    "@playbackInfoWhyAnamorphic": {
+        "description": "Playback information reason: anamorphic video isn't supported"
     }
 }
