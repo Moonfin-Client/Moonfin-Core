@@ -779,6 +779,12 @@ class HomeRowListState extends State<HomeRowList>
     implements AudioOwnable {
   static const double _kHomeRowLabelInset = 16.0;
   static const double _kHomeRowTrailingInset = 20.0;
+  static const _kHomeRowPadding = EdgeInsetsDirectional.fromSTEB(
+    _kHomeRowLabelInset,
+    5,
+    _kHomeRowTrailingInset,
+    5,
+  );
   static const double _focusedRowExtraSpacing = 20.0;
   static const Duration _focusedRowSpacingDuration = Duration(
     milliseconds: 200,
@@ -4844,7 +4850,7 @@ class HomeRowListState extends State<HomeRowList>
         focusRow,
         SizedBox(height: carouselPanelGap(scale)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             _kHomeRowLabelInset,
             0,
             _kHomeRowTrailingInset,
@@ -5298,23 +5304,21 @@ class HomeRowListState extends State<HomeRowList>
               ? (safeTop + navbarHeight + 8.0).clamp(56.0, double.infinity)
               : safeTop + navbarHeight + 8)
         : _classicRowsTop;
-    final tvTopNavbarInset =
-        navbarIsTop && PlatformDetection.isTV && !PlatformDetection.useMobileUi
-        ? tvTopNavbarRowInset
-        : 0.0;
-    final rowLeftInset =
-        (navbarIsLeft && !PlatformDetection.useMobileUi
-            ? 56.0
-            : tvTopNavbarInset) +
-        (!PlatformDetection.useMobileUi ? 16.0 : 0.0);
+    final sidebarOnLeft = navbarIsLeft && !PlatformDetection.useMobileUi;
+    // The room a row keeps from a screen edge with no sidebar on it.
+    final edgeInset = PlatformDetection.useMobileUi
+        ? 0.0
+        : (PlatformDetection.isTV ? tvTopNavbarRowInset : 0.0) + 16.0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     // A right to left row ends at the left sidebar, and a row that doesn't
     // clip itself would draw its last card whole across the sidebar's icons.
-    final clipAtSidebar =
-        navbarIsLeft &&
-        !PlatformDetection.useMobileUi &&
-        Directionality.of(context) == TextDirection.rtl;
+    final clipAtSidebar = rtl && sidebarOnLeft;
+    final rowInsets = EdgeInsets.only(
+      left: sidebarOnLeft ? 56.0 + 16.0 : (rtl ? 0 : edgeInset),
+      right: rtl ? edgeInset : 0,
+    );
     Widget insetRow(Widget child) => Padding(
-      padding: EdgeInsets.only(left: rowLeftInset),
+      padding: rowInsets,
       child: clipAtSidebar
           ? ClipRect(clipper: const _SidebarEdgeClipper(), child: child)
           : child,
@@ -5349,7 +5353,7 @@ class HomeRowListState extends State<HomeRowList>
       overlayBottom,
       showInfoOverlay,
       rowsFadeForTrailer,
-      rowLeftInset,
+      rowInsets,
       headerCount,
     );
     final reuseRows = !rowsStale && rowsInputs == _builtRowsInputs;
@@ -5768,12 +5772,13 @@ class HomeRowListState extends State<HomeRowList>
                 right: 0,
                 child: IgnorePointer(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      rowLeftInset + _kHomeRowLabelInset,
-                      infoTopPadding,
-                      16,
-                      8,
-                    ),
+                    padding: rowInsets +
+                        EdgeInsets.fromLTRB(
+                          _kHomeRowLabelInset,
+                          infoTopPadding,
+                          16,
+                          8,
+                        ),
                     child: ValueListenableBuilder<AggregatedItem?>(
                       valueListenable: widget.selectedItemNotifier,
                       builder: (context, selectedItem, _) {
@@ -5844,7 +5849,7 @@ class HomeRowListState extends State<HomeRowList>
           itemSpacing: _rowItemSpacing(squarePosterSide, cardExpansion),
           leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
           clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
-          padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
+          padding: _kHomeRowPadding,
           onIndexChanged: (_, _) {
             _onHomeRowTileFocused(null);
           },
@@ -5955,7 +5960,7 @@ class HomeRowListState extends State<HomeRowList>
       itemExtentOf: (index) => cardWidth * cells[index].width,
       itemSpacing: _rowItemSpacing(cardWidth, cardExpansion),
       clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
-      padding: EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5 + headroom),
+      padding: _kHomeRowPadding.copyWith(bottom: 5 + headroom),
       onIndexChanged: (_, item) {
         _focusedGame.value = (row.id, item);
         _onHomeRowTileFocused(item);
@@ -6004,7 +6009,7 @@ class HomeRowListState extends State<HomeRowList>
                 SizedBox(
                   height: _gameDescriptionHeight(),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       _kHomeRowLabelInset,
                       4,
                       _kHomeRowTrailingInset,
@@ -6013,7 +6018,7 @@ class HomeRowListState extends State<HomeRowList>
                     child: ValueListenableBuilder<(String, AggregatedItem)?>(
                       valueListenable: _focusedGame,
                       builder: (context, focused, _) => Container(
-                        alignment: Alignment.topLeft,
+                        alignment: AlignmentDirectional.topStart,
                         constraints: BoxConstraints(
                           maxWidth: 1200 * metadataScale,
                         ),
@@ -6096,7 +6101,7 @@ class HomeRowListState extends State<HomeRowList>
         itemSpacing: _rowItemSpacing(side, false),
         leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
         clipBehavior: Clip.hardEdge,
-        padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
+        padding: _kHomeRowPadding,
         onIndexChanged: (_, _) => _onHomeRowTileFocused(null),
         onFocusChange: (has) => _onRowFocusTracked(rowIndex, has),
         onVerticalNavigation: (isUp) => _onRowVerticalNavigation(
@@ -6191,7 +6196,7 @@ class HomeRowListState extends State<HomeRowList>
           itemSpacing: _rowItemSpacing(squarePosterSide, cardExpansion),
           leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
           clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
-          padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
+          padding: _kHomeRowPadding,
           onIndexChanged: (_, item) {
             _onHomeRowTileFocused(item);
           },
@@ -6426,7 +6431,7 @@ class HomeRowListState extends State<HomeRowList>
           leadingPadding: isRowsV2 ? _kHomeRowLabelInset : 0,
           glide: glide,
           clipBehavior: (isRowsV2 || cardExpansion) ? Clip.none : Clip.hardEdge,
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             _kHomeRowLabelInset,
             rowPadding,
             _kHomeRowTrailingInset,
@@ -7202,7 +7207,7 @@ class HomeRowListState extends State<HomeRowList>
           mainAxisSize: MainAxisSize.min,
           children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               _kHomeRowLabelInset,
               homeRowHeaderTop(isRowsV2),
               8,
