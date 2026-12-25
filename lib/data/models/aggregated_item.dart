@@ -255,6 +255,15 @@ class AggregatedItem {
 
   String? get albumArtist => rawData['AlbumArtist'] as String?;
   String? get album => rawData['Album'] as String?;
+
+  /// The book an audiobook file is one part of, null when the file carries
+  /// the book's own name.
+  String? get partOfBook {
+    final book = album?.trim();
+    if (type != 'AudioBook' || book == null || book.isEmpty) return null;
+    return book == name.trim() ? null : book;
+  }
+
   String? get albumId => rawData['AlbumId']?.toString();
   String? get albumPrimaryImageTag =>
       rawData['AlbumPrimaryImageTag'] as String?;

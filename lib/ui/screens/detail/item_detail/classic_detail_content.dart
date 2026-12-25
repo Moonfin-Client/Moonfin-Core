@@ -2144,7 +2144,9 @@ class _DetailContentState extends State<_DetailContent> {
           _visibility.shows(DetailSection.moreLikeThis))
         _itemRowSpec(
           label: 'detailArtistSimilar',
-          title: l10n.similarArtists,
+          title: areAudiobooks(viewModel.albums)
+              ? l10n.moreLikeThis
+              : l10n.similarArtists,
           items: viewModel.similar,
         ),
     ];

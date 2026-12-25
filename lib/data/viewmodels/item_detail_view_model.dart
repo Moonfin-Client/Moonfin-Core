@@ -36,6 +36,7 @@ import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
 import 'seerr_media_detail_view_model.dart';
 import 'book_browse_view_model.dart';
+import '../utils/split_audiobooks.dart';
 import '../models/upcoming_episode_info.dart';
 import '../services/upcoming_episode_service.dart';
 
@@ -328,48 +329,6 @@ String artistAlbumsCount(AppLocalizations l10n, List<AggregatedItem> albums) =>
     areAudiobooks(albums)
     ? l10n.bookSeriesItemCount(albums.length)
     : l10n.spotlightAlbumsCount(albums.length);
-
-/// A book split into a file per chapter comes back as an item per file. Files
-/// in one folder under one album name fold into a card with that name, which
-/// opens the first file not played yet. Jellyfin gives a book in a folder of
-/// its own the author's folder as its parent, so the folder is read from the
-/// path, and a file with no path is left alone.
-List<AggregatedItem> _oneCardPerBook(List<AggregatedItem> items) {
-  final separator = RegExp(r'[\\/]');
-  (String, String)? bookOf(AggregatedItem item) {
-    final album = item.album;
-    final path = item.rawData['Path'];
-    if (item.type != 'AudioBook' || album == null || album.isEmpty) return null;
-    if (path is! String) return null;
-    final slash = path.lastIndexOf(separator);
-    return slash < 0 ? null : (path.substring(0, slash), album);
-  }
-
-  final books = <Object, List<AggregatedItem>>{};
-  for (final item in items) {
-    books.putIfAbsent(bookOf(item) ?? Object(), () => []).add(item);
-  }
-  final cards = <AggregatedItem>[];
-  for (final files in books.values) {
-    if (files.length < 2) {
-      cards.add(files.first);
-      continue;
-    }
-    files.sort(readingOrder);
-    final next = files.firstWhere(
-      (file) => !file.isPlayed,
-      orElse: () => files.first,
-    );
-    cards.add(
-      AggregatedItem(
-        id: next.id,
-        serverId: next.serverId,
-        rawData: {...next.rawData, 'Name': next.album},
-      ),
-    );
-  }
-  return cards;
-}
 
 class ItemDetailViewModel extends ChangeNotifier {
   static const _episodeOverviewFields = 'Overview,RunTimeTicks,UserData';
@@ -1933,7 +1892,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         fields: 'PrimaryImageAspectRatio,BasicSyncInfo,Path',
       );
       final items = (data['Items'] as List?) ?? [];
-      _albums = _oneCardPerBook(_mapItems(items));
+      _albums = oneCardPerBook(_mapItems(items));
       notifyListeners();
     } catch (_) {}
   }

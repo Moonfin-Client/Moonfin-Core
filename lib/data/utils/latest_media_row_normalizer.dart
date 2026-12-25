@@ -4,6 +4,7 @@ import 'package:server_core/server_core.dart';
 import '../../l10n/app_localizations.dart';
 import '../../preference/preference_constants.dart';
 import '../models/aggregated_item.dart';
+import 'split_audiobooks.dart';
 
 /// A server names a TV library 'tvshows' or 'shows', so both count.
 bool _isTvCollectionType(String? collectionType) {
@@ -163,9 +164,10 @@ List<AggregatedItem> normalizeLatestMediaItems(
       (collectionType == null &&
           sourceItems.any((i) => i.type == 'Episode' || i.type == 'Season'));
 
-  final normalized = shouldCollapse
-      ? _collapseLatestTvItems(sourceItems)
-      : sourceItems;
+  final normalized = oneCardPerBook(
+    shouldCollapse ? _collapseLatestTvItems(sourceItems) : sourceItems,
+    wholeBooks: false,
+  );
 
   if (normalized.length <= limit) {
     return normalized;

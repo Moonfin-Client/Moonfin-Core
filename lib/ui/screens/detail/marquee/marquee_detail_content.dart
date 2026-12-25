@@ -1157,7 +1157,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     if (season == null && inMore) _currentTabNode = pageNode('tab-picker');
     final tabBar = MarqueeTabs(
       labels: [
-        for (final t in onBar) marqueeTabLabel(t, item.type, l10n),
+        for (final t in onBar)
+          t == MarqueeTab.main && areAudiobooks(_vm.albums)
+              ? l10n.author
+              : marqueeTabLabel(t, item.type, l10n),
         for (final s in pinned) s.name,
         if (picker) inPicker ? season.name : l10n.seasons,
         if (more.isNotEmpty)

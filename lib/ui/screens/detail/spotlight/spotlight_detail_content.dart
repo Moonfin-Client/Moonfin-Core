@@ -802,12 +802,14 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       );
     }
 
-    final origSubtitle = detailOriginalTitleLine(
-      widget.prefs,
-      titleSource,
-      title: itemName,
-      hasLogo: false,
-    );
+    final origSubtitle =
+        titleSource.partOfBook ??
+        detailOriginalTitleLine(
+          widget.prefs,
+          titleSource,
+          title: itemName,
+          hasLogo: false,
+        );
     final Widget heading = hasMultipleVersions
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.center,

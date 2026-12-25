@@ -8,6 +8,7 @@ import '../../l10n/current_app_localizations.dart';
 import '../models/aggregated_item.dart';
 import '../models/home_row.dart';
 import '../services/row_data_source.dart';
+import '../utils/split_audiobooks.dart';
 import 'book_browse_view_model.dart'
     show BookLibraryHelpers, BookScope, bookSeriesEntries;
 
@@ -466,7 +467,16 @@ class ClassicBookBrowseViewModel extends ChangeNotifier
       _favoritesRow = await favoritesF;
       _genresRow = await genresF;
       _collectionsRow = await collectionsF;
-      _seriesSource = await seriesSourceF;
+      final files = await seriesSourceF;
+      final cards = splitBookCards(files);
+      final foldedAway = cards.length - cards.values.toSet().length;
+      HomeRow? oneCardPerBookIn(HomeRow? row) =>
+          row?.copyWith(items: oneCardPerBook(row.items, cards: cards));
+      _latestAudiobooksRow = oneCardPerBookIn(_latestAudiobooksRow);
+      _lastPlayedRow = oneCardPerBookIn(_lastPlayedRow);
+      _allAudiobooksRow = oneCardPerBookIn(_allAudiobooksRow);
+      _allRow = oneCardPerBookIn(_allRow);
+      _seriesSource = oneCardPerBook(files, cards: cards);
       _folders = await foldersF;
 
       // The server counts comics as books, so a library holding nothing but
@@ -474,7 +484,10 @@ class ClassicBookBrowseViewModel extends ChangeNotifier
       _bookCount = booksFromAll.isEmpty
           ? 0
           : math.max(await bookCountF, booksFromAll.length);
-      _audiobookCount = math.max(await audiobookCountF, audioFromAll.length);
+      _audiobookCount = math.max(
+        await audiobookCountF - foldedAway,
+        _allAudiobooksRow?.items.length ?? 0,
+      );
       _comicCount = comicsById.length;
 
       final resume = _resumeRow!;
@@ -484,7 +497,9 @@ class ClassicBookBrowseViewModel extends ChangeNotifier
                 _latestAudiobooksRow?.items.firstOrNull ??
                 _latestComicsRow?.items.firstOrNull);
       final all = _allRow!;
-      _titleCount = all.totalCount > 0 ? all.totalCount : all.items.length;
+      _titleCount = all.totalCount > 0
+          ? all.totalCount - foldedAway
+          : all.items.length;
       _genreCount = _genresRow?.totalCount ?? 0;
       _authorCount = (_authorsRow?.totalCount ?? 0) > 0
           ? _authorsRow!.totalCount

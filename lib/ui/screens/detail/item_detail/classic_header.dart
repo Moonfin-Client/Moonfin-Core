@@ -96,11 +96,9 @@ class _HeaderSection extends StatelessWidget {
     final logo = isEpisode
         ? null
         : detailLogoRef(item, visibility, seriesLogoFor: const {});
-    final origSubtitle = detailOriginalTitleLine(
-      prefs,
-      item,
-      hasLogo: logo != null,
-    );
+    final origSubtitle =
+        item.partOfBook ??
+        detailOriginalTitleLine(prefs, item, hasLogo: logo != null);
 
     final infoColumn = Column(
       crossAxisAlignment: isMobile

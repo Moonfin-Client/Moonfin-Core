@@ -4342,11 +4342,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               : item.albumArtist
           : item.name;
 
-      final origSubtitle = detailOriginalTitleLine(
-        widget.prefs,
-        series ?? item,
-        hasLogo: false,
-      );
+      final origSubtitle =
+          item.partOfBook ??
+          detailOriginalTitleLine(widget.prefs, series ?? item, hasLogo: false);
 
       final playlistInfo = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
