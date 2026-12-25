@@ -16,7 +16,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get animeMarkerFiller => 'Filler';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => 'Zmiešané';
 
   @override
   String get animeMarkerAnimeCanon => 'Anime Canon';
@@ -25,28 +25,28 @@ class AppLocalizationsSk extends AppLocalizations {
   String get animeMarkerMangaCanon => 'Manga Canon';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => 'Titulkované';
 
   @override
-  String get animeMarkerDubbed => 'Dubbed';
+  String get animeMarkerDubbed => 'Dubované';
 
   @override
-  String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
+  String get animeMarkerSubbedAndDubbed => 'Titulkové/Dubované';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'Titulky';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Dubbing';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Titulky/Dubbing';
 
   @override
   String get animeMarkerPending => 'Čaká na spracovanie';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => 'Rekapitulácia';
 
   @override
   String get interfaceLanguage => 'Jazyk rozhrania';
@@ -58,7 +58,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get signIn => 'Prihlásiť sa';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Prihlasovanie.....';
 
   @override
   String get empty => 'Prázdne';
@@ -86,21 +86,21 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Alebo to naskenujte telefónom, ktorý je prihlásený k vášmu serveru';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Ťuknutím schváľte vo svojom prehliadači alebo to naskenujte iným zariadením';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Čas vypršal';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'Tento účet momentálne nie je k dispozícii.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Účet používateľa $name momentálne nie je k dispozícii.';
   }
 
   @override
@@ -108,25 +108,25 @@ class AppLocalizationsSk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Späť o $minutes minút',
+      one: 'Späť o 1 minútu',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Dnes ho môžete znova použiť o $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Zajtra o $time to môžete použiť znova.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Môžete to znova použiť v $day o $time.';
   }
 
   @override
@@ -906,7 +906,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get exitAppConfirmation => 'Naozaj chcete skončiť?';
 
   @override
-  String get exit => 'VÝCHOD';
+  String get exit => 'Koniec';
 
   @override
   String get gameMenu => 'Ponuka';
