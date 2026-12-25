@@ -1250,7 +1250,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .episodes: return canBrowseEpisodes
         case .queue: return canBrowseQueue
         case .subtitles: return !subtitleTracks.isEmpty || (!isLive && canDownloadSubtitles)
-        case .audio: return audioTracks.count > 1
+        case .audio: return !isLive || audioTracks.count > 1
         case .cast: return hasCast
         case .castDevices: return canCast
         case .syncplay: return syncPlay != nil || party != nil
