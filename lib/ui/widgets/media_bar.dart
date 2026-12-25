@@ -2122,11 +2122,7 @@ class _MediaBarState extends State<MediaBar>
     final chrome = mobileChromeInsets(context, widget.prefs, widget.height);
     final topInset = isMobile
         ? chrome.top
-        : MediaQuery.paddingOf(context).top +
-              (widget.prefs.get(UserPreferences.navbarPosition) ==
-                      NavbarPosition.top
-                  ? TopToolbar.heightFor(context)
-                  : 0);
+        : topBarInset(context, widget.prefs);
     final bottomInset = widget.rowPeek + chrome.bottom;
     final arrowRoom = arrowsOnBar ? 64.0 : 0.0;
 

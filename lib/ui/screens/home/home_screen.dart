@@ -82,6 +82,7 @@ import '../../widgets/media_bar.dart';
 import '../../widgets/mediabar/banner_media_bar.dart';
 import '../../widgets/mediabar/makd_classic.dart';
 import '../../widgets/mediabar/media_bar_layout.dart';
+import '../../widgets/mediabar/mobile_chrome_insets.dart';
 import '../../widgets/image_source.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
@@ -2801,9 +2802,11 @@ class HomeRowListState extends State<HomeRowList>
   }
 
   /// The media bar's slot in the list. A peeking first row starts higher up,
-  /// over the bottom of the bar.
-  double _mediaBarExtent() =>
-      _rowPeek > 0 ? _peekedBarHeight() - _rowPeek : _mediaBarHeight();
+  /// over the bottom of the bar, and Banner starts below the top bar.
+  double _mediaBarExtent() => _rowPeek > 0
+      ? _peekedBarHeight() - _rowPeek
+      : _mediaBarHeight() +
+            (_isBannerMode() ? topBarInset(context, widget.prefs) : 0);
 
   /// How tall the bar draws under a peeking row: the whole screen, or the
   /// height a theme's tree gives it.
