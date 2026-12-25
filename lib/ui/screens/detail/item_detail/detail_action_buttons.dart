@@ -1191,8 +1191,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  /// Whether a Series or Season row puts its everyday buttons inline and only
-  /// the management ones behind More. The Modern mobile layout, the
+  /// Whether a Series or Season row puts its everyday buttons inline and the
+  /// management ones behind More, along with any everyday ones the line has no
+  /// room for (see [twoColumnInlineCount]). The Modern mobile layout, the
   /// menu-overflow (Spotlight) mode, a button count the user picked and an
   /// order the user arranged all use the count split instead, the same as
   /// every other type. The management split ignores the order, so a button
@@ -1251,9 +1252,6 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return count;
   }
 
-  /// How many of a Series or Season row's [count] everyday buttons, Play among
-  /// them, stay beside More. That row never wraps and only Play can shrink, so
-  /// one circle too many squeezes Play instead of starting a second line.
   @visibleForTesting
   static int twoColumnInlineCount(
     int count, {
@@ -1261,14 +1259,17 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     required double? width,
     required double spacing,
     double scale = 1.0,
+    double? labeledPlayWidth,
   }) {
-    final fit = width == null
-        ? maxVisible
-        : math.min(
-            maxVisible,
-            inlineRowCapacity(width, spacing, scale: scale),
-          );
-    // More takes the last slot, and Play always stays.
+    var fit = maxVisible;
+    if (width != null) {
+      final capacity = labeledPlayWidth == null
+          ? inlineRowCapacity(width, spacing, scale: scale)
+          : 1 +
+                ((width - labeledPlayWidth) / (52.0 * scale + spacing) + 1e-6)
+                    .floor();
+      fit = math.min(maxVisible, capacity);
+    }
     return math.min(count, math.max(1, fit - 1));
   }
 
@@ -2675,9 +2676,6 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           prim.add(btn);
         }
       }
-      // The everyday buttons can be too many for the line on their own, and the
-      // ones that don't fit go behind More ahead of the management ones. The
-      // classic row wraps instead, so it keeps them all.
       final inlineCount = widget.modernStyle
           ? twoColumnInlineCount(
               prim.length,
@@ -2685,6 +2683,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               width: rowBudget,
               spacing: buttonSpacing,
               scale: _modernButtonScale(context),
+              labeledPlayWidth: widget.labelsUnderCircles
+                  ? _modernPlayFocusedWidth(playLabel)
+                  : null,
             )
           : prim.length;
       primaryButtons = prim.take(inlineCount).toList();
