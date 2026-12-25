@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 import 'image_file_service.dart';
+import 'platform_detection.dart';
 
 /// Prefix for per-system game-artwork caches. Sharing the global media cache
 /// would let game browsing evict movie, TV, and music artwork.
@@ -31,6 +33,41 @@ String gameArtworkScope(String libraryId, String systemId) =>
 bool isGameArtworkCacheDirectoryName(String name) =>
     name == gameArtworkCacheKey || name.startsWith('$gameArtworkCacheKey-');
 
+/// Keeps a cache's index in the app's cache folder. Apple TV has no Application
+/// Support folder and won't let the app create one, so the default index never
+/// opens there and every image fails to save.
+@visibleForTesting
+class CacheFolderJsonRepository extends JsonCacheInfoRepository {
+  CacheFolderJsonRepository(String cacheKey) : super(databaseName: cacheKey);
+
+  @override
+  Future<bool> open() async {
+    path ??=
+        '${(await getApplicationCacheDirectory()).path}/$databaseName.json';
+    return super.open();
+  }
+}
+
+Config _gameArtworkConfig(String cacheKey, int maxObjects) {
+  const stalePeriod = Duration(days: 14);
+  final fileService = BoundedImageFileService(http.Client());
+  if (!PlatformDetection.isAppleTV) {
+    return Config(
+      cacheKey,
+      stalePeriod: stalePeriod,
+      maxNrOfCacheObjects: maxObjects,
+      fileService: fileService,
+    );
+  }
+  return Config(
+    cacheKey,
+    stalePeriod: stalePeriod,
+    maxNrOfCacheObjects: maxObjects,
+    fileService: fileService,
+    repo: CacheFolderJsonRepository(cacheKey),
+  );
+}
+
 final Map<String, BaseCacheManager> _gameArtworkCacheManagers =
     <String, BaseCacheManager>{};
 
@@ -42,12 +79,7 @@ BaseCacheManager gameArtworkCacheManagerForScope(String scope) {
   return _gameArtworkCacheManagers.putIfAbsent(
     cacheKey,
     () => CacheManager(
-      Config(
-        cacheKey,
-        stalePeriod: const Duration(days: 14),
-        maxNrOfCacheObjects: gameArtworkCacheMaxObjectsPerSystem,
-        fileService: BoundedImageFileService(http.Client()),
-      ),
+      _gameArtworkConfig(cacheKey, gameArtworkCacheMaxObjectsPerSystem),
     ),
   );
 }
@@ -84,10 +116,5 @@ const gameSystemArtworkCacheKey = 'moonfin-game-systems';
 const gameSystemArtworkCacheBudgetBytes = 24 * 1024 * 1024;
 
 final BaseCacheManager gameSystemArtworkCacheManager = CacheManager(
-  Config(
-    gameSystemArtworkCacheKey,
-    stalePeriod: const Duration(days: 14),
-    maxNrOfCacheObjects: 300,
-    fileService: BoundedImageFileService(http.Client()),
-  ),
+  _gameArtworkConfig(gameSystemArtworkCacheKey, 300),
 );

@@ -20,6 +20,9 @@ class _FakePathProvider extends PathProviderPlatform
   @override
   Future<String?> getApplicationSupportPath() async =>
       '${root.path}/support';
+
+  @override
+  Future<String?> getApplicationCachePath() async => '${root.path}/caches';
 }
 
 void main() {
@@ -45,6 +48,20 @@ void main() {
     access.setLastModifiedSync(lastUsed);
     return dir;
   }
+
+  test('the Apple TV index opens in the cache folder', () async {
+    final originalPathProvider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _FakePathProvider(root);
+    addTearDown(() => PathProviderPlatform.instance = originalPathProvider);
+
+    final index = CacheFolderJsonRepository('moonfin-game-systems');
+    addTearDown(index.close);
+    await index.open();
+
+    expect(index.path, '${root.path}/caches/moonfin-game-systems.json');
+    expect(Directory('${root.path}/caches').existsSync(), isTrue);
+    expect(Directory('${root.path}/support').existsSync(), isFalse);
+  });
 
   test('cache keys are deterministic and path safe', () {
     final key = gameArtworkCacheKeyForScope('library/Arcade & MAME');
