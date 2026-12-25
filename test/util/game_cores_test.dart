@@ -270,6 +270,28 @@ void main() {
     });
   });
 
+  group('iOS routing', () {
+    test('a bundled core is found by its framework file', () {
+      final app = Directory.systemTemp.createTempSync('ios_app');
+      addTearDown(() => app.deleteSync(recursive: true));
+      File(
+        '${app.path}/Frameworks/mgba_libretro.framework/mgba_libretro',
+      ).createSync(recursive: true);
+
+      expect(iosCoreIsBundled('mgba', appDirectory: app.path), isTrue);
+      expect(iosCoreIsBundled('fceumm', appDirectory: app.path), isFalse);
+    });
+
+    test('a core the build left out goes to EmulatorJS', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      expect(appleBundledCores.contains('mgba'), isTrue);
+      expect(nativeCoreReachable('gba'), isFalse);
+      expect(usesNativeGameBackendFor('gba'), isFalse);
+    });
+  });
+
   group('macOS routing', () {
     setUp(() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
