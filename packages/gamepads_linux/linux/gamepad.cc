@@ -3,11 +3,13 @@
 #include <unistd.h>
 #include <cstdio>
 
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <functional>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include "gamepad.h"
 #include "utils.h"
@@ -51,7 +53,54 @@ static std::string extract_js_name(const std::string& device_id) {
   return device_id.substr(pos + 1);
 }
 
+// Reads a sysfs input bitmap such as capabilities/key: hex words separated by
+// spaces, most significant first, each as wide as an unsigned long. Empty when
+// the file can't be read.
+static std::vector<unsigned long> read_sysfs_bitmap(const std::string& path) {
+  std::vector<unsigned long> words;
+  std::ifstream file(path);
+  std::string word;
+  while (file >> word) {
+    words.insert(words.begin(), std::strtoul(word.c_str(), nullptr, 16));
+  }
+  return words;
+}
+
+static bool bitmap_has(const std::vector<unsigned long>& words, int bit) {
+  const size_t width = sizeof(unsigned long) * 8;
+  const size_t index = bit / width;
+  return index < words.size() && ((words[index] >> (bit % width)) & 1UL);
+}
+
+static bool bitmap_has_any(const std::vector<unsigned long>& words,
+                           int first,
+                           int last) {
+  for (int bit = first; bit <= last; bit++) {
+    if (bitmap_has(words, bit)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 namespace gamepad {
+bool is_gamepad(const std::string& device) {
+  const std::string sysfs_base =
+      "/sys/class/input/" + extract_js_name(device) + "/device/";
+  if (bitmap_has(read_sysfs_bitmap(sysfs_base + "properties"),
+                 INPUT_PROP_ACCELEROMETER)) {
+    return false;
+  }
+  const std::vector<unsigned long> keys =
+      read_sysfs_bitmap(sysfs_base + "capabilities/key");
+  if (keys.empty()) {
+    return true;
+  }
+  return bitmap_has_any(keys, BTN_JOYSTICK, BTN_THUMBR) ||
+         bitmap_has_any(keys, BTN_DPAD_UP, BTN_DPAD_RIGHT) ||
+         bitmap_has_any(keys, BTN_TRIGGER_HAPPY, BTN_TRIGGER_HAPPY40);
+}
+
 std::optional<GamepadInfo> get_gamepad_info(const std::string& device_id) {
   std::cout << "Listening to gamepad " << device_id << std::endl;
 
