@@ -1868,7 +1868,8 @@ class ItemDetailViewModel extends ChangeNotifier {
     try {
       final data = await _client.itemsApi.getItems(
         artistIds: [itemId],
-        includeItemTypes: ['MusicAlbum'],
+        // An author's audiobooks are filed under an artist too.
+        includeItemTypes: ['MusicAlbum', 'AudioBook'],
         sortBy: 'ProductionYear,SortName',
         sortOrder: 'Descending',
         recursive: true,
@@ -1887,7 +1888,7 @@ class ItemDetailViewModel extends ChangeNotifier {
           : artistId != null
           ? await _client.itemsApi.getItems(
               artistIds: [artistId],
-              includeItemTypes: ['Audio'],
+              includeItemTypes: ['Audio', 'AudioBook'],
               sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
               recursive: true,
               fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
