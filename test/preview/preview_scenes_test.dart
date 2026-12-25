@@ -18,6 +18,9 @@ import 'package:moonfin/di/modules/auth_module.dart';
 import 'package:moonfin/di/modules/preference_module.dart';
 import 'package:moonfin/di/modules/server_module.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/preference_constants.dart'
+    show NavbarPosition;
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/preview/preview_mode.dart';
 import 'package:moonfin/preview/preview_scenes.dart';
 import 'package:moonfin/preview/preview_session.dart';
@@ -156,6 +159,15 @@ void main() {
         reportError?.call(details);
       };
       await tester.runAsync(_registerApp);
+      if (profile == 'mobile') {
+        // The default is worked out once, for whichever profile ran first.
+        await tester.runAsync(
+          () => GetIt.instance<UserPreferences>().set(
+            UserPreferences.navbarPosition,
+            NavbarPosition.bottom,
+          ),
+        );
+      }
       final catalog = await tester.runAsync(
         () => loadSample('test/fixtures/preview/library.json'),
       );
@@ -204,6 +216,18 @@ void main() {
           expect(find.textContaining(title), findsWidgets, reason: scene);
         }
         expect(tester.takeException(), isNull, reason: scene);
+        if (scene == 'seerr' && profile == 'mobile') {
+          // The buttons share the back button's line, with no room left over
+          // for a navbar that sits along the bottom.
+          Finder icon(IconData data) => find.descendant(
+            of: find.byType(SeerrDiscoverScreen),
+            matching: find.byIcon(data),
+          );
+          expect(
+            tester.getCenter(icon(Icons.move_to_inbox_outlined)).dy,
+            closeTo(tester.getCenter(icon(Icons.arrow_back)).dy, 4),
+          );
+        }
       }
 
       // A scene opened again builds afresh, so a setting it reads once shows.
