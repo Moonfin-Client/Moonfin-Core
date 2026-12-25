@@ -61,7 +61,13 @@ class ItemMutationRepository {
     }
   }
 
-  Future<void> setPlayed(String itemId, {required bool isPlayed}) async {
+  /// [stillWanted] is asked once the server has the change, for a caller that
+  /// may outlive the account: the next user's cards shouldn't show it.
+  Future<void> setPlayed(
+    String itemId, {
+    required bool isPlayed,
+    bool Function()? stillWanted,
+  }) async {
     if (isPlayed) {
       await _client.userLibraryApi.markPlayed(itemId);
       final prefs = GetIt.instance<UserPreferences>();
@@ -70,6 +76,7 @@ class ItemMutationRepository {
     } else {
       await _client.userLibraryApi.unmarkPlayed(itemId);
     }
+    if (stillWanted?.call() == false) return;
     // Either way the server drops the resume point, so say so here too rather
     // than leave a progress bar under a watched tick.
     userDataSync.publish(itemId, {

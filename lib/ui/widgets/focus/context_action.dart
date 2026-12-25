@@ -10,10 +10,8 @@ import '../../../auth/repositories/user_repository.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/offline/connectivity_aware_media_server_client.dart';
 import '../../../data/offline/offline_catalog.dart';
+import '../../../data/repositories/copy_mutations.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
-import '../../../data/services/media_server_client_factory.dart';
-import '../../../data/services/user_data_sync.dart';
-import '../../../data/utils/merged_copies.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../../util/server_url.dart';
 import '../../../l10n/app_localizations.dart';
@@ -141,63 +139,46 @@ bool isContextMediaType(String? type) =>
     type == 'BoxSet';
 
 /// Marks [item] watched or a favorite on every server that holds it and names
-/// the servers that refused. A title only one server holds takes the usual
-/// path and fails the way it always has.
+/// the servers that refused.
 Future<void> _changeEveryCopy(
   BuildContext context,
   AggregatedItem item, {
   bool? played,
   bool? favorite,
 }) async {
-  final copies = copiesOf(item);
-  final factory = GetIt.instance<MediaServerClientFactory>();
-  if (copies.length == 1) {
-    final mutations = ItemMutationRepository(
-      factory.clientForServerOrActive(item.serverId),
-    );
-    return played != null
-        ? mutations.setPlayed(item.id, isPlayed: played)
-        : mutations.setFavorite(item.id, isFavorite: favorite!);
-  }
-  // The shared user data is keyed by item id alone, and another server can
-  // use a copy's id for a different title. So every server is asked directly
-  // and only the card's own entry changes.
-  final refused = <String>[];
-  for (final copy in copies) {
-    final api = factory.clientForServerOrActive(copy.serverId).userLibraryApi;
-    try {
-      await switch ((played, favorite)) {
-        (true, _) => api.markPlayed(copy.id),
-        (false, _) => api.unmarkPlayed(copy.id),
-        (_, true) => api.markFavorite(copy.id),
-        _ => api.unmarkFavorite(copy.id),
-      };
-    } catch (_) {
-      refused.add(mergedServerName(copy.serverId));
-    }
-  }
-  if (refused.length < copies.length) {
-    userDataSync.publish(
-      item.id,
-      played != null
-          ? {
-              'Played': played,
-              'PlayedPercentage': null,
-              'PlaybackPositionTicks': 0,
-            }
-          : {'IsFavorite': favorite},
-    );
-  }
+  final refused = await changeEveryCopy(
+    item,
+    played: played,
+    favorite: favorite,
+  );
   if (refused.isEmpty || !context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
-        AppLocalizations.of(context).mergedCopiesNotChanged(refused.join(', ')),
+        AppLocalizations.of(
+          context,
+        ).mergedCopiesNotChanged(refused.map(mergedServerName).join(', ')),
       ),
     ),
   );
 }
 
+/// Whether the signed-in user may add an item from [serverId] to a collection.
+bool canManageCollectionsOn(String serverId) {
+  final currentUser = GetIt.instance<UserRepository>().currentUser;
+  final needsPermission =
+      GetIt.instance<MediaServerClient>().features.collectionsNeedPermission &&
+      currentUser?.serverId == serverId;
+  return !needsPermission ||
+      currentUser?.canManageCollections == true ||
+      currentUser?.isAdministrator == true;
+}
+
+/// Whether [serverId] has playlists at all, which Silo doesn't.
+bool canAddToPlaylistOn(String serverId) =>
+    itemServerSupports(serverId, (f) => f.supportsPlaylists);
+
+/// [onStartSelecting] adds Select, for a page that can select several items.
 List<ItemContextAction> contextActionsFor(
   BuildContext context,
   AggregatedItem item, {
@@ -206,19 +187,13 @@ List<ItemContextAction> contextActionsFor(
   bool isContinueWatchingOrNextUp = false,
   List<ItemPlaylistMembership>? playlistMemberships,
   List<ItemCollectionMembership>? collectionMemberships,
+  VoidCallback? onStartSelecting,
 }) {
   final l10n = AppLocalizations.of(context);
   final mutations = GetIt.instance<ItemMutationRepository>();
   final client = GetIt.instance<MediaServerClient>();
   final currentUser = GetIt.instance<UserRepository>().currentUser;
   final isAdminUser = currentUser?.isAdministrator ?? false;
-  final isSameServerItem = currentUser?.serverId == item.serverId;
-  final requiresCollectionPermission =
-      client.features.collectionsNeedPermission && isSameServerItem;
-  final canManageCollections =
-      !requiresCollectionPermission ||
-      currentUser?.canManageCollections == true ||
-      isAdminUser;
   // A server that hides Home cards itself (Silo) does it for this item's
   // server only. Read when a hide is picked, not for every menu.
   // Cards name their server by its address (Home rows, grids, detail pages)
@@ -299,6 +274,14 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
+    if (onStartSelecting != null) {
+      actions.add(ItemContextAction(
+        icon: Icons.checklist,
+        label: l10n.select,
+        onSelect: () async => onStartSelecting(),
+      ));
+    }
+
     ItemContextAction markPlayed(bool played) => ItemContextAction(
       icon: played ? Icons.visibility_outlined : Icons.visibility_off_outlined,
       label: played
@@ -376,7 +359,7 @@ List<ItemContextAction> contextActionsFor(
       },
     ));
 
-    if (canManageCollections) {
+    if (canManageCollectionsOn(item.serverId)) {
       actions.add(ItemContextAction(
         icon: Icons.collections_bookmark,
         label: l10n.contextMenuAddToCollection,
@@ -429,7 +412,7 @@ List<ItemContextAction> contextActionsFor(
     }
 
     // Not for an item from a server without playlists (Silo).
-    if (itemServerSupports(item.serverId, (f) => f.supportsPlaylists)) {
+    if (canAddToPlaylistOn(item.serverId)) {
       actions.add(ItemContextAction(
         icon: Icons.playlist_add,
         label: l10n.addToPlaylist,

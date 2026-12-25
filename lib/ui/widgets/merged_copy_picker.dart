@@ -28,8 +28,9 @@ String mergedServerName(String serverId) =>
     serverId;
 
 /// Which account is signed in, to tell whether it changed while a picker was
-/// open. Null while it is changing, or in tests without a session.
-int? _accountGeneration() => GetIt.instance.isRegistered<SessionRepository>()
+/// open or a run of changes was busy. Null while it is changing, or in tests
+/// without a session.
+int? accountGeneration() => GetIt.instance.isRegistered<SessionRepository>()
     ? GetIt.instance<SessionRepository>().accountSelectionGeneration
     : null;
 
@@ -71,7 +72,7 @@ Future<AggregatedItem?> pickCopy(
 }) async {
   if (_picking) return null;
   _picking = true;
-  final generation = _accountGeneration();
+  final generation = accountGeneration();
   try {
     final details = await Future.wait(copies.map(_detailsOf));
     if (!context.mounted) return null;
@@ -91,7 +92,7 @@ Future<AggregatedItem?> pickCopy(
       ],
       selectedIndex: selected < 0 ? null : selected,
     );
-    if (picked == null || _accountGeneration() != generation) return null;
+    if (picked == null || accountGeneration() != generation) return null;
     return copies[picked];
   } finally {
     _picking = false;
