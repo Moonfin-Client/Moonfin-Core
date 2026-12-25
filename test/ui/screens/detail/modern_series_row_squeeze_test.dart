@@ -71,7 +71,12 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpRow(WidgetTester tester, String type, double width) async {
+  Future<void> pumpRow(
+    WidgetTester tester,
+    String type,
+    double width, {
+    bool labelsUnderCircles = false,
+  }) async {
     final vm = _ViewModel();
     when(() => vm.item).thenReturn(
       AggregatedItem(
@@ -116,6 +121,7 @@ void main() {
                 onSelectedMediaSourceChanged: (_) {},
                 modernStyle: true,
                 rowMaxWidth: width,
+                labelsUnderCircles: labelsUnderCircles,
               ),
             ),
           ),
@@ -154,29 +160,28 @@ void main() {
     expect(find.byIcon(Icons.tv), findsOneWidget);
   });
 
-  test('a 680 column keeps Play and six circles beside More', () {
-    int kept(int count, {int maxVisible = 50}) =>
-        DetailActionButtonsState.twoColumnInlineCount(
-          count,
-          maxVisible: maxVisible,
-          width: 680,
-          spacing: 8,
-        );
-    expect(kept(11), 7);
-    expect(kept(5), 5);
-    expect(kept(11, maxVisible: 4), 3);
+  testWidgets('labels under the circles leave room for more of them', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    await pumpRow(tester, 'Season', 270);
+    expect(find.byIcon(Icons.shuffle_rounded), findsNothing);
+
+    await pumpRow(tester, 'Season', 270, labelsUnderCircles: true);
+    expect(tester.takeException(), isNull);
+    expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsOneWidget);
   });
 
-  test('labels under the circles leave room for more of them', () {
-    int kept(double width) => DetailActionButtonsState.twoColumnInlineCount(
-      11,
-      maxVisible: 50,
-      width: width,
-      spacing: 8,
-      labeledPlayWidth: 140,
-    );
-    expect(kept(320), 3);
-    expect(kept(319), 2);
-    expect(kept(150), 1);
+  test('a 680 column holds Play, six circles and More', () {
+    expect(DetailActionButtonsState.inlineRowCapacity(680, 8), 8);
+  });
+
+  test('a row with labels under it holds what fits beside a labeled Play', () {
+    int capacity(double width) =>
+        DetailActionButtonsState.labeledRowCapacity(width, 8, 140);
+    expect(capacity(680), 10);
+    expect(capacity(320), 4);
+    expect(capacity(319), 3);
   });
 }
