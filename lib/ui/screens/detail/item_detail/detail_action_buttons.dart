@@ -1193,7 +1193,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
   /// Whether a Series or Season row puts its everyday buttons inline and the
   /// management ones behind More, along with any everyday ones the line has no
-  /// room for (see [twoColumnInlineCount]). The Modern mobile layout, the
+  /// room for. The Modern mobile layout, the
   /// menu-overflow (Spotlight) mode, a button count the user picked and an
   /// order the user arranged all use the count split instead, the same as
   /// every other type. The management split ignores the order, so a button
@@ -1253,25 +1253,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }
 
   @visibleForTesting
-  static int twoColumnInlineCount(
-    int count, {
-    required int maxVisible,
-    required double? width,
-    required double spacing,
+  static int labeledRowCapacity(
+    double width,
+    double spacing,
+    double playWidth, {
     double scale = 1.0,
-    double? labeledPlayWidth,
-  }) {
-    var fit = maxVisible;
-    if (width != null) {
-      final capacity = labeledPlayWidth == null
-          ? inlineRowCapacity(width, spacing, scale: scale)
-          : 1 +
-                ((width - labeledPlayWidth) / (52.0 * scale + spacing) + 1e-6)
-                    .floor();
-      fit = math.min(maxVisible, capacity);
-    }
-    return math.min(count, math.max(1, fit - 1));
-  }
+  }) => 1 + ((width - playWidth) / (52.0 * scale + spacing) + 1e-6).floor();
 
   /// The count that fits the host's column on a desktop or TV: the [stacked]
   /// line under a full-width Play plus Play's own slot when there's one, or
@@ -2676,17 +2663,19 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           prim.add(btn);
         }
       }
-      final inlineCount = widget.modernStyle
-          ? twoColumnInlineCount(
-              prim.length,
-              maxVisible: maxVisible,
-              width: rowBudget,
-              spacing: buttonSpacing,
-              scale: _modernButtonScale(context),
-              labeledPlayWidth: widget.labelsUnderCircles
-                  ? _modernPlayFocusedWidth(playLabel)
-                  : null,
+      final buttonScale = _modernButtonScale(context);
+      final inlineFit = rowBudget == null
+          ? rowFit
+          : widget.labelsUnderCircles
+          ? labeledRowCapacity(
+              rowBudget,
+              buttonSpacing,
+              _modernPlayFocusedWidth(playLabel),
+              scale: buttonScale,
             )
+          : inlineRowCapacity(rowBudget, buttonSpacing, scale: buttonScale);
+      final inlineCount = widget.modernStyle
+          ? _calculateMaxVisibleButtons(context, inlineFit) - 1
           : prim.length;
       primaryButtons = prim.take(inlineCount).toList();
       extraButtons = [...prim.skip(inlineCount), ...ext];
