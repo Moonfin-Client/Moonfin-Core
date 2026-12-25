@@ -1577,7 +1577,7 @@
     "@unableToLoadTrailerStream": {
         "description": "Error when trailer stream cannot be loaded"
     },
-    "trailerTimedOut": "Pakrovimo metu baigėsi priekabos laikas.",
+    "trailerTimedOut": "Baigėsi anonso įkėlimo laukimo laikas.",
     "@trailerTimedOut": {
         "description": "Error when trailer loading times out"
     },
@@ -7025,11 +7025,11 @@
     "collectionsRowSorting": "Kolekcijų eilutės rikiavimas",
     "collectionsRowSortingDescription": "Rikiuoti kolekcijų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayGenresRows": "Rodyti žanrų eilutes",
-    "displayGenresRowsSubtitle": "Rodyti žanrų eilutes pagrindinio ekrano skiltyse.",
+    "displayGenresRowsSubtitle": "Rodyti „Žanrai“ eilutes pagrindinio ekrano skiltyse.",
     "genresRowSorting": "Žanrų eilutės rikiavimas",
     "genresRowSortingDescription": "Rikiuoti žanrų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "genresRowItems": "Žanrai Eilutės elementai",
-    "genresRowItemsDescription": "Rodyti filmus, serialus arba abu žanrų eilutėse.",
+    "genresRowItemsDescription": "Rodyti „Filmai“, „Serialai“, arba abu „Žanrai“ eilutėse.",
     "appearance": "Išvaizda",
     "cardSize": "Kortelės dydis",
     "externalPlayerApp": "Išorinio leistuvo programėlė",
@@ -8562,7 +8562,7 @@
     "homeRowTogglesSubtitle": "Įjunkite arba išjunkite bibliotekomis pagrįstas pradžios ekrano eilučių kategorijas",
     "homeRowTogglesDescription": "Įjunkite toliau esančius jungiklius, kad eilutės būtų rodomos pradžios ekrano skiltyse.",
     "displayPlaylistsRows": "Rodyti grojaraščių eilutes",
-    "displayPlaylistsRowsSubtitle": "Rodyti grojaraščių eilutes pagrindinio ekrano skiltyse.",
+    "displayPlaylistsRowsSubtitle": "Rodyti „Grojaraščiai“ eilutes pagrindinio ekrano skiltyse.",
     "playlistsRowSorting": "Grojaraščio eilutės rikiavimas",
     "playlistsRowSortingDescription": "Rikiuoti grojaraščių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayAudioRows": "Rodyti garso eilutes",
@@ -14528,5 +14528,69 @@
     "appIconAndroidCloses": "Moonfin užsidarys, kad pakeistų savo piktogramą. Vėl atidarykite programėlę naudodami naująją piktogramą.",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
+    },
+    "loadingAnimation": "Įkėlimo animacija",
+    "@loadingAnimation": {
+        "description": "Setting title for custom loading animation"
+    },
+    "loadingAnimationImage": "Vaizdas",
+    "@loadingAnimationImage": {
+        "description": "Title for loading animation image selection"
+    },
+    "loadingAnimationImageMoonPhases": "Mėnulio fazės",
+    "@loadingAnimationImageMoonPhases": {
+        "description": "Loading animation image option: Moon Phases"
+    },
+    "loadingAnimationImageMoonfinPhases": "Moonfin fazės",
+    "@loadingAnimationImageMoonfinPhases": {
+        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+    },
+    "loadingAnimationImageNeonfinPhases": "Neonfin fazės",
+    "@loadingAnimationImageNeonfinPhases": {
+        "description": "Loading animation image option: Neonfin Phases in neon colors"
+    },
+    "loadingAnimationImageSpinner": "Sukutis",
+    "@loadingAnimationImageSpinner": {
+        "description": "Loading animation image option: Spinner"
+    },
+    "loadingAnimationConfiguration": "Įkėlimo animacijos konfigūracija",
+    "@loadingAnimationConfiguration": {
+        "description": "Subtitle header for loading animation settings"
+    },
+    "loadingAnimationPositionTopLeft": "Viršuje kairėje",
+    "@loadingAnimationPositionTopLeft": {
+        "description": "Loading animation position: Top-Left"
+    },
+    "loadingAnimationPositionTopCenter": "Viršuje centre",
+    "@loadingAnimationPositionTopCenter": {
+        "description": "Loading animation position: Top-Center"
+    },
+    "loadingAnimationPositionTopRight": "Viršuje dešinėje",
+    "@loadingAnimationPositionTopRight": {
+        "description": "Loading animation position: Top-Right"
+    },
+    "loadingAnimationPositionMiddleLeft": "Per vidurį kairėje",
+    "@loadingAnimationPositionMiddleLeft": {
+        "description": "Loading animation position: Middle-Left"
+    },
+    "loadingAnimationPositionMiddle": "Per vidurį",
+    "@loadingAnimationPositionMiddle": {
+        "description": "Loading animation position: Middle"
+    },
+    "loadingAnimationPositionMiddleRight": "Per vidurį dešinėje",
+    "@loadingAnimationPositionMiddleRight": {
+        "description": "Loading animation position: Middle-Right"
+    },
+    "showLoadingAnimationText": "Rodyti tekstą",
+    "@showLoadingAnimationText": {
+        "description": "Setting toggle for showing loading animation text"
+    },
+    "loadingAnimationPreview": "Peržiūra",
+    "@loadingAnimationPreview": {
+        "description": "Label for loading animation preview window"
+    },
+    "themePreview": "Peržiūra",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
     }
 }
