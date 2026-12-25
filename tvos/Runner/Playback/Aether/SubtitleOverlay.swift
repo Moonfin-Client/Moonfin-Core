@@ -23,16 +23,42 @@ private typealias PlatformEdgeInsets = NSEdgeInsets
 import CoreText
 import QuartzCore
 
+/// The label the outline copy is drawn in. Core Text strokes glyphs with the
+/// context's line join, which is a miter by default, and at the wider stroke
+/// settings the sharp corners of letters like M grow spikes. A round join
+/// keeps the outline the same width all the way round.
+#if canImport(UIKit)
+private final class OutlineLabel: UILabel {
+    override func drawText(in rect: CGRect) {
+        let context = UIGraphicsGetCurrentContext()
+        context?.saveGState()
+        context?.setLineJoin(.round)
+        super.drawText(in: rect)
+        context?.restoreGState()
+    }
+}
+#else
+private final class OutlineLabel: NSTextField {
+    override func draw(_ dirtyRect: NSRect) {
+        let context = NSGraphicsContext.current?.cgContext
+        context?.saveGState()
+        context?.setLineJoin(.round)
+        super.draw(dirtyRect)
+        context?.restoreGState()
+    }
+}
+#endif
+
 final class SubtitleOverlay: PlatformView {
 
     #if canImport(UIKit)
-    private let outlineLabel = UILabel()
+    private let outlineLabel = OutlineLabel()
     private let textLabel = UILabel()
     private let referenceTextLabel = UILabel()
     private let bitmapView = UIImageView()
     private let assImageView = UIImageView()
     #else
-    private let outlineLabel = NSTextField(labelWithString: "")
+    private let outlineLabel = OutlineLabel(labelWithString: "")
     private let textLabel = NSTextField(labelWithString: "")
     private let referenceTextLabel = NSTextField(labelWithString: "")
     private let bitmapView = NSImageView()
