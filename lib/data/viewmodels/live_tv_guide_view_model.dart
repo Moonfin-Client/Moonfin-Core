@@ -403,6 +403,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _notifyListeners();
     if (restoreFavorites) {
       unawaited(_restoreFavoriteListings());
+    } else if (_loadingCategory) {
+      unawaited(_reloadPrograms());
     } else {
       unawaited(loadMorePrograms());
     }
@@ -1126,6 +1128,12 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       // The category was left before its first rows finished loading.
       _categoryLoadedFor = null;
     }
+    if (filterChanged &&
+        _state == GuideState.error &&
+        _lineupSession == userDataSync.session) {
+      // The channels loaded, only their listings failed.
+      _state = GuideState.ready;
+    }
     _selectedGroup = group;
     _filter = value;
     _clearSelectionError();
@@ -1265,6 +1273,11 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     }
   }
 
+  bool get _loadingCategory =>
+      _state == GuideState.loading &&
+      _lineupSession == userDataSync.session &&
+      _categoryLoadedFor == _filter;
+
   void _resetCategory() {
     _categoryPrograms.clear();
     _categoryReadsByChannel.clear();
@@ -1308,12 +1321,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _atLivePosition = livePosition;
     // The full load will use this window after receiving the new lineup.
     if (_state == GuideState.loading && _lineupSession == null) return;
-    final waitingForFirstCategoryPage =
-        _state == GuideState.loading &&
-        _lineupSession == userDataSync.session &&
-        _categoryLoadedFor == _filter &&
-        _categoryPrograms.isEmpty;
-    if (waitingForFirstCategoryPage) {
+    if (_loadingCategory) {
       await _reloadPrograms();
       return;
     }

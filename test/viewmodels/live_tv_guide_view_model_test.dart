@@ -2167,6 +2167,75 @@ void main() {
     expect(vm.programsForChannel('c1').single.startDate.toUtc(), nextWindow);
   });
 
+  for (final opening in [true, false]) {
+    for (final fails in [false, true]) {
+      test('changing the sort during the first Sports page still finishes loading '
+          '(opening: $opening, old page fails: $fails)', () async {
+        // Number order is the reverse of name order.
+        _stubChannels(liveTv, [for (var i = 0; i < 3; i++) _channel('c$i', number: '${3 - i}')]);
+        final oldPage = Completer<Map<String, dynamic>>();
+        var pages = 0;
+        stubListings((_, _) => ++pages == 1 ? oldPage.future : _listings(['c0', 'c1'], sports: true),
+            category: GuideFilter.sports);
+        final vm = makeGuide(filter: opening ? sportsFilter : all, sortBy: ChannelSortBy.number);
+        final load = vm.load();
+        await pumpEventQueue();
+        if (!opening) await selectFilter(vm, GuideFilter.sports);
+        expectGuide(vm, sportsFilter, state: GuideState.loading);
+
+        vm.setSortBy(ChannelSortBy.name);
+        await pumpEventQueue();
+        expectGuide(vm, sportsFilter, ids: ['c0', 'c1']);
+
+        fails ? oldPage.completeError(TimeoutException('old order')) : oldPage.complete(_listings(['c2'], sports: true));
+        await load;
+        await pumpEventQueue();
+        expectGuide(vm, sportsFilter, ids: ['c0', 'c1']);
+      });
+    }
+  }
+
+  for (final target in [GuideFilter.all, GuideFilter.favorites]) {
+    for (final opening in [true, false]) {
+      test('$target shows its listings after Sports failed (opening: $opening)', () async {
+        _stubChannels(liveTv, _numberedChannels(2, favorites: {1}));
+        stubListings((ids, _) => _listings(ids));
+        stubListings((_, _) => throw TimeoutException('Sports page'), category: GuideFilter.sports);
+        final vm = await loadGuide(filter: opening ? sportsFilter : all);
+        if (!opening) await selectFilter(vm, GuideFilter.sports);
+        expectGuide(vm, sportsFilter, state: GuideState.error);
+
+        await selectFilter(vm, target);
+        // The screen asks for listings as it draws the rows.
+        await vm.loadMorePrograms();
+        expectGuide(vm, (target, null), ids: [if (target == GuideFilter.all) 'c0', 'c1']);
+        expect(vm.programsForChannel('c1').single.id, 'p-c1');
+      });
+    }
+
+    for (final reloading in [false, true]) {
+      test('$target still shows a channel list failure (reloading: $reloading)', () async {
+        _stubChannels(liveTv, _numberedChannels(2, favorites: {1}));
+        stubListings((ids, _) => _listings(ids, sports: true));
+        final vm = makeGuide(filter: sportsFilter);
+        if (reloading) await vm.load();
+        when(() => liveTv.getChannels(
+          sortBy: any(named: 'sortBy'),
+          sortOrder: any(named: 'sortOrder'),
+          fields: any(named: 'fields'),
+          enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+          userId: any(named: 'userId'),
+          addCurrentProgram: any(named: 'addCurrentProgram'),
+        )).thenThrow(TimeoutException('channel list'));
+        await vm.load();
+        expectGuide(vm, sportsFilter, state: GuideState.error);
+
+        await selectFilter(vm, target);
+        expectGuide(vm, (target, null), state: GuideState.error);
+      });
+    }
+  }
+
   test(
     'moving the window replaces loaded rows without a loading state',
     () async {
