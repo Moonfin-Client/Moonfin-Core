@@ -10260,7 +10260,7 @@
     "@setupMediaBarMakdHint": {
         "description": "What the MakD media bar style looks like"
     },
-    "setupMediaBarAyaHint": "Pirmiausia iliustracija įrėmintame skydelyje, o tiesiai po ja jūsų eilutės.",
+    "setupMediaBarAyaHint": "Iliustracija įrėmintame skydelyje, o tiesiai po ja – jūsų medijos eilutės.",
     "@setupMediaBarAyaHint": {
         "description": "What the Aya media bar style looks like"
     },
