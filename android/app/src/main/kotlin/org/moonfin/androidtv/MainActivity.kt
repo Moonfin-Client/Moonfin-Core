@@ -333,6 +333,11 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         gameInputManager?.registerInputDeviceListener(gameInputDeviceListener, null)
     }
 
+    // Left on, the engine hands the router the raw moonfin:// URI right after
+    // DeepLinkService opens its route. The manifest switch for this is read
+    // from the launcher alias the app was opened with, so it's set here.
+    override fun shouldHandleDeeplinking() = false
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
