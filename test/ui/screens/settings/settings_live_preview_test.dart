@@ -702,7 +702,8 @@ void main() {
       SettingsPreviewController controller, {
       required double width,
       required double scale,
-      VoidCallback? onExitLeft,
+      VoidCallback? onExitStart,
+      TextDirection direction = TextDirection.ltr,
     }) async {
       final node = FocusNode();
       addTearDown(node.dispose);
@@ -721,10 +722,13 @@ void main() {
                   // The preview rebuilds the strip as the scene changes.
                   child: ListenableBuilder(
                     listenable: controller,
-                    builder: (context, _) => SettingsPreviewScenes(
-                      controller: controller,
-                      focusNode: node,
-                      onExitLeft: onExitLeft,
+                    builder: (context, _) => Directionality(
+                      textDirection: direction,
+                      child: SettingsPreviewScenes(
+                        controller: controller,
+                        focusNode: node,
+                        onExitStart: onExitStart,
+                      ),
                     ),
                   ),
                 ),
@@ -796,7 +800,7 @@ void main() {
         controller,
         width: 622,
         scale: 1,
-        onExitLeft: () => left++,
+        onExitStart: () => left++,
       );
       node.requestFocus();
       await tester.pump();
@@ -816,6 +820,34 @@ void main() {
         const SettingsPreviewEntry(title: 'Card Size', prefKey: 'poster_size'),
       );
       expect(controller.scene, SettingsPreviewScene.home);
+      debugDefaultTargetPlatformOverride = null;
+      controller.dispose();
+    });
+
+    testWidgets('right to left, Right off the first scene leaves', (
+      tester,
+    ) async {
+      final controller = SettingsPreviewController();
+      var exits = 0;
+      final node = await pumpScenes(
+        tester,
+        controller,
+        width: 622,
+        scale: 1,
+        onExitStart: () => exits++,
+        direction: TextDirection.rtl,
+      );
+      node.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(controller.scene, SettingsPreviewScene.details);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(controller.scene, SettingsPreviewScene.home);
+      expect(exits, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(exits, 1);
       debugDefaultTargetPlatformOverride = null;
       controller.dispose();
     });
