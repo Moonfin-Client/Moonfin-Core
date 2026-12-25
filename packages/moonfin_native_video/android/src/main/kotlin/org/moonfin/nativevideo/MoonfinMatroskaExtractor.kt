@@ -31,6 +31,11 @@ import java.util.regex.Pattern
  * even though media3's own PGS parser inflates zlib samples on its own, so
  * those tracks are waved through and the parser downstream does the rest.
  *
+ * It retags V_MS/VFW/FOURCC tracks with an MPEG-4 Part 2 FourCC (DivX, Xvid
+ * and the like) as video/mp4v-es, with the VOL header from their CodecPrivate.
+ * The stock extractor tags them video/divx or video/x-unknown, which no
+ * decoder takes.
+ *
  * It also carries the ASS attachment and dialogue handling from ass-media's
  * AssMatroskaExtractor. That class is final and this subclass needs the same
  * seat, so its behavior lives here instead, kept line for line where possible
@@ -141,9 +146,27 @@ class MoonfinMatroskaExtractor(
                 assHandler.setVideoSize(track.width, track.height)
                 super.endMasterElement(id)
             }
+            ID_TRACK_ENTRY -> {
+                val track = getCurrentTrack(id)
+                super.endMasterElement(id)
+                retagMpeg4FourCcTrack(track)
+            }
             ID_ATTACHED_FILE -> clearAttachment()
             else -> super.endMasterElement(id)
         }
+    }
+
+    /**
+     * The stock extractor tags only the DIVX FourCC as MPEG-4 Part 2, and as
+     * video/divx, which no Android decoder declares; XVID, DX50 and the other
+     * tags become video/x-unknown. Either way the track had no renderer. The
+     * track's format is only output after the track list, so it can still be
+     * retagged here, the way media3's AVI extractor tags the same FourCCs.
+     */
+    private fun retagMpeg4FourCcTrack(track: Track) {
+        if (track.codecId != CODEC_ID_FOURCC) return
+        val format = track.format ?: return
+        track.format = mpeg4FourCcFormat(format, track.codecPrivate) ?: return
     }
 
     override fun stringElement(id: Int, value: String) {
@@ -186,6 +209,8 @@ class MoonfinMatroskaExtractor(
 
         const val ID_EBML = 0x1A45DFA3
         const val ID_VIDEO = 0xE0
+        const val ID_TRACK_ENTRY = 0xAE
+        const val CODEC_ID_FOURCC = "V_MS/VFW/FOURCC"
         const val ID_ATTACHMENTS = 0x1941A469
         const val ID_ATTACHED_FILE = 0x61A7
         const val ID_FILE_NAME = 0x466E
@@ -214,6 +239,59 @@ class MoonfinMatroskaExtractor(
                 isAccessible = true
             }
     }
+}
+
+private const val BITMAP_INFO_HEADER_SIZE = 40
+private const val BITMAP_INFO_COMPRESSION_END = 20
+
+/**
+ * MPEG-4 Part 2 FourCCs, compared upper-cased: media3's AVI extractor list
+ * plus the other tags FFmpeg reads as MPEG-4. 3VID and DIV1 are left out:
+ * VLC reads them as Microsoft MPEG-4 v3 and v1, which an MPEG-4 Part 2
+ * decoder can't play, so those tracks stay with the server.
+ */
+internal val MPEG4_PART2_FOURCCS = setOf(
+    "DIVX", "DX50", "FMP4", "XVID",
+    "XVIX", "MP4V", "MP4S", "M4S2", "3IV2", "UMP4",
+)
+
+/**
+ * [format] retagged video/mp4v-es when a V_MS/VFW/FOURCC [codecPrivate] names
+ * an MPEG-4 Part 2 FourCC, or null for any other track. A VOL header in the
+ * bytes after the 40-byte BITMAPINFOHEADER becomes the initialization data,
+ * since a file that keeps it only there won't decode without it. The bytes
+ * are taken from the first start code past byte 40, as biSize can include
+ * them or cover a longer header.
+ */
+internal fun mpeg4FourCcFormat(format: Format, codecPrivate: ByteArray?): Format? {
+    if (codecPrivate == null || codecPrivate.size < BITMAP_INFO_COMPRESSION_END) return null
+    val fourCc = String(codecPrivate, BITMAP_INFO_COMPRESSION_END - 4, 4, Charsets.US_ASCII)
+    if (fourCc.uppercase() !in MPEG4_PART2_FOURCCS) return null
+    val builder = format.buildUpon().setSampleMimeType(MimeTypes.VIDEO_MP4V)
+    mpeg4VolHeader(codecPrivate)?.let { builder.setInitializationData(listOf(it)) }
+    return builder.build()
+}
+
+/**
+ * The extra data from its first start code on, when it holds a VOL header
+ * (start code 20-2F). Without a VOL it would only get in the way of one the
+ * stream carries itself.
+ */
+private fun mpeg4VolHeader(codecPrivate: ByteArray): ByteArray? {
+    var first = -1
+    var hasVol = false
+    for (i in BITMAP_INFO_HEADER_SIZE..codecPrivate.size - 4) {
+        if (codecPrivate[i] != 0.toByte() || codecPrivate[i + 1] != 0.toByte() || codecPrivate[i + 2] != 1.toByte()) {
+            continue
+        }
+        if (first < 0) first = i
+        val code = codecPrivate[i + 3].toInt() and 0xFF
+        if (code in 0x20..0x2F) {
+            hasVol = true
+            break
+        }
+    }
+    return if (hasVol) codecPrivate.copyOfRange(first, codecPrivate.size) else null
 }
 
 /** Swaps media3's Matroska extractor for [MoonfinMatroskaExtractor]. */

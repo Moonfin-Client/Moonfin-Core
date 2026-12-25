@@ -567,7 +567,9 @@ Future<void> _detectAndSetCodecCapabilities() async {
     );
     // A result saved before a key was added would hide that capability
     // until the next firmware update.
-    if (cached != null && cached.containsKey('supportsAv1Hardware')) {
+    if (cached != null &&
+        cached.containsKey('supportsAv1Hardware') &&
+        cached.containsKey('mpeg4AspDropsBFrames')) {
       PlatformDetection.setMediaCodecCapabilities(cached);
       return;
     }

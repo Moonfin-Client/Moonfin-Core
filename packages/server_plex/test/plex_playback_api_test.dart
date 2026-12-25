@@ -216,6 +216,37 @@ void main() {
     ]);
   });
 
+  test('an MPEG-4 ASP exclusion becomes a Plex simple profile match', () {
+    final profile = plexClientProfile({
+      'CodecProfiles': [
+        {
+          'Type': 'Video',
+          'Codec': 'mpeg4',
+          'Conditions': [
+            {
+              'Condition': 'NotEquals',
+              'Property': 'VideoProfile',
+              'Value': 'none',
+            },
+            {
+              'Condition': 'NotEquals',
+              'Property': 'VideoProfile',
+              'Value': 'Advanced Simple Profile',
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(
+      profile.split('+').where((part) => part.contains('add-limitation')),
+      [
+        'add-limitation(scope=videoCodec&scopeName=mpeg4&type=match'
+            '&name=video.profile&list=simple)',
+      ],
+    );
+  });
+
   test(
     'a direct play hands back the file part and keeps subtitles off',
     () async {
