@@ -508,9 +508,9 @@ void main() {
     stubListings((ids, start) async {
       _fixtureWindowStart = start;
       if (_fixtureWindowStart != initialWindow) await nextWindow.future;
-      return _schedule(ids, flag: 'IsSports');
-    }, filter: sports);
-    await pumpGuide(tester, now: () => now, size: phone, initialFilter: sports);
+      return _schedule(ids);
+    });
+    await pumpGuide(tester, now: () => now, size: phone);
     await searchFor(tester, 'Channel');
     expect(find.widgetWithText(EpgNowNextCard, 'Channel 1'), findsOneWidget);
     await focus(tester, 'GuideChannel:1');
@@ -519,7 +519,6 @@ void main() {
     await tester.pump(const Duration(seconds: 12));
     await _pumpFrames(tester);
     expect(_fixtureWindowStart, guideLeftEdge(now));
-    expect(find.byType(EpgNowNextCard), findsNothing);
     await releasePage(tester, nextWindow, focus: 'GuideChannel:1');
   });
 
@@ -999,6 +998,35 @@ void main() {
     });
   }
 
+  for (final groups in [false, true]) {
+    testTvGuide('typing a Search from Movies shows All Channels and keeps focus (groups: $groups)', (tester) async {
+      await setDisplay(LiveTvCategoryDisplay.both);
+      if (groups) stubLocalGroup();
+      stubListings((ids, _) => _schedule(ids.take(3), flag: 'IsMovie'), filter: movies);
+      await pumpGuide(tester, initialFilter: movies);
+      String selected() {
+        if (groups) {
+          final browse = find.byWidgetPredicate(
+            (widget) => widget is FilledButton && widget.focusNode?.debugLabel == 'GuideBrowse',
+          );
+          return tester.widget<Text>(find.descendant(of: browse, matching: find.byType(Text))).data!;
+        }
+        final rail = tester.widget<EpgFilterRail>(find.byType(EpgFilterRail));
+        return rail.labels[rail.selectedIndex];
+      }
+      expect(selected(), 'Movies');
+      expect(channelCells, findsNWidgets(3));
+
+      await focus(tester, 'GuideSearch');
+      final search = await searchFor(tester, 'Channel 40');
+
+      expect(selected(), groups ? 'All channels' : 'All');
+      expect(find.widgetWithText(EpgChannelCell, 'Channel 40'), findsOneWidget);
+      expect(_focusedLabel(), 'GuideSearch');
+      expect(search.controller.text, 'Channel 40');
+    });
+  }
+
   Future<GoRouter> pumpRoutedGuide(
     WidgetTester tester, {
     GuideFilterChoice filter = (GuideFilter.all, null),
@@ -1068,50 +1096,47 @@ void main() {
         'ch1': {'Local'},
         'ch2': {'Other'},
       });
-      stubListings((ids, _) => _schedule(ids.where(['ch0', 'ch1'].contains), flag: 'IsMovie'), filter: movies);
       final router = await pumpRoutedGuide(tester);
       final search = searchField(tester);
-      for (final (label, filter) in [('Local', local), ('Movies', movies)]) {
-        await openPicker(tester);
-        final option = tester.widget<ListTile>(pickerOption(label));
-        option.focusNode!.requestFocus();
-        await tester.pump();
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
-        await _pumpFrames(tester);
-        expect(picker, findsNothing);
-        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
-        await _pumpFrames(tester);
-        expect(find.text('Player'), findsNothing);
+      await openPicker(tester);
+      final option = tester.widget<ListTile>(pickerOption('Local'));
+      option.focusNode!.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
+      await _pumpFrames(tester);
+      expect(picker, findsNothing);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
+      await _pumpFrames(tester);
+      expect(find.text('Player'), findsNothing);
 
-        for (final (query, confirmed) in [
-          ('Channel 1', null),
-          ('Channel 1', 'ch1'),
-          ('Channel 1', 'ch0'),
-          ('', 'ch1'),
-        ]) {
-          await searchFor(tester, query);
-          final tapFromSearch = query.isNotEmpty && label == 'Movies' && confirmed == 'ch1';
-          if (tapFromSearch) {
-            search.focusNode.requestFocus();
-            await tester.pump();
-            await tapStation(tester, 'ch1');
-          } else {
-            await playRow(tester, query.isEmpty ? 1 : 0);
-          }
-          expectSelection(playerSelection(tester), 'ch1', filter);
+      for (final (query, confirmed) in [
+        ('Channel 1', null),
+        ('Channel 1', 'ch1'),
+        ('Channel 1', 'ch0'),
+        ('', 'ch1'),
+      ]) {
+        await searchFor(tester, query);
+        final tapFromSearch = query.isNotEmpty && confirmed == 'ch1';
+        if (tapFromSearch) {
+          search.focusNode.requestFocus();
+          await tester.pump();
+          await tapStation(tester, 'ch1');
+        } else {
+          await playRow(tester, query.isEmpty ? 1 : 0);
+        }
+        expectSelection(playerSelection(tester), 'ch1', local);
 
-          // A failed surf can leave the attempted station in preferences.
-          await prefs.set(UserPreferences.liveTvLastChannelId, 'ch0');
-          await returnToGuide(tester, router, confirmed);
-          expect(search.controller.text, confirmed == null ? 'Channel 1' : '');
-          final names = tester.widgetList<EpgChannelCell>(channelCells).map((c) => c.name);
-          expect(names, [if (confirmed != null) 'Channel 0', 'Channel 1']);
-          if (tapFromSearch) {
-            expect(search.focusNode.hasFocus, isTrue);
-          } else {
-            expect(_focusedLabel(), confirmed == 'ch1' ? 'GuideChannel:1' : 'GuideChannel:0');
-          }
+        // A failed surf can leave the attempted station in preferences.
+        await prefs.set(UserPreferences.liveTvLastChannelId, 'ch0');
+        await returnToGuide(tester, router, confirmed);
+        expect(search.controller.text, confirmed == null ? 'Channel 1' : '');
+        final names = tester.widgetList<EpgChannelCell>(channelCells).map((c) => c.name);
+        expect(names, [if (confirmed != null) 'Channel 0', 'Channel 1']);
+        if (tapFromSearch) {
+          expect(search.focusNode.hasFocus, isTrue);
+        } else {
+          expect(_focusedLabel(), confirmed == 'ch1' ? 'GuideChannel:1' : 'GuideChannel:0');
         }
       }
     },
@@ -1166,27 +1191,6 @@ void main() {
     final watch = find.descendant(of: _alertDialog, matching: find.textContaining(RegExp(r'^Watch')));
     await tapAndPump(tester, watch);
   }
-
-  testTvGuide('Watch tunes the station after searched Sports rolls forward', (tester) async {
-    channelCount = 2;
-    var now = guideTime(29, 50);
-    final sportsWindows = <DateTime>[];
-    stubListings((ids, start) {
-      sportsWindows.add(start);
-      return _schedule(start == _fixtureWindowStart ? ids : ids.where((id) => id == 'ch1'), flag: 'IsSports');
-    }, filter: sports);
-    await pumpRoutedGuide(tester, now: () => now, filter: sports);
-    await searchFor(tester, 'Channel 0');
-    await press(tester, LogicalKeyboardKey.enter, from: 'GuideProgramRow0:1');
-    expect(_alertDialog, findsOneWidget);
-
-    now = now.add(const Duration(seconds: 12));
-    await tester.pump(const Duration(seconds: 12));
-    await _pumpFrames(tester);
-    expect(sportsWindows, contains(guideLeftEdge(now)));
-    await watchHiddenStation(tester);
-    expectSelection(playerSelection(tester), 'ch0', sports);
-  });
 
   testTvGuide('Watch reports a station removed from a named group', (tester) async {
     channelCount = 2;
@@ -1279,11 +1283,9 @@ void main() {
       (tester) async {
         channelCount = 2;
         final now = guideTime(15);
-        final initialPage = Completer<Map<String, dynamic>>();
-        final resumedPage = Completer<void>();
+        final moviesPage = Completer<void>();
         final datePage = Completer<void>();
         final nextDay = now.add(const Duration(days: 1));
-        var browsing = 0;
         stubListings((ids, start) async {
           if (DateUtils.isSameDay(start, nextDay)) {
             await datePage.future;
@@ -1296,21 +1298,15 @@ void main() {
               },
             ]};
           }
-          if (ids.contains('ch0')) {
-            if (++browsing == 1) return initialPage.future;
-            await resumedPage.future;
-          }
+          await moviesPage.future;
           return _schedule(ids, flag: 'IsMovie');
         }, filter: movies);
-        final router = await pumpRoutedGuide(tester, now: () => now, filter: movies);
+        final router = await pumpRoutedGuide(tester, now: () => now);
         final search = await searchFor(tester, 'Channel 1');
-        initialPage.completeError(TimeoutException('category page'));
-        await _pumpFrames(tester);
         await playRow(tester, 0);
 
-        await returnToGuide(tester, router, 'ch1');
+        await returnToGuide(tester, router, 'ch1', filter: movies);
         expect(search.controller.text, isEmpty);
-        expect(browsing, 2);
         expect(channelCells, findsNothing);
         var expectedFocus = 'GuideChannel:1';
         if (navigationKey != null) {
@@ -1334,7 +1330,7 @@ void main() {
           expectedFocus = 'GuideWindowBar:$timeButton';
           await press(tester, LogicalKeyboardKey.select, from: expectedFocus);
         }
-        await releasePage(tester, resumedPage, focus: expectedFocus);
+        await releasePage(tester, moviesPage, focus: expectedFocus);
         if (changeDate) expect(find.text('Tomorrow on ch0'), findsOneWidget);
       },
     );
@@ -1520,9 +1516,9 @@ void main() {
         waiting = true;
         await gate.future;
       }
-      return _schedule(ids, flag: 'IsSports');
-    }, filter: sports);
-    await pumpRoutedGuide(tester, now: () => now, filter: sports);
+      return _schedule(ids);
+    });
+    await pumpRoutedGuide(tester, now: () => now);
     await searchFor(tester, 'Channel');
     await focus(tester, 'GuideProgramRow0:0');
 
@@ -1576,8 +1572,8 @@ void main() {
     await releaseFirstReturn(focus: 'GuideChannel:1');
   });
 
-  Future<void> focusSearchedSports(WidgetTester tester, DateTime Function() now) async {
-    await pumpGuide(tester, now: now, initialFilter: sports);
+  Future<void> focusSearchedProgram(WidgetTester tester, DateTime Function() now) async {
+    await pumpGuide(tester, now: now);
     await searchFor(tester, 'Channel 0');
     await focus(tester, 'GuideProgramRow0:0');
   }
@@ -1585,8 +1581,8 @@ void main() {
   testTvGuide('a searched time-header shift updates the anchor without moving focus', (tester) async {
     final now = guideTime(5);
     channelCount = 1;
-    stubListings((_, _) => _schedule(['ch0'], flag: 'IsSports'), filter: sports);
-    await focusSearchedSports(tester, () => now);
+    stubListings((_, _) => _schedule(['ch0']));
+    await focusSearchedProgram(tester, () => now);
     await focus(tester, 'GuideWindowBar:2');
     tester.widget<HorizontalScrollSection>(find.byType(HorizontalScrollSection)).onScrollPastEnd!();
     await _pumpFrames(tester);
@@ -1595,70 +1591,6 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowRight, from: 'GuideChannel:0');
     expect(_focusedCell()!.index, greaterThan(0));
   });
-
-  for (final (removeFirst, moveToSearch, failWindow) in [
-    (false, false, false),
-    (true, false, false),
-    (false, true, false),
-    (false, false, true),
-  ]) {
-    testTvGuide('category search keeps focus when a page changes rows '
-        '(remove: $removeFirst, move to Search: $moveToSearch, failure: $failWindow)', (tester) async {
-      final now = guideTime(15);
-      channelCount = 251;
-      final nextPage = Completer<void>();
-      var waitingForPage = false;
-      var failListings = failWindow;
-      stubListings((ids, start) async {
-        final shifted = start.isAfter(_fixtureWindowStart);
-        if (shifted && ids.contains('ch250')) {
-          waitingForPage = true;
-          await nextPage.future;
-          if (failListings) throw TimeoutException('category listings');
-        }
-        final visible = ids.where((id) => id == 'ch250' || (id == 'ch0' && shifted != removeFirst));
-        return _schedule(visible, flag: 'IsMovie');
-      }, filter: movies);
-      await pumpGuide(tester, now: () => now, initialFilter: movies);
-      final search = await searchFor(tester, 'Channel');
-      final oldRow = removeFirst ? 1 : 0;
-      final lastCell = tester.widgetList<Focus>(find.byType(Focus))
-          .map((widget) => widget.focusNode).nonNulls
-          .lastWhere((node) => node.debugLabel?.startsWith('GuideProgramRow$oldRow:') ?? false);
-      lastCell.requestFocus();
-      await _pumpFrames(tester);
-      expect(lastCell.hasPrimaryFocus, isTrue);
-      await press(tester, LogicalKeyboardKey.arrowRight);
-      expect(waitingForPage, isTrue);
-
-      if (moveToSearch) {
-        search.focusNode.requestFocus();
-        await tester.pump();
-        expect(search.focusNode.hasPrimaryFocus, isTrue);
-      }
-      await releasePage(tester, nextPage);
-
-      if (failWindow) {
-        expect(_focusedLabel(), 'GuideErrorRetry');
-        failListings = false;
-        await press(tester, LogicalKeyboardKey.select);
-      }
-      expect(find.widgetWithText(EpgChannelCell, 'Channel 250'), findsWidgets);
-      if (failWindow) return;
-      if (moveToSearch) {
-        expect(search.focusNode.hasPrimaryFocus, isTrue);
-      } else {
-        expect(_focusedCell()?.row, removeFirst ? 0 : 1);
-        final context = FocusManager.instance.primaryFocus!.context!;
-        Rect bounds(BuildContext target) {
-          final box = target.findRenderObject()! as RenderBox;
-          return box.localToGlobal(Offset.zero) & box.size;
-        }
-        final viewport = Scrollable.of(context, axis: Axis.horizontal);
-        expect(bounds(viewport.context).overlaps(bounds(context)), isTrue);
-      }
-    });
-  }
 
   for (final (query, target) in [
     ('Channel 0', 'GuideChannel:0'),
@@ -1845,10 +1777,10 @@ void main() {
       lastRequest = start;
       if (holdLive && start == live) await returning.future;
       _fixtureWindowStart = start;
-      return _schedule(ids, flag: 'IsSports');
-    }, filter: sports);
+      return _schedule(ids);
+    });
     await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, compact ? 'ch28' : 'ch0');
-    await pumpRoutedGuide(tester, filter: sports, now: () => now);
+    await pumpRoutedGuide(tester, now: () => now);
     await searchFor(tester, 'Channel');
     await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
     expect(lastRequest!.isAfter(live), isTrue);
@@ -1882,7 +1814,6 @@ void main() {
 
   testTvGuide('compact Back restores the saved result after returning to live', (tester) async {
     final returning = await startBackToLive(tester, compact: true);
-    expect(find.byType(ListView), findsNothing);
 
     await releasePage(tester, returning, focus: 'GuideChannel:28');
     final row = find.widgetWithText(ListTile, 'Channel 28');
@@ -2071,60 +2002,6 @@ void main() {
     expect(_windowRangeText(tester), isNot(beforeRefresh));
     expect(_nodeLabelled(tester, 'GuideSearch').hasFocus, isTrue);
   });
-
-  testWidgets('live category search leaves focus on the channel rail', (tester) async {
-    _useLayout(InterfaceLayout.desktop);
-    var now = guideTime(29, 30);
-    channelCount = 2;
-    final refresh = Completer<void>();
-    var refreshing = false;
-    stubListings((ids, start) async {
-      if (start != _fixtureWindowStart) {
-        refreshing = true;
-        await refresh.future;
-      }
-      return _schedule(ids, flag: 'IsSports');
-    }, filter: sports);
-    await focusSearchedSports(tester, () => now);
-    await focus(tester, 'GuideChannel:0');
-
-    now = now.add(const Duration(minutes: 1));
-    await tester.pump(const Duration(minutes: 1));
-    await _pumpFrames(tester);
-    expect(refreshing, isTrue);
-    await releasePage(tester, refresh, focus: 'GuideChannel:0');
-  });
-
-  testWidgets(
-    'category search waits for the current lookup before showing empty',
-    (tester) async {
-      channelCount = 202;
-      final results = {for (final id in ['ch200', 'ch201']) id: Completer<Map<String, dynamic>>()};
-      final requests = stubListings(
-        (ids, _) => results[ids.singleOrNull]?.future ?? _schedule(ids, flag: 'IsSports'),
-        filter: sports,
-      );
-      final lookups = requests.map((ids) => ids.singleOrNull).where(results.containsKey);
-      await pumpGuide(tester, initialFilter: sports);
-      final spinner = find.byType(CircularProgressIndicator);
-      final empty = find.text('No channels found');
-
-      await searchFor(tester, 'Channel 200');
-      expect(lookups, ['ch200']);
-      expect(spinner, findsOneWidget);
-      expect(empty, findsNothing);
-
-      await searchFor(tester, 'Channel 201');
-      expect(lookups, ['ch200', 'ch201']);
-      await releasePage(tester, results['ch200']!, value: _schedule(['ch200'], flag: 'IsSports'));
-      expect(spinner, findsOneWidget);
-      expect(empty, findsNothing);
-
-      await releasePage(tester, results['ch201']!, value: {'Items': []});
-      expect(spinner, findsNothing);
-      expect(empty, findsOneWidget);
-    },
-  );
 
   for (final (name, key) in [
     ('Page Down is safe when Search removes the focused row', LogicalKeyboardKey.pageDown),

@@ -3173,10 +3173,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final placeholder = switch (_vm.state) {
       GuideState.loading => const Center(child: CircularProgressIndicator()),
       GuideState.error => _buildGuideError(),
-      GuideState.ready when channels.isEmpty =>
-        _vm.categorySearchPending
-            ? const Center(child: CircularProgressIndicator())
-            : _buildEmptyGuide(),
+      GuideState.ready when channels.isEmpty => _buildEmptyGuide(),
       GuideState.ready => null,
     };
     if (placeholder != null) {
@@ -3597,20 +3594,15 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   Future<void> _reanchor(DateTime now) async {
     if (!_vm.atLivePosition) return;
     final start = guideLeftEdge(now);
-    final searched = _hasProgrammeSearch;
     try {
-      if (searched) {
-        await _moveSearchedWindow(start, livePosition: true);
-      } else {
-        await _vm.setWindowStart(start, livePosition: true);
-      }
+      await _vm.setWindowStart(start, livePosition: true);
     } catch (_) {
       if (mounted) _vm.scheduleBoundaryRefresh();
       return;
     }
     if (!mounted) return;
     await _vm.refreshAtQuarterHour();
-    if (!mounted || searched) return;
+    if (!mounted) return;
     final selection = _selection;
     if (selection == null) return;
     final cells = _cellsForChannel(selection.channelId);
@@ -3629,69 +3621,6 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _cancelPendingVerticalMove();
     _selection = updated;
     if (_gridHasFocus) _focusSelectedCell(updated, cells);
-  }
-
-  bool get _hasProgrammeSearch =>
-      _vm.filter.isProgrammeCategory && _channelSearch.text.trim().isNotEmpty;
-
-  Future<void> _moveSearchedWindow(
-    DateTime start, {
-    required bool livePosition,
-    DateTime? programAnchor,
-  }) async {
-    final focus = FocusManager.instance.primaryFocus;
-    final selection = _selection;
-    final program = _rowStates.values.any((row) => row.hasPrimaryFocus)
-        ? selection
-        : null;
-    final focusedRow = _channelFocusNodes.entries
-        .where((entry) => entry.value == focus)
-        .firstOrNull
-        ?.key;
-    final channelId =
-        program?.channelId ??
-        (focusedRow == null
-            ? null
-            : _pendingChannelRebindId ??
-                _vm.filteredChannels.elementAtOrNull(focusedRow)?.id);
-    if (channelId == null ||
-        start == _vm.windowStart ||
-        _pickerOpen ||
-        !_mayTakeFocus) {
-      await _vm.setWindowStart(start, livePosition: livePosition);
-      return;
-    }
-
-    final intent = (_vm.filterChoice, _channelSearch.text, _navigationRevision);
-    // A searched reload replaces the grid. Keep its old row from rebinding
-    // focus before the replacement row and the viewer's intent are known.
-    _selection = null;
-    focus?.unfocus(disposition: UnfocusDisposition.scope);
-    await _vm.setWindowStart(start, livePosition: livePosition);
-
-    bool canRestore() =>
-        _mayTakeFocus &&
-        !_pickerOpen &&
-        intent == (_vm.filterChoice, _channelSearch.text, _navigationRevision) &&
-        _vm.windowStart == start &&
-        _vm.atLivePosition == livePosition &&
-        _vm.state == GuideState.ready &&
-        _focusUnchangedOrUnset(focus);
-
-    if (!canRestore()) return;
-    if (_vm.filteredChannels.isEmpty) {
-      _channelSearchFocus.requestFocus();
-      return;
-    }
-    final restored = await _restoreChannelFocus(
-      channelId,
-      canRestore,
-      fallbackToFirst: true,
-      programSelection: programAnchor == null
-          ? program
-          : program?.copyWith(anchorTime: programAnchor, clearProgramId: true),
-    );
-    if (restored != null && program == null) _selection ??= selection;
   }
 
   void _focusSelectedCell(GuideSelection selection, List<GuideCell> cells) {
@@ -3744,24 +3673,15 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     if (clamped == oldStart) return;
     if (!focusGrid) _onNavigationKey();
 
-    final restoresSearchedFocus = focusGrid && _hasProgrammeSearch;
     final edgeAnchor = amount.isNegative
         ? oldStart.subtract(const Duration(microseconds: 1))
         : oldEnd;
     try {
-      if (restoresSearchedFocus) {
-        await _moveSearchedWindow(
-          clamped,
-          livePosition: clamped == liveStart,
-          programAnchor: edgeAnchor,
-        );
-      } else {
-        await _vm.setWindowStart(clamped, livePosition: clamped == liveStart);
-      }
+      await _vm.setWindowStart(clamped, livePosition: clamped == liveStart);
     } catch (_) {
       return;
     }
-    if (!mounted || restoresSearchedFocus) return;
+    if (!mounted) return;
     final selection = _selection;
     if (selection == null) return;
     final cells = _cellsForChannel(selection.channelId);
