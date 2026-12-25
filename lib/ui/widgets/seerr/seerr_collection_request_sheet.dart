@@ -53,20 +53,28 @@ bool _canRequestMovies(SeerrUser user) =>
     user.hasPermission(SeerrPermission.request) ||
     user.hasPermission(SeerrPermission.requestMovie);
 
-/// Whether [user] has anything in [collection] left to request.
-bool canRequestCollection(SeerrUser? user, SeerrCollection? collection) =>
+/// Whether [user] has anything in [collection] left to request. [has4k] is
+/// whether Seerr has a 4K server for movies to send one to.
+bool canRequestCollection(
+  SeerrUser? user,
+  SeerrCollection? collection, {
+  required bool has4k,
+}) =>
     user != null &&
     _canRequestMovies(user) &&
     (requestableCollectionParts(collection, is4k: false).isNotEmpty ||
-        (user.canRequest4kMovies &&
+        (has4k &&
+            user.canRequest4kMovies &&
             requestableCollectionParts(collection, is4k: true).isNotEmpty));
 
-/// Opens the sheet for requesting [collection]'s movies. [onRequested] runs
-/// once any request went through, so the page can show where they stand.
+/// Opens the sheet for requesting [collection]'s movies, with the 4K switch
+/// only where Seerr [has4k]. [onRequested] runs once any request went through,
+/// so the page can show where they stand.
 Future<void> showSeerrCollectionRequestSheet(
   BuildContext context, {
   required SeerrCollection collection,
   required SeerrUser user,
+  required bool has4k,
   VoidCallback? onRequested,
 }) {
   final l10n = AppLocalizations.of(context);
@@ -77,6 +85,7 @@ Future<void> showSeerrCollectionRequestSheet(
     builder: (_) => SeerrCollectionRequestSheet(
       collection: collection,
       user: user,
+      has4k: has4k,
       onResult: (result) {
         if (result.requested > 0) onRequested?.call();
         messenger?.showSnackBar(_resultSnackBar(result, l10n));
@@ -115,12 +124,14 @@ SnackBar _resultSnackBar(
 class SeerrCollectionRequestSheet extends StatefulWidget {
   final SeerrCollection collection;
   final SeerrUser user;
+  final bool has4k;
   final void Function(SeerrCollectionRequestResult result) onResult;
 
   const SeerrCollectionRequestSheet({
     super.key,
     required this.collection,
     required this.user,
+    required this.has4k,
     required this.onResult,
   });
 
@@ -139,7 +150,7 @@ class _SeerrCollectionRequestSheetState
   late final SeerrAdvancedRequestController _advanced;
   final _seerrPrefs = GetIt.instance<SeerrPreferences>();
 
-  bool get _canRequest4k => widget.user.canRequest4kMovies;
+  bool get _canRequest4k => widget.has4k && widget.user.canRequest4kMovies;
   bool get _canRequestAdvanced => widget.user.hasAdvancedRequestPermission;
 
   @override
@@ -213,6 +224,12 @@ class _SeerrCollectionRequestSheetState
   Future<void> _submit() async {
     if (_submitting || _selected.isEmpty) return;
     final ids = _selected.toList();
+    // Read once, so every movie goes out with what was confirmed even if the
+    // options change or finish loading along the way.
+    final is4k = _is4k;
+    final profileId = _advanced.effectiveProfileId;
+    final rootFolder = _advanced.effectiveRootFolderPath;
+    final serverId = _advanced.effectiveServerId;
     setState(() {
       _submitting = true;
       _progress = 0;
@@ -227,10 +244,10 @@ class _SeerrCollectionRequestSheetState
         await repo.createRequest(
           mediaId: id,
           mediaType: 'movie',
-          is4k: _is4k,
-          profileId: _advanced.effectiveProfileId,
-          rootFolder: _advanced.effectiveRootFolderPath,
-          serverId: _advanced.effectiveServerId,
+          is4k: is4k,
+          profileId: profileId,
+          rootFolder: rootFolder,
+          serverId: serverId,
         );
         ok++;
       } on SeerrRequestException catch (e) {
@@ -277,26 +294,20 @@ class _SeerrCollectionRequestSheetState
             value: _allSelected,
             checkbox: true,
             autofocus: true,
-            onChanged: (v) => setState(() {
-              if (v) {
-                _selectAll();
-              } else {
-                _selected.clear();
-              }
-            }),
+            onChanged: _submitting
+                ? null
+                : (v) => setState(() {
+                    if (v) {
+                      _selectAll();
+                    } else {
+                      _selected.clear();
+                    }
+                  }),
           ),
           const Divider(color: Colors.white12, height: 1),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 280),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  for (final part in parts)
-                    _buildPartTile(part, requestableIds, l10n),
-                ],
-              ),
-            ),
-          ),
+          // In the sheet's own scroll view: a remote skips a list that
+          // scrolls on its own, and went from Select All straight past it.
+          for (final part in parts) _buildPartTile(part, requestableIds, l10n),
           if (_canRequest4k)
             SeerrToggleRow(
               title: l10n.uhd4k,

@@ -20,7 +20,6 @@ import '../services/seerr/seerr_error.dart';
 /// than sending false, so absence means no opinion and [fallback] stands. That
 /// matters for the 4K flags: reading silence as switched off hid the 4K
 /// request control from everyone on those builds.
-@visibleForTesting
 bool seerrPublicFlag(
   Map<String, dynamic> settings,
   String key, {
@@ -525,6 +524,10 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
         ? null
         : Timer.periodic(interval, (_) => _pollStatus());
   }
+
+  /// Fetches where the title stands again, after something other than this
+  /// page's own request may have changed it.
+  Future<void> refreshStatus() => _pollStatus();
 
   /// Quiet details refetch that only swaps the media payload. It never touches
   /// isRequesting or requestSuccess, so no snackbar fires, and failures are
