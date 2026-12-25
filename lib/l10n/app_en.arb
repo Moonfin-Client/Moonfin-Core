@@ -2506,6 +2506,14 @@
     "@downloadUnwatchedMovies": {
         "description": "Download scope option: only collection movies not yet marked as watched"
     },
+    "downloadAllItems": "All items",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "All unwatched items",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
     "downloadScopeLoading": "Loading items...",
     "@downloadScopeLoading": {
         "description": "Subtitle shown in the download scope sheet while the item list is being fetched"

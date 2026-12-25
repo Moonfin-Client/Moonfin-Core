@@ -1936,6 +1936,12 @@ class AppLocalizationsUg extends AppLocalizations {
   String get downloadUnwatchedMovies => 'All unwatched movies';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Loading items...';
 
   @override

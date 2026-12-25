@@ -2016,6 +2016,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Alle ungesehenen Filme';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Lade Dinge ...';
 
   @override

@@ -1960,6 +1960,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Toate filmele nevizionate';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Se încarcă elementele...';
 
   @override

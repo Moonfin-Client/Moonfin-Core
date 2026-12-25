@@ -1939,6 +1939,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Összes megtekintetlen film';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Elemek betöltése...';
 
   @override

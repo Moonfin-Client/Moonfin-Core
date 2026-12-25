@@ -1935,6 +1935,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Tüm izlenmemiş filmler';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Öğeler yükleniyor...';
 
   @override

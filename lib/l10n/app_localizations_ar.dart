@@ -1944,6 +1944,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadUnwatchedMovies => 'كل الأفلام غير المشاهدة';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'جاري تحميل المحتوى...';
 
   @override

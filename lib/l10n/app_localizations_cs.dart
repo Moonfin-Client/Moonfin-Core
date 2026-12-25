@@ -1943,6 +1943,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Všechny nezhlédnuté filmy';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Načítání položek...';
 
   @override

@@ -1958,6 +1958,12 @@ class AppLocalizationsSr extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Сви негледани филмови';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Учитавање ставки...';
 
   @override

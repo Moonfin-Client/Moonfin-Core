@@ -1947,6 +1947,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Totes les pel·lícules no vistes';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'S\'estan carregant els elements...';
 
   @override

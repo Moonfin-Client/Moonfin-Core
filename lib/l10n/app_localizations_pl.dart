@@ -2046,6 +2046,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Wszystkie nieobejrzane filmy';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Wczytywanie pozycji...';
 
   @override

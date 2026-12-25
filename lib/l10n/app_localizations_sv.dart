@@ -1936,6 +1936,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Alla filmer jag inte har sett';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Laddar objekt...';
 
   @override

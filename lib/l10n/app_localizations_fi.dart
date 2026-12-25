@@ -1937,6 +1937,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Kaikki katsomattomat elokuvat';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Ladataan kohteita...';
 
   @override

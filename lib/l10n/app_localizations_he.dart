@@ -1923,6 +1923,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get downloadUnwatchedMovies => 'כל הסרטים שלא נצפו';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'טוען פריטים...';
 
   @override

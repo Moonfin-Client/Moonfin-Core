@@ -3436,6 +3436,18 @@ abstract class AppLocalizations {
   /// **'All unwatched movies'**
   String get downloadUnwatchedMovies;
 
+  /// Download scope option: everything in a collection that mixes movies, episodes or other kinds
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get downloadAllItems;
+
+  /// Download scope option: only the items of a mixed collection not yet marked as watched
+  ///
+  /// In en, this message translates to:
+  /// **'All unwatched items'**
+  String get downloadUnwatchedItems;
+
   /// Subtitle shown in the download scope sheet while the item list is being fetched
   ///
   /// In en, this message translates to:

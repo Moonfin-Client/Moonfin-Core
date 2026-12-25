@@ -1900,6 +1900,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get downloadUnwatchedMovies => '시청하지 않은 모든 영화';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => '항목을 불러오는 중...';
 
   @override

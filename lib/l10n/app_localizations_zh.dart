@@ -1890,6 +1890,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadUnwatchedMovies => '全部未观看电影';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => '正在加载项目…';
 
   @override

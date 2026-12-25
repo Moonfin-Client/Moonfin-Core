@@ -1973,6 +1973,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Все непросмотренные фильмы';
 
   @override
+  String get downloadAllItems => 'All items';
+
+  @override
+  String get downloadUnwatchedItems => 'All unwatched items';
+
+  @override
   String get downloadScopeLoading => 'Загрузка списка элементов...';
 
   @override
