@@ -7,9 +7,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
-import '../../util/detail_trailer.dart';
 import '../../util/platform_detection.dart';
 import 'web_youtube_trailer_controller.dart';
+import 'web_youtube_trailer_link.dart';
 
 /// Where a tap in the embedded player is taking the viewer away from it, such
 /// as the YouTube logo or the video's title, or null for a load the player
@@ -52,11 +52,6 @@ Uri? youTubeLinkLeavingPlayer(
       ? link.replace(host: 'www.youtube.com')
       : link;
 }
-
-/// Opens a YouTube link in the YouTube app where there is one, and in the
-/// browser otherwise. Swapped out in tests.
-Future<bool> Function(Uri link) openYouTubeLink = (link) =>
-    launchTrailerExternally(link.toString());
 
 enum _EmbeddedPlayerMode {
   manualIframe,
