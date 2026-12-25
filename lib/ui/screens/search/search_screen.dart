@@ -1745,6 +1745,11 @@ class _SearchScreenState extends State<SearchScreen>
         onChanged: () {
           if (mounted) setState(() {});
         },
+        onStructuralChange: () {
+          if (mounted && _vm.query.isNotEmpty) {
+            _vm.searchImmediate(_vm.query);
+          }
+        },
       ),
     );
   }

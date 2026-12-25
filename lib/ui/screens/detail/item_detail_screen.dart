@@ -222,7 +222,6 @@ void _animateScrollToTop(ScrollPosition position) {
 }
 
 const _destructiveRed = Color(0xFFD32F2F);
-const _destructiveRedDim = Color(0xFFB71C1C);
 
 /// Types a personal rating can attach to. The servers store user data per
 /// item, so a series, season and episode each carry their own rating with no
@@ -246,18 +245,12 @@ String _deleteFailureMessage(
   AppLocalizations l10n,
   DeleteItemFailure failure, {
   required bool isPlaylist,
-}) {
-  // Lacking the Jellyfin delete permission is the usual reason this fails, so
-  // it gets its own string.
-  if (failure.statusCode == 401 || failure.statusCode == 403) {
-    return l10n.requestErrorPermission;
-  }
-  final detail = failure.detail;
-  if (detail == null || detail.isEmpty) {
-    return isPlaylist ? l10n.failedToDeletePlaylist : l10n.failedToDeleteItem;
-  }
-  return l10n.failedToDeleteItemWithError(detail);
-}
+}) => deleteFailureMessage(
+  l10n,
+  statusCode: failure.statusCode,
+  detail: failure.detail,
+  isPlaylist: isPlaylist,
+);
 
 /// Runs the delete once the caller has navigated away, so the result comes
 /// back through the root navigator rather than the disposed detail screen.
@@ -312,35 +305,7 @@ Future<bool> _showDeleteConfirmationDialog(
   BuildContext context, {
   required String title,
   required String message,
-}) async {
-  final confirmed = await showFocusRestoringDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog.adaptive(
-      backgroundColor: const Color(0xFF171717),
-      title: Text(title, style: const TextStyle(color: Colors.white)),
-      content: Text(message, style: const TextStyle(color: Colors.white70)),
-      actions: [
-        adaptiveDialogAction(
-          onPressed: () => Navigator.pop(ctx, false),
-          focusRingColor: AppColorScheme.accent,
-          child: Text(AppLocalizations.of(ctx).cancel),
-        ),
-        adaptiveDialogAction(
-          onPressed: () => Navigator.pop(ctx, true),
-          isDestructive: true,
-          backgroundColor: _destructiveRedDim,
-          focusedBackgroundColor: _destructiveRed,
-          child: Text(
-            AppLocalizations.of(ctx).delete,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  return confirmed == true;
-}
+}) => showDeleteConfirmationDialog(context, title: title, message: message);
 
 class ItemDetailScreen extends StatefulWidget {
   final String itemId;

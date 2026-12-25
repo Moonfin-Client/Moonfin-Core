@@ -676,6 +676,9 @@ class _FavoritesScreenState extends State<FavoritesScreen>
               context,
               item,
               onChanged: () => setState(() {}),
+              onStructuralChange: () {
+                if (mounted) _vm.load();
+              },
             ),
       onTap: () => context.push(
         item.serverId == 'seerr'
@@ -827,6 +830,9 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                       context,
                       item,
                       onChanged: () => setState(() {}),
+                      onStructuralChange: () {
+                        if (mounted) _vm.load();
+                      },
                     ),
                     onTap: () => context.push(
                       Destinations.itemOrPhoto(

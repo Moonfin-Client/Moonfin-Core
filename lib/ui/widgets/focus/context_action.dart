@@ -1,3 +1,4 @@
+import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -20,8 +21,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/focus/dpad_keys.dart';
 import '../../../util/home_refresh_helper.dart';
 import '../../../util/item_watch_state.dart';
+import '../../../util/platform_detection.dart';
 import '../../../data/services/item_membership_service.dart';
 import '../../navigation/destinations.dart';
 import '../add_to_collection_dialog.dart';
@@ -202,6 +205,7 @@ List<ItemContextAction> contextActionsFor(
   BuildContext context,
   AggregatedItem item, {
   VoidCallback? onChanged,
+  VoidCallback? onStructuralChange,
   CollectionRemovalContext? collectionRemoval,
   bool isContinueWatchingOrNextUp = false,
   List<ItemPlaylistMembership>? playlistMemberships,
@@ -238,8 +242,9 @@ List<ItemContextAction> contextActionsFor(
   final type = item.type;
 
   final isMediaType = isContextMediaType(type);
+  final isPlaylist = type == 'Playlist';
 
-  if (isMediaType) {
+  if (isMediaType || isPlaylist) {
     final prefs = GetIt.instance<UserPreferences>();
     final defaultAction =
         prefs.get(UserPreferences.continueWatchingDefaultAction);
@@ -276,7 +281,9 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
-    final hasProgress = (item.playbackPositionTicks ?? 0) > 0;
+    final hasProgress = isPlaylist
+        ? watchStateOf(item).hasProgress
+        : (item.playbackPositionTicks ?? 0) > 0;
     if (hasProgress) {
       actions.add(ItemContextAction(
         icon: Icons.restart_alt,
@@ -316,7 +323,7 @@ List<ItemContextAction> contextActionsFor(
 
     // A watched item with a resume point (a rewatch stopped part way) sits in
     // Continue Watching too, so it gets the hide as well.
-    if (hasProgress) {
+    if (isMediaType && hasProgress) {
       actions.add(ItemContextAction(
         icon: Icons.visibility_off_outlined,
         label: l10n.contextMenuHideFromContinueWatching,
@@ -376,7 +383,7 @@ List<ItemContextAction> contextActionsFor(
       },
     ));
 
-    if (canManageCollections) {
+    if (isMediaType && canManageCollections) {
       actions.add(ItemContextAction(
         icon: Icons.collections_bookmark,
         label: l10n.contextMenuAddToCollection,
@@ -429,7 +436,8 @@ List<ItemContextAction> contextActionsFor(
     }
 
     // Not for an item from a server without playlists (Silo).
-    if (itemServerSupports(item.serverId, (f) => f.supportsPlaylists)) {
+    if (isMediaType &&
+        itemServerSupports(item.serverId, (f) => f.supportsPlaylists)) {
       actions.add(ItemContextAction(
         icon: Icons.playlist_add,
         label: l10n.addToPlaylist,
@@ -466,7 +474,7 @@ List<ItemContextAction> contextActionsFor(
       }
     }
 
-    if (isAdminUser) {
+    if (isMediaType && isAdminUser) {
       actions.add(ItemContextAction(
         icon: Icons.refresh,
         label: l10n.adminRefreshMetadata,
@@ -552,7 +560,20 @@ List<ItemContextAction> contextActionsFor(
 
   }
 
+  if (isPlaylist) {
+    actions.add(ItemContextAction(
+      icon: Icons.edit_outlined,
+      label: l10n.renamePlaylist,
+      onSelect: () => _renamePlaylist(
+        context,
+        item,
+        onChanged: onStructuralChange ?? onChanged,
+      ),
+    ));
+  }
+
   final canChangeArtwork = (isMediaType ||
+          isPlaylist ||
           type == 'Folder' ||
           type == 'CollectionFolder' ||
           type == 'UserView' ||
@@ -573,9 +594,21 @@ List<ItemContextAction> contextActionsFor(
           item: item,
         );
         if (changed == true) {
-          onChanged?.call();
+          (isPlaylist ? (onStructuralChange ?? onChanged) : onChanged)?.call();
         }
       },
+    ));
+  }
+
+  if (isPlaylist && (isAdminUser || item.canDelete)) {
+    actions.add(ItemContextAction(
+      icon: Icons.delete_outline,
+      label: l10n.deletePlaylist,
+      onSelect: () => _confirmAndDeletePlaylist(
+        context,
+        item,
+        onChanged: onStructuralChange ?? onChanged,
+      ),
     ));
   }
 
@@ -659,6 +692,270 @@ Future<void> _confirmAndRemoveFromCollection(
         content: Text(
           '${l10n.removeFromCollectionFailed}: ${describeError(e, l10n)}',
         ),
+      ),
+    );
+  }
+}
+
+ItemsApi _itemsApiFor(String serverId) {
+  if (GetIt.instance.isRegistered<MediaServerClientFactory>()) {
+    return GetIt.instance<MediaServerClientFactory>()
+        .clientForServerOrActive(serverId)
+        .itemsApi;
+  }
+  return GetIt.instance<MediaServerClient>().itemsApi;
+}
+
+/// Prompts for a new playlist name using a Material [AlertDialog] (safe on
+/// iOS/macOS, unlike [AlertDialog.adaptive] with Material inputs) and
+/// [CustomTVTextField] on TV for D-pad navigation.
+Future<String?> showRenamePlaylistDialog(
+  BuildContext context,
+  String currentName,
+) {
+  return showFocusRestoringDialog<String>(
+    context: context,
+    builder: (_) => _RenamePlaylistDialog(currentName: currentName),
+  );
+}
+
+class _RenamePlaylistDialog extends StatefulWidget {
+  final String currentName;
+
+  const _RenamePlaylistDialog({required this.currentName});
+
+  @override
+  State<_RenamePlaylistDialog> createState() => _RenamePlaylistDialogState();
+}
+
+class _RenamePlaylistDialogState extends State<_RenamePlaylistDialog> {
+  late final TextEditingController _controller;
+  final FocusNode _fieldFocusNode = FocusNode();
+  final FocusNode _saveFocusNode = FocusNode();
+  final GlobalKey<CustomTVTextFieldState> _tvFieldKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.currentName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _fieldFocusNode.dispose();
+    _saveFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.pop(context, _controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final hintStyle = TextStyle(color: Colors.white.withValues(alpha: 0.45));
+    ButtonStyle actionStyle(Color foreground) =>
+        TextButton.styleFrom(foregroundColor: foreground).copyWith(
+          side: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.focused)
+                ? BorderSide(color: AppColorScheme.accent, width: 2)
+                : BorderSide.none,
+          ),
+        );
+    return AlertDialog(
+      backgroundColor: const Color(0xFF171717),
+      title: Text(
+        l10n.renamePlaylist,
+        style: const TextStyle(color: Colors.white),
+      ),
+      content: PlatformDetection.isTV
+          ? Focus(
+              focusNode: _fieldFocusNode,
+              autofocus: true,
+              onKeyEvent: (_, event) {
+                if (!event.isActionable) return KeyEventResult.ignored;
+                final key = event.logicalKey;
+                if (key.isSelectKey) {
+                  _tvFieldKey.currentState?.openKeyboard();
+                  return KeyEventResult.handled;
+                }
+                if (key.isDownKey) {
+                  _saveFocusNode.requestFocus();
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: ListenableBuilder(
+                listenable: _fieldFocusNode,
+                builder: (_, _) => CustomTVTextField(
+                  key: _tvFieldKey,
+                  controller: _controller,
+                  isFocused: _fieldFocusNode.hasFocus,
+                  inputPurpose: InputPurpose.text,
+                  keyboardType: KeyboardType.alphabetic,
+                  keyboardStyle: GetIt.instance<UserPreferences>().get(
+                    UserPreferences.keyboardStyle,
+                  ),
+                  hint: l10n.playlistName,
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.08),
+                  hintStyle: hintStyle,
+                  textStyle: const TextStyle(color: Colors.white),
+                  popParentOnKeyboardClose: false,
+                ),
+              ),
+            )
+          : TextField(
+              controller: _controller,
+              autofocus: true,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: l10n.playlistName,
+                hintStyle: hintStyle,
+              ),
+              onSubmitted: (_) => _submit(),
+            ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          style: actionStyle(Colors.white.withValues(alpha: 0.8)),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          focusNode: _saveFocusNode,
+          onPressed: _submit,
+          style: actionStyle(AppColorScheme.accent),
+          child: Text(
+            l10n.save,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+const _destructiveRed = Color(0xFFD32F2F);
+const _destructiveRedDim = Color(0xFFB71C1C);
+
+String deleteFailureMessage(
+  AppLocalizations l10n, {
+  int? statusCode,
+  String? detail,
+  required bool isPlaylist,
+}) {
+  if (statusCode == 401 || statusCode == 403) {
+    return l10n.requestErrorPermission;
+  }
+  if (detail == null || detail.isEmpty) {
+    return isPlaylist ? l10n.failedToDeletePlaylist : l10n.failedToDeleteItem;
+  }
+  return l10n.failedToDeleteItemWithError(detail);
+}
+
+Future<bool> showDeleteConfirmationDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
+  final confirmed = await showFocusRestoringDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog.adaptive(
+      backgroundColor: const Color(0xFF171717),
+      title: Text(title, style: const TextStyle(color: Colors.white)),
+      content: Text(message, style: const TextStyle(color: Colors.white70)),
+      actions: [
+        adaptiveDialogAction(
+          onPressed: () => Navigator.pop(ctx, false),
+          focusRingColor: AppColorScheme.accent,
+          child: Text(AppLocalizations.of(ctx).cancel),
+        ),
+        adaptiveDialogAction(
+          onPressed: () => Navigator.pop(ctx, true),
+          isDestructive: true,
+          backgroundColor: _destructiveRedDim,
+          focusedBackgroundColor: _destructiveRed,
+          child: Text(
+            AppLocalizations.of(ctx).delete,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
+}
+
+Future<void> _renamePlaylist(
+  BuildContext context,
+  AggregatedItem item, {
+  required VoidCallback? onChanged,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final newName = await showRenamePlaylistDialog(context, item.name);
+  final trimmed = newName?.trim() ?? '';
+  if (trimmed.isEmpty || trimmed == item.name || !context.mounted) return;
+
+  try {
+    await _itemsApiFor(item.serverId).renamePlaylist(item.id, trimmed);
+    refreshHomeRows();
+    if (!context.mounted) return;
+    onChanged?.call();
+  } on DioException catch (e) {
+    if (!context.mounted) return;
+    final status = e.response?.statusCode;
+    final message = (status == 401 || status == 403)
+        ? l10n.requestErrorPermission
+        : describeError(e, l10n);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  } catch (e) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(describeError(e, l10n))),
+    );
+  }
+}
+
+Future<void> _confirmAndDeletePlaylist(
+  BuildContext context,
+  AggregatedItem item, {
+  required VoidCallback? onChanged,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final confirmed = await showDeleteConfirmationDialog(
+    context,
+    title: l10n.deletePlaylist,
+    message: l10n.deletePlaylistMessage,
+  );
+  if (!confirmed || !context.mounted) return;
+
+  try {
+    await _itemsApiFor(item.serverId).deletePlaylist(item.id);
+    refreshHomeRows();
+    if (!context.mounted) return;
+    onChanged?.call();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.itemDeleted)),
+    );
+  } on DioException catch (e) {
+    if (!context.mounted) return;
+    final message = deleteFailureMessage(
+      l10n,
+      statusCode: e.response?.statusCode,
+      detail: e.response?.statusMessage ?? e.message,
+      isPlaylist: true,
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: _destructiveRed),
+    );
+  } catch (_) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.failedToDeletePlaylist),
+        backgroundColor: _destructiveRed,
       ),
     );
   }

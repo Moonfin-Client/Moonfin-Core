@@ -2014,8 +2014,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           _vm.loadMore();
           return KeyEventResult.handled;
         },
-        onLongPress: () =>
-            showContextMenu(context, item, onChanged: () => setState(() {})),
+        onLongPress: () => showContextMenu(
+          context,
+          item,
+          onChanged: () => setState(() {}),
+          onStructuralChange: () {
+            if (mounted) _vm.refresh();
+          },
+        ),
         onTap: () => _onItemTap(item),
       );
     }
@@ -2237,6 +2243,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                           context,
                           item,
                           onChanged: () => setState(() {}),
+                          onStructuralChange: () {
+                            if (mounted) _vm.refresh();
+                          },
                         ),
                         onTap: () => _onItemTap(item),
                       );

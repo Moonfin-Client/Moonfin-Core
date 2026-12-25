@@ -43,6 +43,7 @@ class _DetailContent extends StatefulWidget {
 class _DetailContentState extends State<_DetailContent> {
   late ScrollController _scrollController;
   late FocusNode _contentFocusNode;
+  bool _albumAutoPlayTriggered = false;
   final Map<String, FocusNode> _sectionFocusNodes = <String, FocusNode>{};
 
   /// The last target this screen put on the shared toolbar notifier, so it
@@ -432,6 +433,9 @@ class _DetailContentState extends State<_DetailContent> {
     super.didUpdateWidget(oldWidget);
     final newId = widget.viewModel.item?.id;
     final oldId = oldWidget.viewModel.item?.id;
+    if (newId != oldId || (widget.autoPlay && !oldWidget.autoPlay)) {
+      _albumAutoPlayTriggered = false;
+    }
     if (newId != oldId) {
       _tvAlbumPlayFocusAppliedForItemId = null;
       _sectionScrollControllers.clear();
@@ -2231,6 +2235,74 @@ class _DetailContentState extends State<_DetailContent> {
         !_playlistFavoriteFilter &&
         (_playlistMediaTypeFilter == null || _playlistMediaTypeFilter == 'all');
 
+    if (widget.autoPlay &&
+        !_albumAutoPlayTriggered &&
+        (ModalRoute.of(context)?.isCurrent ?? true)) {
+      if (displayedTracks.isNotEmpty) {
+        final routeParams = GoRouter.maybeOf(context) != null
+            ? GoRouterState.of(context).uri.queryParameters
+            : null;
+        final fromStart = routeParams?['fromStart'] == 'true';
+        final routeServerId = routeParams?['serverId'];
+        final (startIndex, startPosition) =
+            fromStart || (item.type == 'MusicAlbum' && !isAudiobook)
+            ? (0, Duration.zero)
+            : DetailActionButtonsState._resolveQueueResumeStart(
+                displayedTracks,
+              );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted ||
+              _albumAutoPlayTriggered ||
+              ModalRoute.of(context)?.isCurrent != true) {
+            return;
+          }
+          _albumAutoPlayTriggered = true;
+          if (GoRouter.maybeOf(context) != null) {
+            context.replace(
+              Destinations.item(
+                item.id,
+                serverId: routeServerId,
+                seasonContext: viewModel.contextSeasonId,
+              ),
+            );
+          }
+          unawaited(
+            playDetailTracks(
+              context,
+              displayedTracks,
+              startIndex,
+              fromStart: fromStart,
+              startPosition: startPosition,
+            ),
+          );
+        });
+      } else if (viewModel.tracksLoaded) {
+        final routeServerId = GoRouter.maybeOf(context) != null
+            ? GoRouterState.of(context).uri.queryParameters['serverId']
+            : null;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted ||
+              _albumAutoPlayTriggered ||
+              ModalRoute.of(context)?.isCurrent != true) {
+            return;
+          }
+          _albumAutoPlayTriggered = true;
+          if (GoRouter.maybeOf(context) != null) {
+            context.replace(
+              Destinations.item(
+                item.id,
+                serverId: routeServerId,
+                seasonContext: viewModel.contextSeasonId,
+              ),
+            );
+          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.noItemsFound)),
+          );
+        });
+      }
+    }
+
     return [
       _AlbumHeader(
         item: item,
@@ -2622,41 +2694,7 @@ class _DetailContentState extends State<_DetailContent> {
     BuildContext context,
     AggregatedItem item,
   ) async {
-    final l10n = AppLocalizations.of(context);
-    // The field keeps its own controller, since the rename rebuilds the page
-    // while the dialog is still closing.
-    var name = item.name;
-    final newName = await showFocusRestoringDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        backgroundColor: const Color(0xFF171717),
-        title: Text(
-          l10n.renamePlaylist,
-          style: const TextStyle(color: Colors.white),
-        ),
-        content: TextFormField(
-          initialValue: item.name,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(hintText: l10n.playlistName),
-          onChanged: (value) => name = value,
-          onFieldSubmitted: (_) => Navigator.pop(ctx, name.trim()),
-        ),
-        actions: [
-          adaptiveDialogAction(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              l10n.cancel,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
-            ),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, name.trim()),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
-    );
+    final newName = await showRenamePlaylistDialog(context, item.name);
     if (newName == null || newName.isEmpty || newName == item.name) return;
     await viewModel.renamePlaylist(newName);
   }
