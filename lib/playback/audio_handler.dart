@@ -1225,6 +1225,7 @@ Future<void> initAudioService({
   final bootstrap = GetIt.instance<HeadlessSessionBootstrap>();
   final browse = GetIt.instance<MediaBrowseService>();
   final lastSessionStore = GetIt.instance<LastPlaybackSessionStore>();
+  unawaited(lastSessionStore.dropStoredToken());
   final remoteService =
       GetIt.instance.isRegistered<RemoteMediaNotificationService>()
       ? GetIt.instance<RemoteMediaNotificationService>()

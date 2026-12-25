@@ -5,14 +5,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/server.dart';
 import '../models/user.dart';
+import 'credential_store_base.dart';
 
+/// The servers and users signed in on this device. Their tokens are kept in
+/// secure storage where the platform has one that works, and next to the rest
+/// in shared preferences where it doesn't.
 class AuthenticationStore {
+  AuthenticationStore([this._credentials]);
+
   static const _storeKey = 'authentication_store_json';
   static const _currentVersion = 2;
+  static const _secretsEntry = 'authentication_store';
+  static const _userSecretKeys = ['accessToken', 'plexToken'];
 
   final _logger = Logger();
+  final CredentialStore? _credentials;
   SharedPreferences? _prefs;
   Map<String, dynamic> _data = {'version': _currentVersion, 'servers': {}};
+
+  // Set once secure storage has answered a read. Until then the tokens in
+  // memory may be missing, and writing them would replace the good copy.
+  bool _secure = false;
+  String? _storedSecrets;
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
@@ -29,12 +43,127 @@ class AuthenticationStore {
         _data = {'version': _currentVersion, 'servers': {}};
       }
     }
+
+    final credentials = _credentials;
+    if (credentials == null) return;
+    final secrets = await credentials.getToken(_secretsEntry);
+    if (credentials.consumeSecureStorageUnavailable()) return;
+    _secure = true;
+    _storedSecrets = secrets ?? '{}';
+    final unmoved = _servers.values.whereType<Map>().any(_holdsSecrets);
+    _restoreSecrets(secrets);
+    // Also drops what a sign out left behind while secure storage was out of
+    // reach.
+    if (unmoved || jsonEncode(_secrets()) != _storedSecrets) await _save();
   }
 
   Future<void> _save() async {
     final prefs = _prefs;
     if (prefs == null) return;
-    await prefs.setString(_storeKey, jsonEncode(_data));
+    await prefs.setString(
+      _storeKey,
+      jsonEncode(await _secretsStored() ? _withoutSecrets() : _data),
+    );
+  }
+
+  static Iterable<MapEntry> _userRecords(Map server) {
+    final users = server['users'];
+    return users is Map ? users.entries.where((e) => e.value is Map) : const [];
+  }
+
+  // A start that couldn't read secure storage saves its users with empty
+  // tokens, so an empty one counts as not there.
+  static bool _filled(Object? secret) =>
+      secret is String ? secret.isNotEmpty : secret is Map && secret.isNotEmpty;
+
+  static bool _holdsSecrets(Map server) =>
+      _filled(server[_siloAccountsKey]) ||
+      _userRecords(server).any(
+        (user) => _userSecretKeys.any((key) => _filled(user.value[key])),
+      );
+
+  /// The tokens in [_data], laid out the way it is.
+  Map<String, dynamic> _secrets() => {
+    for (final server in _servers.entries)
+      if (server.value is Map && _holdsSecrets(server.value))
+        server.key: {
+          'users': {
+            for (final user in _userRecords(server.value))
+              user.key: {
+                for (final key in _userSecretKeys)
+                  if (_filled(user.value[key])) key: user.value[key],
+              },
+          },
+          if (_filled(server.value[_siloAccountsKey]))
+            _siloAccountsKey: server.value[_siloAccountsKey],
+        },
+  };
+
+  Map<String, dynamic> _withoutSecrets() {
+    final copy = jsonDecode(jsonEncode(_data)) as Map<String, dynamic>;
+    for (final server in (copy['servers'] as Map).values.whereType<Map>()) {
+      server.remove(_siloAccountsKey);
+      for (final user in _userRecords(server)) {
+        _userSecretKeys.forEach(user.value.remove);
+      }
+    }
+    return copy;
+  }
+
+  /// Fills in the tokens shared preferences no longer holds. One still there
+  /// is newer than the secure copy, since it's only written when that copy
+  /// couldn't be. A Silo account comes back only for a user still stored.
+  void _restoreSecrets(String? stored) {
+    Object? secrets;
+    try {
+      secrets = stored == null ? null : jsonDecode(stored);
+    } on FormatException {
+      return;
+    }
+    if (secrets is! Map) return;
+    for (final server in _servers.entries) {
+      final record = server.value;
+      final kept = secrets[server.key];
+      if (record is! Map || kept is! Map) continue;
+      final keptUsers = kept['users'];
+      for (final user in _userRecords(record)) {
+        final keptUser = keptUsers is Map ? keptUsers[user.key] : null;
+        if (keptUser is! Map) continue;
+        for (final key in _userSecretKeys) {
+          if (!_filled(user.value[key]) && _filled(keptUser[key])) {
+            user.value[key] = keptUser[key];
+          }
+        }
+      }
+      final keptAccounts = kept[_siloAccountsKey];
+      final accounts = record[_siloAccountsKey];
+      final restored = {
+        if (keptAccounts is Map)
+          for (final account in keptAccounts.entries)
+            if (_userRecords(record).any(
+              (user) => user.value['siloAccountId'] == account.key,
+            ))
+              account.key: account.value,
+        if (accounts is Map) ...accounts,
+      };
+      if (restored.isNotEmpty) record[_siloAccountsKey] = restored;
+    }
+  }
+
+  /// Whether secure storage holds the tokens in [_data], after writing them
+  /// there if they've changed. It's read back so shared preferences only lets
+  /// go of a token that's known to be stored.
+  Future<bool> _secretsStored() async {
+    final credentials = _credentials;
+    if (credentials == null || !_secure) return false;
+    final secrets = jsonEncode(_secrets());
+    if (secrets == _storedSecrets) return true;
+    await credentials.saveToken(_secretsEntry, secrets);
+    _storedSecrets = await credentials.getToken(_secretsEntry);
+    // The token stays in shared preferences when this fails, so there's
+    // nothing to warn about.
+    credentials.consumeSecureStorageUnavailable();
+    return _storedSecrets == secrets;
   }
 
   Map<String, dynamic> get _servers {
@@ -160,8 +289,7 @@ class AuthenticationStore {
   // Silo accounts. A Silo login belongs to an account, and the Moonfin user is
   // one of its profiles. The account's token pair is stored once per
   // (server, account), so its profiles share it and a refresh replaces it in
-  // one place. Stored like every other Moonfin access token, in this store's
-  // shared preferences.
+  // one place. Stored like every other Moonfin access token.
 
   static const _siloAccountsKey = 'siloAccounts';
 
