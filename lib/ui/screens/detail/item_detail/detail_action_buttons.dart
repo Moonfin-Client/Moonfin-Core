@@ -1251,6 +1251,27 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return count;
   }
 
+  /// How many of a Series or Season row's [count] everyday buttons, Play among
+  /// them, stay beside More. That row never wraps and only Play can shrink, so
+  /// one circle too many squeezes Play instead of starting a second line.
+  @visibleForTesting
+  static int twoColumnInlineCount(
+    int count, {
+    required int maxVisible,
+    required double? width,
+    required double spacing,
+    double scale = 1.0,
+  }) {
+    final fit = width == null
+        ? maxVisible
+        : math.min(
+            maxVisible,
+            inlineRowCapacity(width, spacing, scale: scale),
+          );
+    // More takes the last slot, and Play always stays.
+    return math.min(count, math.max(1, fit - 1));
+  }
+
   /// The count that fits the host's column on a desktop or TV: the [stacked]
   /// line under a full-width Play plus Play's own slot when there's one, or
   /// what a row holds inline with Play and its ellipsis or More at the end.
@@ -2654,8 +2675,20 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           prim.add(btn);
         }
       }
-      primaryButtons = prim;
-      extraButtons = ext;
+      // The everyday buttons can be too many for the line on their own, and the
+      // ones that don't fit go behind More ahead of the management ones. The
+      // classic row wraps instead, so it keeps them all.
+      final inlineCount = widget.modernStyle
+          ? twoColumnInlineCount(
+              prim.length,
+              maxVisible: maxVisible,
+              width: rowBudget,
+              spacing: buttonSpacing,
+              scale: _modernButtonScale(context),
+            )
+          : prim.length;
+      primaryButtons = prim.take(inlineCount).toList();
+      extraButtons = [...prim.skip(inlineCount), ...ext];
       needsOverflow = extraButtons.isNotEmpty;
     } else {
       // On mobile the full-width primary sits on its own row, so it doesn't
