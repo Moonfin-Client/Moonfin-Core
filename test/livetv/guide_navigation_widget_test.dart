@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -808,6 +809,257 @@ void main() {
 
     expect(_focusedCell(), (row: 48, index: programme.index));
   });
+
+  /// Focus is in the channel column or a programme cell of a row on screen,
+  /// and on [station]'s row when it's given.
+  void expectGuideRowFocus(WidgetTester tester, {int? station}) {
+    final node = FocusManager.instance.primaryFocus;
+    expect(node?.debugLabel, anyOf(startsWith('GuideChannel:'), startsWith('GuideProgramRow')));
+    final y = node!.rect.center.dy;
+    final row = (station == null ? channelCells : find.widgetWithText(EpgChannelCell, 'Channel $station')).hitTestable();
+    expect(
+      row.evaluate().map((cell) => tester.getRect(find.byElementPredicate((e) => e == cell))),
+      contains(predicate<Rect>((rect) => rect.top <= y && y < rect.bottom, 'a visible row at the focused height $y')),
+    );
+  }
+
+  /// Right past the last programme moves the window.
+  Future<void> pagePastEdge(WidgetTester tester) async {
+    final window = _windowRangeText(tester);
+    for (var i = 0; i < 20 && _windowRangeText(tester) == window; i++) {
+      await press(tester, LogicalKeyboardKey.arrowRight);
+    }
+    expect(_windowRangeText(tester), isNot(window));
+  }
+
+  String focusedProgramme(WidgetTester tester) => tester.widget<EpgProgramCell>(find.descendant(
+    of: find.byElementPredicate((e) => e == FocusManager.instance.primaryFocus?.context),
+    matching: find.byType(EpgProgramCell),
+  )).title;
+
+  for (final (change, before, focused, after) in [
+    ('a row appears above', [5, 6, 7], 6, [2, 5, 6, 7]),
+    ('a screenful appears above', [5, 41, 42], 41, [for (var i = 0; i < 43; i++) i]),
+    ('the row above leaves', [5, 6, 7], 6, [6, 7]),
+    ('the rows stay', [5, 6, 7], 6, [5, 6, 7]),
+    ('the focused channel leaves', [5, 6, 7], 6, [2]),
+    ('another channel takes its row', [5, 6, 7], 6, [4, 5, 8, 9]),
+    ('the focused channel leaves a long list', [for (var i = 0; i < 40; i++) i], 25, [2, 3]),
+  ]) {
+    for (final (from, paging, viaAll) in [
+      ('GuideChannel', false, false),
+      ('GuideProgramRow', false, false),
+      ('GuideProgramRow', true, false),
+      ('GuideProgramRow', true, true),
+    ]) {
+      testTvGuide('Sports focus follows its channel into a new window '
+          '($change, from $from, paging: $paging, via All: $viaAll)', (tester) async {
+        var now = guideTime(29, 50);
+        final firstWindow = _fixtureWindowStart;
+        late DateTime end;
+        stubGuide(filter: GuideFilter.sports, reply: (call) {
+          final first = call.namedArguments[#startDate] == firstWindow;
+          if (first) end = call.namedArguments[#endDate] as DateTime;
+          return _schedule([for (final i in first ? before : after) 'ch$i'], flag: 'IsSports');
+        });
+        await pumpGuide(tester, now: () => now, initialFilter: viaAll ? (GuideFilter.all, null) : sports);
+        if (viaAll) await tapAndPump(tester, find.text('Sports'));
+        final window = _windowRangeText(tester);
+        await focus(tester, '${from == 'GuideChannel' ? 'GuideChannel:' : 'GuideProgramRow0:'}0');
+        final row = before.indexOf(focused);
+        await pressDown(tester, row);
+        expectGuideRowFocus(tester, station: focused);
+
+        if (paging) {
+          await pagePastEdge(tester);
+        } else {
+          now = now.add(const Duration(seconds: 12));
+          await tester.pump(const Duration(seconds: 12));
+        }
+        await _pumpFrames(tester);
+
+        expect(_windowRangeText(tester), isNot(window));
+        final rail = find.ancestor(of: channelCells.first, matching: find.byType(ListView)).first;
+        expect(tester.widget<ListView>(rail).childrenDelegate.estimatedChildCount, after.length, reason: 'Sports rows');
+        final stays = after.contains(focused);
+        expectGuideRowFocus(tester, station: stays ? focused : after[min(row, after.length - 1)]);
+        expect(_focusedLabel(), startsWith(from));
+        if (stays && from == 'GuideProgramRow') {
+          // The programme that was past the edge, or the one airing now.
+          final minutes = (paging ? end : now).difference(firstWindow).inMinutes;
+          final duration = _durationForRow(focused);
+          expect(focusedProgramme(tester), 'ch$focused show ${minutes ~/ duration * duration}');
+        }
+      });
+    }
+  }
+
+  for (final (target, keys) in [
+    ('another row', [LogicalKeyboardKey.arrowDown]),
+    ('the window controls', [LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowUp]),
+  ]) {
+    for (final after in [[5, 6, 7], [2, 5, 6, 7]]) {
+      testTvGuide('late Sports replies leave focus on $target the viewer moved to ($after)', (tester) async {
+        final now = guideTime(10);
+        final firstWindow = _fixtureWindowStart;
+        final replies = Completer<void>();
+        stubListings((_, start) async {
+          if (start != firstWindow) await replies.future;
+          return _schedule([for (final i in start == firstWindow ? const [5, 6, 7] : after) 'ch$i'], flag: 'IsSports');
+        }, filter: sports);
+        await pumpGuide(tester, now: () => now, initialFilter: sports);
+        await focus(tester, 'GuideProgramRow1:0');
+        await pagePastEdge(tester);
+        for (final key in keys) {
+          await press(tester, key);
+        }
+        final control = target != 'another row';
+        if (control) {
+          expect(_focusedLabel(), startsWith('GuideWindowBar:'));
+        } else {
+          expectGuideRowFocus(tester, station: 7);
+        }
+        final label = _focusedLabel();
+        final programme = control ? null : focusedProgramme(tester);
+
+        await releasePage(tester, replies);
+        if (control) {
+          expect(_focusedLabel(), label);
+        } else {
+          expectGuideRowFocus(tester, station: 7);
+          expect(focusedProgramme(tester), programme);
+        }
+      });
+    }
+  }
+
+  for (final from in ['GuideChannel:', 'GuideProgramRow']) {
+    testTvGuide('one Back from a later Sports window focuses the tuned channel (from $from)', (tester) async {
+      await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, 'ch6');
+      final now = guideTime(10);
+      final firstWindow = _fixtureWindowStart;
+      stubListings((_, start) => _schedule(
+        [for (final i in start == firstWindow ? const [2, 5, 6, 7] : const [5, 6, 9]) 'ch$i'], flag: 'IsSports',
+      ), filter: sports);
+      final back = LiveTvGuideBackController();
+      await pumpGuide(tester, now: () => now, initialFilter: sports, backController: back);
+      final live = _windowRangeText(tester);
+      await focus(tester, 'GuideProgramRow1:0');
+      await pagePastEdge(tester);
+      await focus(tester, from == 'GuideChannel:' ? 'GuideChannel:2' : 'GuideProgramRow2:0');
+      await _pumpFrames(tester);
+      expectGuideRowFocus(tester, station: 9);
+
+      expect(back.consumeBackPress(), isTrue);
+      await _pumpFrames(tester);
+      expect(_windowRangeText(tester), live);
+      expectGuideRowFocus(tester, station: 6);
+      expect(_focusedLabel(), startsWith('GuideChannel:'));
+    });
+  }
+
+  testTvGuide('Back before a later window has loaded still focuses the tuned channel', (tester) async {
+    await GetIt.instance<UserPreferences>().set(UserPreferences.liveTvLastChannelId, 'ch6');
+    final now = guideTime(10);
+    final firstWindow = _fixtureWindowStart;
+    final later = Completer<void>();
+    var held = false;
+    stubListings((ids, start) async {
+      // Only the page move waits. Its reply arrives before the one for live.
+      if (start != firstWindow) {
+        held = true;
+        await later.future;
+      } else if (held) {
+        later.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      return _schedule(ids);
+    });
+    final back = LiveTvGuideBackController();
+    await pumpGuide(tester, now: () => now, backController: back);
+    final live = _windowRangeText(tester);
+    await focus(tester, 'GuideProgramRow7:0');
+    await pagePastEdge(tester);
+    expect(held, isTrue);
+
+    expect(back.consumeBackPress(), isTrue);
+    await _pumpFrames(tester);
+    expect(_windowRangeText(tester), live);
+    expectGuideRowFocus(tester, station: 6);
+    expect(_focusedLabel(), startsWith('GuideChannel:'));
+  });
+
+  for (final (refill, mini) in [('a later page', false), ('the next window', false), ('a later page', true)]) {
+    for (final (from, paging) in [('GuideChannel:1', false), ('GuideProgramRow1:1', false), ('GuideProgramRow1:1', true)]) {
+      // Until a later page arrives, Back can still return to live.
+      if (paging && refill != 'the next window') continue;
+      testTvGuide('focus stays usable when a new window empties Sports '
+          '(from $from, paging: $paging, refilled by $refill, mini-player: $mini)', (tester) async {
+        final paged = refill == 'a later page';
+        if (paged) channelCount = 210;
+        var now = guideTime(29, 50);
+        final firstWindow = _fixtureWindowStart;
+        final emptied = guideLeftEdge(now.add(const Duration(minutes: 1)));
+        final laterPage = Completer<void>();
+        stubListings((ids, start) async {
+          if (start == firstWindow) return _schedule(ids.contains('ch0') ? ids.take(24) : const [], flag: 'IsSports');
+          if (start != emptied) return _schedule(['ch3', 'ch4'], flag: 'IsSports');
+          if (!paged || !ids.contains('ch200')) return _schedule(const []);
+          await laterPage.future;
+          return _schedule(['ch200', 'ch201'], flag: 'IsSports');
+        }, filter: sports);
+        final back = LiveTvGuideBackController();
+        await pumpGuide(
+          tester, now: () => now, initialFilter: sports, backController: back,
+          miniPlayerMode: mini, currentStation: mini ? 0 : null,
+        );
+        await focus(tester, from);
+        void expectUsableFocus() {
+          final node = FocusManager.instance.primaryFocus;
+          expect(node, allOf(isNotNull, isNot(isA<FocusScopeNode>())));
+          expect(node!.context?.mounted, isTrue);
+          expect(find.byElementPredicate((e) => e == node.context).hitTestable(), findsOneWidget,
+              reason: '${node.debugLabel} is not on screen');
+        }
+
+        if (paging) {
+          await pagePastEdge(tester);
+        } else {
+          now = now.add(const Duration(seconds: 12));
+          await tester.pump(const Duration(seconds: 12));
+        }
+        await _pumpFrames(tester);
+        if (!paged) expect(channelCells, findsNothing);
+        expectUsableFocus();
+        final visited = {_focusedLabel()};
+        for (final key in [LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowUp]) {
+          await press(tester, key);
+          expectUsableFocus();
+          visited.add(_focusedLabel());
+        }
+        expect(visited.length, greaterThan(1), reason: 'Up and Down are stuck on $visited');
+        var backs = 0;
+        while (backs < 4 && back.consumeBackPress()) {
+          backs++;
+          await _pumpFrames(tester);
+          expectUsableFocus();
+        }
+        expect(backs, lessThan(4), reason: 'Back never leaves');
+
+        if (paged) {
+          await releasePage(tester, laterPage);
+        } else {
+          await press(tester, LogicalKeyboardKey.select, from: 'GuideWindowBar:2');
+        }
+        expect(channelCells, findsNWidgets(2));
+        expectUsableFocus();
+        for (var i = 0; i < 6 && !_focusedLabel()!.startsWith('GuideChannel:') && _focusedCell() == null; i++) {
+          await press(tester, LogicalKeyboardKey.arrowDown);
+        }
+        expectGuideRowFocus(tester);
+      });
+    }
+  }
 
   for (final hasGroups in [true, false]) {
     testTvGuide('Groups mode resolves initial Sports (groups: $hasGroups)', (tester) async {
