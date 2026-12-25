@@ -1,3 +1,78 @@
+/// Reads channel groups from the server's supported source.
+abstract interface class ChannelGroupApi {
+  Future<ChannelGroupLineup> getChannelGroups({String? userId});
+}
+
+/// The grouped response is the authoritative channel list, not an optional
+/// plugin lookup. Failures must not fetch the same channels a second time.
+abstract interface class DirectChannelGroupApi implements ChannelGroupApi {}
+
+class ChannelGroupLineup {
+  static const unavailable = ChannelGroupLineup({}, endpointAvailable: false);
+
+  final Map<String, Set<String>> groupsByChannelId;
+
+  /// Channels this viewer can access, or null if Moonbase doesn't provide them.
+  final List<Map<String, dynamic>>? channels;
+
+  /// False if unreadable rows were omitted from the supplied channel list.
+  final bool channelsComplete;
+
+  /// Whether group membership is uncertain for channels in the lineup.
+  final bool partial;
+
+  /// False if the server doesn't support the channel-group endpoint.
+  final bool endpointAvailable;
+
+  /// Channel IDs the tuner couldn't match in a partial response.
+  final Set<String>? unresolvedChannelIds;
+
+  /// Null means the plugin couldn't check. An empty set means it found no categories.
+  final Set<String>? programmeCategories;
+
+  const ChannelGroupLineup(
+    this.groupsByChannelId, {
+    this.channels,
+    this.channelsComplete = true,
+    this.partial = false,
+    this.endpointAvailable = true,
+    this.unresolvedChannelIds,
+    this.programmeCategories,
+  });
+
+  /// Validates a station's identity and copies metadata the Guide and player use.
+  static Map<String, dynamic>? parseChannel(Object? row) {
+    if (row is! Map<String, dynamic> ||
+        row['Id'] is! String ||
+        (row['Id'] as String).isEmpty ||
+        row['Name'] is! String) {
+      return null;
+    }
+    final channel = Map<String, dynamic>.of(row);
+    if (channel['ChannelNumber'] is! String) channel.remove('ChannelNumber');
+    final userData = channel['UserData'];
+    if (userData is! Map<String, dynamic>) {
+      channel.remove('UserData');
+    } else if (userData.containsKey('IsFavorite') && userData['IsFavorite'] is! bool) {
+      channel['UserData'] = Map.of(userData)..remove('IsFavorite');
+    }
+    if (channel['ImageTags'] case Map<String, dynamic> tags) {
+      channel['ImageTags'] = {
+        for (final entry in tags.entries)
+          if (entry.value is String) entry.key: entry.value,
+      };
+    } else {
+      channel.remove('ImageTags');
+    }
+    return channel;
+  }
+
+  static Set<String> groupLabels(Iterable<Object?> values) => {
+    for (final value in values)
+      if (value is String && value.trim().isNotEmpty) value.trim(),
+  };
+}
+
 abstract class LiveTvApi {
   Future<Map<String, dynamic>> getChannels({
     int? startIndex,

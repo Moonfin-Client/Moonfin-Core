@@ -1,11 +1,95 @@
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
-class JellyfinLiveTvApi implements LiveTvApi {
+class JellyfinLiveTvApi implements LiveTvApi, ChannelGroupApi {
   final Dio _dio;
+  final DateTime Function() _now;
+  final _missingGroupEndpoints = <(String, String?), DateTime>{};
+  final _latestGroupRequests = <(String, String?), Future<ChannelGroupLineup>>{};
+  static const _missingEndpointTtl = Duration(minutes: 5);
   static const _postChannelIdsThreshold = 1800;
 
-  JellyfinLiveTvApi(this._dio);
+  JellyfinLiveTvApi(this._dio, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+
+  @override
+  Future<ChannelGroupLineup> getChannelGroups({String? userId}) async {
+    final account = (_dio.options.baseUrl, userId);
+    final now = _now();
+    _missingGroupEndpoints.removeWhere((_, expiry) => !expiry.isAfter(now));
+    if (_missingGroupEndpoints.containsKey(account)) {
+      return ChannelGroupLineup.unavailable;
+    }
+    final request = _fetchChannelGroups();
+    _latestGroupRequests[account] = request;
+    try {
+      return await request;
+    } on DioException catch (error) {
+      if (error.response?.statusCode != 404) rethrow;
+      // A redirect target's 404 does not establish that Moonbase is missing.
+      if (!hasFollowedRedirect(error.requestOptions) &&
+          identical(_latestGroupRequests[account], request)) {
+        _missingGroupEndpoints[account] = _now().add(_missingEndpointTtl);
+      }
+      return ChannelGroupLineup.unavailable;
+    } finally {
+      if (identical(_latestGroupRequests[account], request)) {
+        _latestGroupRequests.remove(account);
+      }
+    }
+  }
+
+  Future<ChannelGroupLineup> _fetchChannelGroups() async {
+    const web = bool.fromEnvironment('dart.library.js_interop');
+    try {
+      final response = await _dio.get(
+        '/Moonfin/LiveTv/ChannelGroups',
+        options: Options(
+          // Dio adds the connect and receive timeouts together on web.
+          connectTimeout: web ? Duration.zero : null,
+          receiveTimeout: const Duration(seconds: 10),
+          followRedirects: false,
+          extra: {if (!web) sameOriginRedirectsOnly: true},
+        ),
+      );
+      // The browser follows redirects without exposing the destination to Dio.
+      if (web && response.isRedirect) return ChannelGroupLineup.unavailable;
+      final data = response.data;
+      if (data is! Map ||
+          data['supported'] is! bool ||
+          data['channels'] is! List) {
+        throw const FormatException('Invalid channel group response');
+      }
+      final channels = <Map<String, dynamic>>[];
+      final memberships = <String, Set<String>>{};
+      for (final row in data['channels'] as List) {
+        final channel = ChannelGroupLineup.parseChannel(row);
+        if (channel == null || channel['groups'] is! List) {
+          throw const FormatException('Invalid guide channel');
+        }
+        channels.add(channel);
+        final groups = ChannelGroupLineup.groupLabels(channel['groups'] as List);
+        if (groups.isNotEmpty) memberships[channel['Id'] as String] = groups;
+      }
+      Set<String>? optionalStringSet(Object? value) =>
+          value is List && value.every((item) => item is String)
+          ? value.cast<String>().toSet()
+          : null;
+      return ChannelGroupLineup(
+        memberships,
+        channels: channels,
+        partial: data['partial'] == true,
+        programmeCategories: optionalStringSet(data['programmeCategories']),
+        unresolvedChannelIds: optionalStringSet(data['unresolvedChannelIds']),
+      );
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      if ((web && error.response?.isRedirect == true) ||
+          (status != null && status >= 300 && status < 400)) {
+        return ChannelGroupLineup.unavailable;
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<Map<String, dynamic>> getChannels({
