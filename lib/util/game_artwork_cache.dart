@@ -53,9 +53,10 @@ class CacheFolderJsonRepository extends JsonCacheInfoRepository {
 /// index it wraps would save it with every row.
 @visibleForTesting
 class TokenFreeCacheRepository implements CacheInfoRepository {
-  TokenFreeCacheRepository(this._inner);
+  TokenFreeCacheRepository(this._inner, this._files);
 
   final CacheInfoRepository _inner;
+  final FileSystem _files;
 
   static CacheObject _clean(CacheObject object, {bool keepId = true}) =>
       CacheObject(
@@ -72,15 +73,36 @@ class TokenFreeCacheRepository implements CacheInfoRepository {
   @override
   Future<bool> open() async {
     final opened = await _inner.open();
+    // Several rows can end on one key, such as one per sign in. The row used
+    // last stays and the others go with their files.
+    final rows = await _inner.getAllObjects();
+    final never = DateTime(0);
+    final kept = <String, CacheObject>{};
+    for (final row in rows) {
+      final key = withoutTokenParam(row.key);
+      final other = kept[key];
+      if (other == null ||
+          (row.touched ?? never).isAfter(other.touched ?? never)) {
+        kept[key] = row;
+      }
+    }
+    for (final row in rows) {
+      final keep = kept[withoutTokenParam(row.key)]!;
+      if (identical(row, keep)) continue;
+      await _inner.delete(row.id!);
+      if (row.relativePath == keep.relativePath) continue;
+      try {
+        final file = await _files.createFile(row.relativePath);
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
     // Rows from before tokens were left out move to the keys covers have now,
     // so they aren't downloaded again.
-    for (final row in await _inner.getAllObjects()) {
+    for (final row in kept.values) {
       final clean = _clean(row, keepId: false);
       if (clean.url == row.url && clean.key == row.key) continue;
       await _inner.delete(row.id!);
-      if (await _inner.get(clean.key) == null) {
-        await _inner.insert(clean, setTouchedToNow: false);
-      }
+      await _inner.insert(clean, setTouchedToNow: false);
     }
     return opened;
   }
@@ -129,18 +151,24 @@ class TokenFreeCacheRepository implements CacheInfoRepository {
   Future<void> deleteDataFile() => _inner.deleteDataFile();
 }
 
-Config _gameArtworkConfig(String cacheKey, int maxObjects) => Config(
-  cacheKey,
-  stalePeriod: const Duration(days: 14),
-  maxNrOfCacheObjects: maxObjects,
-  fileService: BoundedImageFileService(http.Client()),
-  repo: TokenFreeCacheRepository(
-    PlatformDetection.isAppleTV
-        ? CacheFolderJsonRepository(cacheKey)
-        // The index the cache picks for this platform when it's given none.
-        : Config(cacheKey).repo,
-  ),
-);
+Config _gameArtworkConfig(String cacheKey, int maxObjects) {
+  // The index and file system the cache picks for this platform when it's
+  // given none.
+  final stock = Config(cacheKey);
+  return Config(
+    cacheKey,
+    stalePeriod: const Duration(days: 14),
+    maxNrOfCacheObjects: maxObjects,
+    fileService: BoundedImageFileService(http.Client()),
+    fileSystem: stock.fileSystem,
+    repo: TokenFreeCacheRepository(
+      PlatformDetection.isAppleTV
+          ? CacheFolderJsonRepository(cacheKey)
+          : stock.repo,
+      stock.fileSystem,
+    ),
+  );
+}
 
 final Map<String, BaseCacheManager> _gameArtworkCacheManagers =
     <String, BaseCacheManager>{};
