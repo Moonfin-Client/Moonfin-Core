@@ -1525,18 +1525,11 @@ class SessionRepository {
       message.itemIds.map((itemId) async {
         try {
           final itemData = await client.itemsApi.getItem(itemId);
-          final item = AggregatedItem(
+          return AggregatedItem(
             id: itemId,
             serverId: serverId,
             rawData: itemData,
           );
-          if (MediaStreamResolver.isNonPlayableContainer(item)) {
-            _logger.w(
-              'Skipping non-playable remote play item $itemId (type: ${item.type})',
-            );
-            return null;
-          }
-          return item;
         } catch (_) {
           return null;
         }

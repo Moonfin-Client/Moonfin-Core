@@ -118,8 +118,6 @@ class _SpotlightFileDetailsSectionState
         audioStreamIndex: widget.vm.selectedAudioIndex ?? effectiveAudio,
         subtitleStreamIndex:
             widget.vm.selectedSubtitleIndex ?? effectiveSubtitle,
-        itemType: widget.item.type,
-        mediaType: widget.item.rawData['MediaType']?.toString(),
         hasOtherVersions: widget.item.mediaSources.length > 1,
       );
       if (mounted) {

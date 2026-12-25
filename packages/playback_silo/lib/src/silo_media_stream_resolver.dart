@@ -61,7 +61,6 @@ class SiloMediaStreamResolver
     bool enableDirectStream = true,
     bool enableTranscoding = true,
   }) async {
-    MediaStreamResolver.assertPlayable(mediaItem);
     final client = _silo;
     final itemId = MediaStreamResolver.extractItemId(mediaItem);
     final profileId = client.profileId;

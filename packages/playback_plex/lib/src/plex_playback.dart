@@ -20,7 +20,6 @@ class PlexMediaStreamResolver implements MediaStreamResolver {
     bool enableDirectStream = true,
     bool enableTranscoding = true,
   }) async {
-    MediaStreamResolver.assertPlayable(mediaItem);
     final itemId = MediaStreamResolver.extractItemId(mediaItem);
     final info = PlaybackInfoResult.fromJson(
       await _client.playbackApi.getPlaybackInfo(

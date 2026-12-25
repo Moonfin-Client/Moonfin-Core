@@ -21,7 +21,6 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     bool enableDirectStream = true,
     bool enableTranscoding = true,
   }) async {
-    MediaStreamResolver.assertPlayable(mediaItem);
     final itemId = MediaStreamResolver.extractItemId(mediaItem);
 
     final staticMediaSourceId =
