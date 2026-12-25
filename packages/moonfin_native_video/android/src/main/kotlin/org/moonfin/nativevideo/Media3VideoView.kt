@@ -141,6 +141,7 @@ import org.moonfin.nativevideo.subtitle.externalFormatIdMatches
 import org.moonfin.nativevideo.subtitle.joinStackedCues
 import org.moonfin.nativevideo.subtitle.overriddenTrackOrdinal
 import org.moonfin.nativevideo.subtitle.primaryCueWithoutDefaultMargin
+import org.moonfin.nativevideo.subtitle.setEdgedCues
 import org.moonfin.nativevideo.subtitle.sourceTreeFor
 import org.moonfin.nativevideo.subtitle.supportsSecondarySubtitleFormat
 import org.moonfin.nativevideo.subtitle.syncDelaysPayload
@@ -1410,7 +1411,7 @@ class Media3VideoView(
             if (::secondarySubtitleOverlay.isInitialized) {
                 secondarySubtitleOverlay.updatePrimaryCues(stacked)
             } else {
-                subtitleView.setCues(stacked)
+                subtitleView.setEdgedCues(stacked)
             }
         }
 

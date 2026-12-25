@@ -317,7 +317,7 @@ internal class SecondarySubtitleOverlay(
             // gap. Keep the saved spacing for when the primary is enabled again.
             primaryView.setCues(emptyList())
             view.visibility = View.VISIBLE
-            view.setCues(if (active.isEmpty()) emptyList() else listOf(
+            view.setEdgedCues(if (active.isEmpty()) emptyList() else listOf(
                 Cue.Builder()
                     .setText(joinKeepingSpans(active.map { requireNotNull(it.text) }))
                     .setLine((1f - primaryBottomPaddingFraction).coerceIn(0f, 1f), Cue.LINE_TYPE_FRACTION)
@@ -343,7 +343,7 @@ internal class SecondarySubtitleOverlay(
         val referenceCues = if (hasCurrentText) primaryCues
             else resolvePrimaryCues(lastPrimaryCueGroup, width, height, primaryFontPx)
         resolvedPrimaryReference = referenceCues.firstOrNull { it.text != null }
-        primaryView.setCues(primaryCues)
+        primaryView.setEdgedCues(primaryCues)
         if (active.isEmpty()) {
             view.visibility = View.VISIBLE
             view.setCues(emptyList())
@@ -351,7 +351,7 @@ internal class SecondarySubtitleOverlay(
         }
         if (width <= 0 || height <= 0) {
             view.visibility = View.VISIBLE
-            view.setCues(active.map(::buildCue))
+            view.setEdgedCues(active.map(::buildCue))
             return
         }
         val secondaryFontPx = ((fontSizeOverride ?: baseFontSize) / 24f) * 0.06f * height
@@ -379,7 +379,7 @@ internal class SecondarySubtitleOverlay(
                     primaryInk, width, height, lane, SubtitleLayoutPlanner.ALIGN_MIDDLE, gapPx, gapPx,
                 )?.top ?: laneTop
             view.visibility = View.VISIBLE
-            view.setCues(listOf(
+            view.setEdgedCues(listOf(
                 fallback.buildUpon()
                     .setLine(top / height, Cue.LINE_TYPE_FRACTION)
                     .setLineAnchor(Cue.ANCHOR_TYPE_START)
@@ -457,7 +457,7 @@ internal class SecondarySubtitleOverlay(
         }
 
         view.visibility = if (rendered.isEmpty()) View.INVISIBLE else View.VISIBLE
-        view.setCues(rendered)
+        view.setEdgedCues(rendered)
     }
 
     private fun buildCue(cue: Cue): Cue = cue.buildUpon().apply {

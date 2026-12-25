@@ -24,21 +24,27 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SubtitleEdgeSpanTest {
 
-    private fun inkBounds(span: SubtitleEdgeSpan?, outlined: Boolean = true): Rect {
+    private fun render(
+        cue: Cue,
+        span: SubtitleEdgeSpan?,
+        outlined: Boolean = true,
+        backgroundColor: Int = Color.TRANSPARENT,
+    ): Bitmap {
         val view = SubtitleView(RuntimeEnvironment.getApplication())
-        // Off, as with "use embedded styles" off, so the span has to survive it.
-        view.setApplyEmbeddedStyles(false)
+        // Off, as with "use embedded styles" off, so the spans have to survive it.
+        // A cue's own window only draws with them on.
+        view.setApplyEmbeddedStyles(cue.windowColorSet)
         view.setStyle(
             CaptionStyleCompat(
                 Color.WHITE,
-                Color.TRANSPARENT,
+                backgroundColor,
                 Color.TRANSPARENT,
                 if (outlined) CaptionStyleCompat.EDGE_TYPE_OUTLINE else CaptionStyleCompat.EDGE_TYPE_NONE,
                 Color.RED,
                 Typeface.DEFAULT,
             ),
         )
-        view.setCues(listOf(Cue.Builder().setText("Subtitle").build().withEdges(span)))
+        view.setEdgedCues(listOf(cue.withEdges(span)))
         val bitmap = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)
         view.measure(
             View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY),
@@ -46,6 +52,13 @@ class SubtitleEdgeSpanTest {
         )
         view.layout(0, 0, 1280, 720)
         view.draw(Canvas(bitmap))
+        return bitmap
+    }
+
+    private fun inkBounds(span: SubtitleEdgeSpan?, outlined: Boolean = true): Rect =
+        inkBounds(render(Cue.Builder().setText("Subtitle").build(), span, outlined))
+
+    private fun inkBounds(bitmap: Bitmap): Rect {
         val bounds = Rect(1280, 720, 0, 0)
         for (y in 0 until bitmap.height) for (x in 0 until bitmap.width) {
             if (Color.alpha(bitmap.getPixel(x, y)) > 32) {
@@ -55,7 +68,6 @@ class SubtitleEdgeSpanTest {
                 bounds.bottom = maxOf(bounds.bottom, y + 1)
             }
         }
-        bitmap.recycle()
         assertTrue("Subtitle must draw visible pixels", bounds.width() > 0)
         return bounds
     }
@@ -78,6 +90,36 @@ class SubtitleEdgeSpanTest {
             assertTrue("outlined=$outlined", shadowed.right > plain.right + 2)
             assertTrue("outlined=$outlined", shadowed.bottom > plain.bottom + 2)
             assertEquals("outlined=$outlined", plain.left, shadowed.left)
+        }
+    }
+
+    /** The box colour in the wide gap between two letters, clear of their shadows. */
+    private fun boxColor(cue: Cue, span: SubtitleEdgeSpan?, outlined: Boolean, background: Int): Int {
+        val bitmap = render(cue, span, outlined, background)
+        val box = inkBounds(bitmap)
+        return bitmap.getPixel(box.centerX(), box.centerY())
+    }
+
+    @Test
+    fun theBackgroundCastsNoShadow() {
+        val seeThroughRed = Color.argb(0x80, 0xFF, 0, 0)
+        val gap = Cue.Builder().setText("I" + "\u00A0".repeat(20) + "I")
+        val cues = mapOf(
+            "style background" to (gap.build() to seeThroughRed),
+            "cue window" to (gap.setWindowColor(seeThroughRed).build() to Color.TRANSPARENT),
+        )
+        for ((name, case) in cues) for (outlined in listOf(true, false)) {
+            val (cue, background) = case
+            val plain = boxColor(cue, null, outlined, background)
+            assertEquals("$name outlined=$outlined", 0x80, Color.alpha(plain))
+            for (shadow in listOf(Color.BLACK, Color.argb(0xCC, 0, 0, 0))) {
+                val span = SubtitleEdgeSpan.of(1f, outlined, shadow, 0.05f, 0.05f)
+                assertEquals(
+                    "$name outlined=$outlined shadow=${Integer.toHexString(shadow)}",
+                    Integer.toHexString(plain),
+                    Integer.toHexString(boxColor(cue, span, outlined, background)),
+                )
+            }
         }
     }
 
