@@ -344,10 +344,8 @@ class PlexItemsApi implements ItemsApi {
     // shows, seasons, artists and albums are expanded to their episodes or
     // tracks. A request for episodes alone stays empty so the media bar's
     // Recently Released lists the shows instead.
-    if (path.startsWith('/library/metadata/') &&
-        path.endsWith('/allLeaves') &&
+    if (path.endsWith('/allLeaves') &&
         !filtered &&
-        !unplayed &&
         includeItemTypes != null &&
         (includeItemTypes.contains('Movie') ||
             includeItemTypes.contains('Audio')) &&
@@ -355,6 +353,7 @@ class PlexItemsApi implements ItemsApi {
       final guids = {if (_wantsGuids(fields)) 'includeGuids': 1};
       final members = await _collectionMembers(parent!, guids);
       if (members != null) {
+        asCollection = true;
         pagedByPlex = false;
         container = {
           'Metadata': await _playableMembers(
