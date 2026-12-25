@@ -218,6 +218,29 @@ void main() {
     prefs.dispose();
   });
 
+  test('Linux excludes Dolby Vision Profile 5 but keeps HDR10 fallback', () {
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    Set<String> excludedHevcRanges(TargetPlatform platform) {
+      debugDefaultTargetPlatformOverride = platform;
+      final profile = backend.getDeviceProfile();
+      return {
+        for (final codec in profile['CodecProfiles'] as List)
+          if (codec['Codec'] == 'hevc' && codec['Container'] == null)
+            for (final condition in codec['Conditions'] as List)
+              if (condition['Property'] == 'VideoRangeType' &&
+                  condition['Condition'] == 'NotEquals')
+                ...(condition['Value'] as String).split('|'),
+      };
+    }
+
+    final linux = excludedHevcRanges(TargetPlatform.linux);
+    expect(linux, contains('DOVI'));
+    expect(linux, isNot(contains('DOVI_WITH_HDR10')));
+    expect(linux, isNot(contains('DOVI_WITH_HDR10_PLUS')));
+    expect(excludedHevcRanges(TargetPlatform.windows), isNot(contains('DOVI')));
+  });
+
   test('audio startup does not require a native player', () async {
     final other = _Player(platform: _NonNativePlatform());
     final second = MediaKitPlayerBackend.forTesting(other, prefs);

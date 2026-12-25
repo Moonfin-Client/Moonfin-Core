@@ -4,13 +4,11 @@ import 'package:dbus/dbus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
-import 'package:server_core/server_core.dart';
 
 import '../data/models/aggregated_item.dart';
 import '../data/services/media_server_client_factory.dart';
-import '../util/audio_artwork_url.dart';
 import '../util/platform_detection.dart';
-import 'car_artwork.dart';
+import 'desktop_media_session.dart';
 
 // Flatpak grants the MPRIS name built from the app ID without a permission.
 final _busName =
@@ -31,11 +29,7 @@ class MprisService {
   _MprisPlayer? _object;
   final List<StreamSubscription> _subs = [];
 
-  // Baseline for the linear position an MPRIS client interpolates from. We only
-  // emit Seeked when the reported position diverges from that line, i.e. a real
-  // seek or track change, not on every steady tick (mirrors the audio handler).
-  Duration? _baselinePosition;
-  DateTime? _baselineAt;
+  late final _baseline = PositionBaseline(_manager);
 
   MprisService(this._manager, this._clientFactory);
 
@@ -57,7 +51,7 @@ class MprisService {
     final q = _manager.queueService;
     _subs.addAll([
       s.playingStream.listen((_) {
-        _syncBaseline();
+        _baseline.sync();
         _emit(['PlaybackStatus', 'CanPlay', 'CanPause']);
       }),
       s.positionStream.listen((_) => _onPosition()),
@@ -65,7 +59,7 @@ class MprisService {
       s.repeatModeStream.listen((_) => _emit(['LoopStatus', 'CanGoNext', 'CanGoPrevious'])),
       s.shuffleStream.listen((_) => _emit(['Shuffle'])),
       q.queueChangedStream.listen((_) {
-        _syncBaseline();
+        _baseline.sync();
         _emit([
           'Metadata',
           'PlaybackStatus',
@@ -84,25 +78,9 @@ class MprisService {
     if (obj != null) unawaited(obj.emitChanged(names));
   }
 
-  void _syncBaseline() {
-    _baselinePosition = _manager.state.position;
-    _baselineAt = DateTime.now();
-  }
-
-  bool _positionJumped() {
-    final base = _baselinePosition;
-    final at = _baselineAt;
-    final s = _manager.state;
-    if (base == null || at == null || !s.isPlaying) return true;
-    final elapsedMs = DateTime.now().difference(at).inMilliseconds;
-    final expectedMs =
-        base.inMilliseconds + (elapsedMs * s.playbackSpeed).round();
-    return (s.position.inMilliseconds - expectedMs).abs() > 3000;
-  }
-
   void _onPosition() {
-    if (!_positionJumped()) return;
-    _syncBaseline();
+    if (!_baseline.jumped) return;
+    _baseline.sync();
     final obj = _object;
     if (obj != null) unawaited(obj.emitSeeked(_manager.state.position));
   }
@@ -459,7 +437,7 @@ class _MprisPlayer extends DBusObject {
     if (length != null) {
       meta['mpris:length'] = DBusInt64(length.inMicroseconds);
     }
-    final artists = _artists(raw);
+    final artists = mediaSessionArtists(raw);
     if (artists.isNotEmpty) {
       meta['xesam:artist'] = DBusArray.string(artists);
     }
@@ -467,52 +445,12 @@ class _MprisPlayer extends DBusObject {
     if (album != null && album.isNotEmpty) {
       meta['xesam:album'] = DBusString(album);
     }
-    final art = _artUrl(raw);
+    final art = mediaSessionArtUrl(raw, _clientFactory);
     if (art != null && art.isNotEmpty) {
       meta['mpris:artUrl'] = DBusString(art);
     }
     return DBusDict.stringVariant(meta);
   }
-
-  List<String> _artists(AggregatedItem item) {
-    if (item.type == 'Episode') {
-      final series = item.seriesName;
-      return (series != null && series.isNotEmpty) ? [series] : const [];
-    }
-    if (item.type == 'Movie') {
-      final directors = item.people
-          .where((p) => p['Type'] == 'Director')
-          .map((p) => p['Name'] as String?)
-          .whereType<String>()
-          .toList();
-      if (directors.isNotEmpty) return directors;
-      final studios = item.studios
-          .map((s) => s['Name'] as String?)
-          .whereType<String>()
-          .toList();
-      return studios.isNotEmpty ? [studios.first] : const [];
-    }
-    if (item.artists.isNotEmpty) return item.artists;
-    final albumArtist = item.albumArtist;
-    return (albumArtist != null && albumArtist.isNotEmpty)
-        ? [albumArtist]
-        : const [];
-  }
-
-  String? _artUrl(AggregatedItem item) {
-    final url = audioArtUrl(
-      item,
-      clientFactory: _clientFactory,
-      maxHeight: 300,
-    );
-    // Self-authenticating URL: the desktop shell fetches the art in its own
-    // process with no access to the app's auth header.
-    return carAuthedImageUrl(_clientFor(item), url);
-  }
-
-  MediaServerClient _clientFor(AggregatedItem item) =>
-      _clientFactory.getClientIfExists(item.serverId) ??
-      GetIt.instance<MediaServerClient>();
 
   // Object paths only allow [A-Za-z0-9_], so fold anything else in the item id.
   String _trackPath(String id) {

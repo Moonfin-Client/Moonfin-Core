@@ -30,17 +30,21 @@ void main() {
     FocusNode? focusNode,
     VoidCallback? onSelectCurrent,
     bool overFlatColor = false,
+    TextDirection direction = TextDirection.ltr,
   }) async {
     final changes = <int>[];
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
-        body: SlidingPillTabs(
-          labels: const ['Movies', 'Shows', 'Music'],
-          selectedIndex: 0,
-          onChanged: changes.add,
-          focusNode: focusNode,
-          onSelectCurrent: onSelectCurrent,
-          overFlatColor: overFlatColor,
+        body: Directionality(
+          textDirection: direction,
+          child: SlidingPillTabs(
+            labels: const ['Movies', 'Shows', 'Music'],
+            selectedIndex: 0,
+            onChanged: changes.add,
+            focusNode: focusNode,
+            onSelectCurrent: onSelectCurrent,
+            overFlatColor: overFlatColor,
+          ),
         ),
       ),
     ));
@@ -139,19 +143,34 @@ void main() {
     expect(exits, ['left', 'right']);
   });
 
-  testWidgets('a drag across the pill lands on the segment under the finger',
-      (tester) async {
-    useJelly();
-    final changes = await pumpPill(tester);
-    final from = tester.getCenter(find.text('Movies'));
-    final to = tester.getCenter(find.text('Music'));
-    await tester.timedDrag(
-      find.text('Movies'),
-      to - from,
-      const Duration(milliseconds: 300),
-    );
-    await tester.pump();
-    expect(changes, [2]);
+  for (final direction in TextDirection.values) {
+    testWidgets(
+        'a drag across the pill lands on the segment under the finger, '
+        '${direction.name}', (tester) async {
+      useJelly();
+      final changes = await pumpPill(tester, direction: direction);
+      final from = tester.getCenter(find.text('Movies'));
+      final to = tester.getCenter(find.text('Music'));
+      await tester.timedDrag(
+        find.text('Movies'),
+        to - from,
+        const Duration(milliseconds: 300),
+      );
+      await tester.pump();
+      expect(changes, [2]);
+    });
+  }
+
+  testWidgets('right to left the thumb sits on the selected segment', (
+    tester,
+  ) async {
+    await pumpPill(tester, direction: TextDirection.rtl);
+    final thumb = tester.getRect(find.byType(AnimatedPositioned));
+    final selected = tester.getRect(find.text('Movies'));
+    final last = tester.getRect(find.text('Music'));
+    expect(selected.left, greaterThan(last.left));
+    expect(thumb.left, lessThan(selected.left));
+    expect(thumb.right, greaterThan(selected.right));
   });
 
   group('onSelectCurrent', () {

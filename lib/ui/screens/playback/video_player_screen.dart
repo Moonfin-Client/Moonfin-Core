@@ -4500,8 +4500,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                             DeviceHinge.laptopFoldY(context) ??
                                             0,
                                         child: Center(
-                                          child:
-                                              _buildCenterTransportControls(),
+                                          child: _leftToRight(
+                                            _buildCenterTransportControls(),
+                                          ),
                                         ),
                                       ),
                                     _buildBottomOverlay(context),
@@ -5492,11 +5493,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         imageApi.getPrimaryImageUrl(itemId, maxHeight: 420);
   }
 
+  /// Time runs left to right along the seek bar in every language, so the
+  /// transport and the buttons under the bar keep that order too.
+  Widget _leftToRight(Widget child) =>
+      Directionality(textDirection: TextDirection.ltr, child: child);
+
   Widget _buildBottomOverlay(BuildContext context) {
     if (PlatformDetection.isTV) {
-      return _buildTvBottomOverlay(context);
+      return _leftToRight(_buildTvBottomOverlay(context));
     }
-    return _buildStandardBottomOverlay(context);
+    return _leftToRight(_buildStandardBottomOverlay(context));
   }
 
   Widget _buildStandardBottomOverlay(BuildContext context) {

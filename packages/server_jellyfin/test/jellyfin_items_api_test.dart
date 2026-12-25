@@ -452,4 +452,71 @@ void main() {
       expect(sent.expand(idsOf), ids(150));
     });
   });
+
+  test('trickplay is asked for on its own for the item being played', () async {
+    RequestOptions? request;
+    const trickplay = <String, dynamic>{
+      'source-1': {
+        '320': {'Width': 320, 'Height': 180},
+      },
+      'source-2': {
+        '320': {'Width': 320, 'Height': 134},
+      },
+    };
+    final dio = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          request = options;
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: <String, dynamic>{
+                'Items': [
+                  <String, dynamic>{'Id': 'movie-1', 'Trickplay': trickplay},
+                ],
+              },
+            ),
+          );
+        }),
+      );
+
+    final api = JellyfinItemsApi(dio, () => 'user-1');
+    final manifest = await api.getTrickplayManifest(
+      'movie-1',
+      mediaSourceId: 'source-1',
+    );
+
+    expect(request?.path, '/Items');
+    expect(request?.queryParameters['UserId'], 'user-1');
+    expect(request?.queryParameters['Ids'], 'movie-1');
+    expect(request?.queryParameters['Fields'], 'Trickplay');
+    expect(manifest, {'source-1': trickplay['source-1']});
+    // A version without previews doesn't get another version's.
+    expect(
+      await api.getTrickplayManifest('movie-1', mediaSourceId: 'source-3'),
+      isNull,
+    );
+  });
+
+  test('an item the server no longer lists has no trickplay', () async {
+    final dio = Dio()
+      ..interceptors.add(
+        _FakeServer((options, handler) {
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: <String, dynamic>{'Items': <dynamic>[]},
+            ),
+          );
+        }),
+      );
+
+    expect(
+      await JellyfinItemsApi(
+        dio,
+        () => 'user-1',
+      ).getTrickplayManifest('movie-1', mediaSourceId: 'source-1'),
+      isNull,
+    );
+  });
 }

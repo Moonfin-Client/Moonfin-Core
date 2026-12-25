@@ -10,6 +10,7 @@ import '../../../../../preference/detail_metadata_layout.dart';
 import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/overview_text.dart';
+import '../../../../widgets/bidi_text.dart';
 import '../../../../widgets/logo_view.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/offline_aware_image.dart';
@@ -493,7 +494,7 @@ class NouveauHeroState extends State<NouveauHero> {
     );
   }
 
-  Widget _tagline(String text, TextStyle overviewStyle) => Text(
+  Widget _tagline(String text, TextStyle overviewStyle) => BidiText(
     text,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,

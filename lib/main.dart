@@ -51,6 +51,7 @@ import 'playback/display_hdr_probe.dart';
 import 'playback/media_browse_service.dart';
 import 'playback/mpris_service.dart';
 import 'playback/playback_lifecycle_handler.dart';
+import 'playback/smtc_service.dart';
 import 'playback/subtitle_fonts.dart';
 import 'platform/background_refresh.dart';
 import 'platform/flatpak_portals.dart';
@@ -1144,6 +1145,13 @@ Future<void> _initDeferredStartupServices(UserPreferences prefs) async {
     } catch (e, st) {
       debugPrint('initMprisService failed (MPRIS controls disabled): $e\n$st');
     }
+  }
+
+  if (PlatformDetection.isWindows) {
+    SmtcService(
+      GetIt.instance<PlaybackManager>(),
+      GetIt.instance<MediaServerClientFactory>(),
+    ).start();
   }
 
   await _detectAndApplyAudioCapabilities(prefs);

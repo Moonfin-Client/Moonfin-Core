@@ -698,10 +698,12 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   /// Whether this collection's cards offer "Remove from collection". A
   /// server can limit editing to some collections (Silo: the profile's own
-  /// manual ones). Otherwise any collection page offers it.
+  /// manual ones), and a smart collection fills itself from its filters.
+  /// Otherwise any collection page offers it.
   bool get canRemoveFromCollection {
     final collection = _item;
     if (collection == null || collection.type != 'BoxSet') return false;
+    if (collection.rawData['IsSmart'] == true) return false;
     final api = _client.itemsApi;
     return api is! EditableCollectionsApi ||
         (api as EditableCollectionsApi).canEditCollection(collection.rawData);
@@ -2850,8 +2852,9 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (collections == null) return null;
     return {
       for (final collection in collections)
-        if (collection['Id']?.toString() case final id? when id.isNotEmpty)
-          id: (name: collection['Name']?.toString() ?? '', rawData: collection),
+        if (collection['IsSmart'] != true)
+          if (collection['Id']?.toString() case final id? when id.isNotEmpty)
+            id: (name: collection['Name']?.toString() ?? '', rawData: collection),
     };
   }
 
@@ -2862,7 +2865,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     final ancestors = await _client.itemsApi.getAncestors(itemId);
     if (!_isParentCollectionsLoadCurrent(load)) return null;
     for (final ancestor in ancestors) {
-      if (ancestor['Type'] == 'BoxSet') {
+      if (ancestor['Type'] == 'BoxSet' && ancestor['IsSmart'] != true) {
         final boxSetId = ancestor['Id']?.toString();
         final name = ancestor['Name']?.toString();
         if (boxSetId != null && boxSetId.isNotEmpty && name != null) {
@@ -2926,6 +2929,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         final candidates = <({String id, String name, Map<String, dynamic> rawData})>[];
         for (final raw in boxSets.whereType<Map>()) {
           final boxSet = raw.cast<String, dynamic>();
+          if (boxSet['IsSmart'] == true) continue;
           final boxSetId = boxSet['Id']?.toString();
           final boxSetName = boxSet['Name']?.toString();
           if (boxSetId == null || boxSetId.isEmpty || boxSetName == null) {

@@ -21,8 +21,8 @@ class FeatureDetector {
   bool get _isPlex => serverType == ServerType.plex;
 
   bool get supportsSyncPlay => _isJellyfin;
-  /// Sprite-sheet seek previews (Jellyfin's `Trickplay`). Silo's are read
-  /// per file (`TrickplayManifestApi`).
+  /// Sprite-sheet seek previews (Jellyfin's `Trickplay`), asked for through
+  /// `TrickplayManifestApi` when an item comes without them.
   bool get supportsTrickplay => _isJellyfin || _isSilo;
   bool get supportsLyrics => _isJellyfin;
 

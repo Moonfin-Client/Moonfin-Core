@@ -192,8 +192,8 @@ class ServerMessagesService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Marks the "open the window" messages as read in one go. Showing them counts
-  /// as reading them, otherwise the window would open again on every refresh.
+  /// Marks the "open the window" messages as read in one go, once the user has
+  /// seen them, otherwise the window would open again on every refresh.
   Future<void> markPopupsRead() async {
     final ids = pendingPopups.map((message) => message.id).toSet();
     if (ids.isEmpty) return;
