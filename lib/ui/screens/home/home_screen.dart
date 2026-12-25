@@ -5307,6 +5307,18 @@ class HomeRowListState extends State<HomeRowList>
             ? 56.0
             : tvTopNavbarInset) +
         (!PlatformDetection.useMobileUi ? 16.0 : 0.0);
+    // A right to left row ends at the left sidebar, and a row that doesn't
+    // clip itself would draw its last card whole across the sidebar's icons.
+    final clipAtSidebar =
+        navbarIsLeft &&
+        !PlatformDetection.useMobileUi &&
+        Directionality.of(context) == TextDirection.rtl;
+    Widget insetRow(Widget child) => Padding(
+      padding: EdgeInsets.only(left: rowLeftInset),
+      child: clipAtSidebar
+          ? ClipRect(clipper: const _SidebarEdgeClipper(), child: child)
+          : child,
+    );
     final infoTopPadding = _infoTopPadding();
     // Reserve the info band height up-front so revealing/hiding the InfoArea
     // overlay (a Stack child) does not shift row positions in the ListView.
@@ -5664,9 +5676,8 @@ class HomeRowListState extends State<HomeRowList>
                         !PlatformDetection.useMobileUi || !fullScreenRows;
 
                     if (row.isLoading) {
-                      final itemWidget = Padding(
-                        padding: EdgeInsets.only(left: rowLeftInset),
-                        child: ListenableBuilder(
+                      final itemWidget = insetRow(
+                        ListenableBuilder(
                           listenable: _rowShiftInputs,
                           builder: (context, _) {
                             return _buildShiftedRow(
@@ -5702,9 +5713,8 @@ class HomeRowListState extends State<HomeRowList>
                         );
                       },
                     );
-                    final itemWidget = Padding(
-                      padding: EdgeInsets.only(left: rowLeftInset),
-                      child: ValueListenableBuilder<int?>(
+                    final itemWidget = insetRow(
+                      ValueListenableBuilder<int?>(
                         valueListenable: _activeFocusedRowNotifier,
                         builder: (context, activeRowIndex, _) {
                           return AnimatedPadding(
@@ -7826,6 +7836,21 @@ class _OverlayTopClipper extends CustomClipper<Rect> {
 
   @override
   bool shouldReclip(_OverlayTopClipper oldClipper) => oldClipper.top != top;
+}
+
+class _SidebarEdgeClipper extends CustomClipper<Rect> {
+  const _SidebarEdgeClipper();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    0,
+    Rect.largest.top,
+    Rect.largest.right,
+    Rect.largest.bottom,
+  );
+
+  @override
+  bool shouldReclip(_SidebarEdgeClipper oldClipper) => false;
 }
 
 class _PreviewCardShell extends StatelessWidget {
