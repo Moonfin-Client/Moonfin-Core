@@ -1460,6 +1460,34 @@ void main() {
     expect(vm.filteredChannels, isNotEmpty);
   });
 
+  for (final oldPageFails in [false, true]) {
+    test('a Search does not wait for a Sports page that is still loading (page fails: $oldPageFails)', () async {
+      _stubChannels(liveTv, _numberedChannels(401));
+      final searches = holdFirstPage(Completer<void>());
+      final sportsPage = Completer<Map<String, dynamic>>();
+      stubListings(
+        (ids, _) => ids.contains('c0') ? _listings(ids, sports: true) : sportsPage.future,
+        category: GuideFilter.sports,
+      );
+      final vm = await loadGuide(filter: sportsFilter);
+      unawaited(vm.loadMorePrograms());
+      await pumpEventQueue();
+
+      // The old page's reply must not send the Search's request again.
+      await searchFor(vm, 'Ch c');
+      expect(searches, hasLength(1));
+      if (oldPageFails) {
+        sportsPage.completeError(TimeoutException('Sports page'));
+      } else {
+        sportsPage.complete(emptyPage);
+      }
+      await pumpEventQueue();
+      await vm.loadMorePrograms();
+      expect(searches, hasLength(1));
+      expectGuide(vm, all);
+    });
+  }
+
   test('a Search typed after Sports failed replaces the error with All Channels', () async {
     _stubChannels(liveTv, _numberedChannels(401));
     stubListings((ids, _) => mixedListings(ids));

@@ -568,6 +568,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _channelQuery = query;
     // A programme category can't be searched, so typing moves to All Channels.
     if (_filter.isProgrammeCategory) {
+      // Don't wait for a category page that is no longer needed.
+      _loadingMore = false;
       setFilter(GuideFilter.all);
       return;
     }
