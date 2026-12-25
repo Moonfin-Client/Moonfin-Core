@@ -2693,7 +2693,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "Iba epizódy: použite kresbu série, ktorá sa zhoduje s každým typom obrázka v riadku",
+    "seriesThumbnailsDescription": "Iba epizódy: použite kresbu série, ktorá sa zhoduje s každým typom obrázka v riadku.",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -5112,7 +5112,7 @@
     "adminTriggerType": "Typ spúšťača",
     "adminTimeLimit": "Časový limit (voliteľné)",
     "adminNoLimit": "Bez obmedzenia",
-    "adminHours": "{hours} hod.",
+    "adminHours": "{hours} hod",
     "@adminHours": {
         "placeholders": {
             "hours": {
@@ -5315,8 +5315,8 @@
     "adminPlaybackTranscoding": "Prehrávanie / prekódovanie",
     "adminHardwareAcceleration": "Hardvérová akcelerácia",
     "adminVaapiDevice": "VA-API zariadenie",
-    "adminEnableHardwareEncoding": "Povoliť hardvérové ​​kódovanie",
-    "adminEnableHardwareDecoding": "Povoliť hardvérové ​​dekódovanie pre:",
+    "adminEnableHardwareEncoding": "Povoliť hardvérové kódovanie",
+    "adminEnableHardwareDecoding": "Povoliť hardvérové dekódovanie pre:",
     "adminEncodingThreads": "Kódovanie vlákien",
     "adminAutomatic": "0 = automaticky",
     "adminTranscodingTempPath": "Tempová cesta prekódovania",
@@ -5905,7 +5905,7 @@
     "adminBrandingEnableSplash": "Povoliť úvodnú obrazovku",
     "adminPlaybackHwAccel": "Hardvérová akcelerácia",
     "adminPlaybackHwAccelLabel": "Hardvérová akcelerácia",
-    "adminPlaybackEnableHwEncoding": "Povoliť hardvérové ​​kódovanie",
+    "adminPlaybackEnableHwEncoding": "Povoliť hardvérové kódovanie",
     "adminPlaybackEnableHwDecoding": "Povoliť hardvérové ​​dekódovanie pre:",
     "adminPlaybackEncoding": "Kódovanie",
     "adminPlaybackEncodingThreads": "Kódovanie vlákien",
@@ -5919,7 +5919,7 @@
     "adminStreamingBitrateLimit": "Limit bitovej rýchlosti vzdialeného klienta (Mbps)",
     "adminStreamingBitrateLimitHint": "Nechajte prázdne alebo 0 pre neobmedzené",
     "adminTrickplayHwAccel": "Povoliť hardvérovú akceleráciu",
-    "adminTrickplayHwEncoding": "Povoliť hardvérové ​​kódovanie",
+    "adminTrickplayHwEncoding": "Povoliť hardvérové kódovanie",
     "adminTrickplayKeyFrameOnly": "Povoliť iba extrakciu kľúčového rámca",
     "adminTrickplayKeyFrameOnlySubtitle": "Rýchlejšie, ale s nižšou presnosťou",
     "adminTrickplayNonBlocking": "Neblokovanie",
@@ -6204,7 +6204,7 @@
     "voiceSearchUnavailable": "Hlasové vyhľadávanie nie je k dispozícii.",
     "dolbyVisionDirectPlayFailedTitle": "Priame prehrávanie Dolby Vision zlyhalo",
     "dolbyVisionDirectPlayFailedMessage": "Pri tomto streame Dolby Vision sa nepodarilo spustiť priame prehrávanie. Skúsiť znova pomocou prekódovania servera?",
-    "retryWithTranscode": "Skúste to znova s ​​prekódovaním",
+    "retryWithTranscode": "Skúste to znova s prekódovaním",
     "dolbyVisionNotSupportedTitle": "Dolby Vision nie je podporované",
     "dolbyVisionNotSupportedMessage": "Toto zariadenie nedokáže priamo dekódovať obsah Dolby Vision. Použite záložný kód HDR10 alebo požiadajte o prekódovanie servera.",
     "rememberMyChoice": "Zapamätaj si moju voľbu",
@@ -8813,7 +8813,7 @@
     "@dismiss": {
         "description": "Dismiss button text"
     },
-    "libraryWriteAccessProactiveBody": "Vaša knižnica „{libraryName}“ je nastavená na ukladanie grafiky priamo do priečinkov s médiami (možnosť „Ukladať grafiku do priečinkov s médiami“ je zapnutá). Jellyfin však otestoval prístup na zápis a nemá oprávnenie zapisovať súbory do tohto priečinka:\\n\\n{failedPath}",
+    "libraryWriteAccessProactiveBody": "Vaša knižnica „{libraryName}“ je nastavená na ukladanie grafiky priamo do priečinkov s médiami (možnosť „Ukladať grafiku do priečinkov s médiami“ je zapnutá). Jellyfin však otestoval prístup na zápis a nemá oprávnenie zapisovať súbory do tohto priečinka:\n\n{failedPath}",
     "@libraryWriteAccessProactiveBody": {
         "description": "Proactive warning message about server write access",
         "placeholders": {
@@ -13309,7 +13309,7 @@
     "embyPremiereSaveAnyway": "Napriek tomu uložiť",
     "embyPremiereEnterKey": "Zadať kľúč",
     "adminPremiereNote": "Vyžaduje Emby Premiere. Server toto nastavenie uloží, ale nepoužije ho, kým nebude Premiere aktívne.",
-    "adminExternalIdLabel": "{name} ID",
+    "adminExternalIdLabel": "{name} Id",
     "@adminExternalIdLabel": {
         "placeholders": {
             "name": {
@@ -15406,7 +15406,7 @@
             }
         }
     },
-    "achievementsScore": "{score} b.",
+    "achievementsScore": "{score} bodov",
     "@achievementsScore": {
         "description": "The score a user has earned",
         "placeholders": {
@@ -15423,7 +15423,7 @@
     "@achievementsTopRank": {
         "description": "Shown instead of progress when the user is at the highest rank"
     },
-    "achievementsPointsToNextRank": "Do hodnosti {tier} zostáva {points} b.",
+    "achievementsPointsToNextRank": "Do hodnosti {tier} zostáva {points} bodov",
     "@achievementsPointsToNextRank": {
         "description": "Points needed to reach the next rank tier",
         "placeholders": {
@@ -15435,7 +15435,7 @@
             }
         }
     },
-    "achievementsCurrentStreak": "Séria: {days} d.",
+    "achievementsCurrentStreak": "Séria: {days} dní",
     "@achievementsCurrentStreak": {
         "description": "The current watch streak",
         "placeholders": {
@@ -15444,7 +15444,7 @@
             }
         }
     },
-    "achievementsBestStreak": "Najlepšia: {days} d.",
+    "achievementsBestStreak": "Najlepšia: {days} dní",
     "@achievementsBestStreak": {
         "description": "The best watch streak",
         "placeholders": {
@@ -15482,7 +15482,7 @@
             }
         }
     },
-    "achievementsPoints": "{points} b.",
+    "achievementsPoints": "{points} bodov",
     "@achievementsPoints": {
         "description": "Points a badge is worth",
         "placeholders": {
