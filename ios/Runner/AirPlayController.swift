@@ -7,9 +7,9 @@ final class AirPlayController {
     private var eventSink: FlutterEventSink?
     private(set) var isActive = false
     private var playbackState = "idle"
-    private var latestPositionTicks: Int64 = 0
+    private(set) var latestPositionTicks: Int64 = 0
 
-    private var avPlayer: AVPlayer?
+    private(set) var avPlayer: AVPlayer?
     private var playerViewController: AVPlayerViewController?
     private var avPlayerTimeObserver: Any?
     private var externalPlaybackObserver: NSKeyValueObservation?
@@ -17,7 +17,13 @@ final class AirPlayController {
     private var playerItemFailedObserver: NSObjectProtocol?
     private var currentStreamURL: URL?
     private var hasRetriedCurrentStream = false
-    private var streamStartPositionSeconds: Double = 0
+    private var streamTimelineOffsetSeconds: Double = 0
+    private var pendingInitialSeekSeconds: Double = 0
+    private var isSeekingInitialPosition = false
+    private var isReplacingStream = false
+    /// Counts replacements, so an older one's check doesn't end a newer one.
+    private var streamReplacement = 0
+    private var isPlayerPresented = false
     private var pendingTitle: String = ""
     private var pendingPositionSeconds: Double = 0
     private var remoteCommandTargets: [(MPRemoteCommand, Any)] = []
@@ -46,10 +52,18 @@ final class AirPlayController {
         urlString: String,
         title: String,
         positionSeconds: Double,
+        timelineOffsetSeconds: Double = 0,
         from presenter: UIViewController
     ) {
+        let clampedPositionSeconds = positionSeconds.isFinite && positionSeconds > 0
+            ? positionSeconds
+            : 0
+        let clampedTimelineOffsetSeconds = timelineOffsetSeconds.isFinite && timelineOffsetSeconds > 0
+            ? timelineOffsetSeconds
+            : 0
+        let initialMediaSeconds = clampedTimelineOffsetSeconds + clampedPositionSeconds
         pendingTitle = title
-        pendingPositionSeconds = positionSeconds
+        pendingPositionSeconds = initialMediaSeconds
 
         // Take over the system transport controls only while casting.
         setupRemoteCommands()
@@ -59,7 +73,11 @@ final class AirPlayController {
         stopNativePlayer()
         currentStreamURL = url
         hasRetriedCurrentStream = false
-        streamStartPositionSeconds = positionSeconds
+        streamTimelineOffsetSeconds = clampedTimelineOffsetSeconds
+        pendingInitialSeekSeconds = clampedPositionSeconds
+        isSeekingInitialPosition = false
+        isPlayerPresented = false
+        latestPositionTicks = Self.ticks(fromSeconds: initialMediaSeconds)
 
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
@@ -95,16 +113,28 @@ final class AirPlayController {
             queue: .main
         ) { [weak self] time in
             guard let self, self.avPlayer != nil else { return }
-            let absoluteSeconds = time.seconds + self.streamStartPositionSeconds
-            self.latestPositionTicks = Int64(absoluteSeconds * 10_000_000)
+            guard self.pendingInitialSeekSeconds <= 0, !self.isSeekingInitialPosition else {
+                return
+            }
+            let seconds = time.seconds
+            guard seconds.isFinite, seconds >= 0 else { return }
+            self.latestPositionTicks = Self.ticks(
+                fromSeconds: self.streamTimelineOffsetSeconds + seconds
+            )
             if self.isActive {
                 self.emitCurrentPlaybackEvent(force: false)
             }
         }
 
         presenter.present(pvc, animated: true) { [weak self, weak player] in
-            player?.play()
-            guard let self, self.pendingRoutePickerRequest else { return }
+            guard let self, let player, self.avPlayer === player else { return }
+            self.isPlayerPresented = true
+            if self.pendingInitialSeekSeconds <= 0,
+               !self.isSeekingInitialPosition,
+               self.playbackState != "paused" {
+                player.play()
+            }
+            guard self.pendingRoutePickerRequest else { return }
             self.pendingRoutePickerRequest = false
             self.openRoutePicker(in: pvc)
         }
@@ -140,14 +170,25 @@ final class AirPlayController {
     }
 
     private func onVideoAirPlayActivated() {
-        guard !isActive else { return }
+        if isActive {
+            // A new player took over a route that stayed up (a cast started
+            // over another): stopping the old one left the state at idle.
+            if playbackState == "idle" {
+                playbackState = "playing"
+                emitCurrentPlaybackEvent(force: true)
+            }
+            return
+        }
         isActive = true
         playbackState = "playing"
 
+        let elapsedSeconds = latestPositionTicks > 0
+            ? Double(latestPositionTicks) / 10_000_000.0
+            : pendingPositionSeconds
         let nowPlayingInfo: [String: Any] = [
             MPMediaItemPropertyTitle: pendingTitle,
             MPNowPlayingInfoPropertyPlaybackRate: 1.0,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: pendingPositionSeconds,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsedSeconds,
         ]
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
         pendingPositionSeconds = 0
@@ -156,8 +197,22 @@ final class AirPlayController {
         emitCurrentPlaybackEvent(force: true)
     }
 
+    /// The route can drop while the player changes streams, which isn't the
+    /// cast ending. One that hasn't come back shortly after has ended.
+    private func endStreamReplacement() {
+        guard isReplacingStream else { return }
+        let replacement = streamReplacement
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak player = avPlayer] in
+            guard let self, let player, self.avPlayer === player,
+                  self.streamReplacement == replacement else { return }
+            self.isReplacingStream = false
+            guard !player.isExternalPlaybackActive else { return }
+            self.onVideoAirPlayDeactivated()
+        }
+    }
+
     private func onVideoAirPlayDeactivated() {
-        guard isActive else { return }
+        guard isActive, !isReplacingStream else { return }
         isActive = false
         emitEvent(state: "disconnected")
     }
@@ -189,10 +244,22 @@ final class AirPlayController {
         pendingRoutePickerRequest = false
         currentStreamURL = nil
         hasRetriedCurrentStream = false
-        streamStartPositionSeconds = 0
+        streamTimelineOffsetSeconds = 0
+        pendingInitialSeekSeconds = 0
+        isSeekingInitialPosition = false
+        isReplacingStream = false
+        isPlayerPresented = false
+        playbackState = "idle"
     }
 
     private func attachPlayerItemDebugObservers(_ playerItem: AVPlayerItem) {
+        if let observer = playerItemFailedObserver {
+            NotificationCenter.default.removeObserver(observer)
+            playerItemFailedObserver = nil
+        }
+        playerItemStatusObserver?.invalidate()
+        playerItemStatusObserver = nil
+
         playerItemFailedObserver = NotificationCenter.default.addObserver(
             forName: .AVPlayerItemFailedToPlayToEndTime,
             object: playerItem,
@@ -201,26 +268,111 @@ final class AirPlayController {
             self?.retryCurrentStreamOnceIfNeeded()
         }
 
-        playerItemStatusObserver = playerItem.observe(\.status, options: [.new]) { [weak self] item, _ in
-            if item.status == .failed {
-                self?.retryCurrentStreamOnceIfNeeded()
+        playerItemStatusObserver = playerItem.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
+            DispatchQueue.main.async {
+                guard let self, self.avPlayer?.currentItem === item else { return }
+                switch item.status {
+                case .readyToPlay:
+                    self.endStreamReplacement()
+                    self.performPendingInitialSeekIfNeeded()
+                case .failed:
+                    self.endStreamReplacement()
+                    self.retryCurrentStreamOnceIfNeeded()
+                default:
+                    break
+                }
             }
         }
+    }
+
+    private func performPendingInitialSeekIfNeeded() {
+        let seekSeconds = pendingInitialSeekSeconds
+        guard seekSeconds > 0, !isSeekingInitialPosition, let player = avPlayer else {
+            return
+        }
+        pendingInitialSeekSeconds = 0
+        isSeekingInitialPosition = true
+        let target = CMTime(seconds: seekSeconds, preferredTimescale: 600)
+        player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self, weak player] finished in
+            DispatchQueue.main.async {
+                guard let self, let player, self.avPlayer === player else { return }
+                guard self.isSeekingInitialPosition else { return }
+                self.isSeekingInitialPosition = false
+                if finished {
+                    let current = player.currentTime().seconds
+                    if current.isFinite && current >= 0 {
+                        self.latestPositionTicks = Self.ticks(
+                            fromSeconds: self.streamTimelineOffsetSeconds + current
+                        )
+                    }
+                }
+                if self.isPlayerPresented && self.playbackState != "paused" {
+                    player.play()
+                }
+            }
+        }
+    }
+
+    /// Puts another stream of the same item in the player that's up, starting
+    /// at `positionSeconds` in it. The player stays, and the AirPlay route with
+    /// it, paused if it was.
+    func replaceStream(
+        urlString: String, positionSeconds: Double, timelineOffsetSeconds: Double
+    ) {
+        guard let player = avPlayer, let url = URL(string: urlString) else { return }
+        // Paused or played from the player itself or the Apple TV remote, which
+        // `playbackState` doesn't hear about.
+        if isPlayerPresented, pendingInitialSeekSeconds <= 0, !isSeekingInitialPosition {
+            playbackState = player.timeControlStatus == .paused ? "paused" : "playing"
+        }
+        isReplacingStream = true
+        streamReplacement += 1
+        currentStreamURL = url
+        hasRetriedCurrentStream = false
+        streamTimelineOffsetSeconds = max(0, timelineOffsetSeconds)
+        pendingInitialSeekSeconds = max(0, positionSeconds)
+        isSeekingInitialPosition = false
+        latestPositionTicks = Self.ticks(
+            fromSeconds: streamTimelineOffsetSeconds + pendingInitialSeekSeconds
+        )
+        let item = AVPlayerItem(url: url)
+        attachPlayerItemDebugObservers(item)
+        // Held for the seek within the new stream, when there is one.
+        if pendingInitialSeekSeconds > 0 { player.pause() }
+        player.replaceCurrentItem(with: item)
+        if pendingInitialSeekSeconds <= 0, isPlayerPresented, playbackState != "paused" {
+            player.play()
+        }
+        updateNowPlayingElapsed(latestPositionTicks)
+        emitCurrentPlaybackEvent(force: true)
     }
 
     private func retryCurrentStreamOnceIfNeeded() {
         guard !hasRetriedCurrentStream else { return }
         guard let player = avPlayer, let url = currentStreamURL else { return }
         hasRetriedCurrentStream = true
-        streamStartPositionSeconds = 0
+        isSeekingInitialPosition = false
+        let retryURL = urlWithoutStartTimeTicks(url)
+        if retryURL != url {
+            streamTimelineOffsetSeconds = 0
+        }
+        if pendingInitialSeekSeconds <= 0 && latestPositionTicks > 0 {
+            let mediaSeconds = Double(latestPositionTicks) / 10_000_000.0
+            pendingInitialSeekSeconds = max(0, mediaSeconds - streamTimelineOffsetSeconds)
+        }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self, weak player] in
-            guard let self, let player else { return }
-            let retryURL = self.urlWithoutStartTimeTicks(url)
+            guard let self, let player, self.avPlayer === player,
+                  self.currentStreamURL == url else { return }
             let retryItem = AVPlayerItem(url: retryURL)
             self.attachPlayerItemDebugObservers(retryItem)
             player.replaceCurrentItem(with: retryItem)
-            player.play()
+            if self.pendingInitialSeekSeconds <= 0,
+               !self.isSeekingInitialPosition,
+               self.isPlayerPresented,
+               self.playbackState != "paused" {
+                player.play()
+            }
         }
     }
 
@@ -253,20 +405,41 @@ final class AirPlayController {
     }
 
     func play() {
-        avPlayer?.play()
-        updateNowPlayingRate(1.0)
         playbackState = "playing"
+        if pendingInitialSeekSeconds <= 0 && !isSeekingInitialPosition {
+            avPlayer?.play()
+        }
+        updateNowPlayingRate(1.0)
         emitCurrentPlaybackEvent(force: true)
     }
 
     func seek(positionTicks: Int64) {
-        latestPositionTicks = max(0, positionTicks)
+        let clampedTicks = max(0, positionTicks)
+        // The resume seek held play back; this seek replaces it, so it has to
+        // start playback once it lands.
+        let replacesInitialSeek = pendingInitialSeekSeconds > 0 || isSeekingInitialPosition
+        pendingInitialSeekSeconds = 0
+        isSeekingInitialPosition = false
+        latestPositionTicks = clampedTicks
         if let player = avPlayer {
-            let seconds = Double(max(0, positionTicks)) / 10_000_000.0
-            player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600))
+            let mediaSeconds = Double(clampedTicks) / 10_000_000.0
+            let streamSeconds = max(0, mediaSeconds - streamTimelineOffsetSeconds)
+            player.seek(to: CMTime(seconds: streamSeconds, preferredTimescale: 600))
+            // Once presented, nothing else starts it: the presentation skipped
+            // play() for the resume seek. Before that, presenting starts it.
+            if replacesInitialSeek && isPlayerPresented && playbackState != "paused" {
+                player.play()
+            }
         }
-        updateNowPlayingElapsed(positionTicks)
+        updateNowPlayingElapsed(clampedTicks)
         emitCurrentPlaybackEvent(force: true)
+    }
+
+    private static func ticks(fromSeconds seconds: Double) -> Int64 {
+        guard seconds.isFinite, seconds > 0 else { return 0 }
+        let raw = seconds * 10_000_000.0
+        let maxSafe = Double(Int64.max / 2)
+        return Int64(min(raw, maxSafe))
     }
 
     func updatePlaybackState(isPlaying: Bool, isBuffering: Bool, positionTicks: Int64) {

@@ -5,6 +5,7 @@ import '../../models/aggregated_item.dart';
 import '../media_server_client_factory.dart';
 import 'cast_provider.dart';
 import 'cast_target.dart';
+import 'playback_selection.dart';
 import 'cast_transport_controls.dart';
 
 class RemoteSessionCastProvider
@@ -93,19 +94,12 @@ class RemoteSessionCastProvider
   }
 
   @override
-  Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+    final item = selection.item;
     _activeSessionId = target.id;
     _activeServerId = item.serverId;
     final client = _clientFor(item);
+    final queueItems = selection.queueItems;
     final itemIds = (queueItems == null || queueItems.isEmpty)
         ? <String>[item.id]
         : queueItems.map((entry) => entry.id).toList(growable: false);
@@ -113,10 +107,10 @@ class RemoteSessionCastProvider
       target.id,
       playCommand: 'PlayNow',
       itemIds: itemIds,
-      startPositionTicks: startPositionTicks,
-      mediaSourceId: mediaSourceId,
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
+      startPositionTicks: selection.startPositionTicks,
+      mediaSourceId: selection.mediaSourceId,
+      audioStreamIndex: selection.audioStreamIndex,
+      subtitleStreamIndex: selection.subtitleStreamIndex,
     );
   }
 

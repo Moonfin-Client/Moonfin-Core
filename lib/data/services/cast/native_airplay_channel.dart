@@ -44,6 +44,7 @@ class NativeAirPlayChannel {
     required String url,
     String? title,
     int positionTicks = 0,
+    int timelineOffsetTicks = 0,
   }) async {
     if (!_supported) {
       return;
@@ -52,6 +53,24 @@ class NativeAirPlayChannel {
       'url': url,
       'title': ?title,
       'positionTicks': positionTicks,
+      'timelineOffsetTicks': timelineOffsetTicks,
+    });
+  }
+
+  /// Replaces the stream in the player that's up, which keeps the AirPlay
+  /// route and stays paused if it was.
+  Future<void> replaceAirPlayStream({
+    required String url,
+    int positionTicks = 0,
+    int timelineOffsetTicks = 0,
+  }) async {
+    if (!_supported) {
+      return;
+    }
+    await _channel.invokeMethod<void>('replaceAirPlayStream', {
+      'url': url,
+      'positionTicks': positionTicks,
+      'timelineOffsetTicks': timelineOffsetTicks,
     });
   }
 

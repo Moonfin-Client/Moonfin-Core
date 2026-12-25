@@ -17,6 +17,7 @@ import 'package:moonfin/data/services/cast/cast_target.dart';
 import 'package:moonfin/data/services/cast/native_airplay_channel.dart';
 import 'package:moonfin/data/services/cast/native_cast_channel.dart';
 import 'package:moonfin/data/services/cast/native_dlna_channel.dart';
+import 'package:moonfin/data/services/cast/playback_selection.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -120,19 +121,17 @@ class _Cast extends Fake implements CastService {
 
   @override
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
-    castItemNotifier.value = item;
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
+    selections.add(selection);
+    castItemNotifier.value = selection.item;
     activeKindNotifier.value = target.kind;
-    remotePositionNotifier.value = startPositionTicks ?? 0;
+    remotePositionNotifier.value = selection.startPositionTicks ?? 0;
   }
+
+  /// What each cast was asked to play.
+  final selections = <PlaybackSelection>[];
 
   @override
   Future<void> play(CastTargetKind kind) async => calls.add('play');
@@ -1921,6 +1920,49 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // Bug #234: a cast from the player let Silo pick another version than the
+  // one playing.
+  testWidgets('a cast from the player plays the version on screen', (
+    tester,
+  ) async {
+    final cast = GetIt.instance<CastService>() as _Cast;
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'movie',
+        serverId: 'server',
+        rawData: {'Id': 'movie', 'Type': 'Movie'},
+      ),
+    ]);
+    manager.resolution = StreamResolutionResult(
+      streamUrl: 'http://server/stream',
+      mediaSourceId: 'version-4k',
+      playMethod: StreamPlayMethod.directPlay,
+    );
+    manager.subtitleIndex = 3;
+    await mountPlayer(tester);
+    manager.state.setDuration(const Duration(minutes: 10));
+    manager.state.setPosition(const Duration(seconds: 20));
+    manager.state.setPlaying(true);
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.cast));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Living Room'));
+    await tester.pump();
+    manager.state.setPlaying(false);
+    await tester.pumpAndSettle();
+
+    final selection = cast.selections.single;
+    expect(selection.item.id, 'movie');
+    expect(selection.mediaSourceId, 'version-4k');
+    // Not picked by the viewer: Silo may still fall back from it.
+    expect(selection.pinMediaSource, isFalse);
+    expect(selection.subtitleStreamIndex, 3);
+    expect(selection.startPositionTicks, 20 * 10000000);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
   // Issue #1869: after a cast took over, the player's controls still drove
   // the paused copy on the phone.
   testWidgets('once cast, the controls drive the receiver', (tester) async {
@@ -1943,6 +1985,7 @@ void main() {
     await tester.tap(find.text('Living Room'));
     await tester.pump();
     expect(manager.transport, ['pause'], reason: 'the phone hands off');
+    expect(cast.selections.single.startPositionTicks, 20 * 10000000);
     manager.state.setPlaying(false);
     await tester.pumpAndSettle();
     expect(find.text('Casting to Google Cast'), findsOneWidget);

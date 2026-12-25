@@ -101,6 +101,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     let posterUrl: URL?
     let queueItems: [[String: Any]]
     let startPositionTicks: Int64?
+    let autoplay: Bool
     let result: FlutterResult
   }
 
@@ -818,6 +819,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         let posterUrl = posterUrlRaw.flatMap(URL.init(string:))
         let queueItems = (args["queueItems"] as? [[String: Any]]) ?? []
         let startPositionTicks = (args["startPositionTicks"] as? NSNumber)?.int64Value
+        // A stream replaced on a paused cast loads paused.
+        let autoplay = (args["autoplay"] as? Bool) ?? true
 
         self.startGoogleCastSession(
           targetId: targetId,
@@ -828,6 +831,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           posterUrl: posterUrl,
           queueItems: queueItems,
           startPositionTicks: startPositionTicks,
+          autoplay: autoplay,
           result: result
         )
       case "showAirPlayRoutePicker":
@@ -981,14 +985,37 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         let title = args["title"] as? String ?? ""
         let positionTicks = (args["positionTicks"] as? NSNumber)?.int64Value ?? 0
         let positionSeconds = Double(positionTicks) / 10_000_000.0
+        let timelineOffsetTicks = (args["timelineOffsetTicks"] as? NSNumber)?.int64Value ?? 0
+        let timelineOffsetSeconds = Double(timelineOffsetTicks) / 10_000_000.0
         DispatchQueue.main.async {
           self.airPlayController.presentPlayerForAirPlay(
             urlString: url,
             title: title,
             positionSeconds: positionSeconds,
+            timelineOffsetSeconds: timelineOffsetSeconds,
             from: vc
           )
         }
+        result(nil)
+      case "replaceAirPlayStream":
+        guard let args = call.arguments as? [String: Any],
+              let url = args["url"] as? String else {
+          result(
+            FlutterError(
+              code: "BAD_ARGS",
+              message: "Missing url for replaceAirPlayStream.",
+              details: nil
+            )
+          )
+          return
+        }
+        let positionTicks = (args["positionTicks"] as? NSNumber)?.int64Value ?? 0
+        let timelineOffsetTicks = (args["timelineOffsetTicks"] as? NSNumber)?.int64Value ?? 0
+        self.airPlayController.replaceStream(
+          urlString: url,
+          positionSeconds: Double(positionTicks) / 10_000_000.0,
+          timelineOffsetSeconds: Double(timelineOffsetTicks) / 10_000_000.0
+        )
         result(nil)
       case "updateAirPlayPlaybackState":
         guard let args = call.arguments as? [String: Any],
@@ -1119,6 +1146,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     posterUrl: URL?,
     queueItems: [[String: Any]],
     startPositionTicks: Int64?,
+    autoplay: Bool = true,
     result: @escaping FlutterResult
   ) {
     DispatchQueue.main.async {
@@ -1137,6 +1165,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
           posterUrl: posterUrl,
           queueItems: queueItems,
           startPositionTicks: startPositionTicks,
+          autoplay: autoplay,
           result: result
         )
         return
@@ -1178,6 +1207,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
         posterUrl: posterUrl,
         queueItems: queueItems,
         startPositionTicks: startPositionTicks,
+        autoplay: autoplay,
         result: result
       )
 
@@ -1219,6 +1249,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
     posterUrl: URL?,
     queueItems: [[String: Any]],
     startPositionTicks: Int64?,
+    autoplay: Bool = true,
     result: @escaping FlutterResult
   ) {
     guard let remoteClient = session.remoteMediaClient else {
@@ -1283,6 +1314,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
       let requestBuilder = GCKMediaLoadRequestDataBuilder()
       requestBuilder.mediaInformation = mediaInfo
       requestBuilder.startTime = startSeconds
+      requestBuilder.autoplay = NSNumber(value: autoplay)
       remoteClient.loadMedia(with: requestBuilder.build())
     }
 
@@ -1436,6 +1468,7 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
       posterUrl: request.posterUrl,
       queueItems: request.queueItems,
       startPositionTicks: request.startPositionTicks,
+      autoplay: request.autoplay,
       result: request.result
     )
   }
@@ -1467,7 +1500,8 @@ private final class NativeAirPlayEventStreamHandler: NSObject, FlutterStreamHand
        !message.isEmpty {
       event["message"] = message
     }
-    if let positionTicks, positionTicks > 0 {
+    // Zero is sent too: a stream that starts at an offset maps it there.
+    if let positionTicks {
       event["positionTicks"] = positionTicks
     }
 
