@@ -30,9 +30,6 @@ class _Playback extends Mock implements PlaybackManager {}
 
 class _Queue extends Mock implements QueueService {}
 
-// Series and seasons fold only the management buttons into More. With enough of
-// the others left, the circles took the whole line and squeezed Play, the one
-// button that can shrink, down to a sliver with no icon.
 void main() {
   setUp(() async {
     await GetIt.instance.reset();
@@ -157,8 +154,6 @@ void main() {
     expect(find.byIcon(Icons.tv), findsOneWidget);
   });
 
-  // The reported season: Play and ten everyday circles in a 680 column.
-  // Seven with More take 7 * 8 + 200 + 54 + 6 * 52 = 622.
   test('a 680 column keeps Play and six circles beside More', () {
     int kept(int count, {int maxVisible = 50}) =>
         DetailActionButtonsState.twoColumnInlineCount(
@@ -170,5 +165,18 @@ void main() {
     expect(kept(11), 7);
     expect(kept(5), 5);
     expect(kept(11, maxVisible: 4), 3);
+  });
+
+  test('labels under the circles leave room for more of them', () {
+    int kept(double width) => DetailActionButtonsState.twoColumnInlineCount(
+      11,
+      maxVisible: 50,
+      width: width,
+      spacing: 8,
+      labeledPlayWidth: 140,
+    );
+    expect(kept(320), 3);
+    expect(kept(319), 2);
+    expect(kept(150), 1);
   });
 }
