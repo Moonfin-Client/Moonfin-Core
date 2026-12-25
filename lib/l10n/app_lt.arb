@@ -14388,5 +14388,9 @@
     "libraryCardTitles": "Pavadinimai po plakatais",
     "@libraryCardTitles": {
         "description": "Setting that shows or hides the title and details under each card in library grids"
+    },
+    "setupMediaBarBookshelfHint": "Elementai sudėti kaip knygos lentynoje – nugarėlėmis į išorę, o pasirinktas atsuktas viršeliu į priekį.",
+    "@setupMediaBarBookshelfHint": {
+        "description": "What the Bookshelf media bar style looks like"
     }
 }
