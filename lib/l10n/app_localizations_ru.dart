@@ -4792,6 +4792,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backgroundColor => 'Цвет фона';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Цвет обводки текста';
 
   @override

@@ -4724,6 +4724,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get backgroundColor => 'Baggrundsfarve';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Tekst stregfarve';
 
   @override

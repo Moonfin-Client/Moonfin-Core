@@ -4774,6 +4774,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get backgroundColor => 'Culoarea fundalului';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Culoarea conturului textului';
 
   @override

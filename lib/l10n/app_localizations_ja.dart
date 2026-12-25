@@ -4677,6 +4677,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backgroundColor => '背景色';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'テキストのストロークの色';
 
   @override

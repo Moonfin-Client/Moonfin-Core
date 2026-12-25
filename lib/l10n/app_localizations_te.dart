@@ -4737,6 +4737,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get backgroundColor => 'నేపథ్య రంగు';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'టెక్స్ట్ స్ట్రోక్ రంగు';
 
   @override

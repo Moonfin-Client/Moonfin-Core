@@ -4730,6 +4730,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get backgroundColor => 'Achtergrondkleur';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Tekstlijnkleur';
 
   @override

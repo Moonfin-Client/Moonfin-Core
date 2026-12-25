@@ -4708,6 +4708,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get backgroundColor => 'สีพื้นหลัง';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'สีเส้นขีดของข้อความ';
 
   @override

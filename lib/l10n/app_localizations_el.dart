@@ -4758,6 +4758,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get backgroundColor => 'Χρώμα φόντου';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Χρώμα περιγράμματος κειμένου';
 
   @override

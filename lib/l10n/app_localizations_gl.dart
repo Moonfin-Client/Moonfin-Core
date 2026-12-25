@@ -4756,6 +4756,9 @@ class AppLocalizationsGl extends AppLocalizations {
   String get backgroundColor => 'Cor de fondo';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Cor do trazo do texto';
 
   @override

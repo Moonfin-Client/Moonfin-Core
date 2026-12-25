@@ -4739,6 +4739,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backgroundColor => 'لون الخلفية';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'لون ضربة النص';
 
   @override

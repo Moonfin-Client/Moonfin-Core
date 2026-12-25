@@ -2254,6 +2254,11 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['outline'],
     ),
     subtitleStyle.leaf('subtitles_background_color', l10n.backgroundColor),
+    subtitleStyle.leaf(
+      'subtitles_background_opacity',
+      l10n.subtitleBackgroundOpacity,
+      keywords: ['transparency', 'transparent'],
+    ),
     subtitleStyle.leaf('subtitles_text_size', l10n.subtitleSize, keywords: [
       'font size',
     ]),

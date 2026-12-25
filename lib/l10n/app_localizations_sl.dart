@@ -4749,6 +4749,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get backgroundColor => 'Barva ozadja';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Barva črte besedila';
 
   @override

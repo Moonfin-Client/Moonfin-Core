@@ -4724,6 +4724,9 @@ class AppLocalizationsEo extends AppLocalizations {
   String get backgroundColor => 'Fona Koloro';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Teksta Stroke Koloro';
 
   @override

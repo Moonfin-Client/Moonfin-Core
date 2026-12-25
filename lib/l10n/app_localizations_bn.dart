@@ -4717,6 +4717,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get backgroundColor => 'পটভূমির রঙ';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'টেক্সট স্ট্রোক রঙ';
 
   @override

@@ -4742,6 +4742,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get backgroundColor => 'Rangi ya Mandharinyuma';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Rangi ya Kiharusi cha Maandishi';
 
   @override

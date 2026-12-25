@@ -4727,6 +4727,9 @@ class AppLocalizationsUg extends AppLocalizations {
   String get backgroundColor => 'تەگلىك رەڭگى';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'خەت گىرۋەك رەڭگى';
 
   @override

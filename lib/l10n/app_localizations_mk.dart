@@ -4739,6 +4739,9 @@ class AppLocalizationsMk extends AppLocalizations {
   String get backgroundColor => 'Боја на позадината';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Боја на текстуален удар';
 
   @override

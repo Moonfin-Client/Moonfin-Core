@@ -3575,6 +3575,61 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('the background color and opacity edit the same setting', (
+      tester,
+    ) async {
+      final pref = UserPreferences.subtitlesBackgroundColor;
+      await prefs.set(pref, 0x80000000);
+      final controller = SettingsPreviewController();
+      await tester.pumpWidget(
+        host(controller, const SubtitleCustomizationScreen()),
+      );
+      await tester.pumpAndSettle();
+      final slider = find.widgetWithText(
+        SliderPreferenceTile,
+        l10n.subtitleBackgroundOpacity,
+      );
+      Finder percent(int value) => find.descendant(
+        of: slider,
+        matching: find.text(l10n.percentValue(value)),
+      );
+      expect(percent(50), findsOneWidget);
+
+      await tester.tap(find.text(l10n.backgroundColor));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.semiTransparentBlack), findsNothing);
+      expect(controller.tryingValue(pref.key), 0x80000000);
+      await tester.ensureVisible(find.text(l10n.red));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.red));
+      await tester.pumpAndSettle();
+      expect(prefs.get(pref), 0x80FF0000);
+
+      final focus = tester
+          .widgetList<Focus>(
+            find.descendant(of: slider, matching: find.byType(Focus)),
+          )
+          .firstWhere(
+            (f) => f.focusNode?.debugLabel == 'SliderPrefTileOuter',
+          );
+      focus.focusNode!.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(percent(55), findsOneWidget);
+      expect(prefs.get(pref), 0x8CFF0000);
+
+      // Picking after the slider has moved keeps the new opacity.
+      await tester.tap(find.text(l10n.backgroundColor));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(l10n.blue));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.blue));
+      await tester.pumpAndSettle();
+      expect(prefs.get(pref), 0x8C0000FF);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('the line follows the stroke width and shadow', (
       tester,
     ) async {
@@ -3623,7 +3678,12 @@ void main() {
       await tester.pumpAndSettle();
 
       Future<void> pick() async {
-        await tester.ensureVisible(find.text(l10n.subtitleFont));
+        // The list only builds the tiles near the screen.
+        await tester.scrollUntilVisible(
+          find.text(l10n.subtitleFont),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.subtitleFont));
         await tester.pumpAndSettle();

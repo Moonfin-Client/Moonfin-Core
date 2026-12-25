@@ -4595,6 +4595,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundColor => '背景颜色';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => '文字描边颜色';
 
   @override

@@ -4746,6 +4746,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get backgroundColor => 'Колір фону';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Колір обведення тексту';
 
   @override

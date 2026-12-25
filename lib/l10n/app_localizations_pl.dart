@@ -4899,6 +4899,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get backgroundColor => 'Kolor tła';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Kolor obrysu tekstu';
 
   @override

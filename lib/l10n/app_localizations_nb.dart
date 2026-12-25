@@ -4722,6 +4722,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get backgroundColor => 'Bakgrunnsfarge';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Tekst Strekfarge';
 
   @override

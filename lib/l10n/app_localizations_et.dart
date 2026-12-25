@@ -4731,6 +4731,9 @@ class AppLocalizationsEt extends AppLocalizations {
   String get backgroundColor => 'Taustavärv';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Teksti joone värv';
 
   @override

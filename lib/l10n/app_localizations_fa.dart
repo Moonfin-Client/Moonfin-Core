@@ -4712,6 +4712,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get backgroundColor => 'رنگ پس زمینه';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'رنگ ضربه ای متن';
 
   @override
