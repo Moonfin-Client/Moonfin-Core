@@ -12827,7 +12827,7 @@
     "@settingsInputSection": {
         "description": "Section header on the General settings screen for keyboard, remote and pointer options"
     },
-    "recordPromptSameEpisode": "Mismo episodio (T{season}E{episode})",
+    "recordPromptSameEpisode": "Mismo episodio (T{season}:E{episode})",
     "@recordPromptSameEpisode": {
         "description": "Note under the future showing when its season and episode match the program airing now",
         "placeholders": {
@@ -14957,5 +14957,292 @@
     "showSeerrAvailabilityBadgesDescription": "Muestra el estado de Seerr en los carteles y las temporadas en toda la aplicación",
     "@showSeerrAvailabilityBadgesDescription": {
         "description": "Setting description for showing Seerr availability badges on posters across the app"
+    },
+    "detailMetadataStatusSubtitle": "Indica si la serie continúa, ha terminado o regresa",
+    "@detailMetadataStatusSubtitle": {
+        "description": "Subtitle explaining the series status metadata badge"
+    },
+    "watchPartyFirstOnHome": "Es la primera en Ver Partidos en Inicio",
+    "@watchPartyFirstOnHome": {
+        "description": "Line on the TV party alert banner"
+    },
+    "achievementsShopEmpty": "No hay nada a la venta en este momento.",
+    "@achievementsShopEmpty": {
+        "description": "Shown when the shop catalogue came back with nothing"
+    },
+    "friendsOnline": "En Linea",
+    "@friendsOnline": {
+        "description": "Section header and status for friends who are online"
+    },
+    "playbackInfoWhyInterlaced": "Este dispositivo no puede reproducir vídeo entrelazado",
+    "@playbackInfoWhyInterlaced": {
+        "description": "Playback information reason: interlaced video isn't supported"
+    },
+    "playbackInfoWhyAnamorphic": "Este dispositivo no puede reproducir vídeo anamórfico",
+    "@playbackInfoWhyAnamorphic": {
+        "description": "Playback information reason: anamorphic video isn't supported"
+    },
+    "completeShowingScheduled": "Proyección completa programada para el {dateTime}",
+    "@completeShowingScheduled": {
+        "description": "Detail line status: a later complete showing of the incomplete episode will be recorded",
+        "placeholders": {
+            "dateTime": {
+                "type": "String",
+                "example": "Thu 8:00 PM"
+            }
+        }
+    },
+    "rommLinkDenied": "El enlace fue rechazado en RomM.",
+    "@rommLinkDenied": {
+        "description": "Error when the user declined the RomM link request"
+    },
+    "trickplayPauseWhileScrubbingSubtitle": "La reproducción se detiene mientras buscas, y se reanuda cuando presionas reproducir. Desactiva esto para seguir reproduciendo y saltar directamente al nuevo lugar",
+    "@trickplayPauseWhileScrubbingSubtitle": {
+        "description": "Description for the trickplay pause-while-scrubbing setting"
+    },
+    "showLibrariesIndividually": "Mostrar Bibliotecas Individualmente",
+    "@showLibrariesIndividually": {
+        "description": "Setting that puts each library in the navigation bar as its own button instead of grouping them under the Libraries menu"
+    },
+    "mediaBarOverlayColor": "Color de Superposición",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "Opacidad de Superposición",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
+    },
+    "libraryJumpToLetter": "Saltar a la letra",
+    "@libraryJumpToLetter": {
+        "description": "Label of the alphabet in a library, which scrolls to the first item starting with the chosen letter"
+    },
+    "previewVolume": "Volumen de vista previa",
+    "@previewVolume": {
+        "description": "Setting for how loud media previews on cards play"
+    },
+    "previewVolumeDescription": "Qué tan ruidosas son las previas de los medios sobre el juego de cartas",
+    "@previewVolumeDescription": {
+        "description": "Description for the preview volume slider"
+    },
+    "playImmediately": "Reproducir inmediatamente",
+    "@playImmediately": {
+        "description": "Option to play an item immediately"
+    },
+    "showMissingCollectionItems": "Mostrar elementos que faltan de la colección",
+    "@showMissingCollectionItems": {
+        "description": "Setting title to show missing items from Seerr on Collection pages"
+    },
+    "externalRowSortPopularity": "Popularidad",
+    "rewindSubtitles": "Subtítulos en Rebobinado Corto",
+    "@rewindSubtitles": {
+        "description": "Setting that turns subtitles on for a moment after the viewer goes back a few seconds"
+    },
+    "rewindSubtitlesDescription": "Con los subtítulos desactivados, al retroceder 30 segundos o menos se muestran hasta que la reproducción se pone al día.",
+    "@rewindSubtitlesDescription": {
+        "description": "Description for the subtitles on short rewind setting"
+    },
+    "achievementsNothingHere": "Todavía no hay nada aquí.",
+    "@achievementsNothingHere": {
+        "description": "Empty state for an achievements list"
+    },
+    "achievementsQuestReward": "+{points}",
+    "@achievementsQuestReward": {
+        "description": "Points a quest pays out",
+        "placeholders": {
+            "points": {
+                "type": "int"
+            }
+        }
+    },
+    "achievementsOwned": "Propiedad de",
+    "@achievementsOwned": {
+        "description": "State of an avatar or title that is held but not worn"
+    },
+    "setupTopNavbarStyleQuestion": "¿Cómo debería ser la barra superior?",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "¿Cómo debería ser la barra lateral?",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "playbackInfoProgram": "Programa",
+    "@playbackInfoProgram": {
+        "description": "Playback information row label: the Live TV program on now"
+    },
+    "playbackInfoQualityLimit": "Límite de Calidad",
+    "@playbackInfoQualityLimit": {
+        "description": "Playback information row label: the maximum streaming bitrate the user picked"
+    },
+    "playbackInfoNoteDirectStream": "El servidor está reempaquetando el archivo sin convertirlo.",
+    "@playbackInfoNoteDirectStream": {
+        "description": "Playback information note under the play method for direct stream"
+    },
+    "playbackInfoNoteTranscodeVideo": "El servidor está convirtiendo el vídeo para que este dispositivo pueda reproducirlo.",
+    "@playbackInfoNoteTranscodeVideo": {
+        "description": "Playback information note under the play method when only the video is transcoded"
+    },
+    "playbackInfoNoteTranscodeAudio": "El servidor está convirtiendo el audio para que este dispositivo pueda reproducirlo.",
+    "@playbackInfoNoteTranscodeAudio": {
+        "description": "Playback information note under the play method when only the audio is transcoded"
+    },
+    "playbackInfoNoteTranscodeBoth": "El servidor está convirtiendo el vídeo y el audio para que este dispositivo pueda reproducirlo.",
+    "@playbackInfoNoteTranscodeBoth": {
+        "description": "Playback information note under the play method when the video and the audio are transcoded"
+    },
+    "playbackInfoNoteTranscodeUnknown": "El servidor está convirtiendo este archivo para que este dispositivo pueda reproducirlo.",
+    "@playbackInfoNoteTranscodeUnknown": {
+        "description": "Playback information note under the play method for a transcode when it isn't known what is converted"
+    },
+    "playbackInfoWhyBitrate": "La tasa de bits está por encima del límite de transmisión",
+    "@playbackInfoWhyBitrate": {
+        "description": "Playback information reason: the file's bitrate is over the streaming limit, used when the two numbers can't be shown"
+    },
+    "playbackInfoWhyVideo": "Este dispositivo no puede reproducir este formato de vídeo",
+    "@playbackInfoWhyVideo": {
+        "description": "Playback information reason: the video format isn't supported, used when the server gives no detail or the detail isn't known"
+    },
+    "playbackInfoWhyAudio": "Este dispositivo no puede reproducir este formato de audio",
+    "@playbackInfoWhyAudio": {
+        "description": "Playback information reason: the audio format isn't supported, used when the server gives no detail or the detail isn't known"
+    },
+    "playbackInfoWhySubtitles": "Los subtítulos se están incrustando en el vídeo",
+    "@playbackInfoWhySubtitles": {
+        "description": "Playback information reason: the player can't show the subtitles, so the server draws them into the video, used when the subtitle format isn't known"
+    },
+    "playbackInfoWhyOther": "El archivo no se pudo reproducir directamente",
+    "@playbackInfoWhyOther": {
+        "description": "Playback information reason: any other server reason"
+    },
+    "playbackInfoWhyContainerName": "Este dispositivo no puede abrir archivos {container}",
+    "@playbackInfoWhyContainerName": {
+        "description": "Playback information reason: the container format, like MKV, isn't supported",
+        "placeholders": {
+            "container": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoWhyVideoLevel": "Este dispositivo no puede reproducir vídeo {codec} de nivel {level}",
+    "@playbackInfoWhyVideoLevel": {
+        "description": "Playback information reason: the video codec's level, like HEVC level 5.1, isn't supported",
+        "placeholders": {
+            "codec": {
+                "type": "String"
+            },
+            "level": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoWhyVideoBitDepth": "Este dispositivo no puede reproducir vídeo de {bits}-bits",
+    "@playbackInfoWhyVideoBitDepth": {
+        "description": "Playback information reason: the video bit depth, like 10-bit, isn't supported",
+        "placeholders": {
+            "bits": {
+                "type": "int"
+            }
+        }
+    },
+    "playbackInfoWhyHdrName": "Este dispositivo no puede mostrar {range}",
+    "@playbackInfoWhyHdrName": {
+        "description": "Playback information reason: the HDR format, like Dolby Vision Profile 7 or HDR10+, isn't supported",
+        "placeholders": {
+            "range": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoWhyAudioChannels": "Este dispositivo no puede reproducir audio de {channels}",
+    "@playbackInfoWhyAudioChannels": {
+        "description": "Playback information reason: the audio channel layout, like 7.1 or 3-channel, isn't supported",
+        "placeholders": {
+            "channels": {
+                "type": "String"
+            }
+        }
+    },
+    "playbackInfoWhyAudioBitDepth": "Este dispositivo no puede reproducir audio de {bits}-bits",
+    "@playbackInfoWhyAudioBitDepth": {
+        "description": "Playback information reason: the audio bit depth, like 24-bit, isn't supported",
+        "placeholders": {
+            "bits": {
+                "type": "int"
+            }
+        }
+    },
+    "playbackInfoWhyAudioExternal": "La pista de audio se encuentra en un archivo aparte",
+    "@playbackInfoWhyAudioExternal": {
+        "description": "Playback information reason: the picked audio track is an external file"
+    },
+    "playbackInfoWhySecondaryAudio": "Este dispositivo solo puede reproducir la primera pista de audio",
+    "@playbackInfoWhySecondaryAudio": {
+        "description": "Playback information reason: the device can't switch to an audio track other than the first"
+    },
+    "completeCopyRecorded": "Copia completa registrada el {dateTime}",
+    "@completeCopyRecorded": {
+        "description": "Detail line status: a complete copy of the incomplete episode has since been recorded",
+        "placeholders": {
+            "dateTime": {
+                "type": "String",
+                "example": "Thu 8:00 PM"
+            }
+        }
+    },
+    "siloPinHint": "PIN",
+    "@siloPinHint": {
+        "description": "Field label in the Silo profile PIN dialog"
+    },
+    "calendarSettingsWhatShows": "Lo que muestra",
+    "@calendarSettingsWhatShows": {
+        "description": "Calendar settings section header for which episodes and movies the calendar lists"
+    },
+    "shufflePickLibrarySubShows": "Solo se muestran las bibliotecas con programas.",
+    "@shufflePickLibrarySubShows": {
+        "description": "Help me pick shuffle: hint under the library question after picking a show"
+    },
+    "shufflePickLibrarySubBoth": "Solo se muestran las bibliotecas con películas o programas de televisión.",
+    "@shufflePickLibrarySubBoth": {
+        "description": "Help me pick shuffle: hint under the library question after picking Either"
+    },
+    "onWatchlist": "En la Lista de seguimiento",
+    "@onWatchlist": {
+        "description": "Details screen button label when the title is already on the Seerr watchlist"
+    },
+    "achievementsPointsToNextRank": "{points} apunta a {tier}",
+    "@achievementsPointsToNextRank": {
+        "description": "Points needed to reach the next rank tier",
+        "placeholders": {
+            "points": {
+                "type": "int"
+            },
+            "tier": {
+                "type": "String"
+            }
+        }
+    },
+    "achievementsNoSuggestions": "No hay nada que sugerir para esta insignia.",
+    "@achievementsNoSuggestions": {
+        "description": "Shown when the plugin has no items to recommend for a badge"
+    },
+    "watchPartyNeedsMoonbase": "Las Fiestas de Visualización necesitan Moonbase en este servidor",
+    "@watchPartyNeedsMoonbase": {
+        "description": "Title when the server has no Moonbase plugin to host watch parties"
+    },
+    "personalRatingNumeric": "Puntuación numérica sobre 10",
+    "@personalRatingNumeric": {
+        "description": "Personal rating style using a numeric score out of ten."
+    },
+    "playbackInfoWhyContainer": "Este dispositivo no puede reproducir este tipo de archivo",
+    "@playbackInfoWhyContainer": {
+        "description": "Playback information reason: the container format isn't supported, used when the file type isn't known"
+    },
+    "playbackInfoWhyHdr": "Este dispositivo no puede mostrar este formato HDR",
+    "@playbackInfoWhyHdr": {
+        "description": "Playback information reason: the HDR format isn't supported, used when the HDR type isn't known"
+    },
+    "topNavbarStyle": "Estilo de la Barra Superior",
+    "@topNavbarStyle": {
+        "description": "Settings title for choosing how the top navigation bar looks"
     }
 }
