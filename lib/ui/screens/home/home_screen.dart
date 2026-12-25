@@ -32,6 +32,7 @@ import '../../widgets/seerr/seerr_shortcuts.dart';
 import '../../widgets/modern_row.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
+import '../../../data/services/metadata_language.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/row_data_source.dart';
 import '../../../data/services/user_data_sync.dart';
@@ -244,6 +245,7 @@ class _HomeShellState extends State<_HomeShell>
   bool _lastSonarrCalendarHideDownloaded = true;
   DateFormatSetting? _lastDateFormat;
   bool _lastKidsMode = false;
+  String _lastContentLanguage = '';
 
   // After a short time away only the resume, next up and On Now rows are
   // likely to have changed. A longer one can add items to every row.
@@ -289,6 +291,7 @@ class _HomeShellState extends State<_HomeShell>
     _lastSonarrCalendarHideDownloaded = _userPrefs.get(UserPreferences.sonarrCalendarHideDownloaded);
     _lastDateFormat = _userPrefs.get(UserPreferences.dateFormat);
     _lastKidsMode = _userPrefs.get(UserPreferences.kidsModeEnabled);
+    _lastContentLanguage = _contentLanguage();
 
     _pluginSyncService.addListener(_onPluginSyncChanged);
     _userPrefs.addListener(_onPrefsChanged);
@@ -367,6 +370,14 @@ class _HomeShellState extends State<_HomeShell>
 
   void _onPluginSyncChanged() {
     if (!mounted) return;
+    // Moonbase's answer can turn the Metadata language on: that reloads
+    // every row, not just new sections.
+    if (_contentLanguage() != _lastContentLanguage) {
+      _lastSeerrAvailable = _pluginSyncService.seerrAvailable;
+      _lastPluginAvailable = _pluginSyncService.pluginAvailable;
+      _onPrefsChanged();
+      return;
+    }
     final seerrAvailable = _pluginSyncService.seerrAvailable;
     final pluginAvailable = _pluginSyncService.pluginAvailable;
     if (seerrAvailable == _lastSeerrAvailable &&
@@ -424,6 +435,18 @@ class _HomeShellState extends State<_HomeShell>
     _viewModel.refresh(preserveExisting: true);
   }
 
+  /// The language titles and summaries come in, so rows already loaded in
+  /// another one are fetched again. It follows the interface language when
+  /// Metadata language is "Same as app language".
+  String _contentLanguage() => MetadataLanguage.textLanguage ?? '';
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    // The device language can change while Home stays open, and Metadata
+    // language may follow it.
+    _onPrefsChanged();
+  }
+
   void _onPrefsChanged() {
     if (!mounted) return;
     final currentJson = _userPrefs.get(UserPreferences.homeSectionsJson);
@@ -450,6 +473,8 @@ class _HomeShellState extends State<_HomeShell>
     final currentSonarrHideDownloaded = _userPrefs.get(UserPreferences.sonarrCalendarHideDownloaded);
     final currentDateFormat = _userPrefs.get(UserPreferences.dateFormat);
     final currentKidsMode = _userPrefs.get(UserPreferences.kidsModeEnabled);
+    final currentContentLanguage = _contentLanguage();
+    final languageChanged = currentContentLanguage != _lastContentLanguage;
 
     if (currentJson != _lastSectionsJson ||
         currentMultiServer != _lastMultiServer ||
@@ -468,7 +493,8 @@ class _HomeShellState extends State<_HomeShell>
         currentRadarrHideDownloaded != _lastRadarrCalendarHideDownloaded ||
         currentSonarrHideDownloaded != _lastSonarrCalendarHideDownloaded ||
         currentDateFormat != _lastDateFormat ||
-        currentKidsMode != _lastKidsMode) {
+        currentKidsMode != _lastKidsMode ||
+        languageChanged) {
       _lastSectionsJson = currentJson;
       _lastMultiServer = currentMultiServer;
       _lastMergeLibraries = currentMergeLibraries;
@@ -487,8 +513,13 @@ class _HomeShellState extends State<_HomeShell>
       _lastSonarrCalendarHideDownloaded = currentSonarrHideDownloaded;
       _lastDateFormat = currentDateFormat;
       _lastKidsMode = currentKidsMode;
+      _lastContentLanguage = currentContentLanguage;
 
-      _viewModel.refresh();
+      // The media bar keeps its slides until asked, so a new language
+      // reloads it with the rows. Scored recommendations hold the old
+      // language's items, which paging would show again.
+      if (languageChanged) RowDataSource.clearScoredRecommendations();
+      _viewModel.refresh(newMediaBar: languageChanged);
     }
     _maybeRegisterThemeMusic();
     SettingsPanel.rebuildWhenVisible(context);

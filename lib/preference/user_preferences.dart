@@ -706,6 +706,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_detail_screen_style',
     'pref_detail_original_title_mode',
     'pref_library_original_title_mode',
+    'pref_metadata_language',
     'pref_playlists_group_by_type',
     'pref_library_style',
     'pref_book_library_style',
@@ -2337,6 +2338,15 @@ class UserPreferences extends ChangeNotifier {
       OriginalTitleDisplay.replace,
       OriginalTitleDisplay.parentheses,
     ],
+  );
+
+  /// The language titles, overviews and taglines are shown in, as an ISO
+  /// 639-1 code such as `en`, or `app` for the app's interface language.
+  /// Empty keeps the server's. Moonbase asks the library's own metadata
+  /// providers for it. Stored per server like [detailScreenStyle].
+  static final metadataLanguage = Preference<String>(
+    key: 'pref_metadata_language',
+    defaultValue: '',
   );
 
   /// When on, the modern detail tabs behave like the search tabs: the first

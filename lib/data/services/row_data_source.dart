@@ -29,6 +29,7 @@ import 'package:flutter/foundation.dart';
 import '../repositories/seerr_repository.dart';
 import '../repositories/user_views_repository.dart';
 import 'library_scope_service.dart';
+import 'metadata_language.dart';
 import '../../preference/seerr_preferences.dart';
 import '../viewmodels/live_tv_guide_view_model.dart';
 import 'custom_external_lists_service.dart';
@@ -141,7 +142,20 @@ class RowDataSource {
     _scoredRecommendationsCache.clear();
   }
 
-  static void _cacheRecommendations(String key, List<Map<String, dynamic>> items) {
+  /// Drops the scored rows only, which hold items in the language they were
+  /// read in. Candidates are cached per Metadata language already.
+  static void clearScoredRecommendations() {
+    _scoredRecommendationsCache.clear();
+  }
+
+  static void _cacheRecommendations(
+    String key,
+    List<Map<String, dynamic>> items, {
+    required String language,
+  }) {
+    // The answer was translated when it arrived: a language changed since
+    // the key was made would store it under the wrong one.
+    if ((MetadataLanguage.textLanguage ?? '') != language) return;
     _recommendationCache.remove(key);
     _recommendationCache[key] = items;
     while (_recommendationCache.length > _recommendationCacheMaxEntries) {
@@ -3345,9 +3359,11 @@ class RowDataSource {
 
       // A pool gathered from a narrowed set of libraries is not the pool a
       // server wide sweep gives, so the scope belongs in the key or a toggled
-      // library would keep answering from the cache.
+      // library would keep answering from the cache. Candidates come
+      // translated, so the Metadata language is part of it too.
       final parentIds = await _visibleLibraryIds(types);
-      final scope = parentIds?.join(',') ?? '';
+      final language = MetadataLanguage.textLanguage ?? '';
+      final scope = '${parentIds?.join(',') ?? ''}|$language';
 
       final candidatesMap = <String, Map<String, dynamic>>{};
       final futures = <Future<void>>[];
@@ -3380,7 +3396,7 @@ class RowDataSource {
             final items = [
               for (final response in responses) ..._rawItems(response),
             ];
-            _cacheRecommendations(cacheKey, items);
+            _cacheRecommendations(cacheKey, items, language: language);
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3417,7 +3433,7 @@ class RowDataSource {
             final items = [
               for (final response in responses) ..._rawItems(response),
             ];
-            _cacheRecommendations(cacheKey, items);
+            _cacheRecommendations(cacheKey, items, language: language);
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3459,7 +3475,7 @@ class RowDataSource {
             final items = [
               for (final response in responses) ..._rawItems(response),
             ];
-            _cacheRecommendations(cacheKey, items);
+            _cacheRecommendations(cacheKey, items, language: language);
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3539,7 +3555,7 @@ class RowDataSource {
             items = [
               for (final res in responses) ..._rawItems(res),
             ];
-            _cacheRecommendations(fallbackCacheKey, items);
+            _cacheRecommendations(fallbackCacheKey, items, language: language);
           }
           for (final item in items) {
             final id = item['Id']?.toString() ?? '';

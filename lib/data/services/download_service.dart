@@ -43,6 +43,7 @@ import 'legacy_download_engine.dart';
 import 'media3_transmux_downloader.dart';
 import 'media_server_client_factory.dart';
 import 'media_store_service.dart';
+import 'metadata_language.dart';
 import 'storage_path_service.dart';
 import 'web_download_helper.dart';
 
@@ -2320,9 +2321,10 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     // names trickplay because once the item is offline there's no route left
     // to ask for it.
     try {
-      final data = await _client.itemsApi.getItem(
-        item.id,
-        fields: kOfflineItemFields,
+      // The server's own titles: folder names and the offline copy must not
+      // change with the Metadata language setting.
+      final data = await MetadataLanguage.serverText(
+        () => _client.itemsApi.getItem(item.id, fields: kOfflineItemFields),
       );
       return AggregatedItem(
         id: item.id,
@@ -2426,6 +2428,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     String? mediaSourceId,
     int? audioStreamIndex,
   }) async {
+    // The server's titles name the files and the offline rows, whatever
+    // Metadata language the screen that asked shows.
+    item = _serverTextItem(item);
     // Plex items don't name their server, and a row without one never syncs
     // its offline progress back.
     if (item.serverId.isEmpty) {
@@ -3387,6 +3392,8 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
   }
 
   Future<bool> _deleteDownloadedFiles(AggregatedItem item) async {
+    // Files were named with the server's titles.
+    item = _serverTextItem(item);
     // Drop any finished (complete or errored) active entry so a fresh
     // downloadItem call isn't blocked by stale in-memory state.
     final active = _activeDownloads[item.id];
@@ -3480,6 +3487,14 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       // Download buttons only re-check their offline state on a notify.
       notifyListeners();
     }
+  }
+
+  /// [item] with the server's titles, if a Metadata language changed them.
+  static AggregatedItem _serverTextItem(AggregatedItem item) {
+    final data = withServerText(item.rawData);
+    return identical(data, item.rawData)
+        ? item
+        : AggregatedItem(id: item.id, serverId: item.serverId, rawData: data);
   }
 
   /// This server's row for [itemId]. Emby ids are plain numbers, so another
@@ -3773,7 +3788,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       final existing = await _offlineRepo.getItem(episode.seriesId!);
       if (existing == null) {
         try {
-          final seriesData = await _client.itemsApi.getItem(episode.seriesId!);
+          final seriesData = await MetadataLanguage.serverText(
+            () => _client.itemsApi.getItem(episode.seriesId!),
+          );
           final seriesItem = AggregatedItem(
             id: episode.seriesId!,
             serverId: episode.serverId,
@@ -3799,7 +3816,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       final existing = await _offlineRepo.getItem(episode.seasonId!);
       if (existing == null) {
         try {
-          final seasonData = await _client.itemsApi.getItem(episode.seasonId!);
+          final seasonData = await MetadataLanguage.serverText(
+            () => _client.itemsApi.getItem(episode.seasonId!),
+          );
           final seasonItem = AggregatedItem(
             id: episode.seasonId!,
             serverId: episode.serverId,

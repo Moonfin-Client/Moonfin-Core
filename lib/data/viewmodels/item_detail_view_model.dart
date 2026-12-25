@@ -1290,7 +1290,12 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> load({String? mediaSourceId}) =>
       traceAsync('mf.detail.load', () => _load(mediaSourceId: mediaSourceId));
 
+  /// Counts loads, so an older one that ends late doesn't publish its item
+  /// over a newer one's (a reload in another Metadata language).
+  int _loadGeneration = 0;
+
   Future<void> _load({String? mediaSourceId}) async {
+    final generation = ++_loadGeneration;
     _similarInitialLoadComplete = false;
     _state = ItemDetailState.loading;
     _castLoadGeneration++;
@@ -1422,6 +1427,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         // rather than after it. The check below then answers from its cache.
         if (card != null && gate != null) unawaited(gate.isBlocked(card));
         final data = await _client.itemsApi.getItem(itemId, mediaSourceId: mediaSourceId);
+        if (generation != _loadGeneration) return;
         final candidate = AggregatedItem(
           id: itemId,
           serverId: _serverId ?? _client.baseUrl,
@@ -1432,7 +1438,9 @@ class ItemDetailViewModel extends ChangeNotifier {
         // off fetching episodes for a page that will never be shown. No gate
         // registered means a boot ordering this knows nothing about, and
         // refusing the screen outright would be worse than the gap.
-        if (gate != null && await gate.isBlocked(candidate)) {
+        final blocked = gate != null && await gate.isBlocked(candidate);
+        if (generation != _loadGeneration) return;
+        if (blocked) {
           _item = null;
           _state = ItemDetailState.blocked;
           notifyListeners();
@@ -1453,6 +1461,7 @@ class ItemDetailViewModel extends ChangeNotifier {
 
       traceAsync('mf.detail.loadSecondary', _loadSecondary);
     } catch (e) {
+      if (generation != _loadGeneration) return;
       _error = e;
       // The card was only standing in for the item, so a failed load drops it.
       if (_isCardCopy) _item = null;
@@ -1765,11 +1774,13 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_seriesEpisodesRequested) return;
     _seriesEpisodesRequested = true;
     _seriesEpisodesFailed = false;
+    final generation = _seriesEpisodesLoad;
     try {
       final data = await _client.itemsApi.getEpisodes(
         seriesId,
         fields: _episodeOverviewFields,
       );
+      if (generation != _seriesEpisodesLoad) return;
       final items = (data['Items'] as List?) ?? [];
       _seriesEpisodes = _mapItems(
         items,
@@ -1778,6 +1789,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seriesEpisodesLoaded = true;
       notifyListeners();
     } catch (_) {
+      if (generation != _seriesEpisodesLoad) return;
       // Left unloaded and silent on purpose. The Modern layout calls this from
       // build, so the next rebuild gets another go, and notifying here would
       // turn that into a loop against a server that is down.
@@ -1785,6 +1797,27 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seriesEpisodesFailed = true;
     }
   }
+
+  /// Loads the page again after the Metadata language changed. The show's
+  /// episodes and the seasons' extras are kept across loads, so they are
+  /// read again too; the episodes on screen stay until the new ones arrive.
+  Future<void> reloadInNewLanguage() async {
+    _seasonExtras.clear();
+    _seriesEpisodesLoad++;
+    // Episodes still on screen after a failed read count too.
+    final hadEpisodes = _seriesEpisodes.isNotEmpty ||
+        _seriesEpisodesRequested ||
+        _seriesEpisodesLoaded;
+    _seriesEpisodesRequested = false;
+    _seriesEpisodesLoaded = false;
+    _seriesEpisodesFailed = false;
+    await load();
+    if (hadEpisodes) await loadAllSeriesEpisodes();
+  }
+
+  /// Counts episode list reads, so one from before a language reload
+  /// doesn't replace the new one.
+  int _seriesEpisodesLoad = 0;
 
   Future<void> refreshSeriesEpisodes() {
     _seriesEpisodesRequested = false;
