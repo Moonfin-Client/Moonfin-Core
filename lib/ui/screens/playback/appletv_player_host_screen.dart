@@ -263,9 +263,16 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final manager = _manager;
     if (manager != null) {
       _bringupState = manager.bringupState;
-      _queueSub = manager.queueService.queueChangedStream.listen(
-        (_) => _onQueueChanged(),
-      );
+      var lastOccurrence = manager.queueService.currentOccurrenceIdentity;
+      _queueSub = manager.queueService.queueChangedStream.listen((_) {
+        final occurrence = manager.queueService.currentOccurrenceIdentity;
+        if (!identical(lastOccurrence, occurrence)) {
+          _rewindSubtitles?.reset();
+          _quickSubtitles?.indexBeforeOff = null;
+          lastOccurrence = occurrence;
+        }
+        _onQueueChanged();
+      });
       _endedByServerSub = manager.endedByServerStream.listen((message) {
         if (mounted) showPlaybackEndedByServer(context, message);
       });
@@ -290,6 +297,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         );
       });
       _bringupSub = manager.bringupStateStream.listen((state) {
+        if (state.unattendedEpisodeTransition) {
+          _prompts?.onUnattendedEpisodeReady();
+        }
         if (mounted) {
           setState(() => _bringupState = state);
           _showFailure(state);
@@ -326,6 +336,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         commands: _HostPromptCommands(this),
         queueSnapshot: _queueSnapshot,
         segmentService: () => _segmentService,
+        playbackIntent: () =>
+            _manager?.playbackIntent ?? (source: 0, seek: 0, seekTarget: null),
       );
       if (manager != null) {
         _quickSubtitles = QuickSubtitleToggle(manager, prefs);
@@ -1257,9 +1269,12 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       currentIndex: queue.currentIndex,
       length: queue.length,
       hasNext: queue.hasNext,
+      repeatMode: queue.repeatMode,
       knowsNextAirDate: _nextAirDate != null,
       currentId: _itemIdForQueueItem(current),
+      currentOccurrence: queue.currentOccurrenceIdentity,
       nextId: _itemIdForQueueItem(next),
+      nextOccurrence: queue.occurrenceIdentityAt(queue.currentIndex + 1),
       nextExists: next != null,
       nextEligible: nextEligible,
       currentIsPreroll: currentRaw?['__moonfinIsPreroll'] == true,
@@ -1927,8 +1942,6 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   void _onQueueChanged() {
     _lastMarkedPlayedItemId = null;
-    _rewindSubtitles?.reset();
-    _quickSubtitles?.indexBeforeOff = null;
     unawaited(_loadNextAirDate());
     _closeEpisodeBrowser(hideNative: true);
     _refreshQueueBrowser();
@@ -2642,7 +2655,8 @@ class _HostPromptCommands implements AppleTvPromptCommands {
       _host._manager?.seekTo(position) ?? Future<void>.value();
 
   @override
-  void pause() => unawaited(_host._manager?.pause() ?? Future<void>.value());
+  Future<bool> pauseForPrompt() =>
+      _host._manager?.pauseForPrompt() ?? Future.value(false);
 
   @override
   void resume() => unawaited(_host._manager?.resume() ?? Future<void>.value());
@@ -2650,8 +2664,15 @@ class _HostPromptCommands implements AppleTvPromptCommands {
   @override
   // The next item, not the next chapter, even when the card came up during
   // one.
-  Future<void> advanceNext() =>
-      _host._manager?.nextInQueueAsFinished() ?? Future<void>.value();
+  Future<void> advanceNext({
+    Object? expectedSuccessor,
+    bool unattended = false,
+  }) =>
+      _host._manager?.nextInQueueAsFinished(
+        expectedSuccessor: expectedSuccessor,
+        unattended: unattended,
+      ) ??
+      Future<void>.value();
 
   @override
   Future<void> exitPlayback({bool finished = false}) async =>
@@ -2661,6 +2682,23 @@ class _HostPromptCommands implements AppleTvPromptCommands {
   void setSuppressAutoNext(bool value) {
     _host._manager?.suppressAutoNext = value;
   }
+
+  @override
+  void releaseAutoNextSuppression() =>
+      _host._manager?.releaseAutoNextSuppression();
+
+  @override
+  void discardAutoNextSuppression() =>
+      _host._manager?.discardAutoNextSuppression();
+
+  @override
+  bool get hasHeldPlaybackEnd => _host._manager?.hasHeldPlaybackEnd ?? false;
+
+  @override
+  int get pauseCommandRevision => _host._manager?.pauseCommandRevision ?? 0;
+
+  @override
+  bool get viewerPaused => _host._manager?.viewerPaused ?? false;
 
   @override
   void markPlayed(String itemId) => _host._markPlayed(itemId);
