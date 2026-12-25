@@ -301,7 +301,7 @@ void main() {
       LeavingSoonRequestState state,
     ) async {
       final plugin = GetIt.instance<PluginSyncService>();
-      when(() => plugin.leavingSoonSupported).thenReturn(false);
+      when(() => plugin.leavingSoonSupported).thenReturn(true);
       when(() => plugin.leavingSoonRequestsSupported).thenReturn(true);
       when(
         () => plugin.fetchLeavingSoonItem(client, 'item-1'),

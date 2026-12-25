@@ -43,7 +43,7 @@ void main() {
 
     final sync = _Sync();
     when(() => sync.seerrAvailable).thenReturn(false);
-    when(() => sync.leavingSoonSupported).thenReturn(false);
+    when(() => sync.leavingSoonSupported).thenReturn(true);
     when(() => sync.leavingSoonRequestsSupported).thenReturn(true);
     GetIt.instance.registerSingleton<PluginSyncService>(sync);
 
