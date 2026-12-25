@@ -24,11 +24,14 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SubtitleEdgeSpanTest {
 
+    private val seeThroughRed = Color.argb(0x80, 0xFF, 0, 0)
+
     private fun render(
         cue: Cue,
         span: SubtitleEdgeSpan?,
         outlined: Boolean = true,
         backgroundColor: Int = Color.TRANSPARENT,
+        asPair: Boolean = true,
     ): Bitmap {
         val view = SubtitleView(RuntimeEnvironment.getApplication())
         // Off, as with "use embedded styles" off, so the spans have to survive it.
@@ -44,7 +47,8 @@ class SubtitleEdgeSpanTest {
                 Typeface.DEFAULT,
             ),
         )
-        view.setEdgedCues(listOf(cue.withEdges(span)))
+        val cues = listOf(cue.withEdges(span))
+        if (asPair) view.setEdgedCues(cues) else view.setCues(cues)
         val bitmap = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)
         view.measure(
             View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY),
@@ -93,7 +97,7 @@ class SubtitleEdgeSpanTest {
         }
     }
 
-    /** The box colour in the wide gap between two letters, clear of their shadows. */
+    /** The box color in the wide gap between two letters, clear of their shadows. */
     private fun boxColor(cue: Cue, span: SubtitleEdgeSpan?, outlined: Boolean, background: Int): Int {
         val bitmap = render(cue, span, outlined, background)
         val box = inkBounds(bitmap)
@@ -102,7 +106,6 @@ class SubtitleEdgeSpanTest {
 
     @Test
     fun theBackgroundCastsNoShadow() {
-        val seeThroughRed = Color.argb(0x80, 0xFF, 0, 0)
         val gap = Cue.Builder().setText("I" + "\u00A0".repeat(20) + "I")
         val cues = mapOf(
             "style background" to (gap.build() to seeThroughRed),
@@ -120,6 +123,19 @@ class SubtitleEdgeSpanTest {
                     Integer.toHexString(boxColor(cue, span, outlined, background)),
                 )
             }
+        }
+    }
+
+    @Test
+    fun rightToLeftTextIsDrawnAsOneCue() {
+        val span = SubtitleEdgeSpan.of(1f, true, Color.BLACK, 0.05f, 0.05f)
+        for (text in listOf("\n\u05E9\u05DC\u05D5\u05DD", "\u0645\u0631\u062D\u0628\u0627 hello")) {
+            val cue = Cue.Builder().setText(text).build()
+            assertTrue(
+                text,
+                render(cue, span, backgroundColor = seeThroughRed)
+                    .sameAs(render(cue, span, backgroundColor = seeThroughRed, asPair = false)),
+            )
         }
     }
 

@@ -10,6 +10,7 @@ import android.text.style.UpdateAppearance
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.LanguageFeatureSpan
 import androidx.media3.ui.SubtitleView
+import java.text.Bidi
 
 // Large comes out near the 6 px outline of a typical anime ASS track at the
 // default size on a 1080p screen.
@@ -105,9 +106,12 @@ internal fun SubtitleView.setEdgedCues(cues: List<Cue>) {
     setCues(
         cues.flatMap { cue ->
             val text = cue.text
-            val castsShadow = text is Spanned &&
-                text.getSpans(0, text.length, SubtitleEdgeSpan::class.java).any { it.castsShadow }
-            if (castsShadow) {
+            // Media3 moves spans when it wraps right to left text and can leave
+            // the end of a line out of both cues, so that text stays one cue.
+            val asPair = text is Spanned &&
+                text.getSpans(0, text.length, SubtitleEdgeSpan::class.java).any { it.castsShadow } &&
+                !Bidi.requiresBidi(text.toString().toCharArray(), 0, text.length)
+            if (asPair) {
                 listOf(
                     cue.withSpan(BoxOnlySpan),
                     cue.withSpan(LettersOnlySpan).buildUpon().clearWindowColor().build(),
