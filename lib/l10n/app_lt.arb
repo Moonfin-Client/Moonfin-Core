@@ -3367,7 +3367,7 @@
     "@topBar": {
         "description": "Navigation style: top bar"
     },
-    "leftSidebar": "Kairioji šoninė juosta",
+    "leftSidebar": "Šoninė juosta kairėje",
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
@@ -14383,5 +14383,6 @@
     "siloSectionSeasonalValentinesLoveStories": "Klasikinės meilės istorijos",
     "@siloSectionSeasonalValentinesLoveStories": {
         "description": "Title of a seasonal row on a Silo server's Home (valentines)"
-    }
+    },
+    "adminDrawerDatabase": "Duomenų bazė"
 }
