@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 
+import 'bidi_text.dart';
 import 'offline_aware_image.dart';
 import 'package:flutter/foundation.dart'
     show kIsWeb, listEquals, visibleForTesting;
@@ -3817,7 +3818,7 @@ class _SlideOverview extends StatelessWidget {
     final lines = isMobile ? 2 : 3;
     return SizedBox(
       height: (style?.fontSize ?? 14) * 1.4 * lines,
-      child: Text(
+      child: BidiText(
         cleanOverview(item.overview),
         style: style?.copyWith(
           color: AppColorScheme.onSurface.withValues(alpha: 0.9),
@@ -3954,7 +3955,7 @@ class _MetadataRow extends StatelessWidget {
   }
 
   Widget _infoText(ThemeData theme, String value) {
-    return Text(
+    return BidiText(
       value,
       style: theme.textTheme.bodySmall?.copyWith(
         color: AppColorScheme.onSurface.withValues(alpha: 0.9),
@@ -3975,7 +3976,7 @@ class _MetadataRow extends StatelessWidget {
         ),
         borderRadius: AppRadius.circular(3),
       ),
-      child: Text(
+      child: BidiText(
         label,
         style: theme.textTheme.labelSmall?.copyWith(
           color: AppColorScheme.onSurface.withValues(alpha: 0.9),

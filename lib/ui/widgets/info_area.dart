@@ -13,6 +13,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../util/tv_ui_scale.dart';
+import 'bidi_text.dart';
 import 'outside_title_details.dart';
 import 'rating_display.dart';
 import 'simple_info_row.dart';
@@ -522,7 +523,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
       height: 36 / 24,
       shadows: _textShadows,
     );
-    final titleText = Text(
+    final titleText = BidiText(
       title,
       style: titleStyle,
       maxLines: 1,
@@ -621,7 +622,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
             Flexible(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: box(1200)),
-                child: Text(
+                child: BidiText(
                   cleanOverview(item.overview),
                   style: overviewStyle,
                   maxLines: 3,

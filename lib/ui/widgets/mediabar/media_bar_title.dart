@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../util/platform_detection.dart';
+import '../bidi_text.dart';
 
 /// The item's name drawn in place of its logo, for items that have no logo
 /// image or whose logo fails to load. Each layout passes its own [shadows] so
@@ -18,7 +19,7 @@ class MediaBarTitle extends StatelessWidget {
     final style = PlatformDetection.useMobileUi
         ? theme.textTheme.titleLarge
         : theme.textTheme.headlineMedium;
-    return Text(
+    return BidiText(
       title,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,

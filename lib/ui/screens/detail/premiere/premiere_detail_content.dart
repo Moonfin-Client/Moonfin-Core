@@ -12,6 +12,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
@@ -386,7 +387,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
         ),
         if (tagline != null) ...[
           const SizedBox(height: 12),
-          Text(
+          BidiText(
             tagline,
             textAlign: TextAlign.center,
             maxLines: 2,

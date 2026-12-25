@@ -24,6 +24,7 @@ import '../../../../util/playback_time_label.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
@@ -1039,7 +1040,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      BidiText(
                         detailHeading(widget.prefs, item).toUpperCase(),
                         style: TextStyle(
                           color: _muted,
@@ -1480,7 +1481,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     );
   }
 
-  Widget _taglineText(String tagline, {required double fontSize}) => Text(
+  Widget _taglineText(String tagline, {required double fontSize}) => BidiText(
     tagline,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
@@ -1562,7 +1563,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 color: focused ? _platter : Colors.transparent,
                 borderRadius: AppRadius.circular(20),
               ),
-              child: Text(
+              child: BidiText(
                 overview,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -1601,7 +1602,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             ),
             const SizedBox(height: 4),
           ],
-          Text(
+          BidiText(
             detailHeading(widget.prefs, item),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -2676,7 +2677,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: Text(
+                        child: BidiText(
                           row.value,
                           textAlign: TextAlign.right,
                           maxLines: phone ? 3 : 2,
@@ -3056,7 +3057,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           SizedBox(height: tagline != null ? 6 : 14),
           GestureDetector(
             onTap: () => setState(() => _overviewOpen = !_overviewOpen),
-            child: Text(
+            child: BidiText(
               overview,
               maxLines: _overviewOpen ? null : 3,
               overflow: _overviewOpen ? null : TextOverflow.ellipsis,

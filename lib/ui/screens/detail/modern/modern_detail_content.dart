@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 import 'package:collection/collection.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/anime_marker_badge.dart';
@@ -4677,7 +4678,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             const SizedBox(height: 8),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: _landscape ? 800 : double.infinity),
-            child: Text(
+            child: BidiText(
               tagline,
               style: textTheme.titleSmall?.copyWith(
                 fontStyle: FontStyle.italic,
