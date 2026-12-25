@@ -75,7 +75,6 @@ void main() {
     pluginSync = _PluginSyncService();
     when(() => pluginSync.seerrAvailable).thenReturn(false);
     when(() => pluginSync.leavingSoonSupported).thenAnswer((_) => supported);
-    when(() => pluginSync.leavingSoonRequestsSupported).thenReturn(false);
     when(() => pluginSync.addListener(any())).thenAnswer((invocation) {
       syncListeners.add(invocation.positionalArguments.first as VoidCallback);
     });
@@ -180,22 +179,6 @@ void main() {
     expect(viewModel.leavingSoon, isNull);
   });
 
-  test('deletion requests alone, with the row off, still show the status', () async {
-    supported = false;
-    when(() => pluginSync.leavingSoonRequestsSupported).thenReturn(true);
-    reads.add(Future.value(const LeavingSoonStatus(canRequestDelete: true)));
-    final viewModel = createViewModel();
-    await viewModel.load();
-    await pumpEventQueue();
-
-    expect(readCount, 1);
-    expect(viewModel.leavingSoon?.canRequestDelete, isTrue);
-    expect(viewModel.leavingSoon?.leaving, isFalse);
-
-    await prefs.set(UserPreferences.kidsModeEnabled, true);
-    expect(viewModel.leavingSoon, isNull);
-  });
-
   group('a Keep the server turns down', () {
     setUp(() {
       reads.add(Future.value(status));
@@ -235,6 +218,55 @@ void main() {
 
       expect(viewModel.leavingSoon?.leavingAt, status.leavingAt);
       expect(viewModel.leavingSoon?.canKeep, isFalse);
+    });
+  });
+
+  group('a deletion request', () {
+    Future<ItemDetailViewModel> shown() async {
+      reads.add(Future.value(const LeavingSoonStatus(canRequestDelete: true)));
+      final viewModel = createViewModel();
+      await viewModel.load();
+      await pumpEventQueue();
+      expect(viewModel.leavingSoon?.canRequestDelete, isTrue);
+      return viewModel;
+    }
+
+    void answer(LeavingSoonRequestResult result) => when(
+      () => pluginSync.requestLeavingSoonDeletion(
+        client,
+        'movie-1',
+        any(),
+      ),
+    ).thenAnswer((_) async => result);
+
+    test('that goes through is pending and not offered again', () async {
+      answer(const LeavingSoonRequestResult(success: true, statusCode: 200));
+      final viewModel = await shown();
+
+      final result = await viewModel.requestLeavingSoonDeletion('Too long');
+
+      expect(result?.success, isTrue);
+      expect(viewModel.leavingSoon?.canRequestDelete, isFalse);
+      expect(
+        viewModel.leavingSoon?.requestState?.status,
+        LeavingSoonRequestStatus.pending,
+      );
+      verify(
+        () => pluginSync.requestLeavingSoonDeletion(
+          client,
+          'movie-1',
+          'Too long',
+        ),
+      ).called(1);
+    });
+
+    test('that never reached the server can be sent again', () async {
+      answer(const LeavingSoonRequestResult(success: false));
+      final viewModel = await shown();
+
+      await viewModel.requestLeavingSoonDeletion('Too long');
+
+      expect(viewModel.leavingSoon?.canRequestDelete, isTrue);
     });
   });
 }

@@ -833,10 +833,10 @@ class ItemDetailViewModel extends ChangeNotifier {
   LeavingSoonStatus? _leavingSoon;
 
   /// Null while Leaving Soon isn't allowed: in Kids Mode, or while the server
-  /// says both the countdown and deletion requests are off. Home leaves the
-  /// row out then, so the label and the Keep button go with it. The page
-  /// redraws when either changes; turning it back on shows again once the page
-  /// is reopened.
+  /// says it is off, which turns deletion requests off too. Home leaves the
+  /// row out then, so the label and the buttons go with it. The page redraws
+  /// when either changes; turning it back on shows again once the page is
+  /// reopened.
   LeavingSoonStatus? get leavingSoon {
     final status = _leavingSoon;
     if (status == null) return null;
@@ -847,14 +847,10 @@ class ItemDetailViewModel extends ChangeNotifier {
       GetIt.instance.isRegistered<UserPreferences>() &&
       GetIt.instance<UserPreferences>().get(UserPreferences.kidsModeEnabled);
 
-  bool get _leavingSoonAllowed {
-    if (_kidsModeOn || !GetIt.instance.isRegistered<PluginSyncService>()) {
-      return false;
-    }
-    // Deletion requests can be on while the Leaving Soon row is off.
-    final sync = GetIt.instance<PluginSyncService>();
-    return sync.leavingSoonSupported || sync.leavingSoonRequestsSupported;
-  }
+  bool get _leavingSoonAllowed =>
+      !_kidsModeOn &&
+      GetIt.instance.isRegistered<PluginSyncService>() &&
+      GetIt.instance<PluginSyncService>().leavingSoonSupported;
 
   bool _leavingSoonActionInFlight = false;
 
@@ -873,9 +869,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       // nothing about it either.
       if (_kidsModeOn) return;
       final sync = GetIt.instance<PluginSyncService>();
-      if (!sync.leavingSoonSupported && !sync.leavingSoonRequestsSupported) {
-        return;
-      }
+      if (!sync.leavingSoonSupported) return;
       final generation = _leavingSoonGeneration;
       // The flag came from the active server's ping, so only ask that one.
       if (GetIt.instance.isRegistered<MediaServerClient>() &&
