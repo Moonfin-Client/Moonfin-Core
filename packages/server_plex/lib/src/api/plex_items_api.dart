@@ -268,7 +268,7 @@ class PlexItemsApi implements ItemsApi {
     // Plex can't filter by premiere date, so the floor is applied to what it
     // sends. A show's episodes come oldest first, so all of them are read
     // before the page is cut, while a library is paged by Plex.
-    final pagedByPlex = minPremiereDate == null || path.endsWith('/all');
+    var pagedByPlex = minPremiereDate == null || path.endsWith('/all');
 
     // Later fields only break ties, so the sort stops at the first one Plex
     // can't do. With nothing left, Plex keeps its own order, which is disc
@@ -284,7 +284,7 @@ class PlexItemsApi implements ItemsApi {
       ?_anyOf(genres),
       ?_anyOf(genreIds?.map(_genreKey).nonNulls.toList()),
     ];
-    final container = await plexContainer(_dio, path, {
+    final query = {
       if (types.isNotEmpty && path.endsWith('/all')) 'type': types.join(','),
       if (path == '/playlists') 'sectionID': ?sectionKey,
       if (sort.isNotEmpty) 'sort': sort,
@@ -304,11 +304,49 @@ class PlexItemsApi implements ItemsApi {
         'resolution': isHd ? '720,1080,4k' : 'sd,480,576',
       if (isFavorite == true) 'userRating': '$plexFavoriteRating',
       if (_wantsGuids(fields)) 'includeGuids': 1,
-      if (pagedByPlex) ..._paging(startIndex, limit),
+    };
+    final paging = _paging(startIndex, limit);
+    var container = await plexContainer(_dio, path, {
+      ...query,
+      if (pagedByPlex) ...paging,
     });
 
+    // Plex lists nothing under /library/metadata/{id}/children for a smart
+    // collection, so an empty answer is asked again as a collection. That list
+    // takes no filters, so a filtered one stays empty, apart from the unplayed
+    // filter, which is applied below.
+    final unplayed = filters?.contains('IsUnplayed') ?? false;
+    final filtered = query.keys.any(
+      (key) =>
+          key != 'sort' &&
+          key != 'includeGuids' &&
+          !(key == 'unwatched' && query[key] == '1'),
+    );
+    var asCollection = false;
+    if (path.startsWith('/library/metadata/') &&
+        path.endsWith('/children') &&
+        !filtered &&
+        _listsNothing(container)) {
+      final members = await _collectionMembers(parent!, {
+        if (_wantsGuids(fields)) 'includeGuids': 1,
+        // Watched items are dropped below, so the page is cut after.
+        if (pagedByPlex && !unplayed) ...paging,
+      });
+      if (members != null) {
+        asCollection = true;
+        container = members;
+        if (unplayed) pagedByPlex = false;
+      }
+    }
+
     // Children and leaves come back unfiltered, so the type check happens here.
-    final typed = _ofTypes(_items(container['Metadata']), includeItemTypes);
+    var typed = _ofTypes(_items(container['Metadata']), includeItemTypes);
+    if (asCollection && unplayed) {
+      typed = [
+        for (final item in typed)
+          if ((item['UserData'] as Map?)?['Played'] != true) item,
+      ];
+    }
     final items = minPremiereDate == null
         ? typed
         : [
@@ -328,6 +366,29 @@ class PlexItemsApi implements ItemsApi {
       total: minPremiereDate == null ? container['totalSize'] as int? : null,
       startIndex: startIndex ?? 0,
     );
+  }
+
+  static bool _listsNothing(Map<String, dynamic> container) =>
+      (container['Metadata'] as List? ?? const []).isEmpty &&
+      (container['totalSize'] as int? ?? 0) == 0;
+
+  /// What Plex lists for [id] as a collection, or null when it isn't one.
+  Future<Map<String, dynamic>?> _collectionMembers(
+    String id,
+    Map<String, dynamic> query,
+  ) async {
+    try {
+      return await plexContainer(
+        _dio,
+        '/library/collections/$id/children',
+        query,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        return null;
+      }
+      rethrow;
+    }
   }
 
   /// One level of a library's folders. Plex lists the subfolders ahead of the

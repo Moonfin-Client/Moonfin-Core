@@ -218,6 +218,7 @@ Map<String, dynamic> plexItemToJellyfin(Map<String, dynamic> m) {
     if (m['playlistItemID'] != null) 'PlaylistItemId': '${m['playlistItemID']}',
     // Removing either only drops the list, never the media in it.
     if (type == 'playlist' || type == 'collection') 'CanDelete': true,
+    if (type == 'collection' && _isSmart(m['smart'])) 'IsSmart': true,
     if (m['summary'] != null) 'Overview': m['summary'],
     if (m['year'] != null) 'ProductionYear': m['year'],
     'PremiereDate': ?_date(m['originallyAvailableAt']),
@@ -325,6 +326,8 @@ Map<String, dynamic> plexItemToJellyfin(Map<String, dynamic> m) {
     if (partCount > 1) 'PartCount': partCount,
   };
 }
+
+bool _isSmart(Object? value) => value == true || value == 1 || value == '1';
 
 List<String> _tags(Object? list) => [
   for (final tag in list as List? ?? const [])
