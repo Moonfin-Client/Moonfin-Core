@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:server_core/server_core.dart' show MediaServerClient;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../auth/store/credential_store.dart';
 import '../util/server_url.dart';
 
 /// Car hosts and the artwork provider fetch images without the app's
@@ -29,13 +31,14 @@ String? carAuthedImageUrl(MediaServerClient client, String? url) =>
 ///
 /// The launcher and car host keep these URIs in their own storage, so [wrap]
 /// also takes the server token out of the URL and the provider adds it back
-/// from the same preferences.
+/// from the device's secure storage.
 class CarArtwork {
   CarArtwork._();
   static final CarArtwork instance = CarArtwork._();
 
   static const _hostsKey = 'moonfin_art_hosts';
   static const _tokensKey = 'moonfin_art_tokens';
+  static const _tokensEntry = 'artwork';
   static const _tokenParams = {
     'apikey',
     'api_key',
@@ -72,6 +75,32 @@ class CarArtwork {
       // to a raw URL the car host refuses, killing all art for the session.
       // Clearing _init lets the next ensureReady try again.
       _init = null;
+    }
+    await _moveStoredTokens();
+  }
+
+  /// Earlier builds kept the tokens in shared preferences.
+  Future<void> _moveStoredTokens() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final stored = prefs.getString(_tokensKey);
+      if (stored == null) return;
+      for (final entry in (jsonDecode(stored) as Map).entries) {
+        _tokens.putIfAbsent('${entry.key}', () => '${entry.value}');
+      }
+      await _storeTokens(prefs);
+    } catch (_) {}
+  }
+
+  Future<void> _storeTokens(SharedPreferences prefs) async {
+    final tokens = jsonEncode(_tokens);
+    final credentials = GetIt.instance<CredentialStore>();
+    await credentials.saveToken(_tokensEntry, tokens);
+    // A device with no usable secure storage keeps them in shared preferences.
+    if (credentials.consumeSecureStorageUnavailable()) {
+      await prefs.setString(_tokensKey, tokens);
+    } else {
+      await prefs.remove(_tokensKey);
     }
   }
 
@@ -140,16 +169,16 @@ class CarArtwork {
     return kept.isEmpty ? base : '$base?${kept.join('&')}';
   }
 
-  /// Writes the hosts and tokens seen so far to the preferences the provider
-  /// reads. Await this before returning media items so they're in place before
-  /// the car requests an icon.
+  /// Writes the hosts and tokens seen so far to where the provider reads them.
+  /// Await this before returning media items so they're in place before the
+  /// car requests an icon.
   Future<void> persistHosts() async {
     if (!_dirty) return;
     _dirty = false;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_hostsKey, _hosts.join(','));
-      await prefs.setString(_tokensKey, jsonEncode(_tokens));
+      await _storeTokens(prefs);
     } catch (_) {
       _dirty = true;
     }
