@@ -44,6 +44,7 @@ import '../../../data/services/book_reader_service.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/youtube_stream_resolver.dart';
 import '../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../playback/episode_completion_navigation.dart';
 import '../../../data/viewmodels/seerr_media_detail_view_model.dart';
 import '../../../data/services/incomplete_recordings_service.dart';
 import '../../../data/services/plugin_sync_service.dart';

@@ -21,6 +21,7 @@ import '../../../data/utils/chapter_markers.dart';
 import '../../../data/utils/episode_cast_utils.dart';
 import '../../../data/utils/server_trickplay.dart';
 import '../../../data/utils/trickplay_headers.dart';
+import '../../../playback/episode_completion_navigation.dart';
 import '../../../playback/now_playing_artwork.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../playback/subtitle_view_config.dart';
@@ -457,6 +458,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   Timer? _skipSegmentAutoHideTimer;
   bool _showNextUp = false;
   AggregatedItem? _nextUpItem;
+  bool _endedByServer = false;
+  Object? _reachedEndItem;
+  bool _completionNavigated = false;
+  StreamSubscription<bool>? _backendCompletedSub;
+  Object? _exitingItem;
+  String? _expectedUnderlyingPathOnExit;
+  AggregatedItem? _completionFinishedEpisode;
+  AggregatedItem? _completionNextEpisode;
 
   /// When the series' next episode airs, for the end card of an episode the
   /// library has nothing after yet. The card shows while [_showNextUp] is set
@@ -1001,6 +1010,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     unawaited(_syncAutoHdrSwitching());
     _positionSub = _state.positionStream.listen(_onPositionUpdate);
     _endedByServerSub = _manager.endedByServerStream.listen((message) {
+      _endedByServer = true;
       // Throttled like the player's other errors, so a repeat of the same
       // text doesn't stack.
       if (mounted) {
@@ -1011,14 +1021,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
     _completedSub = _manager.sessionEndedStream.listen((_) {
       if (!mounted || _isStopping) return;
-      unawaited(_exitPlayback());
+      unawaited(_exitPlayback(naturalCompletion: !_endedByServer));
     });
     _finishedItemStopSub = _manager.finishedItemStopStream.listen(
       _markCurrentItemPlayedForOutroSkip,
     );
     _listenToLetterboxCropState(_activeBackend);
+    _listenToBackendCompletion(_activeBackend);
     _backendSub = _manager.backendChangedStream.listen((backend) {
       _listenToLetterboxCropState(backend);
+      _listenToBackendCompletion(backend);
       if (backend is Media3PlayerBackend) {
         unawaited(_syncMedia3ZoomMode());
         _syncMedia3VolumeBoostLevel();
@@ -1088,6 +1100,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _resetSkipSegmentAutoHide();
       setState(() {
         _nextUpDismissed = false;
+        if (!identical(_queue.currentItem, _reachedEndItem)) {
+          _reachedEndItem = null;
+        }
         _lastOutroMarkedItemId = null;
         _showNextUp = false;
         _skipSegment = null;
@@ -1283,6 +1298,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _aetherRemoteCommandSub?.cancel();
     _screenLockSub?.cancel();
     _completedSub?.cancel();
+    _backendCompletedSub?.cancel();
     _endedByServerSub?.cancel();
     _tvBackgroundExitTimer?.cancel();
     _pausedBackgroundExit.dispose();
@@ -2934,11 +2950,31 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   /// [finished] is for leaving by skipping the rest of the item: the stop
   /// then reports its end, so the server counts it played.
-  Future<void> _exitPlayback({bool finished = false}) async {
+  Future<void> _exitPlayback({
+    bool finished = false,
+    bool naturalCompletion = false,
+  }) async {
     if (_isStopping) return;
     // A group or remote can move the queue during the awaits below, and only
     // the item exiting now counts as finished.
     final exitingItem = _queue.currentItem;
+    _exitingItem = exitingItem;
+    _expectedUnderlyingPathOnExit = underlyingPlayerRoutePath(context);
+    final completionNext = resolveEpisodeCompletionTarget(
+      autoplayNextEpisode: _prefs.get(UserPreferences.autoplayNextEpisode),
+      behavior: _prefs.get(UserPreferences.onEpisodeCompletion),
+      currentItem: exitingItem,
+      nextItem: _nextUpCandidate(),
+      completed:
+          finished ||
+          naturalCompletion ||
+          identical(_reachedEndItem, exitingItem),
+    );
+    _completionFinishedEpisode =
+        completionNext != null && exitingItem is AggregatedItem
+        ? exitingItem
+        : null;
+    _completionNextEpisode = completionNext;
     setState(() {
       _isStopping = true;
     });
@@ -2956,6 +2992,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
     await _restoreSystemUiForExit();
     if (mounted) {
+      _clearStaleCompletionTarget();
       _dismissTopOverlayRouteIfAny();
       setState(() {
         _readyToPop = true;
@@ -3016,15 +3053,39 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
   }
 
+  void _listenToBackendCompletion(PlayerBackend? backend) {
+    _backendCompletedSub?.cancel();
+    _backendCompletedSub = backend?.completedStream.listen((completed) {
+      if (!completed) {
+        _reachedEndItem = null;
+      } else if (_showNextUp) {
+        _reachedEndItem = _queue.currentItem;
+      }
+    });
+  }
+
+  void _clearStaleCompletionTarget() {
+    final current = _queue.currentItem;
+    if (current != null && !identical(current, _exitingItem)) {
+      _completionFinishedEpisode = null;
+      _completionNextEpisode = null;
+    }
+  }
+
   void _popPlayerRoute() {
+    if (_completionNavigated) return;
+    _clearStaleCompletionTarget();
     // Newer Android sends the system back before the key up reaches here, and
     // that back has already popped the player.
-    if (ModalRoute.of(context)?.isCurrent == false) return;
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      Navigator.of(context).pop();
-    }
+    final alreadyPopped = ModalRoute.of(context)?.isCurrent == false;
+    if (alreadyPopped && _completionNextEpisode == null) return;
+    _completionNavigated = true;
+    exitPlayerRoute(
+      context,
+      finishedEpisode: _completionFinishedEpisode,
+      nextEpisode: _completionNextEpisode,
+      alreadyPopped: alreadyPopped,
+    );
   }
 
   Future<void> _restoreSystemUiForExit() async {
@@ -4345,7 +4406,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return PopScope(
       canPop: _readyToPop,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop) {
+          _clearStaleCompletionTarget();
+          if (_readyToPop &&
+              !_completionNavigated &&
+              _completionNextEpisode != null &&
+              topPlayerRoutePath(context) == _expectedUnderlyingPathOnExit) {
+            _completionNavigated = true;
+            exitPlayerRoute(
+              context,
+              finishedEpisode: _completionFinishedEpisode,
+              nextEpisode: _completionNextEpisode,
+              alreadyPopped: true,
+            );
+          }
+          return;
+        }
         if (_isBackNavigationSuppressed()) {
           return;
         }

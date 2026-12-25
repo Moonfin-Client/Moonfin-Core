@@ -2334,6 +2334,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.autoplayNextEpisodeSubtitle,
       keywords: ['binge'],
     ),
+    automation.leaf(
+      'pref_on_episode_completion',
+      l10n.onEpisodeCompletion,
+      subtitle: l10n.onEpisodeCompletionSubtitle,
+      keywords: ['next episode', 'episode details', 'after playback'],
+    ),
     automation.leaf('next_up_behavior', l10n.nextUpDisplay, keywords: [
       'next episode prompt',
     ]),

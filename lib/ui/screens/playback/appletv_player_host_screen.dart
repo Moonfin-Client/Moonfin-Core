@@ -30,6 +30,7 @@ import '../../../data/repositories/anime_marker_repository.dart';
 import '../../../data/repositories/calendar_repository.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
 import '../../../playback/cinema_skip_controller.dart';
+import '../../../playback/episode_completion_navigation.dart';
 import '../../../playback/apple_player_ui.dart';
 import '../../../playback/native_apple_player_backend.dart';
 import '../../../playback/native_next_up_look.dart';
@@ -98,6 +99,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<bool>? _reconnectingSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
   bool _exiting = false;
+  bool _endedByServer = false;
   // The item an exit marked finished. A remote can move the queue before
   // dispose stops it, and only this item should count as watched.
   Object? _finishedExitItem;
@@ -267,10 +269,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         (_) => _onQueueChanged(),
       );
       _endedByServerSub = manager.endedByServerStream.listen((message) {
+        _endedByServer = true;
         if (mounted) showPlaybackEndedByServer(context, message);
       });
       _sessionEndedSub = manager.sessionEndedStream.listen(
-        (_) => _handleExit(),
+        (_) => _handleExit(naturalCompletion: !_endedByServer),
       );
       _finishedItemStopSub = manager.finishedItemStopStream.listen((item) {
         final itemId = _itemIdForQueueItem(item);
@@ -2458,14 +2461,35 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _handleExit();
   }
 
-  void _handleExit({bool finished = false}) {
+  void _handleExit({bool finished = false, bool naturalCompletion = false}) {
     if (_exiting || !mounted) return;
     _exiting = true;
-    _finishedExitItem = finished ? _manager?.queueService.currentItem : null;
+    final queue = _manager?.queueService;
+    final currentItem = queue?.currentItem;
+    final hasNext =
+        queue != null &&
+        queue.hasNext &&
+        queue.currentIndex >= 0 &&
+        queue.currentIndex < queue.length - 1;
+    final prefs = _prefsListened;
+    final completionNext = prefs == null
+        ? null
+        : resolveEpisodeCompletionTarget(
+            autoplayNextEpisode: prefs.get(UserPreferences.autoplayNextEpisode),
+            behavior: prefs.get(UserPreferences.onEpisodeCompletion),
+            currentItem: currentItem,
+            nextItem: hasNext ? queue.peekNext : null,
+            completed: finished || naturalCompletion,
+          );
+    _finishedExitItem = finished ? currentItem : null;
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
-    if (context.canPop()) {
-      context.pop();
-    }
+    exitPlayerRoute(
+      context,
+      finishedEpisode: completionNext != null && currentItem is AggregatedItem
+          ? currentItem
+          : null,
+      nextEpisode: completionNext,
+    );
   }
 
   @override

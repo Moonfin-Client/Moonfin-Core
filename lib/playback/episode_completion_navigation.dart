@@ -1,0 +1,170 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/models/aggregated_item.dart';
+import '../preference/preference_constants.dart';
+import '../ui/navigation/destinations.dart';
+import '../util/episode_playability.dart';
+
+bool _navigatedOnEpisodeCompletion = false;
+
+/// Returns true once when [exitPlayerRoute] just navigated to the next episode
+/// on completion, allowing covered detail screens to skip their own post-exit
+/// `lastPlayed` redirect before GoRouter finishes mounting the new route.
+bool consumeEpisodeCompletionNavigation() {
+  if (!_navigatedOnEpisodeCompletion) return false;
+  _navigatedOnEpisodeCompletion = false;
+  return true;
+}
+
+/// Returns the next episode to open after [currentItem] finishes playback,
+/// or null when the setting is inactive or no distinct next episode exists.
+AggregatedItem? resolveEpisodeCompletionTarget({
+  required bool autoplayNextEpisode,
+  required EpisodeCompletionBehavior behavior,
+  required Object? currentItem,
+  required Object? nextItem,
+  required bool completed,
+}) {
+  if (!completed) return null;
+  if (autoplayNextEpisode) return null;
+  if (behavior != EpisodeCompletionBehavior.nextEpisode) return null;
+  if (currentItem is! AggregatedItem || currentItem.type != 'Episode') {
+    return null;
+  }
+  if (nextItem is! AggregatedItem || nextItem.type != 'Episode') {
+    return null;
+  }
+  if (nextItem.id.isEmpty ||
+      (nextItem.id == currentItem.id &&
+          nextItem.serverId == currentItem.serverId)) {
+    return null;
+  }
+  if (!isEligibleNextEpisodeCandidate(nextItem)) {
+    return null;
+  }
+  return nextItem;
+}
+
+/// Closes the player route and, when [nextEpisode] is non-null, navigates to
+/// its details page. If the route uncovered by popping the player is the
+/// completed episode's own details page, replaces it so Back returns to the
+/// parent screen instead of stacking completed episodes.
+///
+/// Pass [alreadyPopped] as true when a platform Back action has already removed
+/// the player route before this runs, so completion navigation still executes
+/// without popping a second route.
+void exitPlayerRoute(
+  BuildContext context, {
+  AggregatedItem? finishedEpisode,
+  AggregatedItem? nextEpisode,
+  bool alreadyPopped = false,
+}) {
+  final router = GoRouter.of(context);
+  final completedPath = finishedEpisode == null
+      ? null
+      : Destinations.item(finishedEpisode.id);
+  final matches = router.routerDelegate.currentConfiguration.matches;
+  final targetMatch = alreadyPopped
+      ? _topRouteMatch(matches)
+      : _underlyingRouteMatch(matches);
+  final targetUnderlyingPath = targetMatch?.matchedLocation;
+  final replacesCompletedEpisode =
+      completedPath != null && targetUnderlyingPath == completedPath;
+
+  // Preserve the browsed regular season when navigating to an inlined special
+  // (Season 0) so pressing Play from the special continues in that season.
+  String? seasonContext;
+  if (nextEpisode != null && nextEpisode.parentIndexNumber == 0) {
+    final targetUri = targetMatch is ImperativeRouteMatch
+        ? targetMatch.matches.uri
+        : router.routerDelegate.currentConfiguration.uri;
+    final existingContext = targetUri.queryParameters['seasonContext'];
+    final candidateSeason =
+        (existingContext != null && existingContext.isNotEmpty)
+        ? existingContext
+        : (finishedEpisode != null && finishedEpisode.parentIndexNumber != 0
+              ? finishedEpisode.seasonId
+              : null);
+    if (candidateSeason != null &&
+        candidateSeason.isNotEmpty &&
+        candidateSeason != nextEpisode.seasonId) {
+      seasonContext = candidateSeason;
+    }
+  }
+
+  if (nextEpisode != null) {
+    _navigatedOnEpisodeCompletion = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigatedOnEpisodeCompletion = false;
+    });
+  }
+
+  if (!alreadyPopped) {
+    if (context.canPop()) {
+      context.pop();
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+  if (nextEpisode == null) return;
+
+  final nextRoute = Destinations.item(
+    nextEpisode.id,
+    serverId: nextEpisode.serverId,
+    seasonContext: seasonContext,
+  );
+
+  if (replacesCompletedEpisode) {
+    router.pushReplacement(nextRoute);
+  } else {
+    router.push(nextRoute);
+  }
+}
+
+List<RouteMatchBase> _flattenMatches(List<RouteMatchBase> matches) {
+  final flat = <RouteMatchBase>[];
+  void collect(List<RouteMatchBase> list) {
+    for (final match in list) {
+      if (match is ShellRouteMatch) {
+        collect(match.matches);
+      } else {
+        flat.add(match);
+      }
+    }
+  }
+
+  collect(matches);
+  return flat;
+}
+
+/// Returns the matched location of the route directly underneath the top-most
+/// route (the player), or null if none exists.
+String? underlyingPlayerRoutePath(BuildContext context) {
+  final matches = GoRouter.of(
+    context,
+  ).routerDelegate.currentConfiguration.matches;
+  return _underlyingRouteMatch(matches)?.matchedLocation;
+}
+
+/// Returns the matched location of the current top-most route, or null if none.
+String? topPlayerRoutePath(BuildContext context) {
+  final matches = GoRouter.of(
+    context,
+  ).routerDelegate.currentConfiguration.matches;
+  return _topRouteMatch(matches)?.matchedLocation;
+}
+
+/// Returns the route match directly underneath the top-most route (the player),
+/// flattening any enclosing [ShellRouteMatch].
+RouteMatchBase? _underlyingRouteMatch(List<RouteMatchBase> matches) {
+  final flat = _flattenMatches(matches);
+  if (flat.length < 2) return null;
+  return flat[flat.length - 2];
+}
+
+RouteMatchBase? _topRouteMatch(List<RouteMatchBase> matches) {
+  final flat = _flattenMatches(matches);
+  if (flat.isEmpty) return null;
+  return flat.last;
+}

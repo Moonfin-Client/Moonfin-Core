@@ -747,6 +747,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_resume_preroll',
     'media_segment_actions',
     'pref_autoplay_next_episode',
+    'pref_on_episode_completion',
     'next_up_behavior',
     'next_up_timeout',
     'replace_skip_outro_with_next_up',
@@ -2850,6 +2851,12 @@ class UserPreferences extends ChangeNotifier {
   static final autoplayNextEpisode = Preference(
     key: 'pref_autoplay_next_episode',
     defaultValue: true,
+  );
+
+  static final onEpisodeCompletion = EnumPreference(
+    key: 'pref_on_episode_completion',
+    defaultValue: EpisodeCompletionBehavior.episodeDetails,
+    values: EpisodeCompletionBehavior.values,
   );
 
   static final nextUpBehavior = EnumPreference(
