@@ -21664,5 +21664,13 @@
     "advancedPlaybackTranscodeLow": "Muunnosvirta: Heikko laatu (480p)",
     "@advancedPlaybackTranscodeLow": {
         "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
+    },
+    "downloadAllItems": "Kaikki kohteet",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "Kaikki katsomattomat kohteet",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
     }
 }
