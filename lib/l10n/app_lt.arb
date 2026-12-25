@@ -3160,7 +3160,7 @@
     "@white": {
         "description": "Color: white"
     },
-    "black": "Juoda",
+    "black": "Juodas",
     "@black": {
         "description": "Color: black"
     },
@@ -3752,7 +3752,7 @@
     "@screensaver": {
         "description": "Settings title for screensaver"
     },
-    "inAppScreensaver": "Ekrano užsklanda programoje",
+    "inAppScreensaver": "Programėlės ekrano užsklanda",
     "@inAppScreensaver": {
         "description": "Setting for in-app screensaver"
     },
@@ -3764,7 +3764,7 @@
     "@mode": {
         "description": "Setting for mode"
     },
-    "libraryArt": "Bibliotekos str",
+    "libraryArt": "Iliustracijos iš bibliotekos",
     "@libraryArt": {
         "description": "Screensaver mode: library art"
     },
@@ -3776,7 +3776,7 @@
     "@clock": {
         "description": "Screensaver mode: clock"
     },
-    "timeout": "Skirtasis laikas",
+    "timeout": "Neveiklumo laikas",
     "@timeout": {
         "description": "Setting for timeout"
     },
@@ -9061,7 +9061,7 @@
     "@screensaverBackdrop": {
         "description": "Setting for screensaver backdrop"
     },
-    "screensaverBackdropBlack": "Juoda",
+    "screensaverBackdropBlack": "Juodas",
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
@@ -11629,7 +11629,7 @@
     "@settingsFamilySection": {
         "description": "Section header on the Account settings screen for Kids Mode and parental controls"
     },
-    "appIconClassic": "Klasikinis",
+    "appIconClassic": "Classic",
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
     },
@@ -14396,5 +14396,137 @@
     "setupMediaBarOffHint": "Nėra išskirtos srities. Įėjus patenkama tiesiai į jūsų medijos eilutes.",
     "@setupMediaBarOffHint": {
         "description": "What turning the media bar off does to the Home screen"
+    },
+    "loadingAnimationSpeedFast": "Greitas",
+    "@loadingAnimationSpeedFast": {
+        "description": "Loading animation speed option: Fast"
+    },
+    "animationSpeedFast": "Greitas",
+    "@animationSpeedFast": {
+        "description": "Option label for fast animation speed"
+    },
+    "loadingAnimationSpeedSlow": "Lėtas",
+    "@loadingAnimationSpeedSlow": {
+        "description": "Loading animation speed option: Slow"
+    },
+    "animationSpeedSlow": "Lėtas",
+    "@animationSpeedSlow": {
+        "description": "Option label for slow animation speed"
+    },
+    "shortcutSlower": "Sulėtinti",
+    "@shortcutSlower": {
+        "description": "Player shortcut action"
+    },
+    "loadingAnimationSpeedModerate": "Vidutinis",
+    "@loadingAnimationSpeedModerate": {
+        "description": "Loading animation speed option: Moderate"
+    },
+    "loadingAnimationSpeedUltra": "Itin greitas",
+    "@loadingAnimationSpeedUltra": {
+        "description": "Loading animation speed option: Ultra"
+    },
+    "loadingAnimationImageRunner": "Bėgikas",
+    "@loadingAnimationImageRunner": {
+        "description": "Loading animation image option: Runner"
+    },
+    "screensaverComponentRunner": "Bėgikas",
+    "@screensaverComponentRunner": {
+        "description": "Screensaver component: Runner"
+    },
+    "loadingAnimationImageMoonfinLogo": "Moonfin logotipas",
+    "@loadingAnimationImageMoonfinLogo": {
+        "description": "Loading animation image option: Moonfin Logo"
+    },
+    "screensaverComponentMoonfinLogo": "Moonfin logotipas",
+    "@screensaverComponentMoonfinLogo": {
+        "description": "Screensaver component: Moonfin Logo"
+    },
+    "screensaverComponentMovement": "Komponento judėjimas",
+    "@screensaverComponentMovement": {
+        "description": "Setting for screensaver component movement"
+    },
+    "screensaverComponentSize": "Komponento dydis",
+    "@screensaverComponentSize": {
+        "description": "Setting for screensaver component size"
+    },
+    "screensaverComponentPosition": "Komponento padėtis",
+    "@screensaverComponentPosition": {
+        "description": "Setting for screensaver component position"
+    },
+    "screensaverVisualComponents": "Vizualiniai komponentai",
+    "@screensaverVisualComponents": {
+        "description": "Section header for screensaver visual components"
+    },
+    "screensaverDuringAudio": "Rodyti klausantis muzikos ir audioknygų",
+    "@screensaverDuringAudio": {
+        "description": "Screensaver setting that lets the screensaver start while music or an audiobook plays"
+    },
+    "screensaverLibraryContent": "Bibliotekos turinys",
+    "@screensaverLibraryContent": {
+        "description": "Section header for screensaver library content"
+    },
+    "screensaverDuringAudioDescription": "Leiskite įsijungti ekrano užsklandai, kai leidžiami garso įrašai – taip albumo viršelis nebus rodomas ekrane valandų valandas.",
+    "@screensaverDuringAudioDescription": {
+        "description": "Description under the Show During Music and Audiobooks screensaver setting"
+    },
+    "sleepAfterIdleDescriptionAndroid": "Uždaryti Moonfin, kai tiek laiko nepaspaudžiamas joks mygtukas, kad galėtų veikti televizoriaus ekrano užsklanda ir miego laikmatis. Pristabdytas turinys pirmiausia sustabdomas, todėl išlieka vieta, kurioje baigėte žiūrėti.",
+    "@sleepAfterIdleDescriptionAndroid": {
+        "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
+    },
+    "sleepAfterIdleDescriptionAppleTv": "Jei tiek laiko nepaspaudžiamas joks mygtukas, ekranas perduodamas paties Apple TV ekrano užsklandai ir miego nustatymui. Moonfin lieka atidaryta, todėl tęsite nuo tos pačios vietos.",
+    "@sleepAfterIdleDescriptionAppleTv": {
+        "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
+    },
+    "sleepAfterIdle": "Leisti televizoriui užmigti po",
+    "@sleepAfterIdle": {
+        "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
+    },
+    "appIcon": "Programėlės piktograma",
+    "@appIcon": {
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+    },
+    "appIconDeepSea": "Deep Sea",
+    "@appIconDeepSea": {
+        "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+    },
+    "appIconPearl": "Pearl",
+    "@appIconPearl": {
+        "description": "Name of an app icon with the logo on white, named after the gem"
+    },
+    "appIconDusk": "Dusk",
+    "@appIconDusk": {
+        "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+    },
+    "appIconEmber": "Ember",
+    "@appIconEmber": {
+        "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+    },
+    "appIconLagoon": "Lagoon",
+    "@appIconLagoon": {
+        "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+    },
+    "appIconGilded": "Gilded",
+    "@appIconGilded": {
+        "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+    },
+    "appIconBlossom": "Blossom",
+    "@appIconBlossom": {
+        "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+    },
+    "appIconNeon": "Neon",
+    "@appIconNeon": {
+        "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+    },
+    "appIconGraphite": "Graphite",
+    "@appIconGraphite": {
+        "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+    },
+    "appIconStarlight": "Starlight",
+    "@appIconStarlight": {
+        "description": "Name of an app icon with a white logo under a navy night sky with stars"
+    },
+    "appIconAndroidCloses": "Moonfin užsidarys, kad pakeistų savo piktogramą. Vėl atidarykite programėlę naudodami naująją piktogramą.",
+    "@appIconAndroidCloses": {
+        "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     }
 }
