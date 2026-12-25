@@ -218,6 +218,7 @@ class TrackSelectorDialog {
     required String title,
     required List<TrackOption> options,
     int? selectedIndex,
+    bool focusFirst = false,
     int? dividerBefore,
     Widget? footer,
     bool useRootNavigator = true,
@@ -251,8 +252,9 @@ class TrackSelectorDialog {
                   _TrackRow(
                     option: options[i],
                     isSelected: selectedIndex == i,
-                    autofocus:
-                        selectedIndex == i || (selectedIndex == null && i == 0),
+                    autofocus: focusFirst || selectedIndex == null
+                        ? i == 0
+                        : selectedIndex == i,
                     onTap: () => Navigator.pop(dialogCtx, i),
                   ),
                 ],

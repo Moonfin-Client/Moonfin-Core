@@ -5,6 +5,7 @@ import 'package:playback_core/playback_core.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/trickplay_preview_layout.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../playback/apple_player_ui.dart';
 import '../../../preference/button_layout.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
@@ -24,6 +25,7 @@ enum OsdButton {
   episodes('episodes'),
   queue('queue'),
   subtitles('subtitles'),
+  subtitleDelay('subtitleDelay'),
   audio('audio'),
   castAndCrew('castAndCrew'),
   cast('cast'),
@@ -46,6 +48,7 @@ enum OsdButton {
   /// Whether this device can put the button on screen at all. A button that
   /// never gets drawn here isn't worth offering a switch for.
   bool get isOffered => switch (this) {
+    OsdButton.subtitleDelay => !useNativeApplePlayer(),
     OsdButton.castControls => false,
     OsdButton.cast => !PlatformDetection.isTV,
     OsdButton.volume => PlatformDetection.useDesktopUi,
@@ -67,6 +70,7 @@ enum OsdButton {
     OsdButton.episodes => Icons.video_library_outlined,
     OsdButton.queue => Icons.playlist_play_rounded,
     OsdButton.subtitles => Icons.subtitles_outlined,
+    OsdButton.subtitleDelay => Icons.av_timer,
     OsdButton.audio => Icons.audiotrack_outlined,
     OsdButton.castAndCrew => Icons.people_outline_rounded,
     OsdButton.cast => Icons.cast,
@@ -89,6 +93,7 @@ enum OsdButton {
     OsdButton.episodes => l10n.episodes,
     OsdButton.queue => l10n.playerQueue,
     OsdButton.subtitles => l10n.subtitles,
+    OsdButton.subtitleDelay => l10n.subtitleDelay,
     OsdButton.audio => l10n.audio,
     OsdButton.castAndCrew => l10n.castAndCrew,
     OsdButton.cast => l10n.cast,
@@ -120,7 +125,10 @@ List<String> visibleOsdButtonIds(UserPreferences prefs) {
       (button) => button.id,
       prefs,
     ))
-      if (button.isOffered && !hidden.contains(button.id)) button.id,
+      if (button != OsdButton.subtitleDelay &&
+          button.isOffered &&
+          !hidden.contains(button.id))
+        button.id,
   ];
 }
 
