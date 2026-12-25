@@ -8,6 +8,50 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../util/platform_detection.dart';
+import 'web_youtube_trailer_controller.dart';
+import 'web_youtube_trailer_link.dart';
+
+/// Where a tap in the embedded player is taking the viewer away from it, such
+/// as the YouTube logo or the video's title, or null for a load the player
+/// needs. [pageOrigin] is what the player page was loaded under.
+@visibleForTesting
+Uri? youTubeLinkLeavingPlayer(
+  String url, {
+  required bool isMainFrame,
+  required String pageOrigin,
+}) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
+    return null;
+  }
+  final host = uri.host.toLowerCase();
+  final Uri link;
+  if (isMainFrame) {
+    final isPlayerPage =
+        host == Uri.parse(pageOrigin).host &&
+        (uri.path.isEmpty || uri.path == '/');
+    if (isPlayerPage) return null;
+    link = uri;
+  } else {
+    // A link meant for a new window can arrive as a frame load. Only one
+    // that points at a video or a channel is a tap, not the embed itself.
+    final isYouTube =
+        host == 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host.endsWith('youtube-nocookie.com');
+    final leaves =
+        host == 'youtu.be' ||
+        (isYouTube &&
+            ['/watch', '/shorts/', '/channel/', '/@'].any(uri.path.startsWith));
+    if (!leaves) return null;
+    link = uri;
+  }
+  // The YouTube app only claims youtube.com links, not the no-cookie host the
+  // embed runs on.
+  return host.endsWith('youtube-nocookie.com')
+      ? link.replace(host: 'www.youtube.com')
+      : link;
+}
 
 enum _EmbeddedPlayerMode {
   manualIframe,
@@ -30,6 +74,16 @@ class WebYouTubeTrailer extends StatefulWidget {
   final VoidCallback? onCompleted;
   final VoidCallback? onAutoplayFailed;
   final VoidCallback? onEmbeddedUnavailable;
+
+  /// Runs once a tap in the player was handed over to YouTube, so the page
+  /// can stop the trailer instead of playing it on behind the app.
+  final VoidCallback? onOpenedOutside;
+
+  /// Lets the page pause and seek the trailer, for a remote or a keyboard.
+  final WebYouTubeTrailerController? controller;
+
+  /// Runs when the trailer pauses (true) or plays again (false).
+  final ValueChanged<bool>? onPausedChanged;
   final Duration autoplayTimeout;
 
   const WebYouTubeTrailer({
@@ -45,6 +99,9 @@ class WebYouTubeTrailer extends StatefulWidget {
     this.onCompleted,
     this.onAutoplayFailed,
     this.onEmbeddedUnavailable,
+    this.onOpenedOutside,
+    this.controller,
+    this.onPausedChanged,
     this.autoplayTimeout = const Duration(seconds: 3),
   });
 
@@ -92,12 +149,42 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
   @override
   void initState() {
     super.initState();
+    _bindController(widget.controller);
     _initializePlayer();
+  }
+
+  void _bindController(WebYouTubeTrailerController? controller) {
+    if (controller == null) return;
+    bindWebYouTubeTrailerController(
+      controller,
+      owner: this,
+      togglePause: () => _runBridge('togglePause()'),
+      seekBy: (offset) => _runBridge('seekBy(${offset.inMilliseconds / 1000})'),
+    );
+  }
+
+  void _unbindController(WebYouTubeTrailerController? controller) {
+    if (controller == null) return;
+    unbindWebYouTubeTrailerController(controller, owner: this);
+  }
+
+  void _runBridge(String call) {
+    final controller = _controller;
+    if (controller == null) return;
+    unawaited(
+      controller
+          .runJavaScript('window.$_bridgeName?.$call;')
+          .catchError((_) {}),
+    );
   }
 
   @override
   void didUpdateWidget(covariant WebYouTubeTrailer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      _unbindController(oldWidget.controller);
+      _bindController(widget.controller);
+    }
 
     if (_playerMode == _EmbeddedPlayerMode.unsupported) {
       _reportEmbeddedUnavailable();
@@ -174,6 +261,7 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
 
   @override
   void dispose() {
+    _unbindController(widget.controller);
     _autoplayTimer?.cancel();
     _startupChromeMaskTimer?.cancel();
 
@@ -232,6 +320,11 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
         ..addJavaScriptChannel(
           _jsChannelName,
           onMessageReceived: _onJavaScriptMessage,
+        )
+        // Tapping the YouTube logo or the title used to open YouTube's site
+        // inside this player, with no way back to the video.
+        ..setNavigationDelegate(
+          NavigationDelegate(onNavigationRequest: _onNavigationRequest),
         );
 
       // Android blocks autoplay until a user gesture unless disabled here.
@@ -258,6 +351,20 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
     } catch (_) {
       _reportEmbeddedUnavailable();
     }
+  }
+
+  NavigationDecision _onNavigationRequest(NavigationRequest request) {
+    final link = youTubeLinkLeavingPlayer(
+      request.url,
+      isMainFrame: request.isMainFrame,
+      pageOrigin: _origin,
+    );
+    if (link == null) return NavigationDecision.navigate;
+    unawaited(() async {
+      final opened = await openYouTubeLink(link).catchError((_) => false);
+      if (opened && mounted) widget.onOpenedOutside?.call();
+    }());
+    return NavigationDecision.prevent;
   }
 
   Future<void> _loadHtml(WebViewController controller) async {
@@ -318,7 +425,11 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
 
       case 'StateChange':
         final state = _parseInt(data);
-        // 1 == YT.PlayerState.PLAYING, 0 == YT.PlayerState.ENDED
+        // 1 == YT.PlayerState.PLAYING, 0 == YT.PlayerState.ENDED,
+        // 2 == YT.PlayerState.PAUSED
+        if (state == 1 || state == 2) {
+          widget.onPausedChanged?.call(state == 2);
+        }
         if (state == 1) {
           _reportPlaybackStarted();
         } else if (state == 0 && !widget.loop) {
@@ -659,6 +770,32 @@ class _WebYouTubeTrailerState extends State<WebYouTubeTrailer> {
       // Mute first so audio dies immediately even if stopVideo lags.
       try { player.mute(); } catch (_) {}
       try { player.stopVideo(); } catch (_) {}
+    },
+    togglePause: function() {
+      if (!player) {
+        return;
+      }
+      try {
+        if (player.getPlayerState() === 1) {
+          player.pauseVideo();
+        } else {
+          player.playVideo();
+        }
+      } catch (_) {}
+    },
+    seekBy: function(seconds) {
+      if (!player) {
+        return;
+      }
+      try {
+        const duration = player.getDuration() || 0;
+        let target = (player.getCurrentTime() || 0) + seconds;
+        // Short of the very end, which would end the trailer.
+        if (duration > 0) {
+          target = Math.min(target, duration - 1);
+        }
+        player.seekTo(Math.max(0, target), true);
+      } catch (_) {}
     }
   };
 
