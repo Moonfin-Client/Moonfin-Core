@@ -236,10 +236,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     skipTraversal: true,
   );
 
-  /// The node keeps its context after the bar goes away, for instance when a
-  /// sort without letters replaces the one it opened with, so only a mounted
+  /// A node keeps its context after its widget goes away, so only a mounted
   /// one is on screen.
-  bool get _alphabetBarShown => _allLetterFocusNode.context?.mounted ?? false;
+  static bool _isShown(FocusNode? node) => node?.context?.mounted ?? false;
+
+  /// The bar goes away when a sort without letters replaces the one it opened
+  /// with.
+  bool get _alphabetBarShown => _isShown(_allLetterFocusNode);
 
   /// On TV, Back from the grid moves up to the alphabet bar when it's shown,
   /// and the next Back leaves the library. It has to run before the route
@@ -1151,11 +1154,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
   }
 
-  /// Right out of the panel goes back to the card focused last, or the first.
-  void _focusDockedGrid() {
+  /// Right out of the panel and Down from a group chip go back to the card
+  /// focused last, or the first.
+  void _focusGrid() {
     final last = lastFocusedGridIndex;
     final remembered = last == null ? null : gridItemFocusNodes[last];
-    // A card that left the grid keeps its context, so only a mounted one counts.
     final target = _isShown(remembered)
         ? remembered!
         : _vm.items.isNotEmpty
@@ -1163,8 +1166,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         : null;
     if (_isShown(target)) target!.requestFocus();
   }
-
-  static bool _isShown(FocusNode? node) => node?.context?.mounted ?? false;
 
   /// The selected chip, or any chip still built once the row has scrolled the
   /// selected one away.
@@ -1187,7 +1188,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     } else if (PlatformDetection.isTV && key.isUpKey) {
       _focusAboveGroupChips();
     } else if (PlatformDetection.isTV && key.isDownKey) {
-      _focusDockedGrid();
+      _focusGrid();
     } else {
       return KeyEventResult.ignored;
     }
@@ -1281,7 +1282,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           DockedLibraryPanel(
             model: model,
             scopeNode: _dockedPanelScope,
-            onExitRight: _focusDockedGrid,
+            onExitRight: _focusGrid,
           ),
           Expanded(
             child: Column(
