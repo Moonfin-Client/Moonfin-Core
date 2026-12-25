@@ -1508,21 +1508,24 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  /// Asks for the title to be removed once the viewer has given a reason, and
-  /// answers with a snackbar, in the server's own words when it gave a reason
-  /// for saying no.
+  /// Asks for the title to be removed once the viewer has given a reason. The
+  /// dialog shows a failed try itself and closes once the request went through
+  /// or can't be made any more, which a snackbar then says.
   Future<void> _requestLeavingSoonDeletion(
     AppLocalizations l10n,
     String title,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final pressed = FocusManager.instance.primaryFocus;
-    final reason = await showRequestDeletionDialog(context, title: title);
-    if (reason == null || !mounted) return;
-    final result = await viewModel.requestLeavingSoonDeletion(reason);
+    final result = await showRequestDeletionDialog(
+      context,
+      title: title,
+      send: viewModel.requestLeavingSoonDeletion,
+    );
     if (result == null || !mounted) return;
-    // Asked, or not this viewer's to ask: either way the button is gone.
-    if (result.success || result.staleStatus) _returnFocusToPlay(pressed);
+    // Asked, or not this viewer's to ask: either way the button is gone. The
+    // closing dialog has just asked for the focus to go back to it, so this
+    // has to ask after that.
+    if (!PlatformDetection.useMobileUi) _tvPlayFocusNode.requestFocus();
     messenger.showSnackBar(
       SnackBar(
         content: Text(
