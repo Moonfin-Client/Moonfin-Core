@@ -43,6 +43,14 @@ abstract class MediaStreamResolver {
     return end.difference(from);
   }
 
+  /// Where the server had [mediaItem] resuming from when it was fetched, or
+  /// null when the item carries no user data.
+  static Duration? savedResumePosition(dynamic mediaItem) {
+    final userData = _rawItem(mediaItem)?['UserData'];
+    final ticks = userData is Map ? userData['PlaybackPositionTicks'] : null;
+    return ticks is num ? Duration(microseconds: ticks.toInt() ~/ 10) : null;
+  }
+
   static Map? _rawItem(dynamic mediaItem) {
     if (mediaItem is Map) return mediaItem;
     try {

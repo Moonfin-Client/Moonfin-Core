@@ -246,6 +246,13 @@ class PlaybackManager implements AudioOwnable {
   bool _briefSubtitle = false;
   int? _subtitleIndexBeforeBrief;
   Duration _lastKnownPosition = Duration.zero;
+
+  /// Where the server had the starting item resuming, reported in place of
+  /// the position until the player moves past zero or the viewer seeks. A
+  /// start from elsewhere that never plays (Restart asks for 0) would
+  /// otherwise overwrite the resume point, and the server stores progress
+  /// reports as well as the stop.
+  Duration? _resumePointUntilPlaying;
   Duration _itemKnownDuration = Duration.zero;
   int? _maxBitrateOverrideMbps;
 
@@ -1565,7 +1572,10 @@ class PlaybackManager implements AudioOwnable {
       backend.positionStream.listen((pos) {
         final position = _mediaPosition(pos);
         state.setPosition(position);
-        if (pos > Duration.zero) _lastKnownPosition = position;
+        if (pos > Duration.zero) {
+          _lastKnownPosition = position;
+          _resumePointUntilPlaying = null;
+        }
         // A backend can refuse a speed it was given - bitstreamed audio cannot
         // be time stretched - so track what it actually settled on rather than
         // leaving the UI showing a rate that is not happening.
@@ -3341,6 +3351,7 @@ class PlaybackManager implements AudioOwnable {
     // nothing resets it, and the stop report takes the furthest of the two.
     _lastKnownPosition = startPosition;
     state.setPosition(startPosition);
+    _resumePointUntilPlaying = MediaStreamResolver.savedResumePosition(item);
     final sessionToken = ++_playbackSessionToken;
     final itemId = _traceItemId(item);
     final changedItem = _lastItemId != null && _lastItemId != itemId;
@@ -4339,7 +4350,7 @@ class PlaybackManager implements AudioOwnable {
             .onPlaybackProgress(
               generation.item,
               generation.resolution,
-              state.position,
+              _resumePointUntilPlaying ?? state.position,
               // Not `!isPlaying`: that reads true while the stream is merely
               // starved, so the server could never tell a viewer pause from a
               // stall. Engines with no intent flag fall back to the old answer.
@@ -4658,6 +4669,7 @@ class PlaybackManager implements AudioOwnable {
   Future<void> seekTo(Duration position) async {
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
     _lastKnownPosition = position;
+    _resumePointUntilPlaying = null;
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
     if (_seekReplanRunning) {
@@ -6084,6 +6096,8 @@ class PlaybackManager implements AudioOwnable {
           _lastKnownPosition.inMicroseconds,
         ].reduce((a, b) => a > b ? a : b),
       );
+      // Nothing has played yet, so the server keeps its resume point.
+      if (!finished) pos = _resumePointUntilPlaying ?? pos;
       if (finished) {
         // Skipping the rest counts as playing to the end, judged by the same
         // duration as [_onTrackCompleted]. With none known, nothing changes.
@@ -6148,8 +6162,11 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  /// Reports an overtaken start as stopped where it was asked to start.
-  /// A download opened nothing on the server, so it reports nothing.
+  /// Reports an overtaken start as stopped where the server had it resuming,
+  /// since nothing played. Where it was asked to start isn't that for
+  /// Restart, which asks for 0. An item with no user data stops where it was
+  /// asked to start. A download opened nothing on the server, so it reports
+  /// nothing.
   void _cleanupPreemptedSession(
     dynamic item,
     StreamResolutionResult? resolution,
@@ -6161,7 +6178,7 @@ class PlaybackManager implements AudioOwnable {
           ?.onPlaybackStop(
             item,
             resolution,
-            startPosition,
+            MediaStreamResolver.savedResumePosition(item) ?? startPosition,
             releaseLiveStream: _claimLiveStreamRelease(resolution),
           )
           .catchError((_) => null),
