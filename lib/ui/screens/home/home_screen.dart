@@ -79,6 +79,7 @@ import '../../widgets/left_sidebar.dart';
 import '../../widgets/library_card_art.dart';
 import '../../widgets/library_row.dart';
 import '../../widgets/media_bar.dart';
+import '../../widgets/mediabar/aya_media_bar.dart';
 import '../../widgets/mediabar/banner_media_bar.dart';
 import '../../widgets/mediabar/makd_classic.dart';
 import '../../widgets/mediabar/media_bar_layout.dart';
@@ -2801,18 +2802,29 @@ class HomeRowListState extends State<HomeRowList>
     return screenHeight * 0.55;
   }
 
+  /// The bar's slot with no row peeking: its height, plus the top bar Banner
+  /// starts below or the room Aya keeps around its frame.
+  double _mediaBarSlot() {
+    final height = _mediaBarHeight();
+    if (_isBannerMode()) return height + topBarInset(context, widget.prefs);
+    if (_isAyaMode()) {
+      return height +
+          AyaMediaBar.insets(context, widget.prefs, height).vertical;
+    }
+    return height;
+  }
+
   /// The media bar's slot in the list. A peeking first row starts higher up,
-  /// over the bottom of the bar, and Banner starts below the top bar.
-  double _mediaBarExtent() => _rowPeek > 0
-      ? _peekedBarHeight() - _rowPeek
-      : _mediaBarHeight() +
-            (_isBannerMode() ? topBarInset(context, widget.prefs) : 0);
+  /// over the bottom of the bar.
+  double _mediaBarExtent() =>
+      _rowPeek > 0 ? _peekedBarHeight() - _rowPeek : _mediaBarSlot();
 
   /// How tall the bar draws under a peeking row: the whole screen, or the
-  /// height a theme's tree gives it.
+  /// slot a theme's tree gives it.
   double _peekedBarHeight() =>
-      (activeMediaBarLayout(widget.prefs)?.height ?? 1) *
-      MediaQuery.sizeOf(context).height;
+      activeMediaBarLayout(widget.prefs)?.height == null
+      ? MediaQuery.sizeOf(context).height
+      : _mediaBarSlot();
 
   /// Places the middle of the first row's artwork on the bottom edge of the
   /// bar when Peek Home Rows is on. MakD off TV starts the rows at 65%
@@ -5264,7 +5276,7 @@ class HomeRowListState extends State<HomeRowList>
         ? _mediaBarHeight()
         : mediaBarUnderRows
         ? _peekedBarHeight()
-        : MediaQuery.sizeOf(context).height - _rowPeekCover;
+        : _peekedBarHeight() - _rowPeekCover;
     final mediaBarRowPeek = mediaBarUnderRows ? _rowPeekCover : 0.0;
     // The peeking row steps aside with the navbar while a trailer fills the
     // screen.
