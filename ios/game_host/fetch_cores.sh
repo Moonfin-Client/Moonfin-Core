@@ -29,17 +29,25 @@ mkdir -p "$STAGING"
 fetched=0
 skipped=()
 for core in "${CORES[@]}"; do
-  zip="${core}_libretro_ios.dylib.zip"
   echo "==> $core"
-  if ! curl -fL --retry 3 -o "$STAGING/$zip" "$BUILDBOT/$zip"; then
+  # The buildbot publishes mGBA without the _ios suffix.
+  name=""
+  for candidate in "${core}_libretro_ios" "${core}_libretro"; do
+    zip="$STAGING/$candidate.dylib.zip"
+    if curl -fL --retry 3 -o "$zip" "$BUILDBOT/$candidate.dylib.zip"; then
+      name="$candidate"
+      break
+    fi
+    rm -f "$zip"
+  done
+  if [ -z "$name" ]; then
     echo "warning: the buildbot has no iOS build of $core right now, skipping it" >&2
-    rm -f "$STAGING/$zip"
     skipped+=("$core")
     continue
   fi
-  unzip -o -q "$STAGING/$zip" -d "$STAGING"
-  rm -f "$STAGING/$zip"
-  dylib="$STAGING/${core}_libretro_ios.dylib"
+  unzip -o -q "$zip" -d "$STAGING"
+  rm -f "$zip"
+  dylib="$STAGING/$name.dylib"
   [ -f "$dylib" ] || { echo "error: $dylib missing after unzip" >&2; exit 1; }
   lipo -info "$dylib" | grep -q arm64 || { echo "error: $core is not arm64" >&2; exit 1; }
   fetched=$((fetched + 1))
