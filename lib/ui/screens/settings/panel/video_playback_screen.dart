@@ -45,6 +45,18 @@ class _VideoPlaybackScreen extends StatelessWidget {
                     ApplePlayerUi.native => l10n.settingsApplePlayerUiNative,
                   },
                 ),
+              if (prefs.activeProfileScopeSuffix() != null)
+                IntPickerPreferenceTile(
+                  preference: UserPreferences.defaultVideoSpeedPercent,
+                  title: l10n.settingsDefaultVideoSpeed,
+                  description: l10n.settingsDefaultVideoSpeedDescription,
+                  icon: Icons.speed,
+                  options: {
+                    0: l10n.defaultLabel,
+                    for (final speed in UserPreferences.videoSpeedSteps)
+                      (speed * 100).round(): '${speed.toString()}×',
+                  },
+                ),
               SwitchPreferenceTile(
                 preference: UserPreferences.showDescriptionOnPause,
                 title: l10n.showDescriptionOnPause,

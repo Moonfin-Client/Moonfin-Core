@@ -46,6 +46,14 @@ enum _AudiobookFocusArea {
 class AudiobookPlayerView extends StatefulWidget {
   const AudiobookPlayerView({super.key});
 
+  // Aether can hold Play until a fast audio load has a host. A second tap
+  // cancels that request without reporting playback or advancing progress.
+  static bool showsPause(PlaybackManager manager) {
+    final apple = PlatformDetection.isApple || PlatformDetection.isAppleTV;
+    if (apple && manager.state.isBuffering) return !manager.viewerPaused;
+    return manager.state.isPlaying;
+  }
+
   @override
   State<AudiobookPlayerView> createState() => _AudiobookPlayerViewState();
 }
@@ -115,6 +123,9 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
 
     _subs.addAll([
       _manager.backendChangedStream.listen((_) => _rebuild()),
+      _state.bufferingStream.listen((_) {
+        if (mounted) setState(() {});
+      }),
       _state.playingStream.listen((_) {
         _rebuild();
         if (!_state.isPlaying) _saveResume();
@@ -201,6 +212,13 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
     _noteSub = _notes.watch(item.serverId, item.id).listen((list) {
       if (mounted) setState(() => _notesList = list);
     });
+  }
+
+  void _togglePlayback() {
+    unawaited(AudiobookPlayerView.showsPause(_manager)
+        ? _manager.pause()
+        : _manager.resume());
+    if (_state.isBuffering && mounted) setState(() {});
   }
 
   void _rebuild() {
@@ -955,7 +973,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
           ] else
             const SizedBox(height: AppSpacing.spaceSm),
           AudiobookTransportRow(
-            isPlaying: _state.isPlaying,
+            isPlaying: AudiobookPlayerView.showsPause(_manager),
             tvFocusIndex: _dpadNav &&
                     _tvArea == _AudiobookFocusArea.transport
                 ? _tvTransportIndex
@@ -966,8 +984,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
                 _prefs.get(UserPreferences.skipForwardLength) ~/ 1000,
             onPrevChapter: () => _previousChapter(chapters),
             onSkipBack: _skipBack,
-            onPlayPause: () =>
-                _state.isPlaying ? _manager.pause() : _manager.resume(),
+            onPlayPause: _togglePlayback,
             onSkipForward: _skipForward,
             onNextChapter: () => _nextChapter(chapters),
           ),
@@ -1525,7 +1542,7 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
             _skipBack();
             break;
           case 2:
-            _state.isPlaying ? _manager.pause() : _manager.resume();
+            _togglePlayback();
             break;
           case 3:
             _skipForward();

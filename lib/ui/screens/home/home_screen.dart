@@ -1102,7 +1102,9 @@ class HomeRowListState extends State<HomeRowList>
       MediaQuery.paddingOf(context).top + widget.topBarExtent;
 
   double get _previewAudioLevel =>
-      widget.prefs.get(UserPreferences.previewVolume).toDouble();
+      widget.prefs.get(UserPreferences.previewAudioEnabled)
+      ? widget.prefs.get(UserPreferences.previewVolume).toDouble()
+      : 0.0;
 
   /// Rebuilds every row. [super.setState] keeps the ones nothing has changed
   /// for, which is enough to show or hide the media bar or the info band.
@@ -1337,15 +1339,10 @@ class HomeRowListState extends State<HomeRowList>
       return;
     }
 
-    final previewAudioEnabled = widget.prefs.get(
-      UserPreferences.previewAudioEnabled,
-    );
-    final previewVolume = kIsWeb
-        ? 0.0
-        : (previewAudioEnabled ? _previewAudioLevel : 0.0);
+    final previewVolume = kIsWeb ? 0.0 : _previewAudioLevel;
 
     if (_previewUsingMedia3) {
-      unawaited(_media3PreviewBackend!.setVolume(previewVolume));
+      unawaited(_media3PreviewBackend!.setPreviewVolume(previewVolume));
       return;
     }
 
@@ -1936,7 +1933,6 @@ class HomeRowListState extends State<HomeRowList>
     if (_previewUsingMedia3) {
       _previewUsingMedia3 = false;
       unawaited(_media3PreviewBackend!.release(previewOnly: true));
-      _media3PreviewBackend.resetVolumeState();
     }
     Future<void>? appleTvReleased;
     if (_previewUsingAppleTv) {
@@ -2019,8 +2015,9 @@ class HomeRowListState extends State<HomeRowList>
       _previewPlayer?.stop();
     }
     if (_previewUsingMedia3) {
-      await _media3PreviewBackend!.stop();
       _previewUsingMedia3 = false;
+      await _media3PreviewBackend!.stop(previewOnly: true);
+      if (!_isPreviewRequestActive(requestId, previewKey)) return;
     }
     if (_previewUsingAppleTv) {
       await _releaseAppleTvPreviewPlayer();
@@ -2061,12 +2058,6 @@ class HomeRowListState extends State<HomeRowList>
         _previewPlaySessionId = playSessionId;
       }
 
-      final previewAudioEnabled = widget.prefs.get(
-        UserPreferences.previewAudioEnabled,
-      );
-      final previewVolume = kIsWeb
-          ? 0.0
-          : (previewAudioEnabled ? _previewAudioLevel : 0.0);
       final useMedia3 = _useMedia3InlinePreview();
       final backend = useMedia3
           ? 'Media3'
@@ -2080,29 +2071,28 @@ class HomeRowListState extends State<HomeRowList>
         return;
       }
 
-      // Set the key to trigger the video widget once arbiter finishes aquire.
+      final previewVolume = kIsWeb ? 0.0 : _previewAudioLevel;
+
+      // Mount the preview only after acquiring audio.
+      _previewReady = false;
       _activePreviewKey = previewKey;
       _pendingPreviewKey = null;
-      _previewReady = false;
 
       if (useMedia3) {
         _previewUsingMedia3 = true;
-        await _media3PreviewBackend!.setVolume(previewVolume);
-        if (!_isPreviewRequestActive(requestId, previewKey)) {
-          return;
-        }
-
-        await _media3PreviewBackend
-            .play(<String, dynamic>{
-              'url': previewUrl,
-              'mediaType': 'video',
-              'preview': true,
-              if (source.youTube)
-                'headers': YouTubeStreamResolver.youtubeHeaders,
-            })
+        final accepted = await _media3PreviewBackend!
+            .playPreview(
+              previewUrl,
+              volume: previewVolume,
+              headers: source.youTube
+                  ? YouTubeStreamResolver.youtubeHeaders
+                  : null,
+            )
             .timeout(_previewOpenTimeout);
-        if (!_isPreviewRequestActive(requestId, previewKey)) {
-          await _media3PreviewBackend.stop();
+        if (!_isPreviewRequestActive(requestId, previewKey)) return;
+        if (!accepted) {
+          _previewUsingMedia3 = false;
+          _finishSharedPreview();
           return;
         }
       } else if (PlatformDetection.useApplePreviewPlayer) {
@@ -2155,12 +2145,11 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
 
-        if (previewAudioEnabled) {
-          await player.setVolume(_previewAudioLevel);
-          if (!_isPreviewRequestActive(requestId, previewKey)) {
-            await player.stop();
-            return;
-          }
+        // Opening the stream can outlast a change to the mute setting.
+        await player.setVolume(_previewAudioLevel);
+        if (!_isPreviewRequestActive(requestId, previewKey)) {
+          await player.stop();
+          return;
         }
 
         // A trailer plays once to its end, a clip loops until its time is up.

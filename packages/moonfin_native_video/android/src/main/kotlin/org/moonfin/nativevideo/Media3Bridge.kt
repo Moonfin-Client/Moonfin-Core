@@ -142,7 +142,7 @@ object Media3Bridge {
     }
 
     private fun slotOf(view: Media3VideoView?): Media3SlotPolicy.Slot = when {
-        view == null -> Media3SlotPolicy.Slot.NONE
+        view == null -> synchronized(pendingCalls) { Media3SlotPolicy.slotWithoutView(pendingCalls) }
         view === headlessHost -> Media3SlotPolicy.Slot.HOST
         view.role == "preview" -> Media3SlotPolicy.Slot.PREVIEW
         else -> Media3SlotPolicy.Slot.MAIN
@@ -155,19 +155,19 @@ object Media3Bridge {
         // dispatched, and the incoming view would otherwise own the surface
         // with nothing loaded.
         var carriedSource: Map<*, *>? = null
-        if (oldView != null && oldView !== view) {
+        if (oldView !== view) {
             val action = Media3SlotPolicy.attach(
                 incomingIsPreview = view.role == "preview",
                 slot = slotOf(oldView),
-                slotPlayerLive = oldView.isPlayerLive(),
-                slotHasLiveSource = oldView.hasLiveSource(),
+                slotPlayerLive = oldView?.isPlayerLive() == true,
+                slotHasLiveSource = oldView?.hasLiveSource() == true,
             )
             // A declined view stays registered so activateView or its own
             // source can promote it later.
             if (action == Media3SlotPolicy.AttachAction.DECLINE) return
-            if (oldView === headlessHost) {
+            if (oldView != null && oldView === headlessHost) {
                 destroyHeadlessHost()
-            } else {
+            } else if (oldView != null) {
                 oldView.forceReleasePlayer()
                 if (action == Media3SlotPolicy.AttachAction.TAKE_CARRY) {
                     carriedSource = oldView.handoverSourceArguments()
@@ -401,10 +401,11 @@ object Media3Bridge {
 
         if (call.method == "setSource") {
             val sourceArgs = call.arguments as? Map<*, *>
+            val isPreview = sourceArgs?.get("preview") == true
             val current = activeView
             val mounted = newestMountedMainView()
             val route = Media3SlotPolicy.routeSource(
-                isPreview = sourceArgs?.get("preview") as? Boolean ?: false,
+                isPreview = isPreview,
                 isAudio = sourceArgs?.get("mediaType")?.toString()?.lowercase() == "audio",
                 slot = slotOf(current),
                 slotReattachable = current?.isReattachable() == true,
@@ -418,7 +419,7 @@ object Media3Bridge {
                     return
                 }
                 Media3SlotPolicy.SourceRoute.REATTACH_MOUNTED -> {
-                    val target = mounted ?: return queueSourceForNextView(call, result)
+                    val target = mounted ?: return queueSourceForNextView(call, result, isPreview)
                     destroyHeadlessHost()
                     target.ensurePlayerAlive()
                     attachViewNow(target)
@@ -426,11 +427,11 @@ object Media3Bridge {
                     return
                 }
                 Media3SlotPolicy.SourceRoute.QUEUE -> {
-                    queueSourceForNextView(call, result)
+                    queueSourceForNextView(call, result, isPreview)
                     return
                 }
                 Media3SlotPolicy.SourceRoute.DROP -> {
-                    result.success(null)
+                    result.success(false)
                     return
                 }
                 Media3SlotPolicy.SourceRoute.TO_ACTIVE -> {
@@ -500,12 +501,12 @@ object Media3Bridge {
 
     // Drops the slot and queues the source so the flush lands on the view that
     // mounts next, rather than the one holding the slot now.
-    private fun queueSourceForNextView(call: MethodCall, result: MethodChannel.Result) {
+    private fun queueSourceForNextView(call: MethodCall, result: MethodChannel.Result, isPreview: Boolean) {
         val current = activeView
         if (current === headlessHost) destroyHeadlessHost() else current?.forceReleasePlayer()
         activeView = null
         queueCall(call.method, call.arguments)
-        result.success(null)
+        result.success(if (isPreview) true else null)
     }
 
     private fun queueCall(method: String, args: Any?) {

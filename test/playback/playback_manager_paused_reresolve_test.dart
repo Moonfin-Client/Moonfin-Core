@@ -1,10 +1,29 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/ui/screens/playback/audiobook_player_view.dart';
 import 'package:playback_core/playback_core.dart';
+
+class _OnAcquire extends PlaybackArbiter {
+  _OnAcquire(this.duringAcquire);
+
+  final Future<void> Function() duringAcquire;
+
+  @override
+  Future<void> acquire(AudioProducer who) => duringAcquire();
+}
 
 class _TestBackend extends Fake implements PlayerBackend {
   final List<String> playedUrls = <String>[];
   final List<bool> autoPlayValues = <bool>[];
   final subtitleSessions = <int>[];
+  final openedSpeeds = <double>[];
+  final speedChanges = <double>[];
+  double _speed = 1.0;
+  Future<void> Function()? onSetSpeed;
+  Future<void> Function()? supersededOpen;
   int resumeCalls = 0;
   bool playing = false;
   Duration currentPosition = Duration.zero;
@@ -23,7 +42,14 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get isPlaying => playing;
 
   @override
-  double get playbackSpeed => 1.0;
+  double get playbackSpeed => _speed;
+
+  @override
+  Future<void> setPlaybackSpeed(double speed) async {
+    speedChanges.add(speed);
+    _speed = speed;
+    await onSetSpeed?.call();
+  }
 
   @override
   bool get isBuffering => false;
@@ -74,8 +100,16 @@ class _TestBackend extends Fake implements PlayerBackend {
     dynamic mediaItem, {
     Duration startPosition = Duration.zero,
   }) async {
+    final pending = supersededOpen;
+    if (pending != null) {
+      supersededOpen = null;
+      await pending();
+      return;
+    }
     final payload = mediaItem as Map<String, dynamic>;
     final autoPlay = payload['autoPlay'] != false;
+    _speed = payload['initialPlaybackSpeed'] as double? ?? _speed;
+    openedSpeeds.add(_speed);
     playedUrls.add(payload['url'] as String);
     autoPlayValues.add(autoPlay);
     subtitleSessions.add(payload['subtitleDelaySessionId'] as int);
@@ -203,6 +237,256 @@ void main() {
     ]);
     backend.currentPosition = const Duration(seconds: 90);
   }
+
+  test('unconfigured playback leaves the backend rate alone', () async {
+    await startPlayback();
+    expect(backend.openedSpeeds, [1.0]);
+    expect(backend.speedChanges, isEmpty);
+  });
+
+  test('starts at the default and keeps an explicit rate through reloads',
+      () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0]);
+    await manager.setPlaybackSpeed(1.25);
+    await manager.changeAudioTrack(3);
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true);
+    expect(backend.openedSpeeds, [2.0, 1.25, 1.25]);
+    expect(backend.speedChanges, [1.25]);
+  });
+
+  test('a video default restores the previous audio rate', () async {
+    await manager.setPlaybackSpeed(1.25);
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.playItems([{'Id': 'audio', 'Type': 'Audio'}]);
+    expect(backend.openedSpeeds, [2.0, 1.25]);
+  });
+
+  test('opening a source does not wait for a separate rate command', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0]);
+    expect(backend.speedChanges, isEmpty);
+  });
+
+  test('reload keeps the manual rate and a new player gets the saved rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    final replacement = _TestBackend();
+    manager.setBackendSelector((resolution, current) => replacement);
+    await manager.changeAudioTrack(3);
+    // Selection is locked to the current player until the next item.
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+    expect(replacement.openedSpeeds, isEmpty);
+    await startPlayback();
+    expect(replacement.openedSpeeds, [2.0]);
+  });
+
+  test('a cast handoff preserves the paused local movie rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    await manager.pause();
+    manager.setTransportInterceptor((action, {position}) async => true);
+    manager.setTransportInterceptor(null);
+    expect(backend.playbackSpeed, 1.5);
+    expect(backend.isPlaying, isFalse);
+    await manager.changeAudioTrack(3);
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+  });
+
+  test('changing the preference affects the next video, not a reload', () async {
+    double? preferred = 2.0;
+    manager.initialVideoSpeedProvider = () => preferred;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    preferred = null;
+    await manager.changeAudioTrack(3);
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0, 1.5, 1.0]);
+  });
+
+  test('Default keeps the backend rate after a manual change and reload', () async {
+    manager.initialVideoSpeedProvider = () => null;
+    await startPlayback();
+    await manager.setPlaybackSpeed(1.5);
+    await manager.changeAudioTrack(3);
+    await manager.setPlaybackSpeed(1.75);
+    await startPlayback();
+    expect(backend.openedSpeeds, [1.0, 1.5, 1.75]);
+  });
+
+  test('opting in during a movie changes only the next start', () async {
+    double? preferred;
+    manager.initialVideoSpeedProvider = () => preferred;
+    await startPlayback();
+    preferred = 2.0;
+    await manager.changeAudioTrack(3);
+    await startPlayback();
+    expect(backend.openedSpeeds, [1.0, 1.0, 2.0]);
+  });
+
+  test('a speed change during audio acquisition wins on reload', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    manager.setAudioArbiter(_OnAcquire(() => manager.setPlaybackSpeed(1.5)));
+    await manager.changeAudioTrack(3);
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+  });
+
+  test('a manual rate wins when returning to Default during acquisition', () async {
+    double? preferred = 2.0;
+    manager.initialVideoSpeedProvider = () => preferred;
+    await startPlayback();
+    preferred = null;
+    manager.setAudioArbiter(_OnAcquire(() => manager.setPlaybackSpeed(1.5)));
+    await startPlayback();
+    expect(backend.openedSpeeds, [2.0, 1.5]);
+    manager.setAudioArbiter(_OnAcquire(() async {}));
+    await manager.setPlaybackSpeed(1.75);
+    await startPlayback();
+    expect(backend.openedSpeeds.last, 1.75);
+  });
+
+  void joinGroup() {
+    manager.setTransportInterceptor(
+      (action, {position}) async => false,
+      sharedPlayback: true,
+    );
+  }
+
+  test('a failed speed reset can be retried on group takeover', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    backend.onSetSpeed = () async => throw StateError('player unavailable');
+    joinGroup();
+    await pumpEventQueue();
+    backend.onSetSpeed = null;
+    joinGroup();
+    await pumpEventQueue();
+    expect(backend.speedChanges, [1.0, 1.0]);
+    joinGroup();
+    await pumpEventQueue();
+    expect(backend.speedChanges, hasLength(2));
+  });
+
+  test('a late speed reset cannot clear the restore point for the next movie', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    final pending = Completer<void>();
+    backend.onSetSpeed = () => pending.future;
+    joinGroup();
+    manager.setTransportInterceptor(null);
+    backend.onSetSpeed = null;
+    await startPlayback();
+    pending.complete();
+    await pumpEventQueue();
+    joinGroup();
+    await pumpEventQueue();
+    expect(backend.playbackSpeed, 1.0);
+    expect(backend.speedChanges, [1.0, 1.0]);
+  });
+
+  test('a superseded audio open keeps the original rate for SyncPlay', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    final entered = Completer<void>();
+    final release = Completer<void>();
+    backend.supersededOpen = () {
+      entered.complete();
+      return release.future;
+    };
+    final audio = manager.playItems([
+      {'Id': 'music', 'Type': 'Audio'},
+    ]);
+    await entered.future;
+    await startPlayback();
+    release.complete();
+    await audio;
+    joinGroup();
+    expect(backend.playbackSpeed, 1.0);
+  });
+
+  test('a group taking over a paused movie clears its solo rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    await manager.pause();
+    joinGroup();
+    await pumpEventQueue();
+    expect(backend.playbackSpeed, 1.0);
+    expect(backend.isPlaying, isFalse);
+    expect(backend.resumeCalls, 0);
+  });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+    test('a second tap cancels a pending audiobook start on $platform', () async {
+      final original = debugDefaultTargetPlatformOverride;
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = original);
+
+      await manager.playItems([
+        {'Id': 'book', 'Type': 'AudioBook'},
+      ], autoPlay: false);
+      manager.state.setBuffering(true);
+      bool showsPause() => AudiobookPlayerView.showsPause(manager);
+      Future<void> toggle() => showsPause() ? manager.pause() : manager.resume();
+      await toggle();
+      expect(showsPause(), isTrue);
+      expect(manager.state.isPlaying, isFalse);
+      await toggle();
+      expect(showsPause(), isFalse);
+      expect(backend.resumeCalls, 1);
+      expect(backend.isPlaying, isFalse);
+      manager.state.setBuffering(false);
+      expect(showsPause(), isFalse);
+    });
+  }
+
+  test('a paused solo load starts at the default when resumed', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await manager.playItems([
+      {'Id': 'movie', 'Type': 'Movie'},
+    ], autoPlay: false);
+    expect(backend.isPlaying, isFalse);
+    await manager.resume();
+    expect(backend.playbackSpeed, 2.0);
+  });
+
+  test('a paused group load skips the video default', () async {
+    joinGroup();
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await manager.playItems([
+      {'Id': 'movie', 'Type': 'Movie'},
+    ], autoPlay: false);
+    expect(backend.speedChanges, isEmpty);
+    expect(backend.openedSpeeds, [1.0]);
+  });
+
+  test('only eligible videos get the default rate', () async {
+    manager.initialVideoSpeedProvider = () => 2.0;
+    await startPlayback();
+    for (final item in [
+      {'Id': 'audio', 'Type': 'Audio'},
+      {'Id': 'audiobook', 'Type': 'AudioBook'},
+      {'Id': 'channel', 'Type': 'TvChannel'},
+      {'Id': 'intro', 'Type': 'Movie', '__moonfinIsPreroll': true},
+      {'Id': 'episode', 'Type': 'Episode'},
+    ]) {
+      await manager.playItems([item]);
+    }
+    joinGroup();
+    await startPlayback();
+    manager.setTransportInterceptor(null);
+    manager.initialVideoSpeedProvider = () => null;
+    await startPlayback();
+
+    expect(backend.openedSpeeds, [2.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0, 1.0]);
+    expect(backend.speedChanges, [1.0]);
+  });
 
   test('a paused session stays paused across a re-resolve', () async {
     await startPlayback();

@@ -2366,7 +2366,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       case 'setSpeed':
         final speed = (action['speed'] as num?)?.toDouble();
         if (speed != null && speed > 0) {
-          unawaited(_backend?.setPlaybackSpeed(speed) ?? Future<void>.value());
+          unawaited(manager.setPlaybackSpeed(speed));
         }
       case 'setBitrate':
         final mbps = (action['mbps'] as num?)?.toInt();

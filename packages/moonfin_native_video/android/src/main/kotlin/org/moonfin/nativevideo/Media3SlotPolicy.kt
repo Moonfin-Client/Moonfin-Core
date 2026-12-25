@@ -15,12 +15,26 @@ import androidx.media3.common.Player
  * Pure so a JVM test can drive every case.
  */
 object Media3SlotPolicy {
-    /** Whether a preview-only release must leave the main player untouched. */
-    fun isStrayPreviewRelease(previewOnly: Boolean?, currentIsPreview: Boolean): Boolean =
+    /** Whether a preview-only control must leave the main player untouched. */
+    fun isStrayPreviewControl(previewOnly: Boolean?, currentIsPreview: Boolean): Boolean =
         previewOnly == true && !currentIsPreview
 
     /** What currently holds the slot. */
-    enum class Slot { NONE, HOST, MAIN, PREVIEW }
+    enum class Slot { NONE, PENDING_MAIN, HOST, MAIN, PREVIEW }
+
+    // A movie can arrive before its surface. Derive the reservation from the
+    // same calls the bridge will replay, including a stop before attachment.
+    fun slotWithoutView(pendingCalls: Iterable<Pair<String, Any?>>): Slot {
+        var slot = Slot.NONE
+        for ((method, arguments) in pendingCalls) {
+            val args = arguments as? Map<*, *>
+            when (method) {
+                "setSource" -> if (args?.get("preview") != true) slot = Slot.PENDING_MAIN
+                "stop" -> if (args?.get("previewOnly") != true) slot = Slot.NONE
+            }
+        }
+        return slot
+    }
 
     /** Where a setSource call goes. */
     enum class SourceRoute {
@@ -36,7 +50,7 @@ object Media3SlotPolicy {
         /** Drop the slot and queue for the view that mounts next. */
         QUEUE,
 
-        /** Ignore the source and report success. */
+        /** Decline the preview and leave the slot unchanged. */
         DROP,
     }
 
@@ -62,6 +76,8 @@ object Media3SlotPolicy {
 
         if (isPreview) {
             return when (slot) {
+                // Reserve the slot while real playback waits for its surface.
+                Slot.PENDING_MAIN -> SourceRoute.DROP
                 // A trailer never interrupts real playback, music included.
                 Slot.MAIN -> if (slotPlayerLive) SourceRoute.DROP else SourceRoute.TO_ACTIVE
                 Slot.HOST -> if (slotHasLiveSource) SourceRoute.DROP else SourceRoute.QUEUE
@@ -78,7 +94,7 @@ object Media3SlotPolicy {
             // The host displaced a player view that's still mounted, so no new
             // view is coming to take a queued source.
             Slot.HOST -> if (hasMountedMain) SourceRoute.REATTACH_MOUNTED else SourceRoute.QUEUE
-            Slot.NONE -> SourceRoute.QUEUE
+            Slot.NONE, Slot.PENDING_MAIN -> SourceRoute.QUEUE
         }
     }
 
@@ -94,6 +110,7 @@ object Media3SlotPolicy {
         slotHasLiveSource: Boolean,
     ): AttachAction = when (slot) {
         Slot.NONE, Slot.PREVIEW -> AttachAction.TAKE
+        Slot.PENDING_MAIN -> if (incomingIsPreview) AttachAction.DECLINE else AttachAction.TAKE
         // Music keeps the slot while it has something loaded. A video view that
         // mounted early gets it when its own source arrives. The host's source
         // is never carried into a view.

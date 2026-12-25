@@ -285,6 +285,14 @@ class PlaybackManager implements AudioOwnable {
   int _playbackSessionToken = 0;
   // Unlike the request token, this survives stream and player rebuilds.
   int _subtitleDelaySessionId = 0;
+  // null until the first eligible open. Default (false) leaves the backend
+  // in charge, including after a manual adjustment and a track change.
+  bool? _itemUsesVideoDefault;
+  double? _itemVideoSpeed;
+  final _rateBeforeVideoDefault = Expando<double>();
+
+  /// The account's optional starting rate for a movie or episode.
+  double? Function()? initialVideoSpeedProvider;
   Future<void>? _externalSubsLoaded;
   Duration _deferredStartPosition = Duration.zero;
   bool _deferPlaybackToExternalPlayer = false;
@@ -1477,16 +1485,18 @@ class PlaybackManager implements AudioOwnable {
       ? _chapterStarts
       : const [];
 
-  bool _isEpisode(dynamic item) {
+  bool _isEpisode(dynamic item) => _libraryItemType(item) == 'Episode';
+
+  Object? _libraryItemType(dynamic item) {
     try {
       final Map? meta = switch (item) {
         String url => _offlineMetadataByUrl[url],
         Map map => map,
         _ => (item as dynamic)?.rawData as Map?,
       };
-      return meta?['Type'] == 'Episode';
+      return meta?['Type'];
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
@@ -1522,9 +1532,11 @@ class PlaybackManager implements AudioOwnable {
 
   void setTransportInterceptor(
     Future<bool> Function(TransportAction action, {Duration? position})?
-    interceptor,
-  ) {
+    interceptor, {
+    bool sharedPlayback = false,
+  }) {
     _transportInterceptor = interceptor;
+    if (interceptor != null && sharedPlayback) unawaited(_releaseVideoSpeed());
   }
 
   /// Whether transport actions are being routed to a coordinator (SyncPlay)
@@ -3966,6 +3978,12 @@ class PlaybackManager implements AudioOwnable {
             ? restoredSecondaryIndex
             : null;
       }
+      await _arbiter?.acquire(AudioProducer.mainPlayback);
+      if (sessionToken != _playbackSessionToken) {
+        _cleanupPreemptedSession(item, resolution, startPosition);
+        return;
+      }
+      if (autoPlayIntent != null) autoPlay = autoPlayIntent();
       final backendMediaPayload = _buildBackendMediaPayload(
         url: resolution.streamUrl,
         mediaStreams: resolution.mediaStreams,
@@ -3998,21 +4016,13 @@ class PlaybackManager implements AudioOwnable {
             ? _subtitleLanguageForStream(_secondarySubtitleStreamIndex!)
             : null,
       );
-      await _arbiter?.acquire(AudioProducer.mainPlayback);
-      if (sessionToken != _playbackSessionToken) {
-        _cleanupPreemptedSession(item, resolution, startPosition);
-        return;
-      }
-      if (autoPlayIntent != null) {
-        autoPlay = autoPlayIntent();
-        backendMediaPayload['autoPlay'] = autoPlay;
-      }
       // Reset before the source opens, not after: web (and possibly
       // MediaKit) can emit playing/non-buffering from inside `open`, before
       // it returns, and a reset placed after would erase that first frame.
       _liveFrameSeenSinceOpen = false;
       _liveResumedInPlace = false;
-      await _backend!.play(
+      await _openSource(
+        item,
         backendMediaPayload,
         startPosition: useNativeStart
             ? _playerPosition(startPosition)
@@ -4733,7 +4743,84 @@ class PlaybackManager implements AudioOwnable {
     await _maybeIntercept(TransportAction.seek, position: position);
   }
 
+  // Send the rate with the source. A separate speed command could block
+  // startup or finish after another item took over the player.
+  Future<void> _openSource(
+    dynamic item,
+    Map<String, dynamic> payload, {
+    required Duration startPosition,
+  }) async {
+    final backend = _backend!;
+    final session = _playbackSessionToken;
+    final previous = _rateBeforeVideoDefault[backend];
+    final speed = _speedForSource(item, payload);
+    final usingDefault = speed != null && _itemUsesVideoDefault == true;
+    if (usingDefault) {
+      _rateBeforeVideoDefault[backend] ??= backend.playbackSpeed;
+    }
+    final initial = speed ?? previous;
+    if (initial != null) payload['initialPlaybackSpeed'] = initial;
+    await backend.play(payload, startPosition: startPosition);
+    // A superseded open may never have applied the restoration. The next
+    // movie must still inherit the original rate as its restore point.
+    if (!usingDefault &&
+        previous != null &&
+        session == _playbackSessionToken &&
+        identical(backend, _backend)) {
+      _rateBeforeVideoDefault[backend] = null;
+    }
+  }
+
+  double? _speedForSource(dynamic item, Map<String, dynamic> payload) {
+    if (initialVideoSpeedProvider == null ||
+        payload['isLive'] == true ||
+        payload['mediaType'] == 'audio' ||
+        _isPreroll(item) ||
+        hasTransportInterceptor) {
+      return null;
+    }
+    final type = _libraryItemType(item);
+    if (type != 'Movie' && type != 'Episode') return null;
+    try {
+      if (_itemUsesVideoDefault == false) return null;
+      if (_itemUsesVideoDefault == null) {
+        final saved = initialVideoSpeedProvider?.call();
+        _itemUsesVideoDefault = saved != null;
+        // A manual choice during acquisition wins on this open, even when
+        // the preference is off and the previous movie has a rate to restore.
+        _itemVideoSpeed ??= saved;
+      }
+      return _itemVideoSpeed;
+    } catch (error) {
+      _diagnosticLogger?.call('Reading initial video speed: $error');
+      return null;
+    }
+  }
+
+  // SyncPlay can adopt an already open, paused movie without loading a source.
+  Future<void> _releaseVideoSpeed() async {
+    final backend = _backend;
+    if (backend == null) return;
+    final previous = _rateBeforeVideoDefault[backend];
+    if (previous == null) return;
+    final session = _playbackSessionToken;
+    _itemUsesVideoDefault = false;
+    _itemVideoSpeed = null;
+    try {
+      await backend.setPlaybackSpeed(previous);
+    } catch (error) {
+      _diagnosticLogger?.call('Restoring playback speed: $error');
+      return;
+    }
+    if (session != _playbackSessionToken || !identical(backend, _backend)) return;
+    _rateBeforeVideoDefault[backend] = null;
+    state.setPlaybackSpeed(previous);
+  }
+
   Future<void> setPlaybackSpeed(double speed) async {
+    if (!hasTransportInterceptor && _itemUsesVideoDefault != false) {
+      _itemVideoSpeed = speed;
+    }
     await _backend?.setPlaybackSpeed(speed);
     state.setPlaybackSpeed(speed);
   }
@@ -5975,7 +6062,8 @@ class PlaybackManager implements AudioOwnable {
             ?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
     try {
-      await _backend!.play(
+      await _openSource(
+        url,
         _buildBackendMediaPayload(
           url: url,
           mediaStreams: offlineStreams,
@@ -5996,7 +6084,9 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  void _resetSubtitleDelaySession() {
+  void _resetItemPlaybackSettings() {
+    _itemUsesVideoDefault = null;
+    _itemVideoSpeed = null;
     _subtitleDelaySessionId++;
     _secondarySubtitleDelaySeconds = 0;
   }
@@ -6021,7 +6111,7 @@ class PlaybackManager implements AudioOwnable {
     final existingStop = _stopInFlight;
     if (existingStop != null) {
       await existingStop;
-      if (!preserveSubtitleDelay) _resetSubtitleDelaySession();
+      if (!preserveSubtitleDelay) _resetItemPlaybackSettings();
       return false;
     }
 
@@ -6043,7 +6133,7 @@ class PlaybackManager implements AudioOwnable {
         'releaseServerResources=$releaseServerResources '
         'position=${_lastKnownPosition.inMilliseconds}ms',
       );
-      if (!preserveSubtitleDelay) _resetSubtitleDelaySession();
+      if (!preserveSubtitleDelay) _resetItemPlaybackSettings();
       _deferredStartPosition = Duration.zero;
       _deferPlaybackToExternalPlayer = false;
       _endLiveStallWatch();

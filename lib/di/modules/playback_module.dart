@@ -473,7 +473,17 @@ void registerPlaybackModule() {
   final autoBitrate = AutoBitrateService(_getIt<MediaServerClientFactory>());
   manager
     ..autoBitrateProvider = autoBitrate.measuredBpsForActiveServer
-    ..savedAutoBitrateProvider = autoBitrate.savedBpsForActiveServer;
+    ..savedAutoBitrateProvider = autoBitrate.savedBpsForActiveServer
+    ..initialVideoSpeedProvider = () {
+      final speed = prefs.defaultVideoSpeed;
+      if (speed == null) return null;
+      final sync = _getIt<SyncPlayManager>().state;
+      if (sync.enabled || sync.groupId != null ||
+          _getIt<SiloWatchPartyManager>().inRoom) {
+        return null;
+      }
+      return speed;
+    };
 
   // The streams of one kind belonging to whatever is playing, or null when
   // that isn't an episode and so has no series to remember a choice for.

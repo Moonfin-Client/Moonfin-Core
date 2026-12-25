@@ -1619,7 +1619,7 @@ class SiloWatchPartyManager extends ChangeNotifier {
 
   void _startFollowing() {
     if (!_interceptorInstalled) {
-      _playbackManager.setTransportInterceptor(_intercept);
+      _playbackManager.setTransportInterceptor(_intercept, sharedPlayback: true);
       _interceptorInstalled = true;
     }
     _bufferingSub ??= _playbackManager.state.bufferingStream.listen(

@@ -18123,6 +18123,14 @@
     "@playFromServer": {
         "description": "Long-press menu action on a downloaded video: play it by streaming from the server instead of the downloaded copy, for example to get a higher quality than the download"
     },
+    "settingsDefaultVideoSpeed": "Default video speed",
+    "@settingsDefaultVideoSpeed": {
+        "description": "Settings label for the speed used when a movie or episode starts"
+    },
+    "settingsDefaultVideoSpeedDescription": "Start movies and episodes at this speed when watching on your own.",
+    "@settingsDefaultVideoSpeedDescription": {
+        "description": "Description of the default video speed setting"
+    },
     "settingsApplePlayerUi": "Video player",
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad, Apple TV and Mac for choosing which player plays video"

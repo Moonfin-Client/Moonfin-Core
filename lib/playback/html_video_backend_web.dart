@@ -637,6 +637,8 @@ class HtmlVideoBackend extends PlayerBackend
         : payload['url']?.toString() ?? '';
     final container = payload['container']?.toString();
     if (url.isEmpty) return;
+    _playbackSpeed =
+        (payload['initialPlaybackSpeed'] as num?)?.toDouble() ?? _playbackSpeed;
     final source = ++_sourceGeneration;
     final generation = ++_playbackGeneration;
     updateSubtitleDelaySession(payload['subtitleDelaySessionId'] as int?);
