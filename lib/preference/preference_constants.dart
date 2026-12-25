@@ -967,7 +967,8 @@ enum LibraryGroupBy {
 enum ChannelSortBy {
   number('Channel Number'),
   name('Name'),
-  favoritesFirst('Favorites First');
+  favoritesFirst('Favorites First'),
+  lastPlayed('Last Played');
 
   const ChannelSortBy(this.displayName);
   final String displayName;

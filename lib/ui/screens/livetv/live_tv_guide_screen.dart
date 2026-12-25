@@ -826,7 +826,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final option in ChannelSortBy.values)
+                for (final option in _vm.sortOptions)
                   RadioListTile<ChannelSortBy>(
                     value: option,
                     autofocus: option == _vm.sortBy,
