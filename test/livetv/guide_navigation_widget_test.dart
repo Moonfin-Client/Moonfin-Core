@@ -960,6 +960,45 @@ void main() {
     expect(vm.filterChoice, local);
   });
 
+  // `jumpTo` stands in for focus landing on a control that no Left press leads
+  // to while the key is still down.
+  for (final (name, mini, from, jumpTo, edge) in [
+    ('a programme to the channel', false, 'GuideProgramRow0:2', null, 'GuideChannel:0'),
+    ('Now to the first window button', false, 'GuideWindowBar:1', null, 'GuideWindowBar:0'),
+    ('Search along the shortcuts to Browse', false, 'GuideSearch', null, 'GuideBrowse'),
+    ('a programme to the mini-player channel', true, 'GuideProgramRow0:2', null, 'GuideChannel:0'),
+    ('the grid to the mini-player filter', true, 'GuideProgramRow0:2', 'GuideBrowse', 'GuideBrowse'),
+    ('the grid to the mini-player', true, 'GuideProgramRow0:2', 'GuideMiniPlayer', 'GuideMiniPlayer'),
+  ]) {
+    testTvGuide('holding Left from $name opens Browse only on a new press', (tester) async {
+      const left = LogicalKeyboardKey.arrowLeft;
+      await setDisplay(LiveTvCategoryDisplay.both);
+      stubLocalGroup();
+      await pumpGuide(tester, miniPlayerMode: mini, currentStation: mini ? 0 : null);
+      final search = mini ? null : await searchFor(tester, 'Channel');
+      await focus(tester, from);
+
+      await tester.sendKeyDownEvent(left);
+      await _pumpFrames(tester);
+      expect(picker, findsNothing);
+      if (jumpTo != null) await focus(tester, jumpTo);
+      for (var i = 0; i < 12; i++) {
+        await tester.sendKeyRepeatEvent(left);
+        await _pumpFrames(tester);
+      }
+      expect(picker, findsNothing, reason: 'a held Left must not open Browse');
+      expect(_focusedLabel(), edge);
+      if (search != null) expect(search.controller.text, 'Channel');
+      await tester.sendKeyUpEvent(left);
+      await _pumpFrames(tester);
+      expect(picker, findsNothing);
+
+      await press(tester, left);
+      expect(picker, findsOneWidget);
+      if (search != null) expect(search.controller.text, isEmpty);
+    });
+  }
+
   Future<GoRouter> pumpRoutedGuide(
     WidgetTester tester, {
     GuideFilterChoice filter = (GuideFilter.all, null),

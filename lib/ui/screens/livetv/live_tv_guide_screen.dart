@@ -1998,6 +1998,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     }
   }
 
+  /// A held key stops at the edge instead of running on into the filter menu.
+  void _openFilterPickerOnPress(KeyEvent event) {
+    if (event is! KeyRepeatEvent) unawaited(_openFilterPicker());
+  }
+
   Future<void> _openFilterPicker() async {
     if (_pickerOpen || !_mayTakeFocus || widget.canOpenFilterPicker?.call() == false) {
       return;
@@ -2246,7 +2251,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     }
     if (event.logicalKey.isTowardStart(direction) && choices.isNotEmpty) {
       if (index < 0) {
-        unawaited(_openFilterPicker());
+        _openFilterPickerOnPress(event);
         return KeyEventResult.handled;
       }
       return _focusShortcutOrBrowse(index == 0 ? null : choices[index - 1]);
@@ -2900,7 +2905,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         if (key.isTowardStart(_timelineDirection) &&
             _browseFocus.context?.mounted == true) {
           _onNavigationKey();
-          unawaited(_openFilterPicker());
+          _openFilterPickerOnPress(event);
           return KeyEventResult.handled;
         }
         if (key.isDownKey) {
@@ -3072,7 +3077,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           if (index == _kWindowBarPrevious &&
               _usesPicker &&
               PlatformDetection.isTV) {
-            unawaited(_openFilterPicker());
+            _openFilterPickerOnPress(event);
           } else {
             _focusWindowBar(index - 1);
           }
@@ -3126,7 +3131,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                 _onNavigationKey();
                 if (_vm.state != GuideState.loading) _focusLastChannelRow();
               } else if (key.isTowardStart(_timelineDirection)) {
-                unawaited(_openFilterPicker());
+                _openFilterPickerOnPress(event);
               } else {
                 return KeyEventResult.ignored;
               }
@@ -3371,7 +3376,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         if (key.isTowardStart(_timelineDirection)) {
           _onNavigationKey(keepChannelRebind: _usesPicker);
           if (_usesPicker) {
-            unawaited(_openFilterPicker());
+            _openFilterPickerOnPress(event);
           } else {
             _focusFilterRail();
           }
