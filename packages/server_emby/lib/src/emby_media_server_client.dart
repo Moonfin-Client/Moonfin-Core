@@ -151,8 +151,7 @@ class EmbyMediaServerClient extends MediaServerClient {
       EmbyPlaybackApi(_dio, () => _baseUrl);
 
   @override
-  late final ImageApi imageApi =
-      EmbyImageApi(() => _baseUrl, () => _accessToken);
+  late final ImageApi imageApi = EmbyImageApi(() => _baseUrl);
 
   @override
   late final TrickplayApi trickplayApi =

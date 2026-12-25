@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'image_file_service.dart';
 import 'platform_detection.dart';
+import 'server_url.dart';
 
 /// Prefix for per-system game-artwork caches. Sharing the global media cache
 /// would let game browsing evict movie, TV, and music artwork.
@@ -48,25 +49,98 @@ class CacheFolderJsonRepository extends JsonCacheInfoRepository {
   }
 }
 
-Config _gameArtworkConfig(String cacheKey, int maxObjects) {
-  const stalePeriod = Duration(days: 14);
-  final fileService = BoundedImageFileService(http.Client());
-  if (!PlatformDetection.isAppleTV) {
-    return Config(
-      cacheKey,
-      stalePeriod: stalePeriod,
-      maxNrOfCacheObjects: maxObjects,
-      fileService: fileService,
-    );
+/// Keeps access tokens out of a cache's index. Cover URLs carry one, and the
+/// index it wraps would save it with every row.
+@visibleForTesting
+class TokenFreeCacheRepository implements CacheInfoRepository {
+  TokenFreeCacheRepository(this._inner);
+
+  final CacheInfoRepository _inner;
+
+  static CacheObject _clean(CacheObject object, {bool keepId = true}) =>
+      CacheObject(
+        withoutTokenParam(object.url),
+        key: withoutTokenParam(object.key),
+        id: keepId ? object.id : null,
+        relativePath: object.relativePath,
+        validTill: object.validTill,
+        eTag: object.eTag,
+        length: object.length,
+        touched: object.touched,
+      );
+
+  @override
+  Future<bool> open() async {
+    final opened = await _inner.open();
+    // Rows from before tokens were left out move to the keys covers have now,
+    // so they aren't downloaded again.
+    for (final row in await _inner.getAllObjects()) {
+      final clean = _clean(row, keepId: false);
+      if (clean.url == row.url && clean.key == row.key) continue;
+      await _inner.delete(row.id!);
+      if (await _inner.get(clean.key) == null) {
+        await _inner.insert(clean, setTouchedToNow: false);
+      }
+    }
+    return opened;
   }
-  return Config(
-    cacheKey,
-    stalePeriod: stalePeriod,
-    maxNrOfCacheObjects: maxObjects,
-    fileService: fileService,
-    repo: CacheFolderJsonRepository(cacheKey),
-  );
+
+  @override
+  Future<CacheObject?> get(String key) => _inner.get(withoutTokenParam(key));
+
+  @override
+  Future<CacheObject> insert(
+    CacheObject cacheObject, {
+    bool setTouchedToNow = true,
+  }) => _inner.insert(_clean(cacheObject), setTouchedToNow: setTouchedToNow);
+
+  @override
+  Future<int> update(CacheObject cacheObject, {bool setTouchedToNow = true}) =>
+      _inner.update(_clean(cacheObject), setTouchedToNow: setTouchedToNow);
+
+  @override
+  Future<dynamic> updateOrInsert(CacheObject cacheObject) =>
+      _inner.updateOrInsert(_clean(cacheObject));
+
+  @override
+  Future<bool> exists() => _inner.exists();
+
+  @override
+  Future<int> delete(int id) => _inner.delete(id);
+
+  @override
+  Future<int> deleteAll(Iterable<int> ids) => _inner.deleteAll(ids);
+
+  @override
+  Future<List<CacheObject>> getAllObjects() => _inner.getAllObjects();
+
+  @override
+  Future<List<CacheObject>> getObjectsOverCapacity(int capacity) =>
+      _inner.getObjectsOverCapacity(capacity);
+
+  @override
+  Future<List<CacheObject>> getOldObjects(Duration maxAge) =>
+      _inner.getOldObjects(maxAge);
+
+  @override
+  Future<bool> close() => _inner.close();
+
+  @override
+  Future<void> deleteDataFile() => _inner.deleteDataFile();
 }
+
+Config _gameArtworkConfig(String cacheKey, int maxObjects) => Config(
+  cacheKey,
+  stalePeriod: const Duration(days: 14),
+  maxNrOfCacheObjects: maxObjects,
+  fileService: BoundedImageFileService(http.Client()),
+  repo: TokenFreeCacheRepository(
+    PlatformDetection.isAppleTV
+        ? CacheFolderJsonRepository(cacheKey)
+        // The index the cache picks for this platform when it's given none.
+        : Config(cacheKey).repo,
+  ),
+);
 
 final Map<String, BaseCacheManager> _gameArtworkCacheManagers =
     <String, BaseCacheManager>{};

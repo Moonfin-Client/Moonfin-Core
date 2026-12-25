@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/util/game_artwork_cache.dart';
 import 'package:moonfin/util/image_cache_index.dart';
@@ -61,6 +63,27 @@ void main() {
     expect(index.path, '${root.path}/caches/moonfin-game-systems.json');
     expect(Directory('${root.path}/caches').existsSync(), isTrue);
     expect(Directory('${root.path}/support').existsSync(), isFalse);
+  });
+
+  test('a cover index holds no token and keeps its older rows', () async {
+    final file = File('${root.path}/covers.json');
+    CacheObject row(String url) =>
+        CacheObject(url, relativePath: 'a.png', validTill: DateTime(2030));
+    file.writeAsStringSync(
+      jsonEncode([
+        row('http://s/a?type=boxart&api_key=secret').toMap()..['_id'] = 1,
+      ]),
+    );
+    final index = TokenFreeCacheRepository(
+      JsonCacheInfoRepository.withFile(file),
+    );
+    await index.open();
+
+    expect((await index.get('http://s/a?type=boxart'))?.relativePath, 'a.png');
+    await index.insert(row('http://s/b?X-Plex-Token=secret'));
+    expect(await index.get('http://s/b'), isNotNull);
+    await index.close();
+    expect(file.readAsStringSync(), isNot(contains('secret')));
   });
 
   test('cache keys are deterministic and path safe', () {

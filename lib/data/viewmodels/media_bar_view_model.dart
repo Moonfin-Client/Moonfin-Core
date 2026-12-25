@@ -214,7 +214,7 @@ class MediaBarViewModel extends ChangeNotifier {
         // The saved slides are read while the load runs. A load that fails
         // first still reaches the await below.
         fresh.ignore();
-        final cached = await _cache.read(cacheKey);
+        final cached = await _cache.read(cacheKey, _client.accessToken);
         if (cached != null &&
             loadGeneration == _loadGeneration &&
             _state is MediaBarLoading) {
@@ -296,7 +296,7 @@ class MediaBarViewModel extends ChangeNotifier {
     final labeled = await _withNewReleases(items);
     final state = _state;
     if (state is! MediaBarReady || !identical(state.items, items)) return;
-    unawaited(_cache.write(cacheKey, labeled));
+    unawaited(_cache.write(cacheKey, labeled, _client.accessToken));
     if (identical(labeled, items)) return;
     _state = MediaBarReady(labeled, labelsOnly: true);
     notifyListeners();
@@ -308,7 +308,7 @@ class MediaBarViewModel extends ChangeNotifier {
   ) async {
     try {
       final labeled = await _withNewReleases(items);
-      await _cache.write(cacheKey, labeled);
+      await _cache.write(cacheKey, labeled, _client.accessToken);
       final first = labeled.first;
       // The next start opens on this slide, so its art is fetched to disk now
       // rather than while someone waits for it.

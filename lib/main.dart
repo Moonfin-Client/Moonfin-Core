@@ -196,7 +196,12 @@ void _captureCrash(Object error, StackTrace? stack) {
       'Uncaught: $errorLine',
       stack == null ? error : '$error\n$stack',
     );
-    unawaited(crashes.record(signature, logs.exportText(maxEntries: 300)));
+    unawaited(
+      crashes.record(
+        logs.redact(signature),
+        logs.exportText(maxEntries: 300),
+      ),
+    );
 
     // Debounced so a burst of errors settles before the upload, and so a
     // crash during startup waits for the session rather than racing it.

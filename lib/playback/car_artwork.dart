@@ -39,13 +39,6 @@ class CarArtwork {
   static const _hostsKey = 'moonfin_art_hosts';
   static const _tokensKey = 'moonfin_art_tokens';
   static const _tokensEntry = 'artwork';
-  static const _tokenParams = {
-    'apikey',
-    'api_key',
-    'x-emby-token',
-    'x-plex-token',
-    'token',
-  };
 
   String? _authority;
   String? _package;
@@ -148,25 +141,14 @@ class CarArtwork {
   }
 
   String _withoutToken(String url, Uri? parsed) {
-    final q = url.indexOf('?');
-    if (parsed == null || q < 0) return url;
-    final kept = <String>[];
-    String? token;
-    for (final part in url.substring(q + 1).split('&')) {
-      if (_tokenParams.contains(part.split('=').first.toLowerCase())) {
-        token = part;
-      } else {
-        kept.add(part);
-      }
-    }
-    if (token == null) return url;
+    final token = tokenParamOf(url);
+    if (parsed == null || token == null) return url;
     final origin = '${parsed.scheme}://${parsed.host}:${parsed.port}';
     if (_tokens[origin] != token) {
       _tokens[origin] = token;
       _dirty = true;
     }
-    final base = url.substring(0, q);
-    return kept.isEmpty ? base : '$base?${kept.join('&')}';
+    return withoutTokenParam(url);
   }
 
   /// Writes the hosts and tokens seen so far to where the provider reads them.
