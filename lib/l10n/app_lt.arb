@@ -3044,7 +3044,7 @@
     "@resumeAndSkip": {
         "description": "Section title for resume and skip settings"
     },
-    "resumeRewind": "Tęsti atsukimą",
+    "resumeRewind": "Tęsti atsukimas",
     "@resumeRewind": {
         "description": "Setting for resume rewind"
     },
@@ -3068,11 +3068,11 @@
     "@thirtySeconds": {
         "description": "Duration: 30 seconds"
     },
-    "skipBackLength": "Praleisti atgal ilgį",
+    "skipBackLength": "Peršokimo atgal trukmė",
     "@skipBackLength": {
         "description": "Setting for skip back length"
     },
-    "skipForwardLength": "Praleisti ilgį pirmyn",
+    "skipForwardLength": "Peršokimo į priekį trukmė",
     "@skipForwardLength": {
         "description": "Setting for skip forward length"
     },
@@ -4629,7 +4629,7 @@
     "adminSetVolume": "Nustatyti garsumą",
     "sessionPrev": "Ankst",
     "sessionRewind": "Atsukti atgal",
-    "sessionForward": "Prasukti pirmyn",
+    "sessionForward": "Pirmyn",
     "sessionNext": "Kitas",
     "sessionVolumeDown": "Gars. –",
     "sessionVolumeUp": "Gars. +",
@@ -6569,12 +6569,12 @@
     "settingsDisabledPreferTranscode": "Išjungta",
     "settingsResumeRewindDescription": "Kai atkūrimas tęsiamas (iš „Žiūrėti toliau“ arba medijos elemento puslapio), kiek sekundžių turėtų būti atsukta atgal?",
     "settingsUnpauseRewindDescription": "Kai atkūrimas tęsiamas po pauzės mygtuko paspaudimo, kiek sekundžių turėtų būti atsukta atgal?",
-    "settingsSkipBackLengthDescription": "Kiek sekundžių reikia grįžti atgal paspaudus atsukimo mygtuką.",
+    "settingsSkipBackLengthDescription": "Kiek sekundžių peršokti atgal paspaudus „Atsukti atgal“ mygtuką.",
     "settingsOneSecond": "1 sekundė",
     "settingsThreeSeconds": "3 sekundės",
     "settingsFortyFiveSeconds": "45 sekundės",
     "settingsSixtySeconds": "60 sekundžių",
-    "settingsSkipForwardLengthDescription": "Kiek sekundžių reikia šokti pirmyn paspaudus greito pirmyn mygtuką.",
+    "settingsSkipForwardLengthDescription": "Kiek sekundžių peršokti pirmyn paspaudus „Prasukti pirmyn“ mygtuką.",
     "settingsBitstreamAc3ToExternalDecoder": "Bitų srautas AC3 į išorinį dekoderį",
     "settingsCinemaMode": "Kino režimas",
     "settingsCinemaModeSubtitle": "Prieš pagrindinį turinį paleisti anonsus/reklaminius įrašus",
@@ -14392,5 +14392,9 @@
     "setupMediaBarBookshelfHint": "Elementai sudėti kaip knygos lentynoje – nugarėlėmis į išorę, o pasirinktas atsuktas viršeliu į priekį.",
     "@setupMediaBarBookshelfHint": {
         "description": "What the Bookshelf media bar style looks like"
+    },
+    "setupMediaBarOffHint": "Nėra išskirtos srities. Įėjus patenkama tiesiai į jūsų medijos eilutes.",
+    "@setupMediaBarOffHint": {
+        "description": "What turning the media bar off does to the Home screen"
     }
 }
