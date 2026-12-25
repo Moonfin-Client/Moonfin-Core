@@ -20,12 +20,16 @@ Widget? _seerrRequestButton(
       status.isNotEmpty && status != 'ended' && status != 'canceled';
   final quality = seerr.state.quality(is4k: is4k);
   // The same set the request sheet reads to decide which seasons it may offer.
-  final hasUnrequestedSeasons =
-      seerr.state.isTv &&
-      seerrSeasonNumbersOf(
-        seerr.state.tv?.seasons ?? const [],
-        seerr.state.numberOfSeasons ?? 0,
-      ).any((s) => !quality.unavailableOrRequestedSeasons.contains(s));
+  final seasonNumbers = seerrSeasonNumbersOf(
+    seerr.state.tv?.seasons ?? const [],
+    seerr.state.numberOfSeasons ?? 0,
+    skipEmpty: true,
+  );
+  final hasUnrequestedSeasons = seasonNumbers.isEmpty
+      ? null
+      : seasonNumbers.any(
+          (s) => !quality.unavailableOrRequestedSeasons.contains(s),
+        );
   final action = seerrRequestActionFor(
     quality,
     l10n,

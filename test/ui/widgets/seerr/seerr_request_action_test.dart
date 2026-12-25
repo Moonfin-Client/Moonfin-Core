@@ -201,6 +201,69 @@ void main() {
       );
       expect(action.kind, SeerrRequestActionKind.none);
     });
+
+    test('a partial ended series with no season left offers nothing', () {
+      final q = _track(status: 4);
+      final action = seerrRequestActionFor(
+        q,
+        _l10n,
+        allowed: true,
+        isTv: true,
+        hasUnrequestedSeasons: false,
+      );
+      expect(action.kind, SeerrRequestActionKind.none);
+    });
+
+    test('a partial ended series with no season left reads requested', () {
+      final q = _track(
+        status: 4,
+        requests: [_request(status: SeerrRequest.statusPending)],
+      );
+      final action = seerrRequestActionFor(
+        q,
+        _l10n,
+        allowed: true,
+        isTv: true,
+        hasUnrequestedSeasons: false,
+      );
+      expect(action.kind, SeerrRequestActionKind.requested);
+    });
+
+    test('a partial continuing series with no season left still offers more', () {
+      final q = _track(status: 4);
+      final action = seerrRequestActionFor(
+        q,
+        _l10n,
+        allowed: true,
+        isTv: true,
+        isContinuing: true,
+        hasUnrequestedSeasons: false,
+      );
+      expect(action.kind, SeerrRequestActionKind.request);
+    });
+
+    test('a partial ended series with a season left still offers more', () {
+      final q = _track(status: 4);
+      final action = seerrRequestActionFor(
+        q,
+        _l10n,
+        allowed: true,
+        isTv: true,
+        hasUnrequestedSeasons: true,
+      );
+      expect(action.kind, SeerrRequestActionKind.request);
+    });
+
+    test('a partial series whose season list is unknown still offers more', () {
+      final q = _track(status: 4);
+      final action = seerrRequestActionFor(
+        q,
+        _l10n,
+        allowed: true,
+        isTv: true,
+      );
+      expect(action.kind, SeerrRequestActionKind.request);
+    });
   });
 
   group('seerrCancelLabelFor', () {
