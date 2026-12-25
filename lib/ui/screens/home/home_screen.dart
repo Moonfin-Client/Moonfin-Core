@@ -5129,11 +5129,18 @@ class HomeRowListState extends State<HomeRowList>
     final pageModern = _pageUsesModernLayout();
     final navbarIsTop =
         prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-    final tvTopNavbarInset =
-        navbarIsTop && PlatformDetection.isTV && !PlatformDetection.useMobileUi
-            ? tvTopNavbarRowInset
-            : 0.0;
-    final navbarLeftInset = navbarIsTop ? 16.0 + tvTopNavbarInset : 56.0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // A right to left row starts at the right edge and ends at a left sidebar.
+    final endsAtSidebar =
+        rtl && !navbarIsTop && !PlatformDetection.useMobileUi;
+    final leadingInset =
+        (navbarIsTop || rtl
+            ? 16.0 +
+                  (PlatformDetection.isTV && !PlatformDetection.useMobileUi
+                      ? tvTopNavbarRowInset
+                      : 0.0)
+            : 56.0) +
+        (pageModern ? _kHomeRowLabelInset : 0);
     final platformScale = homeRowPlatformScale(_desktopUiScaleFactor());
     final v2ImageHeight =
         modernImageHeight(posterSize, platformScale);
@@ -5149,14 +5156,15 @@ class HomeRowListState extends State<HomeRowList>
       child: ListView(
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.only(
+          left: endsAtSidebar ? 56.0 : 0,
           top: safeTop + (navbarIsTop ? 70.0 : 24.0),
           bottom: 48.0,
         ),
         children: [
           for (int i = 0; i < 4; i++) ...[
             Padding(
-              padding: EdgeInsets.only(
-                left: navbarLeftInset + (pageModern ? _kHomeRowLabelInset : 0),
+              padding: EdgeInsetsDirectional.only(
+                start: leadingInset,
                 bottom: 8.0,
                 top: i == 0 ? 0 : 24.0,
               ),
@@ -5169,8 +5177,7 @@ class HomeRowListState extends State<HomeRowList>
             SkeletonHomeRow(
               cardWidth: cardWidth,
               imageHeight: imageHeight,
-              leadingPadding:
-                  navbarLeftInset + (pageModern ? _kHomeRowLabelInset : 0),
+              leadingPadding: leadingInset,
               itemSpacing: 14.0,
               isModern: pageModern,
               count: 8,

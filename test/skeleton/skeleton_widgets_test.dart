@@ -54,6 +54,27 @@ void main() {
       expect(find.byType(SkeletonBox), findsWidgets);
     });
 
+    testWidgets('SkeletonHomeRow starts at the right in a right to left '
+        'language', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: SkeletonHomeRow(
+                cardWidth: 150,
+                imageHeight: 225,
+                leadingPadding: 16,
+                count: 6,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getTopRight(find.byType(SkeletonBox).first).dx, 800 - 16);
+    });
+
     testWidgets('DetailScreenSkeleton renders all variants without overflow', (tester) async {
       // 1. Classic layout
       await tester.pumpWidget(

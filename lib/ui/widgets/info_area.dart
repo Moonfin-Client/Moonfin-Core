@@ -561,7 +561,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
           SizedBox(
             height: box(96),
             child: Align(
-              alignment: Alignment.bottomLeft,
+              alignment: AlignmentDirectional.bottomStart,
               child: logoUrl != null
                   ? ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: box(640)),
@@ -569,7 +569,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
                         image: offlineAwareImageProvider(logoUrl),
                         fit: BoxFit.contain,
                         height: box(96),
-                        alignment: Alignment.bottomLeft,
+                        alignment: AlignmentDirectional.bottomStart,
                         // An outside logo arrives late, so the title holds
                         // its place until it's drawn.
                         frameBuilder: logoUrl == outsideLogo
@@ -595,7 +595,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
             SizedBox(
               height: box(40),
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: RatingsRow(
                   ratings: _ratings,
                   communityRating: item.communityRating,

@@ -27,12 +27,12 @@ class SkeletonHomeRow extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.only(left: leadingPadding, right: 20),
+        padding: EdgeInsetsDirectional.only(start: leadingPadding, end: 20),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: List.generate(count, (index) {
             return Padding(
-              padding: EdgeInsets.only(right: itemSpacing),
+              padding: EdgeInsetsDirectional.only(end: itemSpacing),
               child: SizedBox(
                 width: cardWidth,
                 child: Column(
