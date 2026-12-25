@@ -20912,6 +20912,36 @@
     "@subtitleSyncStillRunning": {
         "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
     },
+    "leavingSoon": "Leaving Soon",
+    "@leavingSoon": {
+        "description": "Home row name: titles whose countdown to leaving the library has started"
+    },
+    "leavingSoonBadge": "{count, plural, =0{Today} =1{1 day} other{{count} days}}",
+    "@leavingSoonBadge": {
+        "description": "Card badge: days left before a title is removed",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "leavingSoonIn": "{count, plural, =0{Leaving today} =1{Leaving in 1 day} other{Leaving in {count} days}}",
+    "@leavingSoonIn": {
+        "description": "Details screen label: days left before a title is removed",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "leavingSoonKept": "This title will be kept for now",
+    "@leavingSoonKept": {
+        "description": "Message after keeping a title that was about to be removed"
+    },
+    "leavingSoonActionFailed": "That didn't go through. Try again.",
+    "@leavingSoonActionFailed": {
+        "description": "Message when keeping a leaving title fails and the server gave no reason"
+    },
     "favoriteMoviesRow": "Favorite Movies",
     "@favoriteMoviesRow": {
         "description": "Title of the home screen row with favorite movies"
