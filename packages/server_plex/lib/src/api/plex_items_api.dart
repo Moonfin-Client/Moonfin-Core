@@ -16,6 +16,12 @@ class PlexItemsApi implements ItemsApi {
   /// again.
   (String, List<Map<String, dynamic>>)? _lastFolder;
 
+  /// The collections each grouped list started with, by its library and
+  /// fields, so its later pages leave out the same titles without asking
+  /// again. A merged library is read for its grid and for its copies at once,
+  /// and only the fields tell those two lists apart.
+  final _groupedBy = <(String, String?), Future<List<String>>>{};
+
   PlexItemsApi(this._dio, {bool Function()? mayDeleteMedia})
     : _mayDeleteMedia = mayDeleteMedia ?? (() => false);
 
@@ -279,6 +285,36 @@ class PlexItemsApi implements ItemsApi {
         .takeWhile((field) => field != null)
         .map((field) => sortOrder == 'Descending' ? '$field:desc' : field)
         .join(',');
+    // Grouping lists a collection in place of the titles in it. Plex has no
+    // such switch, so those titles are filtered out by their collection,
+    // which keeps Plex's sort, paging and total. A filtered or searched list
+    // stays whole, since its titles would vanish with a collection that
+    // doesn't match.
+    final groups =
+        collapseBoxSetItems == true &&
+        sectionKey != null &&
+        path.endsWith('/all') &&
+        types.contains(plexTypeNumbers['BoxSet']) &&
+        (types.contains(plexTypeNumbers['Movie']) ||
+            types.contains(plexTypeNumbers['Series'])) &&
+        (searchTerm == null || searchTerm.isEmpty) &&
+        minPremiereDate == null &&
+        [
+          filters,
+          genres,
+          genreIds,
+          years,
+          officialRatings,
+          tags,
+          studios,
+          personIds,
+          audioLanguages,
+          subtitleLanguages,
+        ].every((list) => list == null || list.isEmpty) &&
+        [isFavorite, isHd, is4K].every((value) => value == null);
+    final grouped = groups
+        ? await _collectionsFor((sectionKey, fields), startIndex)
+        : null;
     // Each repeated genre param must match, while commas match any one.
     final genreFilters = [
       ?_anyOf(genres),
@@ -296,6 +332,9 @@ class PlexItemsApi implements ItemsApi {
       'label': ?_anyOf(tags),
       'studio': ?_anyOf(studios),
       'actor': ?_anyOf(personIds?.map(_personKey).nonNulls.toList()),
+      // A comma list matches any one, so negated it leaves only the titles in
+      // none of them. The collections themselves stay listed.
+      'collection!': ?_anyOf(grouped),
       'audioLanguage': ?_anyOf(audioLanguages),
       'subtitleLanguage': ?_anyOf(subtitleLanguages),
       if (is4K == true)
@@ -512,6 +551,46 @@ class PlexItemsApi implements ItemsApi {
     }
     return entries;
   }
+
+  /// The collections a grouped list hides the titles of. They hold until the
+  /// list starts over, so its pages agree. The lookup is kept from the moment
+  /// it's asked, so one that was started earlier can't replace it by
+  /// answering later.
+  Future<List<String>> _collectionsFor(
+    (String, String?) list,
+    int? startIndex,
+  ) {
+    final started = (startIndex ?? 0) > 0 ? _groupedBy[list] : null;
+    return started ?? (_groupedBy[list] = _listedCollections(list.$1));
+  }
+
+  /// The tag ids of the collections a library lists, which is what its titles
+  /// carry, not the collections' own ratingKeys. Smart collections tag
+  /// nothing, so they're left out. Empty keeps every title, also when Plex
+  /// can't list them or a request can't name them all, since showing
+  /// everything beats an empty library.
+  Future<List<String>> _listedCollections(String section) async {
+    var ids = const <String>[];
+    try {
+      final container = await plexContainer(
+        _dio,
+        '/library/sections/$section/all',
+        {'type': plexTypeNumbers['BoxSet']},
+      );
+      ids = [
+        for (final c in container['Metadata'] as List? ?? const [])
+          if (c is Map && c['index'] != null && !_smart.contains(c['smart']))
+            '${c['index']}',
+      ];
+    } catch (_) {}
+    return ids.length > _maxGroupedCollections ? const [] : ids;
+  }
+
+  static const _smart = {true, 1, '1'};
+
+  /// Each collection adds about 9 characters to the request, so this keeps it
+  /// under the 8 KB a reverse proxy usually allows.
+  static const _maxGroupedCollections = 800;
 
   static bool _premieredSince(Map<String, dynamic> item, DateTime floor) {
     final premiered = DateTime.tryParse(item['PremiereDate'] as String? ?? '');
