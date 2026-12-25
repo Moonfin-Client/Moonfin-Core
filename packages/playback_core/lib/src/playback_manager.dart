@@ -779,6 +779,11 @@ class PlaybackManager implements AudioOwnable {
   Duration _mediaPosition(Duration playerPosition) =>
       playerPosition + _timelineOffset;
 
+  /// Converts a backend/player-relative timestamp to the media timeline by
+  /// applying the active stream's [StreamResolutionResult.timelineOffset].
+  Duration mediaPositionForPlayer(Duration playerPosition) =>
+      _mediaPosition(playerPosition);
+
   /// A position on the media's timeline, as the player counts it. A position
   /// before the stream's start is the stream's start.
   Duration _playerPosition(Duration mediaPosition) {
@@ -4657,6 +4662,10 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> seekTo(Duration position) async {
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
+    await _applySeek(position);
+  }
+
+  Future<void> _applySeek(Duration position) async {
     _lastKnownPosition = position;
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
@@ -4723,14 +4732,33 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  /// A seek the player performed on its own, from a control the manager does
-  /// not own (the native tvOS transport). The player has already moved, so
-  /// only the interceptor sees it: whoever is coordinating playback, if
-  /// anyone, gets the same notice a [seekTo] would have given.
-  Future<void> notifyExternalSeek(Duration playerPosition) async {
+  /// A seek initiated from a control the manager does not own (the native tvOS
+  /// transport). In solo playback the player has already moved (`playerMoved:
+  /// true`), so `_lastKnownPosition` updates immediately. In SyncPlay or Watch
+  /// Party (`playerMoved: false`), the native player deferred the seek to the
+  /// group coordinator, so `_lastKnownPosition` is left untouched until the
+  /// group seek actually lands. When `fallbackToLocalSeek` is true (no active
+  /// group coordinator owns playback, e.g. SyncPlay was just disabled or a
+  /// party ended while the event was in flight), an unintercepted deferred seek
+  /// falls back to `_applySeek`; when a coordinator is active (including while
+  /// applying a remote command), `fallbackToLocalSeek` stays false so local
+  /// skips cannot bypass the room.
+  Future<void> notifyExternalSeek(
+    Duration playerPosition, {
+    bool playerMoved = true,
+    bool fallbackToLocalSeek = false,
+  }) async {
     final position = _mediaPosition(playerPosition);
-    _lastKnownPosition = position;
-    await _maybeIntercept(TransportAction.seek, position: position);
+    if (playerMoved) {
+      _lastKnownPosition = position;
+    }
+    final intercepted = await _maybeIntercept(
+      TransportAction.seek,
+      position: position,
+    );
+    if (!playerMoved && !intercepted && fallbackToLocalSeek) {
+      await _applySeek(position);
+    }
   }
 
   Future<void> setPlaybackSpeed(double speed) async {

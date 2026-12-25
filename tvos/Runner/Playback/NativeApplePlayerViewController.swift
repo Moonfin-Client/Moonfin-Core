@@ -1410,6 +1410,9 @@ final class NativeApplePlayerViewController: UIViewController {
         splitAtFold = (args["splitAtFold"] as? Bool) ?? false
         #endif
         syncPlay = SyncPlayGroup(args["syncPlay"])
+        #if os(iOS)
+        if isGroupCoordinated { cancelSpeedHoldIfNeeded() }
+        #endif
         castPeople = PlayerPerson.parse(args["castPeople"])
         chapters = PlayerChapter.parse(args["chapters"])
 
@@ -2430,6 +2433,9 @@ final class NativeApplePlayerViewController: UIViewController {
         let wasActive = party != nil
         let wasHolding = partyHolding
         party = args.map(WatchPartyState.init)
+        #if os(iOS)
+        if isGroupCoordinated { cancelSpeedHoldIfNeeded() }
+        #endif
         partyOverlay.accent = themeAccent
         partyOverlay.apply(party)
         // Dismissed like Back does, so a paused player doesn't keep them up.
@@ -2623,11 +2629,20 @@ final class NativeApplePlayerViewController: UIViewController {
         send(["event": "cinemaSkipAction", "action": action, "generation": cinemaSkipGeneration])
     }
 
+    /// True when playback transport (play/pause, seek, speed) is coordinated by
+    /// a Watch Party or SyncPlay group rather than driven locally.
+    private var isGroupCoordinated: Bool { party != nil || syncPlay != nil }
+
     private func togglePlayPause() {
-        if party != nil {
+        if isGroupCoordinated {
             if scrub.targetMs != nil {
-                scrub.commit()
-                return
+                if !clickpadSeekingAllowed {
+                    scrub.resumesAfter = false
+                    abandonScrub()
+                } else {
+                    scrub.commit()
+                    return
+                }
             }
             switch player.state {
             case .playing, .buffering, .opening: send(["event": "pause"])
@@ -2681,7 +2696,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func setupScrub() {
         scrub.isLive = { [weak self] in self?.isLive == true }
-        scrub.inParty = { [weak self] in self?.party != nil }
+        scrub.inParty = { [weak self] in self?.isGroupCoordinated == true }
         scrub.send = { [weak self] in self?.send($0) }
         scrub.onChange = { [weak self] in
             self?.renderProgress()
@@ -2696,7 +2711,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func step(byMs deltaMs: Int) {
         guard !isLive || rewindRange != nil else { return }
-        scrub.jump(toMs: scrub.positionMs + deltaMs)
+        scrub.jump(toMs: scrub.stepBaseMs + deltaMs)
     }
 
     func seekFromHost(toSeconds seconds: TimeInterval) {
@@ -3959,7 +3974,17 @@ extension NativeApplePlayerViewController {
     /// for a hold. Live can't run ahead of the broadcast.
     private var canHoldForSpeed: Bool {
         presentedViewController == nil && !nextUpVisible && !cinemaSkipActive && !isLive
-            && !isOsdOnScreen && scrub.targetMs == nil && player.state == .playing && party == nil
+            && !isOsdOnScreen && scrub.targetMs == nil && player.state == .playing
+            && !isGroupCoordinated
+    }
+
+    /// Ends an active 2x speed hold and restores the prior rate, e.g. when
+    /// SyncPlay or Watch Party becomes active mid-hold.
+    private func cancelSpeedHoldIfNeeded() {
+        guard let speed = speedBeforeHold else { return }
+        speedBeforeHold = nil
+        send(["event": "setSpeed", "speed": speed])
+        UIView.animate(withDuration: 0.2) { self.speedHoldIndicator.alpha = 0 }
     }
 
     @objc private func handleSpeedHold(_ recognizer: UILongPressGestureRecognizer) {
