@@ -9,6 +9,7 @@ import 'package:server_silo/server_silo.dart';
 
 import '../../auth/repositories/server_repository.dart';
 import '../../auth/services/silo_token_storage.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/detail_section_layout.dart';
 import '../../preference/preference_constants.dart';
@@ -312,6 +313,62 @@ List<AggregatedItem> mergeRecommendations(
     for (final item in [...primary, ...secondary])
       if (seen.add(item.id)) item,
   ].take(limit).toList();
+}
+
+/// An author's page holds audiobooks where an artist's holds albums.
+bool areAudiobooks(List<AggregatedItem> albums) =>
+    albums.isNotEmpty && albums.every((a) => a.type == 'AudioBook');
+
+/// "Audiobooks" for an author, "Albums" for an artist.
+String artistAlbumsTitle(AppLocalizations l10n, List<AggregatedItem> albums) =>
+    areAudiobooks(albums) ? l10n.audiobooks : l10n.albums;
+
+/// "3 books" for an author, "3 albums" for an artist.
+String artistAlbumsCount(AppLocalizations l10n, List<AggregatedItem> albums) =>
+    areAudiobooks(albums)
+    ? l10n.bookSeriesItemCount(albums.length)
+    : l10n.spotlightAlbumsCount(albums.length);
+
+/// A book split into a file per chapter comes back as an item per file. Files
+/// in one folder under one album name fold into a card with that name, which
+/// opens the first file not played yet. Jellyfin gives a book in a folder of
+/// its own the author's folder as its parent, so the folder is read from the
+/// path, and a file with no path is left alone.
+List<AggregatedItem> _oneCardPerBook(List<AggregatedItem> items) {
+  final separator = RegExp(r'[\\/]');
+  (String, String)? bookOf(AggregatedItem item) {
+    final album = item.album;
+    final path = item.rawData['Path'];
+    if (item.type != 'AudioBook' || album == null || album.isEmpty) return null;
+    if (path is! String) return null;
+    final slash = path.lastIndexOf(separator);
+    return slash < 0 ? null : (path.substring(0, slash), album);
+  }
+
+  final books = <Object, List<AggregatedItem>>{};
+  for (final item in items) {
+    books.putIfAbsent(bookOf(item) ?? Object(), () => []).add(item);
+  }
+  final cards = <AggregatedItem>[];
+  for (final files in books.values) {
+    if (files.length < 2) {
+      cards.add(files.first);
+      continue;
+    }
+    files.sort(readingOrder);
+    final next = files.firstWhere(
+      (file) => !file.isPlayed,
+      orElse: () => files.first,
+    );
+    cards.add(
+      AggregatedItem(
+        id: next.id,
+        serverId: next.serverId,
+        rawData: {...next.rawData, 'Name': next.album},
+      ),
+    );
+  }
+  return cards;
 }
 
 class ItemDetailViewModel extends ChangeNotifier {
@@ -1873,10 +1930,10 @@ class ItemDetailViewModel extends ChangeNotifier {
         sortBy: 'ProductionYear,SortName',
         sortOrder: 'Descending',
         recursive: true,
-        fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
+        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,Path',
       );
       final items = (data['Items'] as List?) ?? [];
-      _albums = _mapItems(items);
+      _albums = _oneCardPerBook(_mapItems(items));
       notifyListeners();
     } catch (_) {}
   }

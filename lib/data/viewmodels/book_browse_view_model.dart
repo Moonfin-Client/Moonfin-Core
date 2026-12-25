@@ -355,7 +355,7 @@ class BookBrowseViewModel extends ChangeNotifier with BookLibraryHelpers {
   List<AggregatedItem> seriesBooks(AggregatedItem series) {
     final ids = {...?(series.rawData['MemberIds'] as List?)};
     return _titles.where((title) => ids.contains(title.id)).toList()
-      ..sort(_readingOrder);
+      ..sort(readingOrder);
   }
 
   /// The series called [name] and its books in reading order, for a series
@@ -369,7 +369,7 @@ class BookBrowseViewModel extends ChangeNotifier with BookLibraryHelpers {
     final books = [
       for (final title in await _loadTitles(overview: true))
         if (title.seriesName?.trim() == name) title,
-    ]..sort(_readingOrder);
+    ]..sort(readingOrder);
     if (books.isEmpty) return null;
     return (
       series: _seriesEntry('bookSeries:$name', name, books, null),
@@ -1043,8 +1043,8 @@ List<AggregatedItem> bookSeriesEntries({
   ]..sort((a, b) => a.name.compareTo(b.name));
 }
 
-/// Series books by number, then by name.
-int _readingOrder(AggregatedItem a, AggregatedItem b) {
+/// Books by number, then by name.
+int readingOrder(AggregatedItem a, AggregatedItem b) {
   final (x, y) = (a.indexNumber, b.indexNumber);
   if (x != null && y != null && x != y) return x.compareTo(y);
   if ((x == null) != (y == null)) return x == null ? 1 : -1;

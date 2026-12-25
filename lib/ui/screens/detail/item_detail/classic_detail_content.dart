@@ -2119,7 +2119,9 @@ class _DetailContentState extends State<_DetailContent> {
         _SectionSpec(
           focusNode: albumsFocusNode,
           build: (links) => HorizontalScrollSection(
-            title: l10n.discography,
+            title: areAudiobooks(viewModel.albums)
+                ? l10n.audiobooks
+                : l10n.discography,
             builder: (_, ctrl) => _AlbumsRow(
               albums: viewModel.albums,
               imageApi: viewModel.imageApi,

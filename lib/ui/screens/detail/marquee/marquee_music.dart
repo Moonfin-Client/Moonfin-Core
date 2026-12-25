@@ -1,4 +1,5 @@
 import '../../../../data/models/aggregated_item.dart';
+import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../util/episode_labels.dart';
 import '../../../../util/playback_time_label.dart';
@@ -37,7 +38,7 @@ String? marqueeMusicStub(
           ? l10n.trackNumber(resume + 1)
           : l10n.trackCount(tracks.length);
     case 'MusicArtist':
-      return albums.isEmpty ? null : l10n.spotlightAlbumsCount(albums.length);
+      return albums.isEmpty ? null : artistAlbumsCount(l10n, albums);
     case 'Playlist':
       return tracks.isEmpty ? null : l10n.marqueeItemCount(tracks.length);
     default:

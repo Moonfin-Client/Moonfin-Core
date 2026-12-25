@@ -1042,7 +1042,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       case 'MusicArtist':
         return [
           if (_vm.albums.isNotEmpty)
-            _ModernTab('albums', l10n.albums, (_, _) => _itemGrid(_vm.albums, aspectRatio: 1.0)),
+            _ModernTab(
+              'albums',
+              artistAlbumsTitle(l10n, _vm.albums),
+              (_, _) => _itemGrid(_vm.albums, aspectRatio: 1.0),
+            ),
           if (hasSimilar) similar,
         ];
       case 'Person':

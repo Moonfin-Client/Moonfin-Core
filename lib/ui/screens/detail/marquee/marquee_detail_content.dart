@@ -1108,8 +1108,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             ),
       kickerNote: switch (item.type) {
         'BoxSet' when films.isNotEmpty => l10n.marqueeFilmCount(films.length),
-        'MusicArtist' when _vm.albums.isNotEmpty => l10n.spotlightAlbumsCount(
-          _vm.albums.length,
+        'MusicArtist' when _vm.albums.isNotEmpty => artistAlbumsCount(
+          l10n,
+          _vm.albums,
         ),
         'Playlist' when _vm.tracks.isNotEmpty => l10n.marqueeItemCount(
           _vm.tracks.length,
@@ -2703,7 +2704,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   _Section? _artistAlbumsRow(AppLocalizations l10n, MarqueeMetrics m) {
     final albums = [..._vm.albums]
       ..sort((a, b) => (a.productionYear ?? 0).compareTo(b.productionYear ?? 0));
-    return _row('albums', l10n.albums, [
+    return _row('albums', artistAlbumsTitle(l10n, _vm.albums), [
       for (final a in albums)
         MarqueeCard.item(
           context,
