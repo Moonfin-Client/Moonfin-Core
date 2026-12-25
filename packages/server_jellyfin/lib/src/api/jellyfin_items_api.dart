@@ -546,6 +546,12 @@ class JellyfinItemsApi implements ItemsApi, ItemCollectionsApi {
 
   @override
   Future<void> addToPlaylist(String playlistId, List<String> itemIds) async {
+    if (itemIds.length > maxIdsPerRequest) {
+      for (final chunk in idChunks(itemIds)) {
+        await addToPlaylist(playlistId, chunk);
+      }
+      return;
+    }
     await _dio.post(
       '/Playlists/$playlistId/Items',
       queryParameters: {'Ids': itemIds.join(',')},
@@ -554,6 +560,12 @@ class JellyfinItemsApi implements ItemsApi, ItemCollectionsApi {
 
   @override
   Future<void> addToCollection(String collectionId, List<String> itemIds) async {
+    if (itemIds.length > maxIdsPerRequest) {
+      for (final chunk in idChunks(itemIds)) {
+        await addToCollection(collectionId, chunk);
+      }
+      return;
+    }
     final ids = itemIds.join(',');
     final path = '/Collections/$collectionId/Items';
 
