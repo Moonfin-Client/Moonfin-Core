@@ -49,6 +49,7 @@ import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
+import '../../widgets/bidi_text.dart';
 import '../../widgets/exit_confirmation_dialog.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
@@ -6029,7 +6030,7 @@ class HomeRowListState extends State<HomeRowList>
                         constraints: BoxConstraints(
                           maxWidth: 1200 * metadataScale,
                         ),
-                        child: Text(
+                        child: BidiText(
                           focused?.$1 == row.id
                               ? cleanOverview(
                                   focused!.$2.overview,
