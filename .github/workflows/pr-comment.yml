@@ -259,7 +259,10 @@ jobs:
               // they're uploaded before it runs, whether they start or not.
               { platform: 'Linux AppImage launch', job: 'linux_appimage_launch' },
               { platform: 'Web',           job: 'web',           artifact: 'web',                  files: 'build/web (static site, serve over HTTP)' },
-            ];
+            ].filter(row =>
+              // A Build run from before the AppImage had jobs of its own says
+              // nothing about them, and isn't a failed build because of it.
+              !outcomes || !row.job.startsWith('linux_appimage') || row.job in outcomes);
 
             // Each Linux job builds both architectures in one matrix, so a failure on
             // either leg fails the job as a whole. An artifact only uploads when
