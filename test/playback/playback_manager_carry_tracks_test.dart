@@ -250,7 +250,11 @@ void main() {
   });
 
   group("a download with the server's Japanese audio and an English track", () {
-    Future<PlaybackManager> play({required String quality}) async {
+    Future<PlaybackManager> play({
+      required String quality,
+      int serverAudio = 3,
+      List<Map<String, dynamic>>? fileStreams,
+    }) async {
       final dir = await Directory.systemTemp.createTemp('moonfin_download');
       addTearDown(() => dir.delete(recursive: true));
       final file = File('${dir.path}/e1.mkv');
@@ -262,7 +266,11 @@ void main() {
           {'Type': 'Audio', 'Index': 3, 'Language': 'jpn'},
         ]),
         'MediaSources': [
-          {'Id': 'source-1', 'DefaultAudioStreamIndex': 3},
+          {
+            'Id': 'source-1',
+            'DefaultAudioStreamIndex': serverAudio,
+            'MediaStreams': ?fileStreams,
+          },
         ],
       };
       final download = DownloadedItem(
@@ -299,6 +307,19 @@ void main() {
     test('starts in Japanese at original quality', () async {
       final manager = await play(quality: 'original');
       expect(manager.audioStreamIndex, 3);
+    });
+
+    test("goes by the file's own tracks, not another version's", () async {
+      final manager = await play(
+        quality: 'original',
+        serverAudio: 5,
+        fileStreams: const [
+          {'Type': 'Video', 'Index': 0},
+          {'Type': 'Audio', 'Index': 4, 'Language': 'eng'},
+          {'Type': 'Audio', 'Index': 5, 'Language': 'jpn'},
+        ],
+      );
+      expect(manager.audioStreamIndex, 5);
     });
 
     test('names no track once transcoded, which leaves only one', () async {

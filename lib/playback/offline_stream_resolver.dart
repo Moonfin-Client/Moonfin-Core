@@ -63,7 +63,14 @@ class OfflineStreamResolver {
     }
 
     final metadata = jsonDecode(item.metadataJson) as Map<String, dynamic>;
-    final rawStreams = (metadata['MediaStreams'] as List?) ?? [];
+    final mediaSources = (metadata['MediaSources'] as List?) ?? const [];
+    final source = mediaSources.firstOrNull;
+    // The first source is the downloaded file. On Emby the item's own streams
+    // can describe another version.
+    final sourceStreams = source is Map ? source['MediaStreams'] : null;
+    final rawStreams = sourceStreams is List && sourceStreams.isNotEmpty
+        ? sourceStreams
+        : (metadata['MediaStreams'] as List?) ?? [];
     final mediaStreams = rawStreams.cast<Map<String, dynamic>>();
 
     final parentDir = file.parent;
@@ -99,8 +106,6 @@ class OfflineStreamResolver {
       ));
     }
 
-    final mediaSources = (metadata['MediaSources'] as List?) ?? const [];
-    final source = mediaSources.firstOrNull;
     final mediaSourceId = source is Map
         ? (source['Id']?.toString() ?? itemId)
         : itemId;
