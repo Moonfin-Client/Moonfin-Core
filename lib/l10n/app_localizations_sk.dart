@@ -3002,6 +3002,15 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get playerLoadingStream => 'Loading Stream...';
+
+  @override
+  String get playerStoppingPrevious => 'Stopping previous playback...';
+
+  @override
+  String get playerRestoringPosition => 'Restoring position...';
+
+  @override
   String get failedToLoadRecordings => 'Nepodarilo sa načítať nahrávky';
 
   @override
@@ -3486,7 +3495,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get seriesThumbnailsDescription =>
-      'Iba epizódy: použite kresbu série, ktorá sa zhoduje s každým typom obrázka v riadku';
+      'Iba epizódy: použite kresbu série, ktorá sa zhoduje s každým typom obrázka v riadku.';
 
   @override
   String get homeRowInfoOverlay => 'Prekrytie informácií o domovskom riadku';
@@ -7930,7 +7939,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name ID';
+    return '$name Id';
   }
 
   @override
@@ -9886,7 +9895,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String adminHours(String hours) {
-    return '$hours hod.';
+    return '$hours hod';
   }
 
   @override
@@ -10120,11 +10129,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get adminVaapiDevice => 'VA-API zariadenie';
 
   @override
-  String get adminEnableHardwareEncoding => 'Povoliť hardvérové ​​kódovanie';
+  String get adminEnableHardwareEncoding => 'Povoliť hardvérové kódovanie';
 
   @override
   String get adminEnableHardwareDecoding =>
-      'Povoliť hardvérové ​​dekódovanie pre:';
+      'Povoliť hardvérové dekódovanie pre:';
 
   @override
   String get adminEncodingThreads => 'Kódovanie vlákien';
@@ -11264,7 +11273,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get adminPlaybackHwAccelLabel => 'Hardvérová akcelerácia';
 
   @override
-  String get adminPlaybackEnableHwEncoding => 'Povoliť hardvérové ​​kódovanie';
+  String get adminPlaybackEnableHwEncoding => 'Povoliť hardvérové kódovanie';
 
   @override
   String get adminPlaybackQsvDevice => 'Zariadenie QSV';
@@ -11413,7 +11422,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get adminTrickplayHwAccel => 'Povoliť hardvérovú akceleráciu';
 
   @override
-  String get adminTrickplayHwEncoding => 'Povoliť hardvérové ​​kódovanie';
+  String get adminTrickplayHwEncoding => 'Povoliť hardvérové kódovanie';
 
   @override
   String get adminTrickplayKeyFrameOnly =>
@@ -11972,7 +11981,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Pri tomto streame Dolby Vision sa nepodarilo spustiť priame prehrávanie. Skúsiť znova pomocou prekódovania servera?';
 
   @override
-  String get retryWithTranscode => 'Skúste to znova s ​​prekódovaním';
+  String get retryWithTranscode => 'Skúste to znova s prekódovaním';
 
   @override
   String get dolbyVisionNotSupportedTitle => 'Dolby Vision nie je podporované';
@@ -14890,7 +14899,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String achievementsScore(int score) {
-    return '$score b.';
+    return '$score bodov';
   }
 
   @override
@@ -14901,17 +14910,17 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return 'Do hodnosti $tier zostáva $points b.';
+    return 'Do hodnosti $tier zostáva $points bodov';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return 'Séria: $days d.';
+    return 'Séria: $days dní';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Najlepšia: $days d.';
+    return 'Najlepšia: $days dní';
   }
 
   @override
@@ -14936,7 +14945,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String achievementsPoints(int points) {
-    return '$points b.';
+    return '$points bodov';
   }
 
   @override
@@ -16139,7 +16148,7 @@ class AppLocalizationsSk extends AppLocalizations {
     String libraryName,
     String failedPath,
   ) {
-    return 'Vaša knižnica „$libraryName“ je nastavená na ukladanie grafiky priamo do priečinkov s médiami (možnosť „Ukladať grafiku do priečinkov s médiami“ je zapnutá). Jellyfin však otestoval prístup na zápis a nemá oprávnenie zapisovať súbory do tohto priečinka:\\n\\n$failedPath';
+    return 'Vaša knižnica „$libraryName“ je nastavená na ukladanie grafiky priamo do priečinkov s médiami (možnosť „Ukladať grafiku do priečinkov s médiami“ je zapnutá). Jellyfin však otestoval prístup na zápis a nemá oprávnenie zapisovať súbory do tohto priečinka:\n\n$failedPath';
   }
 
   @override
@@ -20610,4 +20619,130 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get favoriteSongsRow => 'Obľúbené skladby';
+
+  @override
+  String get imdbListsTitle => 'IMDb Lists';
+
+  @override
+  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+
+  @override
+  String get tmdbListsTitle => 'TMDB Lists';
+
+  @override
+  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+
+  @override
+  String get tmdbListsNeedsKey =>
+      'TMDB API key must be configured in Moonbase settings to use this feature.';
+
+  @override
+  String get seerrRowsTitle => 'Seerr Rows';
+
+  @override
+  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+
+  @override
+  String get customRowsTitle => 'Custom Rows';
+
+  @override
+  String get customRowsSubtitle =>
+      'ADVANCED: Configure customized home rows from a variety of sources.';
+
+  @override
+  String get mediaTypeBadgesTitle => 'Media type badges';
+
+  @override
+  String get mediaTypeBadgesSubtitle =>
+      'Show MOVIE / SERIES labels on external home-row cards';
+
+  @override
+  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+
+  @override
+  String get refreshCustomRowsSubtitle =>
+      'Force a full update of the custom row caches.';
+
+  @override
+  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+
+  @override
+  String get refreshCustomRowsProgressBody =>
+      'Refreshing your custom rows and updating their caches...';
+
+  @override
+  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+
+  @override
+  String refreshCustomRowsFailed(String detail) {
+    return 'Failed to refresh custom rows: $detail';
+  }
+
+  @override
+  String get rewatchRowTitle => 'Rewatch';
+
+  @override
+  String get displayRewatchRow => 'Display Rewatch Row';
+
+  @override
+  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+
+  @override
+  String get rewatchSortDescription =>
+      'Choose sorting method for completed items';
+
+  @override
+  String get rewatchSortRecentlyWatched => 'Recently Watched';
+
+  @override
+  String get rewatchSortRandom => 'Random';
+
+  @override
+  String get rewatchIncludeMovies => 'Include Movies';
+
+  @override
+  String get rewatchIncludeMoviesSubtitle =>
+      'Show watched movies in the rewatch row';
+
+  @override
+  String get rewatchIncludeShows => 'Include Shows';
+
+  @override
+  String get rewatchIncludeShowsSubtitle =>
+      'Show watched TV shows in the rewatch row';
+
+  @override
+  String get rewatchIncludeCollections => 'Include Collections';
+
+  @override
+  String get rewatchIncludeCollectionsSubtitle =>
+      'Show watched collections in the rewatch row';
+
+  @override
+  String get homeRowKindCollections => 'Collections row';
+
+  @override
+  String homeRowKindCollectionsFrom(String server) {
+    return 'Collections row from $server';
+  }
+
+  @override
+  String get homeRowKindGenres => 'Genres row';
+
+  @override
+  String get homeRowKindPlaylists => 'Playlists row';
+
+  @override
+  String get homeRowKindAudio => 'Audio row';
+
+  @override
+  String get stillWatchingPromptDescription =>
+      'Prompt to Continue Watching after X consecutive episodes.';
+
+  @override
+  String get audioRedetectTitle => 'Re-detect & apply recommended';
+
+  @override
+  String get audioRedetectSubtitle =>
+      'Re-run audio detection and reset to the recommended settings.';
 }

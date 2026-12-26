@@ -134,7 +134,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -142,7 +143,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -5172,6 +5175,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Matching display to {fps} fps…'**
   String playerMatchingDisplayRate(String fps);
+
+  /// Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Loading Stream...'**
+  String get playerLoadingStream;
+
+  /// Under the loading animation while the last video is still stopping
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping previous playback...'**
+  String get playerStoppingPrevious;
+
+  /// Under the loading animation while a video seeks to where it was left off
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring position...'**
+  String get playerRestoringPosition;
 
   /// Error when recordings fail to load
   ///
@@ -34912,6 +34933,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorite Songs'**
   String get favoriteSongsRow;
+
+  /// Settings: page and tile for sorting the IMDb chart rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'IMDb Lists'**
+  String get imdbListsTitle;
+
+  /// Settings: subtitle of the IMDb Lists tile
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the IMDb chart rows.'**
+  String get imdbListsSubtitle;
+
+  /// Settings: page and tile for sorting the TMDB chart rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'TMDB Lists'**
+  String get tmdbListsTitle;
+
+  /// Settings: subtitle of the TMDB Lists tile
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the TMDB chart rows.'**
+  String get tmdbListsSubtitle;
+
+  /// Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin
+  ///
+  /// In en, this message translates to:
+  /// **'TMDB API key must be configured in Moonbase settings to use this feature.'**
+  String get tmdbListsNeedsKey;
+
+  /// Settings: page and tile for the Seerr rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Seerr Rows'**
+  String get seerrRowsTitle;
+
+  /// Settings: subtitle of the Seerr Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Seerr Discovery Rows.'**
+  String get seerrRowsSubtitle;
+
+  /// Settings: page and tile for home rows built from external lists
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Rows'**
+  String get customRowsTitle;
+
+  /// Settings: subtitle of the Custom Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'ADVANCED: Configure customized home rows from a variety of sources.'**
+  String get customRowsSubtitle;
+
+  /// Settings: when external home row cards show a MOVIE or SERIES label
+  ///
+  /// In en, this message translates to:
+  /// **'Media type badges'**
+  String get mediaTypeBadgesTitle;
+
+  /// Settings: description of the Media type badges setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show MOVIE / SERIES labels on external home-row cards'**
+  String get mediaTypeBadgesSubtitle;
+
+  /// Settings: tile that reloads the custom home rows
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Custom Rows'**
+  String get refreshCustomRowsTitle;
+
+  /// Settings: subtitle of the Refresh Custom Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'Force a full update of the custom row caches.'**
+  String get refreshCustomRowsSubtitle;
+
+  /// Title of the dialog shown while custom rows reload
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing Custom Rows'**
+  String get refreshCustomRowsProgressTitle;
+
+  /// Text of the dialog shown while custom rows reload
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing your custom rows and updating their caches...'**
+  String get refreshCustomRowsProgressBody;
+
+  /// Snackbar after the custom rows reloaded
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshed your custom rows.'**
+  String get refreshCustomRowsDone;
+
+  /// Snackbar when reloading the custom rows failed; detail is the error
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh custom rows: {detail}'**
+  String refreshCustomRowsFailed(String detail);
+
+  /// Title of the home screen row with finished titles to watch again
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch'**
+  String get rewatchRowTitle;
+
+  /// Settings: switch for the Rewatch home row
+  ///
+  /// In en, this message translates to:
+  /// **'Display Rewatch Row'**
+  String get displayRewatchRow;
+
+  /// Settings: subtitle of the Display Rewatch Row switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show Rewatch row in Home Sections'**
+  String get displayRewatchRowSubtitle;
+
+  /// Settings: description of how the Rewatch row is sorted
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sorting method for completed items'**
+  String get rewatchSortDescription;
+
+  /// Settings: Rewatch row sort option, last watched first
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Watched'**
+  String get rewatchSortRecentlyWatched;
+
+  /// Settings: Rewatch row sort option, random order
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get rewatchSortRandom;
+
+  /// Settings: switch for movies in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Movies'**
+  String get rewatchIncludeMovies;
+
+  /// Settings: subtitle of the Include Movies switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched movies in the rewatch row'**
+  String get rewatchIncludeMoviesSubtitle;
+
+  /// Settings: switch for TV shows in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Shows'**
+  String get rewatchIncludeShows;
+
+  /// Settings: subtitle of the Include Shows switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched TV shows in the rewatch row'**
+  String get rewatchIncludeShowsSubtitle;
+
+  /// Settings: switch for collections in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Collections'**
+  String get rewatchIncludeCollections;
+
+  /// Settings: subtitle of the Include Collections switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched collections in the rewatch row'**
+  String get rewatchIncludeCollectionsSubtitle;
+
+  /// Rows settings: under a home row that shows a collection
+  ///
+  /// In en, this message translates to:
+  /// **'Collections row'**
+  String get homeRowKindCollections;
+
+  /// Rows settings: under a home row that shows a collection of another server
+  ///
+  /// In en, this message translates to:
+  /// **'Collections row from {server}'**
+  String homeRowKindCollectionsFrom(String server);
+
+  /// Rows settings: under a home row that shows a genre
+  ///
+  /// In en, this message translates to:
+  /// **'Genres row'**
+  String get homeRowKindGenres;
+
+  /// Rows settings: under a home row that shows a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists row'**
+  String get homeRowKindPlaylists;
+
+  /// Rows settings: under a home row that shows music or audiobooks
+  ///
+  /// In en, this message translates to:
+  /// **'Audio row'**
+  String get homeRowKindAudio;
+
+  /// Settings: description of the Still Watching Prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt to Continue Watching after X consecutive episodes.'**
+  String get stillWatchingPromptDescription;
+
+  /// Audio settings: tile that detects the audio setup again and resets the audio settings
+  ///
+  /// In en, this message translates to:
+  /// **'Re-detect & apply recommended'**
+  String get audioRedetectTitle;
+
+  /// Audio settings: subtitle of the re-detect tile
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run audio detection and reset to the recommended settings.'**
+  String get audioRedetectSubtitle;
 }
 
 class _AppLocalizationsDelegate
