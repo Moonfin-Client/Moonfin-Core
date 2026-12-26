@@ -1034,7 +1034,7 @@ jobs:
             artifact_prefix: Moonfin_LinuxARM64
     runs-on: ${{ matrix.runner }}
     container: rockylinux/rockylinux:9
-    # The job builds FFmpeg, libplacebo and mpv from upstream sources, so it
+    # The job builds FFmpeg, libass, libplacebo and mpv from upstream sources, so it
     # gets no token that can write; publishing is the release job's.
     permissions:
       contents: read
@@ -1060,7 +1060,7 @@ jobs:
           path: ${{ env.MEDIA_PREFIX }}
           key: media-el9-${{ matrix.arch }}-${{ hashFiles('scripts/ci/build-media-el9.sh') }}
 
-      - name: Build FFmpeg, libplacebo and libmpv
+      - name: Build FFmpeg, libass, libplacebo and libmpv
         if: steps.media-cache.outputs.cache-hit != 'true'
         run: scripts/ci/build-media-el9.sh build "$MEDIA_PREFIX"
 

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Builds FFmpeg, libplacebo and libmpv on Enterprise Linux 9 for the AppImage
+# Builds FFmpeg, libass, libplacebo and libmpv on Enterprise Linux 9 for the AppImage
 # and bundled tarball, which are built on EL9 so they run on any system at
-# least as new (glibc 2.34). EL9 has no FFmpeg, and its libplacebo (EPEL, 6.338)
-# is older than mpv 0.42 accepts, so all three come from source.
+# least as new (glibc 2.34). EL9 has no FFmpeg, its libplacebo (EPEL, 6.338) is
+# older than mpv 0.42 accepts, and its libass can't wrap text without spaces, so
+# they come from source.
 #
 #   build-media-el9.sh deps          installs the build dependencies (as root)
 #   build-media-el9.sh build PREFIX  builds into PREFIX
 #
 # deps also has to run when PREFIX comes from a cache: the libraries the build
-# links from EL9 and EPEL (dav1d, libass, ...) are bundled from the system.
+# links from EL9 and EPEL (dav1d, fribidi, ...) are bundled from the system.
 #
 # FFmpeg is configured for playback only. TLS goes through OpenSSL 3, the
 # system's wherever there is one, so certificates are checked against the
@@ -19,6 +20,8 @@
 set -euo pipefail
 
 FFMPEG_VERSION=n8.1.4
+LIBUNIBREAK_VERSION=6.1
+LIBASS_VERSION=0.17.5
 LIBPLACEBO_VERSION=v7.387.0
 MPV_VERSION=v0.42.0
 MESON_VERSION=1.13.1
@@ -35,11 +38,27 @@ install_deps() {
     mesa-libEGL-devel mesa-libGL-devel libglvnd-devel \
     libX11-devel libXext-devel libXfixes-devel libXpresent-devel libXrandr-devel \
     libXScrnSaver-devel libXv-devel libxkbcommon-devel \
-    libass-devel lcms2-devel libdovi-devel xxhash-devel libjpeg-turbo-devel \
+    freetype-devel fribidi-devel harfbuzz-devel fontconfig-devel lcms2-devel libdovi-devel xxhash-devel libjpeg-turbo-devel \
     zimg-devel rubberband-devel uchardet-devel \
     libarchive-devel luajit-devel libdisplay-info-devel \
     alsa-lib-devel pulseaudio-libs-devel pipewire-devel
   python3.12 -m pip install --quiet "meson==$MESON_VERSION"
+}
+
+# release_library PREFIX [configure option...] -- URL: builds a release tarball,
+# which comes with its configure script.
+release_library() {
+  local prefix="$1" options=() source
+  shift
+  while [ "$1" != -- ]; do options+=("$1"); shift; done
+  source="$(mktemp -d "$src/library.XXXXXX")"
+  curl -fsSL --retry 3 "$2" | tar -xz -C "$source" --strip-components=1
+  (
+    cd "$source"
+    ./configure --quiet --prefix="$prefix" --libdir="$prefix/lib" "${options[@]}"
+    make -j"$(nproc)" >/dev/null
+    make install >/dev/null
+  )
 }
 
 build() {
@@ -69,6 +88,16 @@ build() {
     make -j"$jobs" >/dev/null
     make install >/dev/null
   )
+
+  # mpv asks libass to wrap long subtitle lines that have no spaces, as in
+  # Chinese and Japanese. libass needs libunibreak for that, which EL9 and EPEL
+  # don't have, and without it such a line runs off the screen. It's linked
+  # into libass, so the bundle has one library fewer.
+  release_library "$prefix" --disable-shared --enable-static --with-pic -- \
+    "https://github.com/adah1972/libunibreak/releases/download/libunibreak_${LIBUNIBREAK_VERSION//./_}/libunibreak-$LIBUNIBREAK_VERSION.tar.gz"
+  # Not with Meson: that build exports libass's private symbols as well.
+  release_library "$prefix" --enable-shared --disable-static --enable-asm --enable-libunibreak -- \
+    "https://github.com/libass/libass/releases/download/$LIBASS_VERSION/libass-$LIBASS_VERSION.tar.gz"
 
   # Static and linked into libmpv with its symbols hidden, so the bundle has
   # one library fewer and libplacebo's unversioned pl_* names never meet
