@@ -19,7 +19,9 @@ const _transcodedDownloadStreams = <Map<String, dynamic>>[
 ];
 
 class _CapturingBackend extends Fake
-    implements PlayerBackend, SecondarySubtitleBackend {
+    implements PlayerBackend, SecondarySubtitleBackend, PgsCropBackend {
+  @override
+  bool supportsPgsCrop = true;
   Map<String, dynamic>? payload;
   String? selectedSecondaryLanguage;
 
@@ -125,10 +127,16 @@ class _StubResolver extends MediaStreamResolver {
   _StubResolver({
     required this.mediaStreams,
     required this.externalSubtitles,
+    this.pgsUrls = const {},
+    required this.local,
+    required this.offset,
     this.playMethod = StreamPlayMethod.directPlay,
   });
 
   final StreamPlayMethod playMethod;
+  final Map<int, String> pgsUrls;
+  final bool local;
+  final Duration offset;
 
   final List<Map<String, dynamic>> mediaStreams;
   final List<ExternalSubtitle> externalSubtitles;
@@ -153,25 +161,34 @@ class _StubResolver extends MediaStreamResolver {
     playMethod: playMethod,
     mediaStreams: mediaStreams,
     externalSubtitles: externalSubtitles,
-    isLocalMedia: true,
+    isLocalMedia: local,
+    timelineOffset: offset,
+    embeddedPgsUrls: pgsUrls,
   );
 }
 
 Future<Map<String, dynamic>> _payloadFor({
   required List<Map<String, dynamic>> mediaStreams,
   required List<ExternalSubtitle> externalSubtitles,
+  Map<int, String> pgsUrls = const {},
+  bool supportsPgs = true,
+  bool local = true,
+  Duration offset = Duration.zero,
   int? subtitleStreamIndex,
   int? secondarySubtitleStreamIndex,
   Future<void> Function(PlaybackManager, _CapturingBackend)? onStarted,
   StreamPlayMethod playMethod = StreamPlayMethod.directPlay,
 }) async {
-  final backend = _CapturingBackend();
+  final backend = _CapturingBackend()..supportsPgsCrop = supportsPgs;
   final manager = PlaybackManager()
     ..secondarySubtitleTrackSelector = ((_, _) => secondarySubtitleStreamIndex)
     ..setBackend(backend)
     ..setResolver(
       _StubResolver(
         mediaStreams: mediaStreams,
+        pgsUrls: pgsUrls,
+        local: local,
+        offset: offset,
         externalSubtitles: externalSubtitles,
         playMethod: playMethod,
       ),
@@ -189,6 +206,75 @@ List<Map<String, dynamic>> _declared(Map<String, dynamic> payload) =>
         .cast<Map<String, dynamic>>();
 
 void main() {
+  test('only opted-in direct play receives PGS by embedded ordinal', () async {
+    const url = 'https://server/sub.sup';
+    for (final method in StreamPlayMethod.values) {
+      for (final enabled in [true, false]) {
+        final payload = await _payloadFor(
+          mediaStreams: const [
+            {'Type': 'Video', 'Index': 0},
+            {'Type': 'Subtitle', 'Index': 2, 'Codec': 'srt', 'IsExternal': true},
+            {'Type': 'Subtitle', 'Index': 5, 'Codec': 'subrip'},
+            {'Type': 'Subtitle', 'Index': 42, 'Codec': 'pgssub'},
+          ],
+          externalSubtitles: const [],
+          subtitleStreamIndex: 42,
+          local: false,
+          pgsUrls: const {42: url},
+          supportsPgs: enabled,
+          playMethod: method,
+        );
+        final expected = enabled && method == StreamPlayMethod.directPlay;
+        expect(payload['embeddedPgsUrls'], expected ? {2: url} : null);
+        expect(_declared(payload), isEmpty);
+      }
+    }
+  });
+
+  for (final method in StreamPlayMethod.values) {
+    test('only separately delivered PGS on the original timeline for $method', () async {
+      const url = 'https://server/sub.sup';
+      Future<String?> selected({
+        String delivery = 'External',
+        bool local = false,
+        bool enabled = true,
+        Duration offset = Duration.zero,
+        String codec = 'pgssub',
+      }) async {
+        final payload = await _payloadFor(
+          mediaStreams: [
+            {'Type': 'Video', 'Index': 0},
+            {
+              'Type': 'Subtitle',
+              'Index': 42,
+              'Codec': codec,
+              'IsExternal': true,
+              'DeliveryMethod': delivery,
+            },
+          ],
+          externalSubtitles: [
+            ExternalSubtitle(deliveryUrl: url, codec: codec, streamIndex: 42),
+          ],
+          subtitleStreamIndex: 42,
+          local: local,
+          offset: offset,
+          supportsPgs: enabled,
+          playMethod: method,
+        );
+        expect(payload['embeddedPgsUrls'], isNull);
+        return payload['externalPgsUrl'] as String?;
+      }
+      expect(await selected(), url);
+      expect(await selected(enabled: false), isNull);
+      expect(await selected(local: true), isNull);
+      expect(await selected(offset: const Duration(seconds: 2)), isNull);
+      expect(await selected(codec: 'subrip'), isNull);
+      if (method == StreamPlayMethod.transcode) {
+        expect(await selected(delivery: 'Encode'), isNull);
+      }
+    });
+  }
+
   for (final remux in [false, true]) {
     test('secondary startup uses ${remux ? "server file" : "embedded ordinal"} and retains language', () async {
       const url = 'https://server/sub.srt';

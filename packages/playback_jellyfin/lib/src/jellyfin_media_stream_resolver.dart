@@ -246,6 +246,15 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
       normalizationGainDb: normalizationGainDb,
       externalSubtitles: authedSubs,
       embeddedTextSubtitles: embeddedTextSubs,
+      embeddedPgsUrls: playMethod == StreamPlayMethod.directPlay
+          ? MediaStreamResolver.embeddedPgsUrls(
+              source.mediaStreams,
+              _client.baseUrl,
+              itemId: itemId,
+              mediaSourceId: source.id,
+              authenticate: _appendAuth,
+            )
+          : const {},
       mediaStreams: source.mediaStreams,
       selectedAudioStreamIndex: source.defaultAudioStreamIndex,
       selectedSubtitleStreamIndex: source.defaultSubtitleStreamIndex,
