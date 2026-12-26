@@ -185,6 +185,7 @@ void main() {
       expect(result.serverOfferedDirectPlay, isFalse);
       expect(result.sourceBitrate, 7355000);
       expect(result.videoRangeType, 'SDR');
+      expect(result.videoCodec, 'hevc');
       expect(result.transcodingReasons, ['AudioCodecNotSupported']);
       // The file's streams in Moonfin's numbering. Silo's audio track 0 is
       // Moonfin's stream 1.

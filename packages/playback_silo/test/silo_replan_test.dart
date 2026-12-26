@@ -278,4 +278,72 @@ void main() {
       throwsA(isA<PlaybackRefusedException>()),
     );
   });
+
+  test(
+    'a replan rebuilds client capabilities from an updated deviceProfile',
+    () async {
+      final s = await _started(_reanchored());
+      final vetoedProfile =
+          jsonDecode(jsonEncode(_profile)) as Map<String, dynamic>;
+      for (final p in (vetoedProfile['DirectPlayProfiles'] as List)) {
+        final map = p as Map<String, dynamic>;
+        if (map['AudioCodec'] is String) {
+          map['AudioCodec'] = (map['AudioCodec'] as String)
+              .split(',')
+              .where((c) => c.trim().toLowerCase() != 'eac3')
+              .join(',');
+        }
+      }
+      await s.resolver.replan(
+        _item,
+        s.stream,
+        ReplanRequest(
+          reason: ReplanReason.failure,
+          position: const Duration(minutes: 1),
+          deviceProfile: vetoedProfile,
+          enableDirectPlay: false,
+          enableDirectStream: false,
+        ),
+      );
+      final body = s.server.bodies(_replanPath).single;
+      expect(siloSchemaErrors('PlaybackReplanBody', body), isEmpty);
+      final caps = body['client_capabilities'] as Map;
+      expect(caps['codecs_audio'], isNot(contains('eac3')));
+    },
+  );
+
+  test(
+    'a replan with a vetoed video codec offers it nowhere, so Silo re-encodes',
+    () async {
+      final s = await _started(_reanchored());
+      final profile = jsonDecode(jsonEncode(_profile)) as Map<String, dynamic>;
+      stripVetoedVideoCodecs(profile, {'hevc', 'h265'});
+      await s.resolver.replan(
+        _item,
+        s.stream,
+        ReplanRequest(
+          reason: ReplanReason.failure,
+          position: Duration.zero,
+          deviceProfile: profile,
+          enableDirectPlay: false,
+          enableDirectStream: false,
+        ),
+      );
+      final body = s.server.bodies(_replanPath).single;
+      expect(siloSchemaErrors('PlaybackReplanBody', body), isEmpty);
+      final start = s.server.bodies(startPath).single;
+      expect(
+        (start['client_capabilities'] as Map)['codecs_video'],
+        contains('hevc'),
+      );
+      final caps = body['client_capabilities'] as Map;
+      expect(caps['codecs_video'], isNot(contains('hevc')));
+      expect(caps['codecs_video'], contains('h264'));
+      final hls =
+          ((body['client_playback_context'] as Map)['deliveries'] as Map)['hls']
+              as Map;
+      expect(hls['video_codecs'], isNot(contains('hevc')));
+      expect(hls['video_codecs'], contains('h264'));
+    },
+  );
 }

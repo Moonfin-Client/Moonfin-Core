@@ -126,6 +126,7 @@ class SiloMediaStreamResolver
     }
 
     var installation = server.installationId;
+    var channelCeilingsByCodec = server.has('codec_channel_ceilings_v1');
     var request = body(server);
     Map<String, dynamic> decision;
     try {
@@ -136,6 +137,7 @@ class SiloMediaStreamResolver
       // read them again and start a new attempt under the new installation.
       final replaced = await _playable(api, refresh: true);
       installation = replaced.installationId;
+      channelCeilingsByCodec = replaced.has('codec_channel_ceilings_v1');
       request = body(replaced);
       decision = await _startOrRefuse(api, request);
     }
@@ -175,6 +177,7 @@ class SiloMediaStreamResolver
         plan: plan,
         startBody: request,
         mediaSource: source,
+        channelCeilingsByCodec: channelCeilingsByCodec,
       )..resolution = resolution,
     );
     _notePlaying(client, itemId, resolution, source);
@@ -227,7 +230,10 @@ class SiloMediaStreamResolver
   ///
   /// The request echoes the session's identity and the current plan
   /// (`failed_plan_id`, `plan_attempt_key`, `selected_tracks` exactly as the
-  /// plan has them) and resends the start's capabilities and context. A
+  /// plan has them). Capabilities and context are rebuilt from
+  /// [ReplanRequest.deviceProfile] when one is passed, so a codec the player
+  /// vetoed since the start (one it failed to decode) is no longer offered;
+  /// otherwise the start's are resent. A
   /// version the viewer picked stays picked: Silo keeps the start's
   /// `allow_alternate_versions: false` for every replan.
   /// Interrupted requests are resent with the same id. A terminal answer is
@@ -272,14 +278,40 @@ class SiloMediaStreamResolver
     // quality holds through later replans (a track change, a seek) until the
     // viewer goes back to automatic.
     final offersTransforms = request.enableDirectPlay && !session.manualQuality;
-    final body = <String, dynamic>{
-      'protocol_version': 3,
-      'client_features': offersTransforms
-          ? start['client_features']
+    final environment = _environment();
+    final List<dynamic> clientFeatures;
+    final dynamic clientCapabilities;
+    final dynamic clientPlaybackContext;
+    if (request.deviceProfile != null) {
+      final translated = siloCapabilitiesFromDeviceProfile(
+        request.deviceProfile!,
+        traits: offersTransforms
+            ? environment.traits
+            : environment.traits.withoutOwnDolbyVisionHandling(),
+        channelCeilingsByCodec: session.channelCeilingsByCodec,
+      );
+      clientFeatures = translated.clientFeatures;
+      clientCapabilities = translated.clientCapabilities;
+      clientPlaybackContext = siloPlaybackContext(
+        environment: environment,
+        appVersion: client.deviceInfo.appVersion,
+        capabilities: translated,
+      );
+    } else {
+      clientFeatures = offersTransforms
+          ? start['client_features'] as List
           : [
               for (final feature in start['client_features'] as List)
                 if (feature != siloFeatureClientVideoTransforms) feature,
-            ],
+            ];
+      clientCapabilities = start['client_capabilities'];
+      clientPlaybackContext = offersTransforms
+          ? start['client_playback_context']
+          : _withoutClientDolbyVision(start['client_playback_context']);
+    }
+    final body = <String, dynamic>{
+      'protocol_version': 3,
+      'client_features': clientFeatures,
       'operation': _operation(request.reason),
       'playback_attempt_id': session.attemptId,
       'replan_request_id': siloNewUuid(),
@@ -294,10 +326,8 @@ class SiloMediaStreamResolver
       ),
       'metered': start['metered'] ?? false,
       'selected_tracks': _replanTracks(session, request, newSubtitle),
-      'client_capabilities': start['client_capabilities'],
-      'client_playback_context': offersTransforms
-          ? start['client_playback_context']
-          : _withoutClientDolbyVision(start['client_playback_context']),
+      'client_capabilities': clientCapabilities,
+      'client_playback_context': clientPlaybackContext,
       'installation_id': session.installationId,
       if (failure) 'failure': const {'classification': 'playback_error'},
       'bandwidth_cap_kbps': ?session.bandwidthCapKbps,
