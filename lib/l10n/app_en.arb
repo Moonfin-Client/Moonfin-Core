@@ -20924,6 +20924,82 @@
     "@subtitleSyncStillRunning": {
         "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
     },
+    "leavingSoon": "Leaving Soon",
+    "@leavingSoon": {
+        "description": "Home row name: titles whose countdown to leaving the library has started"
+    },
+    "leavingSoonBadge": "{count, plural, =0{Today} =1{1 day} other{{count} days}}",
+    "@leavingSoonBadge": {
+        "description": "Card badge: days left before a title is removed",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "leavingSoonIn": "{count, plural, =0{Leaving today} =1{Leaving in 1 day} other{Leaving in {count} days}}",
+    "@leavingSoonIn": {
+        "description": "Details screen label: days left before a title is removed",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "leavingSoonKept": "This title will be kept for now",
+    "@leavingSoonKept": {
+        "description": "Message after keeping a title that was about to be removed"
+    },
+    "leavingSoonActionFailed": "That didn't go through. Try again.",
+    "@leavingSoonActionFailed": {
+        "description": "Message when keeping a leaving title fails and the server gave no reason"
+    },
+    "requestDeletion": "Request deletion",
+    "@requestDeletion": {
+        "description": "Button and dialog title: ask the server's admin to remove a title from the library"
+    },
+    "requestDeletionMessage": "Ask an admin to remove \"{title}\" from the library?",
+    "@requestDeletionMessage": {
+        "description": "Body of the request deletion dialog",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "requestDeletionReason": "Why should it be removed?",
+    "@requestDeletionReason": {
+        "description": "Hint of the required reason field in the request deletion dialog"
+    },
+    "requestDeletionSent": "Deletion requested. An admin will decide.",
+    "@requestDeletionSent": {
+        "description": "Message after a deletion request is sent"
+    },
+    "requestDeletionFailed": "The request didn't go through. Try again.",
+    "@requestDeletionFailed": {
+        "description": "Message when a deletion request fails and the server gave no reason"
+    },
+    "requestDeletionPending": "Deletion requested, waiting for an admin",
+    "@requestDeletionPending": {
+        "description": "Details screen label: the viewer's deletion request hasn't been decided yet"
+    },
+    "requestDeletionScheduled": "Scheduled to be removed on {date}",
+    "@requestDeletionScheduled": {
+        "description": "Details screen label: an admin approved the viewer's deletion request for this date",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "requestDeletionScheduledNoDate": "Scheduled to be removed",
+    "@requestDeletionScheduledNoDate": {
+        "description": "Details screen label: an admin approved the viewer's deletion request, no date given"
+    },
+    "requestDeletionRejected": "Your deletion request was declined",
+    "@requestDeletionRejected": {
+        "description": "Details screen label: an admin declined the viewer's deletion request"
+    },
     "favoriteMoviesRow": "Favorite Movies",
     "@favoriteMoviesRow": {
         "description": "Title of the home screen row with favorite movies"

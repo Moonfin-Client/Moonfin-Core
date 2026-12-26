@@ -960,6 +960,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       autoPlay: widget.autoPlay,
       modernStyle: true,
       frosted: true,
+      // The wide layout puts them with the year and runtime instead.
+      showLeavingSoonLabel: phone,
       fullWidthPrimary: phone,
       centerRow: true,
       overflowAsMenu: true,
@@ -1633,6 +1635,24 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             episodes: _vm.episodes,
             upcomingEpisode: _vm.upcomingEpisode,
             seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
+            extraParts: [
+              if (leavingSoonLabel(
+                    _vm.leavingSoon,
+                    l10n,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                  )
+                  case final label?)
+                label,
+              ?leavingSoonRequestLabel(
+                context,
+                _vm.leavingSoon,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
           ),
           IncompleteRecordingDetailLine(itemId: item.id),
           if (status != null) ...[const SizedBox(height: 14), status],

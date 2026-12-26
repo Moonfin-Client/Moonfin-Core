@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../util/platform_detection.dart';
 import '../models/aggregated_item.dart';
 import '../models/home_row.dart';
+import 'leaving_soon.dart';
 
 /// Persists the home rows to a single JSON file so a cold start can paint
 /// cached content immediately, then revalidate in the background.
@@ -24,6 +25,13 @@ class HomeRowCacheStore {
   /// them from disk paints programs that already ended.
   static bool isTimeBound(HomeRowType rowType) =>
       rowType == HomeRowType.liveTvOnNow;
+
+  /// Rows never written to the cache: the time-bound ones, and Leaving Soon,
+  /// where a title kept since the save would come back with it. A cold start
+  /// finds nothing cached for these, which says nothing about whether they
+  /// are empty.
+  static bool isNeverCached(HomeRow row) =>
+      isTimeBound(row.rowType) || row.id == leavingSoonRowId;
 
   Future<File> _file() async {
     final dir = PlatformDetection.isAppleTV
@@ -54,8 +62,8 @@ class HomeRowCacheStore {
       for (final raw in rawRows) {
         if (raw is! Map) continue;
         final row = _rowFromJson(raw.cast<String, dynamic>());
-        // Drop time-bound rows a build before this one may have written.
-        if (row != null && !isTimeBound(row.rowType)) rows.add(row);
+        // Drop rows a build before this one may have written.
+        if (row != null && !isNeverCached(row)) rows.add(row);
       }
       return rows.isEmpty ? null : rows;
     } catch (_) {
@@ -117,7 +125,7 @@ class HomeRowCacheStore {
   Future<void> write(String cacheKey, List<HomeRow> rows) {
     final kept = rows
         .where(
-          (r) => !r.isLoading && r.items.isNotEmpty && !isTimeBound(r.rowType),
+          (r) => !r.isLoading && r.items.isNotEmpty && !isNeverCached(r),
         )
         .toList(growable: false);
     if (kept.isEmpty) {

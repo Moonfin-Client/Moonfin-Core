@@ -665,6 +665,7 @@ enum HomeSectionType {
   sinceYouWatched5('sinceyouwatched5'),
   rewatch('rewatch'),
   seasonal('seasonal'),
+  leavingSoon('leaving_soon'),
   none('none');
 
   const HomeSectionType(this.serializedName);

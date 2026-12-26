@@ -406,6 +406,13 @@ class HomeSectionConfig {
       enabled: false,
       order: 48,
     ),
+    // On by default, but Home only shows it while the server's admin has
+    // Leaving Soon turned on. Users can move or hide it like any other row.
+    HomeSectionConfig(
+      type: HomeSectionType.leavingSoon,
+      enabled: true,
+      order: 49,
+    ),
   ];
 
   static bool isSupportedJson(Map<String, dynamic> json) {

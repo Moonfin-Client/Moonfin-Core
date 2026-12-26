@@ -197,6 +197,9 @@ class DetailMetadataRow extends StatelessWidget {
   /// Trailing badges from elsewhere, laid out with the technical chips.
   final List<Widget> extraBadges;
 
+  /// More entries for the first line, after the year, rating and runtime.
+  final List<Widget> extraParts;
+
   /// Centers both lines on any screen, for a title block that's centered.
   final bool centered;
 
@@ -208,6 +211,7 @@ class DetailMetadataRow extends StatelessWidget {
     this.seerrStatus,
     this.technicalOnly = false,
     this.extraBadges = const [],
+    this.extraParts = const [],
     this.centered = false,
   });
 
@@ -245,6 +249,8 @@ class DetailMetadataRow extends StatelessWidget {
             runtimeLabel: formatRuntimeShort,
             genreSeparator: ' \u2022 ',
           );
+
+    parts.addAll(extraParts);
 
     if (tech?.formattedSize != null) {
       parts.add(Text(tech!.formattedSize!, style: style));
