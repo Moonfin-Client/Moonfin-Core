@@ -187,24 +187,47 @@ class PosterBadgeCorners extends StatelessWidget {
   /// Where the bottom labels start, above the card's progress bar when it has one.
   final double bottom;
 
+  /// Whether the card has a badge of its own in the bottom left corner. The
+  /// bottom labels then start above it, or on a card too short for that, the
+  /// left ones give way to it.
+  final bool bottomLeftTaken;
+
+  /// The height of the card's own badge, with the gap above it.
+  static const _takenHeight = 26.0;
+
+  /// What the top badges and two labels need above the card's own badge.
+  static const _minHeightAbove = 66.0;
+
   const PosterBadgeCorners({
     super.key,
     required this.itemId,
     this.scale = 1.0,
     this.top = 6,
     this.bottom = 6,
+    this.bottomLeftTaken = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (!bottomLeftTaken) return _corners(bottom, showBottomLeft: true);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final raised = bottom + _takenHeight;
+        final fits = constraints.maxHeight - raised >= _minHeightAbove;
+        return _corners(fits ? raised : bottom, showBottomLeft: fits);
+      },
+    );
+  }
+
+  Widget _corners(double bottom, {required bool showBottomLeft}) {
     return IgnorePointer(
       child: _PosterBadgesLoader(
         itemId: itemId,
         builder: (badges) => Stack(
           children: [
-            for (final corner in const [
+            for (final corner in [
               PosterBadgeCorner.topRight,
-              PosterBadgeCorner.bottomLeft,
+              if (showBottomLeft) PosterBadgeCorner.bottomLeft,
               PosterBadgeCorner.bottomRight,
             ])
               if (_cornerColumn(badges, corner, scale) case final column?)

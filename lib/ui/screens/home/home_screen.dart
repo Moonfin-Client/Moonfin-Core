@@ -66,6 +66,7 @@ import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/focus/scroll_utils.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/device_performance.dart';
+import '../../../util/item_watch_state.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_url.dart';
 import '../../../util/trace.dart';
@@ -5369,6 +5370,7 @@ class HomeRowListState extends State<HomeRowList>
       rowsFadeForTrailer,
       rowInsets,
       headerCount,
+      widget.viewModel.serverNames,
     );
     final reuseRows = !rowsStale && rowsInputs == _builtRowsInputs;
     if (!reuseRows) _builtRows.clear();
@@ -6273,6 +6275,12 @@ class HomeRowListState extends State<HomeRowList>
   }) {
     final hideWatchProgress = prefs.get(UserPreferences.hideHomeWatchProgress);
     final hideUnwatchedCount = prefs.get(UserPreferences.hideHomeUnwatchedCount);
+    // Library, genre and studio tiles aren't titles to pick a copy of. A row
+    // of one genre's or studio's titles has the same type under another id.
+    final holdsTiles =
+        row.rowType == HomeRowType.libraryTiles ||
+        row.id == 'genres' ||
+        row.id == 'studios';
     final showMediaTypeBadges = showsMediaTypeBadges(
       prefs.get(UserPreferences.mediaTypeBadgeBehavior),
       row.items,
@@ -6762,6 +6770,18 @@ class HomeRowListState extends State<HomeRowList>
                   final isSeerrGenreCard =
                       isSeerrFilterRow(row) && item.type == 'Genre';
                   final isWatchingNow = row.id == 'mdblist_watching_now';
+                  final serverBadge = isSeerrGenreCard || isWatchingNow
+                      ? const <Widget>[]
+                      : serverOverlays(
+                          context,
+                          item,
+                          holdsTiles
+                              ? null
+                              : widget.viewModel.serverNames[item.serverId],
+                          hasProgressBar:
+                              !hideWatchProgress &&
+                              showsProgressBar(item.playedPercentage),
+                        );
                   final card = MediaCard(
                     animeMarkerItemId: (isSeerrGenreCard || isWatchingNow) ? null : item.id,
                     posterBadgeItemId:
@@ -6785,7 +6805,8 @@ class HomeRowListState extends State<HomeRowList>
                         ? _buildWatchingNowOverlays(item, l10n)
                         : (isSeerrGenreCard
                             ? [Positioned.fill(child: SeerrGenreLabel(name: item.name))]
-                            : mergedServerCountOverlays(context, item)),
+                            : serverBadge),
+                    overlayOccupiesBottom: serverBadge.isNotEmpty,
                     imageUnderlays: [
                       if (glide != null &&
                           canUseExpandedV2Card &&

@@ -314,6 +314,41 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     return _multiServerRepo.getImageApiForServer(serverId);
   }
 
+  Map<String, String> _serverNames = const {};
+  bool _disposed = false;
+
+  @override
+  Map<String, String> get serverNames => _serverNames;
+
+  int _serverNamesLoad = 0;
+
+  /// Runs beside the rows' own loading, so they never wait for it.
+  Future<void> _loadServerNames() async {
+    final load = ++_serverNamesLoad;
+    var names = const <String, String>{};
+    if (_multiServerEnabled) {
+      try {
+        final sessions = await _multiServerRepo.getLoggedInServers();
+        names = serverNamesOf(sessions);
+        if (names.isNotEmpty) {
+          // Rows only this server loads carry its address as their server id.
+          for (final s in sessions) {
+            if (_isThisServer(s.client.baseUrl)) {
+              names[_serverId] = s.server.name;
+            }
+          }
+        }
+      } catch (_) {
+        return;
+      }
+    }
+    // A later load may have finished first, with the setting off by then.
+    if (_disposed || load != _serverNamesLoad) return;
+    if (mapEquals(names, _serverNames)) return;
+    _serverNames = names;
+    notifyListeners();
+  }
+
   HomeViewModel({
     required RowDataSource dataSource,
     required UserPreferences prefs,
@@ -394,6 +429,9 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     required bool newSectionsOnly,
   }) async {
     _checkAndTriggerDailyExternalRowsRefresh();
+    // Before a load still running holds this one back, so turning the servers
+    // off takes their names away at once.
+    unawaited(_loadServerNames());
     if (_isLoading) {
       _reloadRequestedWhileLoading = true;
       _pendingReloadPreserveExisting =
@@ -3008,6 +3046,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
 
   @override
   void dispose() {
+    _disposed = true;
     _watchingNowTimer?.cancel();
     super.dispose();
   }

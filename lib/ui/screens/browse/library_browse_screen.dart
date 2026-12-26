@@ -20,6 +20,7 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/accent_folding.dart';
+import '../../../util/item_watch_state.dart';
 import '../../../util/original_title.dart';
 import '../../../util/artwork_request_size.dart';
 import '../home/home_backdrop.dart';
@@ -1928,12 +1929,20 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     final isGrouped =
         (_vm.isPlaylistBrowse && _vm.groupByType) || _vm.isGrouping;
 
+    final playedPercentage = _hideWatchProgress
+        ? null
+        : _displayPlayedPercentage(item);
+
     Widget card(BuildContext? revealContext) {
       return MediaCard(
         animeMarkerItemId: item.id,
         posterBadgeItemId: item.id,
         recordingItemId: item.id,
-        imageOverlays: mergedServerCountOverlays(context, item),
+        imageOverlays: mergedServerCountOverlays(
+          context,
+          item,
+          hasProgressBar: showsProgressBar(playedPercentage),
+        ),
         title: _title(item),
         subtitle: _cardSubtitle(item),
         showLabel: _showCardTitles,
@@ -1948,8 +1957,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         isPlayed: item.isPlayed,
         isFavorite: item.isFavorite,
         unplayedCount: _unwatchedCount(item),
-        playedPercentage:
-            _hideWatchProgress ? null : _displayPlayedPercentage(item),
+        playedPercentage: playedPercentage,
         watchedBehavior: watchedBehavior,
         itemType: item.type,
         onFocus: isMobile
@@ -2206,10 +2214,17 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                       // what tells the sliver where the list ends.
                       if (index >= items.length) return null;
                       final item = items[index];
+                      final playedPercentage = _hideWatchProgress
+                          ? null
+                          : _displayPlayedPercentage(item);
                       return MediaCard(
                         posterBadgeItemId: item.id,
                         recordingItemId: item.id,
-                        imageOverlays: mergedServerCountOverlays(context, item),
+                        imageOverlays: mergedServerCountOverlays(
+                          context,
+                          item,
+                          hasProgressBar: showsProgressBar(playedPercentage),
+                        ),
                         title: _title(item),
                         subtitle: _cardSubtitle(item),
                         showLabel: _showCardTitles,
@@ -2223,9 +2238,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         isPlayed: item.isPlayed,
                         isFavorite: item.isFavorite,
                         unplayedCount: _unwatchedCount(item),
-                        playedPercentage: _hideWatchProgress
-                            ? null
-                            : _displayPlayedPercentage(item),
+                        playedPercentage: playedPercentage,
                         watchedBehavior: watchedBehavior,
                         itemType: item.type,
                         onFocus: () => _onItemFocused(item),

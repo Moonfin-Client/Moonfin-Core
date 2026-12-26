@@ -37,10 +37,8 @@ import '../../util/error_message.dart';
 import '../../util/search_group_title_localizer.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/row_focus_coordinator.dart';
-import '../../theme/app_theme_controller.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/library_row.dart';
-import '../../widgets/media_badge.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/navigation_layout.dart';
@@ -1673,25 +1671,20 @@ class _SearchScreenState extends State<SearchScreen>
     // A person's round portrait would clip the badge, so their server goes on
     // the line under the name instead.
     final serverOnSubtitle = serverName != null && item.type == 'Person';
+    final serverBadge = serverOverlays(
+      context,
+      item,
+      serverName,
+      hasProgressBar: showsProgressBar(item.playedPercentage),
+    );
     return MediaCard(
       // A person has no file to read labels from.
       posterBadgeItemId: item.type == 'Person' ? null : item.id,
       title: item.name,
       subtitle: serverOnSubtitle ? serverName : _subtitle(item),
       imageUrl: _imageUrl(item, maxWidth: requestWidth),
-      imageOverlays: [
-        ...mergedServerCountOverlays(context, item),
-        if (serverName != null && !serverOnSubtitle)
-          Positioned(
-            left: 6,
-            right: 6,
-            bottom: showsProgressBar(item.playedPercentage) ? 16 : 6,
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: _ServerBadge(name: serverName),
-            ),
-          ),
-      ],
+      imageOverlays: serverBadge,
+      overlayOccupiesBottom: serverBadge.isNotEmpty,
       width: width,
       aspectRatio: ar,
       isFavorite: item.isFavorite,
@@ -1944,37 +1937,6 @@ class _SearchScreenState extends State<SearchScreen>
         columns: columns,
         count: count,
         event: event,
-      ),
-    );
-  }
-}
-
-class _ServerBadge extends StatelessWidget {
-  const _ServerBadge({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    context.dependOnInheritedWidgetOfExactType<AppThemeScope>();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColorScheme.scrim.withValues(alpha: 0.75),
-        borderRadius: AppRadius.circular(4),
-        boxShadow: kMediaBadgeShadow,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: AppColorScheme.onBadge,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
       ),
     );
   }
