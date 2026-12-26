@@ -14625,5 +14625,61 @@
     "siloSectionSeasonalSaturdayMorningNineties": "Sobotnie poranki z lat 90",
     "@siloSectionSeasonalSaturdayMorningNineties": {
         "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "imdbListsTitle": "Listy IMDb",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "tmdbListsTitle": "Listy TMDB",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "rewatchRowTitle": "Obejrzyj ponownie",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Pokaż sekcję „Obejrzyj ponownie”",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "rewatchSortDescription": "Wybierz sposób sortowania ukończonych pozycji",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Ostatnio oglądane",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Losowo",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Uwzględnij filmy",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Pokazuj obejrzane filmy w sekcji „Obejrzyj ponownie”",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Uwzględnij seriale",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Pokazuj obejrzane seriale w sekcji „Obejrzyj ponownie”",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Uwzględnij kolekcje",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Pokazuj obejrzane kolekcje w sekcji „Obejrzyj ponownie”",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "stillWatchingPromptDescription": "Pytaj, czy oglądać dalej po X odcinkach z rzędu.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
     }
 }
