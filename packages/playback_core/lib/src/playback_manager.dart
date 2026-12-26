@@ -192,7 +192,7 @@ class PlaybackManager implements AudioOwnable {
   _startupRecoveryDecider;
   void Function(PlaybackDecisionContext context)? _playbackDecisionLogger;
   void Function(String message)? _diagnosticLogger;
-  int? Function(List<Map<String, dynamic>> audioStreams, int? explicitIndex)? audioTrackSelector;
+  int? Function(List<Map<String, dynamic>> audioStreams, int? explicitIndex, int? serverIndex)? audioTrackSelector;
   int? Function(List<Map<String, dynamic>> subtitleStreams, List<Map<String, dynamic>> audioStreams, int? explicitIndex)? subtitleTrackSelector;
   int? Function(String itemId, List<Map<String, dynamic>> subtitleStreams)? secondarySubtitleTrackSelector;
   Future<void> Function(String itemId, int streamIndex, Map<String, dynamic>? stream)? onSecondarySubtitleTrackSelected;
@@ -3725,6 +3725,7 @@ class PlaybackManager implements AudioOwnable {
       final targetIdx = audioTrackSelector!(
         audioStreams,
         _audioSelectionExplicit ? _audioStreamIndex : null,
+        resolution.selectedAudioStreamIndex,
       );
       if (targetIdx != null && _audioStreamIndex != targetIdx) {
         _audioStreamIndex = targetIdx;

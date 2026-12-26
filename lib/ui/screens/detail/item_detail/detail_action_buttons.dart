@@ -3488,31 +3488,21 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return manager.subtitleStreamIndex;
   }
 
-  int? _effectiveAudioStreamIndex(List<Map<String, dynamic>> audioStreams) {
-    if (_selectedAudioIndex != null) {
-      return _selectedAudioIndex;
-    }
-    final active = _activePlaybackAudioIndex();
-    if (active != null) {
-      return active;
-    }
-
-    final prefs = GetIt.instance<UserPreferences>();
-    final manager = GetIt.instance<PlaybackManager>();
-    return computeEffectiveAudioIndex(
-      audioStreams: audioStreams,
-      preferredAudioLanguage:
-          manager.lastExplicitAudioLanguage ??
-          prefs.get(UserPreferences.defaultAudioLanguage),
-      fallbackAudioLanguage: prefs.get(UserPreferences.fallbackAudioLanguage),
-      preferDefaultAudioTrack: prefs.get(
-        UserPreferences.preferDefaultAudioTrack,
-      ),
-      preferAudioDescription: prefs.get(UserPreferences.preferAudioDescription),
+  int? _effectiveAudioStreamIndex(
+    List<Map<String, dynamic>> streams, {
+    AggregatedItem? item,
+  }) {
+    final targetItem = item ?? widget.viewModel.item;
+    final source = targetItem == null
+        ? null
+        : selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId);
+    return highlightedAudioIndex(
+      audioStreams: streams.where((s) => s['Type'] == 'Audio').toList(),
+      seriesId: targetItem?.seriesId,
       originalLanguage: widget.viewModel.item?.originalLanguage,
-      explicitAudioIndex: null,
-      lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
-      lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
+      serverAudioIndex: source?['DefaultAudioStreamIndex'],
+      selectedIndex: _selectedAudioIndex,
+      activePlaybackIndex: _activePlaybackAudioIndex(),
     );
   }
 
@@ -3522,7 +3512,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     AggregatedItem? item,
   }) {
     final prefs = GetIt.instance<UserPreferences>();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
+    final audioStreamIndex = _effectiveAudioStreamIndex(
+      audioStreams,
+      item: item,
+    );
     String? activeAudioLanguage;
     if (audioStreamIndex != null) {
       final activeAudioStream = audioStreams.firstWhere(
@@ -4625,7 +4618,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final subtitleStreams = mediaStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
+    final audioStreamIndex = _effectiveAudioStreamIndex(
+      audioStreams,
+      item: item,
+    );
     final subtitleStreamIndex = _effectiveSubtitleStreamIndex(
       subtitleStreams,
       audioStreams,
@@ -4853,6 +4849,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 .toList();
             final epAudioStreamIndex = _effectiveAudioStreamIndex(
               epAudioStreams,
+              item: selectedEpisode,
             );
             final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
               epSubtitleStreams,
@@ -4917,6 +4914,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 .toList();
             final epAudioStreamIndex = _effectiveAudioStreamIndex(
               epAudioStreams,
+              item: selectedEpisode,
             );
             final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
               epSubtitleStreams,
@@ -5070,6 +5068,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                       .toList();
                   final epAudioStreamIndex = _effectiveAudioStreamIndex(
                     epAudioStreams,
+                    item: targetItem,
                   );
                   final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
                     epSubtitleStreams,
@@ -5147,6 +5146,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 .toList();
             final epAudioStreamIndex = _effectiveAudioStreamIndex(
               epAudioStreams,
+              item: targetItem,
             );
             final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
               epSubtitleStreams,
@@ -5545,7 +5545,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final subtitleStreams = mediaStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
+    final audioStreamIndex = _effectiveAudioStreamIndex(
+      audioStreams,
+      item: item,
+    );
     final subtitleStreamIndex = _effectiveSubtitleStreamIndex(
       subtitleStreams,
       audioStreams,

@@ -5,14 +5,17 @@ import '../data/models/series_track_preference.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import 'audio_track_logic.dart';
+import 'playback_track_selection.dart';
 import 'subtitle_track_logic.dart';
 
 /// The audio track playback would start on, so a detail screen can mark the
 /// one that will play rather than whichever the container flags as default.
+/// [serverAudioIndex] is the media source's DefaultAudioStreamIndex.
 int? highlightedAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   String? seriesId,
   String? originalLanguage,
+  Object? serverAudioIndex,
   int? selectedIndex,
   int? activePlaybackIndex,
 }) {
@@ -49,6 +52,7 @@ int? highlightedAudioIndex({
     explicitAudioIndex: null,
     lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
     lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
+    serverAudioIndex: autoServerAudioIndex(prefs, serverAudioIndex),
   );
 }
 

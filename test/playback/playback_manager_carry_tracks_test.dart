@@ -122,6 +122,7 @@ class _TestResolver extends MediaStreamResolver {
       playMethod: StreamPlayMethod.directPlay,
       mediaStreams:
           (mediaItem as Map)['MediaStreams'] as List<Map<String, dynamic>>,
+      selectedAudioStreamIndex: mediaItem['DefaultAudioStreamIndex'] as int?,
     );
   }
 }
@@ -183,6 +184,37 @@ void main() {
     await manager.playItems(<dynamic>[_episode('e2')]);
 
     expect(manager.lastExplicitSubtitleEnabled, isNull);
+  });
+
+  test("the server's audio is settled before the subtitles", () async {
+    int? audioAtSubtitles;
+    final manager = PlaybackManager()
+      ..setBackend(_TestBackend())
+      ..setResolver(_TestResolver());
+    addTearDown(manager.dispose);
+    manager
+      ..audioTrackSelector = ((_, explicitIndex, serverIndex) =>
+          explicitIndex ?? serverIndex)
+      ..subtitleTrackSelector = (_, _, _) {
+        audioAtSubtitles = manager.audioStreamIndex;
+        return -1;
+      };
+
+    await manager.playItems(<dynamic>[
+      {
+        ..._episode('e1', [
+          ..._streams,
+          {'Type': 'Audio', 'Index': 3, 'Language': 'jpn'},
+        ]),
+        'DefaultAudioStreamIndex': 3,
+      },
+    ]);
+
+    expect(audioAtSubtitles, 3);
+    expect(manager.audioStreamIndex, 3);
+    // Not a pick of the viewer's, so it isn't carried to the next episode.
+    expect(manager.audioSelectionExplicit, isFalse);
+    expect(manager.lastExplicitAudioLanguage, isNull);
   });
 
   group('the picked subtitle carries to the next episode', () {
