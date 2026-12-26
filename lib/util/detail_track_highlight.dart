@@ -21,18 +21,13 @@ int? highlightedAudioIndex({
   if (selectedIndex != null) return selectedIndex;
   if (activePlaybackIndex != null) return activePlaybackIndex;
 
-  final manager = GetIt.instance<PlaybackManager>();
+  // No session picks here: Play is a fresh launch, which forgets them.
   return selectPlaybackAudioIndex(
     audioStreams: audioStreams,
     prefs: GetIt.instance<UserPreferences>(),
     seriesId: seriesId,
     originalLanguage: originalLanguage,
     serverAudioIndex: serverAudioIndex,
-    session: SessionTrackChoices(
-      audioLanguage: manager.lastExplicitAudioLanguage,
-      audioIndex: manager.lastExplicitAudioIndex,
-      audioTitle: manager.lastExplicitAudioTitle,
-    ),
   );
 }
 

@@ -265,6 +265,14 @@ void main() {
     expect(await played(tester, _plexEpisode()), (2, 3));
   });
 
+  testWidgets("Play leaves out the audio picked in the last show", (
+    tester,
+  ) async {
+    when(() => playback.lastExplicitAudioLanguage).thenReturn('eng');
+    when(() => playback.lastExplicitAudioIndex).thenReturn(1);
+    expect(await played(tester, _plexEpisode()), (2, 3));
+  });
+
   testWidgets("names the server's audio and the subtitles it brings", (
     tester,
   ) async {
