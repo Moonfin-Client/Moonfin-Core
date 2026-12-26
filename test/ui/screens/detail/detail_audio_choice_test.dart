@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
@@ -13,9 +14,11 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/detail/detail_buttons.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:server_plex/src/plex_item_mapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _ViewModel extends Mock implements ItemDetailViewModel {}
@@ -73,8 +76,55 @@ AggregatedItem _episode({int? serverAudio}) => AggregatedItem(
   },
 );
 
+/// The same kind of episode from Plex, which selected the Japanese track.
+AggregatedItem _plexEpisode() => AggregatedItem(
+  id: '1715',
+  serverId: 'server-1',
+  rawData: plexItemToJellyfin({
+    'ratingKey': '1715',
+    'type': 'episode',
+    'title': 'Episode',
+    'Media': [
+      {
+        'id': 3720,
+        'Part': [
+          {
+            'id': 3721,
+            'Stream': [
+              {
+                'id': 1,
+                'index': 1,
+                'streamType': 2,
+                'languageCode': 'eng',
+                'default': true,
+              },
+              {
+                'id': 2,
+                'index': 2,
+                'streamType': 2,
+                'languageCode': 'jpn',
+                'selected': true,
+              },
+              {
+                'id': 3,
+                'index': 3,
+                'streamType': 3,
+                'languageCode': 'eng',
+                'codec': 'srt',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  }),
+);
+
 void main() {
   late UserPreferences prefs;
+  late _Playback playback;
+
+  setUpAll(() => registerFallbackValue(Duration.zero));
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -102,15 +152,14 @@ void main() {
     when(() => offline.getItem(any())).thenAnswer((_) async => null);
     GetIt.instance.registerSingleton<OfflineRepository>(offline);
 
-    final playback = _Playback();
+    playback = _Playback();
     when(() => playback.queueService).thenReturn(_Queue());
     GetIt.instance.registerSingleton<PlaybackManager>(playback);
   });
 
   tearDown(() => GetIt.instance.reset());
 
-  /// What the page says will play, as (audio, subtitles).
-  Future<(String, String)> shown(
+  Future<DetailActionButtonsState> open(
     WidgetTester tester,
     AggregatedItem item,
   ) async {
@@ -124,26 +173,46 @@ void main() {
     when(() => vm.supportsPersonalRating).thenReturn(false);
     when(() => vm.searchesYouTubeForTrailer).thenReturn(false);
     when(() => vm.features).thenReturn(const []);
+    when(() => vm.episodes).thenReturn([item]);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: DetailActionButtons(
-              viewModel: vm,
-              itemId: item.id,
-              onSelectedMediaSourceChanged: (_) {},
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => Scaffold(
+            body: SingleChildScrollView(
+              child: DetailActionButtons(
+                viewModel: vm,
+                itemId: item.id,
+                onSelectedMediaSourceChanged: (_) {},
+              ),
             ),
           ),
         ),
+        GoRoute(
+          path: Destinations.videoPlayer,
+          builder: (_, _) => const Text('video player'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        routerConfig: router,
       ),
     );
     await tester.pump();
-    final state = tester.state<DetailActionButtonsState>(
-      find.byType(DetailActionButtons),
-    );
+    return tester.state(find.byType(DetailActionButtons));
+  }
+
+  /// What the page says will play, as (audio, subtitles).
+  Future<(String, String)> shown(
+    WidgetTester tester,
+    AggregatedItem item,
+  ) async {
+    final state = await open(tester, item);
     final choices = {
       for (final choice in state.trackChoices(
         AppLocalizations.of(state.context),
@@ -152,6 +221,49 @@ void main() {
     };
     return (choices[DetailButton.audio]!, choices[DetailButton.subtitles]!);
   }
+
+  /// What pressing Play hands the player, as (audio, subtitles).
+  Future<(Object?, Object?)> played(
+    WidgetTester tester,
+    AggregatedItem item,
+  ) async {
+    Map<Symbol, dynamic>? sent;
+    when(
+      () => playback.bringupState,
+    ).thenReturn(const PlaybackBringupState.idle());
+    when(() => playback.playbackDeferredToExternalPlayer).thenReturn(false);
+    when(
+      () => playback.playItems(
+        any(),
+        startIndex: any(named: 'startIndex'),
+        startPosition: any(named: 'startPosition'),
+        audioStreamIndex: any(named: 'audioStreamIndex'),
+        subtitleStreamIndex: any(named: 'subtitleStreamIndex'),
+        mediaSourceId: any(named: 'mediaSourceId'),
+        pinMediaSource: any(named: 'pinMediaSource'),
+        audioSelectionExplicit: any(named: 'audioSelectionExplicit'),
+        subtitleSelectionExplicit: any(named: 'subtitleSelectionExplicit'),
+        enableDirectPlay: any(named: 'enableDirectPlay'),
+        enableDirectStream: any(named: 'enableDirectStream'),
+      ),
+    ).thenAnswer((call) async => sent = call.namedArguments);
+
+    await open(tester, item);
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+    expect(find.text('video player'), findsOneWidget);
+    return (sent?[#audioStreamIndex], sent?[#subtitleStreamIndex]);
+  }
+
+  testWidgets("Play sends the server's audio and the subtitles it brings", (
+    tester,
+  ) async {
+    expect(await played(tester, _episode(serverAudio: 2)), (2, 3));
+  });
+
+  testWidgets('Play sends the track Plex selected', (tester) async {
+    expect(await played(tester, _plexEpisode()), (2, 3));
+  });
 
   testWidgets("names the server's audio and the subtitles it brings", (
     tester,

@@ -4,7 +4,6 @@ import 'package:playback_core/playback_core.dart';
 import '../data/models/series_track_preference.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
-import 'audio_track_logic.dart';
 import 'playback_track_selection.dart';
 import 'subtitle_track_logic.dart';
 
@@ -21,38 +20,19 @@ int? highlightedAudioIndex({
 }) {
   if (selectedIndex != null) return selectedIndex;
   if (activePlaybackIndex != null) return activePlaybackIndex;
-  if (audioStreams.isEmpty) return null;
 
-  final prefs = GetIt.instance<UserPreferences>();
   final manager = GetIt.instance<PlaybackManager>();
-
-  if (seriesId != null && seriesId.isNotEmpty) {
-    final seriesPref = prefs.getSeriesAudioPreference(seriesId);
-    if (seriesPref.isNotEmpty) {
-      final matched = matchSeriesTrackIndex(
-        streams: audioStreams,
-        pref: seriesPref,
-      );
-      if (matched != null) return matched;
-    }
-  }
-
-  return computeEffectiveAudioIndex(
+  return selectPlaybackAudioIndex(
     audioStreams: audioStreams,
-    preferredAudioLanguage:
-        manager.lastExplicitAudioLanguage ??
-        (prefs.get(UserPreferences.defaultAudioLanguage) as String? ?? 'auto'),
-    fallbackAudioLanguage:
-        prefs.get(UserPreferences.fallbackAudioLanguage) as String? ?? '',
-    preferDefaultAudioTrack:
-        prefs.get(UserPreferences.preferDefaultAudioTrack) as bool? ?? false,
-    preferAudioDescription:
-        prefs.get(UserPreferences.preferAudioDescription) as bool? ?? false,
+    prefs: GetIt.instance<UserPreferences>(),
+    seriesId: seriesId,
     originalLanguage: originalLanguage,
-    explicitAudioIndex: null,
-    lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
-    lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
-    serverAudioIndex: autoServerAudioIndex(prefs, serverAudioIndex),
+    serverAudioIndex: serverAudioIndex,
+    session: SessionTrackChoices(
+      audioLanguage: manager.lastExplicitAudioLanguage,
+      audioIndex: manager.lastExplicitAudioIndex,
+      audioTitle: manager.lastExplicitAudioTitle,
+    ),
   );
 }
 

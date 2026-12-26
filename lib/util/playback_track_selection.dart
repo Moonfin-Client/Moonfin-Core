@@ -39,13 +39,14 @@ int? autoServerAudioIndex(UserPreferences prefs, Object? serverAudioIndex) {
 
 /// The audio track playback starts on when nothing was picked for this item:
 /// the series' remembered track first, then the viewer's language settings.
-/// [serverAudioIndex] is the track the server would start on.
+/// [serverAudioIndex] is the media source's DefaultAudioStreamIndex, the track
+/// the server would start on.
 int? selectPlaybackAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   required UserPreferences prefs,
   String? seriesId,
   String? originalLanguage,
-  int? serverAudioIndex,
+  Object? serverAudioIndex,
   SessionTrackChoices session = const SessionTrackChoices(),
 }) {
   final explicitIndex = session.explicitAudioIndex;
