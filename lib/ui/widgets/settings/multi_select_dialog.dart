@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/platform_detection.dart';
 import '../adaptive/adaptive_dialog.dart';
 import '../overlay_sheet.dart';
 import 'clean_settings_typography.dart';
@@ -37,10 +37,8 @@ Future<Set<String>?> showMultiSelectDialog({
   final working = Set<String>.from(selected);
   return showFocusRestoringDialog<Set<String>>(
     context: context,
-    // A phone's settings list sits in its own navigator under the live
-    // preview, too short for the buttons and the rows together. The checklist
-    // has nothing to preview, so it opens over the whole screen there. A
-    // tablet has room for it in the list, beside or under the preview.
+    // A phone's settings list sits under the live preview, too short for the
+    // buttons and the rows together, so the checklist opens over the screen.
     useRootNavigator:
         PlatformDetection.useMobileUi &&
         !PlatformDetection.hasTabletSizedScreen(MediaQuery.sizeOf(context)),
