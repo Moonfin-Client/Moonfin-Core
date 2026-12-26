@@ -12075,5 +12075,14 @@
     "mergeLibrariesByTypeDescription": "開啟多伺服器媒體庫後，所有伺服器會整合顯示為單一「電影」媒體庫與單一「電視節目」媒體庫。多個伺服器皆有的影片僅會列出一次。",
     "@mergeLibrariesByTypeDescription": {
         "description": "Description for the setting that merges movie and series libraries across servers"
+    },
+    "mergedServerCount": "{count, plural, other{位於 {count} 台伺服器}}",
+    "@mergedServerCount": {
+        "description": "Accessibility label of the small badge on the card of a title that several servers hold, in a library merged across servers and in search. count is how many servers hold it and is always 2 or more",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
     }
 }
