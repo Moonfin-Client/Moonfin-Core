@@ -294,6 +294,10 @@ final class NativeApplePlayerViewController: UIViewController {
     private let topContainer = UIView()
     #if os(iOS)
     private let topGradientLayer = CAGradientLayer()
+    private var bottomBarLeading: [NSLayoutConstraint] = []
+    private var bottomBarTrailing: NSLayoutConstraint?
+    private var skipTrailing: NSLayoutConstraint?
+    private var closeTop: NSLayoutConstraint?
     #endif
     private let headerStack = UIStackView()
     private let logoImageView = UIImageView()
@@ -621,8 +625,19 @@ final class NativeApplePlayerViewController: UIViewController {
         let afterTransport = timelineGlass.leadingAnchor.constraint(
             equalTo: transportGlass.trailingAnchor, constant: 20)
         timelineAfterTransport = afterTransport
-        timelineAtMargin = timelineGlass.leadingAnchor.constraint(
+        let atMargin = timelineGlass.leadingAnchor.constraint(
             equalTo: osdContainer.leadingAnchor, constant: Self.margin)
+        timelineAtMargin = atMargin
+        let timelineTrailing = timelineGlass.trailingAnchor.constraint(
+            equalTo: osdContainer.trailingAnchor, constant: -Self.margin)
+        let transportLeading = transportGlass.leadingAnchor.constraint(
+            equalTo: osdContainer.leadingAnchor, constant: Self.margin)
+        let titleLeading = titleBlock.leadingAnchor.constraint(
+            equalTo: osdContainer.leadingAnchor, constant: Self.margin)
+        #if os(iOS)
+        bottomBarLeading = [atMargin, transportLeading, titleLeading]
+        bottomBarTrailing = timelineTrailing
+        #endif
 
         NSLayoutConstraint.activate([
             osdContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -630,22 +645,19 @@ final class NativeApplePlayerViewController: UIViewController {
             osdContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             osdContainer.heightAnchor.constraint(equalToConstant: 480),
 
-            timelineGlass.trailingAnchor.constraint(
-                equalTo: osdContainer.trailingAnchor, constant: -Self.margin),
+            timelineTrailing,
             timelineGlass.bottomAnchor.constraint(
                 equalTo: osdContainer.bottomAnchor, constant: -Self.bottomInset),
             timelineGlass.heightAnchor.constraint(equalToConstant: Self.timelineHeight),
             afterTransport,
 
-            transportGlass.leadingAnchor.constraint(
-                equalTo: osdContainer.leadingAnchor, constant: Self.margin),
+            transportLeading,
             transportGlass.centerYAnchor.constraint(equalTo: timelineGlass.centerYAnchor),
 
             dockGlass.trailingAnchor.constraint(equalTo: timelineGlass.trailingAnchor),
             dockGlass.bottomAnchor.constraint(equalTo: timelineGlass.topAnchor, constant: -20),
 
-            titleBlock.leadingAnchor.constraint(
-                equalTo: osdContainer.leadingAnchor, constant: Self.margin),
+            titleLeading,
             titleBlock.trailingAnchor.constraint(
                 lessThanOrEqualTo: dockGlass.leadingAnchor, constant: -40),
             titleBlock.bottomAnchor.constraint(equalTo: timelineGlass.topAnchor, constant: -24),
@@ -916,9 +928,13 @@ final class NativeApplePlayerViewController: UIViewController {
         let bottom = skipSegmentButton.bottomAnchor.constraint(
             equalTo: view.bottomAnchor, constant: -Self.skipRestingInset)
         skipBottomConstraint = bottom
+        let skipTrailing = skipSegmentButton.trailingAnchor.constraint(
+            equalTo: view.trailingAnchor, constant: -48)
+        #if os(iOS)
+        self.skipTrailing = skipTrailing
+        #endif
         NSLayoutConstraint.activate([
-            skipSegmentButton.trailingAnchor.constraint(
-                equalTo: view.trailingAnchor, constant: -48),
+            skipTrailing,
             bottom,
             skipSegmentGlass.topAnchor.constraint(equalTo: skipSegmentButton.topAnchor),
             skipSegmentGlass.bottomAnchor.constraint(equalTo: skipSegmentButton.bottomAnchor),
@@ -1345,6 +1361,7 @@ final class NativeApplePlayerViewController: UIViewController {
         topGradientLayer.frame = topContainer.bounds
         layoutPicture()
         layoutGestureIndicators()
+        layoutSafeAreaMargins()
         #endif
     }
 
@@ -1647,6 +1664,7 @@ final class NativeApplePlayerViewController: UIViewController {
         isOnScreen = true
         #if os(iOS)
         becomeFirstResponder()
+        layoutSafeAreaMargins()
         #endif
         player.notifySurfaceReady()
         focusedZone = .buttons
@@ -3312,7 +3330,7 @@ final class NativeApplePlayerViewController: UIViewController {
         addChild(host)
         view.insertSubview(host.view, belowSubview: osdScrim)
         NSLayoutConstraint.activate([
-            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Self.margin),
+            host.view.leadingAnchor.constraint(equalTo: titleBlock.leadingAnchor),
             // Below the top bar's buttons, so it stays put when they come up.
             host.view.topAnchor.constraint(equalTo: view.topAnchor, constant: 160),
         ])
@@ -3770,7 +3788,7 @@ extension NativeApplePlayerViewController {
         NSLayoutConstraint.activate([
             pill.topAnchor.constraint(
                 equalTo: lockedOverlay.safeAreaLayoutGuide.topAnchor, constant: 46),
-            pill.trailingAnchor.constraint(equalTo: lockedOverlay.trailingAnchor, constant: -Self.margin),
+            pill.trailingAnchor.constraint(equalTo: timelineGlass.trailingAnchor),
             pill.heightAnchor.constraint(equalToConstant: 84),
             row.leadingAnchor.constraint(equalTo: pill.contentView.leadingAnchor, constant: 32),
             row.trailingAnchor.constraint(equalTo: pill.contentView.trailingAnchor, constant: -32),
@@ -3834,11 +3852,12 @@ extension NativeApplePlayerViewController {
         topContainer.addSubview(airPlayGlass)
         airPlayGlass.contentView.addSubview(airPlay)
 
+        let closeTop = closeGlass.topAnchor.constraint(
+            equalTo: topContainer.safeAreaLayoutGuide.topAnchor, constant: 36)
+        self.closeTop = closeTop
         NSLayoutConstraint.activate([
-            closeGlass.leadingAnchor.constraint(
-                equalTo: topContainer.leadingAnchor, constant: Self.margin),
-            closeGlass.topAnchor.constraint(
-                equalTo: topContainer.safeAreaLayoutGuide.topAnchor, constant: 36),
+            closeGlass.leadingAnchor.constraint(equalTo: titleBlock.leadingAnchor),
+            closeTop,
             closeGlass.widthAnchor.constraint(equalToConstant: 104),
             closeGlass.heightAnchor.constraint(equalToConstant: 104),
             close.leadingAnchor.constraint(equalTo: closeGlass.contentView.leadingAnchor),
@@ -3856,8 +3875,7 @@ extension NativeApplePlayerViewController {
             lock.topAnchor.constraint(equalTo: lockButtonGlass.contentView.topAnchor),
             lock.bottomAnchor.constraint(equalTo: lockButtonGlass.contentView.bottomAnchor),
 
-            airPlayGlass.trailingAnchor.constraint(
-                equalTo: topContainer.trailingAnchor, constant: -Self.margin),
+            airPlayGlass.trailingAnchor.constraint(equalTo: timelineGlass.trailingAnchor),
             airPlayGlass.centerYAnchor.constraint(equalTo: closeGlass.centerYAnchor),
             airPlayGlass.widthAnchor.constraint(equalToConstant: 104),
             airPlayGlass.heightAnchor.constraint(equalToConstant: 104),
@@ -3866,6 +3884,40 @@ extension NativeApplePlayerViewController {
             airPlay.widthAnchor.constraint(equalToConstant: 84),
             airPlay.heightAnchor.constraint(equalToConstant: 84),
         ])
+    }
+
+    /// Keeps the bottom bar, which the other side controls are pinned to, and
+    /// Skip inside the side safe area, and Close level with a corner camera.
+    private func layoutSafeAreaMargins() {
+        guard let screen = view.superview else { return }
+        let safe = view.convert(screen.bounds.inset(by: screen.safeAreaInsets), from: screen)
+        let left = safe.minX - view.bounds.minX
+        let right = view.bounds.maxX - safe.maxX
+        func set(_ constraint: NSLayoutConstraint?, _ constant: CGFloat) {
+            if let constraint, constraint.constant != constant { constraint.constant = constant }
+        }
+        for constraint in bottomBarLeading { set(constraint, max(Self.margin, left)) }
+        set(bottomBarTrailing, -max(Self.margin, right))
+        set(skipTrailing, -max(48, right))
+        var top: CGFloat = 36
+        if let window = view.window, let camera = topCornerCutout(in: window) {
+            let cameraY = view.convert(CGPoint(x: 0, y: camera.midY), from: window).y
+            top = max(top, cameraY - view.safeAreaInsets.top - 52)
+        }
+        set(closeTop, top)
+    }
+
+    /// The camera cutout beside a top corner, if the screen has one there.
+    private func topCornerCutout(in window: UIWindow) -> CGRect? {
+        #if canImport(UIKit, _version: 9127.0.85)
+        if #available(iOS 27.1, *) {
+            let safe = window.bounds.inset(by: window.safeAreaInsets)
+            return window.reservedRegions(kind: .occlusion).map(\.frame)
+                .filter { $0.maxY < window.bounds.height / 3 && ($0.midX < safe.minX || $0.midX > safe.maxX) }
+                .min { $0.width * $0.height < $1.width * $1.height }
+        }
+        #endif
+        return nil
     }
 
     /// A drag sideways scrubs the way the remote's touch surface does, and one
