@@ -8159,8 +8159,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // Toasts the result of this press's scan. A later press replaces it.
     _letterboxScanResultSub?.cancel();
     _letterboxScanResultSub = null;
-    if (cropper is MpvLetterboxCropper &&
-        _prefs.get(UserPreferences.cropBlackBarsIntervalSeconds) == 0) {
+    if (cropper is MpvLetterboxCropper && cropper.reportsScanResults) {
       _letterboxScanResultSub = cropper.scanResults.listen((result) {
         _letterboxScanResultSub?.cancel();
         _letterboxScanResultSub = null;

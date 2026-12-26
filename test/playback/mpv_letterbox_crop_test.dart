@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/letterbox_croppers.dart';
 import 'package:moonfin/playback/media3_letterbox_crop.dart';
+import 'package:moonfin/playback/mpv_crop_capabilities.dart';
 import 'package:moonfin/playback/mpv_frame_sample.dart';
 import 'package:moonfin/playback/mpv_letterbox_crop.dart';
 import 'package:playback_core/playback_core.dart';
@@ -84,6 +85,23 @@ class _MpvShotHost extends _MpvDetectHost implements MpvFrameSampleHost {
     final rect = shots[shotCalls.clamp(0, shots.length - 1)];
     shotCalls++;
     return MpvFrameSample(rect: rect, elapsed: Duration.zero);
+  }
+}
+
+class _FailedShotHost extends _MpvDetectHost implements MpvFrameSampleHost {
+  int attempts = 0;
+  final properties = <String>[];
+
+  @override
+  Future<MpvFrameSample?> sampleFrame(int width, int height) async {
+    attempts++;
+    return null;
+  }
+
+  @override
+  Future<String?> getProperty(String key) {
+    properties.add(key);
+    return super.getProperty(key);
   }
 }
 
@@ -651,6 +669,77 @@ void main() {
       await cropper.setEnabled(true);
       await cropper.onSourceOpened('file://movie.mkv');
       expect(host.commands, isEmpty);
+    });
+
+    test('cropdetect without hwdownload uses copy-back without a graph', () {
+      fakeAsync((async) {
+        final host = _MpvDetectHost()..hwdecCurrent = 'd3d11va';
+        final cropper = MpvLetterboxCropper(
+          host,
+          capabilities: const MpvCropCapabilities(cropdetect: true),
+          autoDelay: Duration.zero,
+        );
+        cropper.setEnabled(true);
+        async.elapse(const Duration(seconds: 2));
+        expect(cropper.isApplied, isTrue);
+        final filters = host.commands.where((args) => args[1] == 'pre');
+        expect(filters.single.last, MpvLetterboxCrop.filterSpec());
+        cropper.cancel();
+      });
+    });
+
+    for (final decoder in ['no', 'mediacodec']) {
+      test('without cropdetect, $decoder never queries filter metadata', () {
+        fakeAsync((async) {
+          final host = _FailedShotHost()..hwdecCurrent = decoder;
+          final cropper = MpvLetterboxCropper(
+            host,
+            supported: true,
+            capabilities: const MpvCropCapabilities(screenshots: true),
+          );
+          final results = <LetterboxScanResult>[];
+          cropper.scanResults.listen(results.add);
+          cropper.setEnabled(true);
+          cropper.recrop();
+          async.elapse(const Duration(seconds: 6));
+          expect(results, [LetterboxScanResult.inconclusive]);
+          cropper.setRecropInterval(const Duration(seconds: 1));
+          async.elapse(const Duration(seconds: 6));
+          expect(host.attempts, decoder == 'no' ? 3 : 0);
+          expect(cropper.reportsScanResults, isTrue);
+          expect(host.commands, isEmpty);
+          expect(host.setProperties, isEmpty);
+          expect(
+            host.properties.where((k) => k.startsWith('vf-metadata')),
+            isEmpty,
+          );
+          cropper.cancel();
+        });
+      });
+    }
+
+    test('without cropdetect, manual recrop samples the uncropped picture', () {
+      fakeAsync((async) {
+        const bars = LetterboxCropRect(w: 1920, h: 804, x: 0, y: 138);
+        const full = LetterboxCropRect(w: 1920, h: 1080, x: 0, y: 0);
+        final host = _MpvShotHost([bars, bars, full]);
+        final cropper = MpvLetterboxCropper(
+          host,
+          supported: true,
+          capabilities: const MpvCropCapabilities(screenshots: true),
+          autoDelay: Duration.zero,
+        );
+        cropper.setEnabled(true);
+        async.elapse(const Duration(seconds: 1));
+        expect(cropper.isApplied, isTrue);
+        cropper.recrop();
+        async.elapse(const Duration(seconds: 1));
+        expect(cropper.isApplied, isFalse);
+        expect(host.shotCalls, 5);
+        expect(host.commands.any((args) => _isVideoCrop(args, '')), isTrue);
+        expect(host.commands.where((args) => args[1] == 'pre'), isEmpty);
+        cropper.cancel();
+      });
     });
 
     test('supported mpv cropper applies one-shot detect', () {

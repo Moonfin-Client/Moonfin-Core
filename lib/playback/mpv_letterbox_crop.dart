@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:playback_core/playback_core.dart';
 
+import 'mpv_crop_capabilities.dart';
 import 'mpv_frame_sample.dart';
 
 /// libmpv cropdetect helpers. One-shot matches stock mpv `autocrop.lua`.
@@ -236,20 +237,25 @@ class MpvCropGeometry {
   final LetterboxCropRect rect;
 }
 
-/// Desktop libmpv [LetterboxCropper]. The only shipping implementation.
+/// libmpv [LetterboxCropper] for desktop and mobile playback.
 class MpvLetterboxCropper extends LetterboxCropper {
   MpvLetterboxCropper(
     this._host, {
-    required bool supported,
+    this._supported = true,
+    this.capabilities = const MpvCropCapabilities(
+      screenshots: true,
+      cropdetect: true,
+      download: true,
+    ),
     this.autoDelay = MpvLetterboxCrop.autoDelay,
     this.detectDuration = MpvLetterboxCrop.detectDuration,
     this.windowboxGap = LetterboxCrop.windowboxGap,
     LetterboxCropStabilizer? stabilizer,
-  }) : _supported = supported,
-       _stabilizer = stabilizer ?? LetterboxCropStabilizer();
+  }) : _stabilizer = stabilizer ?? LetterboxCropStabilizer();
 
   final MpvLetterboxHost _host;
   final bool _supported;
+  final MpvCropCapabilities capabilities;
   final LetterboxCropStabilizer _stabilizer;
   final _appliedController = StreamController<bool>.broadcast();
   final _geometryController = StreamController<MpvCropGeometry?>.broadcast();
@@ -285,6 +291,8 @@ class MpvLetterboxCropper extends LetterboxCropper {
 
   bool get _continuous => _recropInterval > Duration.zero;
 
+  bool get reportsScanResults => !_continuous;
+
   @override
   bool get isApplied => _applied;
 
@@ -317,12 +325,12 @@ class MpvLetterboxCropper extends LetterboxCropper {
   }
 
   @override
-  bool get isSupported => _supported;
+  bool get isSupported => _supported && capabilities.available;
 
   @override
-  String? get unimplementedReason => _supported
+  String? get unimplementedReason => isSupported
       ? null
-      : 'Letterbox crop on libmpv ships on desktop and Android.';
+      : 'This libmpv build cannot detect and crop black bars.';
 
   @override
   Future<void> setEnabled(bool enabled) async {
@@ -340,7 +348,9 @@ class MpvLetterboxCropper extends LetterboxCropper {
 
   @override
   Future<void> setRecropInterval(Duration interval) async {
-    if (interval.isNegative) interval = Duration.zero;
+    if (interval.isNegative || !capabilities.cropdetect) {
+      interval = Duration.zero;
+    }
     if (_recropInterval == interval) return;
     final wasContinuous = _continuous;
     _recropInterval = interval;
@@ -377,7 +387,8 @@ class MpvLetterboxCropper extends LetterboxCropper {
     if (!isSupported || !_enabled) return;
     _skipStartDelay = true;
     _forceRestart = true;
-    _keepAppliedCrop = _applied;
+    // A screenshot can only see the full picture after clearing video-crop.
+    _keepAppliedCrop = _applied && capabilities.cropdetect;
     _recropRequested = true;
     await _sync();
   }
@@ -493,7 +504,9 @@ class MpvLetterboxCropper extends LetterboxCropper {
       // video-cropped is not the coded picture. Both stay on cropdetect.
       final softwareShot =
           _geometry == null && !MpvLetterboxCrop.mustDisableHwdec(hwdecCurrent);
-      if (_host is MpvFrameSampleHost && softwareShot) {
+      if (capabilities.screenshots &&
+          _host is MpvFrameSampleHost &&
+          softwareShot) {
         if (await _runFrameSamples(generation)) return;
         if (!_isCurrent(generation)) return;
       }
@@ -505,11 +518,14 @@ class MpvLetterboxCropper extends LetterboxCropper {
       // restarted the decoder. A short hwdownload does not, so repeated scans
       // stay cheap.
       final needsDownload = MpvLetterboxCrop.mustDisableHwdec(hwdecCurrent);
+      // A metadata read after mpv rejects an unavailable filter can crash
+      // inside libmpv. Never insert or query it when the probe failed.
+      if (!capabilities.cropdetect) return;
       final hwPixel = await _host.getProperty('video-params/hw-pixelformat');
       final averageBpp = int.tryParse(
         await _host.getProperty('video-params/average-bpp') ?? '',
       );
-      final downloadFormat = needsDownload
+      final downloadFormat = needsDownload && capabilities.download
           ? MpvLetterboxCrop.downloadFormatFor(hwPixel, averageBpp: averageBpp)
           : null;
       if (_continuous && !expensiveDecode) {
@@ -1087,6 +1103,7 @@ class MpvLetterboxCropper extends LetterboxCropper {
   }
 
   Future<void> _removeDetectFilter() async {
+    if (!capabilities.cropdetect) return;
     await _host.command(['vf', 'remove', '@${MpvLetterboxCrop.filterLabel}']);
   }
 

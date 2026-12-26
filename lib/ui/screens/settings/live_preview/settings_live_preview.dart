@@ -1364,7 +1364,12 @@ class _PlayerControls extends StatelessWidget {
     final hidden = osdButtonLayout.hidden(prefs);
     final zoomIcon =
         previewValue(context, UserPreferences.cropBlackBars) &&
-            letterboxCropSettingVisible()
+            letterboxCropAvailable(
+              engine: previewValue(
+                context,
+                UserPreferences.playbackEnginePreference,
+              ),
+            )
         ? Icons.crop_16_9_outlined
         : osdZoomIcon(previewValue(context, UserPreferences.playerZoomMode));
     final extras = osdButtonRow(

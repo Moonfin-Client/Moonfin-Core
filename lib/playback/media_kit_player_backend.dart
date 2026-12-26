@@ -777,7 +777,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     _letterboxHost = _MediaKitLetterboxHost(this);
     _letterboxCropper = MpvLetterboxCropper(
       _letterboxHost,
-      supported: letterboxCropAvailable(),
+      capabilities: mpvCropCapabilities,
     );
     // The desktop texture keeps the source size under video-crop, so mpv
     // letterboxes the cropped picture inside it and the bars come back.
