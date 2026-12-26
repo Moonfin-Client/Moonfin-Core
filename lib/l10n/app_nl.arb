@@ -10727,5 +10727,9 @@
     "avatarPickerNow": "Nu",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "rewatchSortRandom": "Willekeurig",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
     }
 }
