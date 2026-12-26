@@ -250,7 +250,10 @@ void main() {
   });
 
   group("a download with the server's Japanese audio and an English track", () {
-    Future<PlaybackManager> play({required String quality}) async {
+    Future<PlaybackManager> play({
+      required String quality,
+      bool japaneseInOwnFile = false,
+    }) async {
       final dir = await Directory.systemTemp.createTemp('moonfin_download');
       addTearDown(() => dir.delete(recursive: true));
       final file = File('${dir.path}/e1.mkv');
@@ -259,7 +262,12 @@ void main() {
       final episode = <String, dynamic>{
         ..._episode('e1', [
           ..._streams,
-          {'Type': 'Audio', 'Index': 3, 'Language': 'jpn'},
+          {
+            'Type': 'Audio',
+            'Index': 3,
+            'Language': 'jpn',
+            'IsExternal': japaneseInOwnFile,
+          },
         ]),
         'MediaSources': [
           {'Id': 'source-1', 'DefaultAudioStreamIndex': 3},
@@ -299,6 +307,11 @@ void main() {
     test('starts in Japanese at original quality', () async {
       final manager = await play(quality: 'original');
       expect(manager.audioStreamIndex, 3);
+    });
+
+    test("starts in English when the Japanese audio wasn't in the file", () async {
+      final manager = await play(quality: 'original', japaneseInOwnFile: true);
+      expect(manager.audioStreamIndex, 1);
     });
 
     test('names no track once transcoded, which leaves only one', () async {
