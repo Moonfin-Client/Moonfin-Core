@@ -595,6 +595,45 @@ void main() {
       audio(4, 'jpn', title: 'Audio Description'),
     ];
 
+    group('with described audio preferred', () {
+      int? pick(
+        String? serverLanguage, {
+        String? describedLanguage = 'eng',
+        String fallback = '',
+        bool described = true,
+      }) => computeEffectiveAudioIndex(
+        audioStreams: [
+          {'Type': 'Audio', 'Index': 1, 'Language': serverLanguage},
+          {
+            'Type': 'Audio',
+            'Index': 2,
+            'Language': describedLanguage,
+            'Title': 'Audio Description',
+          },
+        ],
+        preferredAudioLanguage: 'auto',
+        fallbackAudioLanguage: fallback,
+        preferDefaultAudioTrack: false,
+        preferAudioDescription: described,
+        serverAudioIndex: 1,
+      );
+
+      test('takes it when the server pick has no language', () {
+        expect(pick(null), 2);
+        expect(pick(null, describedLanguage: null), 2);
+        expect(pick('und'), 2);
+        expect(pick(null, described: false), 1);
+      });
+
+      test('keeps the server language over described audio in another', () {
+        expect(pick('jpn'), 1);
+      });
+
+      test('takes it in the fallback language', () {
+        expect(pick('jpn', fallback: 'eng'), 2);
+      });
+    });
+
     test('finds described audio in its language when that is preferred', () {
       expect(pick(withDescribed, server: 3, described: true), 4);
       expect(pick(withDescribed, server: 1, described: true), 2);
