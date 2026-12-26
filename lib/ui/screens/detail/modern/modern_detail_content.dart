@@ -5137,9 +5137,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     if (tabs.isNotEmpty && _selectedTab >= 0 && _selectedTab < tabs.length && tabs[_selectedTab].id == 'details') {
       final targetItem = _getRelevantEpisode(item) ?? item;
       final isPlayable = targetItem.type != 'Series' && targetItem.type != 'Season' && targetItem.type != 'Person';
+      // A server answers this with an error for an item that has no media
+      // source, such as a playlist or an album.
+      final hasSource = selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId) != null;
       // The card's copy is thrown away when the full item lands, and the
       // request with it.
-      if (isPlayable && !_builtForCardCopy) {
+      if (isPlayable && hasSource && !_builtForCardCopy) {
         _loadPlaybackInfo(targetItem);
       }
     }
