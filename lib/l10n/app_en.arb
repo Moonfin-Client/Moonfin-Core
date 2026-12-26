@@ -16077,6 +16077,10 @@
     "@subtitleBold": {
         "description": "Toggle that draws subtitles in a bold weight."
     },
+    "subtitleTextOpacity": "Text Opacity",
+    "@subtitleTextOpacity": {
+        "description": "Setting for how opaque the subtitle text color is, in percent."
+    },
     "subtitleStrokeWidth": "Text Stroke Width",
     "@subtitleStrokeWidth": {
         "description": "Setting for how thick the outline around subtitle text is."

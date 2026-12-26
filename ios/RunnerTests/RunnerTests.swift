@@ -421,10 +421,61 @@ final class RunnerTests: XCTestCase {
         overlay.show([cue("MMM")])
         overlay.layoutIfNeeded()
         let outside = strokeWidth(overlay.outline) / 100 * font(overlay.outline).pointSize / 2
-        let captionTop = try XCTUnwrap(inkTop(overlay.caption))
-        let outlineTop = try XCTUnwrap(inkTop(overlay.outline))
-        XCTAssertGreaterThan(captionTop - outlineTop, 0)
-        XCTAssertLessThanOrEqual(CGFloat(captionTop - outlineTop), outside + 2)
+        // See-through text draws its outline another way.
+        for textColor in [0xFFFFFFFF, 0x66FFFFFF] {
+            overlay.applyStyle(textColor: textColor, backgroundColor: nil, strokeColor: nil,
+                               fontSize: nil, fontWeight: nil, verticalOffset: nil)
+            overlay.layoutIfNeeded()
+            let captionTop = try XCTUnwrap(inkTop(overlay.caption))
+            let outlineTop = try XCTUnwrap(inkTop(overlay.outline))
+            XCTAssertGreaterThan(captionTop - outlineTop, 0)
+            XCTAssertLessThanOrEqual(CGFloat(captionTop - outlineTop), outside + 2)
+        }
+    }
+
+    /// The opacity of every pixel when the label draws its text.
+    @MainActor
+    private func opacities(_ label: UILabel) -> [UInt8] {
+        let (w, h) = (Int(label.bounds.width.rounded(.up)), Int(label.bounds.height.rounded(.up)))
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        pixels.withUnsafeMutableBytes { buffer in
+            let context = CGContext(data: buffer.baseAddress, width: w, height: h,
+                bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            context.translateBy(x: 0, y: CGFloat(h))
+            context.scaleBy(x: 1, y: -1)
+            UIGraphicsPushContext(context)
+            label.drawText(in: label.bounds)
+            UIGraphicsPopContext()
+        }
+        return stride(from: 3, to: pixels.count, by: 4).map { pixels[$0] }
+    }
+
+    @MainActor
+    func testOutlineDoesNotShowThroughSeeThroughText() {
+        for (background, shadow) in [(0, 0), (0, 0xFF000000), (0x80FFFFFF, 0)] {
+            let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+            func restyle(text: Int) {
+                overlay.applyStyle(textColor: text, backgroundColor: background,
+                                   strokeColor: 0xFF000000, fontSize: 48, fontWeight: 700,
+                                   verticalOffset: nil, shadowColor: shadow)
+                overlay.layoutIfNeeded()
+            }
+            restyle(text: 0xFFFFFF00)
+            overlay.show([cue("Come here")])
+            overlay.layoutIfNeeded()
+            let letters = opacities(overlay.caption)
+            let inside = letters.indices.filter { letters[$0] == 255 }
+            XCTAssertFalse(inside.isEmpty)
+            let uncut = opacities(overlay.outline)
+            XCTAssertTrue(inside.contains { uncut[$0] == 255 })
+
+            restyle(text: 0x66FFFF00)
+            let outline = opacities(overlay.outline)
+            let box = background >> 24
+            XCTAssertTrue(inside.allSatisfy { abs(Int(outline[$0]) - box) <= 2 })
+            XCTAssertTrue(letters.indices.contains { letters[$0] == 0 && outline[$0] == 255 })
+        }
     }
 
     @MainActor

@@ -15,6 +15,22 @@ Future<UserPreferences> _prefs() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('opacity changes without touching the color', () {
+    expect(withSubtitleOpacity(0xFFFFFF00, 50), 0x80FFFF00);
+    expect(withSubtitleOpacity(0x80FFFF00, 100), 0xFFFFFF00);
+    // What Semi-transparent White stored before opacity had its own setting.
+    expect(subtitleOpacityPercent(0x80FFFFFF), 50);
+  });
+
+  test('every opacity step reads back as itself', () {
+    for (var percent = 10; percent <= 100; percent += 10) {
+      expect(
+        subtitleOpacityPercent(withSubtitleOpacity(0xFFFFFF00, percent)),
+        percent,
+      );
+    }
+  });
+
   test('a transcode is SDR on screen whatever the source was', () {
     expect(
       isHdrSubtitleOutput(videoRangeType: 'HDR10', isTranscoding: true),

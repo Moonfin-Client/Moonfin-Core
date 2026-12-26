@@ -3582,6 +3582,63 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('text color and opacity change without undoing each other', (
+      tester,
+    ) async {
+      final controller = SettingsPreviewController();
+      await tester.pumpWidget(
+        host(controller, const SubtitleCustomizationScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      Future<void> setOpacity(double percent) async {
+        final slider = find.descendant(
+          of: find.widgetWithText(
+            SliderPreferenceTile,
+            l10n.subtitleTextOpacity,
+          ),
+          matching: find.byType(Slider),
+        );
+        tester.widget<Slider>(slider).onChanged!(percent);
+        await tester.pumpAndSettle();
+      }
+
+      await setOpacity(50);
+      expect(prefs.get(UserPreferences.subtitlesTextColor), 0x80FFFFFF);
+
+      await tester.tap(find.text(l10n.textFillColor));
+      await tester.pumpAndSettle();
+      // White is still the selected color, previewed at the chosen opacity.
+      expect(controller.tryingValue('subtitles_text_color'), 0x80FFFFFF);
+      expect(find.text(l10n.semiTransparentWhite), findsNothing);
+      await tester.tap(find.text(l10n.lightGray));
+      await tester.pumpAndSettle();
+      expect(prefs.get(UserPreferences.subtitlesTextColor), 0x80CCCCCC);
+
+      await setOpacity(100);
+      expect(prefs.get(UserPreferences.subtitlesTextColor), 0xFFCCCCCC);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a text color keeps an opacity synced while picking it', (
+      tester,
+    ) async {
+      final controller = SettingsPreviewController();
+      await tester.pumpWidget(
+        host(controller, const SubtitleCustomizationScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.textFillColor));
+      await tester.pumpAndSettle();
+      // Not a whole percentage, so rounding it would show.
+      await prefs.set(UserPreferences.subtitlesTextColor, 0x41FFFFFF);
+      await tester.tap(find.text(l10n.lightGray));
+      await tester.pumpAndSettle();
+      expect(prefs.get(UserPreferences.subtitlesTextColor), 0x41CCCCCC);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('the line follows the stroke width and shadow', (
       tester,
     ) async {
@@ -3630,7 +3687,11 @@ void main() {
       await tester.pumpAndSettle();
 
       Future<void> pick() async {
-        await tester.ensureVisible(find.text(l10n.subtitleFont));
+        await tester.scrollUntilVisible(
+          find.text(l10n.subtitleFont),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.subtitleFont));
         await tester.pumpAndSettle();

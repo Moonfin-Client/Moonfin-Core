@@ -180,7 +180,18 @@ class _SubtitleCustomizationScreenState
               title: l10n.textFillColor,
               icon: Icons.format_color_text,
               preference: UserPreferences.subtitlesTextColor,
-              allowTransparent: false,
+              separateOpacity: true,
+            ),
+            SliderPreferenceTile(
+              preference: UserPreferences.subtitlesTextColor,
+              title: l10n.subtitleTextOpacity,
+              icon: Icons.opacity,
+              min: 10,
+              max: 100,
+              divisions: 9,
+              labelOf: l10n.percentValue,
+              readValue: subtitleOpacityPercent,
+              writeValue: withSubtitleOpacity,
             ),
             _ColorPickerTile(
               title: l10n.textStrokeColor,
@@ -312,7 +323,18 @@ class _SubtitleCustomizationScreenState
                           title: l10n.textFillColor,
                           icon: Icons.format_color_text,
                           preference: UserPreferences.subtitlesHdrTextColor,
-                          allowTransparent: false,
+                          separateOpacity: true,
+                        ),
+                        SliderPreferenceTile(
+                          preference: UserPreferences.subtitlesHdrTextColor,
+                          title: l10n.subtitleTextOpacity,
+                          icon: Icons.opacity,
+                          min: 10,
+                          max: 100,
+                          divisions: 9,
+                          labelOf: l10n.percentValue,
+                          readValue: subtitleOpacityPercent,
+                          writeValue: withSubtitleOpacity,
                         ),
                         _ColorPickerTile(
                           title: l10n.textStrokeColor,
@@ -502,13 +524,16 @@ class _ColorPickerTile extends StatefulWidget {
   final String title;
   final IconData icon;
   final Preference<int> preference;
-  final bool allowTransparent;
+
+  /// Offers only the solid colors and keeps the stored opacity when one is
+  /// picked, for a color whose opacity has a slider of its own.
+  final bool separateOpacity;
 
   const _ColorPickerTile({
     required this.title,
     required this.icon,
     required this.preference,
-    this.allowTransparent = true,
+    this.separateOpacity = false,
   });
 
   @override
@@ -559,23 +584,8 @@ String? subtitleColorLabel(String key, AppLocalizations l10n) {
 }
 
 class _ColorPickerTileState extends State<_ColorPickerTile> {
-  late final PreferenceBinding<int> _binding;
+  final _prefs = GetIt.instance<UserPreferences>();
   bool _pickerOpen = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _binding = PreferenceBinding(
-      GetIt.instance<PreferenceStore>(),
-      widget.preference,
-    );
-  }
-
-  @override
-  void dispose() {
-    _binding.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -590,9 +600,11 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
 
   Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
-      builder: (context, _) => ValueListenableBuilder<int>(
-        valueListenable: _binding,
-        builder: (context, value, _) => ListTile(
+      // Listens to the preferences, since the opacity slider writes to the
+      // same color.
+      builder: (context, _) => ListenableBuilder(
+        listenable: _prefs,
+        builder: (context, _) => ListTile(
           focusColor: Colors.transparent,
           hoverColor: Colors.transparent,
           leading: Icon(widget.icon),
@@ -601,7 +613,7 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: Color(value),
+              color: Color(_prefs.get(widget.preference)),
               shape: BoxShape.circle,
               border: Border.fromBorderSide(
                 ThemeRegistry.active.borders.chipBorder,
@@ -618,18 +630,25 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
     if (_pickerOpen) return;
     _pickerOpen = true;
     final l10n = AppLocalizations.of(context);
-    final current = _binding.value;
+    final stored = _prefs.get(widget.preference);
     final preview = SettingsPreviewScope.maybeOf(context);
     final key = widget.preference.key;
-    final entries = widget.allowTransparent
-        ? subtitlePresetColors.entries
-        : subtitlePresetColors.entries.where((e) => Color(e.value).a > 0);
+    final entries = widget.separateOpacity
+        ? subtitlePresetColors.entries.where((e) => Color(e.value).a == 1)
+        : subtitlePresetColors.entries;
+    // Takes the opacity from what is stored now, since a sync can change it
+    // while the picker is open.
+    int toStored(int color) => widget.separateOpacity
+        ? (_prefs.get(widget.preference) & 0xFF000000) | (color & 0x00FFFFFF)
+        : color;
     final names = {for (final e in entries) e.value: e.key};
     final result = await showSettingsPicker<int>(
       context,
       title: widget.title,
       values: names.keys.toList(),
-      current: current,
+      current: widget.separateOpacity
+          ? withSubtitleOpacity(stored, 100)
+          : stored,
       labelOf: (v) {
         final name = names[v]!;
         return subtitleColorLabel(name, l10n) ?? name;
@@ -645,13 +664,17 @@ class _ColorPickerTileState extends State<_ColorPickerTile> {
           ),
         ),
       ),
-      onTry: preview == null ? null : (v, _) => preview.tryValue(key, v),
+      onTry: preview == null
+          ? null
+          : (v, _) => preview.tryValue(key, toStored(v)),
     );
     preview?.clearTry(key);
     if (!mounted) return;
     _pickerOpen = false;
-    if (result == null || result == _binding.value) return;
-    _binding.value = result;
+    if (result == null) return;
+    final next = toStored(result);
+    if (next == _prefs.get(widget.preference)) return;
+    await _prefs.set(widget.preference, next);
   }
 }
 

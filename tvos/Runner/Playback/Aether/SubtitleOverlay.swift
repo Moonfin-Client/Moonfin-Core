@@ -23,31 +23,92 @@ private typealias PlatformEdgeInsets = NSEdgeInsets
 import CoreText
 import QuartzCore
 
-/// The label the outline copy is drawn in. Core Text strokes glyphs with the
-/// context's line join, which is a miter by default, and at the wider stroke
-/// settings the sharp corners of letters like M grow spikes. A round join
-/// keeps the outline the same width all the way round.
-#if canImport(UIKit)
-private final class OutlineLabel: UILabel {
+/// The label the outline copy is drawn in. See-through text would show the part
+/// of the outline that lies inside the letters, so for that the letters are cut
+/// out of the outline. The background box is drawn on its own to stay whole.
+private final class OutlineLabel: PlatformLabel {
+    private var cutout: (box: PlatformLabel, outline: PlatformLabel, letters: PlatformLabel)?
+
+    /// Nil draws the label's own text, uncut.
+    func setCutout(
+        _ parts: (box: NSAttributedString, outline: NSAttributedString, letters: NSAttributedString)?
+    ) {
+        cutout = parts.map {
+            (Self.part($0.box), Self.part($0.outline), Self.part($0.letters))
+        }
+        #if canImport(UIKit)
+        setNeedsDisplay()
+        #else
+        needsDisplay = true
+        #endif
+    }
+
+    private static func part(_ text: NSAttributedString) -> PlatformLabel {
+        #if canImport(UIKit)
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.attributedText = text
+        #else
+        let label = NSTextField(labelWithAttributedString: text)
+        label.maximumNumberOfLines = 0
+        #endif
+        return label
+    }
+
+    private func drawCutout(in context: CGContext, draw: (PlatformLabel) -> Void) {
+        guard let cutout else { return }
+        draw(cutout.box)
+        context.saveGState()
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        draw(cutout.outline)
+        context.setBlendMode(.destinationOut)
+        // Its own layer, so the blend mode applies to the finished letters.
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        draw(cutout.letters)
+        context.endTransparencyLayer()
+        context.endTransparencyLayer()
+        context.restoreGState()
+    }
+
+    /// Core Text strokes with the context's line join, a miter by default, which
+    /// grows spikes on the sharp corners of letters like M at the wider strokes.
+    private func withRoundJoin(in context: CGContext, draw: () -> Void) {
+        context.saveGState()
+        context.setLineJoin(.round)
+        draw()
+        context.restoreGState()
+    }
+
+    #if canImport(UIKit)
     override func drawText(in rect: CGRect) {
-        let context = UIGraphicsGetCurrentContext()
-        context?.saveGState()
-        context?.setLineJoin(.round)
-        super.drawText(in: rect)
-        context?.restoreGState()
+        guard let context = UIGraphicsGetCurrentContext() else {
+            super.drawText(in: rect)
+            return
+        }
+        withRoundJoin(in: context) {
+            if cutout == nil {
+                super.drawText(in: rect)
+            } else {
+                drawCutout(in: context) { $0.drawText(in: rect) }
+            }
+        }
     }
-}
-#else
-private final class OutlineLabel: NSTextField {
+    #else
     override func draw(_ dirtyRect: NSRect) {
-        let context = NSGraphicsContext.current?.cgContext
-        context?.saveGState()
-        context?.setLineJoin(.round)
-        super.draw(dirtyRect)
-        context?.restoreGState()
+        guard let context = NSGraphicsContext.current?.cgContext else {
+            super.draw(dirtyRect)
+            return
+        }
+        withRoundJoin(in: context) {
+            if cutout == nil {
+                super.draw(dirtyRect)
+            } else {
+                drawCutout(in: context) { $0.cell?.draw(withFrame: bounds, in: self) }
+            }
+        }
     }
+    #endif
 }
-#endif
 
 final class SubtitleOverlay: PlatformView {
 
@@ -434,6 +495,27 @@ final class SubtitleOverlay: PlatformView {
         textLabel.attributedStringValue = fill ?? NSAttributedString()
         outlineLabel.attributedStringValue = outline ?? NSAttributedString()
         #endif
+        outlineLabel.setCutout(outlineCutout(fill: fill, outline: outline))
+    }
+
+    /// The outline copy taken apart for see-through text, or nil when solid text
+    /// hides the inner half of the outline anyway.
+    private func outlineCutout(
+        fill: NSAttributedString?, outline: NSAttributedString?
+    ) -> (box: NSAttributedString, outline: NSAttributedString, letters: NSAttributedString)? {
+        guard let fill, let outline, subtitleStrokeWidth > 0,
+              subtitleTextColor.cgColor.alpha < 1 else { return nil }
+        let range = NSRange(location: 0, length: outline.length)
+        let box = NSMutableAttributedString(attributedString: outline)
+        box.addAttribute(.foregroundColor, value: PlatformColor.clear, range: range)
+        for key in [NSAttributedString.Key.strokeColor, .strokeWidth, .shadow] {
+            box.removeAttribute(key, range: range)
+        }
+        let line = NSMutableAttributedString(attributedString: outline)
+        line.removeAttribute(.backgroundColor, range: range)
+        let letters = NSMutableAttributedString(attributedString: fill)
+        letters.addAttribute(.foregroundColor, value: PlatformColor.black, range: range)
+        return (box, line, letters)
     }
 
     private static func platformImage(_ image: CGImage) -> PlatformImage {
@@ -1152,8 +1234,8 @@ final class SubtitleOverlay: PlatformView {
     /// is wanted. The outline is its own copy of the line rather than a stroke
     /// on the glyphs, since a stroke traces every contour a glyph is built from
     /// and letters made of overlapping pieces come out with the seams drawn
-    /// across them. The fill on top covers those, leaving only the half of the
-    /// line that falls outside the letter.
+    /// across them. Solid fill on top covers those, leaving only the half of the
+    /// line that falls outside the letter. For see-through fill they are cut out.
     private func outlineText(_ text: String) -> NSAttributedString {
         let font = labelFont()
         var attrs: [NSAttributedString.Key: Any] = [
