@@ -151,7 +151,7 @@ class _ImdbListsScreenState extends State<_ImdbListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('IMDb Lists'),
+            Text(AppLocalizations.of(context).imdbListsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -230,7 +230,7 @@ class _TmdbListsScreenState extends State<_TmdbListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('TMDB Lists'),
+            Text(AppLocalizations.of(context).tmdbListsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -542,7 +542,7 @@ class _SeerrListsScreenState extends State<_SeerrListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('Seerr Rows'),
+            Text(AppLocalizations.of(context).seerrRowsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -817,7 +817,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            const Text('Custom Rows'),
+            Text(AppLocalizations.of(context).customRowsTitle),
           ),
           body: FocusScope(
             node: _scope,
