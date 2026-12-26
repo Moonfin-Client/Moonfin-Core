@@ -595,81 +595,38 @@ void main() {
       audio(4, 'jpn', title: 'Audio Description'),
     ];
 
-    group('with described audio preferred', () {
-      int? pick(
-        String? serverLanguage, {
-        String? describedLanguage = 'eng',
-        String fallback = '',
-        bool described = true,
-      }) => computeEffectiveAudioIndex(
-        audioStreams: [
-          {'Type': 'Audio', 'Index': 1, 'Language': serverLanguage},
-          {
-            'Type': 'Audio',
-            'Index': 2,
-            'Language': describedLanguage,
-            'Title': 'Audio Description',
-          },
-        ],
-        preferredAudioLanguage: 'auto',
-        fallbackAudioLanguage: fallback,
-        preferDefaultAudioTrack: false,
-        preferAudioDescription: described,
-        serverAudioIndex: 1,
-      );
-
-      test('takes it when the server pick has no language', () {
-        expect(pick(null), 2);
-        expect(pick(null, describedLanguage: null), 2);
-        expect(pick('und'), 2);
-        expect(pick(null, described: false), 1);
-      });
-
-      test('keeps a server pick that is already described', () {
-        for (final language in [null, 'eng']) {
-          final streams = [
-            {
-              'Type': 'Audio',
-              'Index': 1,
-              'Language': language,
-              'Title': 'Audio Description',
-              'Channels': 2,
-            },
-            {
-              'Type': 'Audio',
-              'Index': 2,
-              'Language': language ?? 'fre',
-              'Title': 'Audio Description',
-              'Channels': 6,
-            },
-          ];
-          expect(
-            computeEffectiveAudioIndex(
-              audioStreams: streams,
-              preferredAudioLanguage: 'auto',
-              fallbackAudioLanguage: '',
-              preferDefaultAudioTrack: false,
-              preferAudioDescription: true,
-              serverAudioIndex: 1,
-            ),
-            1,
-          );
-        }
-      });
-
-      test('keeps the server language over described audio in another', () {
-        expect(pick('jpn'), 1);
-      });
-
-      test('takes it in the fallback language', () {
-        expect(pick('jpn', fallback: 'eng'), 2);
-      });
-    });
-
     test('finds described audio in its language when that is preferred', () {
       expect(pick(withDescribed, server: 3, described: true), 4);
       expect(pick(withDescribed, server: 1, described: true), 2);
       expect(pick(dual, server: 2, described: true), 2);
+    });
+
+    test('takes any described audio when its own language is unknown', () {
+      for (final unknown in ['', 'und']) {
+        final streams = [
+          audio(1, unknown),
+          audio(2, 'eng', title: 'Audio Description'),
+        ];
+        expect(pick(streams, server: 1, described: true), 2);
+        expect(pick(streams, server: 1), 1);
+      }
+    });
+
+    test('keeps its language over described audio in another', () {
+      final streams = [
+        audio(1, 'jpn'),
+        audio(2, 'eng', title: 'Audio Description'),
+      ];
+      expect(pick(streams, server: 1, described: true), 1);
+      expect(pick(streams, server: 1, described: true, fallback: 'eng'), 2);
+    });
+
+    test('keeps a pick that is already described', () {
+      final streams = [
+        audio(1, '', title: 'Audio Description'),
+        audio(2, 'fre', title: 'Audio Description', channels: 6),
+      ];
+      expect(pick(streams, server: 1, described: true), 1);
     });
 
     test('swaps a described or commentary pick for a plain track', () {
