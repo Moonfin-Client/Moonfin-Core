@@ -1,5 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/data/database/offline_database.dart';
+import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/di/modules/playback_module.dart';
+import 'package:moonfin/playback/local_first_media_stream_resolver.dart';
+import 'package:moonfin/playback/offline_stream_resolver.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:playback_core/playback_core.dart';
@@ -132,6 +139,15 @@ class _TestResolver extends MediaStreamResolver {
   }
 }
 
+class _Downloads extends Fake implements OfflineRepository {
+  _Downloads(this.item);
+
+  final DownloadedItem item;
+
+  @override
+  Future<DownloadedItem?> getItem(String itemId) async => item;
+}
+
 Map<String, dynamic> _episode(
   String id, [
   List<Map<String, dynamic>> streams = _streams,
@@ -230,6 +246,64 @@ void main() {
 
     test('fall back to English when the server names no track', () async {
       expect(await startsOn(null), (1, -1));
+    });
+  });
+
+  group("a download with the server's Japanese audio and an English track", () {
+    Future<PlaybackManager> play({required String quality}) async {
+      final dir = await Directory.systemTemp.createTemp('moonfin_download');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/e1.mkv');
+      await file.writeAsString('video');
+
+      final episode = <String, dynamic>{
+        ..._episode('e1', [
+          ..._streams,
+          {'Type': 'Audio', 'Index': 3, 'Language': 'jpn'},
+        ]),
+        'MediaSources': [
+          {'Id': 'source-1', 'DefaultAudioStreamIndex': 3},
+        ],
+      };
+      final download = DownloadedItem(
+        itemId: 'e1',
+        serverId: 's1',
+        type: 'Episode',
+        name: 'e1',
+        localFilePath: file.path,
+        metadataJson: jsonEncode(episode),
+        downloadStatus: 2,
+        downloadProgress: 1.0,
+        fileSizeBytes: 5,
+        playbackPositionTicks: 0,
+        progressSynced: true,
+        qualityPreset: quality,
+        downloadSource: 'manual',
+      );
+
+      final manager = PlaybackManager()
+        ..setBackend(_TestBackend())
+        ..setResolver(
+          LocalFirstMediaStreamResolver(
+            inner: _TestResolver(),
+            offline: OfflineStreamResolver(_Downloads(download)),
+          ),
+        );
+      addTearDown(manager.dispose);
+      wireTrackSelectors(manager, await testPrefs());
+      await manager.playItems(<dynamic>[episode]);
+      expect(manager.currentResolution?.isLocalMedia, isTrue);
+      return manager;
+    }
+
+    test('starts in Japanese at original quality', () async {
+      final manager = await play(quality: 'original');
+      expect(manager.audioStreamIndex, 3);
+    });
+
+    test('names no track once transcoded, which leaves only one', () async {
+      final manager = await play(quality: 'high');
+      expect(manager.audioStreamIndex, isNull);
     });
   });
 

@@ -175,6 +175,10 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver
             ),
         ],
         mediaStreams: mediaStreams,
+        // A transcoded file's one audio track isn't numbered like the original's.
+        selectedAudioStreamIndex: local.isTranscoded
+            ? null
+            : local.defaultAudioStreamIndex,
         isLocalMedia: true,
       );
     } catch (_) {
