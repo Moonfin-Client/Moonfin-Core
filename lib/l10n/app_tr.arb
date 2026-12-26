@@ -21640,5 +21640,163 @@
     "rewatchSortRandom": "Rastgele",
     "@rewatchSortRandom": {
         "description": "Settings: Rewatch row sort option, random order"
+    },
+    "playerLoadingStream": "Akış yükleniyor...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "playerStoppingPrevious": "Önceki oynatma durduruluyor...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "Konum geri yükleniyor...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "imdbListsTitle": "IMDb Listeleri",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "IMDb liste satırlarını sıralayın.",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "TMDB Listeleri",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "TMDB liste satırlarını sıralayın.",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "tmdbListsNeedsKey": "Bu özelliği kullanmak için Moonbase ayarlarında bir TMDB API anahtarı yapılandırılmalıdır.",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "seerrRowsTitle": "Seerr Satırları",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "seerrRowsSubtitle": "Seerr keşif satırlarını yapılandırın.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Özel Satırlar",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "customRowsSubtitle": "GELİŞMİŞ: Çeşitli kaynaklardan özelleştirilmiş ana sayfa satırları yapılandırın.",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "mediaTypeBadgesTitle": "Medya türü rozetleri",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "mediaTypeBadgesSubtitle": "Harici ana sayfa satırlarındaki kartlarda FİLM / DİZİ etiketlerini göster",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "refreshCustomRowsTitle": "Özel Satırları Yenile",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "refreshCustomRowsSubtitle": "Özel satır önbelleklerini tamamen yeniden güncelleyin.",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "Özel Satırlar Yenileniyor",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsProgressBody": "Özel satırlarınız yenileniyor ve önbellekleri güncelleniyor...",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "Özel satırlarınız yenilendi.",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsFailed": "Özel satırlar yenilenemedi: {detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "displayRewatchRow": "Tekrar İzle Satırını Göster",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Ana sayfa bölümlerinde Tekrar İzle satırını göster",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Tamamlanan öğeler için sıralama yöntemini seçin",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchIncludeMovies": "Filmleri Dahil Et",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "İzlenen filmleri Tekrar İzle satırında göster",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Dizileri Dahil Et",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "İzlenen dizileri Tekrar İzle satırında göster",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Koleksiyonları Dahil Et",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "İzlenen koleksiyonları Tekrar İzle satırında göster",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "Koleksiyon satırı",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "{server} sunucusundan koleksiyon satırı",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "Tür satırı",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "Oynatma listesi satırı",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "homeRowKindAudio": "Ses satırı",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "stillWatchingPromptDescription": "Art arda X bölümden sonra izlemeye devam etmek isteyip istemediğiniz sorulur.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "audioRedetectTitle": "Yeniden algıla ve önerileni uygula",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "Ses algılamayı yeniden çalıştırın ve önerilen ayarlara sıfırlayın.",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }
