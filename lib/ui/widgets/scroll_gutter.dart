@@ -117,10 +117,12 @@ class _RenderGutterHitArea extends RenderShiftedBox {
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final child = this.child;
-    if (child == null || child.size.width <= 0) return false;
+    if (child == null || child.size.width < 1) return false;
     final offset = (child.parentData! as BoxParentData).offset;
-    final x = position.dx.clamp(offset.dx, offset.dx + child.size.width - 1);
-    final inGutter = x != position.dx;
+    final left = offset.dx;
+    final right = left + child.size.width;
+    final inGutter = position.dx < left || position.dx >= right;
+    final x = inGutter ? position.dx.clamp(left, right - 1) : position.dx;
     // Ahead of the child's entries, so a tap or long press here goes nowhere.
     if (inGutter) result.add(BoxHitTestEntry(this, position));
     final hit = result.addWithPaintOffset(

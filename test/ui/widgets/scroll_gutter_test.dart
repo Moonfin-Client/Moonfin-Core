@@ -7,6 +7,7 @@ void main() {
     WidgetTester tester,
     VoidCallback onTap, {
     VoidCallback? onLongPress,
+    double right = 80,
   }) async {
     final controller = ScrollController();
     await tester.pumpWidget(
@@ -14,16 +15,15 @@ void main() {
         home: Scaffold(
           body: ScrollGutter(
             left: 0,
-            right: 80,
+            right: right,
             child: ListView.builder(
               controller: controller,
               itemCount: 50,
-              itemBuilder: (_, i) =>
-                  ListTile(
-                    title: Text('Row $i'),
-                    onTap: onTap,
-                    onLongPress: onLongPress,
-                  ),
+              itemBuilder: (_, i) => ListTile(
+                title: Text('Row $i'),
+                onTap: onTap,
+                onLongPress: onLongPress,
+              ),
             ),
           ),
         ),
@@ -64,5 +64,50 @@ void main() {
     await tester.dragFrom(Offset(width - 40, 400), const Offset(0, -300));
     await tester.pumpAndSettle();
     expect(controller.offset, greaterThan(0));
+  });
+
+  testWidgets('a tap on the last pixel of a row reaches it', (tester) async {
+    var taps = 0;
+    await pump(tester, () => taps++, right: 0);
+    final width = tester.getSize(find.byType(Scaffold)).width;
+    await tester.tapAt(Offset(width - 0.5, 100));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
+
+  testWidgets('a right gutter drag scrolls the list beside it in RTL', (
+    tester,
+  ) async {
+    final first = ScrollController();
+    final second = ScrollController();
+    Widget list(ScrollController c) => ListView.builder(
+      controller: c,
+      itemCount: 50,
+      itemBuilder: (_, i) => SizedBox(height: 56, child: Text('Row $i')),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: ScrollGutter(
+              left: 0,
+              right: 100,
+              child: Row(
+                children: [
+                  Expanded(child: list(first)),
+                  Expanded(child: list(second)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final width = tester.getSize(find.byType(Scaffold)).width;
+    await tester.dragFrom(Offset(width - 50, 400), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(first.offset, greaterThan(0));
+    expect(second.offset, 0);
   });
 }
