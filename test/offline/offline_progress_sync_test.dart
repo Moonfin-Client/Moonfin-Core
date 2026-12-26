@@ -75,6 +75,9 @@ class _FakeServer {
 
   /// Extra fields for an item, like its versions.
   final Map<String, Map<String, dynamic>> details = {};
+
+  /// Runs while an item request is on its way.
+  Future<void> Function()? duringFetch;
   final playback = _MockPlaybackApi();
 
   /// Holds the user-data batch until completed, to keep a sync in flight.
@@ -120,6 +123,7 @@ class _FakeServer {
     when(() => items.getItem(any())).thenAnswer((inv) async {
       final id = inv.positionalArguments.first as String;
       itemFetches.add(id);
+      await duringFetch?.call();
       if (!userData.containsKey(id)) throw Exception('404');
       return {
         'Id': id,
@@ -373,7 +377,7 @@ void main() {
     expect(stored['MediaStreams'], [subtitle]);
   });
 
-  test('the refresh keeps describing the version that was downloaded', () async {
+  group('the refresh keeps describing the downloaded version', () {
     Map<String, dynamic> version(String id, String language) => {
       'Id': id,
       'MediaStreams': [
@@ -382,24 +386,39 @@ void main() {
     };
     final hd = version('hd', 'eng');
     final sd = version('sd', 'jpn');
-    await download(
-      'm',
-      details: {
-        'MediaSources': [sd, hd],
-        'MediaStreams': sd['MediaStreams'],
-      },
-    );
-    final server = _FakeServer('http://server-a.test')..set('m');
-    server.details['m'] = {
-      'MediaSources': [hd, sd],
-      'MediaStreams': hd['MediaStreams'],
+    late _FakeServer server;
+
+    Map<String, dynamic> led(List<Map<String, dynamic>> versions) => {
+      'MediaSources': versions,
+      'MediaStreams': versions.first['MediaStreams'],
     };
 
-    await sync.refreshMetadata(server.client, serverId: 'server-a');
+    Future<void> expectSaved(List<Map<String, dynamic>> versions) async {
+      final stored = (await repo.getItem('m'))!.parsedMetadata;
+      expect(stored['MediaSources'], versions);
+      expect(stored['MediaStreams'], versions.first['MediaStreams']);
+    }
 
-    final stored = (await repo.getItem('m'))!.parsedMetadata;
-    expect(stored['MediaSources'], [sd, hd]);
-    expect(stored['MediaStreams'], sd['MediaStreams']);
+    setUp(() => server = _FakeServer('http://server-a.test')..set('m'));
+
+    test('when the server lists another first', () async {
+      await download('m', details: led([sd, hd]));
+      server.details['m'] = led([hd, sd]);
+
+      await sync.refreshMetadata(server.client, serverId: 'server-a');
+
+      await expectSaved([sd, hd]);
+    });
+
+    test('when it is replaced during the refresh', () async {
+      await download('m', details: led([sd, hd]));
+      server.details['m'] = led([hd, sd]);
+      server.duringFetch = () => download('m', details: led([hd, sd]));
+
+      await sync.refreshMetadata(server.client, serverId: 'server-a');
+
+      await expectSaved([hd, sd]);
+    });
   });
 
   group('a server that takes offline progress in bulk', () {

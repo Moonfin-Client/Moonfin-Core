@@ -304,19 +304,7 @@ class SyncService extends ChangeNotifier {
           await client.itemsApi.getItem(item.itemId),
           fallback: () => storedMediaSegmentsJson(item.metadataJson),
         );
-        // The version that was downloaded is saved first, wherever the server
-        // lists it.
-        AggregatedItem withData(Map<String, dynamic> data) => AggregatedItem(
-          id: item.itemId,
-          serverId: item.serverId,
-          rawData: data,
-        );
-        final saved = withData(item.parsedMetadata).mediaSources.firstOrNull;
-        final serverData = withPreferredMediaSource(
-          withData(fresh),
-          saved?['Id']?.toString(),
-        ).rawData;
-        final userData = serverData['UserData'] as Map<String, dynamic>?;
+        final userData = fresh['UserData'] as Map<String, dynamic>?;
         int? serverTicks;
         if (userData != null) {
           final serverPlayed = userData['Played'] as bool? ?? false;
@@ -325,6 +313,18 @@ class SyncService extends ChangeNotifier {
 
         final localItem = await _offlineRepo.getItem(item.itemId);
         if (localItem == null) continue;
+        // The version that was downloaded is saved first, wherever the server
+        // lists it.
+        AggregatedItem withData(Map<String, dynamic> data) => AggregatedItem(
+          id: localItem.itemId,
+          serverId: localItem.serverId,
+          rawData: data,
+        );
+        final saved = withData(localItem.parsedMetadata).mediaSources.firstOrNull;
+        final serverData = withPreferredMediaSource(
+          withData(fresh),
+          saved?['Id']?.toString(),
+        ).rawData;
         final shouldUpdateTicks = localItem.progressSynced && serverTicks != null;
 
         await _offlineRepo.upsertItem(
