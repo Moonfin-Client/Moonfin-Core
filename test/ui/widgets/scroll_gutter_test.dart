@@ -107,6 +107,7 @@ void main() {
     final width = tester.getSize(find.byType(Scaffold)).width;
     await tester.dragFrom(Offset(width - 50, 400), const Offset(0, -300));
     await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(ListView).first).right, width - 100);
     expect(first.offset, greaterThan(0));
     expect(second.offset, 0);
   });
