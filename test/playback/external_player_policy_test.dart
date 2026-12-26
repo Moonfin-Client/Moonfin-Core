@@ -54,6 +54,38 @@ void main() {
     expect(_covers(['TvChannel']), isFalse);
   });
 
+  test(
+    'a local download in app-private storage is not handed to an external player',
+    () async {
+      await prefs.set(UserPreferences.useExternalPlayer, true);
+      expect(_covers(['Movie']), isTrue);
+      expect(
+        ExternalPlayerPolicy.canExternalPlayerRead(
+          '/storage/emulated/0/Android/data/org.moonfin/files/Moonfin/movie.mkv',
+        ),
+        isFalse,
+      );
+      expect(
+        ExternalPlayerPolicy.canExternalPlayerRead(
+          '/data/user/0/org.moonfin/app_flutter/Moonfin/movie.mkv',
+        ),
+        isFalse,
+      );
+      expect(
+        ExternalPlayerPolicy.canExternalPlayerRead(
+          '/storage/emulated/0/Download/Moonfin/movie.mkv',
+        ),
+        isTrue,
+      );
+      expect(
+        ExternalPlayerPolicy.canExternalPlayerRead(
+          'https://jellyfin.example/Videos/1/stream.mkv',
+        ),
+        isTrue,
+      );
+    },
+  );
+
   test('only Android hands playback to an external player', () async {
     await prefs.set(UserPreferences.useExternalPlayer, true);
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;

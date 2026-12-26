@@ -181,6 +181,14 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           return;
         }
 
+        if (!ExternalPlayerPolicy.canExternalPlayerRead(resolution.streamUrl)) {
+          _showError(
+            'This download is in Moonfin\'s private storage, so other apps cannot open it. Playing in the built-in player. Save downloads to the Downloads folder to use an external player.',
+          );
+          await _fallbackToInternalPlayer(startPosition);
+          return;
+        }
+
         await playService.onPlaybackStart(
           currentItem,
           resolution,

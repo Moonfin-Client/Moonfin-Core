@@ -49,6 +49,39 @@ class ExternalPlayerPolicy {
         !getIt<SyncPlayManager>().state.enabled;
   }
 
+  /// Directories that only Moonfin itself can read on Android. The default
+  /// download folder lives under `Android/data`, and internal storage sits
+  /// under `/data/user` or `/data/data`; another app opening a file there
+  /// gets nothing back.
+  static const List<String> _appPrivateMarkers = [
+    '/Android/data/',
+    '/Android/obb/',
+    '/data/user/',
+    '/data/data/',
+  ];
+
+  /// Whether another app can open [streamUrl], the playable location a
+  /// resolution hands back. Remote URLs are always readable, and a local
+  /// file is readable unless it sits in app-private storage.
+  static bool canExternalPlayerRead(String streamUrl) {
+    final trimmed = streamUrl.trim();
+    final uri = Uri.tryParse(trimmed);
+    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+      return true;
+    }
+
+    var path = trimmed;
+    if (uri != null && uri.scheme == 'file') {
+      try {
+        path = uri.toFilePath();
+      } on UnsupportedError {
+        return false;
+      }
+    }
+    path = path.replaceAll('\\', '/');
+    return !_appPrivateMarkers.any(path.contains);
+  }
+
   /// Whether the external player setting sends [items] there on its own,
   /// as opposed to the viewer asking for the external player once.
   static bool coversQueue(List<dynamic> items) {
