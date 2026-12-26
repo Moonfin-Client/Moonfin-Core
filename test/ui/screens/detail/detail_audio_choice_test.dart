@@ -17,6 +17,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/detail/detail_buttons.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/util/detail_track_highlight.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_plex/src/plex_item_mapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -271,6 +272,23 @@ void main() {
     when(() => playback.lastExplicitAudioLanguage).thenReturn('eng');
     when(() => playback.lastExplicitAudioIndex).thenReturn(1);
     expect(await played(tester, _plexEpisode()), (2, 3));
+  });
+
+  test("marks subtitles without the last show's choice", () {
+    when(() => playback.lastExplicitSubtitleEnabled).thenReturn(false);
+    when(() => playback.lastExplicitSubtitleLanguage).thenReturn('fre');
+    final streams = [
+      for (final s in _episode().mediaSources.first['MediaStreams'] as List)
+        Map<String, dynamic>.of(s as Map<String, dynamic>),
+    ];
+    expect(
+      highlightedSubtitleIndex(
+        subtitleStreams: streams.where((s) => s['Type'] == 'Subtitle').toList(),
+        audioStreams: streams.where((s) => s['Type'] == 'Audio').toList(),
+        activeAudioIndex: 2,
+      ),
+      3,
+    );
   });
 
   testWidgets("names the server's audio and the subtitles it brings", (

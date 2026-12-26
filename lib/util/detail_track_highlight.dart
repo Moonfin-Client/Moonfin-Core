@@ -1,5 +1,4 @@
 import 'package:get_it/get_it.dart';
-import 'package:playback_core/playback_core.dart';
 
 import '../data/models/series_track_preference.dart';
 import '../preference/preference_constants.dart';
@@ -46,7 +45,6 @@ int? highlightedSubtitleIndex({
   if (subtitleStreams.isEmpty) return -1;
 
   final prefs = GetIt.instance<UserPreferences>();
-  final manager = GetIt.instance<PlaybackManager>();
 
   final seriesPref = seriesId != null && seriesId.isNotEmpty
       ? prefs.getSeriesSubtitlePreference(seriesId)
@@ -65,21 +63,18 @@ int? highlightedSubtitleIndex({
     orElse: () => const <String, dynamic>{},
   );
 
-  var subtitleMode = manager.lastExplicitSubtitleEnabled == false
-      ? SubtitleMode.none
-      : prefs.get(UserPreferences.subtitleMode);
+  var subtitleMode = prefs.get(UserPreferences.subtitleMode);
+  var preferredLanguage =
+      prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '';
 
   // No track here carries the remembered one, so fall back to its language and
   // turn subtitles on to show it.
-  var preferredLanguage = manager.lastExplicitSubtitleLanguage;
-  if (preferredLanguage == null && seriesPref.language.isNotEmpty) {
+  if (seriesPref.language.isNotEmpty) {
     preferredLanguage = seriesPref.language;
     if (subtitleMode == SubtitleMode.none) {
       subtitleMode = SubtitleMode.always;
     }
   }
-  preferredLanguage ??=
-      (prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '');
 
   return computeEffectiveSubtitleIndex(
     subtitleStreams: subtitleStreams,
