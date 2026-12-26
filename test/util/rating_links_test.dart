@@ -20,7 +20,6 @@ void main() {
       'stars': 'https://www.imdb.com/title/tt0073195/',
       'imdb': 'https://www.imdb.com/title/tt0073195/',
       'tmdb': 'https://www.themoviedb.org/movie/578',
-      'tmdb_episode': 'https://www.themoviedb.org/movie/578',
       'trakt': 'https://trakt.tv/movies/tt0073195',
     });
   });
@@ -103,28 +102,30 @@ void main() {
   test('an episode opens its own pages', () {
     // Its own TMDB id is an episode's, which TMDB has no address for.
     const ids = {'Tmdb': '62085'};
-    const tmdb = 'https://www.themoviedb.org/tv/1396/season/1/episode/1';
-    // From the server or, where it sends no link, from the rating.
-    for (final links in [
-      ratingLinksFor(
-        _title(
-          'Episode',
-          ids: ids,
-          serverLinks: [
-            {'Name': 'TMDB', 'Url': tmdb},
-          ],
-        ),
-        const {'tmdb_episode': '/tv/1/season/1/episode/1'},
-      ),
-      ratingLinksFor(_title('Episode', ids: ids), const {
-        'tmdb_episode': '/tv/1396/season/1/episode/1',
-      }),
-    ]) {
-      expect(links['tmdb_episode'], tmdb);
-      expect(links['stars'], tmdb);
-    }
+    const fromServer = 'https://www.themoviedb.org/tv/1396/season/1/episode/1';
+    const pages = {'tmdb_episode': '/tv/1396/season/1/episode/2'};
+    const fromRating = 'https://www.themoviedb.org/tv/1396/season/1/episode/2';
 
-    final links = ratingLinksFor(
+    // TMDB's score opens the page it was read from, whatever the server says.
+    var links = ratingLinksFor(
+      _title(
+        'Episode',
+        ids: ids,
+        serverLinks: [
+          {'Name': 'TMDB', 'Url': fromServer},
+        ],
+      ),
+      pages,
+    );
+    expect(links['tmdb_episode'], fromRating);
+    expect(links['stars'], fromServer);
+
+    // Plex and Silo send no links.
+    links = ratingLinksFor(_title('Episode', ids: ids), pages);
+    expect(links['tmdb_episode'], fromRating);
+    expect(links['stars'], fromRating);
+
+    links = ratingLinksFor(
       _title('Episode', ids: {...ids, 'Imdb': 'tt0959621'}),
     );
     expect(links['stars'], 'https://www.imdb.com/title/tt0959621/');

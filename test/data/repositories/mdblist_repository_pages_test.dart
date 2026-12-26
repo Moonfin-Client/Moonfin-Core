@@ -12,10 +12,6 @@ import 'package:server_core/server_core.dart';
 
 class _Client extends Mock implements MediaServerClient {}
 
-class _ItemsApi extends Mock implements ItemsApi {}
-
-class _Tmdb extends Mock implements TmdbRepository {}
-
 class _Sync extends Mock implements PluginSyncService {}
 
 AggregatedItem _item(String type) => AggregatedItem(
@@ -31,7 +27,6 @@ AggregatedItem _item(String type) => AggregatedItem(
 /// details page reads them once it has the ratings.
 void main() {
   late HttpServer server;
-  late _Client client;
   late MdbListRepository repository;
 
   setUp(() async {
@@ -57,7 +52,7 @@ void main() {
         )
         ..close();
     });
-    client = _Client();
+    final client = _Client();
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
     when(() => client.baseUrl).thenReturn('http://127.0.0.1:${server.port}');
     when(() => client.accessToken).thenReturn('token');
@@ -101,50 +96,6 @@ void main() {
     // The same number is another title among the shows, and none elsewhere.
     expect(repository.ratingPagesFor(_item('Series')), isEmpty);
     expect(repository.ratingPagesFor(_item('BoxSet')), isEmpty);
-  });
-
-  test('an episode has the page its TMDB rating came from', () async {
-    var serverUp = false;
-    final items = _ItemsApi();
-    when(() => client.itemsApi).thenReturn(items);
-    when(() => items.getItem('show-1', fields: 'ProviderIds')).thenAnswer(
-      (_) async => serverUp
-          ? {
-              'ProviderIds': {'Tmdb': '1396'},
-            }
-          : throw Exception('no answer'),
-    );
-    final tmdb = _Tmdb();
-    when(
-      () => tmdb.getEpisodeRating(tmdbId: '1396', season: 1, episode: 2),
-    ).thenAnswer((_) async => 8.6);
-    repository = MdbListRepository(client, tmdb);
-    AggregatedItem episode(String show) => AggregatedItem(
-      id: 'item-1',
-      serverId: 'server-1',
-      rawData: {
-        'Type': 'Episode',
-        'SeriesId': show,
-        'ParentIndexNumber': 1,
-        'IndexNumber': 2,
-        'ProviderIds': const {'Tmdb': '62086'},
-      },
-    );
-
-    Future<Map<String, double>?> ratings() => repository.getRatingsForItem(
-      episode('show-1'),
-      episodeRatingsEnabled: true,
-    );
-
-    expect(await ratings(), isNull);
-    expect(repository.ratingPagesFor(episode('show-1')), isEmpty);
-    // A failed lookup is asked again, not remembered.
-    serverUp = true;
-    expect(await ratings(), {'tmdb_episode': 8.6});
-    expect(repository.ratingPagesFor(episode('show-1')), {
-      'tmdb_episode': '/tv/1396/season/1/episode/2',
-    });
-    expect(repository.ratingPagesFor(episode('show-2')), isEmpty);
   });
 
   test('drops the pages with the scores', () async {

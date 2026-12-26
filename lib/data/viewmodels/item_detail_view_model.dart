@@ -547,6 +547,11 @@ class ItemDetailViewModel extends ChangeNotifier {
   Map<String, double> _ratings = const {};
   Map<String, double> get ratings => _ratings;
 
+  /// The page each of [ratings] comes from, by source: only the end of its
+  /// address, like "/m/jaws". Always set together with them.
+  Map<String, String> _ratingPages = const {};
+  Map<String, String> get ratingPages => _ratingPages;
+
   List<AggregatedItem> _albums = const [];
   List<AggregatedItem> get albums => _albums;
 
@@ -3425,17 +3430,31 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (item.type == 'Episode') {
       if (!GetIt.instance<UserPreferences>().canFetchEpisodeRatings) return;
 
-      try {
-        final result = await _mdbListRepository.getRatingsForItem(
-          item,
-          resolveClient: _client,
-          episodeRatingsEnabled: true,
-        );
-        if (result != null) {
-          _ratings = result;
-          notifyListeners();
-        }
-      } catch (_) {}
+      final seriesId = item.seriesId;
+      final season = item.parentIndexNumber;
+      final episode = item.indexNumber;
+
+      if (seriesId != null && season != null && episode != null) {
+        try {
+          final seriesData = await _client.itemsApi.getItem(seriesId);
+          final seriesTmdbId = (seriesData['ProviderIds'] as Map?)?['Tmdb']?.toString();
+          if (seriesTmdbId != null && seriesTmdbId.isNotEmpty) {
+            final rating = await _tmdbRepository.getEpisodeRating(
+              tmdbId: seriesTmdbId,
+              season: season,
+              episode: episode,
+            );
+            if (rating != null && rating > 0) {
+              _ratings = {'tmdb_episode': rating};
+              _ratingPages = {
+                'tmdb_episode':
+                    '/tv/$seriesTmdbId/season/$season/episode/$episode',
+              };
+              notifyListeners();
+            }
+          }
+        } catch (_) {}
+      }
       return;
     }
 
@@ -3454,6 +3473,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         mediaType: mediaType,
       );
       if (result != null && result.isNotEmpty) {
+        _ratingPages = _mdbListRepository.ratingPagesFor(item);
         _ratings = result;
         notifyListeners();
       }

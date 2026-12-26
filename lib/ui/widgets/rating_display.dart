@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/models/aggregated_item.dart';
 import '../../data/models/media_bar_slide_item.dart';
-import '../../data/repositories/mdblist_repository.dart';
 import '../../data/services/rating_icon_provider.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/detail_trailer.dart';
@@ -117,10 +115,12 @@ class RatingsRow extends StatelessWidget {
   ///
   /// Drops scores outside their scale and draws nothing at all in Kids Mode. A
   /// screen with no room for the sources' names passes [labels] false. Each
-  /// rating opens its own page, except on a TV, which has no browser for it.
+  /// rating opens its own page, which [ratingPages] helps to find, except on a
+  /// TV, which has no browser for it.
   static Widget? forDetailScreen({
     required AggregatedItem item,
     required Map<String, double> extraRatings,
+    required Map<String, String> ratingPages,
     required UserPreferences prefs,
     bool labels = true,
     bool columns = false,
@@ -145,12 +145,7 @@ class RatingsRow extends StatelessWidget {
       centered: centered,
       links: PlatformDetection.isTV
           ? const {}
-          : ratingLinksFor(
-              item,
-              GetIt.instance.isRegistered<MdbListRepository>()
-                  ? GetIt.instance<MdbListRepository>().ratingPagesFor(item)
-                  : const {},
-            ),
+          : ratingLinksFor(item, ratingPages),
     ).orNull;
   }
 

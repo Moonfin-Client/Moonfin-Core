@@ -3,15 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
-import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-class _Ratings extends Mock implements MdbListRepository {}
 
 // Issue #2409: a rating on a title's page opens the page it comes from.
 
@@ -60,6 +56,7 @@ void main() {
   Future<void> show(
     WidgetTester tester, {
     Map<String, double> extras = const {},
+    Map<String, String> pages = const {},
     bool columns = false,
   }) => tester.pumpWidget(
     MaterialApp(
@@ -68,6 +65,7 @@ void main() {
           child: RatingsRow.forDetailScreen(
             item: _jaws,
             extraRatings: extras,
+            ratingPages: pages,
             prefs: prefs,
             columns: columns,
           ),
@@ -104,14 +102,10 @@ void main() {
           UserPreferences.enabledRatings,
           'imdb,tmdb,tomatoes,metacritic',
         );
-        final ratings = _Ratings();
-        when(() => ratings.ratingPagesFor(_jaws))
-            .thenReturn(const {'tomatoes': '/m/jaws', 'metacritic': '/jaws'});
-        GetIt.instance.registerSingleton<MdbListRepository>(ratings);
-
         await show(
           tester,
-          extras: {'imdb': 8.1, 'tmdb': 77, 'metacritic': 87},
+          extras: const {'imdb': 8.1, 'tmdb': 77, 'metacritic': 87},
+          pages: const {'tomatoes': '/m/jaws', 'metacritic': '/jaws'},
           columns: columns,
         );
         for (final score in ['8.1', '77%', '97%', '87%']) {

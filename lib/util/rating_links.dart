@@ -21,12 +21,12 @@ Map<String, String> ratingLinksFor(
   final imdb = hasImdb ? 'https://www.imdb.com/title/$imdbId/' : null;
 
   // Collections, seasons and episodes carry TMDB ids of their own kind, so
-  // they open from the server's own link or the page their rating came from.
+  // they open from the server's own link.
   final tmdbId = isTitle ? item.tmdbId : null;
   final tmdb = tmdbId != null && _digits.hasMatch(tmdbId)
       ? 'https://www.themoviedb.org/$kind/$tmdbId'
-      : _serverLink(item, 'www.themoviedb.org') ??
-            _page('www.themoviedb.org', pages['tmdb_episode']);
+      : _serverLink(item, 'www.themoviedb.org');
+  final tmdbEpisode = _page('www.themoviedb.org', pages['tmdb_episode']);
 
   // Critics and users share a page, which MDBList may send for just one.
   String? onTomatoes(String source) =>
@@ -39,10 +39,10 @@ Map<String, String> ratingLinksFor(
 
   return {
     // The server doesn't say whose score its own rating is.
-    'stars': ?(imdb ?? tmdb),
+    'stars': ?(imdb ?? tmdb ?? tmdbEpisode),
     'imdb': ?imdb,
     'tmdb': ?tmdb,
-    'tmdb_episode': ?tmdb,
+    'tmdb_episode': ?tmdbEpisode,
     if (hasImdb && isTitle)
       'trakt': 'https://trakt.tv/${isSeries ? 'shows' : 'movies'}/$imdbId',
     'tomatoes': ?tomatoes,

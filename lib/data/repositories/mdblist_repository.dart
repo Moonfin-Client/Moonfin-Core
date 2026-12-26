@@ -78,19 +78,11 @@ class MdbListRepository {
     }
   }
 
-  /// The page each of [item]'s ratings comes from, by source: only the end of
-  /// the address, like "/m/jaws". Empty until the title's ratings are in.
-  Map<String, String> ratingPagesFor(AggregatedItem item) {
-    if (item.type != 'Episode') {
-      return _pages['${_ratingsType(item.type)}:${item.tmdbId}'] ?? const {};
-    }
-    // MDBList has no episodes. TMDB's rating came by these same numbers.
-    final series = _tmdbIdByItemId['${item.serverId}:${item.seriesId}'];
-    final season = item.parentIndexNumber;
-    final episode = item.indexNumber;
-    if (series == null || season == null || episode == null) return const {};
-    return {'tmdb_episode': '/tv/$series/season/$season/episode/$episode'};
-  }
+  /// The page each of [item]'s ratings comes from, by source, as MDBList sent
+  /// it: only the end of the address, like "/m/jaws". Empty until [getRatings]
+  /// has the title's ratings.
+  Map<String, String> ratingPagesFor(AggregatedItem item) =>
+      _pages['${_ratingsType(item.type)}:${item.tmdbId}'] ?? const {};
 
   // MDBList only has movie and show level ratings. Episodes route through
   // getRatingsForItem and everything else has nothing to fetch.
@@ -264,15 +256,14 @@ class MdbListRepository {
       return _tmdbIdByItemId[cacheKey];
     }
 
-    final String? tmdbId;
+    String? tmdbId;
     try {
       final details = await (client ?? _client)
           .itemsApi
           .getItem(itemId, fields: 'ProviderIds');
       tmdbId = (details['ProviderIds'] as Map?)?['Tmdb'] as String?;
     } catch (_) {
-      // Not an answer, so the next caller asks again.
-      return null;
+      tmdbId = null;
     }
 
     _tmdbIdByItemId[cacheKey] = tmdbId;
