@@ -56,7 +56,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   tearDown(() {
+    DeviceHinge.debugReset();
     DeviceHinge.debugStatus = HingeStatus.unknown;
+    DeviceHinge.debugVerticalBar = null;
+    DeviceHinge.debugTopBar = null;
     debugDefaultTargetPlatformOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
@@ -113,5 +116,140 @@ void main() {
     expect(PlatformDetection.hasTabletSizedScreen(const Size(678, 466)), false);
     expect(PlatformDetection.hasTabletSizedScreen(const Size(669, 951)), true);
     expect(PlatformDetection.hasTabletSizedScreen(const Size(951, 669)), true);
+  });
+
+  test('reads the top bar the runner sends', () {
+    expect(VerticalBar.topBarFromMap({'edge': 'none'}), isNull);
+    expect(
+      VerticalBar.topBarFromMap({
+        'edge': 'none',
+        'topBar': [0, 24, 560, 72],
+      }),
+      const Rect.fromLTRB(0, 24, 560, 72),
+    );
+  });
+
+  test('reads the status bar column the runner sends', () {
+    expect(VerticalBar.fromMap({'edge': 'none'}), isNull);
+    expect(VerticalBar.fromMap({'edge': 'right'}), isNull);
+    expect(
+      VerticalBar.fromMap({
+        'edge': 'right',
+        'items': [613, 120, 661, 400],
+      }),
+      const VerticalBar(
+        edge: VerticalBarEdge.right,
+        items: Rect.fromLTRB(613, 120, 661, 400),
+      ),
+    );
+  });
+
+  test('takes the column and top band the runner pushes and holds', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          _channel,
+          (call) async => call.method == 'getVerticalBar'
+              ? {
+                  'edge': 'right',
+                  'items': [613, 120, 661, 400],
+                }
+              : null,
+        );
+
+    DeviceHinge.init();
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      DeviceHinge.verticalBar.value?.items,
+      const Rect.fromLTRB(613, 120, 661, 400),
+    );
+
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          _channel.name,
+          _channel.codec.encodeMethodCall(
+            const MethodCall('verticalBarChanged', {
+              'edge': 'none',
+              'topBar': [0, 24, 560, 72],
+            }),
+          ),
+          (_) {},
+        );
+    expect(DeviceHinge.verticalBar.value, isNull);
+    expect(DeviceHinge.topBar.value, const Rect.fromLTRB(0, 24, 560, 72));
+  });
+
+  testWidgets('offers the column wherever the system shows one', (
+    tester,
+  ) async {
+    Rect? slot;
+    Future<Rect?> slotFor(EdgeInsets padding) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: const Size(669, 951),
+            viewPadding: padding,
+          ),
+          child: Builder(
+            builder: (context) {
+              slot = DeviceHinge.verticalBarSlot(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      return slot;
+    }
+
+    const items = Rect.fromLTRB(613, 120, 661, 400);
+    expect(await slotFor(EdgeInsets.zero), isNull);
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: items,
+    );
+    expect(await slotFor(EdgeInsets.zero), items);
+  });
+
+  test('disables the column until the last owner lets it go', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final sent = <Object?>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          if (call.method == 'setVerticalBarBehavior') {
+            sent.add(call.arguments);
+          }
+          return null;
+        });
+    final a = Object(), b = Object();
+
+    const off = VerticalBarBehavior.disabled;
+    const on = VerticalBarBehavior.automatic;
+    DeviceHinge.setVerticalBarBehavior(a, off);
+    DeviceHinge.setVerticalBarBehavior(b, off);
+    DeviceHinge.setVerticalBarBehavior(a, on);
+    DeviceHinge.setVerticalBarBehavior(a, on);
+    DeviceHinge.setVerticalBarBehavior(b, on);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(sent, ['disabled', 'automatic']);
+  });
+
+  testWidgets('gives a preview below NoVerticalBar no column', (tester) async {
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: Rect.fromLTRB(613, 120, 661, 400),
+    );
+    Rect? slot = Rect.zero;
+    await tester.pumpWidget(
+      NoVerticalBar(
+        child: Builder(
+          builder: (context) {
+            slot = DeviceHinge.verticalBarSlot(context);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(slot, isNull);
   });
 }

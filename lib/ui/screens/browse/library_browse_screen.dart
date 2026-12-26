@@ -20,6 +20,7 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/accent_folding.dart';
+import '../../../util/device_hinge.dart';
 import '../../../util/original_title.dart';
 import '../../../util/artwork_request_size.dart';
 import '../home/home_backdrop.dart';
@@ -48,6 +49,7 @@ import 'browse_backdrop.dart';
 import 'library_header_styles.dart';
 import '../../widgets/local_search_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import '../../widgets/vertical_bar_column.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../widgets/marquee_text.dart';
@@ -989,6 +991,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   Widget build(BuildContext context) {
     Widget screen = QuickReturnWrapper(
       scrollController: _scrollController,
+      inVerticalBar: _libraryStyle == LibraryStyle.classic,
       scrollDirection:
           _vm.scrollDirection == LibraryScrollDirection.horizontal
           ? Axis.horizontal
@@ -1074,9 +1077,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   void _onBack() =>
       PlatformDetection.isWeb ? context.popOrHome() : context.pop();
 
-  LibraryHeaderModel _headerModel(BuildContext context, bool isMobile) {
+  LibraryHeaderModel _headerModel(
+    BuildContext context,
+    bool isMobile, {
+    bool buttonsInVerticalBar = false,
+  }) {
     final l10n = AppLocalizations.of(context);
     return LibraryHeaderModel(
+      buttonsInVerticalBar: buttonsInVerticalBar,
       title: _libraryTitle(context),
       itemCount: _vm.totalCount,
       homeFocusNode: _homeButtonFocusNode,
@@ -1208,10 +1216,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         ? padding.right + kAlphabetScrubRailWidth + (scrollsSideways ? 4 : -12)
         : 0.0;
     // The rail stops above the quick return button, which is 48 tall and
-    // floats 24 up, or 12 above the Docked bar.
-    final buttonBottom = _usesDockedBar
-        ? _dockedBarInset(context) + 12
-        : 24 + padding.bottom;
+    // floats 24 up, or 12 above the Docked bar, unless the button sits in the
+    // status bar column.
+    final buttonInBar =
+        _libraryStyle == LibraryStyle.classic &&
+        DeviceHinge.verticalBarSlot(context) != null;
+    final railBottom = buttonInBar
+        ? padding.bottom + 8
+        : (_usesDockedBar ? _dockedBarInset(context) + 12 : 24 + padding.bottom) +
+              48 +
+              8;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1226,7 +1240,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           Positioned(
             top: 0,
             right: padding.right,
-            bottom: buttonBottom + 48 + 8,
+            bottom: railBottom,
             width: kAlphabetScrubRailWidth,
             child: AlphabetScrubRail(
               onLetter: (letter) => _jumpToLetter(letter, scrubbing: true),
@@ -1243,14 +1257,23 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       .get(UserPreferences.browsingBackgroundBlurAmount)
       .toDouble();
     final style = _libraryStyle;
+    final barSlot = isMobile && !PlatformDetection.isTV
+        ? DeviceHinge.verticalBarSlot(context)
+        : null;
     final model = style == LibraryStyle.classic
         ? null
-        : _headerModel(context, isMobile);
+        : _headerModel(
+            context,
+            isMobile,
+            buttonsInVerticalBar: barSlot != null,
+          );
+    _LibraryHeader? classicHeader;
     final Widget content;
     if (model == null) {
       content = Column(
         children: [
-          _LibraryHeader(
+          classicHeader = _LibraryHeader(
+            buttonsInVerticalBar: barSlot != null,
             libraryName: _libraryTitle(context),
             totalCount: _vm.totalCount,
             hud: _focusedItemHud(isMobile),
@@ -1342,6 +1365,26 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
               ),
             ),
           content,
+          if (barSlot != null && classicHeader != null)
+            VerticalBarColumn(
+              slot: barSlot,
+              children: classicHeader.buttons(
+                context,
+                size: 40,
+                unfocusedIconAlpha: 230,
+              ),
+            )
+          else if (barSlot != null && model != null)
+            VerticalBarColumn(
+              slot: barSlot,
+              children: [
+                libraryHomeButton(model, size: 40, iconSize: 24),
+                ...CompactLibraryHeader(
+                  model: model,
+                  showControls: style == LibraryStyle.modern,
+                ).actions(context),
+              ],
+            ),
           if (showDockedBar)
             Positioned(
               left: kDockedBarMargin + padding.left,
@@ -2380,7 +2423,11 @@ class _LibraryHeader extends StatelessWidget {
   final FocusNode? searchFocusNode;
   final ValueChanged<String>? onSearchChanged;
 
+  /// Leaves the buttons out, for the page to put in the status bar column.
+  final bool buttonsInVerticalBar;
+
   const _LibraryHeader({
+    this.buttonsInVerticalBar = false,
     required this.libraryName,
     required this.totalCount,
     this.hud,
@@ -2422,73 +2469,18 @@ class _LibraryHeader extends StatelessWidget {
         children: [
           _buildTitleAndSearch(context, isMobile: isMobile, desktopScale: desktopScale),
           if (hud case final hud?) ...[const SizedBox(height: 2), hud],
-          const SizedBox(height: 8),
-          Row(
+          if (!buttonsInVerticalBar) const SizedBox(height: 8),
+          if (!buttonsInVerticalBar) Row(
             mainAxisAlignment: isMobile
                 ? MainAxisAlignment.center
                 : MainAxisAlignment.start,
             children: [
-              if (PlatformDetection.isTV)
-                FocusableToolbarButton(
-                  focusNode: homeFocusNode,
-                  icon: Icons.home,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: () => context.go(Destinations.home),
-                  onUpKey: _focusSearch,
-                )
-              else
-                FocusableToolbarButton(
-                  focusNode: homeFocusNode,
-                  icon: Icons.arrow_back,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onBack,
-                  onUpKey: _focusSearch,
-                ),
-              SizedBox(width: 2 * desktopScale),
-              FocusableToolbarButton(
-                icon: Icons.sort,
+              for (final (i, button) in buttons(
+                context,
                 size: 30 * desktopScale,
-                iconSize: 20 * desktopScale,
-                unfocusedIconAlpha: 128,
-                onTap: onSort,
-                onUpKey: _focusSearch,
-              ),
-              if (canGroup && onGroupBy != null) ...[
-                SizedBox(width: 2 * desktopScale),
-                FocusableToolbarButton(
-                  icon: Icons.category_outlined,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onGroupBy!,
-                  onUpKey: _focusSearch,
-                ),
-              ],
-              if (onShuffle != null) ...[
-                SizedBox(width: 2 * desktopScale),
-                FocusableToolbarButton(
-                  icon: Icons.shuffle,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onShuffle!,
-                  onUpKey: _focusSearch,
-                ),
-              ],
-              if (!isMusicBrowse) ...[
-                SizedBox(width: 2 * desktopScale),
-                FocusableToolbarButton(
-                  icon: Icons.settings,
-                  size: 30 * desktopScale,
-                  iconSize: 20 * desktopScale,
-                  unfocusedIconAlpha: 128,
-                  onTap: onSettings,
-                  onUpKey: _focusSearch,
-                ),
+              ).indexed) ...[
+                if (i > 0) SizedBox(width: 2 * desktopScale),
+                button,
               ],
               if (showInlineAlpha) ...[
                 SizedBox(width: 10 * desktopScale),
@@ -2505,6 +2497,40 @@ class _LibraryHeader extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Back, then the page's actions, at [size] points square.
+  List<Widget> buttons(
+    BuildContext context, {
+    required double size,
+    int unfocusedIconAlpha = 128,
+  }) {
+    Widget button(IconData icon, VoidCallback onTap, {FocusNode? focusNode}) =>
+        FocusableToolbarButton(
+          focusNode: focusNode,
+          icon: icon,
+          size: size,
+          iconSize: size * 2 / 3,
+          unfocusedIconAlpha: unfocusedIconAlpha,
+          onTap: onTap,
+          onUpKey: _focusSearch,
+        );
+
+    return [
+      if (PlatformDetection.isTV)
+        button(
+          Icons.home,
+          () => context.go(Destinations.home),
+          focusNode: homeFocusNode,
+        )
+      else
+        button(Icons.arrow_back, onBack, focusNode: homeFocusNode),
+      button(Icons.sort, onSort),
+      if (canGroup && onGroupBy != null)
+        button(Icons.category_outlined, onGroupBy!),
+      if (onShuffle != null) button(Icons.shuffle, onShuffle!),
+      if (!isMusicBrowse) button(Icons.settings, onSettings),
+    ];
   }
 
   void _focusSearch() => searchFocusNode?.requestFocus();

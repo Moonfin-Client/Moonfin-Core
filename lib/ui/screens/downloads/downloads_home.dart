@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/accent_folding.dart';
 import '../../../util/download_grouping.dart';
+import '../../../util/device_hinge.dart';
 import '../../../util/download_utils.dart';
 import '../../../util/focus/indexed_focus_nodes.dart';
 import '../../../util/platform_detection.dart';
@@ -18,6 +19,7 @@ import '../../widgets/local_search_field.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/sync_indicator.dart';
+import '../../widgets/vertical_bar_column.dart';
 import '../settings/download_settings_screen.dart';
 import 'saved_show_screen.dart';
 import 'widgets/active_downloads_tab.dart';
@@ -205,15 +207,23 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
     final groups = current.isActiveDownloads
         ? const <DownloadGroup>[]
         : _filtered(current.rows());
+    final barSlot = PlatformDetection.isTV
+        ? null
+        : DeviceHinge.verticalBarSlot(context);
 
-    return RequestInitialFocus(
+    final scaffold = RequestInitialFocus(
       targetNode: PlatformDetection.isTV ? _initialFocusNode : null,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
           child: Column(
             children: [
-              _header(l10n, catalog.items, storage),
+              _header(
+                l10n,
+                catalog.items,
+                storage,
+                buttonsInVerticalBar: barSlot != null,
+              ),
               if (_searchOpen)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -270,39 +280,72 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
         ),
       ),
     );
+    if (barSlot == null) return scaffold;
+    return Stack(
+      children: [
+        scaffold,
+        VerticalBarColumn(
+          slot: barSlot,
+          children: [
+            _backButton(l10n, size: 40),
+            ..._actions(l10n, catalog.items, size: 40),
+          ],
+        ),
+      ],
+    );
   }
 
-  Widget _header(AppLocalizations l10n, List<DownloadedItem> items, int bytes) {
-    final actions = <Widget>[
+  Widget _backButton(AppLocalizations l10n, {double size = 42}) =>
       FocusableToolbarButton(
-        icon: _searchOpen ? Icons.search_off : Icons.search,
-        tooltip: l10n.search,
-        focusNode: _firstActionFocusNode,
-        onTap: () {
-          setState(() {
-            _searchOpen = !_searchOpen;
-            if (!_searchOpen) {
-              _query = '';
-              _searchController.clear();
-            }
-          });
-          if (_searchOpen) _searchFocusNode.requestFocus();
-        },
-      ),
-      // Reachable on TV too, because the storage controls live behind it and
-      // a remote has no other way to them.
-      FocusableToolbarButton(
-        icon: Icons.settings_outlined,
-        tooltip: l10n.settings,
-        onTap: () => context.pushSettingsScreen(const DownloadSettingsScreen()),
-      ),
-      FocusableToolbarButton(
-        icon: Icons.more_vert,
-        tooltip: l10n.more,
-        onTap: () => _openOverflow(l10n, items.isNotEmpty),
-      ),
-    ];
+        icon: Icons.arrow_back,
+        tooltip: l10n.back,
+        size: size,
+        onTap: () => closeDownloadsPanel(context),
+      );
 
+  List<Widget> _actions(
+    AppLocalizations l10n,
+    List<DownloadedItem> items, {
+    double size = 42,
+  }) => [
+    FocusableToolbarButton(
+      icon: _searchOpen ? Icons.search_off : Icons.search,
+      tooltip: l10n.search,
+      size: size,
+      focusNode: _firstActionFocusNode,
+      onTap: () {
+        setState(() {
+          _searchOpen = !_searchOpen;
+          if (!_searchOpen) {
+            _query = '';
+            _searchController.clear();
+          }
+        });
+        if (_searchOpen) _searchFocusNode.requestFocus();
+      },
+    ),
+    // Reachable on TV too, because the storage controls live behind it and
+    // a remote has no other way to them.
+    FocusableToolbarButton(
+      icon: Icons.settings_outlined,
+      tooltip: l10n.settings,
+      size: size,
+      onTap: () => context.pushSettingsScreen(const DownloadSettingsScreen()),
+    ),
+    FocusableToolbarButton(
+      icon: Icons.more_vert,
+      tooltip: l10n.more,
+      size: size,
+      onTap: () => _openOverflow(l10n, items.isNotEmpty),
+    ),
+  ];
+
+  Widget _header(
+    AppLocalizations l10n,
+    List<DownloadedItem> items,
+    int bytes, {
+    bool buttonsInVerticalBar = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Row(
@@ -310,12 +353,10 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
           // A remote closes the panel with Back, so the arrow would only be one
           // more thing for the d-pad to walk past.
           if (!PlatformDetection.isTV) ...[
-            FocusableToolbarButton(
-              icon: Icons.arrow_back,
-              tooltip: l10n.back,
-              onTap: () => closeDownloadsPanel(context),
-            ),
-            const SizedBox(width: 6),
+            if (!buttonsInVerticalBar) ...[
+              _backButton(l10n),
+              const SizedBox(width: 6),
+            ],
           ] else ...[
             Icon(Icons.download_for_offline, color: AppColorScheme.accent),
             const SizedBox(width: 10),
@@ -333,7 +374,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
             ),
           ),
           const SyncIndicator(),
-          ...actions,
+          if (!buttonsInVerticalBar) ..._actions(l10n, items),
         ],
       ),
     );
