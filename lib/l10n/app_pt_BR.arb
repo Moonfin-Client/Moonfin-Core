@@ -15241,5 +15241,77 @@
     "contextMenuGoToSeason": "Ir para Temporada",
     "@contextMenuGoToSeason": {
         "description": "Context menu action to navigate to the season of an episode"
+    },
+    "playerLoadingStream": "Carregando transmissão...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "imdbListsTitle": "Listas do IMDb",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "tmdbListsTitle": "Listas TMDB",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "seerrRowsSubtitle": "Configure as linhas de descoberta do Seerr.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Linhas personalizadas",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "rewatchRowTitle": "Reassistir",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Exibir linha de reassistir",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Mostrar linha de reassistir nas seções iniciais",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Escolha o método de ordenação para itens concluídos",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Assistidos recentemente",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Aleatório",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Incluir filmes",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Mostrar filmes assistidos na linha de reassistir",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Incluir séries",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Mostrar séries assistidas na linha de reassistir",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Incluir coleções",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Mostrar coleções assistidas na linha de reassistir",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "stillWatchingPromptDescription": "Perguntar para continuar assistindo após X episódios consecutivos.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
     }
 }
