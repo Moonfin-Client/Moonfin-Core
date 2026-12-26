@@ -405,9 +405,6 @@ void main() {
   });
 
   group('Apple TV', () {
-    const resolving = PlaybackBringupState(
-      phase: PlaybackBringupPhase.resolving,
-    );
     late int staleReturns;
 
     setUp(() {
@@ -417,9 +414,8 @@ void main() {
       handler.staleReturnStream.listen((_) => staleReturns++);
       playerState.setPlaying(true);
       when(() => manager.viewerPaused).thenReturn(false);
-      when(
-        () => manager.bringupState,
-      ).thenReturn(const PlaybackBringupState.idle());
+      when(() => manager.isStarting).thenReturn(false);
+      when(() => manager.lastStartAutoPlay).thenReturn(true);
       when(() => manager.lastStartPosition).thenReturn(Duration.zero);
     });
 
@@ -485,16 +481,18 @@ void main() {
       verifyStarted(const Duration(seconds: 90), playing: false);
     });
 
-    testWidgets('a paused video changing its stream comes back paused', (
-      tester,
-    ) async {
-      playerState.setPlaying(false);
-      when(() => manager.viewerPaused).thenReturn(true);
-      when(() => manager.bringupState).thenReturn(resolving);
-      queue.setQueue(<dynamic>[item('Movie')]);
-      await awayFor(tester, const Duration(seconds: 1));
-      verifyStarted(Duration.zero, playing: false);
-    });
+    for (final during in [true, false]) {
+      testWidgets('a video paused ${during ? 'during' : 'before'} a stream '
+          'change comes back paused', (tester) async {
+        playerState.setPlaying(false);
+        when(() => manager.isStarting).thenReturn(true);
+        when(() => manager.viewerPaused).thenReturn(during);
+        when(() => manager.lastStartAutoPlay).thenReturn(during);
+        queue.setQueue(<dynamic>[item('Movie')]);
+        await awayFor(tester, const Duration(seconds: 1));
+        verifyStarted(Duration.zero, playing: false);
+      });
+    }
 
     testWidgets('a buffering video comes back playing', (tester) async {
       playerState
@@ -507,7 +505,7 @@ void main() {
 
     testWidgets('a video still starting comes back playing', (tester) async {
       playerState.setPlaying(false);
-      when(() => manager.bringupState).thenReturn(resolving);
+      when(() => manager.isStarting).thenReturn(true);
       when(
         () => manager.lastStartPosition,
       ).thenReturn(const Duration(minutes: 25));
@@ -635,10 +633,30 @@ void main() {
       when(
         () => manager.lastStartPosition,
       ).thenReturn(const Duration(minutes: 25));
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 200));
       verify(() => manager.stopForBackground(picked)).called(1);
       await back(tester);
       verifyStarted(const Duration(minutes: 25));
+    });
+
+    testWidgets('an item that starts once the stop is over is stopped too', (
+      tester,
+    ) async {
+      final first = item('Episode');
+      final second = item('Episode');
+      final stop = Completer<bool>();
+      when(
+        () => manager.stopForBackground(first),
+      ).thenAnswer((_) => stop.future);
+      queue.setQueue(<dynamic>[first, second]);
+      away();
+      await tester.pump(const Duration(milliseconds: 1));
+      stop.complete(true);
+      queue.next();
+      await tester.pump(const Duration(milliseconds: 200));
+      verify(() => manager.stopForBackground(second)).called(1);
+      await back(tester);
+      verifyStarted(Duration.zero);
     });
 
     testWidgets('music that took over while stopping plays on', (tester) async {

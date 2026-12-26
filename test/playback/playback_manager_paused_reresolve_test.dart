@@ -275,6 +275,29 @@ void main() {
     await manager.startQueuedPlayback(freshResolution: true, autoPlay: false);
     expect(backend.autoPlayValues.last, isFalse);
     expect(manager.viewerPaused, isTrue);
+
+    // The app's own switch to a transcode starts the item a second time.
+    manager.setTranscodeSelector((_) => 'test');
+    await manager.stopForBackground(manager.queueService.currentItem);
+    await manager.startQueuedPlayback(freshResolution: true, autoPlay: false);
+    expect(backend.autoPlayValues.last, isFalse);
+  });
+
+  test('a stream change keeps its spot and whether it plays while the old '
+      'stream closes', () async {
+    await startPlayback();
+    for (final playing in [true, false]) {
+      if (!playing) await manager.pause();
+      final gate = backend.stopGate = Completer<void>();
+      final change = manager.changeBitrate(playing ? 8 : 4);
+      await pumpEventQueue();
+      expect(manager.isStarting, isTrue);
+      expect(manager.lastStartAutoPlay, playing);
+      expect(manager.lastStartPosition, const Duration(seconds: 90));
+      gate.complete();
+      await change;
+      expect(manager.isStarting, isFalse);
+    }
   });
 
   test('a background stop drops the stream changes made before it', () async {

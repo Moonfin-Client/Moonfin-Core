@@ -290,9 +290,9 @@ void main() {
       startPosition: const Duration(minutes: 20),
       freshResolution: true,
     );
-    final fresh = manager.seekTo(const Duration(minutes: 30));
+    await manager.seekTo(const Duration(minutes: 30));
     gate.complete();
-    await Future.wait([old, fresh]);
+    await old;
     expect(resolver.requests.map((r) => r.position), [
       const Duration(minutes: 20),
       const Duration(minutes: 30),

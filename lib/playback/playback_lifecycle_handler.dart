@@ -178,19 +178,18 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       claim
         ..position = reopening.position
         ..wasPlaying = reopening.wasPlaying;
-    } else if (_manager.bringupState.phase.isInProgress &&
-        !_isLiveTv(claim.item)) {
+    } else if (_manager.isStarting && !_isLiveTv(claim.item)) {
       claim.position = _manager.lastStartPosition;
     }
   }
 
   Future<bool> _cleanupVideoSession(_StaleVideoClaim claim) async {
     try {
-      if (await _manager.stopForBackground(claim.item)) return true;
-      if (!isAppleTv) return false;
-      // Next, Previous or a queue pick was waiting on a stop of its own and
-      // starts its item once that is over, so that item is the one to stop.
-      for (var i = 0; i < _maxStopRetries; i++) {
+      for (var i = 0; i <= _maxStopRetries; i++) {
+        final stopped = await _manager.stopForBackground(claim.item);
+        if (!isAppleTv) return stopped;
+        // Next, Previous or a queue pick starts its item once a stop is over,
+        // so that item has to be stopped too.
         await Future<void>.delayed(_stopRetryDelay);
         // Music took over, so this claim was dropped.
         if (!identical(_staleVideoClaim, claim) &&
@@ -210,8 +209,9 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
                 ? Duration.zero
                 : _manager.lastStartPosition
             ..wasPlaying = true;
+        } else if (stopped) {
+          return true;
         }
-        if (await _manager.stopForBackground(item)) return true;
       }
       return false;
     } catch (_) {
@@ -233,9 +233,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   bool get _isPlayingOrAboutTo {
     final state = _manager.state;
     if (state.isPlaying) return true;
-    return isAppleTv &&
-        !_manager.viewerPaused &&
-        (_manager.bringupState.phase.isInProgress || state.isBuffering);
+    if (!isAppleTv || _manager.viewerPaused) return false;
+    return _manager.isStarting ? _manager.lastStartAutoPlay : state.isBuffering;
   }
 
   void _saveState() {

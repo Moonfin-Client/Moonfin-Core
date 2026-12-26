@@ -519,6 +519,16 @@ class PlaybackManager implements AudioOwnable {
   Duration get lastStartPosition => _lastStartPosition;
   Duration _lastStartPosition = Duration.zero;
 
+  /// Whether that start was asked to play once open.
+  bool get lastStartAutoPlay => _lastStartAutoPlay;
+  bool _lastStartAutoPlay = true;
+
+  /// Whether the current item is starting or changing its stream, when the
+  /// player's own state says nothing about it yet.
+  bool get isStarting =>
+      _bringupState.phase.isInProgress ||
+      (_teardownForReResolve && _reResolveStoppingOldPlayer);
+
   /// When the viewer last paused, for a stream the server drops after a
   /// long pause ([StreamResolutionResult.reopenAfterPause]).
   DateTime? _viewerPausedAt;
@@ -3348,6 +3358,7 @@ class PlaybackManager implements AudioOwnable {
     bool reopening = false,
   }) async {
     _lastStartPosition = startPosition;
+    _lastStartAutoPlay = autoPlay;
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     // A channel started afresh -- a tune, or Retry on the card a spent budget
@@ -3778,6 +3789,7 @@ class PlaybackManager implements AudioOwnable {
             enableDirectStream: false,
             enableTranscoding: true,
             allowStartupRecovery: allowStartupRecovery,
+            autoPlay: autoPlay,
             autoPlayIntent: autoPlayIntent,
             withholdExternalPgs: withholdExternalPgs,
             replanFrom: resolution,
@@ -4730,8 +4742,9 @@ class PlaybackManager implements AudioOwnable {
     // in the background.
     _endReconnect();
     _backgroundStops++;
-    // A seek made after the return belongs to the new session, not to a run
-    // still winding down.
+    // A seek or stream change made after the return belongs to the new
+    // session, so it doesn't wait for one still winding down.
+    _reResolveQueue = null;
     _seekReplanRunning = false;
     _seekReplanTarget = null;
     return _stopAndReportCurrent(
@@ -5734,6 +5747,14 @@ class PlaybackManager implements AudioOwnable {
     final teardownToken = _playbackSessionToken;
     _teardownEpoch = teardownEpoch;
     _reResolveStoppingOldPlayer = true;
+    _lastStartPosition = currentPos;
+    _lastStartAutoPlay = autoPlayAfterResolve;
+    void endTeardown() {
+      if (_teardownEpoch != teardownEpoch) return;
+      _reResolveStoppingOldPlayer = false;
+      _teardownEpoch = null;
+    }
+
     try {
       await _backend?.stop();
     } catch (_) {}
@@ -5767,8 +5788,7 @@ class PlaybackManager implements AudioOwnable {
     // the stream again after it, in the background when Home was that stop.
     final overtaken = teardownToken != _playbackSessionToken;
     if (overtaken || (shouldProceed != null && !shouldProceed())) {
-      _reResolveStoppingOldPlayer = false;
-      if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
+      endTeardown();
       return;
     }
 
@@ -5790,8 +5810,7 @@ class PlaybackManager implements AudioOwnable {
         reopening: true,
       );
     } finally {
-      _reResolveStoppingOldPlayer = false;
-      if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
+      endTeardown();
     }
   }
 
