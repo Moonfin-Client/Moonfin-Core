@@ -86,4 +86,23 @@ void main() {
 
     expect(reported, ['alto', 'alto']);
   });
+
+  testWidgets('a touch outside the phone field closes the keyboard', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await pumpField(tester);
+    await tester.enterText(find.byType(TextField), 'alto');
+    await tester.pump();
+
+    // Clear belongs to the field, so it leaves the keyboard up.
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    expect(controller.text, isEmpty);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tapAt(const Offset(400, 500));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }
