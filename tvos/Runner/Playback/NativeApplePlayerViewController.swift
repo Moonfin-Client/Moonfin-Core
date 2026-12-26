@@ -294,13 +294,10 @@ final class NativeApplePlayerViewController: UIViewController {
     private let topContainer = UIView()
     #if os(iOS)
     private let topGradientLayer = CAGradientLayer()
-    private var closeLeading: NSLayoutConstraint?
-    private var airPlayTrailing: NSLayoutConstraint?
-    private var closeTop: NSLayoutConstraint?
     private var bottomBarLeading: [NSLayoutConstraint] = []
     private var bottomBarTrailing: NSLayoutConstraint?
     private var skipTrailing: NSLayoutConstraint?
-    private var statsLeading: NSLayoutConstraint?
+    private var closeTop: NSLayoutConstraint?
     #endif
     private let headerStack = UIStackView()
     private let logoImageView = UIImageView()
@@ -3332,14 +3329,8 @@ final class NativeApplePlayerViewController: UIViewController {
         host.sizingOptions = .intrinsicContentSize
         addChild(host)
         view.insertSubview(host.view, belowSubview: osdScrim)
-        let statsLeading = host.view.leadingAnchor.constraint(
-            equalTo: view.leadingAnchor, constant: Self.margin)
-        #if os(iOS)
-        self.statsLeading = statsLeading
-        layoutSafeAreaMargins()
-        #endif
         NSLayoutConstraint.activate([
-            statsLeading,
+            host.view.leadingAnchor.constraint(equalTo: titleBlock.leadingAnchor),
             // Below the top bar's buttons, so it stays put when they come up.
             host.view.topAnchor.constraint(equalTo: view.topAnchor, constant: 160),
         ])
@@ -3797,7 +3788,7 @@ extension NativeApplePlayerViewController {
         NSLayoutConstraint.activate([
             pill.topAnchor.constraint(
                 equalTo: lockedOverlay.safeAreaLayoutGuide.topAnchor, constant: 46),
-            pill.trailingAnchor.constraint(equalTo: lockedOverlay.trailingAnchor, constant: -Self.margin),
+            pill.trailingAnchor.constraint(equalTo: timelineGlass.trailingAnchor),
             pill.heightAnchor.constraint(equalToConstant: 84),
             row.leadingAnchor.constraint(equalTo: pill.contentView.leadingAnchor, constant: 32),
             row.trailingAnchor.constraint(equalTo: pill.contentView.trailingAnchor, constant: -32),
@@ -3861,17 +3852,11 @@ extension NativeApplePlayerViewController {
         topContainer.addSubview(airPlayGlass)
         airPlayGlass.contentView.addSubview(airPlay)
 
-        let closeLeading = closeGlass.leadingAnchor.constraint(
-            equalTo: topContainer.leadingAnchor, constant: Self.margin)
-        let airPlayTrailing = airPlayGlass.trailingAnchor.constraint(
-            equalTo: topContainer.trailingAnchor, constant: -Self.margin)
         let closeTop = closeGlass.topAnchor.constraint(
             equalTo: topContainer.safeAreaLayoutGuide.topAnchor, constant: 36)
-        self.closeLeading = closeLeading
-        self.airPlayTrailing = airPlayTrailing
         self.closeTop = closeTop
         NSLayoutConstraint.activate([
-            closeLeading,
+            closeGlass.leadingAnchor.constraint(equalTo: titleBlock.leadingAnchor),
             closeTop,
             closeGlass.widthAnchor.constraint(equalToConstant: 104),
             closeGlass.heightAnchor.constraint(equalToConstant: 104),
@@ -3890,7 +3875,7 @@ extension NativeApplePlayerViewController {
             lock.topAnchor.constraint(equalTo: lockButtonGlass.contentView.topAnchor),
             lock.bottomAnchor.constraint(equalTo: lockButtonGlass.contentView.bottomAnchor),
 
-            airPlayTrailing,
+            airPlayGlass.trailingAnchor.constraint(equalTo: timelineGlass.trailingAnchor),
             airPlayGlass.centerYAnchor.constraint(equalTo: closeGlass.centerYAnchor),
             airPlayGlass.widthAnchor.constraint(equalToConstant: 104),
             airPlayGlass.heightAnchor.constraint(equalToConstant: 104),
@@ -3901,26 +3886,25 @@ extension NativeApplePlayerViewController {
         ])
     }
 
-    /// Keeps the top and bottom bars inside the window's side safe area.
+    /// Keeps the bottom bar, which the other side controls are pinned to, and
+    /// Skip inside the side safe area, and Close level with a corner camera.
     private func layoutSafeAreaMargins() {
-        guard let window = view.window else { return }
-        let safe = view.convert(window.bounds.inset(by: window.safeAreaInsets), from: window)
-        let insetRight = max(0, view.bounds.maxX - safe.maxX)
-        let left = max(Self.margin, safe.minX - view.bounds.minX)
-        let right = max(Self.margin, insetRight)
-        if closeLeading?.constant != left { closeLeading?.constant = left }
-        if airPlayTrailing?.constant != -right { airPlayTrailing?.constant = -right }
-        for c in bottomBarLeading where c.constant != left { c.constant = left }
-        if bottomBarTrailing?.constant != -right { bottomBarTrailing?.constant = -right }
-        if statsLeading?.constant != left { statsLeading?.constant = left }
-        let skip = -max(48, insetRight)
-        if skipTrailing?.constant != skip { skipTrailing?.constant = skip }
-        var top: CGFloat = 36
-        if let camera = topCornerCutout(in: window) {
-            let cameraY = view.convert(CGPoint(x: 0, y: camera.midY), from: window).y
-            top = max(36, cameraY - view.safeAreaInsets.top - 52)
+        guard let screen = view.superview else { return }
+        let safe = view.convert(screen.bounds.inset(by: screen.safeAreaInsets), from: screen)
+        let left = safe.minX - view.bounds.minX
+        let right = view.bounds.maxX - safe.maxX
+        func set(_ constraint: NSLayoutConstraint?, _ constant: CGFloat) {
+            if let constraint, constraint.constant != constant { constraint.constant = constant }
         }
-        if closeTop?.constant != top { closeTop?.constant = top }
+        for constraint in bottomBarLeading { set(constraint, max(Self.margin, left)) }
+        set(bottomBarTrailing, -max(Self.margin, right))
+        set(skipTrailing, -max(48, right))
+        var top: CGFloat = 36
+        if let window = view.window, let camera = topCornerCutout(in: window) {
+            let cameraY = view.convert(CGPoint(x: 0, y: camera.midY), from: window).y
+            top = max(top, cameraY - view.safeAreaInsets.top - 52)
+        }
+        set(closeTop, top)
     }
 
     /// The camera cutout beside a top corner, if the screen has one there.
