@@ -17,6 +17,7 @@ import '../../preference/user_preferences.dart';
 import '../models/aggregated_item.dart';
 import '../models/lyrics.dart';
 import '../models/tmdb_item_ref.dart';
+import '../offline/connectivity_aware_media_server_client.dart';
 import '../services/blocked_content_gate.dart';
 import '../services/row_data_source.dart';
 import '../services/series_track_sync.dart';
@@ -936,7 +937,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   void _onSeerrChanged() {
     final seerr = _seerr;
     if (_isSeerrOnly && _seerrResolvedLibraryId == null && seerr != null) {
-      _swapOnceInLibrary(seerr.state);
+      unawaited(_findInLibrary(seerr.state).then(_swapToLibrary));
       // Public settings can arrive after the title. Keep its rating in step
       // with the discovery country when that happens or details refresh.
       final item = _item;
@@ -962,16 +963,10 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (id != null && id.isNotEmpty) id,
   ];
 
-  void _swapOnceInLibrary(SeerrMediaDetailState state) {
-    unawaited(() async {
-      final id = await _findInLibrary(state);
-      if (id == null || _isDisposed || _seerrResolvedLibraryId != null) return;
-      // Seerr may have moved on while the server was asked.
-      final latest = _seerr?.state;
-      if (latest == null || !_libraryIdsFromSeerr(latest).contains(id)) return;
-      _seerrResolvedLibraryId = id;
-      notifyListeners();
-    }());
+  void _swapToLibrary(String? id) {
+    if (id == null || _isDisposed || _seerrResolvedLibraryId != null) return;
+    _seerrResolvedLibraryId = id;
+    notifyListeners();
   }
 
   /// The first id Seerr names that the media server still has, if any. Seerr
@@ -999,13 +994,14 @@ class ItemDetailViewModel extends ChangeNotifier {
   (String, int?, int?)? _libraryLookupKey;
   Future<String?>? _libraryLookup;
 
-  /// Only the server saying it has no such item counts as gone. The item's own
-  /// page is the one to report any other failure.
+  /// Only the server saying it has no such item counts as gone. The downloads
+  /// catalog says the same of anything not downloaded, so it doesn't count.
+  /// The item's own page is the one to report any other failure.
   Future<bool> _isInLibrary(String id) async {
     try {
-      await _client.itemsApi.getItem(id);
+      await _client.itemsApi.getItem(id, fields: '');
     } on DioException catch (e) {
-      return e.response?.statusCode != 404;
+      return e.response?.statusCode != 404 || shouldUseOfflineCatalog();
     } catch (_) {}
     return true;
   }
@@ -1154,7 +1150,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     final vm = await _ensureSeerr();
     await vm.load(ref.id, ref.seerrMediaType, title: _seerrOnlyTitle);
 
-    var state = vm.state;
+    final state = vm.state;
     if (state.error != null || state.tmdbId == 0) {
       _error = state.error ?? 'Media not found on Seerr';
       _state = ItemDetailState.error;
@@ -1164,15 +1160,8 @@ class ItemDetailViewModel extends ChangeNotifier {
 
     // Nothing else is set for a title already in the library, so the screen
     // stays on its loading state until it has swapped itself out.
-    final libraryId = await _findInLibrary(state);
+    _swapToLibrary(await _findInLibrary(state));
     if (_isDisposed || _seerrResolvedLibraryId != null) return;
-    // Seerr may have moved on while the server was asked.
-    state = vm.state;
-    if (libraryId != null && _libraryIdsFromSeerr(state).contains(libraryId)) {
-      _seerrResolvedLibraryId = libraryId;
-      notifyListeners();
-      return;
-    }
 
     _item = AggregatedItem(
       id: itemId,

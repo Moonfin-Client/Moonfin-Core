@@ -10,6 +10,7 @@ import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/seerr_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/services/connectivity_service.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
@@ -51,6 +52,8 @@ class _Client extends Mock implements MediaServerClient {}
 
 class _Items extends Mock implements ItemsApi {}
 
+class _Connectivity extends Mock implements ConnectivityService {}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -74,7 +77,9 @@ void main() {
     client = _Client();
     items = _Items();
     when(() => client.itemsApi).thenReturn(items);
-    when(() => items.getItem(any())).thenAnswer((_) async => const {});
+    when(
+      () => items.getItem(any(), fields: any(named: 'fields')),
+    ).thenAnswer((_) async => const {});
   });
 
   tearDown(() => GetIt.instance.reset());
@@ -90,6 +95,9 @@ void main() {
     )..load();
   }
 
+  When<Future<Map<String, dynamic>>> lookup(String id) =>
+      when(() => items.getItem(id, fields: ''));
+
   DioException httpError(int status) {
     final options = RequestOptions(path: '/Items/gone');
     return DioException(
@@ -104,13 +112,15 @@ void main() {
       async.flushMicrotasks();
       expect(vm.isSeerrOnly, isTrue);
       expect(vm.seerrResolvedLibraryId, isNull);
+      String? heard;
+      vm.addListener(() => heard = vm.seerrResolvedLibraryId);
 
       seerr.mediaInfo = const SeerrMediaInfo(
         status: 5,
         jellyfinMediaId: 'library-item',
       );
       async.elapse(const Duration(seconds: 30));
-      expect(vm.seerrResolvedLibraryId, 'library-item');
+      expect(heard, 'library-item');
 
       vm.dispose();
     });
@@ -118,7 +128,7 @@ void main() {
 
   test('a title gone from the library stays on its Seerr page', () {
     fakeAsync((async) {
-      when(() => items.getItem('gone')).thenThrow(httpError(404));
+      lookup('gone').thenThrow(httpError(404));
       seerr.mediaInfo = const SeerrMediaInfo(
         status: 7,
         jellyfinMediaId: 'gone',
@@ -129,19 +139,27 @@ void main() {
       expect(vm.seerrResolvedLibraryId, isNull);
       expect(vm.state, ItemDetailState.ready);
       expect(vm.item?.name, 'Avengers: Endgame');
-      verify(() => items.getItem('gone')).called(1);
+      verify(() => items.getItem('gone', fields: '')).called(1);
 
       vm.dispose();
     });
   });
 
-  for (final (failure, error) in [
-    ('a server error', httpError(500)),
-    ('an item Moonfin cannot show', StateError('Silo item there has a type')),
+  for (final (failure, error, reachable) in [
+    ('a server error', httpError(500), true),
+    (
+      'an item Moonfin cannot show',
+      StateError('Silo item there has a type'),
+      true,
+    ),
+    ('a title that is not downloaded', httpError(404), false),
   ]) {
     test('$failure is left to the library page', () {
       fakeAsync((async) {
-        when(() => items.getItem('there')).thenThrow(error);
+        final connectivity = _Connectivity();
+        when(() => connectivity.canReachServer).thenReturn(reachable);
+        GetIt.instance.registerSingleton<ConnectivityService>(connectivity);
+        lookup('there').thenThrow(error);
         seerr.mediaInfo = const SeerrMediaInfo(
           status: 5,
           jellyfinMediaId: 'there',
@@ -156,7 +174,7 @@ void main() {
 
   test('a 4K copy is opened when the HD one is gone', () {
     fakeAsync((async) {
-      when(() => items.getItem('gone')).thenThrow(httpError(404));
+      lookup('gone').thenThrow(httpError(404));
       seerr.mediaInfo = const SeerrMediaInfo(
         status: 7,
         status4k: 5,
@@ -170,48 +188,30 @@ void main() {
     });
   });
 
-  test('an id Seerr dropped while it was looked up is not opened', () {
+  test('the page loads until the server answers, then swaps', () {
     fakeAsync((async) {
-      final vm = open();
-      async.flushMicrotasks();
-
-      final lookup = Completer<Map<String, dynamic>>();
-      when(() => items.getItem('old')).thenAnswer((_) => lookup.future);
-      seerr.mediaInfo = const SeerrMediaInfo(status: 3, jellyfinMediaId: 'old');
-      async.elapse(const Duration(seconds: 30));
-      seerr.mediaInfo = const SeerrMediaInfo(status: 3);
-      async.elapse(const Duration(seconds: 30));
-
-      lookup.complete(const {});
-      async.flushMicrotasks();
-      expect(vm.seerrResolvedLibraryId, isNull);
-      vm.dispose();
-    });
-  });
-
-  test('an id Seerr drops while the page loads is not opened either', () {
-    fakeAsync((async) {
-      final lookup = Completer<Map<String, dynamic>>();
-      when(() => items.getItem('old')).thenAnswer((_) => lookup.future);
-      seerr.mediaInfo = const SeerrMediaInfo(status: 3, jellyfinMediaId: 'old');
+      final answer = Completer<Map<String, dynamic>>();
+      lookup('there').thenAnswer((_) => answer.future);
+      seerr.mediaInfo = const SeerrMediaInfo(
+        status: 5,
+        jellyfinMediaId: 'there',
+      );
       final vm = open();
       async.flushMicrotasks();
       expect(vm.state, ItemDetailState.loading);
-      seerr.mediaInfo = const SeerrMediaInfo(status: 3);
-      async.elapse(const Duration(seconds: 30));
-
-      lookup.complete(const {});
-      async.flushMicrotasks();
       expect(vm.seerrResolvedLibraryId, isNull);
-      expect(vm.state, ItemDetailState.ready);
+
+      answer.complete(const {});
+      async.flushMicrotasks();
+      expect(vm.seerrResolvedLibraryId, 'there');
       vm.dispose();
     });
   });
 
   test('a page closed during the lookup loads nothing more', () {
     fakeAsync((async) {
-      final lookup = Completer<Map<String, dynamic>>();
-      when(() => items.getItem('gone')).thenAnswer((_) => lookup.future);
+      final answer = Completer<Map<String, dynamic>>();
+      lookup('gone').thenAnswer((_) => answer.future);
       seerr.mediaInfo = const SeerrMediaInfo(
         status: 7,
         status4k: 5,
@@ -221,11 +221,11 @@ void main() {
       final vm = open();
       async.flushMicrotasks();
       vm.dispose();
-      lookup.completeError(httpError(404));
+      answer.completeError(httpError(404));
       async.flushMicrotasks();
       expect(vm.item, isNull);
       expect(vm.state, ItemDetailState.loading);
-      verifyNever(() => items.getItem('uhd'));
+      verifyNever(() => items.getItem('uhd', fields: ''));
     });
   });
 }
