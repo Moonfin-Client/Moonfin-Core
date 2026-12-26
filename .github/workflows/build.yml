@@ -1459,7 +1459,8 @@ jobs:
             "windows": "${{ needs.windows.result }}",
             "windows_arm64": "${{ needs.windows-arm64.result }}",
             "linux": "${{ needs.linux.result }}",
-            "linux_appimage": "${{ needs.linux-appimage-launch.result == 'failure' && 'failure' || needs.linux-appimage.result }}",
+            "linux_appimage": "${{ needs.linux-appimage.result }}",
+            "linux_appimage_launch": "${{ needs.linux-appimage-launch.result }}",
             "web": "${{ needs.web.result }}",
             "apple_tests": "${{ needs.apple-tests.result }}",
             "planned": {
@@ -1471,6 +1472,7 @@ jobs:
               "windows_arm64": ${{ needs.plan.outputs.windows_arm64 == 'true' }},
               "linux": ${{ needs.plan.outputs.linux == 'true' }},
               "linux_appimage": ${{ needs.plan.outputs.linux_appimage == 'true' }},
+              "linux_appimage_launch": ${{ needs.plan.outputs.linux_appimage == 'true' }},
               "web": ${{ needs.plan.outputs.web == 'true' }},
               "apple_tests": ${{ needs.plan.outputs.apple_tests == 'true' }}
             }

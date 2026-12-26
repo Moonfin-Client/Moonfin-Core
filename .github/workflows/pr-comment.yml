@@ -255,6 +255,9 @@ jobs:
               { platform: 'Linux ARM64',   job: 'linux',         artifact: 'linux-packages-arm64', files: 'Moonfin_LinuxARM64_v* (deb/rpm/snap/flatpak/system-libs tar.gz)' },
               { platform: 'Linux AppImage x64',   job: 'linux_appimage', artifact: 'linux-appimage-x64',   files: 'Moonfin_Linux_v* (AppImage/tar.gz, built on EL9)' },
               { platform: 'Linux AppImage ARM64', job: 'linux_appimage', artifact: 'linux-appimage-arm64', files: 'Moonfin_LinuxARM64_v* (AppImage/tar.gz, built on EL9)' },
+              // Starts those AppImages on several distros. A row of its own, since
+              // they're uploaded before it runs, whether they start or not.
+              { platform: 'Linux AppImage launch', job: 'linux_appimage_launch' },
               { platform: 'Web',           job: 'web',           artifact: 'web',                  files: 'build/web (static site, serve over HTTP)' },
             ];
 
@@ -284,7 +287,7 @@ jobs:
               android: 'ci:android',
               ios: 'ci:apple', macos: 'ci:apple', tvos: 'ci:apple', apple_tests: 'ci:apple',
               windows: 'ci:windows', windows_arm64: 'ci:windows',
-              linux: 'ci:linux', linux_appimage: 'ci:linux',
+              linux: 'ci:linux', linux_appimage: 'ci:linux', linux_appimage_launch: 'ci:linux',
               web: 'ci:web',
             };
             const notRun = (job) => Boolean(buildRunId) && outcomes?.[job] === 'skipped' && planned[job] === false;
