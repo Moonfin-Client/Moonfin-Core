@@ -1128,6 +1128,7 @@ jobs:
           MOONFIN_MAX_GLIBC: '2.34'
           MOONFIN_MAX_GLIBCXX: '3.4.29'
           MOONFIN_MAX_CXXABI: '1.3.13'
+          MOONFIN_MAX_GCC: '11.0'
           MOONFIN_MAX_OPENSSL: '3.0.0'
         run: ./build-linux.sh "tarball appimage"
 
