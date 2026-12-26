@@ -94,10 +94,12 @@ class _FakeGamesApi extends GamesApi {
     sizeBytes: 3,
     bios: [],
   );
+  final Map<String, GameDetail> detailsById = <String, GameDetail>{};
   List<int> romBytes = const [1, 2, 3];
 
   @override
-  Future<GameDetail?> getGame(String libraryId, String gameId) async => detail;
+  Future<GameDetail?> getGame(String libraryId, String gameId) async =>
+      detailsById[gameId] ?? detail;
 
   @override
   Future<GameDetail?> setGameCoreOverride(
@@ -240,6 +242,8 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   Map<String, String>? loadOptions;
   bool? hardwareRenderingEnabled;
   String? romPath;
+  String? subsystemIdent;
+  List<String>? subsystemRomPaths;
   List<GameCoreOption> options = const [];
 
   @override
@@ -252,10 +256,14 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
     required String gameId,
     Map<String, String>? options,
     bool hardwareRenderingEnabled = true,
+    String? subsystemIdent,
+    List<String>? subsystemRomPaths,
   }) async {
     loadOptions = options;
     this.hardwareRenderingEnabled = hardwareRenderingEnabled;
     this.romPath = romPath;
+    this.subsystemIdent = subsystemIdent;
+    this.subsystemRomPaths = subsystemRomPaths;
     return const GameLoadInfo(
       textureId: 7,
       width: 256,
@@ -1794,4 +1802,85 @@ void main() {
           .setMockMethodCallHandler(gamepadChannel, null);
     }
   });
+
+  testWidgets(
+    'N64 Transfer Pak mounts the current users Game Boy ROM and battery save into mupen64plus_next',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      const gamepadChannel = MethodChannel('xyz.luan/gamepads');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(gamepadChannel, (call) async {
+            if (call.method == 'listGamepads') return <Object?>[];
+            return null;
+          });
+      try {
+        when(() => client.userId).thenReturn('user-ash');
+        await tester.runAsync(() async {
+          final dir = await coresDirectory();
+          await dir.create(recursive: true);
+          await File('${dir.path}/${coreFileName('mupen64plus_next')}')
+              .writeAsBytes([0]);
+        });
+        gamesApi.detailsById['stadium'] = const GameDetail(
+          id: 'stadium',
+          title: 'Pokemon Stadium',
+          system: 'Nintendo 64',
+          core: 'n64',
+          fileName: 'Pokemon Stadium.z64',
+          sizeBytes: 3,
+          bios: [],
+        );
+        gamesApi.detailsById['pkmn-blue'] = const GameDetail(
+          id: 'pkmn-blue',
+          title: 'Pokemon - Blue Version',
+          system: 'Game Boy',
+          core: 'gb',
+          fileName: 'Pokemon Blue.gb',
+          sizeBytes: 3,
+          bios: [],
+        );
+        gamesApi.saves['pkmn-blue'] = utf8.encode('ASH-BLUE-SAVE');
+
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NativeGamePlayerScreen(
+              libraryId: 'lib1',
+              gameId: 'stadium',
+              core: 'n64',
+              startFresh: true,
+              transferPakLibraryId: 'lib1',
+              transferPakGameId: 'pkmn-blue',
+              player: player,
+            ),
+          ),
+        );
+        for (var i = 0; i < 200 && find.byType(Texture).evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+        expect(find.byType(Texture), findsOneWidget);
+
+        expect(player.subsystemIdent, 'gb');
+        expect(player.subsystemRomPaths, hasLength(3));
+        expect(player.subsystemRomPaths![0], endsWith('pkmn-blue.sav'));
+        expect(player.subsystemRomPaths![1], endsWith('Pokemon Blue.gb'));
+        expect(player.subsystemRomPaths![2], endsWith('Pokemon Stadium.z64'));
+        expect(
+          File(player.subsystemRomPaths![0]).readAsBytesSync(),
+          utf8.encode('ASH-BLUE-SAVE'),
+        );
+        expect(player.loadOptions?['mupen64plus-pak1'], 'transfer');
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+        debugDefaultTargetPlatformOverride = null;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(gamepadChannel, null);
+      }
+    },
+  );
 }

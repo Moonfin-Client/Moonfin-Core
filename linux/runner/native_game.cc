@@ -215,6 +215,18 @@ FlValue* Load(FlValue* args) {
     }
   }
 
+  const gchar* subsystem_ident = LookupString(args, "subsystemIdent");
+  std::vector<const char*> subsystem_roms;
+  FlValue* sub_list = fl_value_lookup_string(args, "subsystemRomPaths");
+  if (sub_list && fl_value_get_type(sub_list) == FL_VALUE_TYPE_LIST) {
+    for (size_t i = 0; i < fl_value_get_length(sub_list); i++) {
+      FlValue* item = fl_value_get_list_value(sub_list, i);
+      if (item && fl_value_get_type(item) == FL_VALUE_TYPE_STRING) {
+        subsystem_roms.push_back(fl_value_get_string(item));
+      }
+    }
+  }
+
   lh_callbacks cb = {};
   cb.frame_ready = OnFrameReady;
   cb.controller_count = OnControllerCount;
@@ -226,6 +238,13 @@ FlValue* Load(FlValue* args) {
   if (!g_host) {
     // calloc failure inside lh_create; nothing to load into.
     return fl_value_new_null();
+  }
+  if (subsystem_ident[0] != '\0' && !subsystem_roms.empty()) {
+    if (lh_set_subsystem(g_host, subsystem_ident, subsystem_roms.data(),
+                         static_cast<int>(subsystem_roms.size())) != 0) {
+      Teardown();
+      return fl_value_new_null();
+    }
   }
   lh_av_info info = {};
   int rc = lh_load(g_host, core_path, rom_path, system_dir, save_dir, game_id,

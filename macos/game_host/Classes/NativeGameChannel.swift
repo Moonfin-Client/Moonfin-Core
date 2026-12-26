@@ -176,6 +176,8 @@ public final class NativeGameChannel: NSObject, FlutterStreamHandler {
     stopSession()
 
     let options = (args["options"] as? [String: String]) ?? [:]
+    let subsystemIdent = (args["subsystemIdent"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+    let subsystemRomPaths = (args["subsystemRomPaths"] as? [String]) ?? []
     try? FileManager.default.createDirectory(
       atPath: saveDir, withIntermediateDirectories: true)
 
@@ -191,7 +193,8 @@ public final class NativeGameChannel: NSObject, FlutterStreamHandler {
     guard
       let av = session.load(
         core: core, corePath: corePath, romPath: romPath, systemDir: systemDir,
-        saveDir: saveDir, gameId: gameId, options: options)
+        saveDir: saveDir, gameId: gameId, options: options,
+        subsystemIdent: subsystemIdent, subsystemRomPaths: subsystemRomPaths)
     else {
       session.stop()
       result(FlutterError(code: "load_failed", message: nil, details: nil))

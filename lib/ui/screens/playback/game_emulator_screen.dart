@@ -311,6 +311,10 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
       }
     } catch (_) {}
 
+    // Wait for any in-flight SRAM upload (e.g. a Transfer Pak exit write-back)
+    // before deciding whether EmulatorJS should fetch the server copy.
+    await GameSramSync.waitForPendingSync(widget.gameId);
+
     // Progress the server never got goes up first, and then the page isn't
     // handed the server's older copy.
     final sram = await GameSramSync.open(games, widget.gameId);

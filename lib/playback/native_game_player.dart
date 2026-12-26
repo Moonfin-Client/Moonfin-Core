@@ -86,7 +86,9 @@ abstract class NativeGamePlayer {
 
   /// Loads a core and ROM. [core] is the libretro core id. [corePath] is the
   /// downloaded core file (Android/desktop) or null when the platform bundles
-  /// its cores (tvOS).
+  /// its cores (tvOS). When [subsystemIdent] and [subsystemRomPaths] are
+  /// supplied, the native host boots via `retro_load_game_special` (used for
+  /// N64 Transfer Pak).
   Future<GameLoadInfo> load({
     required String core,
     String? corePath,
@@ -96,6 +98,8 @@ abstract class NativeGamePlayer {
     required String gameId,
     Map<String, String>? options,
     bool hardwareRenderingEnabled = true,
+    String? subsystemIdent,
+    List<String>? subsystemRomPaths,
   });
 
   Future<void> start();
@@ -189,6 +193,8 @@ class MethodChannelGamePlayer implements NativeGamePlayer {
     required String gameId,
     Map<String, String>? options,
     bool hardwareRenderingEnabled = true,
+    String? subsystemIdent,
+    List<String>? subsystemRomPaths,
   }) async {
     final result = await _control.invokeMethod<Map<dynamic, dynamic>>('load', {
       'core': core,
@@ -199,6 +205,13 @@ class MethodChannelGamePlayer implements NativeGamePlayer {
       'gameId': gameId,
       if (options != null && options.isNotEmpty) 'options': options,
       'hardwareRenderingEnabled': hardwareRenderingEnabled,
+      if (subsystemIdent != null &&
+          subsystemIdent.isNotEmpty &&
+          subsystemRomPaths != null &&
+          subsystemRomPaths.isNotEmpty) ...{
+        'subsystemIdent': subsystemIdent,
+        'subsystemRomPaths': subsystemRomPaths,
+      },
     });
     if (result == null) {
       throw PlatformException(code: GameLoadError.loadFailed.code);
