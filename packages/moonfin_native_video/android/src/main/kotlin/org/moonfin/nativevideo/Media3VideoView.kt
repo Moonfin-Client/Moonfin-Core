@@ -5832,11 +5832,11 @@ class Media3VideoView(
         val bufferAhead = bufferAheadFactory(mediaItem)
         if (!usesObservedHlsSource(mediaItem)) {
             val upstream = bufferAhead ?: bootDataSourceFactory
+            val uri = mediaItem.localConfiguration?.uri
             val factory = DefaultMediaSourceFactory(
-                mediaItem.localConfiguration?.uri?.let { StartupPrefetch.wrap(it, upstream) } ?: upstream,
+                uri?.let { StartupPrefetch.wrap(it, upstream) } ?: upstream,
                 CadenceObservingExtractorsFactory(bootVideoExtractorsFactory) { observations },
             ).setSubtitleParserFactory(assParserFactory)
-            val uri = mediaItem.localConfiguration?.uri
             if (currentReopensOnConnectionLoss && uri != null) {
                 factory.setLoadErrorHandlingPolicy(ReopenOnConnectionLossPolicy(uri))
             }
