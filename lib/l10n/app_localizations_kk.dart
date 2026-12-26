@@ -4747,6 +4747,9 @@ class AppLocalizationsKk extends AppLocalizations {
   String get backgroundColor => 'Фон түсі';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Мәтін штрих түсі';
 
   @override

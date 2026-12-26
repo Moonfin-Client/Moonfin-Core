@@ -813,6 +813,10 @@ class _PickerRadio extends StatelessWidget {
 
 class SliderPreferenceTile extends StatefulWidget {
   final Preference<int> preference;
+
+  /// Stands in for the stored value when the slider edits only part of
+  /// [preference]. Whoever passes it disposes it.
+  final ValueNotifier<int>? binding;
   final String title;
   final String? description;
   final IconData? icon;
@@ -827,6 +831,7 @@ class SliderPreferenceTile extends StatefulWidget {
   const SliderPreferenceTile({
     super.key,
     required this.preference,
+    this.binding,
     required this.title,
     this.description,
     this.icon,
@@ -844,7 +849,8 @@ class SliderPreferenceTile extends StatefulWidget {
 }
 
 class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
-  late PreferenceBinding<int> _binding;
+  PreferenceBinding<int>? _ownBinding;
+  ValueNotifier<int> get _binding => widget.binding ?? _ownBinding!;
   late final FocusNode _outerFocusNode;
   late final FocusNode _sliderInternalNode;
   bool _outerFocused = false;
@@ -863,10 +869,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   @override
   void initState() {
     super.initState();
-    _binding = PreferenceBinding(
-      GetIt.instance<PreferenceStore>(),
-      widget.preference,
-    );
+    if (widget.binding == null) _ownBinding = _createBinding();
     _outerFocusNode = FocusNode(debugLabel: 'SliderPrefTileOuter');
     _sliderInternalNode = FocusNode(
       debugLabel: 'SliderPrefTileInner',
@@ -875,21 +878,32 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
     );
   }
 
+  PreferenceBinding<int> _createBinding() =>
+      PreferenceBinding(GetIt.instance<PreferenceStore>(), widget.preference);
+
   @override
   void didUpdateWidget(covariant SliderPreferenceTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _binding = _rebindOnPreferenceChange(
-      _binding,
-      widget.preference,
-      oldWidget.preference,
-    );
+    if (widget.binding != null) {
+      _ownBinding?.dispose();
+      _ownBinding = null;
+      return;
+    }
+    final own = _ownBinding;
+    _ownBinding = own == null
+        ? _createBinding()
+        : _rebindOnPreferenceChange(
+            own,
+            widget.preference,
+            oldWidget.preference,
+          );
   }
 
   @override
   void dispose() {
     _outerFocusNode.dispose();
     _sliderInternalNode.dispose();
-    _binding.dispose();
+    _ownBinding?.dispose();
     super.dispose();
   }
 

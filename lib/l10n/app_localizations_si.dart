@@ -4736,6 +4736,9 @@ class AppLocalizationsSi extends AppLocalizations {
   String get backgroundColor => 'පසුබිම් වර්ණය';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'පෙළ පහර වර්ණය';
 
   @override

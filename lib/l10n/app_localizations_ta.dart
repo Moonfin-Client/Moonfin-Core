@@ -4757,6 +4757,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get backgroundColor => 'பின்னணி நிறம்';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'உரை பக்கவாதம் நிறம்';
 
   @override

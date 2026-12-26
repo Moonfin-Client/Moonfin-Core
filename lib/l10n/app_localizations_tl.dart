@@ -4758,6 +4758,9 @@ class AppLocalizationsTl extends AppLocalizations {
   String get backgroundColor => 'Kulay ng Background';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Kulay ng Stroke ng Teksto';
 
   @override

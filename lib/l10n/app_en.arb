@@ -6281,6 +6281,10 @@
     "@backgroundColor": {
         "description": "Setting for background color"
     },
+    "subtitleBackgroundOpacity": "Background Opacity",
+    "@subtitleBackgroundOpacity": {
+        "description": "Setting for how opaque the color behind subtitles is"
+    },
     "textStrokeColor": "Text Stroke Color",
     "@textStrokeColor": {
         "description": "Setting for subtitle text stroke color"

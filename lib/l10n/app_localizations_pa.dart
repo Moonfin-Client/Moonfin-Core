@@ -4735,6 +4735,9 @@ class AppLocalizationsPa extends AppLocalizations {
   String get backgroundColor => 'ਬੈਕਗ੍ਰਾਊਂਡ ਦਾ ਰੰਗ';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'ਟੈਕਸਟ ਸਟ੍ਰੋਕ ਰੰਗ';
 
   @override

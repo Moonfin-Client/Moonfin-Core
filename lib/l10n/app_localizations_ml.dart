@@ -4757,6 +4757,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get backgroundColor => 'പശ്ചാത്തല നിറം';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'ടെക്സ്റ്റ് സ്ട്രോക്ക് നിറം';
 
   @override

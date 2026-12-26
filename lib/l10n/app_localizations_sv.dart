@@ -4766,6 +4766,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get backgroundColor => 'Bakgrundsfärg';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Textens konturfärg';
 
   @override

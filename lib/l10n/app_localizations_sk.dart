@@ -4791,6 +4791,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get backgroundColor => 'Farba pozadia';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'Farba ťahu textu';
 
   @override

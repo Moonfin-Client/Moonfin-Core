@@ -4753,6 +4753,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get backgroundColor => 'ಹಿನ್ನೆಲೆ ಬಣ್ಣ';
 
   @override
+  String get subtitleBackgroundOpacity => 'Background Opacity';
+
+  @override
   String get textStrokeColor => 'ಪಠ್ಯ ಸ್ಟ್ರೋಕ್ ಬಣ್ಣ';
 
   @override
