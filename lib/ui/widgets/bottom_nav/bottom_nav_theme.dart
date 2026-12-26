@@ -6,6 +6,7 @@ import '../../../util/idiom/glass_capability.dart';
 import '../../../util/overlay_color_palette.dart';
 import '../../theme/focus_foreground.dart';
 import '../settings/settings_preview_scope.dart';
+import 'bottom_nav_cover.dart';
 
 /// Colours and surface treatment for the bottom navbar, taken from the active
 /// theme so custom and store themes work without knowing about the bar.
@@ -192,7 +193,7 @@ class BottomNavSurface extends StatelessWidget {
     }
 
     final edge = theme.edgeGlow;
-    return DecoratedBox(
+    final surface = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
         boxShadow: [
@@ -223,5 +224,6 @@ class BottomNavSurface extends StatelessWidget {
         child: pane,
       ),
     );
+    return BottomNavCoverReporter(child: surface);
   }
 }

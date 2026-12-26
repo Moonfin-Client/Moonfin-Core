@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../util/device_hinge.dart';
 import '../../util/platform_detection.dart';
 import '../navigation/route_lifecycle_observer.dart';
+import 'bottom_nav/bottom_nav_cover.dart';
 import 'bottom_nav/bottom_navbar.dart';
 import 'overlay_sheet.dart';
 
@@ -214,6 +215,9 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
     // height already counts the system inset.
     final barInset =
         widget.hideNavbar ? null : BottomNavInsetScope.maybeOf(context);
+    final cover = widget.inVerticalBar && !widget.hideNavbar
+        ? BottomNavCoverScope.maybeOf(context)
+        : null;
 
     final Widget button = AnimatedOpacity(
       opacity: _isScrolledAway ? 1.0 : 0.0,
@@ -240,8 +244,9 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
       fit: StackFit.expand,
       children: [
         widget.child,
-        Builder(
-          builder: (context) {
+        ListenableBuilder(
+          listenable: Listenable.merge([?cover]),
+          builder: (context, _) {
             final slot = widget.inVerticalBar
                 ? DeviceHinge.verticalBarSlot(context)
                 : null;
@@ -252,14 +257,21 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
                 child: SafeArea(bottom: barInset == null, child: button),
               );
             }
-            // Bottom bars keep out of the side insets the column sits in.
+            // Rise above any bottom navbar pane that reaches under the column.
             final size = MediaQuery.sizeOf(context);
-            final foot = math.min(
+            final left = slot.center.dx - _QuickReturnButton.size / 2;
+            var foot = math.min(
               slot.bottom,
               size.height - MediaQuery.viewPaddingOf(context).bottom,
             );
+            for (final rect in cover?.rects ?? const <Rect>[]) {
+              if (rect.left < left + _QuickReturnButton.size &&
+                  rect.right > left) {
+                foot = math.min(foot, rect.top);
+              }
+            }
             return Positioned(
-              left: slot.center.dx - _QuickReturnButton.size / 2,
+              left: left,
               top: 0,
               bottom: 12,
               child: Align(

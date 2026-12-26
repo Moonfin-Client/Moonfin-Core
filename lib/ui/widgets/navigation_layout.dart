@@ -8,6 +8,7 @@ import '../../preview/preview_mode.dart';
 import '../../util/device_hinge.dart';
 import '../../util/platform_detection.dart';
 import '../../util/overlay_color_palette.dart';
+import 'bottom_nav/bottom_nav_cover.dart';
 import 'bottom_nav/bottom_navbar.dart';
 import 'download_progress_bar.dart';
 import 'left_sidebar.dart';
@@ -150,6 +151,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _contentFocusNode = FocusNode(debugLabel: 'NavigationContent');
   final _contentKey = GlobalKey(debugLabel: 'navigationLayoutContent');
   final ValueNotifier<double> _toolbarScrollOffset = ValueNotifier<double>(0.0);
+  final _bottomCover = BottomNavCover();
   late NavbarPosition _position;
   late BottomNavbarStyle _bottomStyle;
   bool _keyboardVisible = false;
@@ -243,6 +245,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
 
   @override
   void dispose() {
+    _bottomCover.dispose();
     _bottomMinimized.dispose();
     _prefs.removeListener(_onPrefsChanged);
     NavigationLayout.positionNotifier.removeListener(_onPositionNotified);
@@ -317,12 +320,18 @@ class _NavigationLayoutState extends State<NavigationLayout>
     _topBarSlot = PlatformDetection.isTV || _barSlot != null
         ? null
         : DeviceHinge.topBarSlot(context);
-    final layout = switch (_position) {
-      NavbarPosition.left => _buildSidebar(),
-      NavbarPosition.top => _buildToolbar(),
-      NavbarPosition.bottom =>
-        NavigationLayout.allowBottomNavbar ? _buildBottomBar() : _buildToolbar(),
-    };
+    final layout = BottomNavCoverScope(
+      cover: _bottomCover,
+      active: _barSlot != null,
+      child: switch (_position) {
+        NavbarPosition.left => _buildSidebar(),
+        NavbarPosition.top => _buildToolbar(),
+        NavbarPosition.bottom =>
+          NavigationLayout.allowBottomNavbar
+              ? _buildBottomBar()
+              : _buildToolbar(),
+      },
+    );
     // Grouping only pays off when the tier draws real backdrop blurs, the
     // sheen tier never does.
     return RouteListener(
@@ -385,10 +394,12 @@ class _NavigationLayoutState extends State<NavigationLayout>
                 onExpand: _expandBottomBar,
                 // The download progress bar pads the system inset itself,
                 // which it no longer touches once the bar sits under it.
-                header: MediaQuery.removePadding(
-                  context: context,
-                  removeBottom: true,
-                  child: const DownloadProgressBar(),
+                header: BottomNavCoverReporter(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: const DownloadProgressBar(),
+                  ),
                 ),
               ),
             ),
