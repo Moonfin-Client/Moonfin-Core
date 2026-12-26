@@ -179,6 +179,21 @@ class SceneDelegate: FlutterSceneDelegate {
         _ = appDelegate?.application(
             UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
     }
+
+    /// Gives playback a few seconds to stop and tell the server before tvOS
+    /// suspends the app.
+    override func sceneDidEnterBackground(_ scene: UIScene) {
+        let app = UIApplication.shared
+        var task = UIBackgroundTaskIdentifier.invalid
+        func end() {
+            guard task != .invalid else { return }
+            app.endBackgroundTask(task)
+            task = .invalid
+        }
+        task = app.beginBackgroundTask(withName: "playback stop") { end() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { end() }
+        super.sceneDidEnterBackground(scene)
+    }
 }
 
 @MainActor

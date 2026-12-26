@@ -155,7 +155,10 @@ class _Screensaver extends Fake implements ScreensaverController {
   void setPlaybackActive(bool active) {}
 }
 
-class _Lifecycle extends Fake implements PlaybackLifecycleHandler {}
+class _Lifecycle extends Fake implements PlaybackLifecycleHandler {
+  @override
+  Stream<void> get staleReturnStream => const Stream.empty();
+}
 
 class _InParty extends SiloWatchPartyManager {
   _InParty(super.playbackManager);
