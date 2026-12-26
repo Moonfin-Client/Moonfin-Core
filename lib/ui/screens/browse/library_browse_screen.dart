@@ -38,6 +38,7 @@ import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
+import '../../widgets/navigation_layout.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/rating_display.dart';
@@ -46,6 +47,7 @@ import '../detail/item_detail_screen.dart';
 import '../detail/playlist_sort_filter_bar.dart';
 import 'browse_backdrop.dart';
 import 'library_header_styles.dart';
+import 'library_page_state.dart';
 import '../../widgets/local_search_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../l10n/app_localizations.dart';
@@ -185,7 +187,10 @@ class LibraryBrowseScreen extends StatefulWidget {
 }
 
 class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
-    with GridFocusNodeMixin<LibraryBrowseScreen>, RouteAware {
+    with
+        GridFocusNodeMixin<LibraryBrowseScreen>,
+        RouteAware,
+        KeptNavbarFocus<LibraryBrowseScreen> {
   late final LibraryBrowseViewModel _vm;
   final _scrollController = WheelScrollController();
   final _searchController = TextEditingController();
@@ -300,7 +305,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       gridContentVersion++;
       cleanupGridFocusNodes(length);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) restoreGridFocusIfNeeded();
+        if (!mounted) return;
+        // Focus starts on a card here, so without this every letter typed
+        // would hand it back from the search field. A page arriving while the
+        // viewer is in the navbar leaves them there too.
+        if (_keepsNavbar && (navbarHasFocus || _searchFocusNode.hasFocus)) {
+          return;
+        }
+        restoreGridFocusIfNeeded();
       });
     }
   }
@@ -327,6 +339,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
     if (mounted) setState(() {});
     _maybeBumpGridVersion();
+    // The first card, or the header when there are none.
+    if (_vm.state != LibraryBrowseState.loading) {
+      landOnContent(() {
+        final card = gridItemFocusNodes[0];
+        return card?.context?.mounted == true ? card : _headerStart;
+      });
+    }
   }
 
   // Scanning every loaded item is O(N) and the grid's LayoutBuilder re-runs on
@@ -567,10 +586,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   KeyEventResult _onTvSearchKey(FocusNode node, KeyEvent event) {
     if (!event.isActionable) return KeyEventResult.ignored;
     final key = event.logicalKey;
+    // The field keeps its arrows, so the way out to a kept navbar is here.
+    if (_keepsNavbar &&
+        keptNavbarDirection(context, key) != null &&
+        NavigationLayout.focusNavbar()) {
+      return KeyEventResult.handled;
+    }
     switch (_prefs.get(UserPreferences.libraryStyle)) {
       case LibraryStyle.modern:
         if (key.isLeftKey) {
-          _homeButtonFocusNode.requestFocus();
+          if (!_hidesHomeButton) _homeButtonFocusNode.requestFocus();
           return KeyEventResult.handled;
         }
         if (key.isRightKey) {
@@ -589,7 +614,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       return KeyEventResult.handled;
     }
     if (event.logicalKey.isDownKey) {
-      _homeButtonFocusNode.requestFocus();
+      _headerStart.requestFocus();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -987,6 +1012,19 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_keepsNavbar) return _buildInNavbar(context);
+    _setNavbarBottom(0);
+    return RouteListener(
+      listener: this,
+      child: RequestInitialFocus(
+        targetNode: _homeButtonFocusNode,
+        child: _withQuickReturn(context, _buildContent(context)),
+      ),
+    );
+  }
+
+  /// [page] with the quick return button over it.
+  Widget _withQuickReturn(BuildContext context, Widget page) {
     Widget screen = QuickReturnWrapper(
       scrollController: _scrollController,
       scrollDirection:
@@ -996,7 +1034,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       // cleanupGridFocusNodes disposes node 0 once the list empties, and
       // the wrapper would keep holding it, so pass nothing instead.
       topFocusNode: _vm.items.isNotEmpty ? getGridItemFocusNode(0) : null,
-      child: _buildContent(context),
+      child: page,
     );
     // The wrapper floats its button above whatever this scope says covers
     // the bottom of the screen.
@@ -1006,14 +1044,75 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         child: screen,
       );
     }
-    return RouteListener(
-      listener: this,
-      child: RequestInitialFocus(
-        targetNode: _homeButtonFocusNode,
-        child: screen,
-      ),
-    );
+    return screen;
   }
+
+  Widget _buildInNavbar(BuildContext context) => RouteListener(
+    listener: this,
+    child: RequestInitialFocus(
+      targetNode: landsFocusOnContent ? initialContentNode : _headerStart,
+      child: Scaffold(
+        backgroundColor: _navyBackground,
+        body: Stack(
+          children: [
+            Positioned.fill(child: _browseBackdrop(context)),
+            keptNavbarLayer(
+              context,
+              // Genre and studio results outside a library mark none.
+              activeRoute: widget.libraryId.isEmpty
+                  ? null
+                  : '/library/${widget.libraryId}',
+              builder: (context) {
+                _setNavbarBottom(BottomNavInsetScope.maybeOf(context) ?? 0);
+                return _withQuickReturn(
+                  context,
+                  _buildContent(context, inNavbar: true),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _browseBackdrop(BuildContext context) => BrowseBackdrop(
+    url: _backdrop,
+    enabled:
+        !_isCompact(context) &&
+        !_prefs.get(UserPreferences.hideBackdropsInLibraries),
+    imageBuilder: (url) => HomeBackdrop(
+      url: url,
+      blurAmount: _prefs
+          .get(UserPreferences.browsingBackgroundBlurAmount)
+          .toDouble(),
+    ),
+  );
+
+  bool get _keepsNavbar => keepsNavbarInLibraries(context);
+
+  /// A page that keeps the navbar leaves Home to it on TV, and Back to the
+  /// top bar elsewhere.
+  bool get _hidesHomeButton => !headerShowsHome(context);
+
+  /// The header's first control, which is Sort once Home or Back has gone.
+  FocusNode get _headerStart =>
+      _hidesHomeButton ? _sortFocusNode : _homeButtonFocusNode;
+
+  /// What the bottom navbar covers while the page keeps it.
+  double _navbarBottom = 0;
+
+  void _setNavbarBottom(double height) {
+    if (height == _navbarBottom) return;
+    _navbarBottom = height;
+    // The grid bakes its bottom padding in.
+    _builtBody = null;
+  }
+
+  /// What covers the bottom edge: the bottom navbar, or else the system.
+  double _bottomInset(BuildContext context) => _navbarBottom > 0
+      ? _navbarBottom
+      : MediaQuery.paddingOf(context).bottom;
 
   LibraryStyle get _libraryStyle =>
       widget.previewStyle ?? _prefs.get(UserPreferences.libraryStyle);
@@ -1042,14 +1141,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// What the floating Docked bar covers, counting its margin and the system
   /// inset under it.
   double _dockedBarInset(BuildContext context) =>
-      kDockedBarHeight +
-      kDockedBarMargin +
-      MediaQuery.paddingOf(context).bottom;
+      kDockedBarHeight + kDockedBarMargin + _bottomInset(context);
 
-  /// [base] everywhere but under the Docked bar, where the last row has to
-  /// scroll clear of it.
+  /// [base] everywhere but under the Docked bar or the bottom navbar, where
+  /// the last row has to scroll clear of it.
   double _gridBottomPadding(double base) => _usesDockedBar
       ? math.max(base, _dockedBarInset(context) + 16)
+      : _navbarBottom > 0
+      ? math.max(base, _navbarBottom + 16)
       : base;
 
   String _libraryTitle(BuildContext context) {
@@ -1071,8 +1170,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     return _vm.libraryName;
   }
 
-  void _onBack() =>
-      PlatformDetection.isWeb ? context.popOrHome() : context.pop();
+  // Moving around in the navbar a page keeps can leave nothing to pop.
+  void _onBack() => PlatformDetection.isWeb || _keepsNavbar
+      ? context.popOrHome()
+      : context.pop();
 
   LibraryHeaderModel _headerModel(BuildContext context, bool isMobile) {
     final l10n = AppLocalizations.of(context);
@@ -1115,6 +1216,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       ),
       onLetter: _jumpToLetter,
       hud: _focusedItemHud(isMobile),
+      showHome: !_hidesHomeButton,
     );
   }
 
@@ -1150,7 +1252,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (_dockedPanelScope.focusedChild != null) {
       _dockedPanelScope.requestFocus();
     } else {
-      _homeButtonFocusNode.requestFocus();
+      _headerStart.requestFocus();
     }
   }
 
@@ -1211,6 +1313,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     // floats 24 up, or 12 above the Docked bar.
     final buttonBottom = _usesDockedBar
         ? _dockedBarInset(context) + 12
+        : _navbarBottom > 0
+        ? _navbarBottom + 12
         : 24 + padding.bottom;
     return Stack(
       clipBehavior: Clip.none,
@@ -1236,12 +1340,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     );
   }
 
-  Widget _buildContent(BuildContext context) {
+  /// [inNavbar] leaves out the backdrop, which sits behind the navbar.
+  Widget _buildContent(BuildContext context, {bool inNavbar = false}) {
     final isMobile = _isCompact(context);
-    final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
-    final blurAmount = _prefs
-      .get(UserPreferences.browsingBackgroundBlurAmount)
-      .toDouble();
     final style = _libraryStyle;
     final model = style == LibraryStyle.classic
         ? null
@@ -1258,6 +1359,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             letterFilter: _vm.letterFilter,
             allLetterFocusNode: _allLetterFocusNode,
             homeFocusNode: _homeButtonFocusNode,
+            showHome: !_hidesHomeButton,
+            sortFocusNode: _hidesHomeButton ? _sortFocusNode : null,
             onTvSearchKey: _onTvSearchKey,
             isMusicBrowse: _vm.isMusicBrowse,
             searchController: _searchController,
@@ -1315,41 +1418,36 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
     final padding = MediaQuery.paddingOf(context);
     // The keyboard pushes the body up, and a bar riding on top of it would
-    // cover the results being typed for.
+    // cover the results being typed for. Asked above the Scaffold, which
+    // takes the keyboard out of its body's insets.
     final showDockedBar =
         model != null &&
         _usesDockedBar &&
-        MediaQuery.viewInsetsOf(context).bottom == 0;
+        MediaQuery.viewInsetsOf(this.context).bottom == 0;
+    final layers = [
+      if (_isJumpingToLetter)
+        Positioned.fill(
+          child: Container(
+            color: Colors.black45,
+            child: Center(
+              child: CircularProgressIndicator(color: _jellyfinBlue),
+            ),
+          ),
+        ),
+      content,
+      if (showDockedBar)
+        Positioned(
+          left: kDockedBarMargin + padding.left,
+          right: kDockedBarMargin + padding.right,
+          bottom: kDockedBarMargin + _bottomInset(context),
+          child: DockedLibraryBar(model: model),
+        ),
+    ];
+    if (inNavbar) return Stack(children: layers);
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
-        children: [
-          Positioned.fill(
-            child: BrowseBackdrop(
-              url: _backdrop,
-              enabled: !isMobile && !hideBackdrops,
-              imageBuilder: (url) =>
-                  HomeBackdrop(url: url, blurAmount: blurAmount),
-            ),
-          ),
-          if (_isJumpingToLetter)
-            Positioned.fill(
-              child: Container(
-                color: Colors.black45,
-                child: Center(
-                  child: CircularProgressIndicator(color: _jellyfinBlue),
-                ),
-              ),
-            ),
-          content,
-          if (showDockedBar)
-            Positioned(
-              left: kDockedBarMargin + padding.left,
-              right: kDockedBarMargin + padding.right,
-              bottom: kDockedBarMargin + padding.bottom,
-              child: DockedLibraryBar(model: model),
-            ),
-        ],
+        children: [Positioned.fill(child: _browseBackdrop(context)), ...layers],
       ),
     );
   }
@@ -1493,6 +1591,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                 aspectRatio: _gridBaseAspectRatio(),
                 isSongs: _isSongsBrowse,
                 isHorizontal: _vm.scrollDirection == LibraryScrollDirection.horizontal,
+                clearsSidebar: !_keepsNavbar || PlatformDetection.useMobileUi,
               ),
             LibraryBrowseState.error => Center(
                 child: Column(
@@ -1757,7 +1856,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
               ),
             );
           }
-          if (_usesDockedBar) {
+          if (_usesDockedBar || _navbarBottom > 0) {
             slivers.add(
               SliverToBoxAdapter(child: SizedBox(height: _gridBottomPadding(0))),
             );
@@ -1882,7 +1981,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     } else if (_alphabetBarShown) {
       _allLetterFocusNode.requestFocus();
     } else {
-      _homeButtonFocusNode.requestFocus();
+      _headerStart.requestFocus();
     }
   }
 
@@ -2375,6 +2474,11 @@ class _LibraryHeader extends StatelessWidget {
   final VoidCallback? onShuffle;
   final ValueChanged<String> onLetterChanged;
   final FocusNode? homeFocusNode;
+
+  /// False on a page that keeps the navbar, when that has Home on TV or Back
+  /// in the top bar. Sort takes [sortFocusNode] then, as the first control.
+  final bool showHome;
+  final FocusNode? sortFocusNode;
   final KeyEventResult Function(FocusNode, KeyEvent)? onTvSearchKey;
   final TextEditingController? searchController;
   final FocusNode? searchFocusNode;
@@ -2388,6 +2492,8 @@ class _LibraryHeader extends StatelessWidget {
     required this.letterFilter,
     this.allLetterFocusNode,
     this.homeFocusNode,
+    this.showHome = true,
+    this.sortFocusNode,
     this.onTvSearchKey,
     this.isMusicBrowse = false,
     this.onGroupBy,
@@ -2428,7 +2534,7 @@ class _LibraryHeader extends StatelessWidget {
                 ? MainAxisAlignment.center
                 : MainAxisAlignment.start,
             children: [
-              if (PlatformDetection.isTV)
+              if (PlatformDetection.isTV && showHome)
                 FocusableToolbarButton(
                   focusNode: homeFocusNode,
                   icon: Icons.home,
@@ -2438,7 +2544,7 @@ class _LibraryHeader extends StatelessWidget {
                   onTap: () => context.go(Destinations.home),
                   onUpKey: _focusSearch,
                 )
-              else
+              else if (!PlatformDetection.isTV && showHome)
                 FocusableToolbarButton(
                   focusNode: homeFocusNode,
                   icon: Icons.arrow_back,
@@ -2448,8 +2554,9 @@ class _LibraryHeader extends StatelessWidget {
                   onTap: onBack,
                   onUpKey: _focusSearch,
                 ),
-              SizedBox(width: 2 * desktopScale),
+              if (showHome) SizedBox(width: 2 * desktopScale),
               FocusableToolbarButton(
+                focusNode: sortFocusNode,
                 icon: Icons.sort,
                 size: 30 * desktopScale,
                 iconSize: 20 * desktopScale,

@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import '../../data/services/media_server_client_factory.dart';
 import '../../util/platform_detection.dart';
+import '../widgets/navigation_layout.dart';
 
 extension NavigationX on BuildContext {
   void popOrHome() {
@@ -27,6 +31,66 @@ extension NavigationX on BuildContext {
     }
     router.push(route);
   }
+
+  /// Whether [route], query included, is the page this context is on. The
+  /// same library on another server or with a filter is another page.
+  bool isOnRoute(String route) {
+    final Uri here;
+    try {
+      here = GoRouterState.of(this).uri;
+    } catch (_) {
+      return false;
+    }
+    final there = Uri.parse(route);
+    return here.path == there.path &&
+        mapEquals(
+          {...here.queryParameters, 'serverId': pageServerId(here)},
+          {...there.queryParameters, 'serverId': pageServerId(there)},
+        );
+  }
+
+  /// Whether a library page that keeps the navbar is on the server
+  /// [serverId]. Any other page counts as on it, so its navbar marks
+  /// libraries by their id alone.
+  bool isOnServer(String serverId) {
+    if (!NavigationLayout.isKeptByLibrary(this)) return true;
+    try {
+      return pageServerId(GoRouterState.of(this).uri) == _serverIdOf(serverId);
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Whether opening [route] from the navbar would stack a second copy of
+  /// the library page that keeps it.
+  bool reopensKeptPage(String route) =>
+      NavigationLayout.isKeptByLibrary(this) && isOnRoute(route);
+}
+
+/// The id of the server the page at [uri] loads from.
+String pageServerId(Uri uri) => _serverIdOf(uri.queryParameters['serverId']);
+
+/// [route] with the query of the library page at [here] when it opens a page
+/// under that library on the same server, such as its Genres. The web then
+/// keeps that library page, filter included, under it and after Back.
+String withLibraryQuery(String route, Uri here) {
+  final there = Uri.parse(route);
+  final segments = here.pathSegments;
+  if (segments.length < 2 || segments.first != 'library') return route;
+  if (!there.path.startsWith('/library/${segments[1]}/') ||
+      pageServerId(there) != pageServerId(here)) {
+    return route;
+  }
+  final query = {...here.queryParameters, ...there.queryParameters};
+  if (mapEquals(query, there.queryParameters)) return route;
+  return there.replace(queryParameters: query).toString();
+}
+
+/// The id of the server a page given [serverId] loads from. Home names a
+/// server by its address, and the navbar by its id or, on Plex, not at all.
+String _serverIdOf(String? serverId) {
+  final factory = GetIt.instance<MediaServerClientFactory>();
+  return factory.serverIdOf(factory.clientForServerOrActive(serverId));
 }
 
 class Destinations {
@@ -207,8 +271,11 @@ class Destinations {
   }
 
   static String libraryView(String libraryId) => '/library-view/$libraryId';
-  static String libraryGenresOf(String libraryId) =>
-      '/library/$libraryId/genres';
+  static String libraryGenresOf(String libraryId, {String? serverId}) {
+    final base = '/library/$libraryId/genres';
+    if (serverId == null || serverId.isEmpty) return base;
+    return '$base?serverId=${Uri.encodeQueryComponent(serverId)}';
+  }
   static String libraryLettersOf(String libraryId) =>
       '/library/$libraryId/letters';
   static String librarySuggestionsOf(String libraryId) =>

@@ -16,12 +16,14 @@ import '../../navigation/destinations.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/music/music_navigation.dart';
+import '../../widgets/navigation_layout.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/skeleton/skeleton_music_browse.dart';
 import 'browse_backdrop.dart';
+import 'library_page_state.dart';
 
 Color get _navyBackground => AppColorScheme.background;
 
@@ -42,7 +44,8 @@ class MusicBrowseScreen extends StatefulWidget {
   State<MusicBrowseScreen> createState() => _MusicBrowseScreenState();
 }
 
-class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
+class _MusicBrowseScreenState extends State<MusicBrowseScreen>
+    with KeptNavbarFocus<MusicBrowseScreen> {
   late final MusicBrowseViewModel _vm;
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
@@ -85,6 +88,7 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
       }
     }
     setState(() {});
+    if (!_vm.isLoading) landOnContent();
   }
 
   void _onItemFocused(AggregatedItem item) {
@@ -114,8 +118,22 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      RequestInitialFocus(child: _buildContent(context));
+  Widget build(BuildContext context) => RequestInitialFocus(
+    targetNode: landsFocusOnContent
+        ? initialContentNode
+        : null,
+    child: _buildContent(context),
+  );
+
+  /// [page] beside the app's navbar when the library pages keep it.
+  Widget _besideNavbar(BuildContext context, Widget page) =>
+      keepsNavbarInLibraries(context)
+      ? keptNavbarLayer(
+          context,
+          activeRoute: Destinations.musicLibrary(widget.libraryId),
+          builder: (_) => page,
+        )
+      : page;
 
   Widget _buildContent(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -133,7 +151,7 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
               shadeAlpha: 140,
             ),
           ),
-          Row(
+          _besideNavbar(context, Row(
             children: [
               if (isDesktop)
                 MusicCategoryRail(
@@ -147,10 +165,11 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
                 libraryName: _vm.libraryName,
                 vm: _vm,
                 onFilterTap: () => _showFilterDialog(context),
+                besideNavbar: keepsNavbarInLibraries(context),
               ),
               const SizedBox(height: 10),
               Expanded(
-                child: _vm.isLoading
+                child: keptBody(_vm.isLoading
                     ? const SkeletonMusicBrowse()
                     : RefreshIndicator(
                         onRefresh: _vm.refresh,
@@ -181,6 +200,10 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
                                         MusicCategoryBar(
                                           key: const ValueKey('category_bar'),
                                           libraryId: widget.libraryId,
+                                          onNavigateLeft:
+                                              keptNavbarIsLeft(context)
+                                              ? NavigationLayout.focusNavbar
+                                              : null,
                                         ),
                                     ],
                                   );
@@ -206,13 +229,13 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
                             );
                           },
                         ),
-                      ),
+                      )),
               ),
             ],
           ),
               ),
             ],
-          ),
+          )),
         ],
       ),
     );
@@ -224,10 +247,15 @@ class _MusicHeader extends StatelessWidget {
   final MusicBrowseViewModel vm;
   final VoidCallback onFilterTap;
 
+  /// Beside the app's navbar the header goes back instead of Home, and leaves
+  /// that to the top bar, or on TV to the remote and Home to the bar.
+  final bool besideNavbar;
+
   const _MusicHeader({
     required this.libraryName,
     required this.vm,
     required this.onFilterTap,
+    this.besideNavbar = false,
   });
 
   String? _getHeaderSubtitle(AggregatedItem item, MusicBrowseViewModel vm) {
@@ -278,20 +306,23 @@ class _MusicHeader extends StatelessWidget {
           ],
           Row(
             children: [
-              FocusableToolbarButton(
-                icon: Icons.home,
-                size: 52,
-                iconSize: 28,
-                variant: ToolbarButtonVariant.translucent,
-                scaleOnFocus:
-                    GetIt.instance<UserPreferences>().get(
-                      UserPreferences.cardFocusExpansion,
-                    )
-                    ? 1.05
-                    : 1.0,
-                onTap: () => context.go(Destinations.home),
-              ),
-              const SizedBox(width: 12),
+              if (headerShowsHome(context))
+                FocusableToolbarButton(
+                  icon: besideNavbar ? Icons.arrow_back : Icons.home,
+                  size: 52,
+                  iconSize: 28,
+                  variant: ToolbarButtonVariant.translucent,
+                  scaleOnFocus:
+                      GetIt.instance<UserPreferences>().get(
+                        UserPreferences.cardFocusExpansion,
+                      )
+                      ? 1.05
+                      : 1.0,
+                  onTap: besideNavbar
+                      ? context.popOrHome
+                      : () => context.go(Destinations.home),
+                ),
+              if (headerShowsHome(context)) const SizedBox(width: 12),
               FocusableToolbarButton(
                 icon: Icons.filter_alt,
                 size: 52,
@@ -1139,7 +1170,10 @@ class _MusicSquareCardState extends State<_MusicSquareCard>
             }
             if (event.isActionable) {
               if (widget.isFirst && event.logicalKey.isLeftKey) {
-                return KeyEventResult.handled;
+                // Left goes on to a kept navbar along the left edge.
+                return keptNavbarIsLeft(context)
+                    ? KeyEventResult.ignored
+                    : KeyEventResult.handled;
               }
               if (widget.isLast && event.logicalKey.isRightKey) {
                 return KeyEventResult.handled;

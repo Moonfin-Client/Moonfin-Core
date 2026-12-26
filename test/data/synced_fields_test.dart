@@ -230,6 +230,7 @@ void main() {
     'mergeRecentRowsByType',
     'minimalistEpisodeDetails',
     'navbarAlwaysExpanded',
+    'keepNavbarInLibraries',
     'navbarColor',
     'navbarOpacity',
     'navbarPosition',

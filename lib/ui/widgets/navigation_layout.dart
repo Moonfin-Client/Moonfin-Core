@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
+import 'package:server_core/server_core.dart';
 
+import '../../auth/repositories/user_repository.dart';
+import '../../data/models/aggregated_library.dart';
+import '../../data/repositories/multi_server_repository.dart';
+import '../../data/repositories/user_views_repository.dart';
+import '../../data/services/library_scope_service.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../preview/preview_mode.dart';
@@ -28,6 +34,88 @@ class NavigationLayout extends StatefulWidget {
   /// Keep the top toolbar fixed instead of letting it translate away as the
   /// content scrolls. No effect off-TV, where the toolbar is already fixed.
   final bool pinTopToolbar;
+
+  /// Whether a library page keeps this navbar, which the option for that
+  /// adds.
+  final bool keptByLibrary;
+
+  /// Whether the navbar around [context] is one a library page keeps.
+  static bool isKeptByLibrary(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<NavigationLayout>()?.keptByLibrary ??
+      false;
+
+  // The layout each route shows, so a transition can see both pages.
+  static final _onRoute = Expando<_NavigationLayoutState>('NavigationLayout');
+
+  /// Whether [route] and the page under it both show a navbar. A transition
+  /// between them leaves the navbar standing and changes only the page.
+  static bool navbarStays(Route<dynamic> route) {
+    final below = routeLifecycleObserver.pageBelow(route);
+    return below != null &&
+        (_onRoute[route]?._showsNavbar ?? false) &&
+        (_onRoute[below]?._showsNavbar ?? false);
+  }
+
+  // The navbar's libraries as last loaded, and whose they were.
+  static (Object, List<AggregatedLibrary>)? _lastLibraries;
+
+  /// Whose libraries a navbar loading them now gets: what is hidden from My
+  /// Media, where they come from, the server and the user signed in to it,
+  /// and the settings that change which ones there are.
+  static Object librariesOwner() {
+    final getIt = GetIt.instance;
+    T? find<T extends Object>() => getIt.isRegistered<T>() ? getIt<T>() : null;
+    try {
+      final prefs = getIt<UserPreferences>();
+      final multiServer = prefs.get(UserPreferences.enableMultiServerLibraries);
+      final client = find<MediaServerClient>();
+      // Its My Media exclusions apply to both lists. Null until read.
+      final hidden = find<UserViewsRepository>()?.cachedMyMediaExcludes;
+      return (
+        hidden == null ? null : ([...hidden]..sort()).join('\n'),
+        (
+          prefs.effectiveMergeLibrariesByType,
+          multiServer
+              ? find<MultiServerRepository>()
+              : find<UserViewsRepository>(),
+          multiServer ? find<LibraryScopeService>() : null,
+          client?.baseUrl,
+          client?.userId,
+          find<UserRepository>()?.currentUser?.id,
+        ),
+      );
+    } catch (_) {
+      // Matches nothing, so nothing carries over.
+      return Object();
+    }
+  }
+
+  /// The libraries last loaded for whoever is signed in now, so a new navbar
+  /// has its buttons from the first frame. None after a switch of user or
+  /// server.
+  static List<AggregatedLibrary> lastLibraries() {
+    final last = _lastLibraries;
+    return last != null && last.$1 == librariesOwner() ? last.$2 : const [];
+  }
+
+  /// Keeps [libraries], loaded for [owner], for the next navbar, unless
+  /// whose they are changed since the load began.
+  static void rememberLibraries(
+    Object owner,
+    List<AggregatedLibrary> libraries,
+  ) {
+    final now = librariesOwner();
+    // A load that began before the hidden libraries were read has read them,
+    // unless it still has one that is hidden now.
+    final hidden = now is (String?, Object?) ? now.$1?.split('\n') : null;
+    final readHidden =
+        owner is (String?, Object?) &&
+        owner.$1 == null &&
+        now is (String?, Object?) &&
+        owner.$2 == now.$2 &&
+        !libraries.any((lib) => hidden?.contains(lib.id) ?? false);
+    if (owner == now || readHidden) _lastLibraries = (now, libraries);
+  }
 
   static bool get allowBottomNavbar =>
       PlatformDetection.useMobileUi &&
@@ -136,6 +224,7 @@ class NavigationLayout extends StatefulWidget {
     this.showBackButton = false,
     this.showNavigationChrome = true,
     this.pinTopToolbar = false,
+    this.keptByLibrary = false,
   });
 
   @override
@@ -148,6 +237,8 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _contentFocusNode = FocusNode(debugLabel: 'NavigationContent');
   final _contentKey = GlobalKey(debugLabel: 'navigationLayoutContent');
   final ValueNotifier<double> _toolbarScrollOffset = ValueNotifier<double>(0.0);
+  // Where the TV toolbar stood when another page covered this one.
+  double _coveredTranslate = 0;
   late NavbarPosition _position;
   late BottomNavbarStyle _bottomStyle;
   bool _keyboardVisible = false;
@@ -160,6 +251,23 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _playbackManager = GetIt.instance<PlaybackManager>();
   StreamSubscription? _playSub;
   StreamSubscription? _queueSub;
+  ModalRoute<dynamic>? _route;
+
+  bool get _showsNavbar => mounted && widget.showNavigationChrome;
+
+  void _onRouteChanged(ModalRoute<dynamic> route) {
+    _leaveRoute();
+    _route = route;
+    NavigationLayout._onRoute[route] = this;
+  }
+
+  // Another layout may have taken the route over since.
+  void _leaveRoute() {
+    final route = _route;
+    if (route != null && identical(NavigationLayout._onRoute[route], this)) {
+      NavigationLayout._onRoute[route] = null;
+    }
+  }
 
   @override
   void initState() {
@@ -237,6 +345,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
 
   @override
   void dispose() {
+    _leaveRoute();
     _bottomMinimized.dispose();
     _prefs.removeListener(_onPrefsChanged);
     NavigationLayout.positionNotifier.removeListener(_onPositionNotified);
@@ -315,6 +424,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
     // sheen tier never does.
     return RouteListener(
       listener: this,
+      onRoute: _onRouteChanged,
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerHover: (_) => NavigationLayout._wakeTrailerChrome(),
@@ -455,11 +565,18 @@ class _NavigationLayoutState extends State<NavigationLayout>
                       // A focused toolbar must be visible. Screens can hand
                       // focus to it while the content is scrolled down, which
                       // would leave focus in a toolbar translated off screen.
-                      final translate = !widget.showNavigationChrome
+                      var translate = !widget.showNavigationChrome
                           ? maxTranslate
                           : toolbarFocused
                           ? 0.0
                           : offset.clamp(0.0, maxTranslate);
+                      // A covered page's toolbar holds still, whatever
+                      // focus and scrolling do under the page on top.
+                      if (_route?.isCurrent ?? true) {
+                        _coveredTranslate = translate;
+                      } else {
+                        translate = _coveredTranslate;
+                      }
                       return Positioned(
                         left: 0,
                         right: 0,

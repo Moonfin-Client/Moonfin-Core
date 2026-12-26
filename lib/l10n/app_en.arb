@@ -6694,6 +6694,14 @@
     "@navbarAlwaysExpanded": {
         "description": "Setting to keep every top navbar heading's text label visible at all times, tvOS-style"
     },
+    "keepNavbarInLibraries": "Keep Navigation Bar in Libraries",
+    "@keepNavbarInLibraries": {
+        "description": "Setting that keeps the navigation bar on screen on library, favorites and genre pages, which otherwise hide it"
+    },
+    "keepNavbarInLibrariesSubtitle": "Show the navigation bar on library, favorites and genre pages",
+    "@keepNavbarInLibrariesSubtitle": {
+        "description": "Subtitle for the Keep Navigation Bar in Libraries setting"
+    },
     "showSeerrButton": "Show Seerr Button",
     "@showSeerrButton": {
         "description": "Setting for showing Seerr button"

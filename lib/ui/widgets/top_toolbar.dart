@@ -35,6 +35,7 @@ import '../navigation/route_lifecycle_observer.dart';
 import 'downloads_nav_slot.dart';
 import 'friends_nav_slot.dart';
 import 'expandable_icon_button.dart';
+import 'focus/can_claim_initial_focus.dart';
 import 'marquee_text.dart';
 import 'nav_styles/atlas_panel.dart';
 import 'nav_styles/nav_back_guard.dart';
@@ -122,12 +123,26 @@ class TopToolbar extends StatefulWidget {
 }
 
 class _TopToolbarState extends State<TopToolbar> with RouteAware {
+  // How far the buttons were scrolled on the page in front, so the navbar of
+  // the page opening or coming back has them in the same place.
+  static ({double offset, State owner})? _sharedScroll;
+
+  late final _centerScroll = ScrollController(
+    initialScrollOffset: _sharedScroll?.offset ?? 0,
+  )..addListener(_onCenterScrolled);
+
+  void _onCenterScrolled() {
+    if (!(RouteListener.routeOf(context)?.isCurrent ?? true)) return;
+    _sharedScroll = (offset: _centerScroll.offset, owner: this);
+  }
+
   final _userRepo = GetIt.instance<UserRepository>();
   final _prefs = GetIt.instance<UserPreferences>();
   final _viewsRepo = GetIt.instance<UserViewsRepository>();
 
   final _avatarFocus = FocusNode();
   final _homeFocus = FocusNode(debugLabel: 'TopToolbarHome');
+  final _backFocus = FocusNode(debugLabel: 'TopToolbarBack');
   final _settingsFocus = FocusNode(debugLabel: 'TopToolbarSettings');
   final _serverMessagesFocus = FocusNode(
     debugLabel: 'TopToolbarServerMessages',
@@ -164,7 +179,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   // clears the shared isFocusedNotifier on dispose.
   bool _toolbarHadFocus = false;
   bool _friendsAvailable = FriendsNavSlot.isAvailable();
-  List<AggregatedLibrary> _libraries = [];
+  List<AggregatedLibrary> _libraries = NavigationLayout.lastLibraries();
   Timer? _clockTimer;
   Timer? _librariesReloadDebounce;
   late final ValueNotifier<String> _currentTime;
@@ -176,6 +191,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   @override
   void initState() {
     super.initState();
+    // Holds the buttons' place for the next navbar after the page this one
+    // took it from is gone, as a go() takes that page away.
+    final shared = _sharedScroll;
+    if (shared != null) _sharedScroll = (offset: shared.offset, owner: this);
     _currentTime = ValueNotifier<String>('');
     // Guarded so a stale registration from a torn-down toolbar is a safe
     // no-op instead of focusing a disposed node.
@@ -221,6 +240,13 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   @override
   void didPopNext() {
+    final shared = _sharedScroll;
+    if (shared != null && _centerScroll.hasClients) {
+      _centerScroll.jumpTo(
+        shared.offset.clamp(0.0, _centerScroll.position.maxScrollExtent),
+      );
+      _sharedScroll = (offset: _centerScroll.offset, owner: this);
+    }
     // Our route is current again. An out of order route teardown can leave
     // the focus bridge pointing at a torn-down chrome instance, so re-assert
     // that it targets this live one.
@@ -248,6 +274,8 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     }
     _clockTimer?.cancel();
     _librariesReloadDebounce?.cancel();
+    if (identical(_sharedScroll?.owner, this)) _sharedScroll = null;
+    _centerScroll.dispose();
     // Only clear the shared flag if this instance held focus, so a torn-down
     // route's toolbar can't wipe the state of the one the user is on. Its
     // listeners rebuild, which a tree mid teardown refuses, so that waits for
@@ -268,6 +296,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     _toolbarScopeNode.dispose();
     _avatarFocus.dispose();
     _homeFocus.dispose();
+    _backFocus.dispose();
     _settingsFocus.dispose();
     _serverMessagesFocus.dispose();
     _friendsFocus.dispose();
@@ -374,6 +403,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   }
 
   Future<void> _loadLibraries() async {
+    final owner = NavigationLayout.librariesOwner();
     try {
       final useMultiServer = _prefs.get(
         UserPreferences.enableMultiServerLibraries,
@@ -394,6 +424,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
       if (mounted && !sameLibraries(_libraries, filtered)) {
         setState(() => _libraries = filtered);
       }
+      NavigationLayout.rememberLibraries(
+        owner,
+        mounted ? _libraries : filtered,
+      );
     } catch (_) {}
   }
 
@@ -425,6 +459,8 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         _isDescendantOf(primary, _atlasPanelScope)) {
       return;
     }
+    // A page opened over a kept library page isn't where focus comes back to.
+    if (_onKeptPage && !canClaimInitialFocus(context)) return;
     _previousFocus = primary;
   }
 
@@ -649,12 +685,22 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   bool _isActive(String route) => widget.activeRoute == route;
 
+  bool get _onKeptPage => NavigationLayout.isKeptByLibrary(context);
+
   /// Phones keep the avatar on home only, so other routes leave the back
   /// arrow on its own.
   bool get _showAvatar =>
       !PlatformDetection.useMobileUi || _isActive(Destinations.home);
 
   bool get _showBackArrow => widget.showBackButton && !PlatformDetection.isTV;
+
+  /// Whether the back arrow's place stays empty without it, so the buttons
+  /// stand still between pages with and without it. Off TV only, and a phone
+  /// shares the place with an avatar in [avatar]'s row.
+  bool _keepsBackSlot({required bool avatar}) =>
+      !PlatformDetection.isTV &&
+      !_showBackArrow &&
+      !(avatar && _showAvatar && PlatformDetection.useMobileUi);
 
   TopNavbarStyle get _style =>
       NavigationLayout.sanitizeNavbarPosition(
@@ -720,6 +766,15 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   void _openFromAtlas(String route, {required bool topLevel}) {
     _closeAtlas();
+    try {
+      route = withLibraryQuery(route, GoRouterState.of(context).uri);
+    } catch (_) {}
+    if (_stayOnPage(route)) return;
+    // The link goes with the panel, so Back to a kept library page would
+    // find nothing to focus. The page holds it meanwhile instead.
+    if (_onKeptPage && !PlatformDetection.useMobileUi) {
+      _restoreFocusBelowToolbar();
+    }
     if (topLevel) {
       context.navigateTopLevel(route);
     } else {
@@ -871,6 +926,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
           if (_showAvatar) ...[
             const SizedBox(width: 18),
             _orderButton(order: 100, child: Center(child: _buildAvatar())),
+          ] else if (!PlatformDetection.isTV) ...[
+            // A phone's avatar is on Home only. Its place stays, so Search
+            // doesn't move from page to page.
+            const SizedBox(width: 18 + _kAvatarSize),
           ],
         ],
       ),
@@ -938,7 +997,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     final path = Uri.parse(
       libraryRoute(lib.id, lib.collectionType, lib.name, serverId: lib.serverId),
     ).path;
-    return Uri.parse(active).path == path;
+    return Uri.parse(active).path == path && context.isOnServer(lib.serverId);
   }
 
   @override
@@ -970,7 +1029,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         clockBehavior == ClockBehavior.always ||
         clockBehavior == ClockBehavior.inMenus;
     final hasEndSection = !isMobile && showClock;
-    final startReservedWidth = switch ((_showAvatar, _showBackArrow)) {
+    final startReservedWidth = switch ((
+      _showAvatar,
+      _showBackArrow || _keepsBackSlot(avatar: true),
+    )) {
       (true, true) => 96.0,
       (false, false) => 0.0,
       _ => 44.0,
@@ -1241,7 +1303,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_showBackArrow) ...[
+            if (_showBackArrow || _keepsBackSlot(avatar: false)) ...[
               Center(child: _buildStart(avatar: false)),
               const SizedBox(width: 12),
             ],
@@ -1291,32 +1353,69 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
           if (_showAvatar && avatar) _buildAvatar(),
           if (_showBackArrow) ...[
             if (_showAvatar && avatar) const SizedBox(width: 8),
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => context.popOrHome(),
-                child: onNavGlass(
-                  radius: 20,
-                  fallback: _solidSurfaceColor(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: _toolbarSurfaceColor(),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.arrow_back,
-                      size: 20,
-                      color: Colors.white.withValues(alpha: 0.9),
+            _keyboardBack(
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.popOrHome(),
+                  child: onNavGlass(
+                    radius: 20,
+                    fallback: _solidSurfaceColor(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: _toolbarSurfaceColor(),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.arrow_back,
+                        size: 20,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
+          ] else if (_keepsBackSlot(avatar: avatar)) ...[
+            if (_showAvatar && avatar) const SizedBox(width: 8),
+            const SizedBox(width: 40, height: 40),
           ],
         ],
+      ),
+    );
+  }
+
+  /// [back] as keys reach it, on a library page that took Back from its own
+  /// header, where keys reached it. Any other page keeps it as it was.
+  Widget _keyboardBack(Widget back) {
+    if (!_onKeptPage) return back;
+    final focused = InputModeTracker.showFocusVisuals(
+      context,
+      _backFocus.hasFocus,
+    );
+    return Focus(
+      focusNode: _backFocus,
+      onFocusChange: (_) => setState(() {}),
+      onKeyEvent: (_, event) {
+        if (!isActivateKey(event)) return KeyEventResult.ignored;
+        context.popOrHome();
+        return KeyEventResult.handled;
+      },
+      // Drawn over the button, so nothing moves.
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: focused
+            ? BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.fromBorderSide(
+                  ThemeRegistry.active.borders.focusBorder,
+                ),
+              )
+            : const BoxDecoration(),
+        child: back,
       ),
     );
   }
@@ -1463,6 +1562,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
       child: _wrapPill(
         edgeGlow: edgeGlow,
         child: SingleChildScrollView(
+          controller: _centerScroll,
           scrollDirection: Axis.horizontal,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1839,14 +1939,23 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
   }
 
   void _openLibrary(AggregatedLibrary lib) {
-    context.navigateTopLevel(
-      libraryRoute(
-        lib.id,
-        lib.collectionType,
-        lib.name,
-        serverId: lib.serverId,
-      ),
+    final route = libraryRoute(
+      lib.id,
+      lib.collectionType,
+      lib.name,
+      serverId: lib.serverId,
     );
+    if (_stayOnPage(route)) return;
+    context.navigateTopLevel(route);
+  }
+
+  /// Hands focus back to the page instead of opening [route] when that's the
+  /// library page already open, and says whether it did.
+  bool _stayOnPage(String route) {
+    if (!context.reopensKeptPage(route)) return false;
+    _closeAtlas();
+    if (!PlatformDetection.useMobileUi) _restoreFocusBelowToolbar();
+    return true;
   }
 
   Widget _buildLibrariesButton({
@@ -2044,7 +2153,18 @@ class _AndroidTvExpandableLibrariesButton extends StatefulWidget {
 
 class _AndroidTvExpandableLibrariesButtonState
     extends State<_AndroidTvExpandableLibrariesButton> {
-  bool _expanded = false;
+  // Whether the row was open on the page in front, so the navbar of the page
+  // opening or coming back shows it the same.
+  static ({bool open, State owner})? _shared;
+
+  // Starts as the row on the page in front, which a page opening covers.
+  bool _expanded = _shared?.open ?? false;
+  ModalRoute<dynamic>? _route;
+  // A page opening builds once before its animation starts.
+  bool _fresh = true;
+  // Bumped to take the other page's row at once, which AnimatedSize can't
+  // do with a zero duration.
+  int _snaps = 0;
   final FocusNode _ownedTriggerFocusNode = FocusNode(
     debugLabel: 'TopToolbarLibrariesTriggerInline',
   );
@@ -2058,6 +2178,52 @@ class _AndroidTvExpandableLibrariesButtonState
   void initState() {
     super.initState();
     _syncLibraryFocusNodes();
+    _route = RouteListener.routeOf(context);
+    _route?.animation?.addStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.addStatusListener(_onRouteMoved);
+    // No Fade can finish opening the page before this frame ends, which
+    // leaves no later move to close the row.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _fresh = false;
+      if (_settled && _expanded && !_hasFocus) _setExpanded(false);
+    });
+  }
+
+  bool get _routeMoving {
+    final route = _route;
+    return route != null &&
+        ((route.animation?.isAnimating ?? false) ||
+            (route.secondaryAnimation?.isAnimating ?? false));
+  }
+
+  bool get _settled =>
+      !_fresh && !_routeMoving && (_route?.isCurrent ?? true);
+
+  bool get _hasFocus =>
+      _triggerFocusNode.hasFocus || _libraryFocusNodes.any((n) => n.hasFocus);
+
+  void _setExpanded(bool expanded) {
+    setState(() => _expanded = expanded);
+    if (_settled) _shared = (open: expanded, owner: this);
+  }
+
+  // Coming back takes the row as the page leaving has it, and a page that
+  // has come in closes a row it started open once focus isn't in it.
+  void _onRouteMoved(AnimationStatus _) {
+    if (!mounted) return;
+    final route = _route!;
+    if (route.secondaryAnimation?.status == AnimationStatus.reverse) {
+      final open = _shared?.open ?? false;
+      if (open != _expanded) {
+        setState(() {
+          _expanded = open;
+          _snaps++;
+        });
+      }
+    } else if (_settled && _expanded && !_hasFocus) {
+      _setExpanded(false);
+    }
   }
 
   @override
@@ -2070,6 +2236,9 @@ class _AndroidTvExpandableLibrariesButtonState
 
   @override
   void dispose() {
+    _route?.animation?.removeStatusListener(_onRouteMoved);
+    _route?.secondaryAnimation?.removeStatusListener(_onRouteMoved);
+    if (identical(_shared?.owner, this)) _shared = null;
     _ownedTriggerFocusNode.dispose();
     for (final node in _libraryFocusNodes) {
       node.dispose();
@@ -2106,7 +2275,8 @@ class _AndroidTvExpandableLibrariesButtonState
     final ctx = _libraryItemKeys[index].currentContext;
     if (ctx == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      // The row can close in between, as it does to match the page leaving.
+      if (!mounted || !ctx.mounted) return;
       Scrollable.ensureVisible(
         ctx,
         duration: const Duration(milliseconds: 180),
@@ -2120,7 +2290,7 @@ class _AndroidTvExpandableLibrariesButtonState
   void _moveFocusToNextAfterLibraries() {
     if (!mounted) return;
     if (_expanded) {
-      setState(() => _expanded = false);
+      _setExpanded(false);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -2142,8 +2312,10 @@ class _AndroidTvExpandableLibrariesButtonState
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: (hasFocus) {
-        if (!hasFocus && _expanded && mounted) {
-          setState(() => _expanded = false);
+        // Focus leaving for the next page leaves the row as it is while
+        // that page comes in.
+        if (!hasFocus && _expanded && mounted && _settled) {
+          _setExpanded(false);
         }
       },
       child: Row(
@@ -2154,6 +2326,7 @@ class _AndroidTvExpandableLibrariesButtonState
             focusNode: _triggerFocusNode,
             label: widget.label,
             expanded: _expanded,
+            animate: !_routeMoving,
             iconColor: widget.iconColor,
             alwaysExpanded: widget.alwaysExpanded,
             onMoveRight: () {
@@ -2162,10 +2335,11 @@ class _AndroidTvExpandableLibrariesButtonState
             },
             onPressed: () {
               if (!mounted) return;
-              setState(() => _expanded = !_expanded);
+              _setExpanded(!_expanded);
             },
           ),
           AnimatedSize(
+            key: ValueKey(_snaps),
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOut,
             child: _expanded
@@ -2211,8 +2385,14 @@ class _AndroidTvExpandableLibrariesButtonState
                                   },
                                   onPressed: () {
                                     widget.onLibraryTap(entry.$2);
-                                    if (!mounted) return;
-                                    setState(() => _expanded = false);
+                                    // Left open while the page it opens
+                                    // comes in, which closes it after.
+                                    WidgetsBinding.instance
+                                        .addPostFrameCallback((_) {
+                                          if (mounted && _settled) {
+                                            _setExpanded(false);
+                                          }
+                                        });
                                   },
                                 ),
                               ),
@@ -2238,10 +2418,15 @@ class _ToolbarLibrariesTriggerButton extends StatefulWidget {
   final VoidCallback? onMoveRight;
   final VoidCallback onPressed;
 
+  /// False while the page moves, where it takes the other page's look at
+  /// once.
+  final bool animate;
+
   const _ToolbarLibrariesTriggerButton({
     super.key,
     required this.label,
     required this.expanded,
+    this.animate = true,
     this.alwaysExpanded = false,
     this.focusNode,
     this.iconColor,
@@ -2344,7 +2529,9 @@ class _ToolbarLibrariesTriggerButtonState
                   ),
                 )
               : AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
+            duration: widget.animate
+                ? const Duration(milliseconds: 150)
+                : Duration.zero,
             curve: Curves.easeOut,
             constraints: const BoxConstraints(minHeight: 44),
             padding: EdgeInsets.symmetric(horizontal: showLabel ? 18 : 10),
@@ -2816,6 +3003,8 @@ class _LibrariesDropdownState extends State<_LibrariesDropdown> {
           _scheduleHide();
         },
         child: ExpandableIconButton(
+          // Keyed so the button on the next page starts out as this one.
+          key: const ValueKey('toolbar_libraries_button'),
           baseColor: widget.iconColor,
           forceExpanded: widget.alwaysExpanded || _overlayEntry != null,
           focusNode: _buttonFocusNode,

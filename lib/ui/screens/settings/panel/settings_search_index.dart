@@ -1059,6 +1059,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       subtitle: l10n.settingsAlwaysExpandNavbarLabels,
       keywords: ['labels'],
     ),
+    navigation.leaf(
+      'pref_keep_navbar_in_libraries',
+      l10n.keepNavbarInLibraries,
+      subtitle: l10n.keepNavbarInLibrariesSubtitle,
+      keywords: ['favorites', 'genres'],
+    ),
     if (seerrAvailable)
       navigation.leaf(
         'pref_show_seerr_button',
