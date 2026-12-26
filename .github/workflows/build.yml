@@ -243,7 +243,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: android
-          path: DuoFin_Android_v*.*
+          path: apks/DuoFin.*
 
   # iOS: an unsigned IPA for releases, or a TestFlight upload. It builds with
   # the iOS 27 SDK so the app fills an iPhone Duo's screen and gets its hinge.
@@ -1285,10 +1285,14 @@ jobs:
       - name: Sign the files for the release watch
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: DuoFin_*
+          subject-path: |
+            DuoFin_*
+            DuoFin.*
 
       - uses: softprops/action-gh-release@v3
         with:
           draft: false
-          files: DuoFin_*
+          files: |
+            DuoFin_*
+            DuoFin.*
           generate_release_notes: true

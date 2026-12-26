@@ -39,7 +39,9 @@ function Get-AppVersion {
 $flutterExe = Get-FlutterCommand
 $appVersion = Get-AppVersion
 $apkSource = Join-Path $repoRoot "build\app\outputs\flutter-apk\app-mobile-release.apk"
-$apkOutput = Join-Path $repoRoot "DuoFin_Android_v$appVersion.apk"
+$appVersionShort = ($appVersion -split '\.')[0..1] -join '.'
+$apkDir = Join-Path $repoRoot "apks"
+$apkOutput = Join-Path $apkDir "DuoFin.$appVersionShort.apk"
 $checkerScript = Join-Path $repoRoot "scripts\check-android-16kb-pages.sh"
 
 Push-Location $repoRoot
@@ -68,6 +70,7 @@ try {
     throw "APK not found at expected path: $apkSource"
   }
 
+  New-Item -ItemType Directory -Path $apkDir -Force | Out-Null
   Copy-Item -Path $apkSource -Destination $apkOutput -Force
 
   if (Test-Path $checkerScript) {
@@ -89,7 +92,7 @@ try {
 
   Write-Host ""
   Write-Host "APK created:" $apkSource
-  Write-Host "APK copied to root:" $apkOutput
+  Write-Host "APK copied to:" $apkOutput
 }
 finally {
   Pop-Location

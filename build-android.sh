@@ -57,8 +57,13 @@ if [ -z "$APP_VERSION" ] || [ -z "$APP_BUILD_NUMBER" ]; then
   exit 1
 fi
 
-APK_OUTPUT="$REPO_ROOT/${APP_NAME}_Android_v${APP_VERSION}.apk"
-BUNDLE_OUTPUT="$REPO_ROOT/${APP_NAME}_Android_v${APP_VERSION}.aab"
+# DuoFin's public APK name drops the patch segment and the `_Android_v` suffix:
+# version 0.1.0 publishes as apks/DuoFin.0.1.apk.
+APP_VERSION_SHORT=$(printf '%s' "$APP_VERSION" | awk -F. '{print $1"."$2}')
+APK_DIR="$REPO_ROOT/apks"
+APK_OUTPUT="$APK_DIR/${APP_NAME}.${APP_VERSION_SHORT}.apk"
+BUNDLE_OUTPUT="$APK_DIR/${APP_NAME}.${APP_VERSION_SHORT}.aab"
+mkdir -p "$APK_DIR"
 
 echo "${APP_NAME} version: ${APP_VERSION} (${APP_BUILD_NUMBER})"
 
@@ -90,7 +95,7 @@ if [ -x "$PAGE_SIZE_CHECKER" ]; then
 fi
 
 echo "APK created: $APK_SOURCE"
-echo "APK copied to root: $APK_OUTPUT"
+echo "APK copied to: $APK_OUTPUT"
 
 stop_gradle_daemons_on_ci
 echo "Building Android App Bundle..."
@@ -119,4 +124,4 @@ if [ -x "$PAGE_SIZE_CHECKER" ]; then
 fi
 
 echo "App Bundle created: $BUNDLE_SOURCE"
-echo "App Bundle copied to root: $BUNDLE_OUTPUT"
+echo "App Bundle copied to: $BUNDLE_OUTPUT"

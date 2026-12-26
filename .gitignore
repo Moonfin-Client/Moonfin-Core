@@ -149,3 +149,11 @@ tizen/obj/
 
 # DuoFin project-local tooling (never commit)
 .tooling/
+
+# DuoFin APK output folder (built artifacts go to GitHub Releases, not git)
+/apks/*
+!/apks/.gitkeep
+
+# Local Android release signing material (never commit)
+android/keystore.properties
+android/app/release.keystore

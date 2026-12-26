@@ -66,10 +66,12 @@ for feature documentation; DuoFin keeps the same screens and settings.
 ## Where to get it
 
 Releases are published at **https://github.com/1738cordless/duofin/releases**.
+Android builds are written to the project's `apks/` folder; the current Android APK is
+`apks/DuoFin.0.1.apk` (version `0.1.0`).
 
 | Platform | Asset |
 | --- | --- |
-| Android mobile / handheld / TV | `DuoFin_Android_v<version>.apk` |
+| Android mobile / handheld / TV | `apks/DuoFin.0.1.apk` |
 | Windows x64 | `DuoFin_Windows_v<version>.exe` |
 | Windows ARM64 | `DuoFin_WindowsARM64_v<version>.exe` |
 
@@ -110,6 +112,8 @@ bash build-android.sh
 
 `build-android.sh` / `build-android.ps1` pass `--flavor mobile` and
 `--dart-define=DISTRIBUTION_CHANNEL=apk` so the built APK has the in-app updater enabled.
+Both copy the APK and App Bundle into `apks/`; version `0.1.0` publishes as
+`apks/DuoFin.0.1.apk`.
 `build-windows.ps1` passes `DISTRIBUTION_CHANNEL=windows` and produces
 `DuoFin_Windows_v<version>.exe` from `windows/runner/resources/app_icon.ico`.
 
@@ -121,9 +125,11 @@ release and never commit it or its passwords.
 - Create a keystore once outside Git, then add repository secrets for CI:
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_TYPE`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`
   and `ANDROID_KEY_PASSWORD`.
-- Locally, place the keystore at `android/app/release.keystore` and `android/keystore.properties`
-  (both gitignored) before building a release APK. Without it Gradle falls back to debug signing,
-  which is fine for local testing but cannot update a release-signed install.
+- Locally, the keystore lives at `android/app/release.keystore` with `android/keystore.properties`
+  (both gitignored and never committed). Keep this file and its passwords safe: every future DuoFin
+  release must be signed with the same key or Android will refuse to install it as an update.
+  `build-android.sh` / `build-android.ps1` pick it up automatically. Without it Gradle falls back to
+  debug signing, which is only suitable for throwaway local test installs.
 - Every DuoFin release must use the same `applicationId` (`io.github.cordless.duofin`, beta:
   `io.github.cordless.duofin.beta`) and the same signing key. This is what prevents the Android
   installer from reporting “App not installed as package conflicts with existing package.” Installing
