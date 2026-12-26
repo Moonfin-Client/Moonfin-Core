@@ -1252,14 +1252,6 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return count;
   }
 
-  @visibleForTesting
-  static int labeledRowCapacity(
-    double width,
-    double spacing,
-    double playWidth, {
-    double scale = 1.0,
-  }) => 1 + ((width - playWidth) / (52.0 * scale + spacing) + 1e-6).floor();
-
   /// The count that fits the host's column on a desktop or TV: the [stacked]
   /// line under a full-width Play plus Play's own slot when there's one, or
   /// what a row holds inline with Play and its ellipsis or More at the end.
@@ -2669,22 +2661,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           prim.add(btn);
         }
       }
-      final buttonScale = _modernButtonScale(context);
-      final inlineFit = rowBudget == null
-          ? rowFit
-          : widget.labelsUnderCircles
-          ? labeledRowCapacity(
-              rowBudget,
-              buttonSpacing,
-              _modernPlayFocusedWidth(playLabel),
-              scale: buttonScale,
-            )
-          : inlineRowCapacity(rowBudget, buttonSpacing, scale: buttonScale);
-      final inlineCount = widget.modernStyle
-          ? _calculateMaxVisibleButtons(context, inlineFit) - 1
-          : prim.length;
-      primaryButtons = prim.take(inlineCount).toList();
-      extraButtons = [...prim.skip(inlineCount), ...ext];
+      // A row the host measured never wraps, so a button past what the line
+      // holds would squeeze Play.
+      primaryButtons = rowFit == null
+          ? prim
+          : prim.take(maxVisible - 1).toList();
+      extraButtons = [...prim.skip(primaryButtons.length), ...ext];
       needsOverflow = extraButtons.isNotEmpty;
     } else {
       // On mobile the full-width primary sits on its own row, so it doesn't
