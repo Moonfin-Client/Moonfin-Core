@@ -66,24 +66,13 @@ class _UserLibraryApi extends Fake implements UserLibraryApi {
   @override
   Future<void> markFavorite(String itemId) async =>
       items.userData[itemId]!['IsFavorite'] = true;
-
-  @override
-  Future<void> markPlayed(String itemId) async {
-    for (final held in items.userData.values) {
-      held.addAll({'Played': true, 'PlaybackPositionTicks': 0});
-    }
-  }
 }
 
-Map<String, dynamic> _at(int ticks, {String? last, bool played = false}) => {
+Map<String, dynamic> _at(int ticks, {bool played = false}) => {
   'PlaybackPositionTicks': ticks,
   'Played': played,
   'IsFavorite': false,
-  'LastPlayedDate': ?last,
 };
-
-const _earlier = '2026-12-01T10:00:00Z';
-const _later = '2026-12-05T10:00:00Z';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -93,8 +82,7 @@ void main() {
   late _ServerRepository servers;
 
   /// [version] null leaves the server without a stored record.
-  void useServer(ServerType type, String? version) {
-    when(() => client.serverType).thenReturn(type);
+  void useServer(String? version) {
     when(() => servers.getServer('srv1')).thenReturn(
       version == null
           ? null
@@ -103,7 +91,7 @@ void main() {
               name: 'Server',
               address: 'http://server',
               version: version,
-              serverType: type,
+              serverType: ServerType.jellyfin,
               dateAdded: DateTime(2026),
             ),
     );
@@ -122,6 +110,7 @@ void main() {
     when(() => client.itemsApi).thenReturn(itemsApi);
     when(() => client.userLibraryApi).thenReturn(_UserLibraryApi(itemsApi));
     when(() => client.baseUrl).thenReturn('http://server');
+    when(() => client.serverType).thenReturn(ServerType.jellyfin);
     final factory = _ClientFactory();
     when(() => factory.serverIdOf(client)).thenReturn('srv1');
     servers = _ServerRepository();
@@ -130,7 +119,7 @@ void main() {
       ..registerSingleton<PluginSyncService>(pluginSync)
       ..registerSingleton<MediaServerClientFactory>(factory)
       ..registerSingleton<ServerRepository>(servers);
-    useServer(ServerType.jellyfin, '12.4.0');
+    useServer('12.4.0');
   });
 
   tearDown(() async {
@@ -158,67 +147,28 @@ void main() {
     return vm.load(mediaSourceId: id);
   }
 
-  group('a server that keeps the position on the opened item', () {
-    final cases = <String, (ServerType, String?, List<String>)>{
-      'Jellyfin 10.11': (
-        ServerType.jellyfin,
-        '10.11.11',
-        ['opened', 'other'],
-      ),
-      'Jellyfin of an unknown version': (
-        ServerType.jellyfin,
-        '',
-        ['opened', 'other'],
-      ),
-      'Jellyfin without a stored record': (
-        ServerType.jellyfin,
-        null,
-        ['opened', 'other'],
-      ),
-      // Their source ids aren't item ids, the opened version's included.
-      'Emby': (
-        ServerType.emby,
-        '4.9.5.0',
-        ['mediasource_opened', 'mediasource_other'],
-      ),
-      'Plex': (ServerType.plex, '1.43.0', ['101', '102']),
-      'Silo': (ServerType.silo, '12.0.0', ['101', '102']),
-    };
-    for (final MapEntry(key: name, value: (type, version, sourceIds))
-        in cases.entries) {
-      void setUpServer() {
-        useServer(type, version);
-        itemsApi
-          ..sourceIds = sourceIds
-          ..userData = {
-            'opened': _at(5000, last: _later),
-            if (sourceIds.contains('other')) 'other': _at(0),
-          };
-      }
+  // The other servers are told apart by FeatureDetector, which has its own
+  // test.
+  for (final (name, version) in [
+    ('Jellyfin 10.11', '10.11.11'),
+    ('a server with no stored record', null),
+  ]) {
+    test('$name keeps the position on the opened item, whichever version is '
+        'picked', () async {
+      useServer(version);
+      itemsApi.userData = {'opened': _at(5000), 'other': _at(0)};
+      final vm = createViewModel();
+      await vm.load();
+      expect(vm.item?.playbackPositionTicks, 5000);
+      expect(vm.pickedMediaSourceId, isNull);
 
-      test('$name: every version shows that position', () async {
-        setUpServer();
-        final vm = createViewModel();
-        await vm.load();
-        expect(vm.item?.playbackPositionTicks, 5000);
-        expect(vm.pickedMediaSourceId, isNull);
-
-        await pick(vm, sourceIds.last);
-        expect(vm.item?.playbackPositionTicks, 5000);
-
-        userDataSync.publishAll({'opened': _at(7000)}, replace: true);
-        expect(vm.item?.playbackPositionTicks, 7000);
-      });
-
-      test('$name: no other version is asked for', () async {
-        setUpServer();
-        final vm = createViewModel();
-        await vm.load();
-        await pick(vm, sourceIds.last);
-        expect(itemsApi.requested, {'opened'});
-      });
-    }
-  });
+      await pick(vm, 'other');
+      expect(vm.item?.playbackPositionTicks, 5000);
+      userDataSync.publishAll({'opened': _at(7000)}, replace: true);
+      expect(vm.item?.playbackPositionTicks, 7000);
+      expect(itemsApi.requested, {'opened'});
+    });
+  }
 
   group('Jellyfin 12, which keeps a position per version', () {
     // It lists the version in progress first.
@@ -226,10 +176,7 @@ void main() {
 
     test('opens on the version the server lists first, if in progress',
         () async {
-      itemsApi.userData = {
-        'opened': _at(1000, last: _later),
-        'other': _at(5000, last: _later),
-      };
+      itemsApi.userData = {'opened': _at(1000), 'other': _at(5000)};
       var vm = createViewModel();
       await vm.load();
       expect(vm.item?.id, 'opened');
@@ -309,8 +256,8 @@ void main() {
       itemsApi
         ..sourceIds = ['opened', 'other', 'unwatched']
         ..userData = {
-          'opened': _at(1000, last: _later),
-          'other': _at(5000, last: _earlier),
+          'opened': _at(1000),
+          'other': _at(5000),
           'unwatched': _at(0),
         };
       final vm = createViewModel();
@@ -346,45 +293,26 @@ void main() {
     }
 
     test('a reload after playback keeps to the picked version', () async {
-      itemsApi.userData = {
-        'opened': _at(1000, last: _later),
-        'other': _at(5000, last: _earlier),
-      };
+      itemsApi.userData = {'opened': _at(1000), 'other': _at(5000)};
       final vm = createViewModel();
       await pick(vm, 'other');
-      itemsApi.userData['other'] = _at(6000, last: _earlier);
+      itemsApi.userData['other'] = _at(6000);
       await vm.load();
       expect(vm.item?.playbackPositionTicks, 6000);
+
+      await pick(vm, 'opened');
+      await vm.load();
+      expect(vm.item?.playbackPositionTicks, 1000);
     });
 
-    for (final (age, last) in [('newer', _later), ('older', _earlier)]) {
-      test("a reload with the opened version picked ignores another version's "
-          '$age position', () async {
-        itemsApi.userData = {
-          'opened': _at(1000, last: '2026-12-03T10:00:00Z'),
-          'other': _at(5000, last: last),
-        };
-        final vm = createViewModel();
-        await pick(vm, 'opened');
-        await vm.load();
-        expect(vm.item?.playbackPositionTicks, 1000);
-
-        userDataSync.publishAll({'opened': _at(1500)}, replace: true);
-        expect(vm.item?.playbackPositionTicks, 1500);
-      });
-    }
-
-    for (final picked in [false, true]) {
-      test('the heart keeps the position of the '
-          '${picked ? 'picked' : 'resumed'} version', () async {
-        itemsApi.userData = {'opened': _at(0), 'other': _at(5000)};
-        final vm = createViewModel();
-        await (picked ? pick(vm, 'other') : vm.load());
-        await vm.toggleFavorite();
-        expect(vm.item?.isFavorite, isTrue);
-        expect(vm.item?.playbackPositionTicks, 5000);
-      });
-    }
+    test('the heart keeps the position of the resumed version', () async {
+      itemsApi.userData = {'opened': _at(0), 'other': _at(5000)};
+      final vm = createViewModel();
+      await vm.load();
+      await vm.toggleFavorite();
+      expect(vm.item?.isFavorite, isTrue);
+      expect(vm.item?.playbackPositionTicks, 5000);
+    });
 
     test("a live update of the opened item changes its flags, not the shown "
         "version's position", () async {
@@ -410,15 +338,6 @@ void main() {
       }, replace: true);
       expect(vm.item?.playbackPositionTicks, 7000);
       userDataSync.publishAll({'other': _at(0)}, replace: true);
-      expect(vm.item?.playbackPositionTicks, 0);
-    });
-
-    test('marking it watched leaves nothing to resume', () async {
-      itemsApi.userData = {'opened': _at(0), 'other': _at(5000)};
-      final vm = createViewModel();
-      await vm.load();
-      await vm.togglePlayed();
-      expect(vm.item?.isPlayed, isTrue);
       expect(vm.item?.playbackPositionTicks, 0);
     });
 

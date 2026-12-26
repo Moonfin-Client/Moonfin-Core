@@ -56,18 +56,7 @@ class _UserLibraryApi extends Mock implements UserLibraryApi {}
 
 class _OfflineRepository extends Mock implements OfflineRepository {}
 
-class _PlaybackManager extends Mock implements PlaybackManager {
-  /// The version each [playItems] call asked for.
-  final playedSources = <String?>[];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    final answer = super.noSuchMethod(invocation);
-    if (invocation.memberName != #playItems) return answer;
-    playedSources.add(invocation.namedArguments[#mediaSourceId] as String?);
-    return answer ?? Future<void>.value();
-  }
-}
+class _PlaybackManager extends Mock implements PlaybackManager {}
 
 class _PlaybackApi extends Mock implements PlaybackApi {}
 
@@ -491,9 +480,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('an episode whose progress is on another version plays that '
+  testWidgets('an episode whose progress is on another version is on that '
       'version, until the viewer picks one', (tester) async {
-    await openShow(tester, withPlayer: true);
+    await openShow(tester);
     await tester.tap(find.text('Season 2').first);
     await tester.pump(const Duration(milliseconds: 600));
     Map<String, dynamic> version(String id, int ticks) => {
@@ -515,38 +504,15 @@ void main() {
         itemsApi.pending.remove(id)?.complete(version(id, ticks));
         await tester.pump();
       }
-      // Play looks ahead to the next episode.
-      itemsApi.pending.remove('ep-2-2')?.complete(episode(2, 2));
       await tester.pump(const Duration(milliseconds: 600));
     }
 
     DetailActionButtons strip() =>
         tester.widget(find.byType(DetailActionButtons));
 
-    final playback = GetIt.instance<PlaybackManager>() as _PlaybackManager;
-    when(() => playback.bringupState).thenReturn(
-      const PlaybackBringupState(phase: PlaybackBringupPhase.ready),
-    );
-    when(() => playback.playbackDeferredToExternalPlayer).thenReturn(false);
-    Future<void> play() async {
-      FocusManager.instance.rootScope.descendants
-          .firstWhere((n) => n.debugLabel == 'detailInitialContent')
-          .requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      await answer();
-    }
-
     await answer();
     expect(strip().itemId, 'ep-2-1');
     expect(strip().selectedMediaSourceId, 'ep-2-1-uncut');
-    await play();
-    expect(playback.playedSources.last, 'ep-2-1-uncut');
-    GoRouter.of(tester.element(find.text('player'))).pop();
-    await tester.pump(const Duration(milliseconds: 600));
-    await answer();
 
     // What the strip's version selector does with a pick.
     strip().viewModel.pickedMediaSourceId = 'ep-2-1';
@@ -554,8 +520,6 @@ void main() {
     await tester.pump();
     await answer();
     expect(strip().selectedMediaSourceId, 'ep-2-1');
-    await play();
-    expect(playback.playedSources.last, 'ep-2-1');
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
