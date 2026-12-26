@@ -10,6 +10,7 @@ import '../data/models/download_quality.dart';
 import '../preference/user_preferences.dart';
 import 'audio_track_logic.dart';
 import 'platform_detection.dart';
+import 'playback_track_selection.dart';
 
 /// Whether download actions may be offered on this device at all.
 ///
@@ -160,7 +161,8 @@ int? transcodeAudioStreamIndex(
   int? picked,
   UserPreferences prefs,
 ) {
-  final sourceStreams = item.mediaSources.firstOrNull?['MediaStreams'];
+  final source = item.mediaSources.firstOrNull;
+  final sourceStreams = source?['MediaStreams'];
   return computeEffectiveAudioIndex(
     audioStreams: sourceStreams is List
         ? sourceStreams
@@ -174,6 +176,10 @@ int? transcodeAudioStreamIndex(
     preferAudioDescription: prefs.get(UserPreferences.preferAudioDescription),
     originalLanguage: item.originalLanguage,
     explicitAudioIndex: picked,
+    serverAudioIndex: autoServerAudioIndex(
+      prefs,
+      source?['DefaultAudioStreamIndex'],
+    ),
   );
 }
 

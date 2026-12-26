@@ -194,6 +194,21 @@ void main() {
       expect(transcodeAudioStreamIndex(audioTest, null, prefs), 2);
     });
 
+    test("follows the server's pick only when left to it", () async {
+      final item = _movie('server', [
+        {
+          'Id': 'server',
+          'DefaultAudioStreamIndex': 2,
+          'MediaStreams': audioTracks(),
+        },
+      ]);
+      expect(transcodeAudioStreamIndex(item, null, prefs), 2);
+      expect(transcodeAudioStreamIndex(item, 1, prefs), 1);
+
+      await prefs.set(UserPreferences.defaultAudioLanguage, 'fre');
+      expect(transcodeAudioStreamIndex(item, null, prefs), 1);
+    });
+
     test('takes the flagged default over the first track', () {
       final item = _movie('show', [
         {

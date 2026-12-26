@@ -17,7 +17,7 @@ class SessionTrackChoices {
     this.subtitleEnabled,
   });
 
-  /// The audio track picked for the item about to play, if one was.
+  /// The audio track already settled for the item about to play, if one is.
   final int? explicitAudioIndex;
   final String? audioLanguage;
   final int? audioIndex;
@@ -26,13 +26,26 @@ class SessionTrackChoices {
   final bool? subtitleEnabled;
 }
 
+/// The server's pick of audio track, when the viewer leaves the audio language
+/// to it ("Auto (Server Default)"), or null when they chose a language.
+int? autoServerAudioIndex(UserPreferences prefs, Object? serverAudioIndex) {
+  final language =
+      (prefs.get(UserPreferences.defaultAudioLanguage) as String? ?? 'auto')
+          .trim()
+          .toLowerCase();
+  if (language.isNotEmpty && language != 'auto') return null;
+  return serverAudioIndex is int ? serverAudioIndex : null;
+}
+
 /// The audio track playback starts on when nothing was picked for this item:
 /// the series' remembered track first, then the viewer's language settings.
+/// [serverAudioIndex] is the track the server would start on.
 int? selectPlaybackAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   required UserPreferences prefs,
   String? seriesId,
   String? originalLanguage,
+  int? serverAudioIndex,
   SessionTrackChoices session = const SessionTrackChoices(),
 }) {
   final explicitIndex = session.explicitAudioIndex;
@@ -66,6 +79,7 @@ int? selectPlaybackAudioIndex({
     originalLanguage: originalLanguage,
     lastExplicitAudioIndex: session.audioIndex,
     lastExplicitAudioTitle: session.audioTitle,
+    serverAudioIndex: autoServerAudioIndex(prefs, serverAudioIndex),
   );
 }
 

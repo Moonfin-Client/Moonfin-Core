@@ -49,6 +49,8 @@ bool matchLang(String? streamLanguage, String target) {
   return languageMatchesPreferred(streamLanguage, targetNormalized, targetIso3);
 }
 
+/// [serverAudioIndex] is the track the server picked. Callers pass it only when
+/// the audio language is left to the server, see [autoServerAudioIndex].
 int? computeEffectiveAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   required String preferredAudioLanguage,
@@ -59,6 +61,7 @@ int? computeEffectiveAudioIndex({
   int? explicitAudioIndex,
   int? lastExplicitAudioIndex,
   String? lastExplicitAudioTitle,
+  int? serverAudioIndex,
 }) {
   final streams = audioStreams.where((s) => s['Type'] == 'Audio').toList();
   if (streams.isEmpty) return null;
@@ -128,11 +131,31 @@ int? computeEffectiveAudioIndex({
     if (matches.isNotEmpty) return preferRemembered(matches);
   }
 
-  // 7. Match English fallback
+  // 7. The server's pick. Its language is kept when the viewer wants described
+  // audio, or when the pick itself was filtered out above.
+  final serverTrack = streams
+      .where((s) => serverAudioIndex != null && s['Index'] == serverAudioIndex)
+      .firstOrNull;
+  if (serverTrack != null) {
+    final language = serverTrack['Language'] as String? ?? '';
+    final sameLanguage = candidates
+        .where((s) => matchLang(s['Language'], language))
+        .toList();
+    if (preferAudioDescription) {
+      final described = sameLanguage
+          .where(isAudioDescriptionAudioStream)
+          .toList();
+      if (described.isNotEmpty) return preferRemembered(described);
+    }
+    if (candidates.contains(serverTrack)) return serverAudioIndex;
+    if (sameLanguage.isNotEmpty) return preferRemembered(sameLanguage);
+  }
+
+  // 8. Match English fallback
   final englishMatches = candidates.where((s) => matchLang(s['Language'], 'eng')).toList();
   if (englishMatches.isNotEmpty) return preferRemembered(englishMatches);
 
-  // 8. Fall back to default track or first candidate
+  // 9. Fall back to default track or first candidate
   return _rankAudioCandidates(candidates, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
 }
 
