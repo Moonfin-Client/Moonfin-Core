@@ -264,14 +264,15 @@ class MdbListRepository {
       return _tmdbIdByItemId[cacheKey];
     }
 
-    String? tmdbId;
+    final String? tmdbId;
     try {
       final details = await (client ?? _client)
           .itemsApi
           .getItem(itemId, fields: 'ProviderIds');
       tmdbId = (details['ProviderIds'] as Map?)?['Tmdb'] as String?;
     } catch (_) {
-      tmdbId = null;
+      // Not an answer, so the next caller asks again.
+      return null;
     }
 
     _tmdbIdByItemId[cacheKey] = tmdbId;

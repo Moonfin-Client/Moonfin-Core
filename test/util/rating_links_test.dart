@@ -104,11 +104,8 @@ void main() {
     // Its own TMDB id is an episode's, which TMDB has no address for.
     const ids = {'Tmdb': '62085'};
     const tmdb = 'https://www.themoviedb.org/tv/1396/season/1/episode/1';
-    // Either from its rating or, with those off, from the server.
+    // From the server or, where it sends no link, from the rating.
     for (final links in [
-      ratingLinksFor(_title('Episode', ids: ids), const {
-        'tmdb_episode': '/tv/1396/season/1/episode/1',
-      }),
       ratingLinksFor(
         _title(
           'Episode',
@@ -117,7 +114,11 @@ void main() {
             {'Name': 'TMDB', 'Url': tmdb},
           ],
         ),
+        const {'tmdb_episode': '/tv/1/season/1/episode/1'},
       ),
+      ratingLinksFor(_title('Episode', ids: ids), const {
+        'tmdb_episode': '/tv/1396/season/1/episode/1',
+      }),
     ]) {
       expect(links['tmdb_episode'], tmdb);
       expect(links['stars'], tmdb);

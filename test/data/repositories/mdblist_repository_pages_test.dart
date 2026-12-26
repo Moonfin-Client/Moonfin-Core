@@ -104,12 +104,15 @@ void main() {
   });
 
   test('an episode has the page its TMDB rating came from', () async {
+    var serverUp = false;
     final items = _ItemsApi();
     when(() => client.itemsApi).thenReturn(items);
     when(() => items.getItem('show-1', fields: 'ProviderIds')).thenAnswer(
-      (_) async => {
-        'ProviderIds': {'Tmdb': '1396'},
-      },
+      (_) async => serverUp
+          ? {
+              'ProviderIds': {'Tmdb': '1396'},
+            }
+          : throw Exception('no answer'),
     );
     final tmdb = _Tmdb();
     when(
@@ -128,14 +131,16 @@ void main() {
       },
     );
 
-    expect(repository.ratingPagesFor(episode('show-1')), isEmpty);
-    expect(
-      await repository.getRatingsForItem(
-        episode('show-1'),
-        episodeRatingsEnabled: true,
-      ),
-      {'tmdb_episode': 8.6},
+    Future<Map<String, double>?> ratings() => repository.getRatingsForItem(
+      episode('show-1'),
+      episodeRatingsEnabled: true,
     );
+
+    expect(await ratings(), isNull);
+    expect(repository.ratingPagesFor(episode('show-1')), isEmpty);
+    // A failed lookup is asked again, not remembered.
+    serverUp = true;
+    expect(await ratings(), {'tmdb_episode': 8.6});
     expect(repository.ratingPagesFor(episode('show-1')), {
       'tmdb_episode': '/tv/1396/season/1/episode/2',
     });
