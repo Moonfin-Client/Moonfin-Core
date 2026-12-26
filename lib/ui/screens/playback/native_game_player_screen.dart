@@ -317,7 +317,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     WidgetsBinding.instance.addObserver(this);
     _player = widget.player ?? NativeGamePlayer.create();
     _acquireGameplayArtworkBlock();
-    _acquireScreensaverBlock();
     _enterImmersive();
     // A game owns every key from here; a stale IME binding from the browse
     // screen's search field would otherwise sit in front of the d-pad.
@@ -500,14 +499,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _sessionStopped = true;
       unawaited(_player.stop());
     }
-  }
-
-  /// A fatal error while the game was still starting had no texture, so
-  /// [_setFatalError] left the session to whoever was starting it.
-  Future<bool> _stoppedByFatalError() async {
-    if (!mounted || _error == null) return false;
-    await _player.stop();
-    return true;
   }
 
   void _showTransientMessage(String message) {
@@ -1002,8 +993,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     }
   }
 
-  /// Loads the game. The TV may sleep on the error screen a failure leaves.
+  /// Holds the screensaver and sleep off while the game loads and runs. A
+  /// load that fails lets them go again, so the TV may sleep on the error.
   Future<void> _start() async {
+    _acquireScreensaverBlock();
     await _prepare();
     if (_error != null) _releaseScreensaverBlock();
   }
@@ -1179,8 +1172,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       // Last check before starting the one-per-process native session: if the
       // screen was unmounted while settings were loading, starting it now
       // would leave a session running with nothing left to tear it down.
-      // After a fatal error nothing may start behind the error screen.
-      if (!mounted || _error != null) return;
+      if (!mounted) return;
       final info = await _player.load(
         core: coreId,
         corePath: corePath,
@@ -1195,7 +1187,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         await _player.stop();
         return;
       }
-      if (await _stoppedByFatalError()) return;
       _aspect = info.aspect > 0 ? info.aspect : 4 / 3;
       _controllers = await _player.controllerCount();
       _notifiedNavigationOnly = false;
@@ -1212,7 +1203,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         });
       }
 
-      if (await _stoppedByFatalError()) return;
       await _player.start();
       if (!widget.startFresh) {
         final save = await loadGameStateWithMigration(
@@ -1224,11 +1214,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           await _player.loadState(Uint8List.fromList(save));
         }
       }
-      // Checked without an await, so no error fits in before the texture.
-      if (_error != null) {
-        await _stoppedByFatalError();
-        return;
-      }
       if (mounted) setState(() => _textureId = info.textureId);
     } catch (e) {
       _releaseGameplayArtworkBlock();
@@ -1237,8 +1222,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       // idempotent, so calling it when nothing loaded is safe.
       await _player.stop();
       if (mounted) {
-        // A fatal error that came in first says more than what it broke.
-        setState(() => _error ??= _startFailureMessage(e));
+        setState(() => _error = _startFailureMessage(e));
         if (GameLoadError.of(e) == GameLoadError.loadFailed) {
           unawaited(_checkCoreOptionsAvailable());
         }
@@ -1338,7 +1322,6 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _error = null;
       _progress = null;
     });
-    _acquireScreensaverBlock();
     await _start();
   }
 

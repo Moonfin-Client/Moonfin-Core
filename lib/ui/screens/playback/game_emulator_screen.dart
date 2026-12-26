@@ -175,9 +175,7 @@ class _GameEmulatorScreenState extends State<GameEmulatorScreen>
     unawaited(
       _prepare().catchError((Object error, StackTrace stackTrace) {
         _releaseGameplayArtworkBlock();
-        if (mounted) {
-          _setFatalError('Could not start this game. ($error)');
-        }
+        _setFatalError('Could not start this game. ($error)');
       }),
     );
   }

@@ -250,11 +250,6 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   String? romPath;
   List<GameCoreOption> options = const [];
 
-  /// Sends a fatal error while load() is under way.
-  String? failWhileLoading;
-  bool loadThrows = false;
-  int startCount = 0;
-
   @override
   Future<GameLoadInfo> load({
     required String core,
@@ -269,11 +264,6 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
     loadOptions = options;
     this.hardwareRenderingEnabled = hardwareRenderingEnabled;
     this.romPath = romPath;
-    if (failWhileLoading case final message?) {
-      emitError(message);
-      await Future<void>.delayed(const Duration(milliseconds: 1));
-      if (loadThrows) throw Exception('load failed');
-    }
     return const GameLoadInfo(
       textureId: 7,
       width: 256,
@@ -285,10 +275,7 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   }
 
   @override
-  Future<void> start() async {
-    startCount++;
-  }
-
+  Future<void> start() async {}
   @override
   Future<void> pause() async {
     pauseCount++;
@@ -1025,50 +1012,6 @@ void main() {
 
         expect(find.textContaining('PlayStation disc image'), findsOneWidget);
         expect(player.romPath, isNull);
-      } finally {
-        debugDefaultTargetPlatformOverride = null;
-      }
-    });
-
-    testWidgets('a fatal error while loading leaves no game running', (
-      tester,
-    ) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      try {
-        player.failWhileLoading = 'core crashed';
-        await openZippedDisc(tester, {
-          'Crash Bandicoot (USA).cue': utf8.encode(
-            'FILE "Crash Bandicoot (USA).bin" BINARY\n',
-          ),
-          'Crash Bandicoot (USA).bin': List<int>.filled(4096, 7),
-        });
-        expect(find.text('core crashed'), findsOneWidget);
-        expect(find.byType(Texture), findsNothing);
-        expect(player.startCount, 0);
-        expect(player.stopCount, 1);
-      } finally {
-        debugDefaultTargetPlatformOverride = null;
-      }
-    });
-
-    testWidgets('a fatal error stays on screen when loading then throws', (
-      tester,
-    ) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      try {
-        player
-          ..failWhileLoading = 'core crashed'
-          ..loadThrows = true;
-        await openZippedDisc(tester, {
-          'Crash Bandicoot (USA).cue': utf8.encode(
-            'FILE "Crash Bandicoot (USA).bin" BINARY\n',
-          ),
-          'Crash Bandicoot (USA).bin': List<int>.filled(4096, 7),
-        });
-        expect(find.text('core crashed'), findsOneWidget);
-        expect(find.byType(Texture), findsNothing);
-        expect(player.startCount, 0);
-        expect(player.stopCount, 1);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
