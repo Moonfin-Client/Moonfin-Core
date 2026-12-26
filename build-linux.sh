@@ -144,8 +144,10 @@ resolve_build_dir() {
 resolve_shared_lib() {
   local soname="$1"
 
-  # A libmpv built by scripts/ci/build-libmpv-linux.sh replaces the distro's.
-  # Once asked for, it has to be there rather than fall back to the older one.
+  # A libmpv built by scripts/ci/build-libmpv-linux.sh or build-media-el9.sh
+  # replaces the distro's. Once asked for, it has to be there rather than fall
+  # back to the older one. The directory can also hold libraries libmpv links,
+  # such as FFmpeg's, which collect_transitive_libs then finds there.
   if [ -n "${MOONFIN_LIBMPV_DIR:-}" ] && [[ "$soname" == libmpv.so* ]]; then
     if [ -f "$MOONFIN_LIBMPV_DIR/$soname" ]; then
       printf '%s\n' "$MOONFIN_LIBMPV_DIR/$soname"
@@ -322,6 +324,10 @@ ensure_mpv_compat_symlinks() {
 collect_transitive_libs() {
   local seed_libs="$1"
   local all_deps=""
+  # Libraries installed next to MOONFIN_LIBMPV_DIR's libmpv carry no RUNPATH,
+  # so ldd only finds them with the directory on the library path.
+  local LD_LIBRARY_PATH="${MOONFIN_LIBMPV_DIR:+$MOONFIN_LIBMPV_DIR${LD_LIBRARY_PATH:+:}}${LD_LIBRARY_PATH:-}"
+  export LD_LIBRARY_PATH
 
   while IFS= read -r seed; do
     [ -z "$seed" ] && continue
@@ -370,11 +376,13 @@ runtime_skip_pattern() {
   skip="$skip"'|libatk|libgdk|libgtk|libepoxy|libgdk_pixbuf|libglycin|librsvg'
   skip="$skip"'|libmount|libblkid|libuuid|libresolv|libnss3|libnssutil'
   skip="$skip"'|libsystemd'
-  # OpenSSL finds its trust store and its provider modules through a directory
-  # fixed when it was built, so a copy carried from another distro can stop
-  # verifying certificates. Both halves stay with the host for that reason, and
-  # they stay together: a bundled libssl against a system libcrypto is the
-  # mismatch that has to be avoided.
+  # OpenSSL finds its trust store and its config through a directory fixed
+  # when it was built, so a copy carried from another distro doesn't find the
+  # system's certificates by itself. The system's is used wherever there is
+  # one, and both halves stay together: a bundled libssl against a system
+  # libcrypto is the mismatch that has to be avoided. Distros that moved on to
+  # OpenSSL 4 have no libssl.so.3, so the AppImage and tarball also carry the
+  # build host's as a fallback (see bundle_fallback_openssl).
   skip="$skip"'|libssl[.]so|libcrypto[.]so'
   printf '%s\n' "$skip"
 }
@@ -468,6 +476,25 @@ separate_bundled_libva() {
   find "$dest_lib" -maxdepth 1 -name 'libva[.-]*' -exec mv -f -t "$dest_lib/libva/" {} +
 }
 
+# Distros that moved on to OpenSSL 4, such as Fedora and Arch, have no
+# libssl.so.3. The AppImage and tarball launchers then fall back to the build
+# host's copy kept here, point it at the system's certificates and give it the
+# empty config written here, since the system's is meant for the newer
+# OpenSSL. The deb and rpm drop the folder and depend on the system's OpenSSL.
+bundle_fallback_openssl() {
+  local dest_lib="$1" lib_paths="$2" lib_path name
+
+  mkdir -p "$dest_lib/openssl" || return 1
+  while IFS= read -r lib_path; do
+    name="$(basename "$lib_path")"
+    case "$name" in
+      libssl.so.3|libcrypto.so.3) cp -L "$lib_path" "$dest_lib/openssl/$name" || return 1 ;;
+    esac
+  done <<< "$lib_paths"
+  echo '# Keeps the bundled OpenSSL from reading a config meant for another version.' \
+    > "$dest_lib/openssl/openssl.cnf"
+}
+
 inject_linux_runtime_libs() {
   local bundle_dir="$1"
 
@@ -493,9 +520,11 @@ inject_linux_runtime_libs() {
   ensure_sqlite_unversioned_link "$bundle_dir/lib" || return 1
   ensure_mpv_compat_symlinks "$bundle_dir/lib" || return 1
   separate_bundled_libva "$bundle_dir/lib" || return 1
+  bundle_fallback_openssl "$bundle_dir/lib" "$all_deps" || return 1
   echo "Bundled $bundled_count runtime libraries for AppImage/Tarball"
 
-  verify_host_dependencies "$bundle_dir"
+  verify_host_dependencies "$bundle_dir" || return 1
+  check_symbol_version_ceilings "$bundle_dir"
 }
 
 # Names every library the finished bundle still expects to find on the machine
@@ -713,7 +742,7 @@ build_appimage() {
   mkdir -p "$appimage_dir"
 
   cp -r "$BUILD_DIR"/* "$appimage_dir/"
-  inject_linux_runtime_libs "$appimage_dir"
+  inject_linux_runtime_libs "$appimage_dir" || return 1
 
   cat > "$appimage_dir/AppRun" << 'EOF'
 #!/bin/bash
@@ -742,11 +771,48 @@ resolve_exact_lib() {
 
 ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin" 2>/dev/null || true)"
 
-# Use the system's libva when the loader finds it, since only that one matches
-# the system's VA drivers. The bundled copy just lets Moonfin start without it.
-if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found'; then
+# Use the system's libva when the loader finds it and it is 2.21 or newer.
+# The bundled FFmpeg calls vaMapBuffer2, which came with 2.21; with an older
+# libva (Ubuntu 24.04 has 2.20, Debian 12 2.17) Moonfin would quit the first
+# time it maps a video frame. Otherwise the bundled copy is used, and pointed at
+# the system's VA drivers, since it would look where EL9 keeps them. libva
+# still loads drivers built for older versions.
+system_libva="$(printf '%s\n' "$ldd_output" | awk '$1 == "libva.so.2" && $2 == "=>" && $3 ~ /^\// {print $3; exit}')"
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found' ||
+    ! grep -q vaMapBuffer2 "$system_libva" 2>/dev/null; then
   export LD_LIBRARY_PATH="$APPDIR/lib/libva:$LD_LIBRARY_PATH"
   check_lib_path="$APPDIR/lib/libva:$check_lib_path"
+  if [ -z "${LIBVA_DRIVERS_PATH:-}" ]; then
+    va_drivers=""
+    for dri_dir in /usr/lib/x86_64-linux-gnu/dri /usr/lib/aarch64-linux-gnu/dri \
+        /usr/lib64/dri /usr/lib/dri /run/opengl-driver/lib/dri; do
+      [ -d "$dri_dir" ] && va_drivers="${va_drivers:+$va_drivers:}$dri_dir"
+    done
+    [ -n "$va_drivers" ] && export LIBVA_DRIVERS_PATH="$va_drivers"
+  fi
+  ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin" 2>/dev/null || true)"
+fi
+
+# OpenSSL the same way: the system's when it has OpenSSL 3, since that one
+# knows where the system keeps its certificates. Where it has moved on to a
+# newer OpenSSL, the bundled one is used and told where they are, and gets a
+# config of its own instead of one meant for the newer version.
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*lib(ssl|crypto)[.]so[.]3 => not found'; then
+  export LD_LIBRARY_PATH="$APPDIR/lib/openssl:$LD_LIBRARY_PATH"
+  check_lib_path="$APPDIR/lib/openssl:$check_lib_path"
+  export OPENSSL_CONF="${OPENSSL_CONF:-$APPDIR/lib/openssl/openssl.cnf}"
+  if [ -z "${SSL_CERT_FILE:-}" ]; then
+    for cert_file in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt \
+        /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem; do
+      if [ -f "$cert_file" ]; then
+        export SSL_CERT_FILE="$cert_file"
+        break
+      fi
+    done
+  fi
+  if [ -z "${SSL_CERT_DIR:-}" ] && [ -d /etc/ssl/certs ]; then
+    export SSL_CERT_DIR=/etc/ssl/certs
+  fi
   ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin" 2>/dev/null || true)"
 fi
 
@@ -823,6 +889,51 @@ EOF
   fi
 }
 
+# The two tarballs need different things from the system: the system-libs one
+# takes every library from the distro, the bundled one only what
+# runtime_skip_pattern leaves to it, on a glibc at least as new as the build
+# host's.
+write_tarball_readme() {
+  local tar_dir="$1" version="$2" variant="$3" dependencies
+
+  if [ "$variant" = bundled ]; then
+    local glibc
+    glibc="$(required_glibc_version "$tar_dir")"
+    # EL9 builds its x64 libraries for x86-64-v2.
+    local cpu=""
+    [ "$(get_deb_architecture)" = amd64 ] && cpu="
+  - A CPU with x86-64-v2 (most since about 2010)"
+    dependencies="  - glibc ${glibc:-2.34} or newer (RHEL/Rocky/Alma 9, Debian 12, Ubuntu 22.04 or newer)${cpu}
+  - GTK 3, Mesa (or another OpenGL ES driver) and PulseAudio or ALSA
+  - OpenSSL 3 is used from the system where it has one; a bundled copy otherwise
+  - Everything else, including libmpv, FFmpeg and WebKitGTK, is bundled
+  - xdg-user-dirs"
+  else
+    dependencies="  - GTK 3.0+
+  - GLib 2.0+
+  - WebKitGTK 4.1 runtime (libwebkit2gtk-4.1-0)
+  - libflutter_linux_gtk (bundled)
+  - Additional runtime libs are bundled when available (libmpv, libsecret)
+  - xdg-user-dirs"
+  fi
+
+  cat > "$tar_dir/README.txt" << EOF
+Moonfin ${version}
+Jellyfin & Emby media client for Linux
+
+Installation:
+  1. Extract this archive
+  2. Run ./moonfin
+
+Dependencies:
+${dependencies}
+
+Requirements:
+  - X11 or Wayland display server
+  - Network access to Jellyfin/Emby server
+EOF
+}
+
 build_tarball() {
   echo "=== Building Tarball ==="
 
@@ -830,6 +941,26 @@ build_tarball() {
   local tarball_name="${APP_NAME}_${PLATFORM_TAG}_v${version}.tar.gz"
   local system_tarball_name="${APP_NAME}_${PLATFORM_TAG}_v${version}_system-libs.tar.gz"
   local tar_dir="$TEMP_DIR/tarball/moonfin-${version}"
+
+  # Which of the two tarballs to build. The one with bundled libraries is
+  # built on the oldest system it supports, the system-libs one wherever the
+  # distro packages are, so a build job may want just one of them. A misspelt
+  # name fails here, rather than building nothing.
+  local variants="${MOONFIN_TARBALLS:-system bundled}"
+  local variant
+  for variant in $variants; do
+    case "$variant" in
+      system|bundled) ;;
+      *)
+        echo "MOONFIN_TARBALLS: unknown tarball '$variant' (use system, bundled or both)" >&2
+        return 1
+        ;;
+    esac
+  done
+  if [ -z "${variants//[[:space:]]/}" ]; then
+    echo "MOONFIN_TARBALLS selects no tarball (use system, bundled or both)" >&2
+    return 1
+  fi
 
   rm -rf "$TEMP_DIR/tarball"
   mkdir -p "$tar_dir"
@@ -864,11 +995,48 @@ resolve_exact_lib() {
 
 ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev/null || true)"
 
-# Use the system's libva when the loader finds it, since only that one matches
-# the system's VA drivers. The bundled copy just lets Moonfin start without it.
-if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found'; then
+# Use the system's libva when the loader finds it and it is 2.21 or newer.
+# The bundled FFmpeg calls vaMapBuffer2, which came with 2.21; with an older
+# libva (Ubuntu 24.04 has 2.20, Debian 12 2.17) Moonfin would quit the first
+# time it maps a video frame. Otherwise the bundled copy is used, and pointed at
+# the system's VA drivers, since it would look where EL9 keeps them. libva
+# still loads drivers built for older versions.
+system_libva="$(printf '%s\n' "$ldd_output" | awk '$1 == "libva.so.2" && $2 == "=>" && $3 ~ /^\// {print $3; exit}')"
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found' ||
+    ! grep -q vaMapBuffer2 "$system_libva" 2>/dev/null; then
   export LD_LIBRARY_PATH="$APPDIR/lib/libva:$LD_LIBRARY_PATH"
   check_lib_path="$APPDIR/lib/libva:$check_lib_path"
+  if [ -z "${LIBVA_DRIVERS_PATH:-}" ]; then
+    va_drivers=""
+    for dri_dir in /usr/lib/x86_64-linux-gnu/dri /usr/lib/aarch64-linux-gnu/dri \
+        /usr/lib64/dri /usr/lib/dri /run/opengl-driver/lib/dri; do
+      [ -d "$dri_dir" ] && va_drivers="${va_drivers:+$va_drivers:}$dri_dir"
+    done
+    [ -n "$va_drivers" ] && export LIBVA_DRIVERS_PATH="$va_drivers"
+  fi
+  ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev/null || true)"
+fi
+
+# OpenSSL the same way: the system's when it has OpenSSL 3, since that one
+# knows where the system keeps its certificates. Where it has moved on to a
+# newer OpenSSL, the bundled one is used and told where they are, and gets a
+# config of its own instead of one meant for the newer version.
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*lib(ssl|crypto)[.]so[.]3 => not found'; then
+  export LD_LIBRARY_PATH="$APPDIR/lib/openssl:$LD_LIBRARY_PATH"
+  check_lib_path="$APPDIR/lib/openssl:$check_lib_path"
+  export OPENSSL_CONF="${OPENSSL_CONF:-$APPDIR/lib/openssl/openssl.cnf}"
+  if [ -z "${SSL_CERT_FILE:-}" ]; then
+    for cert_file in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt \
+        /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem; do
+      if [ -f "$cert_file" ]; then
+        export SSL_CERT_FILE="$cert_file"
+        break
+      fi
+    done
+  fi
+  if [ -z "${SSL_CERT_DIR:-}" ] && [ -d /etc/ssl/certs ]; then
+    export SSL_CERT_DIR=/etc/ssl/certs
+  fi
   ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev/null || true)"
 fi
 
@@ -904,26 +1072,7 @@ EOF
     chmod +x "$tar_dir/moonfin"
   fi
 
-  cat > "$tar_dir/README.txt" << EOF
-Moonfin ${version}
-Jellyfin & Emby media client for Linux
-
-Installation:
-  1. Extract this archive
-  2. Run ./moonfin
-
-Dependencies:
-  - GTK 3.0+
-  - GLib 2.0+
-  - WebKitGTK 4.1 runtime (libwebkit2gtk-4.1-0)
-  - libflutter_linux_gtk (bundled)
-  - Additional runtime libs are bundled when available (libmpv, libsecret)
-  - xdg-user-dirs
-
-Requirements:
-  - X11 or Wayland display server
-  - Network access to Jellyfin/Emby server
-EOF
+  write_tarball_readme "$tar_dir" "$version" system
 
   # The AUR package is built from this tarball, so it has to carry the desktop
   # entry and the icon. Without them there is nothing for a packager to install
@@ -935,30 +1084,81 @@ EOF
   cd "$TEMP_DIR/tarball"
   # Without the bundled libraries, for distro packages like the AUR's that
   # take every library from the system.
-  tar -czf "$system_tarball_name" "moonfin-${version}"
-  inject_linux_runtime_libs "$tar_dir"
-  tar -czf "$tarball_name" "moonfin-${version}"
-  mv "$tarball_name" "$system_tarball_name" "$REPO_ROOT/"
-  echo "✓ Created: $REPO_ROOT/$tarball_name"
-  echo "✓ Created: $REPO_ROOT/$system_tarball_name"
+  if [[ " $variants " == *" system "* ]]; then
+    tar -czf "$system_tarball_name" "moonfin-${version}"
+    mv "$system_tarball_name" "$REPO_ROOT/"
+    echo "✓ Created: $REPO_ROOT/$system_tarball_name"
+  fi
+  if [[ " $variants " == *" bundled "* ]]; then
+    inject_linux_runtime_libs "$tar_dir" || return 1
+    write_tarball_readme "$tar_dir" "$version" bundled
+    tar -czf "$tarball_name" "moonfin-${version}"
+    mv "$tarball_name" "$REPO_ROOT/"
+    echo "✓ Created: $REPO_ROOT/$tarball_name"
+  fi
 }
 
-# The newest glibc anything in the installed tree asks for, which is the oldest
-# glibc that can load it, since symbol versions are forward compatible only.
-# Only undefined symbols count, because a library that defines a version lists
-# every version it ever published rather than the one it needs.
-required_glibc_version() {
-  local tree="$1" file
+# For every file in the installed tree, the newest version of a versioned
+# interface (GLIBC, GLIBCXX, OPENSSL, ...) it asks for, as "version<TAB>file".
+# That is the oldest library that can load the file, since symbol versions are
+# forward compatible only. Only undefined symbols count, because a library that
+# defines a version lists every version it ever published rather than the one
+# it needs. GLIBC_ never matches GLIBCXX_, since a digit has to follow.
+required_symbol_versions() {
+  local tree="$1" prefix="$2" file version
 
   command -v readelf >/dev/null 2>&1 || return 0
 
-  for file in "$tree"/* "$tree"/lib/*.so*; do
+  for file in "$tree"/* "$tree"/lib/*.so* "$tree"/lib/*/*.so*; do
     [ -f "$file" ] || continue
     [ -L "$file" ] && continue
-    readelf --dyn-syms -W "$file" 2>/dev/null |
+    version="$(readelf --dyn-syms -W "$file" 2>/dev/null |
       awk '$7 == "UND"' |
-      grep -o 'GLIBC_[0-9][0-9.]*' || true
-  done | sed 's/^GLIBC_//' | sort -uV | tail -n1
+      grep -o "${prefix}_[0-9][0-9.]*" |
+      sed "s/^${prefix}_//" | sort -uV | tail -n1 || true)"
+    [ -n "$version" ] && printf '%s\t%s\n' "$version" "$file"
+  done
+  return 0
+}
+
+# The newest glibc anything in the installed tree asks for.
+required_glibc_version() {
+  required_symbol_versions "$1" GLIBC | cut -f1 | sort -uV | tail -n1
+}
+
+# glibc, libstdc++, libgcc_s and OpenSSL stay with the host, so the bundle
+# runs only where those are at least as new as the newest version anything in
+# it asks for. The job that builds for the oldest system the packages promise
+# to support names that system's versions in MOONFIN_MAX_<PREFIX>, and this
+# fails the build when a file asks for more, naming the files. Versions with
+# no ceiling set are only reported.
+check_symbol_version_ceilings() {
+  local bundle_dir="$1" failed=0 prefix max versions need
+
+  for prefix in GLIBC GLIBCXX CXXABI GCC OPENSSL; do
+    versions="$(required_symbol_versions "$bundle_dir" "$prefix")"
+    # The fallback OpenSSL's libssl asks for its own libcrypto, which travels
+    # with it, so only the system's OpenSSL is held to the ceiling.
+    if [ "$prefix" = OPENSSL ]; then
+      versions="$(printf '%s\n' "$versions" | grep -v '/lib/openssl/' || true)"
+    fi
+    need="$(printf '%s\n' "$versions" | cut -f1 | grep -v '^$' | sort -uV | tail -n1 || true)"
+    [ -n "$need" ] || continue
+    max="$(printenv "MOONFIN_MAX_${prefix}" || true)"
+    echo "The bundle needs ${prefix}_${need}${max:+ (at most ${max} allowed)}"
+    [ -n "$max" ] || continue
+    if [ "$(printf '%s\n%s\n' "$need" "$max" | sort -V | tail -n1)" != "$max" ]; then
+      echo "Error: these need a newer ${prefix} than ${max}:" >&2
+      printf '%s\n' "$versions" | while IFS=$'\t' read -r version file; do
+        if [ "$(printf '%s\n%s\n' "$version" "$max" | sort -V | tail -n1)" != "$max" ]; then
+          printf '  %s_%s  %s\n' "$prefix" "$version" "${file#"$bundle_dir"/}" >&2
+        fi
+      done
+      failed=1
+    fi
+  done
+
+  return "$failed"
 }
 
 build_deb() {
@@ -980,8 +1180,9 @@ build_deb() {
   cp -r "$BUILD_DIR"/* "$pkg_root/usr/lib/moonfin/"
 
   inject_linux_runtime_libs "$pkg_root/usr/lib/moonfin"
-  # The libva packages in Depends match the system's VA drivers.
-  rm -rf "$pkg_root/usr/lib/moonfin/lib/libva"
+  # The libva packages in Depends match the system's VA drivers, and the
+  # system's OpenSSL is the one that finds its certificates.
+  rm -rf "$pkg_root/usr/lib/moonfin/lib/libva" "$pkg_root/usr/lib/moonfin/lib/openssl"
 
   cat > "$pkg_root/usr/bin/moonfin" << 'EOF'
 #!/bin/sh
@@ -1122,8 +1323,9 @@ build_rpm() {
     return 1
   fi
   verify_bundled_video_decoders "$stage_dir/lib" || return 1
-  # rpm then requires the system's libva, which matches its VA drivers.
-  rm -rf "$stage_dir/lib/libva"
+  # rpm then requires the system's libva, which matches its VA drivers, and
+  # the system's OpenSSL, which finds its certificates.
+  rm -rf "$stage_dir/lib/libva" "$stage_dir/lib/openssl"
 
   # The bundled libraries are private to Moonfin. Keep rpm from advertising
   # them to the rest of the system, and from asking the system for them.
@@ -1587,7 +1789,8 @@ EOF
 }
 
 main() {
-  local formats="${1:-all}"
+  # One argument per format, or several in one, as the usage shows.
+  local formats="${*:-all}"
   formats="$(printf '%s\n' "$formats" | tr '[:upper:]' '[:lower:]')"
   local version="$(get_app_version)"
 
@@ -1606,7 +1809,29 @@ main() {
   fi
   rm -rf "$TEMP_DIR"
 
-  case "$formats" in
+  # Several formats, separated by spaces or commas, are built one after the
+  # other from the same Flutter build.
+  if [[ "$formats" == *[\ ,]* ]]; then
+    local format
+    for format in ${formats//,/ }; do
+      build_format "$format"
+    done
+  else
+    build_format "$formats"
+  fi
+
+  rm -rf "$TEMP_DIR"
+
+  echo ""
+  echo "======================================"
+  echo "Build complete!"
+  echo "Artifacts: $REPO_ROOT"
+  ls -lh "$REPO_ROOT"/Moonfin_* 2>/dev/null || echo "(no artifacts built)"
+  echo "======================================"
+}
+
+build_format() {
+  case "$1" in
     all)
       build_tarball || true
       build_appimage || true
@@ -1635,7 +1860,7 @@ main() {
       ;;
     *)
       cat << USAGE
-Usage: $0 [FORMAT]
+Usage: $0 [FORMAT...]
 
 Available formats:
   all          Build all package formats (default)
@@ -1647,22 +1872,14 @@ Available formats:
   flatpak      Create Flatpak package (requires flatpak-builder)
 
 Examples:
-  $0                 # Build all formats
-  $0 tarball         # Build only tarball
-  $0 appimage        # Build only AppImage
+  $0                     # Build all formats
+  $0 tarball             # Build only tarball
+  $0 appimage            # Build only AppImage
+  $0 "tarball appimage"  # Build tarball and AppImage from one Flutter build
 USAGE
       exit 1
       ;;
   esac
-
-  rm -rf "$TEMP_DIR"
-
-  echo ""
-  echo "======================================"
-  echo "Build complete!"
-  echo "Artifacts: $REPO_ROOT"
-  ls -lh "$REPO_ROOT"/Moonfin_* 2>/dev/null || echo "(no artifacts built)"
-  echo "======================================"
 }
 
 main "$@"

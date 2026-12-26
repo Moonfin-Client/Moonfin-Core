@@ -31,6 +31,10 @@ on:
         description: Run Linux job
         type: boolean
         default: false
+      linux_appimage:
+        description: Run only the Linux AppImage job (EL9), without the other Linux packages
+        type: boolean
+        default: false
       tvos:
         description: Run tvOS job
         type: boolean
@@ -93,6 +97,7 @@ jobs:
       windows: ${{ steps.plan.outputs.windows }}
       windows_arm64: ${{ steps.plan.outputs.windows_arm64 }}
       linux: ${{ steps.plan.outputs.linux }}
+      linux_appimage: ${{ steps.plan.outputs.linux_appimage }}
       web: ${{ steps.plan.outputs.web }}
       apple_tests: ${{ steps.plan.outputs.apple_tests }}
     steps:
@@ -132,6 +137,7 @@ jobs:
               'windows':       want('windows', ['run_all', 'windows']),
               'windows_arm64': want('windows', ['run_all', 'windows_arm64']),
               'linux':         want('linux', ['run_all', 'linux']),
+              'linux_appimage': want('linux', ['run_all', 'linux', 'linux_appimage']),
               # Web has no release artifact, so it never ran on tags or manual runs.
               'web':           event in ('pull_request', 'merge_group') and want('web', []),
               'apple_tests':   want('apple', ['run_all'], apple=True),
@@ -838,7 +844,9 @@ jobs:
           path: MoonfinStore_WindowsARM64_v*.msix
           if-no-files-found: error
 
-  # Linux packages, built natively for each architecture
+  # Linux packages that take their libraries from the distro or bring their
+  # own runtime, built natively for each architecture. The AppImage and the
+  # tarball with bundled libraries come from linux-appimage, built on EL9.
   linux:
     needs: plan
     if: needs.plan.outputs.linux == 'true'
@@ -848,15 +856,12 @@ jobs:
         include:
           - arch: x64
             runner: ubuntu-24.04
-            appimagetool_arch: x86_64
             artifact_prefix: Moonfin_Linux
-          # glibc and libstdc++ are deliberately not bundled, so the build host
-          # decides the oldest system the packages can run on. 24.04 puts that
-          # floor at glibc 2.38 and gives it FFmpeg 6.1, the same as x64.
-          # Debian 12 (glibc 2.36) boards can use the Flatpak or Snap.
+          # The deb, rpm and system-libs tarball depend on the distro's
+          # libraries; Debian 12 (glibc 2.36) boards can use the AppImage,
+          # Flatpak or Snap.
           - arch: arm64
             runner: ubuntu-24.04-arm
-            appimagetool_arch: aarch64
             artifact_prefix: Moonfin_LinuxARM64
     runs-on: ${{ matrix.runner }}
     steps:
@@ -889,9 +894,7 @@ jobs:
             libmpv-dev libsecret-1-dev libasound2-dev \
             libarchive-dev \
             rpm \
-            flatpak flatpak-builder \
-            libfuse2 \
-            zsync
+            flatpak flatpak-builder
 
       # The packages bundle a newer libmpv than the distro's 0.37 (see
       # scripts/ci/build-libmpv-linux.sh).
@@ -932,21 +935,16 @@ jobs:
             exit 1
           fi
 
-      - name: Install appimagetool
-        run: |
-          sudo curl -fsSL -o /usr/local/bin/appimagetool \
-            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.appimagetool_arch }}.AppImage
-          sudo chmod +x /usr/local/bin/appimagetool
-
       - name: Install snapcraft
         run: sudo snap install snapcraft --classic
 
-      - name: Build all Linux packages
+      - name: Build the distro packages, Snap and Flatpak
         env:
           MOONFIN_LIBMPV_DIR: ${{ runner.temp }}/libmpv/lib
+          MOONFIN_TARBALLS: system
         run: |
           chmod +x build-linux.sh
-          ./build-linux.sh all
+          ./build-linux.sh "tarball deb rpm snap flatpak"
 
       - name: Verify Linux artifacts
         env:
@@ -955,10 +953,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob extglob
           patterns=(
-            "${PREFIX}_v!(*_system-libs).tar.gz"
             "${PREFIX}_v*_system-libs.tar.gz"
-            "${PREFIX}_v*.AppImage"
-            "${PREFIX}_v*.AppImage.zsync"
             "${PREFIX}_v*.deb"
             "${PREFIX}_v*.rpm"
             "${PREFIX}_v*.snap"
@@ -987,9 +982,7 @@ jobs:
         with:
           name: linux-packages-${{ matrix.arch }}
           path: |
-            ${{ matrix.artifact_prefix }}_v*.tar.gz
-            ${{ matrix.artifact_prefix }}_v*.AppImage
-            ${{ matrix.artifact_prefix }}_v*.AppImage.zsync
+            ${{ matrix.artifact_prefix }}_v*_system-libs.tar.gz
             ${{ matrix.artifact_prefix }}_v*.deb
             ${{ matrix.artifact_prefix }}_v*.rpm
             ${{ matrix.artifact_prefix }}_v*.snap
@@ -1019,6 +1012,233 @@ jobs:
             echo "The snap quit with status $status before 30 seconds were up."
             exit 1
           fi
+
+  # The AppImage and the bundled tarball, built on Enterprise Linux 9 so they
+  # run on any system at least as new (glibc 2.34), FreeBSD's Linux layer
+  # among them. They leave glibc and the graphics stack to the system, so the
+  # build host sets the oldest system they run on.
+  linux-appimage:
+    needs: plan
+    if: needs.plan.outputs.linux_appimage == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+            appimagetool_arch: x86_64
+            artifact_prefix: Moonfin_Linux
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            appimagetool_arch: aarch64
+            artifact_prefix: Moonfin_LinuxARM64
+    runs-on: ${{ matrix.runner }}
+    container: rockylinux/rockylinux:9
+    # The job builds FFmpeg, libplacebo and mpv from upstream sources, so it
+    # gets no token that can write; publishing is the release job's.
+    permissions:
+      contents: read
+    env:
+      MEDIA_PREFIX: /opt/moonfin-media
+    steps:
+      # With git in the container, checkout clones instead of downloading a
+      # tarball, and the cache can be packed.
+      - name: Install git
+        run: dnf install -y -q git tar zstd
+
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: scripts/ci/build-media-el9.sh deps
+
+      # The script pins the versions and build options, so its hash is the key.
+      - uses: actions/cache@v5
+        id: media-cache
+        with:
+          path: ${{ env.MEDIA_PREFIX }}
+          key: media-el9-${{ matrix.arch }}-${{ hashFiles('scripts/ci/build-media-el9.sh') }}
+
+      - name: Build FFmpeg, libplacebo and libmpv
+        if: steps.media-cache.outputs.cache-hit != 'true'
+        run: scripts/ci/build-media-el9.sh build "$MEDIA_PREFIX"
+
+      # WebKitGTK is EL9's 4.0 API, the only one it has.
+      - name: Install app build dependencies
+        run: |
+          set -euo pipefail
+          dnf install -y -q \
+            which xz unzip jq file findutils binutils \
+            gtk3-devel webkit2gtk3-devel libsecret-devel harfbuzz-icu \
+            patchelf zsync
+          # The checkout belongs to the runner's user, not to root in here.
+          git config --global --add safe.directory '*'
+          # The image sets no PATH of its own, so once a step adds to PATH the
+          # runner would build it from the additions alone, without /usr/bin.
+          echo /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin >> "$GITHUB_PATH"
+
+      # webview_win_floating only asks pkg-config for WebKitGTK 4.1 or newer,
+      # although it uses nothing that differs from 4.0 (4.1 only moves to
+      # libsoup 3). A webkit2gtk-4.1 that forwards to 4.0 lets it build here.
+      # Drop this once the plugin accepts 4.0 itself.
+      - name: Let webview_win_floating build against WebKitGTK 4.0
+        run: |
+          printf '%s\n' \
+            'Name: webkit2gtk-4.1' \
+            'Description: WebKitGTK 4.0 under the name webview_win_floating asks for' \
+            "Version: $(pkg-config --modversion webkit2gtk-4.0)" \
+            'Requires: webkit2gtk-4.0' \
+            > /usr/lib64/pkgconfig/webkit2gtk-4.1.pc
+
+      - uses: subosito/flutter-action@v2
+        if: matrix.arch == 'x64'
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      # As in the linux job: Flutter publishes no Linux ARM64 SDK archive, so
+      # the SDK is cloned and fetches the arm64 Dart SDK and engine itself.
+      - name: Set up Flutter (native ARM64)
+        if: matrix.arch == 'arm64'
+        run: |
+          set -euo pipefail
+          git clone https://github.com/flutter/flutter.git \
+            --branch "$FLUTTER_VERSION" --depth 1 "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install appimagetool
+        run: |
+          curl -fsSL -o /usr/local/bin/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.appimagetool_arch }}.AppImage
+          chmod +x /usr/local/bin/appimagetool
+
+      # The ceilings are what EL9 ships, so a file that asks for more, such as
+      # a prebuilt library, fails the build here instead of on a user's system.
+      # OpenSSL stays at 3.0, which Ubuntu 22.04 and Debian 12 have.
+      - name: Build the AppImage and the bundled tarball
+        env:
+          MOONFIN_LIBMPV_DIR: ${{ env.MEDIA_PREFIX }}/lib
+          PKG_CONFIG_PATH: ${{ env.MEDIA_PREFIX }}/lib/pkgconfig
+          # libmpv links FFmpeg's libraries without a RUNPATH, so the linker
+          # needs to be told where they are when the plugins link libmpv.
+          LDFLAGS: -Wl,-rpath-link,${{ env.MEDIA_PREFIX }}/lib
+          MOONFIN_TARBALLS: bundled
+          # There is no FUSE in the container.
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          MOONFIN_MAX_GLIBC: '2.34'
+          MOONFIN_MAX_GLIBCXX: '3.4.29'
+          MOONFIN_MAX_CXXABI: '1.3.13'
+          MOONFIN_MAX_OPENSSL: '3.0.0'
+        run: ./build-linux.sh "tarball appimage"
+
+      # The upload fails only if none of its files is there, so each is checked
+      # here, the AppImage's zsync file too: without it, installed AppImages
+      # can't update to this release.
+      - name: Verify the AppImage, its zsync file and the tarball
+        env:
+          PREFIX: ${{ matrix.artifact_prefix }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob extglob
+          appimages=( "${PREFIX}"_v*.AppImage )
+          tarballs=( "${PREFIX}"_v!(*_system-libs).tar.gz )
+
+          missing=0
+          if [ ${#appimages[@]} -eq 0 ]; then
+            echo "Missing artifact: ${PREFIX}_v*.AppImage"
+            missing=1
+          fi
+          for appimage in "${appimages[@]}"; do
+            echo "Found artifact: $appimage"
+            if [ -f "$appimage.zsync" ]; then
+              echo "Found artifact: $appimage.zsync"
+            else
+              echo "Missing artifact: $appimage.zsync"
+              missing=1
+            fi
+          done
+          if [ ${#tarballs[@]} -eq 0 ]; then
+            echo "Missing artifact: ${PREFIX}_v*.tar.gz"
+            missing=1
+          fi
+          for tarball in "${tarballs[@]}"; do
+            echo "Found artifact: $tarball"
+          done
+
+          if [ "$missing" -ne 0 ]; then
+            echo "One or more AppImage artifacts are missing."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: linux-appimage-${{ matrix.arch }}
+          path: |
+            ${{ matrix.artifact_prefix }}_v*.AppImage
+            ${{ matrix.artifact_prefix }}_v*.AppImage.zsync
+            ${{ matrix.artifact_prefix }}_v*.tar.gz
+          if-no-files-found: error
+
+  # Starts the AppImage on the oldest distro it supports and on newer ones up
+  # to the newest, each with only what a desktop provides installed, so a
+  # library the bundle should carry, or one too old to sit next to a newer
+  # system, shows up here rather than on a user's machine. Arch Linux has no
+  # arm64 image.
+  linux-appimage-launch:
+    needs: linux-appimage
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+        distro: [el9, ubuntu-22.04, debian-12, fedora, arch]
+        exclude:
+          - arch: arm64
+            distro: arch
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          - distro: el9
+            image: rockylinux/rockylinux:9
+          - distro: ubuntu-22.04
+            image: ubuntu:22.04
+          - distro: debian-12
+            image: debian:12
+          - distro: fedora
+            image: fedora:latest
+          - distro: arch
+            image: archlinux:latest
+    name: linux-appimage-launch (${{ matrix.arch }}, ${{ matrix.distro }})
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/ci
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: linux-appimage-${{ matrix.arch }}
+
+      - name: Launch the AppImage on ${{ matrix.distro }}
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          appimage=( Moonfin_Linux*_v*.AppImage )
+          # Artifacts lose the executable bit.
+          chmod +x "${appimage[0]}"
+          docker run --rm -v "$PWD:/work" -w /work "$IMAGE" \
+            scripts/ci/launch-appimage.sh "/work/${appimage[0]}" /work/screenshot.xwd
+
+      # What the app showed after 30 seconds, as an xwd image
+      # (magick screenshot.xwd screenshot.png converts it).
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: appimage-screenshot-${{ matrix.arch }}-${{ matrix.distro }}
+          path: screenshot.xwd
+          if-no-files-found: warn
 
   # Web, built at the root base href so the artifact runs from any static server
   web:
@@ -1204,7 +1424,7 @@ jobs:
   build:
     name: ${{ needs.plan.result == 'skipped' && 'build (label added, nothing to check)' || 'build' }}
     if: always() && needs.plan.result != 'skipped'
-    needs: [plan, android, ios, macos, tvos, windows, windows-arm64, linux, web, apple-tests]
+    needs: [plan, android, ios, macos, tvos, windows, windows-arm64, linux, linux-appimage, linux-appimage-launch, web, apple-tests]
     runs-on: ubuntu-26.04
     steps:
       - name: Fail if any planned job failed
@@ -1223,7 +1443,7 @@ jobs:
   # to report.
   save-pr-results:
     if: always() && github.event_name == 'pull_request' && needs.plan.result != 'skipped'
-    needs: [plan, android, ios, macos, tvos, windows, windows-arm64, linux, web, apple-tests]
+    needs: [plan, android, ios, macos, tvos, windows, windows-arm64, linux, linux-appimage, linux-appimage-launch, web, apple-tests]
     runs-on: ubuntu-26.04
     steps:
       - name: Write outcomes.json
@@ -1239,6 +1459,7 @@ jobs:
             "windows": "${{ needs.windows.result }}",
             "windows_arm64": "${{ needs.windows-arm64.result }}",
             "linux": "${{ needs.linux.result }}",
+            "linux_appimage": "${{ needs.linux-appimage-launch.result == 'failure' && 'failure' || needs.linux-appimage.result }}",
             "web": "${{ needs.web.result }}",
             "apple_tests": "${{ needs.apple-tests.result }}",
             "planned": {
@@ -1249,6 +1470,7 @@ jobs:
               "windows": ${{ needs.plan.outputs.windows == 'true' }},
               "windows_arm64": ${{ needs.plan.outputs.windows_arm64 == 'true' }},
               "linux": ${{ needs.plan.outputs.linux == 'true' }},
+              "linux_appimage": ${{ needs.plan.outputs.linux_appimage == 'true' }},
               "web": ${{ needs.plan.outputs.web == 'true' }},
               "apple_tests": ${{ needs.plan.outputs.apple_tests == 'true' }}
             }
@@ -1263,7 +1485,7 @@ jobs:
   # GitHub Release
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [android, ios, macos, tvos, windows, windows-arm64, linux]
+    needs: [android, ios, macos, tvos, windows, windows-arm64, linux, linux-appimage, linux-appimage-launch]
     runs-on: ubuntu-26.04
     permissions:
       contents: write
