@@ -1000,10 +1000,12 @@ ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev
 # libva (Ubuntu 24.04 has 2.20, Debian 12 2.17) Moonfin would quit the first
 # time it maps a video frame. Otherwise the bundled copy is used, and pointed at
 # the system's VA drivers, since it would look where EL9 keeps them. libva
-# still loads drivers built for older versions.
+# still loads drivers built for older versions. The system-libs tarball has no
+# copy of its own and leaves all of this to the system.
 system_libva="$(printf '%s\n' "$ldd_output" | awk '$1 == "libva.so.2" && $2 == "=>" && $3 ~ /^\// {print $3; exit}')"
-if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found' ||
-    ! grep -q vaMapBuffer2 "$system_libva" 2>/dev/null; then
+if [ -d "$APPDIR/lib/libva" ] && {
+    printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found' ||
+    ! grep -q vaMapBuffer2 "$system_libva" 2>/dev/null; }; then
   export LD_LIBRARY_PATH="$APPDIR/lib/libva:$LD_LIBRARY_PATH"
   check_lib_path="$APPDIR/lib/libva:$check_lib_path"
   if [ -z "${LIBVA_DRIVERS_PATH:-}" ]; then
