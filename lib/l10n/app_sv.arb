@@ -21518,5 +21518,114 @@
     "downloadUnwatchedItems": "Alla olästa objekt",
     "@downloadUnwatchedItems": {
         "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "playerLoadingStream": "Läser in strömmen…",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "imdbListsTitle": "IMDb-listor",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "Sortera raderna med topplistor från IMDb.",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "TMDB-listor",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "Sortera raderna med topplistor från TMDB.",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "seerrRowsSubtitle": "Anpassa upptäcktsraderna från Seerr.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Egna rader",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "mediaTypeBadgesTitle": "Mediatypbrickor",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "mediaTypeBadgesSubtitle": "Visa FLM / SERIE-etiketter på externa startskärmskortn korteilla",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "rewatchRowTitle": "Se om",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Visa raden Se igen",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Visa raden Se igen på startsidan",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Välj hur färdigsedda titlar ska sorteras",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Senast visade",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Slumpmässigt",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Ta med filmer",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Visa sedda filmer i raden Se igen",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Ta med serier",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Visa sedda tv-serier i raden Se igen",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Ta med samlingar",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Visa sedda samlingar i raden Se igen",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "Samlingsrad",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "Samlingsrad från {server}",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "Genrerad",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "Spellisterad",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "stillWatchingPromptDescription": "Fråga om du vill fortsätta titta efter X avsnitt i följd.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
     }
 }
