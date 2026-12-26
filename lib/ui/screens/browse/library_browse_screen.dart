@@ -42,7 +42,6 @@ import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/rating_display.dart';
-import '../../../util/safe_scroll_padding.dart';
 import '../../widgets/staggered_build.dart';
 import '../detail/item_detail_screen.dart';
 import '../detail/playlist_sort_filter_bar.dart';
@@ -1548,30 +1547,31 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     return CustomScrollView(
       controller: _scrollController,
       slivers: [
-        safeSidesSliver(
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(hPad, 8, hPad, _gridBottomPadding(32)),
-            sliver: SliverFixedExtentList.builder(
-              itemExtent: _kSongRowHeight,
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                final track = items[index];
-                return TrackTile(
-                  key: ValueKey('song-track-${track.id}'),
-                  track: track,
-                  focusNode: getGridItemFocusNode(index),
-                  onFocused: () => _onItemFocused(track),
-                  onArrowUp: index == 0 ? _focusAboveGrid : null,
-                  index: index + 1,
-                  totalCount: items.length,
-                  currentIndex: index,
-                  reorderable: false,
-                  reorderIndex: index,
-                  onTap: () => _playSongFromIndex(index),
-                  showAlbum: true,
-                );
-              },
-            ),
+        SliverPadding(
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(hPad, 8, hPad, _gridBottomPadding(32)),
+          ),
+          sliver: SliverFixedExtentList.builder(
+            itemExtent: _kSongRowHeight,
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final track = items[index];
+              return TrackTile(
+                key: ValueKey('song-track-${track.id}'),
+                track: track,
+                focusNode: getGridItemFocusNode(index),
+                onFocused: () => _onItemFocused(track),
+                onArrowUp: index == 0 ? _focusAboveGrid : null,
+                index: index + 1,
+                totalCount: items.length,
+                currentIndex: index,
+                reorderable: false,
+                reorderIndex: index,
+                onTap: () => _playSongFromIndex(index),
+                showAlbum: true,
+              );
+            },
           ),
         ),
       ],
@@ -2433,11 +2433,9 @@ class _LibraryHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding * desktopScale;
 
     return Padding(
-      padding: safeSidePadding(
+      padding: withSafeSides(
         context,
-        horizontal: hPad,
-        top: topPad,
-        bottom: 4,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

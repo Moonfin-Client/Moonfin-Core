@@ -465,11 +465,9 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
                 .clamp(minColumns, maxColumns);
 
         return GridView.builder(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            20,
-            horizontalPadding,
-            32,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(horizontalPadding, 20, horizontalPadding, 32),
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
@@ -545,11 +543,14 @@ class _GenresHeader extends StatelessWidget {
         ? _mobileHorizontalPadding
         : _horizontalPadding * desktopScale;
     return Padding(
-      padding: safeSidePadding(
+      padding: withSafeSides(
         context,
-        horizontal: horizontalPadding,
-        top: topPadding,
-        bottom: 8,
+        EdgeInsets.fromLTRB(
+          horizontalPadding,
+          topPadding,
+          horizontalPadding,
+          8,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -660,11 +660,14 @@ class _GameSystemScreenState extends State<GameSystemScreen>
     final inlineSearch = !compact && availableWidth >= 700 * desktopScale;
 
     return Padding(
-      padding: safeSidePadding(
+      padding: withSafeSides(
         context,
-        horizontal: horizontalPadding,
-        top: topPadding,
-        bottom: 2,
+        EdgeInsets.fromLTRB(
+          horizontalPadding,
+          topPadding,
+          horizontalPadding,
+          2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1064,7 +1067,11 @@ class _GameSystemScreenState extends State<GameSystemScreen>
 
         final cellAspect = _gridCellAspect;
         final cell = RetroArtworkShape.cellFor(cellAspect);
-        final availableWidth = constraints.maxWidth - horizontalPadding * 2;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: horizontalPadding),
+        );
+        final availableWidth = constraints.maxWidth - sides.horizontal;
         final portraitCardWidth =
             _prefs.resolveLibraryPosterSize().portraitHeight *
             (2 / 3) *
@@ -1134,12 +1141,7 @@ class _GameSystemScreenState extends State<GameSystemScreen>
               // on every platform. This restores smooth reverse scrolling and
               // lets the focused row begin its own image request immediately.
               scrollCacheExtent: const ScrollCacheExtent.viewport(1),
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                topPadding,
-                horizontalPadding,
-                32,
-              ),
+              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 32),
               clipBehavior: Clip.none,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columnCount,

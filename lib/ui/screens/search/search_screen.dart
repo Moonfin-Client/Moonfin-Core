@@ -37,7 +37,6 @@ import '../../util/error_message.dart';
 import '../../util/search_group_title_localizer.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/row_focus_coordinator.dart';
-import '../../../util/safe_scroll_padding.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/library_row.dart';
@@ -47,6 +46,7 @@ import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 
@@ -989,9 +989,7 @@ class _SearchScreenState extends State<SearchScreen>
         activeRoute: Destinations.search,
         showBackButton: true,
         pinTopToolbar: true,
-        child: SafeArea(
-          left: PlatformDetection.isTV,
-          right: PlatformDetection.isTV,
+        child: ScrollGutterSafeArea(
           child: Column(
             children: [
               const SizedBox(height: 30),
@@ -1003,10 +1001,7 @@ class _SearchScreenState extends State<SearchScreen>
                     maxWidth: PlatformDetection.isTV ? 820 : 640,
                   ),
                   child: Padding(
-                    padding: withSafeSides(
-                      context,
-                      const EdgeInsets.symmetric(horizontal: 16),
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: PlatformDetection.isTV
                         ? Focus(
                             focusNode: _searchFocus,
@@ -1130,10 +1125,9 @@ class _SearchScreenState extends State<SearchScreen>
         return const SizedBox.shrink();
       case SearchState.loading:
         if (_vm.results.isEmpty) {
-          return const SafeArea(
-            top: false,
-            bottom: false,
-            child: SkeletonLibraryGrid(aspectRatio: 2 / 3, itemCount: 18),
+          return const SkeletonLibraryGrid(
+            aspectRatio: 2 / 3,
+            itemCount: 18,
           );
         }
         return _buildResults();
@@ -1143,26 +1137,18 @@ class _SearchScreenState extends State<SearchScreen>
               !_hasGames &&
               !_hasSmart &&
               _pendingSources.isNotEmpty:
-        return SafeArea(
-          top: false,
-          bottom: false,
-          child: Center(child: _buildStillSearching()),
-        );
+        return Center(child: _buildStillSearching());
       case SearchState.ready
           when _vm.results.isEmpty &&
               _vm.seerrResults.isEmpty &&
               !_hasGames &&
               !_hasSmart:
-        return SafeArea(
-          top: false,
-          bottom: false,
-          child: Center(
-            child: Text(
-              AppLocalizations.of(context).noResultsForQuery(_vm.query),
-              style: TextStyle(
-                color: AppColorScheme.onSurface.withAlpha(179),
-                fontSize: 16,
-              ),
+        return Center(
+          child: Text(
+            AppLocalizations.of(context).noResultsForQuery(_vm.query),
+            style: TextStyle(
+              color: AppColorScheme.onSurface.withAlpha(179),
+              fontSize: 16,
             ),
           ),
         );
@@ -1170,14 +1156,10 @@ class _SearchScreenState extends State<SearchScreen>
         return _buildResults();
       case SearchState.error:
         final l10n = AppLocalizations.of(context);
-        return SafeArea(
-          top: false,
-          bottom: false,
-          child: Center(
-            child: Text(
-              l10n.searchFailedError(describeError(_vm.error!, l10n)),
-              style: const TextStyle(color: Colors.redAccent),
-            ),
+        return Center(
+          child: Text(
+            l10n.searchFailedError(describeError(_vm.error!, l10n)),
+            style: const TextStyle(color: Colors.redAccent),
           ),
         );
     }
@@ -1261,9 +1243,11 @@ class _SearchScreenState extends State<SearchScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: withSafeSides(
-            context,
-            EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 4),
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            12,
+            horizontalPadding,
+            4,
           ),
           child: SlidingPillTabs(
             labels: labels,
@@ -1283,9 +1267,11 @@ class _SearchScreenState extends State<SearchScreen>
         ),
         if (_pendingSources.isNotEmpty)
           Padding(
-            padding: withSafeSides(
-              context,
-              EdgeInsets.fromLTRB(horizontalPadding, 4, horizontalPadding, 4),
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              4,
+              horizontalPadding,
+              4,
             ),
             child: Align(
               alignment: Alignment.centerLeft,
@@ -1605,10 +1591,7 @@ class _SearchScreenState extends State<SearchScreen>
       builder: (context, bottom) => ListView(
         controller: _resultsScrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: withSafeSides(
-          context,
-          EdgeInsets.fromLTRB(horizontalPadding, 8, 0, bottom),
-        ),
+        padding: EdgeInsets.fromLTRB(horizontalPadding, 8, 0, bottom),
         children: rows,
       ),
     );
@@ -1826,11 +1809,7 @@ class _SearchScreenState extends State<SearchScreen>
       builder: (context, constraints) {
         const spacing = 12.0;
         final targetWidth = (imageAspect == 2/3) ? 108.0 : 150.0;
-        final padding = withSafeSides(
-          context,
-          EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 32),
-        );
-        final available = constraints.maxWidth - padding.horizontal;
+        final available = constraints.maxWidth - horizontalPadding * 2;
         final columns = ((available + spacing) / (targetWidth + spacing))
             .floor()
             .clamp(3, 20);
@@ -1841,7 +1820,12 @@ class _SearchScreenState extends State<SearchScreen>
         return GridView.builder(
           controller: _resultsScrollController,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: padding,
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            12,
+            horizontalPadding,
+            32,
+          ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             mainAxisSpacing: spacing,

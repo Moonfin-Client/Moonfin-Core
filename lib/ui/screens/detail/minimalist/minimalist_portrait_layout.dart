@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../util/platform_detection.dart';
-import '../../../../util/safe_scroll_padding.dart';
+import '../../../../util/safe_side_padding.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import 'widgets/minimalist_rail_insets.dart';
 
@@ -34,18 +34,15 @@ class MinimalistPortraitLayout extends StatelessWidget {
       context,
       EdgeInsets.symmetric(horizontal: compact ? 20 : 36),
     );
-    // Off TV the episode rail runs to the screen's edges, so it takes the
-    // sides as its own padding rather than sitting inside them.
+    // Off TV the sides carry the safe area, so the rail can reach the edges.
     return SafeArea(
       bottom: false,
       left: PlatformDetection.isTV,
       right: PlatformDetection.isTV,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          0,
-          24,
-          0,
-          (compact ? 24 : 36) + bottomContentInset(context),
+        padding: EdgeInsets.only(
+          top: 24,
+          bottom: (compact ? 24 : 36) + bottomContentInset(context),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

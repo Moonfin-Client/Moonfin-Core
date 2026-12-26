@@ -1,10 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-
-import '../../util/platform_detection.dart';
 
 /// Lays [child] out [left] and [right] in from its sides, and passes touches
 /// in those gutters to the child's nearest edge so a drag there still scrolls
@@ -16,25 +12,6 @@ class ScrollGutter extends StatelessWidget {
     required this.right,
     required this.child,
   });
-
-  /// Gutters as wide as the side safe area, less [allowance], the side
-  /// padding [child] already keeps for itself.
-  factory ScrollGutter.safeArea(
-    BuildContext context, {
-    Key? key,
-    double allowance = 0,
-    required Widget child,
-  }) {
-    final padding = PlatformDetection.isTV
-        ? EdgeInsets.zero
-        : MediaQuery.paddingOf(context);
-    return ScrollGutter(
-      key: key,
-      left: math.max(0, padding.left - allowance),
-      right: math.max(0, padding.right - allowance),
-      child: child,
-    );
-  }
 
   final double left;
   final double right;
@@ -51,6 +28,33 @@ class ScrollGutter extends StatelessWidget {
         removeRight: right > 0,
         child: child,
       ),
+    );
+  }
+}
+
+/// A [SafeArea] whose side insets are a [ScrollGutter], so a drag beside a
+/// notch or status column still scrolls [child].
+class ScrollGutterSafeArea extends StatelessWidget {
+  const ScrollGutterSafeArea({
+    super.key,
+    this.top = true,
+    this.bottom = true,
+    required this.child,
+  });
+
+  final bool top;
+  final bool bottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final safe = MediaQuery.paddingOf(context);
+    return SafeArea(
+      left: false,
+      right: false,
+      top: top,
+      bottom: bottom,
+      child: ScrollGutter(left: safe.left, right: safe.right, child: child),
     );
   }
 }

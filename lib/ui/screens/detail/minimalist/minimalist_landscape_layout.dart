@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../util/platform_detection.dart';
-import '../../../../util/safe_scroll_padding.dart';
+import '../../../../util/safe_side_padding.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import 'widgets/minimalist_rail_insets.dart';
 
@@ -46,8 +46,7 @@ class MinimalistLandscapeLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Off TV the episode rail runs to the screen's edges, so it takes the
-    // sides as its own padding rather than sitting inside them.
+    // Off TV the sides carry the safe area, so the rail can reach the edges.
     return SafeArea(
       bottom: false,
       left: PlatformDetection.isTV,
@@ -60,11 +59,9 @@ class MinimalistLandscapeLayout extends StatelessWidget {
               constraints.maxHeight - bottomInset < _kShortCanvas;
           final brandingToActions = short ? 16.0 : 26.0;
           final contentToEpisodes = short ? 20.0 : 34.0;
-          final padding = EdgeInsets.fromLTRB(
-            0,
-            short ? 24 : 40,
-            0,
-            44 + bottomInset,
+          final padding = EdgeInsets.only(
+            top: short ? 24 : 40,
+            bottom: 44 + bottomInset,
           );
           final sides = withSafeSides(
             context,

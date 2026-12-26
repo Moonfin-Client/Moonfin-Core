@@ -144,11 +144,9 @@ class ModernLibraryHeader extends StatelessWidget {
     final gap = SizedBox(width: 4 * scale);
 
     return Padding(
-      padding: safeSidePadding(
+      padding: withSafeSides(
         context,
-        horizontal: hPad,
-        top: 16 * scale,
-        bottom: 4,
+        EdgeInsets.fromLTRB(hPad, 16 * scale, hPad, 4),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,12 +284,7 @@ class CompactLibraryHeader extends StatelessWidget {
     const gap = SizedBox(width: 8);
 
     return Padding(
-      padding: safeSidePadding(
-        context,
-        horizontal: 16,
-        top: topPad,
-        bottom: 4,
-      ),
+      padding: withSafeSides(context, EdgeInsets.fromLTRB(16, topPad, 16, 4)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

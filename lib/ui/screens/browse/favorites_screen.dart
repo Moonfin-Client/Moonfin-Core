@@ -17,7 +17,6 @@ import '../../../util/safe_side_padding.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../navigation/destinations.dart';
-import '../../../util/safe_scroll_padding.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -920,11 +919,9 @@ class _FavoritesHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding;
 
     return Padding(
-      padding: safeSidePadding(
+      padding: withSafeSides(
         context,
-        horizontal: hPad,
-        top: topPad,
-        bottom: 4,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

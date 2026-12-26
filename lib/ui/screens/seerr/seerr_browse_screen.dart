@@ -242,11 +242,15 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
       builder: (context, constraints) {
         final isMobile = _isCompact(context);
         final gridPadding = isMobile ? 16.0 : _horizontalPadding;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gridPadding),
+        );
         final spacing = cardExpansion && !isMobile
             ? MediaCard.focusGap(cardWidth)
             : 12.0;
         final crossAxisCount = ((constraints.maxWidth -
-                    gridPadding * 2 +
+                    sides.horizontal +
                     spacing) /
                 (cardWidth + spacing))
             .floor()
@@ -254,7 +258,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
 
         final cellWidth =
             (constraints.maxWidth -
-                gridPadding * 2 -
+                sides.horizontal -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
         final hasSubtitles = s.items.any(
@@ -274,7 +278,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
           controller: _scrollController,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(gridPadding, topPadding, gridPadding, 16),
+              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
@@ -424,11 +428,9 @@ class _SeerrBrowseHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding;
 
     return Padding(
-      padding: safeSidePadding(
+      padding: withSafeSides(
         context,
-        horizontal: hPad,
-        top: topPad,
-        bottom: 4,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -943,7 +945,10 @@ class _SeerrBrowseStatusBar extends StatelessWidget {
       SeerrBrowseFilter.requested => l10n.seerrRequestedStatus,
     };
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

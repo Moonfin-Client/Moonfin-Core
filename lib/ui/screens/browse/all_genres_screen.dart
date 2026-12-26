@@ -16,7 +16,6 @@ import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
-import '../../../util/safe_scroll_padding.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/genre_grid_card.dart';
@@ -399,11 +398,14 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
           Column(
             children: [
               Padding(
-                padding: safeSidePadding(
+                padding: withSafeSides(
                   context,
-                  horizontal: isMobile ? 16.0 : _horizontalPadding,
-                  top: isMobile ? MediaQuery.of(context).padding.top + 8 : 20.0,
-                  bottom: 8,
+                  EdgeInsets.fromLTRB(
+                    isMobile ? 16.0 : _horizontalPadding,
+                    isMobile ? MediaQuery.of(context).padding.top + 8 : 20.0,
+                    isMobile ? 16.0 : _horizontalPadding,
+                    8,
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -464,25 +466,23 @@ class _AllGenresScreenState extends State<AllGenresScreen> {
         final isMobile = _isCompact(context);
         final desktopScale = _desktopUiScaleFactor();
         final hPad = isMobile ? 16.0 : _horizontalPadding * desktopScale;
-        final padding = withSafeSides(
-          context,
-          EdgeInsets.fromLTRB(hPad, 20, hPad, 32),
-        );
         final spacing = 16.0 * desktopScale;
-        final sideInset = padding.horizontal > hPad * 2;
         final minColumns = _imageType == ImageType.banner
             ? (constraints.maxWidth < 600 ? 1 : 2)
-            : (isMobile && !sideInset ? 1 : 2);
+            : (isMobile ? 1 : 2);
         final maxColumns = isMobile ? 4 : 8;
         final crossAxisCount =
-            ((constraints.maxWidth - padding.horizontal + spacing) /
+            ((constraints.maxWidth - hPad * 2 + spacing) /
                     (_cardWidth() + spacing))
                 .floor()
                 .clamp(minColumns, maxColumns);
 
         return GridView.builder(
           controller: _scrollController,
-          padding: padding,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(hPad, 20, hPad, 32),
+          ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
             mainAxisSpacing: spacing,

@@ -111,4 +111,31 @@ void main() {
     expect(first.offset, greaterThan(0));
     expect(second.offset, 0);
   });
+
+  testWidgets('a drag in a side inset scrolls a list inside the safe area', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(padding: EdgeInsets.only(right: 80)),
+          child: Scaffold(
+            body: ScrollGutterSafeArea(
+              child: ListView.builder(
+                controller: controller,
+                itemCount: 50,
+                itemBuilder: (_, i) => ListTile(title: Text('Row $i')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final width = tester.getSize(find.byType(Scaffold)).width;
+    expect(tester.getRect(find.byType(ListView)).right, width - 80);
+    await tester.dragFrom(Offset(width - 40, 400), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(controller.offset, greaterThan(0));
+  });
 }

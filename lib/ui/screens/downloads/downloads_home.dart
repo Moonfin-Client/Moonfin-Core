@@ -12,10 +12,10 @@ import '../../../util/download_grouping.dart';
 import '../../../util/download_utils.dart';
 import '../../../util/focus/indexed_focus_nodes.dart';
 import '../../../util/platform_detection.dart';
-import '../../widgets/scroll_gutter.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/local_search_field.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/sync_indicator.dart';
@@ -211,67 +211,62 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
       targetNode: PlatformDetection.isTV ? _initialFocusNode : null,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          left: PlatformDetection.isTV,
-          right: PlatformDetection.isTV,
-          child: ScrollGutter.safeArea(
-            context,
-            child: Column(
-              children: [
-                _header(l10n, catalog.items, storage),
-                if (_searchOpen)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: LocalSearchField(
-                      controller: _searchController,
-                      focusNode: _searchFocusNode,
-                      onChanged: (value) => setState(() => _query = value),
-                    ),
-                  ),
+        body: ScrollGutterSafeArea(
+          child: Column(
+            children: [
+              _header(l10n, catalog.items, storage),
+              if (_searchOpen)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-                  child: StorageStrip(
-                    totalBytes: storage,
-                    limitMb: limitMb,
-                    itemCount: catalog.items.length,
-                    breakdown: _breakdown,
-                    expanded: _storageExpanded,
-                    onToggle: () =>
-                        setState(() => _storageExpanded = !_storageExpanded),
-                    focusNode: _storageFocusNode,
-                    onNavigateUp: () => _firstActionFocusNode.requestFocus(),
-                    onNavigateDown: () => _tabsFocusNode.requestFocus(),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: LocalSearchField(
+                    controller: _searchController,
+                    focusNode: _searchFocusNode,
+                    onChanged: (value) => setState(() => _query = value),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: SlidingPillTabs(
-                    labels: [for (final tab in tabs) tab.label],
-                    alignment: Alignment.center,
-                    selectedIndex: tabIndex,
-                    onChanged: (index) => setState(() {
-                      _tab = index;
-                      _selected.clear();
-                    }),
-                    focusNode: _tabsFocusNode,
-                    onVerticalNavigation: (isUp) {
-                      isUp ? _storageFocusNode.requestFocus() : _focusFirstRow();
-                      return true;
-                    },
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                child: StorageStrip(
+                  totalBytes: storage,
+                  limitMb: limitMb,
+                  itemCount: catalog.items.length,
+                  breakdown: _breakdown,
+                  expanded: _storageExpanded,
+                  onToggle: () =>
+                      setState(() => _storageExpanded = !_storageExpanded),
+                  focusNode: _storageFocusNode,
+                  onNavigateUp: () => _firstActionFocusNode.requestFocus(),
+                  onNavigateDown: () => _tabsFocusNode.requestFocus(),
                 ),
-                Expanded(
-                  child: current.isActiveDownloads
-                      ? ActiveDownloadsTab(
-                          firstItemFocusNode: PlatformDetection.isTV
-                              ? _initialFocusNode
-                              : null,
-                        )
-                      : _list(l10n, groups, catalog.containerArtwork),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: SlidingPillTabs(
+                  labels: [for (final tab in tabs) tab.label],
+                  alignment: Alignment.center,
+                  selectedIndex: tabIndex,
+                  onChanged: (index) => setState(() {
+                    _tab = index;
+                    _selected.clear();
+                  }),
+                  focusNode: _tabsFocusNode,
+                  onVerticalNavigation: (isUp) {
+                    isUp ? _storageFocusNode.requestFocus() : _focusFirstRow();
+                    return true;
+                  },
                 ),
-                if (_selectMode && _selected.isNotEmpty) _selectionBar(l10n),
-              ],
-            ),
+              ),
+              Expanded(
+                child: current.isActiveDownloads
+                    ? ActiveDownloadsTab(
+                        firstItemFocusNode: PlatformDetection.isTV
+                            ? _initialFocusNode
+                            : null,
+                      )
+                    : _list(l10n, groups, catalog.containerArtwork),
+              ),
+              if (_selectMode && _selected.isNotEmpty) _selectionBar(l10n),
+            ],
           ),
         ),
       ),
