@@ -63,4 +63,14 @@ void main() {
 
     expect(sourceArguments()['declaredDurationMs'], isNull);
   });
+
+  test('a stream that reopens on connection loss says so', () async {
+    await backend.play(<String, dynamic>{
+      'url': 'http://server/stream/session',
+      'mediaType': 'video',
+      'reopenOnConnectionLoss': true,
+    });
+
+    expect(sourceArguments()['reopenOnConnectionLoss'], isTrue);
+  });
 }
