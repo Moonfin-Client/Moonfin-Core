@@ -771,11 +771,25 @@ resolve_exact_lib() {
 
 ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin" 2>/dev/null || true)"
 
-# Use the system's libva when the loader finds it, since only that one matches
-# the system's VA drivers. The bundled copy just lets Moonfin start without it.
-if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found'; then
+# Use the system's libva when the loader finds it and it is 2.21 or newer.
+# The bundled FFmpeg calls vaMapBuffer2, which came with 2.21; with an older
+# libva (Ubuntu 24.04 has 2.20, Debian 12 2.17) Moonfin would quit the first
+# time it maps a video frame. Otherwise the bundled copy is used, and pointed at
+# the system's VA drivers, since it would look where EL9 keeps them. libva
+# still loads drivers built for older versions.
+system_libva="$(printf '%s\n' "$ldd_output" | awk '$1 == "libva.so.2" && $2 == "=>" && $3 ~ /^\// {print $3; exit}')"
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found' ||
+    ! grep -q vaMapBuffer2 "$system_libva" 2>/dev/null; then
   export LD_LIBRARY_PATH="$APPDIR/lib/libva:$LD_LIBRARY_PATH"
   check_lib_path="$APPDIR/lib/libva:$check_lib_path"
+  if [ -z "${LIBVA_DRIVERS_PATH:-}" ]; then
+    va_drivers=""
+    for dri_dir in /usr/lib/x86_64-linux-gnu/dri /usr/lib/aarch64-linux-gnu/dri \
+        /usr/lib64/dri /usr/lib/dri /run/opengl-driver/lib/dri; do
+      [ -d "$dri_dir" ] && va_drivers="${va_drivers:+$va_drivers:}$dri_dir"
+    done
+    [ -n "$va_drivers" ] && export LIBVA_DRIVERS_PATH="$va_drivers"
+  fi
   ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin" 2>/dev/null || true)"
 fi
 
@@ -885,7 +899,11 @@ write_tarball_readme() {
   if [ "$variant" = bundled ]; then
     local glibc
     glibc="$(required_glibc_version "$tar_dir")"
-    dependencies="  - glibc ${glibc:-2.34} or newer (RHEL/Rocky/Alma 9, Debian 12, Ubuntu 22.04 or newer)
+    # EL9 builds its x64 libraries for x86-64-v2.
+    local cpu=""
+    [ "$(get_deb_architecture)" = amd64 ] && cpu="
+  - A CPU with x86-64-v2 (most since about 2010)"
+    dependencies="  - glibc ${glibc:-2.34} or newer (RHEL/Rocky/Alma 9, Debian 12, Ubuntu 22.04 or newer)${cpu}
   - GTK 3, Mesa (or another OpenGL ES driver) and PulseAudio or ALSA
   - OpenSSL 3 is used from the system where it has one; a bundled copy otherwise
   - Everything else, including libmpv, FFmpeg and WebKitGTK, is bundled
@@ -924,6 +942,26 @@ build_tarball() {
   local system_tarball_name="${APP_NAME}_${PLATFORM_TAG}_v${version}_system-libs.tar.gz"
   local tar_dir="$TEMP_DIR/tarball/moonfin-${version}"
 
+  # Which of the two tarballs to build. The one with bundled libraries is
+  # built on the oldest system it supports, the system-libs one wherever the
+  # distro packages are, so a build job may want just one of them. A misspelt
+  # name fails here, rather than building nothing.
+  local variants="${MOONFIN_TARBALLS:-system bundled}"
+  local variant
+  for variant in $variants; do
+    case "$variant" in
+      system|bundled) ;;
+      *)
+        echo "MOONFIN_TARBALLS: unknown tarball '$variant' (use system, bundled or both)" >&2
+        return 1
+        ;;
+    esac
+  done
+  if [ -z "${variants//[[:space:]]/}" ]; then
+    echo "MOONFIN_TARBALLS selects no tarball (use system, bundled or both)" >&2
+    return 1
+  fi
+
   rm -rf "$TEMP_DIR/tarball"
   mkdir -p "$tar_dir"
   cp -r "$BUILD_DIR"/* "$tar_dir/"
@@ -957,11 +995,25 @@ resolve_exact_lib() {
 
 ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev/null || true)"
 
-# Use the system's libva when the loader finds it, since only that one matches
-# the system's VA drivers. The bundled copy just lets Moonfin start without it.
-if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found'; then
+# Use the system's libva when the loader finds it and it is 2.21 or newer.
+# The bundled FFmpeg calls vaMapBuffer2, which came with 2.21; with an older
+# libva (Ubuntu 24.04 has 2.20, Debian 12 2.17) Moonfin would quit the first
+# time it maps a video frame. Otherwise the bundled copy is used, and pointed at
+# the system's VA drivers, since it would look where EL9 keeps them. libva
+# still loads drivers built for older versions.
+system_libva="$(printf '%s\n' "$ldd_output" | awk '$1 == "libva.so.2" && $2 == "=>" && $3 ~ /^\// {print $3; exit}')"
+if printf '%s\n' "$ldd_output" | grep -Eq '^[[:space:]]*libva(-[a-z0-9]+)?[.]so[.]2 => not found' ||
+    ! grep -q vaMapBuffer2 "$system_libva" 2>/dev/null; then
   export LD_LIBRARY_PATH="$APPDIR/lib/libva:$LD_LIBRARY_PATH"
   check_lib_path="$APPDIR/lib/libva:$check_lib_path"
+  if [ -z "${LIBVA_DRIVERS_PATH:-}" ]; then
+    va_drivers=""
+    for dri_dir in /usr/lib/x86_64-linux-gnu/dri /usr/lib/aarch64-linux-gnu/dri \
+        /usr/lib64/dri /usr/lib/dri /run/opengl-driver/lib/dri; do
+      [ -d "$dri_dir" ] && va_drivers="${va_drivers:+$va_drivers:}$dri_dir"
+    done
+    [ -n "$va_drivers" ] && export LIBVA_DRIVERS_PATH="$va_drivers"
+  fi
   ldd_output="$(LD_LIBRARY_PATH="$check_lib_path" ldd "$APPDIR/moonfin-bin" 2>/dev/null || true)"
 fi
 
@@ -1030,10 +1082,6 @@ EOF
   install_icons "$tar_dir/share"
 
   cd "$TEMP_DIR/tarball"
-  # Which of the two tarballs to build. The one with bundled libraries is
-  # built on the oldest system it supports, the system-libs one wherever the
-  # distro packages are, so a build job may want just one of them.
-  local variants="${MOONFIN_TARBALLS:-system bundled}"
   # Without the bundled libraries, for distro packages like the AUR's that
   # take every library from the system.
   if [[ " $variants " == *" system "* ]]; then
@@ -1741,7 +1789,8 @@ EOF
 }
 
 main() {
-  local formats="${1:-all}"
+  # One argument per format, or several in one, as the usage shows.
+  local formats="${*:-all}"
   formats="$(printf '%s\n' "$formats" | tr '[:upper:]' '[:lower:]')"
   local version="$(get_app_version)"
 

@@ -62,7 +62,7 @@ If a Silo server has a newer API than your version of Moonfin, Moonfin won't con
 | **Apple TV (tvOS)** | 18.0 | Full support |
 | **macOS** | 15.0 (Sequoia) | Full support |
 | **Windows** | 10 (x64 and ARM64) | Full support |
-| **Linux** | AppImage: any distro with glibc 2.34, such as RHEL/Rocky/Alma 9, Debian 12, Ubuntu 22.04 or Raspberry Pi OS Bookworm. deb, rpm: Ubuntu 24.04, Debian 13, Fedora 39, or any distro with glibc 2.38 | Full support (Wayland and X11) |
+| **Linux** | AppImage: any distro with glibc 2.34, such as RHEL/Rocky/Alma 9, Debian 12, Ubuntu 22.04 or Raspberry Pi OS Bookworm; on x64, a CPU with x86-64-v2 (most since about 2010). deb, rpm: Ubuntu 24.04, Debian 13, Fedora 39, or any distro with glibc 2.38 | Full support (Wayland and X11) |
 | **Web** | Modern browsers (installable PWA) | Full support |
 
 > Android TV, Fire TV, and Apple TV ship from this same codebase with a TV-tuned interface and D-pad navigation. Fire TV runs the same native backend as Android TV. Web runs as an installable PWA through the Moonbase server plugin.
