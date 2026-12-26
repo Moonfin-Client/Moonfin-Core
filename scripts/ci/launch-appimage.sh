@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Launches the AppImage on the distro of the container it runs in and fails
 # unless the app is still running after 30 seconds. Only what a desktop would
-# provide is installed: X, the Mesa drivers, a session bus, the XDG user
+# provide is installed: X, the Mesa drivers, libva, a session bus, the XDG user
 # directories and the libraries the AppImage leaves to the system (see
 # runtime_skip_pattern in build-linux.sh). Anything else it needs, it has to
 # bring along, so a library missing from the bundle fails here.
@@ -22,7 +22,7 @@ if command -v dnf >/dev/null; then
     mesa-dri-drivers mesa-libEGL mesa-libGL libglvnd-gles mesa-libgbm libdrm \
     gtk3 libXScrnSaver libXv pulseaudio-libs alsa-lib \
     libwayland-client libwayland-cursor libwayland-egl libwayland-server \
-    openssl-libs systemd-libs > /dev/null
+    openssl-libs systemd-libs libva > /dev/null
 elif command -v apt-get >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -q > /dev/null
@@ -33,12 +33,12 @@ elif command -v apt-get >/dev/null; then
     libgl1-mesa-dri libegl1 libgl1 libgles2 libgbm1 libdrm2 \
     "$(pkg libgtk-3-0)" libxss1 libxv1 libpulse0 "$(pkg libasound2)" \
     libwayland-client0 libwayland-cursor0 libwayland-egl1 libwayland-server0 \
-    "$(pkg libssl3)" libsystemd0 > /dev/null
+    "$(pkg libssl3)" libsystemd0 libva2 libva-drm2 libva-x11-2 > /dev/null
 elif command -v pacman >/dev/null; then
   pacman -Syu --noconfirm --needed -q \
     xorg-server-xvfb dbus xdg-user-dirs \
     mesa libglvnd libdrm gtk3 libxss libxv libpulse alsa-lib wayland \
-    openssl systemd-libs > /dev/null
+    openssl systemd-libs libva > /dev/null
 else
   echo "No supported package manager in this container." >&2
   exit 1

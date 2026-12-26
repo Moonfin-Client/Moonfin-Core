@@ -1183,14 +1183,21 @@ jobs:
   # to the newest, each with only what a desktop provides installed, so a
   # library the bundle should carry, or one too old to sit next to a newer
   # system, shows up here rather than on a user's machine. Arch Linux has no
-  # arm64 image.
+  # arm64 image. On a release only EL9, the oldest system, has to pass. Fedora
+  # and Arch change from day to day, and one broken image or mirror shouldn't
+  # hold back every platform.
   linux-appimage-launch:
     needs: linux-appimage
+    continue-on-error: ${{ startsWith(github.ref, 'refs/tags/') && matrix.distro != 'el9' }}
+    # It runs the AppImage in other projects' images, so it gets no token that
+    # can write.
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         arch: [x64, arm64]
-        distro: [el9, ubuntu-22.04, debian-12, fedora, arch]
+        distro: [el9, ubuntu-22.04, ubuntu-24.04, debian-12, fedora, arch]
         exclude:
           - arch: arm64
             distro: arch
@@ -1203,6 +1210,8 @@ jobs:
             image: rockylinux/rockylinux:9
           - distro: ubuntu-22.04
             image: ubuntu:22.04
+          - distro: ubuntu-24.04
+            image: ubuntu:24.04
           - distro: debian-12
             image: debian:12
           - distro: fedora
@@ -1215,12 +1224,16 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: scripts/ci
+          persist-credentials: false
 
       - uses: actions/download-artifact@v7
         with:
           name: linux-appimage-${{ matrix.arch }}
 
       - name: Launch the AppImage on ${{ matrix.distro }}
+        # It takes a minute or two, but a stalled mirror could run for hours. On the
+        # job, a timeout would count as cancelled, not as a failure.
+        timeout-minutes: 15
         env:
           IMAGE: ${{ matrix.image }}
         run: |
