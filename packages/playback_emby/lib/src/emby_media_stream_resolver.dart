@@ -94,7 +94,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     }
     var playbackInfo = info ?? await fetchPlaybackInfo(null);
 
-    var source = _selectBestSource(playbackInfo.mediaSources, preferredId: resolvedMediaSourceId);
+    var source = PlaybackMediaSource.selectBest(playbackInfo.mediaSources, preferredId: resolvedMediaSourceId);
 
     // The same placeholder reached through an item that came without its
     // sources: the server hands back a source with no streams that it can only
@@ -112,7 +112,7 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
             .toList();
         if (probed.isNotEmpty) {
           playbackInfo = retry;
-          source = _selectBestSource(probed);
+          source = PlaybackMediaSource.selectBest(probed);
         }
       } catch (_) {}
     }
@@ -240,24 +240,6 @@ class EmbyMediaStreamResolver implements MediaStreamResolver {
     }
     final separator = url.contains('?') ? '&' : '?';
     return '$url${separator}api_key=${Uri.encodeComponent(token)}';
-  }
-
-  PlaybackMediaSource _selectBestSource(
-    List<PlaybackMediaSource> sources, {
-    String? preferredId,
-  }) {
-    if (preferredId != null) {
-      final preferred = sources.where((s) => s.id == preferredId).firstOrNull;
-      if (preferred != null) return preferred;
-    }
-    PlaybackMediaSource? directStream;
-    PlaybackMediaSource? transcode;
-    for (final s in sources) {
-      if (s.supportsDirectPlay) return s;
-      directStream ??= s.supportsDirectStream ? s : null;
-      transcode ??= s.supportsTranscoding ? s : null;
-    }
-    return directStream ?? transcode ?? sources.first;
   }
 
   (String, StreamPlayMethod) _resolveStreamUrl(

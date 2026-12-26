@@ -578,7 +578,7 @@ final class MacPlayerModel {
         case .queue: return meta.canBrowseQueue
         case .subtitles:
             return !meta.subtitleTracks.isEmpty || (!meta.isLive && meta.canDownloadSubtitles)
-        case .audio: return meta.audioTracks.count > 1
+        case .audio: return !meta.isLive || meta.audioTracks.count > 1
         case .cast: return meta.hasCast
         case .castDevices: return meta.canCast
         case .syncplay: return meta.syncPlay != nil || party != nil

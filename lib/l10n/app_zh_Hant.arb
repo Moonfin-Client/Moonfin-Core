@@ -17,7 +17,7 @@
             }
         }
     },
-    "quickConnect": "快速連線",
+    "quickConnect": "快速連接",
     "@quickConnect": {
         "description": "Quick Connect toggle button label"
     },
@@ -49,7 +49,7 @@
     "@loginFailed": {
         "description": "Generic login failure message"
     },
-    "quickConnectUnavailable": "QuickConnect 無法使用：{detail}",
+    "quickConnectUnavailable": "快速連接無法使用：{detail}",
     "@quickConnectUnavailable": {
         "description": "Quick Connect generic error message",
         "placeholders": {
@@ -58,7 +58,7 @@
             }
         }
     },
-    "quickConnectUnavailableWithStatus": "QuickConnect 無法使用（{status}）：{detail}",
+    "quickConnectUnavailableWithStatus": "快速連接無法使用（{status}）：{detail}",
     "@quickConnectUnavailableWithStatus": {
         "description": "Quick Connect error message with HTTP status info",
         "placeholders": {
@@ -7308,7 +7308,7 @@
     "@expandedTabsSubtitle": {
         "description": "Explanation under the expanded tabs setting"
     },
-    "showTechnicalDetails": "顯示技術詳細資料？",
+    "showTechnicalDetails": "顯示技術詳細資訊",
     "@showTechnicalDetails": {
         "description": "Label for the detail screen setting to show stream/codec technical details"
     },
@@ -9338,7 +9338,7 @@
     "@siloApproveSignInApprove": {
         "description": "Button in the Silo approve-a-sign-in dialog that approves the typed code"
     },
-    "accountActive": "積極的",
+    "accountActive": "使用中",
     "@accountActive": {
         "description": "Marks the account that is signed in now in the Switch User screen"
     },
@@ -9582,5 +9582,589 @@
     "avatarPickerNow": "現在",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "animeMarkerAnimeCanon": "動畫主線",
+    "@animeMarkerAnimeCanon": {
+        "description": "Badge on an anime episode that is not in the source manga but is part of the anime's own continuity"
+    },
+    "animeMarkerMangaCanon": "原作主線",
+    "@animeMarkerMangaCanon": {
+        "description": "Badge on an anime episode adapted from the source manga"
+    },
+    "animeMarkerMixed": "混合",
+    "@animeMarkerMixed": {
+        "description": "Badge on an anime episode that mixes source material with filler, so it still contains story"
+    },
+    "animeMarkerFiller": "填充",
+    "@animeMarkerFiller": {
+        "description": "Badge on an anime episode that is filler, meaning it is not adapted from the source manga"
+    },
+    "animeMarkerSubbed": "原聲版",
+    "@animeMarkerSubbed": {
+        "description": "Badge on an anime episode or season whose only audio is Japanese, so it is watched with subtitles"
+    },
+    "animeMarkerDubbed": "配音版",
+    "@animeMarkerDubbed": {
+        "description": "Badge on an anime episode or season that has an audio track in a language other than Japanese"
+    },
+    "animeMarkerSubbedAndDubbed": "原聲版／配音版",
+    "@animeMarkerSubbedAndDubbed": {
+        "description": "Badge on anime that carries both the original Japanese audio and a dub, so it can be watched either way"
+    },
+    "animeMarkerSubbedAndDubbedShort": "原聲／配音",
+    "@animeMarkerSubbedAndDubbedShort": {
+        "description": "Short form of the Subbed/Dubbed badge"
+    },
+    "animeMarkerSubbedShort": "原聲",
+    "@animeMarkerSubbedShort": {
+        "description": "Short form of the Subbed badge"
+    },
+    "animeMarkerDubbedShort": "配音",
+    "@animeMarkerDubbedShort": {
+        "description": "Short form of the Dubbed badge"
+    },
+    "animeMarkerRecap": "總集篇",
+    "@animeMarkerRecap": {
+        "description": "Badge on an anime episode that recaps earlier episodes"
+    },
+    "signingIn": "登入中",
+    "@signingIn": {
+        "description": "Shown under the user list while a tapped user is being signed in"
+    },
+    "quickConnectScanHint": "或使用已登入伺服器的手機掃描",
+    "@quickConnectScanHint": {
+        "description": "Caption under the Quick Connect QR code that opens the server's web page with the code filled in"
+    },
+    "quickConnectTapOrScanHint": "點按並於瀏覽器中核准，或使用其他裝置掃描",
+    "@quickConnectTapOrScanHint": {
+        "description": "Caption under the Quick Connect QR code on a phone or tablet, where tapping the code opens the server's web page with the code filled in"
+    },
+    "timesUpTitle": "時間到了",
+    "@timesUpTitle": {
+        "description": "Title of the screen that covers the app when the user's access schedule doesn't allow the current time"
+    },
+    "timesUpMessage": "此帳戶目前無法使用",
+    "@timesUpMessage": {
+        "description": "Explanation on the Time's up screen"
+    },
+    "timesUpMessageNamed": "{name}的帳戶目前無法使用",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpBackIn": "{minutes, plural, =1{一分鐘後恢復} other{Back in {minutes} 分鐘後恢復}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "timesUpResumesToday": "今天 {time} 起即可再次使用",
+    "@timesUpResumesToday": {
+        "description": "When access returns, on the Time's up screen, for a time later today",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesTomorrow": "明天{time}起即可再次使用",
+    "@timesUpResumesTomorrow": {
+        "description": "When access returns, on the Time's up screen, for a time tomorrow",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesOn": "{day}{time}起即可再次使用",
+    "@timesUpResumesOn": {
+        "description": "When access returns, on the Time's up screen, for a time on a later day",
+        "placeholders": {
+            "day": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "loginForbidden": "此帳戶目前無法登入，可能超出允許時段、已鎖定或停用，請稍後再試或聯絡管理員",
+    "@loginForbidden": {
+        "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
+    },
+    "signedInOnThisDevice": "已在此裝置登入",
+    "@signedInOnThisDevice": {
+        "description": "Status under a user on the Who's watching screen when this device already has their session"
+    },
+    "pinRequired": "需要 PIN 碼",
+    "@pinRequired": {
+        "description": "Status under a user or account that asks for a PIN before signing in"
+    },
+    "passwordRequired": "需要密碼",
+    "@passwordRequired": {
+        "description": "Status under a user on the Who's watching screen who needs a password to sign in"
+    },
+    "continueAsUser": "以{name}繼續",
+    "@continueAsUser": {
+        "description": "Phone button that signs in as the selected user on the Who's watching screen",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "switchToUser": "切換至{name}",
+    "@switchToUser": {
+        "description": "Phone button in the Switch User sheet that switches to the selected account",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "signedInAsOnServer": "目前以{user}登入{server}",
+    "@signedInAsOnServer": {
+        "description": "Line at the top of the Switch User screen naming the current account and its server",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            },
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "profilePictureChange": "更換圖片",
+    "@profilePictureChange": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+    },
+    "profilePictureRemove": "刪除圖片",
+    "@profilePictureRemove": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+    },
+    "profilePictureEditHint": "更換個人頭像",
+    "@profilePictureEditHint": {
+        "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+    },
+    "profilePictureUnsupported": "無法將此圖片設為{server}的頭像",
+    "@profilePictureUnsupported": {
+        "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "Jellyfin"
+            }
+        }
+    },
+    "profilePictureFailed": "個人頭像更新失敗",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "avatarPickerTitle": "選擇頭像",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerSubtitle": "這將成為你在此伺服器上的個人頭像",
+    "@avatarPickerSubtitle": {
+        "description": "Line under the title of the avatar picker"
+    },
+    "avatarPickerAnimals": "動物",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "使用此頭像",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "已更新個人頭像",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerUploadPhoto": "上傳相片",
+    "@avatarPickerUploadPhoto": {
+        "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+    },
+    "avatarPickerNew": "新",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "avatarPickerYourPicture": "你目前的圖片",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "保留目前的圖片",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "detailScreenStyleTreeDescription": "當開啟{themeName}的介面時，用於音樂、書籍和播放清單",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "detailScreenStyleSpotlight": "焦點",
+    "@detailScreenStyleSpotlight": {
+        "description": "Detail screen style option: the hero-first layout with summary cards that open grid modals"
+    },
+    "spotlightMoreActions": "更多動作",
+    "@spotlightMoreActions": {
+        "description": "Tooltip/semantics of the spotlight ellipsis button and the title of the overflow actions menu it opens"
+    },
+    "spotlightCastCrewStudios": "演員、製作團隊與工作室",
+    "@spotlightCastCrewStudios": {
+        "description": "Title of the spotlight summary card that opens the people and studios modal"
+    },
+    "spotlightChaptersExtras": "章節與花絮",
+    "@spotlightChaptersExtras": {
+        "description": "Title of the spotlight summary card that opens the chapters and special features modal"
+    },
+    "spotlightFileDetails": "檔案資訊",
+    "@spotlightFileDetails": {
+        "description": "Title of the spotlight summary card that opens the file details modal"
+    },
+    "spotlightSimilarRecommendations": "類似內容與推薦",
+    "@spotlightSimilarRecommendations": {
+        "description": "Title of the spotlight summary card that opens the similar titles and recommendations modal"
+    },
+    "spotlightSeasonsEpisodes": "季數與集數",
+    "@spotlightSeasonsEpisodes": {
+        "description": "Title of the spotlight summary card that opens the seasons grid modal for a series"
+    },
+    "spotlightMoreEpisodes": "更多集數",
+    "@spotlightMoreEpisodes": {
+        "description": "Title of the spotlight summary card listing the other episodes of the season"
+    },
+    "spotlightFilmography": "影視作品",
+    "@spotlightFilmography": {
+        "description": "Title of the spotlight summary card that opens a person's filmography modal"
+    },
+    "spotlightPlaylistOrder": "播放清單順序",
+    "@spotlightPlaylistOrder": {
+        "description": "Title of the spotlight summary card that opens the ordered box set playlist modal"
+    },
+    "spotlightMoviesAndShows": "電影與影集",
+    "@spotlightMoviesAndShows": {
+        "description": "Subtitle of the spotlight similar and recommendations card"
+    },
+    "spotlightSimilarSeerr": "類似項目",
+    "@spotlightSimilarSeerr": {
+        "description": "Header of the Seerr similar-titles section when it appears beside the library's own similar section"
+    },
+    "spotlightRecommendationsSeerr": "推薦 (Seerr)",
+    "@spotlightRecommendationsSeerr": {
+        "description": "Header of the Seerr recommendations section when it appears in the Spotlight recommendations modal"
+    },
+    "spotlightPeopleCount": "{count, plural, =1{一人} other{{count} 人}}",
+    "@spotlightPeopleCount": {
+        "description": "Count fragment on spotlight summary cards: people",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightFactsCount": "{count, plural, =1{一項資訊} other{{count} 項資訊}}",
+    "@spotlightFactsCount": {
+        "description": "Count fragment on spotlight summary cards: Seerr facts",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightTagsCount": "{count, plural, =1{一個標籤} other{{count} 個標籤}}",
+    "@spotlightTagsCount": {
+        "description": "Count fragment on spotlight summary cards: genres, networks and keywords",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightStudiosCount": "{count, plural, =1{一間工作室} other{{count} 間工作室}}",
+    "@spotlightStudiosCount": {
+        "description": "Count fragment on spotlight summary cards: studios",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightChaptersCount": "{count, plural, =1{一個章節} other{{count} 個章節}}",
+    "@spotlightChaptersCount": {
+        "description": "Count fragment on spotlight summary cards: chapters",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightExtrasCount": "{count, plural, =1{一項花絮} other{{count} 項花絮}}",
+    "@spotlightExtrasCount": {
+        "description": "Count fragment on spotlight summary cards: extras/special features",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightSeasonsCount": "{count, plural, =1{一季} other{{count} 季}}",
+    "@spotlightSeasonsCount": {
+        "description": "Count fragment on spotlight summary cards: seasons",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightEpisodesCount": "{count, plural, =1{一集} other{{count} 集}}",
+    "@spotlightEpisodesCount": {
+        "description": "Count fragment on spotlight summary cards: episodes",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightMoviesCount": "{count, plural, =1{一部電影} other{{count} 部電影}}",
+    "@spotlightMoviesCount": {
+        "description": "Count fragment on spotlight summary cards: movies",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightShowsCount": "{count, plural, =1{一部劇集} other{{count} 部劇集}}",
+    "@spotlightShowsCount": {
+        "description": "Count fragment on spotlight summary cards: series/shows",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightTracksCount": "{count, plural, =1{一首曲目} other{{count} 首曲目}}",
+    "@spotlightTracksCount": {
+        "description": "Count fragment on spotlight summary cards: audio tracks",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightItemsCount": "{count, plural, =1{一個項目} other{{count} 個項目}}",
+    "@spotlightItemsCount": {
+        "description": "Count fragment on spotlight summary cards: generic items",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightAlbumsCount": "{count, plural, =1{一張專輯} other{{count} 張專輯}}",
+    "@spotlightAlbumsCount": {
+        "description": "Count fragment on spotlight summary cards: albums",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightCollectionsCount": "{count, plural, =1{一個合輯} other{{count} 個合輯}}",
+    "@spotlightCollectionsCount": {
+        "description": "Count fragment on spotlight summary cards: collections",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "spotlightTitlesCount": "{count, plural, =1{一部作品} other{{count} 部作品}}",
+    "@spotlightTitlesCount": {
+        "description": "Count fragment on the spotlight similar card: titles across the library and Seerr sections",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "detailScreenStyleNouveau": "新藝風",
+    "@detailScreenStyleNouveau": {
+        "description": "Detail screen style option: nouveau full-screen layout with integrated sections"
+    },
+    "detailScreenStyleMinimalist": "極簡",
+    "@detailScreenStyleMinimalist": {
+        "description": "Detail screen style option: artwork, one play button and the episodes, and the style Kids Mode always shows"
+    },
+    "detailScreenStyleStage": "舞台",
+    "@detailScreenStyleStage": {
+        "description": "Detail screen style option: the poster leads, with play under it and the details beside it"
+    },
+    "detailScreenStyleQuickLook": "快速預覽",
+    "@detailScreenStyleQuickLook": {
+        "description": "Detail screen style option: a drawer over the screen the title was picked on, instead of a full page"
+    },
+    "detailScreenStyleFrost": "霧面",
+    "@detailScreenStyleFrost": {
+        "description": "Detail screen style option: the title in a glass window over a blurred copy of its art, with tabs under the buttons"
+    },
+    "detailScreenStyleMarquee": "跑馬燈",
+    "@detailScreenStyleMarquee": {
+        "description": "Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab"
+    },
+    "quickLookOpenFullPage": "開啟完整頁面",
+    "@quickLookOpenFullPage": {
+        "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
+    },
+    "quickLookBackToClose": "返回以關閉",
+    "@quickLookBackToClose": {
+        "description": "Hint on the Quick Look drawer telling a TV viewer that the Back button closes it"
+    },
+    "quickLookSeasonPlayed": "已播放{played} 共 {total}",
+    "@quickLookSeasonPlayed": {
+        "description": "How many of a season's episodes have been watched, on a season card in the Quick Look drawer",
+        "placeholders": {
+            "played": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "detailShowFullDate": "顯示完整日期",
+    "@detailShowFullDate": {
+        "description": "Label for the detail screen setting to show full release or air dates instead of only the year"
+    },
+    "detailShowFullDateSubtitle": "在詳情頁顯示完整發行或首播日期，而非僅顯示年份",
+    "@detailShowFullDateSubtitle": {
+        "description": "Explanation under the show full date setting"
+    },
+    "recommendationSystemJellyfin": "伺服器推薦",
+    "@recommendationSystemJellyfin": {
+        "description": "Recommendation system option: Server Recommends"
+    },
+    "recommendationSystemHybrid": "混合式",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "appIcon": "應用程式圖示",
+    "@appIcon": {
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+    },
+    "appIconDeepSea": "深海",
+    "@appIconDeepSea": {
+        "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+    },
+    "appIconPearl": "珍珠",
+    "@appIconPearl": {
+        "description": "Name of an app icon with the logo on white, named after the gem"
+    },
+    "appIconAurora": "極光",
+    "@appIconAurora": {
+        "description": "Name of an app icon with a white logo on a purple to blue gradient, named after the northern lights"
+    },
+    "appIconDusk": "暮色",
+    "@appIconDusk": {
+        "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+    },
+    "appIconEmber": "餘燼",
+    "@appIconEmber": {
+        "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+    },
+    "appIconLagoon": "潟湖",
+    "@appIconLagoon": {
+        "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+    },
+    "appIconGilded": "鎏金",
+    "@appIconGilded": {
+        "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+    },
+    "appIconNeon": "霓虹",
+    "@appIconNeon": {
+        "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+    },
+    "appIconGraphite": "石墨",
+    "@appIconGraphite": {
+        "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+    },
+    "appIconBlossom": "綻櫻",
+    "@appIconBlossom": {
+        "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+    },
+    "appIconStarlight": "星光",
+    "@appIconStarlight": {
+        "description": "Name of an app icon with a white logo under a navy night sky with stars"
+    },
+    "appIconAndroidCloses": "Moonfin 將會關閉以更換圖示，完成後請點擊新圖示重新開啟",
+    "@appIconAndroidCloses": {
+        "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
+    },
+    "interfaceLayout": "介面配置",
+    "@interfaceLayout": {
+        "description": "Setting to override which UI layout the app uses"
+    },
+    "interfaceLayoutSubtitle": "當系統誤判此裝置時，手動覆寫偵測到的版面配置，重啟 Moonfin 後生效",
+    "@interfaceLayoutSubtitle": {
+        "description": "Subtitle for the interface layout setting"
+    },
+    "interfaceLayoutPhone": "手機",
+    "@interfaceLayoutPhone": {
+        "description": "Interface layout option: phone layout"
+    },
+    "oledMode": "OLED 模式",
+    "@oledMode": {
+        "description": "Label for the setting that deepens blacks and enriches artwork on OLED displays"
+    },
+    "oledModeSubtitle": "加深純黑並增強視覺層次，最適合 OLED 顯示器",
+    "@oledModeSubtitle": {
+        "description": "Explanation under the OLED Mode setting"
+    },
+    "oledModeSubtle": "細微",
+    "@oledModeSubtle": {
+        "description": "OLED Mode level that darkens surfaces gently and lightly enriches artwork"
+    },
+    "oledModeVivid": "鮮明",
+    "@oledModeVivid": {
+        "description": "OLED Mode level that uses pure black surfaces and the strongest artwork enrichment"
+    },
+    "performanceModeSubtitle": "「自動」會偵測此裝置，並在記憶體較少的裝置上採取保守策略，減少記憶體中保留的圖片，且將預告片維持為靜態圖片，將於下次啟動時完全生效",
+    "@performanceModeSubtitle": {
+        "description": "Explanation under the device performance setting"
+    },
+    "performanceModeStandard": "標準",
+    "@performanceModeStandard": {
+        "description": "Performance option: never hold back"
+    },
+    "performanceModeReduced": "精簡",
+    "@performanceModeReduced": {
+        "description": "Performance option: always hold back"
+    },
+    "rendererMode": "算繪引擎",
+    "@rendererMode": {
+        "description": "Label for the TV graphics renderer setting"
+    },
+    "rendererModeSubtitle": "「自動」會在繪圖效能足夠流暢的電視盒上使用 Impeller，其餘裝置則使用 Skia，若動畫或影片顯示異常，請改選 Skia，此設定將於下次啟動時生效",
+    "@rendererModeSubtitle": {
+        "description": "Explanation under the TV graphics renderer setting"
+    },
+    "keyboardStyle": "鍵盤樣式",
+    "@keyboardStyle": {
+        "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
+    },
+    "trailerPreviewHeldBack": "已停用，因為此裝置的效能模式設為「精簡」",
+    "@trailerPreviewHeldBack": {
+        "description": "Shown under the trailer preview switch when the device tier suppresses trailers"
     }
 }

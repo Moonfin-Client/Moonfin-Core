@@ -98,6 +98,18 @@ class VideoDecoderStartupFailureTest {
     }
 
     @Test
+    fun `an MPEG-4 Part 2 decoder can still fail after its first frame`() {
+        begin()
+        policy.onRenderedFirstFrame(token)
+        val code = PlaybackException.ERROR_CODE_DECODING_FAILED
+        assertEquals(
+            VideoDecoderStartupFailure.Action.REPORT_TERMINAL,
+            failure(code, mime = "video/mp4v-es"),
+        )
+        assertEquals(VideoDecoderStartupFailure.Action.IGNORE, failure(code))
+    }
+
+    @Test
     fun `new source starts classification and stale source errors are ignored`() {
         begin()
         assertEquals(VideoDecoderStartupFailure.Action.REPORT_TERMINAL, failure())

@@ -10,6 +10,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:path/path.dart' as p;
 
 import 'artwork_timing.dart';
+import 'server_url.dart';
 
 /// The artwork cache's index of what is on disk, kept in memory.
 ///
@@ -193,10 +194,13 @@ class ImageCacheIndex extends CacheInfoRepository {
             touched is! int) {
           continue;
         }
+        final key = entry[2] as String?;
+        // An index from before tokens were left out is read under the keys
+        // images have now, so its pictures aren't downloaded again.
         final object = CacheObject(
-          url,
+          withoutTokenParam(url),
           id: id,
-          key: entry[2] as String?,
+          key: key == null ? null : withoutTokenParam(key),
           relativePath: path,
           eTag: entry[4] as String?,
           validTill: DateTime.fromMillisecondsSinceEpoch(validTill),
@@ -492,11 +496,13 @@ class ImageCacheIndex extends CacheInfoRepository {
       'v': formatVersion,
       'next': nextId,
       'e': <List<Object?>>[
-        for (final o in objects)
+        for (final (o, url, key) in objects.map(
+          (o) => (o, withoutTokenParam(o.url), withoutTokenParam(o.key)),
+        ))
           <Object?>[
             o.id,
-            o.url,
-            o.key == o.url ? null : o.key,
+            url,
+            key == url ? null : key,
             o.relativePath,
             o.eTag,
             o.validTill.millisecondsSinceEpoch,

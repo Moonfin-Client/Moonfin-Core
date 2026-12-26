@@ -102,8 +102,6 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   Timer? _persistVolumeTimer;
   double _playerVolume = 100.0;
   double _volumeBeforeMute = 100.0;
-  bool _radioFetchInFlight = false;
-  String? _radioSeededItemId;
   bool _castOwnsTransport = false;
   bool _castDragStarted = false;
   double? _castDragPositionMs;
@@ -146,7 +144,6 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         _syncTvQueueFocusIndex();
         _rebuild();
         _loadLyricsIfNeeded();
-        unawaited(_maybeExtendWithRadio());
       }),
       _manager.endedByServerStream.listen((message) {
         if (mounted) showPlaybackEndedByServer(context, message);
@@ -594,52 +591,6 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       await _mutations.setFavorite(item.id, isFavorite: newVal);
     } catch (_) {
       if (mounted) setState(() => _localFavorite = current);
-    }
-  }
-
-  /// When the queue is nearing its end (and repeat is off, online), seeds an
-  /// Instant Mix "radio" off the current track and appends fresh tracks so the
-  /// queue never dead-ends. Guarded so each seed only extends the queue once.
-  Future<void> _maybeExtendWithRadio() async {
-    if (_radioFetchInFlight || _manager.isOfflinePlayback) return;
-    if (_queue.repeatMode != RepeatMode.none) return;
-    final items = _queue.items;
-    final idx = _queue.currentIndex;
-    if (idx < 0 || items.isEmpty) return;
-    if (items.length - 1 - idx > 2) return; // only near the end
-    final seed = _resolveCurrentItem();
-    if (seed == null || _radioSeededItemId == seed.id) return;
-
-    _radioFetchInFlight = true;
-    _radioSeededItemId = seed.id;
-    try {
-      final client = _clientForItem(seed);
-      final data = await client.instantMixApi.getInstantMix(seed.id, limit: 25);
-      final rawList = (data['Items'] as List?) ?? const [];
-      final existingIds =
-          items.whereType<AggregatedItem>().map((e) => e.id).toSet();
-      final additions = <AggregatedItem>[];
-      for (final raw in rawList) {
-        if (raw is! Map) continue;
-        final map = Map<String, dynamic>.from(raw);
-        final id = map['Id']?.toString();
-        if (id == null || existingIds.contains(id)) continue;
-        existingIds.add(id);
-        additions.add(
-          AggregatedItem(
-            id: id,
-            serverId: map['ServerId']?.toString() ?? seed.serverId,
-            rawData: map,
-          ),
-        );
-      }
-      if (additions.isNotEmpty && mounted) {
-        _queue.addItems(additions);
-      }
-    } catch (_) {
-      _radioSeededItemId = null; // allow a later retry
-    } finally {
-      _radioFetchInFlight = false;
     }
   }
 

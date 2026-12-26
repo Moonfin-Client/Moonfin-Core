@@ -162,12 +162,12 @@ class SiloUserLibraryApi implements UserLibraryApi, OfflineProgressSyncApi {
     _items.noteUserDataChanged(itemId);
   }
 
-  /// [itemId] as the path segment of a per-title action. Silo keeps
-  /// favorites (and played state and ratings) on catalog titles: films,
-  /// shows, seasons and episodes, whose Moonfin ids are Silo's content ids.
-  /// The ids Moonfin makes up for what isn't a title (a genre, a studio, a
-  /// collection, a library, a person) have nothing to act on, so they fail
-  /// here with a readable error rather than as a 404 from Silo.
+  /// [itemId] as the path segment of a per-title action. Silo keeps played
+  /// state on films, shows, seasons and episodes, favorites on films, shows
+  /// and episodes, and ratings on films and shows. The ids Moonfin makes up
+  /// for what isn't a title (a genre, a studio, a collection, a library, a
+  /// person) have nothing to act on, so they fail here with a readable error
+  /// rather than as a 404 from Silo.
   static String _titleId(String itemId, String action) {
     final id = itemId.trim();
     final notATitle =
@@ -178,8 +178,7 @@ class SiloUserLibraryApi implements UserLibraryApi, OfflineProgressSyncApi {
         int.tryParse(id) != null;
     if (notATitle) {
       throw UnsupportedError(
-        'Silo keeps a $action only on films, shows, seasons and episodes, '
-        'not on $itemId',
+        'Silo keeps no $action on $itemId',
       );
     }
     return Uri.encodeComponent(id);

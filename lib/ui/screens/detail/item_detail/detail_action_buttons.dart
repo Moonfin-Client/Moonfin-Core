@@ -1191,8 +1191,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  /// Whether a Series or Season row puts its everyday buttons inline and only
-  /// the management ones behind More. The Modern mobile layout, the
+  /// Whether a Series or Season row puts its everyday buttons inline and the
+  /// management ones behind More, along with any everyday ones the line has no
+  /// room for. The Modern mobile layout, the
   /// menu-overflow (Spotlight) mode, a button count the user picked and an
   /// order the user arranged all use the count split instead, the same as
   /// every other type. The management split ignores the order, so a button
@@ -2100,7 +2101,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           isActive: item.isPlayed,
           activeColor: AppColorScheme.accent,
         ),
-      if (shows(DetailButton.favorite))
+      if (shows(DetailButton.favorite) &&
+          itemServerSupports(
+            item.serverId,
+            (f) => f.supportsFavoriteFor(item.type),
+          ))
         DetailButton.favorite: _DetailActionButton(
           label: item.isFavorite ? l10n.favorited : l10n.favorite,
           icon: Icons.favorite,
@@ -2149,7 +2154,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             serverId: item.serverId,
           ),
         ),
-      if (canShowDownloadActions && shows(DetailButton.download))
+      if (canShowDownloadActions &&
+          itemIsOnActiveServer(item.serverId) &&
+          shows(DetailButton.download))
         DetailButton.download: _DownloadButton(
           // Led by the picked version so the size estimate and the download
           // follow it.
@@ -2654,8 +2661,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           prim.add(btn);
         }
       }
-      primaryButtons = prim;
-      extraButtons = ext;
+      // A row the host measured never wraps, so a button past what the line
+      // holds would squeeze Play.
+      primaryButtons = rowFit == null
+          ? prim
+          : prim.take(maxVisible - 1).toList();
+      extraButtons = [...prim.skip(primaryButtons.length), ...ext];
       needsOverflow = extraButtons.isNotEmpty;
     } else {
       // On mobile the full-width primary sits on its own row, so it doesn't
@@ -3929,6 +3940,18 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       GetIt.instance<MediaServerClientFactory>()
           .clientForServerOrActive(item.serverId);
 
+  /// An artist's songs, or an author's audiobooks.
+  Future<List<AggregatedItem>> _loadArtistTracks(AggregatedItem artist) async {
+    final data = await _clientForItem(artist).itemsApi.getItems(
+      artistIds: [artist.id],
+      includeItemTypes: const ['Audio', 'AudioBook'],
+      sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
+      recursive: true,
+      fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
+    );
+    return _mapRawItemsForServer(data['Items'], artist.serverId);
+  }
+
   Future<AggregatedItem> _ensureHydrated(AggregatedItem target) async {
     if (target.mediaSources.isNotEmpty) {
       return target;
@@ -4155,15 +4178,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         if (viewModel.tracks.isNotEmpty) {
           return viewModel.tracks;
         }
-        final client = _clientForItem(item);
-        final data = await client.itemsApi.getItems(
-          artistIds: [item.id],
-          includeItemTypes: const ['Audio'],
-          sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
-          recursive: true,
-          fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
-        );
-        return _mapRawItemsForServer(data['Items'], item.serverId);
+        return _loadArtistTracks(item);
       case 'MusicAlbum':
         if (viewModel.tracks.isNotEmpty) {
           return viewModel.tracks;
@@ -5161,15 +5176,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             break;
 
           case 'MusicArtist':
-            final client = _clientForItem(item);
-            final data = await client.itemsApi.getItems(
-              artistIds: [item.id],
-              includeItemTypes: const ['Audio'],
-              sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
-              recursive: true,
-              fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
-            );
-            final tracks = _mapRawItemsForServer(data['Items'], item.serverId);
+            final tracks = await _loadArtistTracks(item);
             if (tracks.isEmpty) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(

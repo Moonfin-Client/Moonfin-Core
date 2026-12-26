@@ -155,7 +155,10 @@ class _Screensaver extends Fake implements ScreensaverController {
   void setPlaybackActive(bool active) {}
 }
 
-class _Lifecycle extends Fake implements PlaybackLifecycleHandler {}
+class _Lifecycle extends Fake implements PlaybackLifecycleHandler {
+  @override
+  Stream<void> get staleReturnStream => const Stream.empty();
+}
 
 class _InParty extends SiloWatchPartyManager {
   _InParty(super.playbackManager);
@@ -303,11 +306,12 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> mountPlayer(WidgetTester tester) async {
+  Future<void> mountPlayer(WidgetTester tester, {Locale? locale}) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
+        supportedLocales: [const Locale('en'), ?locale],
         home: const VideoPlayerScreen(),
       ),
     );
@@ -770,14 +774,14 @@ void main() {
   });
 
   group('holding Left or Right on TV', () {
-    Future<void> playOnTv(WidgetTester tester) async {
+    Future<void> playOnTv(WidgetTester tester, {Locale? locale}) async {
       PlatformDetection.setTvMode(true);
       addTearDown(() => PlatformDetection.setTvMode(false));
       await GetIt.instance<UserPreferences>().set(
         UserPreferences.skipForwardLength,
         10000,
       );
-      await mountPlayer(tester);
+      await mountPlayer(tester, locale: locale);
       manager.state.setDuration(const Duration(hours: 10));
       manager.state.setPlaying(true);
       await tester.pump();
@@ -830,6 +834,38 @@ void main() {
         expect(focused(), isNot('video_player_tv_seekbar'));
         expect(manager.seeks, isEmpty, reason: 'Right moved along the buttons');
 
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('right to left, the seek bar and the buttons stay left to '
+          'right', (tester) async {
+        double focusedLeft() => FocusManager.instance.primaryFocus!.rect.left;
+        Future<void> press(LogicalKeyboardKey key, [int wait = 300]) async {
+          await tester.sendKeyEvent(key);
+          await advance(tester, wait);
+        }
+
+        await playOnTv(tester, locale: const Locale('he'));
+        manager.state.setPosition(const Duration(minutes: 10));
+        await press(LogicalKeyboardKey.arrowDown, 700);
+        expect(
+          Directionality.of(tester.element(find.byType(Slider))),
+          TextDirection.ltr,
+        );
+        await press(LogicalKeyboardKey.arrowDown);
+        final play = focusedLeft();
+        await press(LogicalKeyboardKey.arrowLeft);
+        expect(focusedLeft(), lessThan(play));
+        await press(LogicalKeyboardKey.arrowRight);
+        await press(LogicalKeyboardKey.arrowRight);
+        expect(focusedLeft(), greaterThan(play));
+        expect(manager.seeks, isEmpty);
+
+        await press(LogicalKeyboardKey.arrowUp);
+        await press(LogicalKeyboardKey.arrowLeft);
+        expect(manager.seeks.single, lessThan(const Duration(minutes: 10)));
+
+        await tester.pump(const Duration(seconds: 2));
         await tester.pumpWidget(const SizedBox());
       });
     });

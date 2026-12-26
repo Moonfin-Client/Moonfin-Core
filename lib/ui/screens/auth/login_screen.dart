@@ -471,14 +471,12 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() => _errorMessage = siloFailure.message(l10n));
         return;
       }
-      final isQcDisabled = status == 401 ||
-          detail.toLowerCase().contains('disabled') ||
-          detail.toLowerCase().contains('quickconnect is disabled') ||
-          detail.toLowerCase().contains('quick connect is disabled');
+      // A 401 can also come from a sign-in gate in front of the server.
+      final isQcDisabled = detail.toLowerCase().contains('disabled');
 
       setState(() {
         _errorMessage = isQcDisabled
-            ? 'QuickConnect is disabled'
+            ? l10n.quickConnectDisabled
             : (status == null
                 ? l10n.quickConnectUnavailableWithStatus(e.type.name, detail)
                 : l10n.quickConnectUnavailableWithStatus(
@@ -487,7 +485,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ));
       });
 
-      if (isQcDisabled && isInitial) {
+      if (isInitial && (isQcDisabled || status == 401)) {
         _selectPassword();
       }
     } catch (e) {

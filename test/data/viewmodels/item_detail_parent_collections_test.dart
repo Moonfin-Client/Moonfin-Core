@@ -21,14 +21,27 @@ class _PluginSyncService extends Mock implements PluginSyncService {}
 const _movie = {'Id': 'movie-1', 'Name': 'A movie', 'Type': 'Movie'};
 const _folderSet = {'Id': 'set-folder', 'Name': 'Folder set', 'Type': 'BoxSet'};
 const _linkedSet = {'Id': 'set-linked', 'Name': 'Linked set', 'Type': 'BoxSet'};
+const _regularSet = {
+  'Id': 'set-regular',
+  'Name': 'Regular set',
+  'Type': 'BoxSet',
+};
+const _smartSet = {
+  'Id': 'set-smart',
+  'Name': 'Smart set',
+  'Type': 'BoxSet',
+  'IsSmart': true,
+};
 
 /// A Jellyfin 12 server: the movie is linked into [_linkedSet] and sits in
 /// the [_folderSet] folder, which only its ancestors show.
 class _ItemsApi extends Fake implements ItemsApi, ItemCollectionsApi {
   List<Map<String, dynamic>>? linked = [_linkedSet];
+  List<Map<String, dynamic>> scannedBoxSets = const [];
   var collectionsFail = false;
   final collectionsAskedFor = <String>[];
   final boxSetScans = <String?>[];
+  final parentIdsRequested = <String>[];
 
   @override
   Future<Map<String, dynamic>> getItem(
@@ -103,9 +116,15 @@ class _ItemsApi extends Fake implements ItemsApi, ItemCollectionsApi {
   }) async {
     if (includeItemTypes?.contains('BoxSet') ?? false) {
       boxSetScans.add(parentId);
-      return {'Items': <Map<String, dynamic>>[]};
+      return {'Items': scannedBoxSets};
     }
-    if (parentId == 'set-folder' || parentId == 'set-linked') {
+    if (parentId != null) {
+      parentIdsRequested.add(parentId);
+    }
+    if (parentId == 'set-folder' ||
+        parentId == 'set-linked' ||
+        parentId == 'set-regular' ||
+        parentId == 'set-smart') {
       return {
         'Items': [_movie],
       };
@@ -190,5 +209,20 @@ void main() {
 
     expect(itemsApi.boxSetScans, isNotEmpty);
     expect(vm.parentCollections.map((c) => c.name), ['Folder set']);
+  });
+
+  test('smart collections are skipped before their items are requested',
+      () async {
+    itemsApi.linked = null;
+    itemsApi.scannedBoxSets = const [_regularSet, _smartSet];
+    final vm = await loaded();
+    await vm.loadParentCollections();
+
+    expect(vm.parentCollections.map((c) => c.name), [
+      'Folder set',
+      'Regular set',
+    ]);
+    expect(itemsApi.parentIdsRequested, contains('set-regular'));
+    expect(itemsApi.parentIdsRequested, isNot(contains('set-smart')));
   });
 }
