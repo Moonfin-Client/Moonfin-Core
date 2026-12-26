@@ -159,15 +159,14 @@ void main() {
         reportError?.call(details);
       };
       await tester.runAsync(_registerApp);
-      if (profile == 'mobile') {
-        // The default is worked out once, for whichever profile ran first.
-        await tester.runAsync(
-          () => GetIt.instance<UserPreferences>().set(
-            UserPreferences.navbarPosition,
-            NavbarPosition.bottom,
-          ),
-        );
-      }
+      Future<void> useNavbar(NavbarPosition position) => tester.runAsync(
+        () => GetIt.instance<UserPreferences>().set(
+          UserPreferences.navbarPosition,
+          position,
+        ),
+      );
+      // The default is worked out once, for whichever profile ran first.
+      if (profile == 'mobile') await useNavbar(NavbarPosition.bottom);
       final catalog = await tester.runAsync(
         () => loadSample('test/fixtures/preview/library.json'),
       );
@@ -219,14 +218,28 @@ void main() {
         if (scene == 'seerr' && profile == 'mobile') {
           // The buttons share the back button's line, with no room left over
           // for a navbar that sits along the bottom.
-          Finder icon(IconData data) => find.descendant(
-            of: find.byType(SeerrDiscoverScreen),
-            matching: find.byIcon(data),
+          Rect icon(IconData data) => tester.getRect(
+            find.descendant(
+              of: find.byType(SeerrDiscoverScreen),
+              matching: find.byIcon(data),
+            ),
           );
           expect(
-            tester.getCenter(icon(Icons.move_to_inbox_outlined)).dy,
-            closeTo(tester.getCenter(icon(Icons.arrow_back)).dy, 4),
+            icon(Icons.move_to_inbox_outlined).center.dy,
+            closeTo(icon(Icons.arrow_back).center.dy, 4),
           );
+          // The other navbars keep buttons of their own in that corner, so
+          // Discover's stay below them.
+          for (final position in [NavbarPosition.left, NavbarPosition.top]) {
+            await useNavbar(position);
+            await open(scene);
+            expect(
+              icon(Icons.move_to_inbox_outlined).top,
+              greaterThan(icon(Icons.arrow_back).bottom),
+              reason: '$position',
+            );
+          }
+          await useNavbar(NavbarPosition.bottom);
         }
       }
 

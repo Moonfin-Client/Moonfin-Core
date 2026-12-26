@@ -5228,11 +5228,9 @@ class HomeRowListState extends State<HomeRowList>
         widget.prefs.get(UserPreferences.fullScreenRows);
     final navbarIsTop =
         widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-    // A phone's navbar sits along the bottom, so a host's top bar only has to
-    // line up with the floating back button.
-    if (PlatformDetection.useMobileUi && !navbarIsTop && widget.topBar != null) {
-      return 10.0;
-    }
+    // Under a bottom navbar a host's top bar only has to line up with the
+    // floating back button.
+    if (widget.topBar != null && NavigationLayout.usesBottomNavbar) return 10.0;
     return PlatformDetection.isTV
         ? (fullScreenRows ? 95.0 : (navbarIsTop ? 45.0 : 15.0))
         : (navbarIsTop
