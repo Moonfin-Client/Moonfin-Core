@@ -355,7 +355,18 @@ class AggregatedItem {
   /// How many files a video is split across, like DVD1 and DVD2.
   int get partCount => _toInt(rawData['PartCount']) ?? 1;
 
-  List<Map<String, dynamic>> get chapters => _toListOfMaps(rawData['Chapters']);
+  List<Map<String, dynamic>> get chapters => chaptersFrom(rawData['Chapters']);
+
+  /// A raw `Chapters` list as maps of its own. Some files put their first
+  /// chapter before the start, and that one is moved to zero.
+  static List<Map<String, dynamic>> chaptersFrom(dynamic raw) {
+    final chapters = _toListOfMaps(raw);
+    for (final chapter in chapters) {
+      final ticks = chapter['StartPositionTicks'];
+      if (ticks is num && ticks < 0) chapter['StartPositionTicks'] = 0;
+    }
+    return chapters;
+  }
 
   static const _comicExtensions = {'cbz', 'cbr', 'cb7', 'cbt'};
 
