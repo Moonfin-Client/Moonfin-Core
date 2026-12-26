@@ -185,8 +185,6 @@ class VideoPlayerScreen extends StatefulWidget {
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     with WidgetsBindingObserver, WindowListener, ImmersiveSystemUi, HingeAware {
-  /// How long away counts as having moved on rather than stepped out.
-  static const _staleSuspendExit = PlaybackLifecycleHandler.staleAfter;
   static const _temporarySpeed = 2.0;
   static const _tvTemporarySpeedHoldDelay = Duration(milliseconds: 420);
   static const _heldSeekStartDelay = Duration(milliseconds: 350);
@@ -1010,14 +1008,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         );
       }
     });
-    _completedSub = _manager.sessionEndedStream.listen((_) {
+    void leavePlayer(void _) {
       if (!mounted || _isStopping) return;
       unawaited(_exitPlayback());
-    });
-    _staleReturnSub = _lifecycleHandler.staleReturnStream.listen((_) {
-      if (!mounted || _isStopping) return;
-      unawaited(_exitPlayback());
-    });
+    }
+
+    _completedSub = _manager.sessionEndedStream.listen(leavePlayer);
+    _staleReturnSub = _lifecycleHandler.staleReturnStream.listen(leavePlayer);
     _finishedItemStopSub = _manager.finishedItemStopStream.listen(
       _markCurrentItemPlayedForOutroSkip,
     );
@@ -1519,7 +1516,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final leftAt = _userLeftAppAt;
     _userLeftAppAt = null;
     if (leftAt == null || _isStopping) return false;
-    if (DateTime.now().difference(leftAt) < _staleSuspendExit) return false;
+    if (DateTime.now().difference(leftAt) <
+        PlaybackLifecycleHandler.staleAfter) {
+      return false;
+    }
     unawaited(_exitPlayback());
     return true;
   }

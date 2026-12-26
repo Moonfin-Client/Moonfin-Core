@@ -277,34 +277,20 @@ void main() {
     expect(manager.viewerPaused, isTrue);
   });
 
-  test('a background stop during a quality change is not undone by it', () async {
+  test('a background stop drops the stream changes made before it', () async {
     await startPlayback();
     final gate = backend.stopGate = Completer<void>();
-    final change = manager.changeBitrate(8);
+    final running = manager.changeAudioTrack(3);
+    final queued = manager.changeBitrate(8);
     await pumpEventQueue();
     final stopped = manager.stopForBackground(manager.queueService.currentItem);
     await pumpEventQueue();
     gate.complete();
-    await stopped;
-    await change;
+    await Future.wait([stopped, running, queued]);
     expect(resolver.calls, 1);
 
     await manager.startQueuedPlayback(freshResolution: true);
     expect(resolver.calls, 2);
-  });
-
-  test('a second quality change queued before a background stop is dropped too',
-      () async {
-    await startPlayback();
-    final gate = backend.stopGate = Completer<void>();
-    final first = manager.changeAudioTrack(3);
-    final second = manager.changeAudioTrack(2);
-    await pumpEventQueue();
-    final stopped = manager.stopForBackground(manager.queueService.currentItem);
-    await pumpEventQueue();
-    gate.complete();
-    await Future.wait([stopped, first, second]);
-    expect(resolver.calls, 1);
   });
 
   test('Next from a paused item counts as playing while it starts', () async {

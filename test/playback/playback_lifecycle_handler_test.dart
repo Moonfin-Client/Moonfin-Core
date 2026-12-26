@@ -386,7 +386,28 @@ void main() {
     });
   });
 
+  testWidgets('an item that started while away keeps its own position and '
+      'pause', (tester) async {
+    queue.setQueue(<dynamic>[item('Movie'), item('Episode')]);
+    playerState
+      ..setPlaying(true)
+      ..setPosition(const Duration(minutes: 45));
+    handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+    queue.next();
+    playerState
+      ..setPlaying(false)
+      ..setPosition(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 1));
+    handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 1));
+    verifyNever(() => manager.seekTo(any()));
+    verifyNever(() => manager.resume());
+  });
+
   group('Apple TV', () {
+    const resolving = PlaybackBringupState(
+      phase: PlaybackBringupPhase.resolving,
+    );
     late int staleReturns;
 
     setUp(() {
@@ -413,6 +434,12 @@ void main() {
       handler.didChangeAppLifecycleState(AppLifecycleState.inactive);
       handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await tester.pump();
+    }
+
+    Future<void> awayFor(WidgetTester tester, Duration time) async {
+      away();
+      await tester.pump(time);
+      await back(tester);
     }
 
     void verifyStarted(Duration position, {bool playing = true}) => verify(
@@ -450,38 +477,42 @@ void main() {
     });
 
     testWidgets('a paused video comes back paused', (tester) async {
-      playerState.setPlaying(false);
+      playerState
+        ..setPlaying(false)
+        ..setPosition(const Duration(seconds: 90));
       queue.setQueue(<dynamic>[item('Movie')]);
-      playerState.setPosition(const Duration(seconds: 90));
-      away();
-      await tester.pump(const Duration(seconds: 1));
-      await back(tester);
+      await awayFor(tester, const Duration(seconds: 1));
       verifyStarted(const Duration(seconds: 90), playing: false);
+    });
+
+    testWidgets('a paused video changing its stream comes back paused', (
+      tester,
+    ) async {
+      playerState.setPlaying(false);
+      when(() => manager.viewerPaused).thenReturn(true);
+      when(() => manager.bringupState).thenReturn(resolving);
+      queue.setQueue(<dynamic>[item('Movie')]);
+      await awayFor(tester, const Duration(seconds: 1));
+      verifyStarted(Duration.zero, playing: false);
     });
 
     testWidgets('a buffering video comes back playing', (tester) async {
       playerState
         ..setPlaying(false)
         ..setBuffering(true);
-      queue.setQueue(<dynamic>[item('TvChannel')]);
-      away();
-      await tester.pump(const Duration(seconds: 1));
-      await back(tester);
+      queue.setQueue(<dynamic>[item('Movie')]);
+      await awayFor(tester, const Duration(seconds: 1));
       verifyStarted(Duration.zero);
     });
 
     testWidgets('a video still starting comes back playing', (tester) async {
       playerState.setPlaying(false);
-      when(() => manager.bringupState).thenReturn(
-        const PlaybackBringupState(phase: PlaybackBringupPhase.resolving),
-      );
+      when(() => manager.bringupState).thenReturn(resolving);
       when(
         () => manager.lastStartPosition,
       ).thenReturn(const Duration(minutes: 25));
       queue.setQueue(<dynamic>[item('Movie')]);
-      away();
-      await tester.pump(const Duration(seconds: 1));
-      await back(tester);
+      await awayFor(tester, const Duration(seconds: 1));
       verifyStarted(const Duration(minutes: 25));
     });
 
@@ -553,89 +584,61 @@ void main() {
 
     testWidgets('closes the player after half an hour away', (tester) async {
       queue.setQueue(<dynamic>[item('Movie')]);
-      away();
-      await tester.pump(const Duration(minutes: 30));
-      await back(tester);
+      await awayFor(tester, const Duration(minutes: 30));
       verifyNotStarted();
       expect(staleReturns, 1);
     });
 
-    testWidgets('Live TV starts again however long it was', (tester) async {
-      final channel = item('TvChannel');
-      queue.setQueue(<dynamic>[channel]);
-      playerState.setPosition(const Duration(minutes: 12));
-      away();
-      await tester.pump(const Duration(hours: 2));
-      verify(() => manager.stopForBackground(channel)).called(1);
-      await back(tester);
-      verifyStarted(Duration.zero);
-      expect(staleReturns, 0);
-    });
+    for (final live in [
+      item('TvChannel'),
+      AggregatedItem(
+        id: 'program',
+        serverId: 'server',
+        rawData: const {'Type': 'Program', 'ChannelId': 'channel'},
+      ),
+    ]) {
+      testWidgets('a live ${live.type} starts again however long it was', (
+        tester,
+      ) async {
+        queue.setQueue(<dynamic>[live]);
+        playerState.setPosition(const Duration(minutes: 12));
+        await awayFor(tester, const Duration(hours: 2));
+        verify(() => manager.stopForBackground(live)).called(1);
+        verifyStarted(Duration.zero);
+        expect(staleReturns, 0);
+      });
+    }
 
     testWidgets('a SyncPlay group or Watch Party is left alone', (
       tester,
     ) async {
       when(() => manager.hasTransportInterceptor).thenReturn(true);
       queue.setQueue(<dynamic>[item('Movie')]);
-      away();
-      await tester.pump(const Duration(minutes: 31));
-      await back(tester);
+      await awayFor(tester, const Duration(minutes: 31));
       verifyNever(() => manager.stopForBackground(any()));
       expect(staleReturns, 0);
     });
 
-    testWidgets('Next then Home stops the next item and comes back to it', (
-      tester,
-    ) async {
-      final first = item('Episode');
-      final second = item('Episode');
-      // Next's own stop is still running, so this one does nothing.
+    testWidgets('an episode picked right before Home is the one stopped, and '
+        'keeps its resume point', (tester) async {
+      final first = item('Movie');
+      final picked = item('Episode');
+      // The pick's own stop is still running, so this one does nothing.
       when(
         () => manager.stopForBackground(first),
       ).thenAnswer((_) async => false);
-      queue.setQueue(<dynamic>[first, second]);
-      playerState.setPosition(const Duration(minutes: 20));
-
+      queue.setQueue(<dynamic>[first]);
+      playerState.setPosition(const Duration(minutes: 40));
       away();
       await tester.pump(const Duration(milliseconds: 1));
-      queue.next();
+      queue.setQueue(<dynamic>[picked]);
+      when(
+        () => manager.lastStartPosition,
+      ).thenReturn(const Duration(minutes: 25));
       await tester.pump(const Duration(milliseconds: 100));
-      verify(() => manager.stopForBackground(second)).called(1);
-
+      verify(() => manager.stopForBackground(picked)).called(1);
       await back(tester);
-      verifyStarted(Duration.zero);
-    });
-
-    testWidgets('a paused video changing its stream comes back paused', (
-      tester,
-    ) async {
-      playerState.setPlaying(false);
-      when(() => manager.viewerPaused).thenReturn(true);
-      when(() => manager.bringupState).thenReturn(
-        const PlaybackBringupState(phase: PlaybackBringupPhase.resolving),
-      );
-      queue.setQueue(<dynamic>[item('Movie')]);
-      away();
-      await tester.pump(const Duration(seconds: 1));
-      await back(tester);
-      verifyStarted(Duration.zero, playing: false);
-    });
-
-    testWidgets('a live program starts again however long it was', (
-      tester,
-    ) async {
-      queue.setQueue(<dynamic>[
-        AggregatedItem(
-          id: 'program',
-          serverId: 'server',
-          rawData: const {'Type': 'Program', 'ChannelId': 'channel'},
-        ),
-      ]);
-      away();
-      await tester.pump(const Duration(hours: 2));
-      await back(tester);
-      verifyStarted(Duration.zero);
-      expect(staleReturns, 0);
+      verifyStarted(const Duration(minutes: 25));
     });
 
     testWidgets('music that took over while stopping plays on', (tester) async {
@@ -645,21 +648,25 @@ void main() {
         () => manager.stopForBackground(movie),
       ).thenAnswer((_) async => false);
       queue.setQueue(<dynamic>[movie]);
+      playerState.setPosition(const Duration(minutes: 45));
       away();
       await tester.pump(const Duration(milliseconds: 1));
       queue.setQueue(<dynamic>[song]);
       await tester.pump(const Duration(seconds: 2));
       verifyNever(() => manager.stopForBackground(song));
 
-      // The movie's claim is gone, so it can't close a later one.
+      // The movie's claim is gone, so it can't close a later video or move
+      // it to where the movie was.
       await back(tester);
       queue.setQueue(<dynamic>[item('Episode')]);
+      playerState.setPosition(const Duration(seconds: 10));
       await tester.pump(const Duration(minutes: 31));
-      handler.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      // Control Center closing.
       handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await tester.pump();
       expect(staleReturns, 0);
       verifyNotStarted();
+      verifyNever(() => manager.seekTo(any()));
     });
 
     testWidgets('closes after half an hour when the stop moved on to the next '
@@ -681,24 +688,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       verifyNotStarted();
       expect(staleReturns, 1);
-    });
-
-    testWidgets('a picked episode keeps its resume point', (tester) async {
-      final first = item('Movie');
-      final picked = item('Episode');
-      when(
-        () => manager.stopForBackground(first),
-      ).thenAnswer((_) async => false);
-      queue.setQueue(<dynamic>[first]);
-      away();
-      await tester.pump(const Duration(milliseconds: 1));
-      queue.setQueue(<dynamic>[picked]);
-      when(
-        () => manager.lastStartPosition,
-      ).thenReturn(const Duration(minutes: 25));
-      await tester.pump(const Duration(milliseconds: 100));
-      await back(tester);
-      verifyStarted(const Duration(minutes: 25));
     });
   });
 }

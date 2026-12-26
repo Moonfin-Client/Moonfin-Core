@@ -698,7 +698,7 @@ class PlaybackManager implements AudioOwnable {
     _abandonLiveRecovery(reason);
     _videoDecoderRecoveryAttemptedQueueItem = null;
     _vetoedVideoCodecs.clear();
-    // The pause was the item before's.
+    // A pause belongs to the item it was made on.
     _viewerPaused = false;
   }
 
@@ -4730,6 +4730,10 @@ class PlaybackManager implements AudioOwnable {
     // in the background.
     _endReconnect();
     _backgroundStops++;
+    // A seek made after the return belongs to the new session, not to a run
+    // still winding down.
+    _seekReplanRunning = false;
+    _seekReplanTarget = null;
     return _stopAndReportCurrent(
       skipQueueChange: true,
       expectedItem: expectedItem,
@@ -4804,8 +4808,10 @@ class PlaybackManager implements AudioOwnable {
         served = target;
       }
     } finally {
-      _seekReplanRunning = false;
-      _seekReplanTarget = null;
+      if (backgroundStops == _backgroundStops) {
+        _seekReplanRunning = false;
+        _seekReplanTarget = null;
+      }
     }
   }
 

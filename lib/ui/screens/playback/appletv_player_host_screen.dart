@@ -2455,8 +2455,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) =>
-      _pausedBackgroundExit.onLifecycleChanged(state);
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Apple TV comes back to a paused player ([PlaybackLifecycleHandler]).
+    if (PlatformDetection.isAppleTV) return;
+    _pausedBackgroundExit.onLifecycleChanged(state);
+  }
 
   // The route can't finish leaving until the app is back, so the stop goes
   // out first while the app is still running.

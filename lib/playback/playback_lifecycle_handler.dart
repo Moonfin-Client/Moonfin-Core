@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../data/models/aggregated_item.dart';
+import '../ui/navigation/destinations.dart';
 import '../util/platform_detection.dart';
 import 'media3_player_backend.dart';
 
@@ -92,7 +93,10 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     }
     if (isAudio) {
       // Music took over from the video while away, so nothing reopens.
-      if (state == AppLifecycleState.resumed) _staleVideoClaim = null;
+      if (state == AppLifecycleState.resumed) {
+        _staleVideoClaim = null;
+        _clearSavedState();
+      }
       return;
     }
     switch (state) {
@@ -123,9 +127,9 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   }
 
   void _scheduleVideoStop(dynamic currentItem) {
+    final isAndroidTv = PlatformDetection.isAndroid && PlatformDetection.isTV;
     // An external player in front is what took Moonfin away, and stopping
     // here would close a live channel it is still playing.
-    final isAndroidTv = PlatformDetection.isAndroid && PlatformDetection.isTV;
     if (!(isAndroidTv || isAppleTv) ||
         currentItem is! AggregatedItem ||
         _manager.playbackDeferredToExternalPlayer) {
@@ -188,7 +192,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       // starts its item once that is over, so that item is the one to stop.
       for (var i = 0; i < _maxStopRetries; i++) {
         await Future<void>.delayed(_stopRetryDelay);
-        // Dropped for music that took over.
+        // Music took over, so this claim was dropped.
         if (!identical(_staleVideoClaim, claim) &&
             !identical(_staleRestoreClaim, claim)) {
           return false;
@@ -216,10 +220,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   }
 
   bool _isLiveTv(AggregatedItem item) =>
-      item.type == 'TvChannel' ||
-      item.type == 'LiveTvChannel' ||
-      ((item.type == 'Program' || item.type == 'LiveTvProgram') &&
-          item.channelId != null);
+      Destinations.isLiveTvChannelType(item.type) ||
+      (Destinations.isLiveTvProgramType(item.type) && item.channelId != null);
 
   void _cancelVideoStop() {
     _videoStopTimer?.cancel();
@@ -240,8 +242,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     final currentItem = _manager.queueService.currentItem;
     if (currentItem == null) return;
     if (!identical(_savedStateItem, currentItem)) {
-      _savedPosition = null;
-      _wasPlaying = null;
+      _clearSavedState();
       _savedStateItem = currentItem;
     }
 
@@ -271,6 +272,12 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     unawaited(_bgCorrect());
   }
 
+  void _clearSavedState() {
+    _savedPosition = null;
+    _wasPlaying = null;
+    _savedStateItem = null;
+  }
+
   void _stopBgCorrection() {
     _bgCorrectionTimer?.cancel();
     _bgCorrectionTimer = null;
@@ -279,7 +286,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   Future<void> _bgCorrect() async {
     final saved = _savedPosition;
     if (saved == null) return;
-    if (_manager.queueService.currentItem == null) {
+    if (!identical(_manager.queueService.currentItem, _savedStateItem)) {
       _stopBgCorrection();
       return;
     }
@@ -316,22 +323,14 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
     if (_staleRestoreClaim != null) return;
 
+    final savedPos = _savedPosition;
+    final wasPlaying = _wasPlaying;
+    final savedItem = _savedStateItem;
+    _clearSavedState();
+
     final staleClaim = _staleVideoClaim;
     if (staleClaim != null) {
       _staleVideoClaim = null;
-      _savedPosition = null;
-      _wasPlaying = null;
-      _savedStateItem = null;
-      final current = _manager.queueService.currentItem;
-      bool expired() =>
-          isAppleTv &&
-          !_isLiveTv(staleClaim.item) &&
-          clock.now().difference(staleClaim.stoppedAt) >= staleAfter;
-      if ((current == null || identical(current, staleClaim.item)) &&
-          expired()) {
-        _staleReturnController.add(null);
-        return;
-      }
       _staleRestoreClaim = staleClaim;
 
       try {
@@ -341,15 +340,16 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
           _staleVideoClaim ??= staleClaim;
           return;
         }
-        if (!cleanupSucceeded ||
-            !identical(_manager.queueService.currentItem, staleClaim.item)) {
-          return;
-        }
-        // The cleanup can have moved the claim on to the item after it.
-        if (expired()) {
+        final current = _manager.queueService.currentItem;
+        final sameItem = identical(current, staleClaim.item);
+        if (isAppleTv &&
+            (sameItem || current == null) &&
+            !_isLiveTv(staleClaim.item) &&
+            clock.now().difference(staleClaim.stoppedAt) >= staleAfter) {
           _staleReturnController.add(null);
           return;
         }
+        if (!cleanupSucceeded || !sameItem) return;
         await _manager.startQueuedPlayback(
           startPosition: staleClaim.position,
           freshResolution: true,
@@ -375,14 +375,9 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       return;
     }
 
-    final savedPos = _savedPosition;
-    final wasPlaying = _wasPlaying;
-    _savedPosition = null;
-    _wasPlaying = null;
-    _savedStateItem = null;
-
     if (savedPos == null || wasPlaying == null) return;
-    if (_manager.queueService.currentItem == null) return;
+    // Another item can have started while away.
+    if (!identical(_manager.queueService.currentItem, savedItem)) return;
     // The group may well have unpaused or seeked while we were hidden;
     // restoring what we saved would pause or seek every member back.
     if (_manager.hasTransportInterceptor) return;

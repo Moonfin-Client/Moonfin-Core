@@ -480,9 +480,7 @@ void main() {
     expect(find.byType(PlayerLoadingOverlay), findsNothing);
   });
 
-  testWidgets('closes a paused player left in the background on iOS', (
-    tester,
-  ) async {
+  Future<void> openPlayer(WidgetTester tester) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -514,6 +512,12 @@ void main() {
     router.push('/play');
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('closes a paused player left in the background on iOS', (
+    tester,
+  ) async {
+    await openPlayer(tester);
 
     for (final state in [
       AppLifecycleState.inactive,
@@ -540,33 +544,9 @@ void main() {
   testWidgets('closes when the viewer comes back after too long', (
     tester,
   ) async {
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (_) async => null,
-    );
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-    await registerPrefs();
-    when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
     final lifecycle = _Lifecycle();
     GetIt.instance.registerSingleton<PlaybackLifecycleHandler>(lifecycle);
-    final router = GoRouter(
-      initialLocation: '/home',
-      routes: [
-        GoRoute(path: '/home', builder: (_, _) => const SizedBox()),
-        GoRoute(
-          path: '/play',
-          builder: (_, _) => const AppleTvPlayerHostScreen(),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    router.push('/play');
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await openPlayer(tester);
     expect(find.byType(AppleTvPlayerHostScreen), findsOneWidget);
 
     lifecycle.staleReturns.add(null);
