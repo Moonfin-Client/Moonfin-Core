@@ -20,11 +20,12 @@ void main() {
       'stars': 'https://www.imdb.com/title/tt0073195/',
       'imdb': 'https://www.imdb.com/title/tt0073195/',
       'tmdb': 'https://www.themoviedb.org/movie/578',
-      'trakt': 'https://trakt.tv/search/imdb/tt0073195',
+      'tmdb_episode': 'https://www.themoviedb.org/movie/578',
+      'trakt': 'https://trakt.tv/movies/tt0073195',
     });
   });
 
-  test('MDBList gives the pages an id can not reach', () {
+  test('MDBList gives the pages of the other sites', () {
     // As it answers for Jaws, down to the number it has for IMDb.
     final links = ratingLinksFor(_title('Movie'), const {
       'imdb': '99',
@@ -47,13 +48,33 @@ void main() {
     expect(links['tomatoes_audience'], links['tomatoes']);
   });
 
+  test('either half of a shared page is enough', () {
+    final links = ratingLinksFor(_title('Movie'), const {
+      'tomatoes': '5000',
+      'tomatoes_audience': '/m/jaws',
+      'metacriticuser': '/jaws',
+    });
+
+    expect(links['tomatoes'], 'https://www.rottentomatoes.com/m/jaws');
+    expect(links['metacritic'], 'https://www.metacritic.com/movie/jaws');
+  });
+
   test('a show opens the show pages', () {
     final links = ratingLinksFor(
-      _title('Series', ids: {'Imdb': 'tt0903747', 'Tmdb': '1396'}),
+      _title(
+        'Series',
+        ids: {'Imdb': 'tt0903747', 'Tmdb': '1396'},
+        serverLinks: [
+          {'Name': 'IMDb', 'Url': 'https://www.imdb.com/title/tt0903747'},
+          {'Name': 'MyAnimeList', 'Url': 'https://myanimelist.net/anime/1'},
+        ],
+      ),
       const {'metacritic': '/breaking-bad', 'tomatoes': '/tv/breaking_bad'},
     );
 
     expect(links['tmdb'], 'https://www.themoviedb.org/tv/1396');
+    expect(links['trakt'], 'https://trakt.tv/shows/tt0903747');
+    expect(links['myanimelist'], 'https://myanimelist.net/anime/1');
     expect(links['metacritic'], 'https://www.metacritic.com/tv/breaking-bad');
     expect(links['tomatoes'], 'https://www.rottentomatoes.com/tv/breaking_bad');
   });
@@ -74,34 +95,40 @@ void main() {
   test('without an IMDb id the server rating opens TMDB', () {
     final links = ratingLinksFor(_title('Movie', ids: {'Tmdb': '578'}));
 
-    expect(links, {
-      'stars': 'https://www.themoviedb.org/movie/578',
-      'tmdb': 'https://www.themoviedb.org/movie/578',
-    });
+    expect(links['stars'], 'https://www.themoviedb.org/movie/578');
+    expect(links['imdb'], isNull);
+    expect(links['trakt'], isNull);
   });
 
-  test('an episode takes its TMDB page from the server', () {
+  test('an episode opens its own pages', () {
     // Its own TMDB id is an episode's, which TMDB has no address for.
-    final links = ratingLinksFor(
-      _title(
-        'Episode',
-        ids: {'Imdb': 'tt0959621', 'Tmdb': '62085'},
-        serverLinks: [
-          {'Name': 'IMDb', 'Url': 'https://www.imdb.com/title/tt0959621'},
-          {
-            'Name': 'TMDB',
-            'Url': 'https://www.themoviedb.org/tv/1396/season/1/episode/1',
-          },
-        ],
+    const ids = {'Tmdb': '62085'};
+    const tmdb = 'https://www.themoviedb.org/tv/1396/season/1/episode/1';
+    // Either from its rating or, with those off, from the server.
+    for (final links in [
+      ratingLinksFor(_title('Episode', ids: ids), const {
+        'tmdb_episode': '/tv/1396/season/1/episode/1',
+      }),
+      ratingLinksFor(
+        _title(
+          'Episode',
+          ids: ids,
+          serverLinks: [
+            {'Name': 'TMDB', 'Url': tmdb},
+          ],
+        ),
       ),
-    );
+    ]) {
+      expect(links['tmdb_episode'], tmdb);
+      expect(links['stars'], tmdb);
+    }
 
-    expect(links['stars'], 'https://www.imdb.com/title/tt0959621/');
-    expect(links['tmdb'], isNull);
-    expect(
-      links['tmdb_episode'],
-      'https://www.themoviedb.org/tv/1396/season/1/episode/1',
+    final links = ratingLinksFor(
+      _title('Episode', ids: {...ids, 'Imdb': 'tt0959621'}),
     );
+    expect(links['stars'], 'https://www.imdb.com/title/tt0959621/');
+    // Trakt goes by the show, and no source rates an episode there.
+    expect(links['trakt'], isNull);
   });
 
   test('a collection does not open the movie that shares its number', () {
@@ -117,6 +144,8 @@ void main() {
         serverLinks: [
           {'Url': 'http://www.themoviedb.org/tv/1'},
           {'Url': 'https://www.themoviedb.org.example.com/tv/1'},
+          {'Url': 'http://myanimelist.net/anime/1'},
+          {'Url': 'https://myanimelist.net.example.com/anime/1'},
         ],
       ),
       const {

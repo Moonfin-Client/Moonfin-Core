@@ -128,14 +128,29 @@ void main() {
     );
   }
 
-  testWidgets('keys go past the ratings, as each style lays them out', (
+  testWidgets('a keyboard opens a rating too, and shows where it is', (
     tester,
   ) async {
+    Finder framed() => find.byWidgetPredicate(
+      (widget) =>
+          widget is DecoratedBox &&
+          widget.position == DecorationPosition.foreground &&
+          (widget.decoration as BoxDecoration).border != null,
+    );
     await show(tester);
+    final before = tester.getRect(find.text('7.7'));
+    expect(framed(), findsNothing);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(
+      find.descendant(of: framed(), matching: find.text('7.7')),
+      findsOneWidget,
+    );
+    expect(tester.getRect(find.text('7.7')), before);
+
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    expect(opened, isEmpty);
+    expect(opened, ['https://www.imdb.com/title/tt0073195/']);
   });
 
   testWidgets('a TV has no browser, so nothing opens there', (tester) async {

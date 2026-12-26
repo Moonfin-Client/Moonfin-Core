@@ -3425,27 +3425,17 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (item.type == 'Episode') {
       if (!GetIt.instance<UserPreferences>().canFetchEpisodeRatings) return;
 
-      final seriesId = item.seriesId;
-      final season = item.parentIndexNumber;
-      final episode = item.indexNumber;
-
-      if (seriesId != null && season != null && episode != null) {
-        try {
-          final seriesData = await _client.itemsApi.getItem(seriesId);
-          final seriesTmdbId = (seriesData['ProviderIds'] as Map?)?['Tmdb']?.toString();
-          if (seriesTmdbId != null && seriesTmdbId.isNotEmpty) {
-            final rating = await _tmdbRepository.getEpisodeRating(
-              tmdbId: seriesTmdbId,
-              season: season,
-              episode: episode,
-            );
-            if (rating != null && rating > 0) {
-              _ratings = {'tmdb_episode': rating};
-              notifyListeners();
-            }
-          }
-        } catch (_) {}
-      }
+      try {
+        final result = await _mdbListRepository.getRatingsForItem(
+          item,
+          resolveClient: _client,
+          episodeRatingsEnabled: true,
+        );
+        if (result != null) {
+          _ratings = result;
+          notifyListeners();
+        }
+      } catch (_) {}
       return;
     }
 

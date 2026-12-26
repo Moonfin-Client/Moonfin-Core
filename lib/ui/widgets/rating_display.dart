@@ -12,6 +12,7 @@ import '../../util/personal_rating_intervals.dart';
 import '../../util/platform_detection.dart';
 import '../../util/rating_links.dart';
 import '../../util/tv_ui_scale.dart';
+import 'focus/focus_theme.dart';
 import 'settings/settings_preview_scope.dart';
 
 final _textShadows = [
@@ -356,16 +357,24 @@ Widget _ratingCell(bool share, String? url, Widget child) {
 }
 
 /// A rating that opens the page it comes from, or just [child] without one.
-class _RatingLink extends StatelessWidget {
+class _RatingLink extends StatefulWidget {
   final String? url;
   final Widget child;
 
   const _RatingLink({required this.url, required this.child});
 
   @override
+  State<_RatingLink> createState() => _RatingLinkState();
+}
+
+class _RatingLinkState extends State<_RatingLink> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    final url = this.url;
-    if (url == null) return child;
+    final url = widget.url;
+    if (url == null) return widget.child;
+    final radius = AppRadius.circular(4);
     return Tooltip(
       // The site rather than the source, since the server's own rating has
       // none of its own.
@@ -376,14 +385,27 @@ class _RatingLink extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            // Each style moves focus around its page by hand, and none of them
-            // stops at the ratings.
-            canRequestFocus: false,
-            borderRadius: AppRadius.circular(4),
+            borderRadius: radius,
             // InkWell keeps the arrow on desktop; a link shows the hand.
             mouseCursor: SystemMouseCursors.click,
             onTap: () => launchTrailerExternally(url),
-            child: child,
+            onFocusChange: (value) => setState(() => _focused = value),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              // Drawn around the rating, so nothing moves when focus lands.
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: _focused
+                    ? Border.fromBorderSide(
+                        ThemeRegistry.active.borders.focusBorder.copyWith(
+                          color: FocusTheme.resolveColor(context, null),
+                          strokeAlign: BorderSide.strokeAlignOutside,
+                        ),
+                      )
+                    : null,
+              ),
+              child: widget.child,
+            ),
           ),
         ),
       ),

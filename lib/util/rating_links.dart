@@ -6,44 +6,45 @@ final _digits = RegExp(r'^\d+$');
 /// The page behind each of [item]'s ratings, by source. A source without one
 /// to open is left out.
 ///
-/// IMDb, TMDB and Trakt open from the server's ids. The other sites can't be
-/// reached with an id, so they need [pages], the end of each address as
-/// MDBList sent it with the ratings.
+/// IMDb, TMDB and Trakt open from the server's ids. The others need [pages],
+/// the end of each address as it came with the ratings.
 Map<String, String> ratingLinksFor(
   AggregatedItem item, [
   Map<String, String> pages = const {},
 ]) {
   final isSeries = item.type == 'Series';
+  final isTitle = isSeries || item.type == 'Movie';
   final kind = isSeries ? 'tv' : 'movie';
 
   final imdbId = item.imdbId;
   final hasImdb = imdbId != null && _imdbTitle.hasMatch(imdbId);
   final imdb = hasImdb ? 'https://www.imdb.com/title/$imdbId/' : null;
 
-  // Collections, seasons and episodes carry TMDB ids of their own kind.
-  final tmdbId = isSeries || item.type == 'Movie' ? item.tmdbId : null;
+  // Collections, seasons and episodes carry TMDB ids of their own kind, so
+  // they open from the page their rating came from or the server's own link.
+  final tmdbId = isTitle ? item.tmdbId : null;
   final tmdb = tmdbId != null && _digits.hasMatch(tmdbId)
       ? 'https://www.themoviedb.org/$kind/$tmdbId'
-      : null;
+      : _page('www.themoviedb.org', pages['tmdb_episode']) ??
+            _serverLink(item, 'www.themoviedb.org');
 
   // Critics and users share a page, which MDBList may send for just one.
-  final tomatoes = _page(
-    'www.rottentomatoes.com',
-    pages['tomatoes'] ?? pages['tomatoes_audience'],
-  );
-  final metacritic = _page(
-    'www.metacritic.com',
-    pages['metacritic'] ?? pages['metacriticuser'],
-    folder: '$kind/',
-  );
+  String? onTomatoes(String source) =>
+      _page('www.rottentomatoes.com', pages[source]);
+  final tomatoes = onTomatoes('tomatoes') ?? onTomatoes('tomatoes_audience');
+  String? onMetacritic(String source) =>
+      _page('www.metacritic.com', pages[source], folder: '$kind/');
+  final metacritic =
+      onMetacritic('metacritic') ?? onMetacritic('metacriticuser');
 
   return {
     // The server doesn't say whose score its own rating is.
     'stars': ?(imdb ?? tmdb),
     'imdb': ?imdb,
     'tmdb': ?tmdb,
-    'tmdb_episode': ?_serverLink(item, 'www.themoviedb.org'),
-    if (hasImdb) 'trakt': 'https://trakt.tv/search/imdb/$imdbId',
+    'tmdb_episode': ?tmdb,
+    if (hasImdb && isTitle)
+      'trakt': 'https://trakt.tv/${isSeries ? 'shows' : 'movies'}/$imdbId',
     'tomatoes': ?tomatoes,
     'tomatoes_audience': ?tomatoes,
     'metacritic': ?metacritic,
