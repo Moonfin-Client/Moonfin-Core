@@ -9,6 +9,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../util/focus/dpad_keys.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../../util/episode_labels.dart';
+import '../../../../widgets/live_tv/recorded_by.dart';
 import '../../../../widgets/media_badge.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/poster_badges.dart';
@@ -611,6 +612,16 @@ class NouveauLandscapeMediaCardState
                         ),
                       ),
                     ),
+                  ),
+                ),
+
+                // Above the play button, smaller so it clears the watched tick.
+                Positioned(
+                  right: compact ? 10 : 12,
+                  bottom: compact ? 56 : 60,
+                  child: RecordedByBadge(
+                    item: item,
+                    cardWidth: widget.width * 0.75,
                   ),
                 ),
 

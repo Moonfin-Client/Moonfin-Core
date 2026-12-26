@@ -207,6 +207,10 @@ class _HeaderSection extends StatelessWidget {
           itemId: item.id,
           textAlign: isMobile ? TextAlign.center : null,
         ),
+        RecordedByDetailLine(
+          item: item,
+          textAlign: isMobile ? TextAlign.center : null,
+        ),
         if (RatingsRow.forDetailScreen(
           item: item,
           extraRatings: viewModel.ratings,

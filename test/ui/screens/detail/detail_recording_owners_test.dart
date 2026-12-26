@@ -13,6 +13,7 @@ import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/live_tv_recording_state.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/recording_owners_service.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
@@ -21,6 +22,8 @@ import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/widgets/live_tv/recorded_by.dart';
+import 'package:moonfin/ui/widgets/live_tv/recording_owner_badge.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
@@ -41,6 +44,10 @@ class _Playback extends Mock implements PlaybackManager {}
 class _Queue extends Mock implements QueueService {}
 
 class _Client extends Mock implements MediaServerClient {}
+
+class _ClientFactory extends Mock implements MediaServerClientFactory {}
+
+class _ItemsApi extends Mock implements ItemsApi {}
 
 /// Answers the plugin's Lookup endpoint with [items] (id -> owner names) and,
 /// when set, [recordings], and records each request path.
@@ -105,10 +112,24 @@ final _episode = AggregatedItem(
   },
 );
 
+final _series = AggregatedItem(
+  id: 'series1',
+  serverId: 'server-1',
+  rawData: const {
+    'Id': 'series1',
+    'Name': 'Big Show',
+    'Type': 'Series',
+    'IsFolder': true,
+    'CanDelete': true,
+    'UserData': {'Played': false, 'IsFavorite': false},
+  },
+);
+
 void main() {
   final en = AppLocalizationsEn();
   late _LookupAdapter adapter;
   late RecordingOwnersService owners;
+  late _ItemsApi itemsApi;
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -141,6 +162,7 @@ void main() {
 
     final offline = _Offline();
     when(() => offline.getItem(any())).thenAnswer((_) async => null);
+    when(() => offline.getSeriesEpisodes(any())).thenAnswer((_) async => []);
     GetIt.instance.registerSingleton<OfflineRepository>(offline);
 
     final queue = _Queue();
@@ -159,6 +181,11 @@ void main() {
         appVersion: '0.0.0',
       ),
     );
+    itemsApi = _ItemsApi();
+    when(() => client.itemsApi).thenReturn(itemsApi);
+    final factory = _ClientFactory();
+    when(() => factory.clientForServerOrActive(any())).thenReturn(client);
+    GetIt.instance.registerSingleton<MediaServerClientFactory>(factory);
     adapter = _LookupAdapter();
     owners = RecordingOwnersService(
       client: () => client,
@@ -173,13 +200,23 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> pumpButtons(WidgetTester tester) async {
+  Future<void> pumpButtons(
+    WidgetTester tester, {
+    AggregatedItem? item,
+    List<AggregatedItem> loadedEpisodes = const [],
+  }) async {
+    final shown = item ?? _episode;
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final vm = _ViewModel();
-    when(() => vm.item).thenReturn(_episode);
+    when(() => vm.item).thenReturn(shown);
+    when(() => vm.episodes).thenReturn(loadedEpisodes);
+    when(() => vm.seriesEpisodes).thenReturn(const []);
+    when(() => vm.seasons).thenReturn(const []);
+    when(() => vm.nextUp).thenReturn(null);
+    when(() => vm.seasonsLoaded).thenReturn(true);
     when(() => vm.isSeerrOnly).thenReturn(false);
     when(() => vm.actionsSettled).thenReturn(true);
     when(() => vm.supportsPersonalRating).thenReturn(false);
@@ -194,7 +231,7 @@ void main() {
           body: SingleChildScrollView(
             child: DetailActionButtons(
               viewModel: vm,
-              itemId: _episode.id,
+              itemId: shown.id,
               onSelectedMediaSourceChanged: (_) {},
             ),
           ),
@@ -302,5 +339,158 @@ void main() {
     await tester.pump();
     expect(adapter.requests, contains('/Moonfin/LiveTv/Owners/Lookup'));
     expect(owners.isMine(OwnedKind.item, 'episode1'), isFalse);
+  });
+
+  group('deleting a whole show', () {
+    void serveEpisodes(Future<Map<String, dynamic>> Function() answer) {
+      when(
+        () => itemsApi.getItems(
+          parentId: 'series1',
+          recursive: true,
+          includeItemTypes: const ['Episode'],
+          startIndex: any(named: 'startIndex'),
+          imageTypeLimit: 0,
+          enableUserData: false,
+        ),
+      ).thenAnswer((_) => answer());
+    }
+
+    Future<Map<String, dynamic>> twoEpisodes() async => {
+      'Items': [
+        {'Id': 'episode1'},
+        {'Id': 'episode2'},
+      ],
+      'TotalRecordCount': 2,
+    };
+
+    Future<void> pressDelete(WidgetTester tester) async {
+      if (find.byIcon(Icons.delete_forever).evaluate().isEmpty) {
+        if (find.byIcon(Icons.settings).evaluate().isEmpty) {
+          await tester.tap(find.byIcon(Icons.expand_more));
+          await tester.pump();
+        }
+        await tester.tap(find.byIcon(Icons.settings));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byIcon(Icons.delete_forever));
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('names everyone else who recorded any episode', (tester) async {
+      owners.setSupported(true);
+      serveEpisodes(twoEpisodes);
+      adapter.items
+        ..['episode1'] = ['Me']
+        ..['episode2'] = ['Me', 'Alex'];
+      await pumpButtons(tester, item: _series);
+      await pressDelete(tester);
+      expect(find.text(en.sharedDeleteOne('Alex')), findsOneWidget);
+    });
+
+    testWidgets('asks the usual question when only the user recorded it', (
+      tester,
+    ) async {
+      owners.setSupported(true);
+      serveEpisodes(twoEpisodes);
+      adapter.items['episode1'] = ['Me'];
+      await pumpButtons(tester, item: _series);
+      await pressDelete(tester);
+      expect(find.text(en.sharedKeep), findsNothing);
+      expect(find.text(en.deleteConfirmMessage('Big Show')), findsOneWidget);
+    });
+
+    testWidgets('still warns from the loaded episodes when listing hangs', (
+      tester,
+    ) async {
+      owners.setSupported(true);
+      serveEpisodes(() => Completer<Map<String, dynamic>>().future);
+      adapter.items['episode1'] = ['Alex'];
+      await pumpButtons(tester, item: _series, loadedEpisodes: [_episode]);
+      await pressDelete(tester);
+      expect(find.text(en.sharedDeleteOne('Alex')), findsNothing);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+      expect(find.text(en.sharedDeleteOne('Alex')), findsOneWidget);
+    });
+  });
+
+  group('who recorded it', () {
+    Future<void> pumpRecordedBy(
+      WidgetTester tester,
+      List<String> names, {
+      AggregatedItem? item,
+    }) async {
+      adapter.items['episode1'] = names;
+      await tester.runAsync(() => owners.lookupUnknownItems(['episode1']));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: const [Locale('en')],
+          home: Column(
+            children: [
+              RecordedByDetailLine(item: item ?? _episode),
+              RecordedByBadge(item: item ?? _episode, cardWidth: 200),
+            ],
+          ),
+        ),
+      );
+    }
+
+    for (final (names, text) in [
+      (['Alex'], en.recordedByOne('Alex')),
+      (['Alex', 'Me'], en.recordedByTwo('Me', 'Alex')),
+      (['Alex', 'Sam', 'Me'], en.recordedByMany('Me', 2)),
+    ]) {
+      testWidgets('reads "$text"', (tester) async {
+        owners.setSupported(true);
+        await pumpRecordedBy(tester, names);
+        expect(find.text(text), findsOneWidget);
+        expect(find.byType(RecordingOwnerBadge), findsOneWidget);
+      });
+    }
+
+    testWidgets('says nothing for an unowned episode', (tester) async {
+      owners.setSupported(true);
+      await pumpRecordedBy(tester, const []);
+      expect(find.byType(Text), findsNothing);
+      expect(find.byType(RecordingOwnerBadge), findsNothing);
+    });
+
+    testWidgets('says nothing without the plugin', (tester) async {
+      await pumpRecordedBy(tester, const ['Alex']);
+      expect(adapter.requests, isEmpty);
+      expect(find.byType(Text), findsNothing);
+    });
+
+    testWidgets('says nothing while it is still recording', (tester) async {
+      owners.setSupported(true);
+      await pumpRecordedBy(
+        tester,
+        const ['Alex'],
+        item: AggregatedItem(
+          id: 'episode1',
+          serverId: 'server-1',
+          rawData: {..._episode.rawData, 'Status': 'InProgress'},
+        ),
+      );
+      expect(find.byType(Text), findsNothing);
+    });
+
+    test('known owners are not asked for again', () async {
+      owners.setSupported(true);
+      adapter.items['episode1'] = ['Alex'];
+      await Future.wait([
+        owners.lookupUnknownItems(['episode1']),
+        owners.lookupUnknownItems(['episode1']),
+      ]);
+      await owners.lookupUnknownItems(['EPISODE-1']);
+      expect(adapter.requests, hasLength(1));
+    });
   });
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../../theme/focus_foreground.dart';
 import '../../widgets/baked_gradient.dart';
 import '../../widgets/bounded_network_image.dart';
+import '../../widgets/live_tv/recorded_by.dart';
 import '../../widgets/offline_aware_image.dart';
 import '../../widgets/anime_marker_badge.dart';
 import '../../widgets/poster_badges.dart';
@@ -295,16 +296,57 @@ void _deleteItemInBackground(
 /// instead of the generic delete confirmation. Null when it isn't a shared
 /// recording, so the caller shows today's confirmation. Any item is asked
 /// about, since a finished recording comes back as an Episode, Movie or Video.
-/// The plugin only names owners for recordings.
+/// The plugin only names owners for recordings. A series or season asks about
+/// every episode under it, since deleting it deletes them all.
 Future<bool?> _confirmSharedRecordingDelete(
   BuildContext context,
   AggregatedItem item,
+  ItemDetailViewModel viewModel,
 ) async {
-  if (item.isFolder || item.type == 'Playlist') return null;
+  final isShow = item.type == 'Series' || item.type == 'Season';
+  if (!isShow && (item.isFolder || item.type == 'Playlist')) return null;
   if (!ownersCoverServer(item.serverId)) return null;
-  final others = await freshOtherOwners(OwnedKind.item, item.id);
+  final others = isShow
+      ? await freshOtherOwnersOfItems(
+          (ids) => _collectEpisodeIds(item, ids),
+          knownIds: [
+            for (final e in viewModel.episodes) e.id,
+            if (item.type == 'Series') ...[
+              for (final e in viewModel.seriesEpisodes) e.id,
+              ?viewModel.nextUp?.id,
+            ],
+          ],
+        )
+      : await freshOtherOwners(OwnedKind.item, item.id);
   if (others.isEmpty || !context.mounted) return null;
   return confirmSharedDelete(context, others);
+}
+
+/// Adds the id of every episode under [show] to [ids]. No limit is sent, but a
+/// server that caps the page anyway is asked for the rest.
+Future<void> _collectEpisodeIds(AggregatedItem show, Set<String> ids) async {
+  final api = GetIt.instance<MediaServerClientFactory>()
+      .clientForServerOrActive(show.serverId)
+      .itemsApi;
+  var received = 0;
+  while (true) {
+    final data = await api.getItems(
+      parentId: show.id,
+      recursive: true,
+      includeItemTypes: const ['Episode'],
+      startIndex: received == 0 ? null : received,
+      imageTypeLimit: 0,
+      enableUserData: false,
+    );
+    final page = data['Items'] as List? ?? const [];
+    received += page.length;
+    for (final episode in page) {
+      final id = episode is Map ? episode['Id']?.toString() : null;
+      if (id != null && id.isNotEmpty) ids.add(id);
+    }
+    final total = data['TotalRecordCount'] as int? ?? 0;
+    if (page.isEmpty || received >= total) return;
+  }
 }
 
 Future<bool> _showDeleteConfirmationDialog(

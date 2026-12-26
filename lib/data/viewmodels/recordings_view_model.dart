@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../models/recording_group.dart';
+import '../services/log_service.dart';
 import '../services/recording_owners_service.dart';
 
 /// A server date in local time, or null when the server has none.
@@ -90,7 +93,14 @@ class RecordingItem {
     return parts.join(' \u2022 ');
   }
 
-  String? imageUrl(ImageApi imageApi) {
+  String? imageUrl(ImageApi imageApi) =>
+      ownImageUrl(imageApi) ??
+      (parentThumbItemId == null
+          ? null
+          : imageApi.getBackdropImageUrl(parentThumbItemId!, maxWidth: 400));
+
+  /// The recording's own artwork, without borrowing from its parent.
+  String? ownImageUrl(ImageApi imageApi) {
     if (imageTags != null && imageTags!.containsKey('Thumb')) {
       return imageApi.getBackdropImageUrl(id, maxWidth: 400);
     }
@@ -100,9 +110,6 @@ class RecordingItem {
         maxHeight: 300,
         tag: imageTags!['Primary']?.toString(),
       );
-    }
-    if (parentThumbItemId != null) {
-      return imageApi.getBackdropImageUrl(parentThumbItemId!, maxWidth: 400);
     }
     return null;
   }
@@ -191,6 +198,25 @@ class RecordingsViewModel extends ChangeNotifier {
   /// [load] when given the user's ids, for the My Recordings row.
   List<RecordingItem> get myRecordings => _myRecordings;
 
+  // The finished rows as cards, built when their data lands.
+  List<RecordingEntry> _recentEntries = const [];
+  List<RecordingEntry> get recentEntries => _recentEntries;
+
+  List<RecordingEntry> _seriesEntries = const [];
+  List<RecordingEntry> get seriesEntries => _seriesEntries;
+
+  List<RecordingEntry> _movieEntries = const [];
+  List<RecordingEntry> get movieEntries => _movieEntries;
+
+  List<RecordingEntry> _sportsEntries = const [];
+  List<RecordingEntry> get sportsEntries => _sportsEntries;
+
+  List<RecordingEntry> _kidsEntries = const [];
+  List<RecordingEntry> get kidsEntries => _kidsEntries;
+
+  List<RecordingEntry> _myEntries = const [];
+  List<RecordingEntry> get myEntries => _myEntries;
+
   // The timers the Scheduled in Next 24 Hours row keeps, or null for all.
   Set<String>? _timerFilter;
 
@@ -219,26 +245,38 @@ class RecordingsViewModel extends ChangeNotifier {
       final myFuture = mine == null
           ? Future.value(const <RecordingItem>[])
           : _fetchOwnItems(mine.itemIds);
-      final recordingsFuture = Future.wait([
-        _fetchRecordings(limit: 40),
-        _fetchRecordings(isSeries: true),
-        _fetchRecordings(isMovie: true),
-        _fetchRecordings(isSports: true),
-        _fetchRecordings(isKids: true),
-      ]);
+      final seriesFuture = _fetchAllRecordings(isSeries: true);
+      final othersFuture = _fetchRecordings(limit: 40, isSeries: false);
+      final moviesFuture = _fetchRecordings(isMovie: true);
+      final sportsFuture = _fetchAllRecordings(isSports: true);
+      final kidsFuture = _fetchAllRecordings(isKids: true);
       final timersFuture = _loadScheduledTimers();
 
-      final results = await recordingsFuture;
+      final series = await seriesFuture;
+      final others = await othersFuture;
+      final movies = await moviesFuture;
+      final sports = await sportsFuture;
+      final kids = await kidsFuture;
       await timersFuture;
       final my = await myFuture;
       if (load != _loads) return;
 
-      if (mine != null) _myRecordings = my;
-      _recentRecordings = results[0];
-      _seriesRecordings = results[1];
-      _movieRecordings = results[2];
-      _sportsRecordings = results[3];
-      _kidsRecordings = results[4];
+      if (mine != null) _setMyRecordings(my);
+      _setRecent([...series.items, ...others], complete: series.complete);
+      _seriesRecordings = series.items;
+      _seriesEntries = groupRecordings(
+        series.items,
+        complete: series.complete,
+      );
+      _movieRecordings = movies;
+      _movieEntries = _singles(movies);
+      _sportsRecordings = sports.items;
+      _sportsEntries = groupRecordings(
+        sports.items,
+        complete: sports.complete,
+      );
+      _kidsRecordings = kids.items;
+      _kidsEntries = groupRecordings(kids.items, complete: kids.complete);
       _state = RecordingsState.ready;
     } catch (_) {
       if (load != _loads) return;
@@ -253,8 +291,56 @@ class RecordingsViewModel extends ChangeNotifier {
     final myLoad = ++_myLoads;
     final my = await _fetchOwnItems(mine.itemIds);
     if (load != _loads || myLoad != _myLoads) return;
-    _myRecordings = my;
+    _setMyRecordings(my);
     notifyListeners();
+  }
+
+  void _setMyRecordings(List<RecordingItem> items) {
+    _myRecordings = items;
+    _myEntries = groupRecordings(items);
+  }
+
+  /// The newest 40 cards. Grouping comes first, so one busy show can't leave
+  /// the row nearly empty.
+  void _setRecent(List<RecordingItem> items, {required bool complete}) {
+    final sorted = _newestFirst(items);
+    _recentEntries = groupRecordings(
+      sorted,
+      complete: complete,
+    ).take(_recentCards).toList();
+    final shown = Set<RecordingItem>.identity()
+      ..addAll([
+        for (final entry in _recentEntries)
+          ...switch (entry) {
+            SingleRecording(:final item) => [item],
+            RecordingGroup(:final items) => items,
+          },
+      ]);
+    _recentRecordings = sorted.where(shown.contains).toList();
+  }
+
+  static List<RecordingEntry> _singles(List<RecordingItem> items) => [
+    for (final item in items) SingleRecording(item),
+  ];
+
+  /// By `DateCreated`, undated items last, otherwise keeping their order.
+  static List<RecordingItem> _newestFirst(List<RecordingItem> items) {
+    final dated = [
+      for (final item in items)
+        (item, parseServerDate(item.rawData['DateCreated'])),
+    ];
+    mergeSort(
+      dated,
+      compare: (a, b) {
+        final ca = a.$2;
+        final cb = b.$2;
+        if (ca == null || cb == null) {
+          return ca == null ? (cb == null ? 0 : 1) : -1;
+        }
+        return cb.compareTo(ca);
+      },
+    );
+    return [for (final (item, _) in dated) item];
   }
 
   /// Only the user's own recordings and timers, every one of them rather than
@@ -280,8 +366,9 @@ class RecordingsViewModel extends ChangeNotifier {
 
       // The server sorts its own rows the same way: an episode is a series
       // recording, a movie a movie, and sports and kids go by genre.
-      _myRecordings = items;
+      _setMyRecordings(items);
       _recentRecordings = items;
+      _recentEntries = _myEntries;
       _seriesRecordings = items
           .where((i) => flag(i, 'IsSeries') || i.rawData['Type'] == 'Episode')
           .toList();
@@ -298,6 +385,10 @@ class RecordingsViewModel extends ChangeNotifier {
                 hasGenre(i, const {'Kids', 'Children', 'Family'}),
           )
           .toList();
+      _seriesEntries = groupRecordings(_seriesRecordings);
+      _movieEntries = _singles(_movieRecordings);
+      _sportsEntries = groupRecordings(_sportsRecordings);
+      _kidsEntries = groupRecordings(_kidsRecordings);
       _state = RecordingsState.ready;
     } catch (_) {
       if (load != _loads) return;
@@ -344,44 +435,100 @@ class RecordingsViewModel extends ChangeNotifier {
         for (var i = 0; i < _requestsInFlight && i < chunks.length; i++)
           worker(),
       ]);
-      DateTime? created(RecordingItem item) =>
-          parseServerDate(item.rawData['DateCreated']);
-      items.sort((a, b) {
-        final ca = created(a);
-        final cb = created(b);
-        if (ca == null || cb == null) {
-          return ca == null ? (cb == null ? 0 : 1) : -1;
-        }
-        return cb.compareTo(ca);
-      });
-      return items;
+      return _newestFirst(items);
     } catch (_) {
       if (rethrowErrors) rethrow;
       return const [];
     }
   }
 
+  static const _recordingFields = 'ImageTags,Overview,DateCreated';
+  static const _recentCards = 40;
+  static const _pageSize = 200;
+  static const _maxRecordings = 2000;
+
   Future<List<RecordingItem>> _fetchRecordings({
     int limit = 60,
     bool? isSeries,
     bool? isMovie,
-    bool? isSports,
-    bool? isKids,
   }) async {
     try {
       final response = await _client.liveTvApi.getRecordings(
         limit: limit,
-        fields: 'ImageTags,Overview',
+        fields: _recordingFields,
         enableImages: true,
         isSeries: isSeries,
         isMovie: isMovie,
-        isSports: isSports,
-        isKids: isKids,
       );
       return _parseRecordings(response);
     } catch (_) {
       return const [];
     }
+  }
+
+  /// Every matching recording, newest first. `complete` is false when some are
+  /// missing, so counts can't be trusted.
+  Future<({List<RecordingItem> items, bool complete})> _fetchAllRecordings({
+    bool? isSeries,
+    bool? isSports,
+    bool? isKids,
+  }) async {
+    final items = <RecordingItem>[];
+    final seen = <String>{};
+    var start = 0;
+    var complete = true;
+    while (true) {
+      final List<RecordingItem> page;
+      final int? total;
+      try {
+        final response = await _client.liveTvApi.getRecordings(
+          startIndex: start == 0 ? null : start,
+          limit: _pageSize,
+          fields: _recordingFields,
+          enableImages: true,
+          isSeries: isSeries,
+          isSports: isSports,
+          isKids: isKids,
+        );
+        page = _parseRecordings(response);
+        total = (response['TotalRecordCount'] as num?)?.toInt();
+      } catch (_) {
+        complete = false;
+        break;
+      }
+
+      final fresh = page
+          .where((i) => i.id.isEmpty || seen.add(i.id))
+          .toList();
+      // A server that ignores StartIndex sends the same page again.
+      if (start > 0 && page.isNotEmpty && fresh.every((i) => i.id.isEmpty)) {
+        complete = false;
+        break;
+      }
+      items.addAll(fresh);
+      start += page.length;
+
+      // A server may cap a page below the limit, so its total decides.
+      final done = total != null && total > 0
+          ? start >= total
+          : page.length < _pageSize;
+      if (done || page.isEmpty) break;
+      if (start >= _maxRecordings) {
+        complete = false;
+        _logCapHit(total);
+        break;
+      }
+    }
+    return (items: _newestFirst(items), complete: complete);
+  }
+
+  void _logCapHit(int? total) {
+    if (!GetIt.instance.isRegistered<LogService>()) return;
+    GetIt.instance<LogService>().log(
+      LogCategory.general,
+      'Recordings stopped loading at $_maxRecordings of ${total ?? 'unknown'}',
+      level: LogLevel.warning,
+    );
   }
 
   /// Re-reads only the Scheduled in Next 24 Hours row, after a timer changed.

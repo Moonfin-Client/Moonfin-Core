@@ -31,6 +31,7 @@ import '../../util/episode_playability.dart';
 import '../../util/seerr_credits.dart';
 import '../../util/trace.dart';
 import '../services/plugin_sync_service.dart';
+import '../services/recording_owners_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
 import 'seerr_media_detail_view_model.dart';
@@ -1728,6 +1729,7 @@ class ItemDetailViewModel extends ChangeNotifier {
 
       _resolvedEpisodesSeasonId = seasonId;
       _episodes = episodes;
+      _readEpisodeOwners();
     } catch (_) {
     } finally {
       _episodesLoaded = true;
@@ -1758,6 +1760,7 @@ class ItemDetailViewModel extends ChangeNotifier {
         fallbackRating: _item?.officialRating,
       );
       _seriesEpisodesLoaded = true;
+      _readEpisodeOwners();
       notifyListeners();
     } catch (_) {
       // Left unloaded and silent on purpose. The Modern layout calls this from
@@ -1839,6 +1842,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_isDisposed || request != _nextUpRequest) return;
     final previousId = _nextUp?.id;
     _nextUp = nextUp;
+    _readEpisodeOwners();
     if (previousId != _nextUp?.id) {
       notifyListeners();
     }
@@ -3548,6 +3552,25 @@ class ItemDetailViewModel extends ChangeNotifier {
     ];
   }
 
+  RecordingOwnersService? _recordingOwners;
+
+  /// Asks who recorded the loaded episodes, and again whenever the owners
+  /// service drops what it knew or learns the plugin keeps owners.
+  void _readEpisodeOwners() {
+    if (_isDisposed) return;
+    if (_recordingOwners == null) {
+      if (!GetIt.instance.isRegistered<RecordingOwnersService>()) return;
+      _recordingOwners = GetIt.instance<RecordingOwnersService>()
+        ..addListener(_readEpisodeOwners);
+    }
+    unawaited(
+      _recordingOwners!.lookupUnknownItems([
+        for (final e in [..._episodes, ..._seriesEpisodes, ?_nextUp])
+          if (e.type == 'Episode' && ownersCoverServer(e.serverId)) e.id,
+      ]),
+    );
+  }
+
   @override
   void notifyListeners() {
     if (_isDisposed) return;
@@ -3558,6 +3581,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     userDataSync.removeListener(_onUserDataChanged);
+    _recordingOwners?.removeListener(_readEpisodeOwners);
     // The child owns a download poll timer, so this is what stops it.
     _seerr?.removeListener(_onSeerrChanged);
     _seerr?.dispose();

@@ -15,6 +15,7 @@ import '../../../navigation/destinations.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/focus/focusable_button.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/scroll_edge_arrows.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
@@ -265,6 +266,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
           seerrStatus: seerrItemStatus(_vm),
         ),
         IncompleteRecordingDetailLine(itemId: item.id),
+        RecordedByDetailLine(item: item),
       ],
     );
 

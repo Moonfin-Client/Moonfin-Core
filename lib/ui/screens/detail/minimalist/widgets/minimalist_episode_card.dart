@@ -3,6 +3,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../../data/models/aggregated_item.dart';
 import '../../../../../util/playback_time_label.dart';
+import '../../../../widgets/live_tv/recorded_by.dart';
 import '../../../../widgets/media_badge.dart';
 import '../../../../widgets/offline_aware_image.dart';
 
@@ -141,6 +142,14 @@ class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
                       fit: StackFit.expand,
                       children: [
                         _buildImage(),
+                        Positioned(
+                          left: 8,
+                          top: 8,
+                          child: RecordedByBadge(
+                            item: episode,
+                            cardWidth: widget.width,
+                          ),
+                        ),
                         if (number != null)
                           Positioned(
                             left: 8,

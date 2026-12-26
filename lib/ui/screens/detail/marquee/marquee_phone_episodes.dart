@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/playback_time_label.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/overlay_sheet.dart';
 import '../../../widgets/rating_display.dart';
@@ -139,6 +140,11 @@ class _EpisodeTile extends StatelessWidget {
                         color: MarqueeTheme.accent,
                       ),
                     ),
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    child: RecordedByBadge(item: episode, cardWidth: 136),
+                  ),
                   if (progress > 0 && !episode.isPlayed)
                     Positioned(
                       left: 0,

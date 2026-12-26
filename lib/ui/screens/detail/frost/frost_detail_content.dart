@@ -27,6 +27,7 @@ import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
@@ -1620,6 +1621,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
           ),
           IncompleteRecordingDetailLine(itemId: item.id),
+          RecordedByDetailLine(item: item),
           if (status != null) ...[const SizedBox(height: 14), status],
           if (ratings != null) ...[
             const SizedBox(height: 14),
@@ -1994,11 +1996,23 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
-            _thumb(
-              still,
-              width: phone ? 132 : 192,
-              radius: phone ? 12 : 22,
-              progress: phone ? resume?.fraction : null,
+            Stack(
+              children: [
+                _thumb(
+                  still,
+                  width: phone ? 132 : 192,
+                  radius: phone ? 12 : 22,
+                  progress: phone ? resume?.fraction : null,
+                ),
+                Positioned(
+                  right: 6,
+                  bottom: phone && resume != null ? 14 : 6,
+                  child: RecordedByBadge(
+                    item: episode,
+                    cardWidth: phone ? 132 : 192,
+                  ),
+                ),
+              ],
             ),
             SizedBox(width: phone ? 12 : 22),
             Expanded(
@@ -2810,6 +2824,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
             ),
             IncompleteRecordingDetailLine(itemId: item.id),
+            RecordedByDetailLine(item: item),
             const SizedBox(height: 14),
             _phoneTabs(tabs, l10n),
             const SizedBox(height: 16),

@@ -95,12 +95,16 @@ class RecordingOwnersService extends ChangeNotifier {
   };
   // Whether each looked-up item is a Live TV recording, when the plugin says.
   final Map<String, bool> _recordingItems = {};
+  // Items lookupUnknownItems is reading, so screens sharing them ask once.
+  Set<String> _pendingItems = {};
   // Bumped when the cache is dropped, so a lookup started before can't fill it.
   int _generation = 0;
   // Bumped when support changes, which is when the session behind it does.
   int _session = 0;
   // Set while a re-ping after the endpoints went away is running.
   bool _pingInFlight = false;
+  // When the owner endpoints last answered that they are gone.
+  DateTime? _goneAt;
 
   RecordingOwnersService({
     required MediaServerClient? Function() client,
@@ -144,6 +148,7 @@ class RecordingOwnersService extends ChangeNotifier {
       map.clear();
     }
     _recordingItems.clear();
+    _pendingItems = {};
   }
 
   // Ids are compared without dashes or case, so either GUID spelling matches.
@@ -236,19 +241,66 @@ class RecordingOwnersService extends ChangeNotifier {
     return getIt<UserRepository>().currentUser?.id;
   }
 
-  /// Reads the owners of these ids into the cache. A failure leaves the cache
-  /// as it was; an answer saying the owner endpoints are gone turns owners off
-  /// here too, as the other owner calls do.
+  static const _lookupBatchSize = 200;
+
+  /// Reads the owners of these ids into the cache, in batches the plugin can
+  /// answer quickly. A failed batch leaves its ids as they were; an answer
+  /// saying the owner endpoints are gone turns owners off here too, as the
+  /// other owner calls do.
   Future<void> lookup({
     Iterable<String> timerIds = const [],
     Iterable<String> seriesTimerIds = const [],
     Iterable<String> itemIds = const [],
   }) async {
     if (!_supported) return;
-    final timers = timerIds.toSet().toList();
-    final series = seriesTimerIds.toSet().toList();
-    final items = itemIds.map(_normalize).toSet().toList();
-    if (timers.isEmpty && series.isEmpty && items.isEmpty) return;
+    final asked = [
+      for (final id in timerIds.toSet()) (OwnedKind.timer, id),
+      for (final id in seriesTimerIds.toSet()) (OwnedKind.series, id),
+      for (final id in itemIds.map(_normalize).toSet()) (OwnedKind.item, id),
+    ];
+    if (asked.isEmpty) return;
+    final generation = _generation;
+    final filled = await Future.wait([
+      for (var i = 0; i < asked.length; i += _lookupBatchSize)
+        _lookupBatch(asked.skip(i).take(_lookupBatchSize).toList()),
+    ]);
+    if (generation == _generation && filled.contains(true)) notifyListeners();
+  }
+
+  /// [lookup] for the items whose owners are neither known nor being read. A
+  /// failed id stays pending while listeners are told, and a plugin that says
+  /// it keeps owners but can't answer gets a rest, so listeners can't loop.
+  Future<void> lookupUnknownItems(Iterable<String> itemIds) async {
+    if (!_supported) return;
+    final goneAt = _goneAt;
+    if (goneAt != null &&
+        DateTime.now().difference(goneAt) < const Duration(minutes: 1)) {
+      return;
+    }
+    final known = _cache[OwnedKind.item]!;
+    final pending = _pendingItems;
+    final ids = {
+      for (final id in itemIds.map(_normalize))
+        if (!known.containsKey(id) && !pending.contains(id)) id,
+    };
+    if (ids.isEmpty) return;
+    pending.addAll(ids);
+    try {
+      await lookup(itemIds: ids);
+    } finally {
+      pending.removeAll(ids);
+    }
+  }
+
+  // Whether the answer went into the cache.
+  Future<bool> _lookupBatch(List<(OwnedKind, String)> asked) async {
+    List<String> idsOf(OwnedKind wanted) => [
+      for (final (kind, id) in asked)
+        if (kind == wanted) id,
+    ];
+    final timers = idsOf(OwnedKind.timer);
+    final series = idsOf(OwnedKind.series);
+    final items = idsOf(OwnedKind.item);
     final generation = _generation;
     final session = _session;
     final Object? data;
@@ -262,11 +314,12 @@ class RecordingOwnersService extends ChangeNotifier {
       // A reply from a session since replaced says nothing about this one. A
       // recording change meanwhile only drops the cache, not the session.
       if (session == _session && _ownersEndpointGone(e)) {
+        _goneAt = DateTime.now();
         _ownersWentAway(this);
       }
-      return;
+      return false;
     }
-    if (generation != _generation || data is! Map) return;
+    if (generation != _generation || data is! Map) return false;
     void fill(OwnedKind kind, List<String> asked, Object? answer) {
       final map = answer is Map ? answer : const {};
       final cache = _cache[kind]!;
@@ -292,7 +345,7 @@ class RecordingOwnersService extends ChangeNotifier {
         _recordingItems[id] = ids.contains(id);
       }
     }
-    notifyListeners();
+    return true;
   }
 
   /// The ids the current user owns. Timer ids may include stale ones.
@@ -462,6 +515,47 @@ Future<List<RecordingOwner>> freshOtherOwners(OwnedKind kind, String id) async {
     // Keep what was cached.
   }
   return owners.othersOf(kind, id);
+}
+
+/// The owners, other than the current user, of [knownIds] and any item
+/// [collectIds] adds to its set, each named once. When a wait runs out or a
+/// read fails, the owners known by then still count.
+Future<List<RecordingOwner>> freshOtherOwnersOfItems(
+  Future<void> Function(Set<String> ids) collectIds, {
+  Iterable<String> knownIds = const [],
+}) async {
+  final owners = _supportedOwners();
+  if (owners == null) return const [];
+  final ids = {...knownIds};
+  try {
+    await collectIds(ids).timeout(const Duration(seconds: 5));
+  } catch (_) {
+    // Look up the ids that did arrive.
+  }
+  Future<void> read() async {
+    int generation;
+    do {
+      // A recording change meanwhile drops the answers, so ask again.
+      generation = owners._generation;
+      await owners.lookup(itemIds: ids);
+    } while (generation != owners._generation);
+  }
+
+  try {
+    await read().timeout(const Duration(seconds: 5));
+  } catch (_) {
+    // Keep what was cached.
+  }
+  final others = <String, RecordingOwner>{};
+  for (final id in ids) {
+    for (final owner in owners.othersOf(OwnedKind.item, id)) {
+      others.putIfAbsent(
+        RecordingOwnersService._normalize(owner.userId),
+        () => owner,
+      );
+    }
+  }
+  return others.values.toList();
 }
 
 /// Schedules one airing through the plugin's owner endpoints when it has them,

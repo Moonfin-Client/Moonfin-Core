@@ -14,6 +14,7 @@ import '../../../../util/platform_detection.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/rating_display.dart';
@@ -384,6 +385,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
           itemId: item.id,
           textAlign: TextAlign.center,
         ),
+        RecordedByDetailLine(item: item, textAlign: TextAlign.center),
         if (tagline != null) ...[
           const SizedBox(height: 12),
           Text(

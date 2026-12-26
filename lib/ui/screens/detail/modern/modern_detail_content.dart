@@ -3,6 +3,7 @@ import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 import 'package:collection/collection.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/anime_marker_badge.dart';
 import '../../../widgets/separated_wrap.dart';
@@ -4662,6 +4663,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             mediaSource: selectedSource,
           ),
           IncompleteRecordingDetailLine(itemId: item.id),
+          RecordedByDetailLine(item: item),
           if (techRow != null) ...[
             const SizedBox(height: 6),
             techRow,
@@ -5275,6 +5277,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 mediaSource: selectedSource,
               ),
               IncompleteRecordingDetailLine(itemId: item.id),
+              RecordedByDetailLine(item: item),
               if (ratingsRow != null) ...[
                 const SizedBox(height: 6),
                 ratingsRow,

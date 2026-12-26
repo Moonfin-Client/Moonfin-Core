@@ -13,6 +13,7 @@ import '../../../../util/focus/dpad_keys.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/focus/hub_focus_memory.dart';
 import '../../../widgets/focus/locked_focus_row.dart';
+import '../../../widgets/live_tv/recorded_by.dart';
 import '../../../widgets/media_card.dart';
 import '../../../widgets/seerr/seerr_image_urls.dart';
 import '../../../widgets/navigation_layout.dart';
@@ -54,6 +55,9 @@ class MarqueeCard {
 
   /// The server item behind the admin's poster badges. Null for Seerr titles.
   final String? badgeItemId;
+
+  /// The episode whose recorder the card shows.
+  final AggregatedItem? episode;
   final bool seerr;
 
   /// A title the library lacks: its Seerr status and type, which the card
@@ -79,6 +83,7 @@ class MarqueeCard {
     this.isFavorite = false,
     this.itemType,
     this.badgeItemId,
+    this.episode,
     this.seerr = false,
     this.seerrStatus,
     this.seerrMediaType,
@@ -526,6 +531,17 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                                 top: 4,
                                 right: 4,
                                 child: SeerrBadge(size: 18),
+                              ),
+                            if (card.episode case final episode?)
+                              Positioned(
+                                right: 8,
+                                bottom: (card.playedPercentage ?? 0) > 0
+                                    ? 18
+                                    : 8,
+                                child: RecordedByBadge(
+                                  item: episode,
+                                  cardWidth: width,
+                                ),
                               ),
                             if (card.action case final action?)
                               Positioned(

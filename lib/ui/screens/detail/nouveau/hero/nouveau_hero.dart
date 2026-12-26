@@ -10,6 +10,7 @@ import '../../../../../preference/detail_metadata_layout.dart';
 import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/overview_text.dart';
+import '../../../../widgets/live_tv/recorded_by.dart';
 import '../../../../widgets/logo_view.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/offline_aware_image.dart';
@@ -506,6 +507,9 @@ class NouveauHeroState extends State<NouveauHero> {
   Widget _incompleteLine() =>
       IncompleteRecordingDetailLine(itemId: widget.viewModel.item?.id ?? '');
 
+  Widget _recordedByLine() =>
+      RecordedByDetailLine(item: widget.viewModel.item);
+
   Widget _buildPhoneContent({
     required BuildContext context,
     required Widget branding,
@@ -581,6 +585,7 @@ class NouveauHeroState extends State<NouveauHero> {
           ),
 
         _incompleteLine(),
+        _recordedByLine(),
 
         if (ratingsRow != null) ...[
           const SizedBox(height: 12),
@@ -700,6 +705,7 @@ class NouveauHeroState extends State<NouveauHero> {
             ),
 
           _incompleteLine(),
+          _recordedByLine(),
         ],
       ),
     );

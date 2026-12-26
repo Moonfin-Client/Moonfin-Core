@@ -13,6 +13,7 @@ import '../../../../mixins/focus_state_mixin.dart';
 import '../../../../widgets/adaptive/sf_symbol.dart';
 import '../../../../widgets/focus/focus_theme.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
+import '../../../../widgets/live_tv/recorded_by.dart';
 import '../../../../widgets/media_card.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
@@ -260,6 +261,15 @@ class SpotlightMediaGridSection extends StatelessWidget {
                             child: SeerrStatusDot(
                               status: seasonSeerrStatus,
                               size: 18,
+                            ),
+                          ),
+                        if (entry.type == 'Episode' && !isSeerrItem)
+                          Positioned(
+                            right: 6,
+                            bottom: 6,
+                            child: RecordedByBadge(
+                              item: entry,
+                              cardWidth: metrics.cellWidth,
                             ),
                           ),
                         if (entry.id == currentItemId)
