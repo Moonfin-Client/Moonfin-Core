@@ -2918,6 +2918,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     _isStale = true;
     // An earlier open() may still emit playing=true before stop() finishes.
     _liveStartupGate = false;
+    await _letterboxCropper.onSourceClosed();
     await _player.stop();
     await _standDownOrphanedNativeWindow();
   }
