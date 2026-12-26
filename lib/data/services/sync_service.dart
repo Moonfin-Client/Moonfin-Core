@@ -6,8 +6,10 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../util/download_utils.dart';
 import '../../util/server_url.dart';
 import '../database/offline_database.dart';
+import '../models/aggregated_item.dart';
 import '../offline/offline_media_segments.dart';
 import '../repositories/offline_repository.dart';
 import 'pending_rating_store.dart';
@@ -296,12 +298,24 @@ class SyncService extends ChangeNotifier {
     final items = await _offlineRepo.getItems(onlyCompleted: true);
     for (final item in items.where((i) => _isFromServer(i, client, serverId))) {
       try {
-        final serverData = await withMediaSegments(
+        final fresh = await withMediaSegments(
           client.itemsApi,
           item.itemId,
           await client.itemsApi.getItem(item.itemId),
           fallback: () => storedMediaSegmentsJson(item.metadataJson),
         );
+        // The version that was downloaded is saved first, wherever the server
+        // lists it.
+        AggregatedItem withData(Map<String, dynamic> data) => AggregatedItem(
+          id: item.itemId,
+          serverId: item.serverId,
+          rawData: data,
+        );
+        final saved = withData(item.parsedMetadata).mediaSources.firstOrNull;
+        final serverData = withPreferredMediaSource(
+          withData(fresh),
+          saved?['Id']?.toString(),
+        ).rawData;
         final userData = serverData['UserData'] as Map<String, dynamic>?;
         int? serverTicks;
         if (userData != null) {

@@ -72,6 +72,9 @@ class _FakeServer {
   final List<String> itemFetches = [];
   final Map<String, List<Map<String, dynamic>>> segments = {};
   bool segmentsDown = false;
+
+  /// Extra fields for an item, like its versions.
+  final Map<String, Map<String, dynamic>> details = {};
   final playback = _MockPlaybackApi();
 
   /// Holds the user-data batch until completed, to keep a sync in flight.
@@ -123,6 +126,7 @@ class _FakeServer {
         'MediaType': 'Video',
         'RunTimeTicks': _runtime,
         'UserData': Map<String, dynamic>.from(userData[id]!),
+        ...?details[id],
       };
     });
     when(() => items.getMediaSegments(any())).thenAnswer((inv) async {
@@ -174,6 +178,7 @@ void main() {
     String id, {
     String serverId = 'server-a',
     int ticksAtDownload = 0,
+    Map<String, dynamic> details = const {},
   }) => repo.upsertItem(
     DownloadedItemsCompanion(
       itemId: Value(id),
@@ -188,6 +193,7 @@ void main() {
             'PlaybackPositionTicks': ticksAtDownload,
             'Played': false,
           },
+          ...details,
         }),
       ),
       downloadStatus: const Value(2),
@@ -365,6 +371,35 @@ void main() {
 
     final stored = jsonDecode((await repo.getItem('m'))!.metadataJson) as Map;
     expect(stored['MediaStreams'], [subtitle]);
+  });
+
+  test('the refresh keeps describing the version that was downloaded', () async {
+    Map<String, dynamic> version(String id, String language) => {
+      'Id': id,
+      'MediaStreams': [
+        {'Type': 'Audio', 'Index': 1, 'Language': language},
+      ],
+    };
+    final hd = version('hd', 'eng');
+    final sd = version('sd', 'jpn');
+    await download(
+      'm',
+      details: {
+        'MediaSources': [sd, hd],
+        'MediaStreams': sd['MediaStreams'],
+      },
+    );
+    final server = _FakeServer('http://server-a.test')..set('m');
+    server.details['m'] = {
+      'MediaSources': [hd, sd],
+      'MediaStreams': hd['MediaStreams'],
+    };
+
+    await sync.refreshMetadata(server.client, serverId: 'server-a');
+
+    final stored = (await repo.getItem('m'))!.parsedMetadata;
+    expect(stored['MediaSources'], [sd, hd]);
+    expect(stored['MediaStreams'], sd['MediaStreams']);
   });
 
   group('a server that takes offline progress in bulk', () {
