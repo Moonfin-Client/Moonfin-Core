@@ -69,6 +69,7 @@ Map<String, dynamic> appleTvSubtitleMetadata({
     'colorLabel': l10n.textFillColor,
     // Live TV omits source streams because captions can come from the player.
     'showPrimaryAppearance': sourceStreams?.any(isTextSubtitleStream) ?? true,
+    'useSystemStyle': style.useSystemStyle,
     'primaryFontSize': style.fontSize,
     'sizeAdjustment': prefs.get(UserPreferences.secondarySubtitleSizeAdjustment),
     'primaryVerticalOffset': style.verticalOffset,

@@ -800,6 +800,8 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
       'shadowOffset': shadowOffset,
       'shadowBlur': shadowBlur,
       ...await subtitleFontPaths(fontFamily),
+      // Read after the wait for the font, so a change made meanwhile counts.
+      'useSystemStyle': _prefs.get(UserPreferences.subtitlesSystemStyle),
     });
   }
 

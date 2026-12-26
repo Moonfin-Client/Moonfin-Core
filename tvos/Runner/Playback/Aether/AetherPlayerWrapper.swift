@@ -116,6 +116,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     private(set) var secondaryDelayAdjustment: Double = 0
     private var secondaryFontSize: Double?
     private var secondaryTextColor: Int?
+    private var usesSystemCaptionStyle = false
+    /// The app's own size, which secondaryFontSize was worked out from.
+    private var appSubtitleFontSize: Double = 24
+    private var captionStyleObserver: NSObjectProtocol?
     // During HLS playback, AVPlayer normally displays the external primary subtitles
     // supplied at startup. With dual subtitles enabled, render the primary in our overlay.
     // Keep its track ID so the picker still shows the selection and native playback can
@@ -233,6 +237,19 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         #endif
         subscribeToEngine()
         observeForegroundReturn()
+        captionStyleObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name(
+                kMACaptionAppearanceSettingsChangedNotification as String),
+            object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.refreshSystemCaptionStyle() }
+        }
+    }
+
+    deinit {
+        if let captionStyleObserver {
+            NotificationCenter.default.removeObserver(captionStyleObserver)
+        }
     }
 
     // MARK: - Background teardown recovery
@@ -2304,8 +2321,23 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         }
         secondaryFontSize = fontSize
         secondaryTextColor = textColor
+        applySecondarySubtitleStyle()
+    }
+
+    private func applySecondarySubtitleStyle() {
+        // The size is sent relative to the app's own, so carry the same ratio
+        // over to the system's.
+        let fontSize = usesSystemCaptionStyle
+            ? secondaryFontSize.map { $0 / appSubtitleFontSize * subtitleOverlay.userFontSize }
+            : secondaryFontSize
         secondarySubtitleOverlay.applySecondaryStyle(
-            from: subtitleOverlay, fontSize: fontSize, textColor: textColor)
+            from: subtitleOverlay, fontSize: fontSize, textColor: secondaryTextColor)
+    }
+
+    private func refreshSystemCaptionStyle() {
+        guard usesSystemCaptionStyle else { return }
+        subtitleOverlay.applySystemCaptionStyle()
+        applySecondarySubtitleStyle()
     }
 
     // MARK: - Subtitles (cues, ASS, style)
@@ -2510,7 +2542,8 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         textColor: Int?, backgroundColor: Int?, strokeColor: Int?,
         fontSize: Double?, fontWeight: Int?, verticalOffset: Double?,
         strokeScale: Double?, shadowColor: Int?, shadowOffset: Double?,
-        shadowBlur: Double?, fontPath: String?, boldFontPath: String?
+        shadowBlur: Double?, fontPath: String?, boldFontPath: String?,
+        useSystemStyle: Bool = false
     ) {
         subtitleOverlay.applyStyle(
             textColor: textColor, backgroundColor: backgroundColor,
@@ -2519,8 +2552,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             strokeScale: strokeScale, shadowColor: shadowColor,
             shadowOffset: shadowOffset, shadowBlur: shadowBlur,
             fontPath: fontPath, boldFontPath: boldFontPath)
-        secondarySubtitleOverlay.applySecondaryStyle(
-            from: subtitleOverlay, fontSize: secondaryFontSize, textColor: secondaryTextColor)
+        if let fontSize, fontSize > 0 { appSubtitleFontSize = fontSize }
+        usesSystemCaptionStyle = useSystemStyle
+        if useSystemStyle { subtitleOverlay.applySystemCaptionStyle() }
+        applySecondarySubtitleStyle()
         if let verticalOffset {
             baseSubtitlePosition = 100 - Int((verticalOffset * 60).rounded())
         }

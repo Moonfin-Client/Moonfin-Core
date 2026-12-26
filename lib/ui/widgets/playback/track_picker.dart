@@ -262,7 +262,10 @@ abstract final class TrackPicker {
               ),
             ),
           SubtitleAppearanceFooter(
-            showStyle: !secondary || supportsSecondarySize,
+            // The system's caption style sets the primary size itself.
+            showStyle: secondary
+                ? supportsSecondarySize
+                : !style.useSystemStyle,
             showPosition:
                 !secondary ||
                 secondaryControls!.supportsSecondarySubtitlePosition,

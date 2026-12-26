@@ -176,6 +176,13 @@ class _SubtitleCustomizationScreenState
             bottom: MediaQuery.of(context).padding.bottom + 16,
           ),
           children: [
+            if (PlatformDetection.isAppleTV)
+              SwitchPreferenceTile(
+                preference: UserPreferences.subtitlesSystemStyle,
+                title: l10n.subtitleSystemStyle,
+                subtitle: l10n.subtitleSystemStyleSubtitle,
+                icon: Icons.closed_caption,
+              ),
             _ColorPickerTile(
               title: l10n.textFillColor,
               icon: Icons.format_color_text,
