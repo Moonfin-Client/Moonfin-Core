@@ -52,6 +52,12 @@ final class MediaPayload {
 
   /// Set for a recording that's still being written.
   int? get declaredDurationMs => _int('declaredDurationMs');
+
+  /// A stream with no length that the server seeks, so a dropped connection
+  /// has to open it again at the position.
+  bool get reopenOnConnectionLoss =>
+      _fields['reopenOnConnectionLoss'] == true;
+
   int? get sourceBitrate => _int('sourceBitrate');
   double? get normalizationGainDb => _double('normalizationGainDb');
 

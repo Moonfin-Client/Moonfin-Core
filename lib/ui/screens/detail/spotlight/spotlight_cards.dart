@@ -999,14 +999,15 @@ class _SpotlightCardsBuilder {
   SpotlightCardSpec? _albumsCard() {
     final albums = vm.albums;
     if (albums.isEmpty) return null;
+    final title = artistAlbumsTitle(l10n, albums);
     return SpotlightCardSpec(
       id: 'albums',
-      title: l10n.albums,
-      subtitle: l10n.spotlightAlbumsCount(albums.length),
+      title: title,
+      subtitle: artistAlbumsCount(l10n, albums),
       imageUrl:
           spotlightItemImageUrl(_imageApi, albums.first) ?? fallbackImageUrl,
       icon: Icons.album_outlined,
-      sections: [_mediaSection(l10n.albums, albums, aspectRatio: 1.0)],
+      sections: [_mediaSection(title, albums, aspectRatio: 1.0)],
     );
   }
 

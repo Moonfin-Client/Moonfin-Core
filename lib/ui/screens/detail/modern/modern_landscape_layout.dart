@@ -1,3 +1,5 @@
+import 'dart:math' show max, min;
+
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import '../../../../preference/preference_constants.dart';
@@ -35,28 +37,45 @@ class ModernLandscapeLayout extends StatelessWidget {
     this.isBoxSet = false,
   });
 
+  static const _rightPadding = 40.0;
+
+  static double get _leftPadding =>
+      GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition) ==
+          NavbarPosition.left
+      ? 120.0
+      : 40.0;
+
   /// The width of the left hero column. The action row measures itself
   /// against this to work out how many buttons fit on one line, so it lives
   /// next to the layout that hands the width out.
   static double heroWidthFor(
-    Size size, {
+    BuildContext context, {
     required bool hasUpNext,
     required bool isBoxSet,
-  }) => hasUpNext
-      ? (isBoxSet
-            ? (size.width * 0.70).clamp(450.0, 950.0)
-            : (size.width * 0.50).clamp(360.0, 680.0))
-      : (size.width * 0.85).clamp(450.0, 1100.0);
+  }) {
+    final width = MediaQuery.sizeOf(context).width;
+    final wanted = hasUpNext
+        ? (isBoxSet
+              ? (width * 0.70).clamp(450.0, 950.0)
+              : (width * 0.50).clamp(360.0, 680.0))
+        : (width * 0.85).clamp(450.0, 1100.0);
+    // A column wider than its row still draws past the row's edge, but the
+    // part that sticks out takes no taps.
+    final room =
+        width -
+        MediaQuery.paddingOf(context).horizontal -
+        _leftPadding -
+        _rightPadding;
+    return min(wanted, max(0.0, room));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
     final hasUpNext = upNext != null;
     final scale = GetIt.instance<UserPreferences>().get(UserPreferences.desktopUiScale).scaleFactor;
-    final heroWidth = heroWidthFor(size, hasUpNext: hasUpNext, isBoxSet: isBoxSet);
+    final heroWidth = heroWidthFor(context, hasUpNext: hasUpNext, isBoxSet: isBoxSet);
 
-    final hasLeftSidebar = GetIt.instance<UserPreferences>().get(UserPreferences.navbarPosition) == NavbarPosition.left;
-    final leftPadding = hasLeftSidebar ? 120.0 : 40.0;
+    final leftPadding = _leftPadding;
 
     return Stack(
       fit: StackFit.expand,
@@ -79,7 +98,7 @@ class ModernLandscapeLayout extends StatelessWidget {
                     padding: EdgeInsets.fromLTRB(
                       leftPadding,
                       10 / scale,
-                      40,
+                      _rightPadding,
                       0,
                     ),
                     child: Row(
@@ -120,14 +139,14 @@ class ModernLandscapeLayout extends StatelessWidget {
                   ),
                   if (tabBar != null)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(leftPadding, 16 / scale, 40, 8 / scale),
+                      padding: EdgeInsets.fromLTRB(leftPadding, 16 / scale, _rightPadding, 8 / scale),
                       child: tabBar,
                     ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       leftPadding,
                       0,
-                      40,
+                      _rightPadding,
                       40.0 / scale,
                     ),
                     child: tabContent,

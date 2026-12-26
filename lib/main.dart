@@ -53,6 +53,7 @@ import 'playback/media_browse_service.dart';
 import 'playback/mpris_service.dart';
 import 'playback/playback_lifecycle_handler.dart';
 import 'playback/prismatic_backend.dart';
+import 'playback/smtc_service.dart';
 import 'playback/subtitle_fonts.dart';
 import 'platform/background_refresh.dart';
 import 'platform/flatpak_portals.dart';
@@ -197,7 +198,12 @@ void _captureCrash(Object error, StackTrace? stack) {
       'Uncaught: $errorLine',
       stack == null ? error : '$error\n$stack',
     );
-    unawaited(crashes.record(signature, logs.exportText(maxEntries: 300)));
+    unawaited(
+      crashes.record(
+        logs.redact(signature),
+        logs.exportText(maxEntries: 300),
+      ),
+    );
 
     // Debounced so a burst of errors settles before the upload, and so a
     // crash during startup waits for the session rather than racing it.
@@ -1119,6 +1125,13 @@ Future<void> _initDeferredStartupServices(UserPreferences prefs) async {
     } catch (e, st) {
       debugPrint('initMprisService failed (MPRIS controls disabled): $e\n$st');
     }
+  }
+
+  if (PlatformDetection.isWindows) {
+    SmtcService(
+      GetIt.instance<PlaybackManager>(),
+      GetIt.instance<MediaServerClientFactory>(),
+    ).start();
   }
 
   await _detectAndApplyAudioCapabilities(prefs);

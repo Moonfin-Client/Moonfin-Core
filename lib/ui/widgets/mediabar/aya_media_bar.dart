@@ -4,12 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../data/models/media_bar_slide_item.dart';
+import '../../../preference/preference_constants.dart';
+import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../mixins/focus_state_mixin.dart';
 import '../focus/glass_focus_halo.dart';
+import '../home_row_spacing.dart';
 import '../offline_aware_image.dart';
+import '../top_toolbar.dart';
 import 'media_bar_new_release_label.dart';
+import 'mobile_chrome_insets.dart';
 
 class AyaMediaBar extends StatefulWidget {
   static const _cornerRadius = 18.0;
@@ -62,6 +67,60 @@ class AyaMediaBar extends StatefulWidget {
 
   /// The art each slide shows in place of its backdrop, as `artUrl` names it.
   final String? image;
+
+  /// Room around the frame for the toolbar, the sidebar and the screen edges.
+  static EdgeInsets insets(
+    BuildContext context,
+    UserPreferences prefs,
+    double height,
+  ) {
+    final navbar = prefs.get(UserPreferences.navbarPosition);
+    final navbarIsTop = navbar == NavbarPosition.top;
+
+    final isMobile = PlatformDetection.useMobileUi;
+    final isTvTopNavbar = navbarIsTop && PlatformDetection.isTV && !isMobile;
+    final hasDesktopSidebar = !navbarIsTop && !isMobile;
+
+    final safePadding = MediaQuery.paddingOf(context);
+
+    const contentPadding = 32.0;
+    const mobileHorizontalPadding = 16.0;
+    const mobileBottomPadding = 16.0;
+    const desktopSidebarInset = 56.0;
+    const desktopToolbarVerticalPadding = 10.0;
+
+    if (isMobile) {
+      final topInset =
+          mobileChromeInsets(context, prefs, height).top +
+          (navbar == NavbarPosition.bottom ? 16.0 : 12.0);
+
+      return EdgeInsets.fromLTRB(
+        mobileHorizontalPadding + safePadding.left,
+        topInset,
+        mobileHorizontalPadding + safePadding.right,
+        mobileBottomPadding,
+      );
+    }
+
+    final leftInset = isTvTopNavbar
+        ? tvTopNavbarRowInset + contentPadding
+        : hasDesktopSidebar
+        ? desktopSidebarInset + contentPadding
+        : contentPadding;
+
+    final rightInset = isTvTopNavbar
+        ? tvTopNavbarRowInset + contentPadding
+        : contentPadding;
+
+    final topInset = navbarIsTop
+        ? safePadding.top +
+              TopToolbar.heightFor(context) -
+              desktopToolbarVerticalPadding +
+              contentPadding
+        : contentPadding;
+
+    return EdgeInsets.fromLTRB(leftInset, topInset, rightInset, contentPadding);
+  }
 
   const AyaMediaBar({
     super.key,

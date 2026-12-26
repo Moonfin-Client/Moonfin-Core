@@ -401,6 +401,51 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(strokeWidth(overlay.outline), normal, accuracy: 0.001)
     }
 
+    /// The topmost row with ink when the label draws its text, with room
+    /// above so nothing that pokes out of the frame is cut off.
+    @MainActor
+    private func inkTop(_ label: UILabel) -> Int? {
+        let margin: CGFloat = 100
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: label.bounds.width, height: label.bounds.height + 2 * margin)
+        let cg = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.translateBy(x: 0, y: margin)
+            label.drawText(in: label.bounds)
+        }.cgImage!
+        let (w, h) = (cg.width, cg.height)
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        // The context writes to the buffer when it draws, so the pointer has to
+        // stay valid until the scan is done.
+        return pixels.withUnsafeMutableBytes { buffer -> Int? in
+            let bitmap = CGContext(data: buffer.baseAddress, width: w, height: h,
+                bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            bitmap.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            for y in 0..<h {
+                for x in 0..<w where buffer[(y * w + x) * 4 + 3] > 64 { return y }
+            }
+            return nil
+        }
+    }
+
+    @MainActor
+    func testWideOutlineHasNoSpikesAtSharpCorners() throws {
+        // The top corners of M are sharp enough that a mitered stroke runs
+        // several stroke widths past the letter (#2933).
+        let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        overlay.style(fontSize: 48)
+        overlay.look(fontWeight: 400, strokeScale: 2, fontPath: robotoRegular,
+                     boldFontPath: robotoBold)
+        overlay.show([cue("MMM")])
+        overlay.layoutIfNeeded()
+        let outside = strokeWidth(overlay.outline) / 100 * font(overlay.outline).pointSize / 2
+        let captionTop = try XCTUnwrap(inkTop(overlay.caption))
+        let outlineTop = try XCTUnwrap(inkTop(overlay.outline))
+        XCTAssertGreaterThan(captionTop - outlineTop, 0)
+        XCTAssertLessThanOrEqual(CGFloat(captionTop - outlineTop), outside + 2)
+    }
+
     @MainActor
     func testSecondaryPicksUpThePrimaryShadowAndFont() {
         let f = OverlayPair()

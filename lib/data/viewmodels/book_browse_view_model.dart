@@ -11,6 +11,7 @@ import '../../preference/user_preferences.dart';
 import '../models/aggregated_item.dart';
 import '../models/home_row.dart';
 import '../services/row_data_source.dart';
+import '../utils/split_audiobooks.dart';
 
 /// Which formats the library tab is currently showing. Only meaningful for
 /// mixed libraries; single-format libraries always behave like [all].
@@ -160,6 +161,7 @@ class BookBrowseViewModel extends ChangeNotifier with BookLibraryHelpers {
   List<AggregatedItem> _paneItems = const [];
   List<AggregatedItem> get paneItems => _paneItems;
   final Set<String> _paneIds = {};
+  Map<(String, String), AggregatedItem> _splitBookCards = const {};
   bool _paneLoading = false;
   bool get paneLoading => _paneLoading;
   bool _paneHasMore = false;
@@ -244,7 +246,14 @@ class BookBrowseViewModel extends ChangeNotifier with BookLibraryHelpers {
       _genrePreview = genres.items;
       _genreCount = genres.total;
 
-      final titles = await titlesF;
+      final files = await titlesF;
+      _splitBookCards = splitBookCards(files);
+      final titles = oneCardPerBook(files, cards: _splitBookCards);
+      // The grid's first page can land before the scan that finds the books.
+      _paneItems = oneCardPerBook(_paneItems, cards: _splitBookCards);
+      _paneIds
+        ..clear()
+        ..addAll(_paneItems.map((item) => item.id));
       _titles = titles;
       _titlesByGenre = null;
       _titleCount = titles.length;
@@ -339,7 +348,8 @@ class BookBrowseViewModel extends ChangeNotifier with BookLibraryHelpers {
         _paneHasMore = page.hasMore && page.read > 0;
         for (final item in page.items) {
           // A random sort reshuffles on every request, so its pages overlap.
-          if (_paneIds.add(item.id)) added.add(item);
+          final card = _splitBookCards[(item.serverId, item.id)] ?? item;
+          if (_paneIds.add(card.id)) added.add(card);
         }
       }
     } catch (_) {
@@ -355,7 +365,7 @@ class BookBrowseViewModel extends ChangeNotifier with BookLibraryHelpers {
   List<AggregatedItem> seriesBooks(AggregatedItem series) {
     final ids = {...?(series.rawData['MemberIds'] as List?)};
     return _titles.where((title) => ids.contains(title.id)).toList()
-      ..sort(_readingOrder);
+      ..sort(readingOrder);
   }
 
   /// The series called [name] and its books in reading order, for a series
@@ -369,7 +379,7 @@ class BookBrowseViewModel extends ChangeNotifier with BookLibraryHelpers {
     final books = [
       for (final title in await _loadTitles(overview: true))
         if (title.seriesName?.trim() == name) title,
-    ]..sort(_readingOrder);
+    ]..sort(readingOrder);
     if (books.isEmpty) return null;
     return (
       series: _seriesEntry('bookSeries:$name', name, books, null),
@@ -1041,14 +1051,6 @@ List<AggregatedItem> bookSeriesEntries({
           !members.every((m) => byFolder.containsKey(m.parentId)))
         _seriesEntry('bookSeries:$name', name, members, null),
   ]..sort((a, b) => a.name.compareTo(b.name));
-}
-
-/// Series books by number, then by name.
-int _readingOrder(AggregatedItem a, AggregatedItem b) {
-  final (x, y) = (a.indexNumber, b.indexNumber);
-  if (x != null && y != null && x != y) return x.compareTo(y);
-  if ((x == null) != (y == null)) return x == null ? 1 : -1;
-  return a.name.toLowerCase().compareTo(b.name.toLowerCase());
 }
 
 AggregatedItem _seriesEntry(

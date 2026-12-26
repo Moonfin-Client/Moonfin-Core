@@ -1108,8 +1108,9 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
             ),
       kickerNote: switch (item.type) {
         'BoxSet' when films.isNotEmpty => l10n.marqueeFilmCount(films.length),
-        'MusicArtist' when _vm.albums.isNotEmpty => l10n.spotlightAlbumsCount(
-          _vm.albums.length,
+        'MusicArtist' when _vm.albums.isNotEmpty => artistAlbumsCount(
+          l10n,
+          _vm.albums,
         ),
         'Playlist' when _vm.tracks.isNotEmpty => l10n.marqueeItemCount(
           _vm.tracks.length,
@@ -1156,7 +1157,10 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
     if (season == null && inMore) _currentTabNode = pageNode('tab-picker');
     final tabBar = MarqueeTabs(
       labels: [
-        for (final t in onBar) marqueeTabLabel(t, item.type, l10n),
+        for (final t in onBar)
+          t == MarqueeTab.main && areAudiobooks(_vm.albums)
+              ? l10n.author
+              : marqueeTabLabel(t, item.type, l10n),
         for (final s in pinned) s.name,
         if (picker) inPicker ? season.name : l10n.seasons,
         if (more.isNotEmpty)
@@ -2703,7 +2707,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   _Section? _artistAlbumsRow(AppLocalizations l10n, MarqueeMetrics m) {
     final albums = [..._vm.albums]
       ..sort((a, b) => (a.productionYear ?? 0).compareTo(b.productionYear ?? 0));
-    return _row('albums', l10n.albums, [
+    return _row('albums', artistAlbumsTitle(l10n, _vm.albums), [
       for (final a in albums)
         MarqueeCard.item(
           context,

@@ -17,7 +17,7 @@
             }
         }
     },
-    "quickConnect": "Quick Connect",
+    "quickConnect": "Snabbanslutning",
     "@quickConnect": {
         "description": "Quick Connect toggle button label"
     },
@@ -809,7 +809,7 @@
     "@librivoxPage": {
         "description": "Button label for LibriVox external link"
     },
-    "internetArchive": "Internet Archive",
+    "internetArchive": "Internetarkivet",
     "@internetArchive": {
         "description": "Button label for Internet Archive external link"
     },
@@ -9665,7 +9665,7 @@
             }
         }
     },
-    "detailScreenStyleSpotlight": "Spotlight",
+    "detailScreenStyleSpotlight": "Strålkastare",
     "@detailScreenStyleSpotlight": {
         "description": "Detail screen style option: the hero-first layout with summary cards that open grid modals"
     },
@@ -12644,7 +12644,7 @@
     "@carRecentlyPlayed": {
         "description": "Car shelf and tile listing the music played most recently"
     },
-    "carInstantMix": "Instant Mix",
+    "carInstantMix": "Direktmix",
     "@carInstantMix": {
         "description": "Car tile that plays a mix of similar songs, seeded from the last song played"
     },
@@ -21510,5 +21510,13 @@
     "subtitleSyncStillRunning": "Servern synkroniserar fortfarande. Den nya tidsinställningen visar nästa gång undertexterna laddas in.",
     "@subtitleSyncStillRunning": {
         "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "downloadAllItems": "Alla objekt",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "Alla olästa objekt",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
     }
 }

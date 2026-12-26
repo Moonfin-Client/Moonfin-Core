@@ -1085,6 +1085,7 @@ class PlaybackManager implements AudioOwnable {
     double? normalizationGainDb,
     bool isLive = false,
     Duration? declaredDuration,
+    bool reopensOnConnectionLoss = false,
     int? sourceBitrate,
     bool autoPlay = true,
     List<ExternalSubtitle> externalSubtitles = const [],
@@ -1233,6 +1234,9 @@ class PlaybackManager implements AudioOwnable {
       'isLive': isLive,
       if (declaredDuration != null)
         'declaredDurationMs': declaredDuration.inMilliseconds,
+      // The player would load a dropped stream that has no length again
+      // from its start, so it fails instead and the reconnect reopens it.
+      if (reopensOnConnectionLoss) 'reopenOnConnectionLoss': true,
       if (sourceBitrate != null && sourceBitrate > 0)
         'sourceBitrate': sourceBitrate,
       'mediaType':
@@ -4040,6 +4044,7 @@ class PlaybackManager implements AudioOwnable {
             MediaStreamResolver.itemNormalizationGainDb(item),
         isLive: resolution.liveStreamId != null || _isLiveTvItem(item),
         declaredDuration: resolution.declaredDuration,
+        reopensOnConnectionLoss: resolution.seeksThroughServer,
         sourceBitrate: resolution.sourceBitrate,
         autoPlay: autoPlay,
         externalSubtitles: resolution.externalSubtitles,

@@ -131,7 +131,7 @@ String localizeHomeRowTitle({
     case 'seerr_networks':
       return l10n.networks;
     case 'rewatch':
-      return 'Rewatch';
+      return l10n.rewatchRowTitle;
     case 'mdblist_watching_now':
       return l10n.mdblistWatchingNow;
   }

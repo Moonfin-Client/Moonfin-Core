@@ -23,6 +23,7 @@ import '../../../../util/original_title.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/focus/can_claim_initial_focus.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
@@ -611,7 +612,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   ) {
     final tagline = detailTagline(item, sections);
     if (tagline == null) return null;
-    return Text(
+    return BidiText(
       tagline.toUpperCase(),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
@@ -801,12 +802,14 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       );
     }
 
-    final origSubtitle = detailOriginalTitleLine(
-      widget.prefs,
-      titleSource,
-      title: itemName,
-      hasLogo: false,
-    );
+    final origSubtitle =
+        titleSource.partOfBook ??
+        detailOriginalTitleLine(
+          widget.prefs,
+          titleSource,
+          title: itemName,
+          hasLogo: false,
+        );
     final Widget heading = hasMultipleVersions
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.center,

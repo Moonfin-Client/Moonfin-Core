@@ -1,18 +1,17 @@
 import 'package:server_core/server_core.dart';
 
+/// Emby serves these pictures without sign in, so the URLs carry no token
+/// for a cache or a log to keep.
 class EmbyImageApi implements ImageApi {
   final String Function() _getBaseUrl;
-  final String? Function() _getApiKey;
 
-  EmbyImageApi(this._getBaseUrl, this._getApiKey);
+  EmbyImageApi(this._getBaseUrl);
 
   /// Left out, the server encodes artwork at quality 100, three times the
   /// bytes of 90 for no difference at the sizes the app paints.
   static const _artworkQuality = '90';
 
   String _buildQuery(Map<String, String> params) {
-    final apiKey = _getApiKey();
-    if (apiKey != null) params['api_key'] = apiKey;
     if (params.isEmpty) return '';
     return '?${params.entries.map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}').join('&')}';
   }
@@ -104,10 +103,8 @@ class EmbyImageApi implements ImageApi {
   }
 
   @override
-  String getUserImageUrl(String userId) {
-    final query = _buildQuery({});
-    return '${_getBaseUrl()}/Users/$userId/Images/Primary$query';
-  }
+  String getUserImageUrl(String userId) =>
+      '${_getBaseUrl()}/Users/$userId/Images/Primary';
 
   @override
   String getTrickplayTileImageUrl(

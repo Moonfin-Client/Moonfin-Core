@@ -177,8 +177,9 @@ class _MediaKitDeviceProfileCapabilities {
       maxResolutionAv1Height: _k8kHeight,
       maxResolutionVc1Width: _k8kWidth,
       maxResolutionVc1Height: _k8kHeight,
-      // Force the server to transcode / HDR10-fallback DV P5 on iOS.
-      supportsDvProfile5: !PlatformDetection.isIOS,
+      // Profile 5 has no HDR10 fallback. On Linux the embedded libmpv
+      // renderer skips Dolby Vision reshaping, so ask the server to transcode.
+      supportsDvProfile5: !PlatformDetection.isIOS && !PlatformDetection.isLinux,
       supportsDvProfile7: allowDolbyVisionProfile7DirectPlay,
       supportsDvProfile8: true,
       knownHevcDoviHdr10PlusBug: false,

@@ -219,8 +219,9 @@ class MarqueeInfoLine extends StatelessWidget {
         }
         if (item.type == 'MusicArtist') {
           return [
-            if (vm.albums.isNotEmpty) l10n.spotlightAlbumsCount(vm.albums.length),
-            if (vm.tracks.isNotEmpty) l10n.trackCount(vm.tracks.length),
+            if (vm.albums.isNotEmpty) artistAlbumsCount(l10n, vm.albums),
+            if (vm.tracks.isNotEmpty && !areAudiobooks(vm.albums))
+              l10n.trackCount(vm.tracks.length),
             ?marqueeTotalLabel(vm.tracks),
           ];
         }

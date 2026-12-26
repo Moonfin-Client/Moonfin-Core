@@ -320,10 +320,18 @@ class ModernCardDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final overview = this.overview ?? '';
-    final hasAnyRating = communityRating != null ||
-        criticRating != null ||
-        additionalRatings.isNotEmpty;
-    if (!hasAnyRating && overview.isEmpty) {
+    final ratings = RatingsRow(
+      ratings: additionalRatings,
+      communityRating: communityRating,
+      criticRating: criticRating,
+      personalRating: personalRating,
+      enableAdditionalRatings: prefs.get(ratingSettings.additionalRatings),
+      enabledRatings: prefs.get(ratingSettings.sources),
+      showLabels: prefs.get(ratingSettings.labels),
+      showBadges: prefs.get(ratingSettings.badges),
+      singleLine: true,
+    ).orNull;
+    if (ratings == null && overview.isEmpty) {
       return SizedBox(width: cardWidth);
     }
 
@@ -341,18 +349,7 @@ class ModernCardDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (hasAnyRating)
-          RatingsRow(
-            ratings: additionalRatings,
-            communityRating: communityRating,
-            criticRating: criticRating,
-            personalRating: personalRating,
-            enableAdditionalRatings: prefs.get(ratingSettings.additionalRatings),
-            enabledRatings: prefs.get(ratingSettings.sources),
-            showLabels: prefs.get(ratingSettings.labels),
-            showBadges: prefs.get(ratingSettings.badges),
-            singleLine: true,
-          ),
+        ?ratings,
         if (overview.isNotEmpty &&
             !prefs.get(UserPreferences.hideHomeMediaDescription))
           Padding(

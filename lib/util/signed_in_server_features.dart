@@ -73,15 +73,28 @@ bool itemServerSupports(
   String? serverId,
   bool Function(FeatureDetector features) feature,
 ) {
+  final client = _itemServerClient(serverId);
+  return client == null || feature(client.features);
+}
+
+/// Whether an item from [serverId] is on the active server, for actions that
+/// reach no other server (a download, say). Picks the server the way
+/// [itemServerSupports] does.
+bool itemIsOnActiveServer(String? serverId) {
+  final client = _itemServerClient(serverId);
+  if (client == null) return true;
+  final factory = GetIt.instance<MediaServerClientFactory>();
+  return factory.serverIdOf(client) ==
+      factory.serverIdOf(GetIt.instance<MediaServerClient>());
+}
+
+MediaServerClient? _itemServerClient(String? serverId) {
   final getIt = GetIt.instance;
   if (!getIt.isRegistered<MediaServerClient>() ||
       !getIt.isRegistered<MediaServerClientFactory>()) {
-    return true;
+    return null;
   }
-  final client = getIt<MediaServerClientFactory>().clientForServerOrActive(
-    serverId,
-  );
-  return feature(client.features);
+  return getIt<MediaServerClientFactory>().clientForServerOrActive(serverId);
 }
 
 /// Whether the active server supports [feature], for actions that act on it

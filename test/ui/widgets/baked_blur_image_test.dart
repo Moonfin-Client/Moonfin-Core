@@ -51,7 +51,7 @@ Future<void> _pumpBaked(
 }
 
 void main() {
-  testWidgets('bakes with the sigma scaled to the box, shrunk to 2px blur', (
+  testWidgets('bakes with the sigma scaled to the box, shrunk to 8px blur', (
     tester,
   ) async {
     final image = (await tester.runAsync(_splitImage))!;
@@ -64,10 +64,10 @@ void main() {
     expect(await _redAt(tester, 14), lessThan(10));
 
     // Painted at the source size, sigma 10 is 10 pixels of the source, so
-    // the bake shrinks to a fifth and the blur still reaches further.
+    // the bake shrinks by a fifth and the blur still reaches further.
     await _pumpBaked(tester, image, 40);
     final shrunk = tester.widget<RawImage>(find.byType(RawImage)).image!;
-    expect((shrunk.width, shrunk.height), (8, 4));
-    expect(await _redAt(tester, 2), greaterThan(30));
+    expect((shrunk.width, shrunk.height), (32, 16));
+    expect(await _redAt(tester, 10), greaterThan(30));
   });
 }

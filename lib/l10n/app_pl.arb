@@ -14609,5 +14609,21 @@
     "detailScreenStyleQuickLook": "Szybki podgląd",
     "@detailScreenStyleQuickLook": {
         "description": "Detail screen style option: a drawer over the screen the title was picked on, instead of a full page"
+    },
+    "playbackInfoSurround51": "Dźwięk przestrzenny 5.1",
+    "@playbackInfoSurround51": {
+        "description": "Playback information value: six channel surround audio"
+    },
+    "playbackInfoSurround71": "Dźwięk przestrzenny 7.1",
+    "@playbackInfoSurround71": {
+        "description": "Playback information value: eight channel surround audio"
+    },
+    "moonbaseFeatureCalendar": "Kalendarz nadchodzących premier",
+    "@moonbaseFeatureCalendar": {
+        "description": "Moonbase dialog feature, upcoming episodes and movies"
+    },
+    "siloSectionSeasonalSaturdayMorningNineties": "Sobotnie poranki z lat 90",
+    "@siloSectionSeasonalSaturdayMorningNineties": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
     }
 }

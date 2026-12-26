@@ -11,7 +11,7 @@ Thanks for wanting to help. Moonfin is one Flutter codebase that ships to phones
 
 ## Setting up
 
-You need Flutter stable 3.47 or newer. Each platform also needs its own toolchain (Android Studio for Android, Xcode for iOS and macOS, Visual Studio for Windows, a few dev packages for Linux). [Building from Source](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Building-from-Source) walks through all of it.
+You need Flutter stable 3.50 or newer. Each platform also needs its own toolchain (Android Studio for Android, Xcode for iOS and macOS, Visual Studio for Windows, a few dev packages for Linux). [Building from Source](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Building-from-Source) walks through all of it.
 
 ```bash
 git clone https://github.com/Moonfin-Client/Moonfin-Core.git
@@ -38,7 +38,7 @@ Every Android command takes a `--flavor`, and the per-platform build commands ar
 4. Include screenshots or a recording for anything visual, and a log for anything playback related. See [Collecting Logs](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Collecting-Logs).
 5. CI runs the analyzer and the tests as "Checks", which reports in about 15 minutes, and builds every platform separately, which takes longer. A bot comment on the pull request shows how each part went and updates itself as each one finishes and with every push. Check it before asking for a review.
 
-Every pull request has to be tested before it's submitted. Fill in the Testing section of the template with the device you tested on and its OS version. A pull request with **Not tested** ticked is closed automatically, with a comment pointing back to this page. Test the change, then open a new pull request.
+Every pull request has to be tested before it's submitted. Fill in the Testing section of the template with the device you tested on and its OS version.
 
 Reviews happen in the pull request. If something is asked of you, reply there, even if it's to disagree.
 

@@ -1264,6 +1264,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         #else
             let preserveASS = false
         #endif
+        // An AirPlay TV only shows subtitles the system player selects, and
+        // an Apple TV can't send video to one.
+        #if os(iOS) || os(macOS)
+            let nativeSubtitles = true
+        #else
+            let nativeSubtitles = false
+        #endif
         let options = LoadOptions(
             httpHeaders: sourceConfiguration.headers,
             dolbyVisionHandling: sourceConfiguration.dolbyVisionBaseLayerOnly
@@ -1284,6 +1291,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             liveJoinProfile: .fastZap,
             nativeRemoteHLS: isLiveSession && isRemotePlaylist,
             preserveASSMarkup: preserveASS,
+            prepareNativeSubtitles: nativeSubtitles,
             declaredDurationSeconds: sourceConfiguration.declaredDuration,
             probesize: isLiveSession ? Self.liveProbeBytes : nil,
             maxAnalyzeDuration: isLiveSession ? Self.liveProbeMicroseconds : nil,

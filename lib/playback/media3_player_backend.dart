@@ -1478,6 +1478,7 @@ class Media3PlayerBackend extends PlayerBackend
       'videoHeight': payload.videoHeight,
       'isLive': _sourceIsLive,
       'declaredDurationMs': payload.declaredDurationMs,
+      'reopenOnConnectionLoss': payload.reopenOnConnectionLoss,
       // The native side keeps it to main video that isn't live, a transcode
       // or a preview.
       'bufferAheadSeconds': bufferAheadSeconds(

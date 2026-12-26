@@ -81,6 +81,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
   };
 
   Future<void> _refreshCustomRows() async {
+    final l10n = AppLocalizations.of(context);
     bool dialogDismissed = false;
     unawaited(
       showFocusRestoringDialog<void>(
@@ -91,22 +92,22 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
             ctx,
             PopScope(
               canPop: false,
-              child: const AlertDialog(
-                title: Text('Refreshing Custom Rows'),
+              child: AlertDialog(
+                title: Text(l10n.refreshCustomRowsProgressTitle),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(height: 8),
-                    SizedBox(
+                    const SizedBox(height: 8),
+                    const SizedBox(
                       width: 50,
                       height: 50,
                       child: CircularProgressIndicator(),
                     ),
-                    SizedBox(height: 24),
+                    const SizedBox(height: 24),
                     Text(
-                      'Refreshing your custom rows and updating their caches...',
+                      l10n.refreshCustomRowsProgressBody,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -154,7 +155,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Refreshed your custom rows.')),
+          SnackBar(content: Text(l10n.refreshCustomRowsDone)),
         );
       }
     } catch (e) {
@@ -164,7 +165,7 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
       if (mounted) {
         final detail = describeError(e, AppLocalizations.of(context));
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to refresh custom rows: $detail')),
+          SnackBar(content: Text(l10n.refreshCustomRowsFailed(detail))),
         );
       }
     }
@@ -424,18 +425,18 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
               children: [
                 _TvSettingsListTile(
                   leading: const Icon(Icons.movie_outlined),
-                  title: const Text('IMDb Lists'),
-                  subtitle: const Text('Sort the IMDb chart rows.'),
+                  title: Text(l10n.imdbListsTitle),
+                  subtitle: Text(l10n.imdbListsSubtitle),
                   onTap: () =>
                       context.pushSettingsScreen(const _ImdbListsScreen()),
                 ),
                 _TvSettingsListTile(
                   leading: const Icon(Icons.trending_up),
-                  title: const Text('TMDB Lists'),
+                  title: Text(l10n.tmdbListsTitle),
                   subtitle: Text(
                     tmdbAvailable
-                        ? 'Sort the TMDB chart rows.'
-                        : 'TMDB API key must be configured in Moonbase settings to use this feature.',
+                        ? l10n.tmdbListsSubtitle
+                        : l10n.tmdbListsNeedsKey,
                   ),
                   onTap: tmdbAvailable
                       ? () => context.pushSettingsScreen(const _TmdbListsScreen())
@@ -464,25 +465,22 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                       width: 24,
                       height: 24,
                     ),
-                    title: const Text('Seerr Rows'),
-                    subtitle: const Text('Configure Seerr Discovery Rows.'),
+                    title: Text(l10n.seerrRowsTitle),
+                    subtitle: Text(l10n.seerrRowsSubtitle),
                     onTap: () =>
                         context.pushSettingsScreen(const _SeerrListsScreen()),
                   ),
                 _TvSettingsListTile(
                   leading: const Icon(Icons.tune_outlined),
-                  title: const Text('Custom Rows'),
-                  subtitle: const Text(
-                    'ADVANCED: Configure customized home rows from a variety of sources.',
-                  ),
+                  title: Text(l10n.customRowsTitle),
+                  subtitle: Text(l10n.customRowsSubtitle),
                   onTap: () =>
                       context.pushSettingsScreen(const _CustomListsScreen()),
                 ),
                 EnumPreferenceTile<MediaTypeBadgeBehavior>(
                   preference: UserPreferences.mediaTypeBadgeBehavior,
-                  title: 'Media type badges',
-                  description:
-                      'Show MOVIE / SERIES labels on external home-row cards',
+                  title: l10n.mediaTypeBadgesTitle,
+                  description: l10n.mediaTypeBadgesSubtitle,
                   icon: Icons.info_outline,
                   labelOf: (behavior) =>
                       _mediaTypeBadgeBehaviorLabel(l10n, behavior),
@@ -493,10 +491,8 @@ class _HomeScreenCategoryScreenState extends State<_HomeScreenCategoryScreen> {
                 ),
                 _TvSettingsListTile(
                   leading: const Icon(Icons.refresh),
-                  title: const Text('Refresh Custom Rows'),
-                  subtitle: const Text(
-                    'Force a full update of the custom row caches.',
-                  ),
+                  title: Text(l10n.refreshCustomRowsTitle),
+                  subtitle: Text(l10n.refreshCustomRowsSubtitle),
                   onTap: _refreshCustomRows,
                 ),
               ],

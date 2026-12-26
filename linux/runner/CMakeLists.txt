@@ -21,6 +21,9 @@ apply_standard_settings(${BINARY_NAME})
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
 # Add dependency libraries. Add any application-specific dependencies here.
+# The Flutter engine exports part of an unwinder, and a C++ exception thrown
+# in a plugin aborts the app when that one is found before libgcc's.
+target_link_libraries(${BINARY_NAME} PRIVATE -Wl,--no-as-needed gcc_s -Wl,--as-needed)
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 target_link_libraries(${BINARY_NAME} PRIVATE libretro_host lh_audio)

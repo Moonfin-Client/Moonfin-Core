@@ -65,6 +65,11 @@ final class IosNativePlayerHostController: UIViewController {
         content.view.transform = CGAffineTransform(scaleX: scale, y: scale)
     }
 
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        content.view.setNeedsLayout()
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         refreshOrientation()

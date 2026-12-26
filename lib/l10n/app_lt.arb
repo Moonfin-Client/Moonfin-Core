@@ -1577,7 +1577,7 @@
     "@unableToLoadTrailerStream": {
         "description": "Error when trailer stream cannot be loaded"
     },
-    "trailerTimedOut": "Pakrovimo metu baigėsi priekabos laikas.",
+    "trailerTimedOut": "Baigėsi anonso įkėlimo laukimo laikas.",
     "@trailerTimedOut": {
         "description": "Error when trailer loading times out"
     },
@@ -2470,11 +2470,11 @@
             }
         }
     },
-    "storageManagement": "Sandėliavimo valdymas",
+    "storageManagement": "Saugyklos valdymas",
     "@storageManagement": {
         "description": "Title for the storage management screen"
     },
-    "storageBreakdown": "Sandėliavimo suskirstymas",
+    "storageBreakdown": "Saugyklos paskirstymas",
     "@storageBreakdown": {
         "description": "Section title for storage breakdown"
     },
@@ -2482,7 +2482,7 @@
     "@downloadedItems": {
         "description": "Section title for downloaded items list"
     },
-    "storageLimit": "Saugojimo limitas",
+    "storageLimit": "Saugyklos limitas",
     "@storageLimit": {
         "description": "Setting for storage limit"
     },
@@ -2572,7 +2572,7 @@
     "@languageSizeAppearance": {
         "description": "Subtitle settings description"
     },
-    "qualityStorage": "Kokybė, sandėliavimas",
+    "qualityStorage": "Kokybė, saugykla",
     "@qualityStorage": {
         "description": "Download settings description"
     },
@@ -2649,11 +2649,11 @@
     "@themeAndAppearance": {
         "description": "Appearance settings title"
     },
-    "focusBorderColor": "Fokusavimo kraštinės spalva",
+    "focusBorderColor": "Žymeklio kraštinės spalva",
     "@focusBorderColor": {
         "description": "Setting for focus border color"
     },
-    "watchedIndicators": "Stebimi rodikliai",
+    "watchedIndicators": "Žiūrėtų indikatoriai",
     "@watchedIndicators": {
         "description": "Setting for watched indicator display"
     },
@@ -2673,11 +2673,11 @@
     "@never": {
         "description": "Option: never"
     },
-    "focusExpansionAnimation": "Fokuso išplėtimo animacija",
+    "focusExpansionAnimation": "Pasirinkimo išplėtimo animacija",
     "@focusExpansionAnimation": {
         "description": "Setting for focus expansion animation"
     },
-    "scaleFocusedCards": "Pakeiskite sufokusuotų arba užvedančių kortelių ir plytelių mastelį",
+    "scaleFocusedCards": "Padidinti pasirinkus arba užvedus pelės žymekliu kortelių ir plytelių mastelį",
     "@scaleFocusedCards": {
         "description": "Description for focus expansion animation"
     },
@@ -3044,7 +3044,7 @@
     "@resumeAndSkip": {
         "description": "Section title for resume and skip settings"
     },
-    "resumeRewind": "Tęsti atsukimą",
+    "resumeRewind": "Tęsti atsukimas",
     "@resumeRewind": {
         "description": "Setting for resume rewind"
     },
@@ -3068,11 +3068,11 @@
     "@thirtySeconds": {
         "description": "Duration: 30 seconds"
     },
-    "skipBackLength": "Praleisti atgal ilgį",
+    "skipBackLength": "Peršokimo atgal trukmė",
     "@skipBackLength": {
         "description": "Setting for skip back length"
     },
-    "skipForwardLength": "Praleisti ilgį pirmyn",
+    "skipForwardLength": "Peršokimo į priekį trukmė",
     "@skipForwardLength": {
         "description": "Setting for skip forward length"
     },
@@ -3160,7 +3160,7 @@
     "@white": {
         "description": "Color: white"
     },
-    "black": "Juoda",
+    "black": "Juodas",
     "@black": {
         "description": "Color: black"
     },
@@ -3279,11 +3279,11 @@
     "@onlyDownloadOnWifi": {
         "description": "Description for wifi-only downloads"
     },
-    "storage": "Sandėliavimas",
+    "storage": "Saugykla",
     "@storage": {
         "description": "Section title for storage settings"
     },
-    "storageUsed": "Naudota saugykla",
+    "storageUsed": "Panaudota saugyklos vieta",
     "@storageUsed": {
         "description": "Label for storage used"
     },
@@ -3367,7 +3367,7 @@
     "@topBar": {
         "description": "Navigation style: top bar"
     },
-    "leftSidebar": "Kairioji šoninė juosta",
+    "leftSidebar": "Šoninė juosta kairėje",
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
@@ -3600,7 +3600,7 @@
     "@episodePreviewDescription": {
         "description": "Description for episode preview"
     },
-    "previewAudio": "Garso peržiūra",
+    "previewAudio": "Peržiūros garsas",
     "@previewAudio": {
         "description": "Setting for preview audio"
     },
@@ -3656,7 +3656,7 @@
     "@resetToDefaults": {
         "description": "Tooltip for reset to defaults button"
     },
-    "homeRowPosterSize": "Namų eilutės plakato dydis",
+    "homeRowPosterSize": "Pagrindinio ekrano eilutės plakato dydis",
     "@homeRowPosterSize": {
         "description": "Setting for home row poster size"
     },
@@ -3752,7 +3752,7 @@
     "@screensaver": {
         "description": "Settings title for screensaver"
     },
-    "inAppScreensaver": "Ekrano užsklanda programoje",
+    "inAppScreensaver": "Programėlės ekrano užsklanda",
     "@inAppScreensaver": {
         "description": "Setting for in-app screensaver"
     },
@@ -3764,7 +3764,7 @@
     "@mode": {
         "description": "Setting for mode"
     },
-    "libraryArt": "Bibliotekos str",
+    "libraryArt": "Iliustracijos iš bibliotekos",
     "@libraryArt": {
         "description": "Screensaver mode: library art"
     },
@@ -3776,7 +3776,7 @@
     "@clock": {
         "description": "Screensaver mode: clock"
     },
-    "timeout": "Skirtasis laikas",
+    "timeout": "Neveiklumo laikas",
     "@timeout": {
         "description": "Setting for timeout"
     },
@@ -4174,11 +4174,11 @@
     "@navigation": {
         "description": "Navigation settings title"
     },
-    "watchedIndicatorsBackdrops": "Stebėti indikatoriai, fonai",
+    "watchedIndicatorsBackdrops": "Žiūrėtų indikatoriai, fonai",
     "@watchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on mobile"
     },
-    "focusColorWatchedIndicatorsBackdrops": "Fokusavimo spalva, stebimi indikatoriai, fonai",
+    "focusColorWatchedIndicatorsBackdrops": "Žymeklio spalva, žiūrėtų indikatoriai, fonai",
     "@focusColorWatchedIndicatorsBackdrops": {
         "description": "Appearance settings subtitle on desktop"
     },
@@ -4629,7 +4629,7 @@
     "adminSetVolume": "Nustatyti garsumą",
     "sessionPrev": "Ankst",
     "sessionRewind": "Atsukti atgal",
-    "sessionForward": "Prasukti pirmyn",
+    "sessionForward": "Pirmyn",
     "sessionNext": "Kitas",
     "sessionVolumeDown": "Gars. –",
     "sessionVolumeUp": "Gars. +",
@@ -6569,12 +6569,12 @@
     "settingsDisabledPreferTranscode": "Išjungta",
     "settingsResumeRewindDescription": "Kai atkūrimas tęsiamas (iš „Žiūrėti toliau“ arba medijos elemento puslapio), kiek sekundžių turėtų būti atsukta atgal?",
     "settingsUnpauseRewindDescription": "Kai atkūrimas tęsiamas po pauzės mygtuko paspaudimo, kiek sekundžių turėtų būti atsukta atgal?",
-    "settingsSkipBackLengthDescription": "Kiek sekundžių reikia grįžti atgal paspaudus atsukimo mygtuką.",
+    "settingsSkipBackLengthDescription": "Kiek sekundžių peršokti atgal paspaudus „Atsukti atgal“ mygtuką.",
     "settingsOneSecond": "1 sekundė",
     "settingsThreeSeconds": "3 sekundės",
     "settingsFortyFiveSeconds": "45 sekundės",
     "settingsSixtySeconds": "60 sekundžių",
-    "settingsSkipForwardLengthDescription": "Kiek sekundžių reikia šokti pirmyn paspaudus greito pirmyn mygtuką.",
+    "settingsSkipForwardLengthDescription": "Kiek sekundžių peršokti pirmyn paspaudus „Prasukti pirmyn“ mygtuką.",
     "settingsBitstreamAc3ToExternalDecoder": "Bitų srautas AC3 į išorinį dekoderį",
     "settingsCinemaMode": "Kino režimas",
     "settingsCinemaModeSubtitle": "Prieš pagrindinį turinį paleisti anonsus/reklaminius įrašus",
@@ -6706,7 +6706,7 @@
     "@mediaPreview": {
         "description": "Setting for media preview"
     },
-    "mediaPreviewDescription": "Žaiskite 30 sekundžių eilutę sufokusuotomis, užvedus pelės žymeklį arba ilgai paspaustomis kortomis",
+    "mediaPreviewDescription": "Leisti 30 sekundžių peržiūrą tiesiai kortelėje, kai ji pasirenkama, užvedama pelės žymekliu arba ilgai paspaudžiama",
     "@mediaPreviewDescription": {
         "description": "Description for media preview"
     },
@@ -6996,7 +6996,7 @@
     "savedThemesTitle": "Išsaugotos temos",
     "savedThemesDescription": "Tai temos, atsisiųstos iš Moonfin įskiepio dabartiniam serveriui. Ištrynus pašalinama tik ši vietinė kopija.",
     "savedThemesEmpty": "Šiam serveriui išsaugotų temų nerasta.",
-    "savedThemesCurrentThemeId": "{themeId} • Šiuo metu aktyvus",
+    "savedThemesCurrentThemeId": "{themeId} • Šiuo metu aktyvi",
     "@savedThemesCurrentThemeId": {
         "description": "Subtitle showing the saved theme id when it is currently selected",
         "placeholders": {
@@ -7025,11 +7025,11 @@
     "collectionsRowSorting": "Kolekcijų eilutės rikiavimas",
     "collectionsRowSortingDescription": "Rikiuoti kolekcijų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayGenresRows": "Rodyti žanrų eilutes",
-    "displayGenresRowsSubtitle": "Rodyti žanrų eilutes pagrindinio ekrano skiltyse.",
+    "displayGenresRowsSubtitle": "Rodyti „Žanrai“ eilutes pagrindinio ekrano skiltyse.",
     "genresRowSorting": "Žanrų eilutės rikiavimas",
     "genresRowSortingDescription": "Rikiuoti žanrų eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "genresRowItems": "Žanrai Eilutės elementai",
-    "genresRowItemsDescription": "Rodyti filmus, serialus arba abu žanrų eilutėse.",
+    "genresRowItemsDescription": "Rodyti „Filmai“, „Serialai“, arba abu „Žanrai“ eilutėse.",
     "appearance": "Išvaizda",
     "cardSize": "Kortelės dydis",
     "externalPlayerApp": "Išorinio leistuvo programėlė",
@@ -8562,7 +8562,7 @@
     "homeRowTogglesSubtitle": "Įjunkite arba išjunkite bibliotekomis pagrįstas pradžios ekrano eilučių kategorijas",
     "homeRowTogglesDescription": "Įjunkite toliau esančius jungiklius, kad eilutės būtų rodomos pradžios ekrano skiltyse.",
     "displayPlaylistsRows": "Rodyti grojaraščių eilutes",
-    "displayPlaylistsRowsSubtitle": "Rodyti grojaraščių eilutes pagrindinio ekrano skiltyse.",
+    "displayPlaylistsRowsSubtitle": "Rodyti „Grojaraščiai“ eilutes pagrindinio ekrano skiltyse.",
     "playlistsRowSorting": "Grojaraščio eilutės rikiavimas",
     "playlistsRowSortingDescription": "Rikiuoti grojaraščių eilutes pagal pridėjimo datą, išleidimo datą, abėcėlę ir kt.",
     "displayAudioRows": "Rodyti garso eilutes",
@@ -8990,7 +8990,7 @@
     "@interfaceLayoutDesktop": {
         "description": "Interface layout option: desktop layout"
     },
-    "mediaBarModeBanner": "Reklamjuostė",
+    "mediaBarModeBanner": "Banner",
     "@mediaBarModeBanner": {
         "description": "Media bar style option: Banner"
     },
@@ -9061,7 +9061,7 @@
     "@screensaverBackdrop": {
         "description": "Setting for screensaver backdrop"
     },
-    "screensaverBackdropBlack": "Juoda",
+    "screensaverBackdropBlack": "Juodas",
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
@@ -9577,7 +9577,7 @@
     "transcodeSubtitleBurnInAssDisabled": "ASS/SSA subtitrams reikalingas perkodavimas, nes išjungtas tiesioginis atkūrimas.",
     "transcodeAudioSampleRateNotSupported": "Garso diskretizavimo dažnis nepalaikomas.",
     "transcodeAudioBitDepthNotSupported": "Garso bitų gylis nepalaikomas.",
-    "modernCardsTransitionSpeedSubtitle": "Koreguoja animacijos greitį, kai išskleidžiamos pasirinktos modernaus stiliaus kortelės",
+    "modernCardsTransitionSpeedSubtitle": "Reguliuoja animacijos greitį išplečiant pasirinktos modernaus stiliaus kortelės",
     "@modernCardsTransitionSpeedSubtitle": {
         "description": "Description for modern cards transition speed setting"
     },
@@ -9621,7 +9621,7 @@
     "@achievementsUnlockedNotification": {
         "description": "Title of the notification for one newly unlocked badge"
     },
-    "spotlightFileDetails": "Failo išsamioji informacija",
+    "spotlightFileDetails": "Failo išsami informacija",
     "@spotlightFileDetails": {
         "description": "Title of the spotlight summary card that opens the file details modal"
     },
@@ -9966,7 +9966,7 @@
     "@pageTransitionsSubtitle": {
         "description": "Description for the page transitions animation speed setting"
     },
-    "navigationSpeedSubtitle": "Reguliuoja, kaip greitai fokuso rodiklis juda tarp elementų ir eilučių",
+    "navigationSpeedSubtitle": "Reguliuoja, kaip greitai žymeklis juda tarp elementų ir eilučių",
     "@navigationSpeedSubtitle": {
         "description": "Description for the navigation animation speed setting"
     },
@@ -10260,7 +10260,7 @@
     "@setupMediaBarMakdHint": {
         "description": "What the MakD media bar style looks like"
     },
-    "setupMediaBarAyaHint": "Pirmiausia iliustracija įrėmintame skydelyje, o tiesiai po ja jūsų eilutės.",
+    "setupMediaBarAyaHint": "Iliustracija įrėmintame skydelyje, o tiesiai po ja – jūsų medijos eilutės.",
     "@setupMediaBarAyaHint": {
         "description": "What the Aya media bar style looks like"
     },
@@ -10617,7 +10617,7 @@
     "@showNextAirDate": {
         "description": "Playback setting that says when the next episode airs at the end of an episode"
     },
-    "setupMediaBarGalleryHint": "Pagrindinis pavadinimas išsiskleidė, o keli kiti išrikiuoti šalia jo.",
+    "setupMediaBarGalleryHint": "Išskleistas pristatomas turinys, o šalia jo išsirikiuoti kiti.",
     "@setupMediaBarGalleryHint": {
         "description": "What the Gallery media bar style looks like"
     },
@@ -11629,7 +11629,7 @@
     "@settingsFamilySection": {
         "description": "Section header on the Account settings screen for Kids Mode and parental controls"
     },
-    "appIconClassic": "Klasikinis",
+    "appIconClassic": "Classic",
     "@appIconClassic": {
         "description": "Name of the default app icon, the logo on black"
     },
@@ -12048,7 +12048,7 @@
     "@grouping": {
         "description": "Section header in the library display dialog for grouping options"
     },
-    "seasonalDensity": "Tankis",
+    "seasonalDensity": "Intensyvumas",
     "@seasonalDensity": {
         "description": "Setting for how many seasonal effect particles are on screen at once"
     },
@@ -12837,7 +12837,7 @@
     "@musicLibraryStyleImmersive": {
         "description": "Music library style option: a full-width album hero over the rows"
     },
-    "trickplayDisplayStyleStrip": "Filmo juosta",
+    "trickplayDisplayStyleStrip": "Kino juosta",
     "@trickplayDisplayStyleStrip": {
         "description": "Trickplay display style option: a row of 5 thumbnails around the scrub position"
     },
@@ -14285,5 +14285,404 @@
     "afterHoursArcade": "Žaidimų automatų salė",
     "@afterHoursArcade": {
         "description": "Short button on a phone that leaves a finished game for the arcade menu"
+    },
+    "showPosterLabels": "Plakatų etiketės",
+    "@showPosterLabels": {
+        "description": "Setting that shows or hides the labels the server admin adds to posters"
+    },
+    "settingsPreviewSaved": "Išsaugota",
+    "@settingsPreviewSaved": {
+        "description": "Tag on the option that is saved while another option is being tried in the Settings live preview"
+    },
+    "storageAndDownloads": "Saugykla ir atsisiuntimai",
+    "@storageAndDownloads": {
+        "description": "Settings root entry and screen for downloads, storage location and the image cache"
+    },
+    "settingsStorageSubtitle": "Atsisiuntimai, saugojimo vieta ir paveikslėlių talpykla",
+    "@settingsStorageSubtitle": {
+        "description": "Subtitle for the Storage & Downloads settings root entry"
+    },
+    "downloadLocationLimitedByAndroid": "Android leidžia Moonfin rašyti tik į jai priklausančius aplankus, o šiame įrenginyje nėra išimamos atminties. Įjunkite viršuje esančią parinktį „Išsaugoti atsisiuntimų aplanke“, kad atsisiuntimai būtų saugomi vietoje, kurią pasiekia kitos programėlės.",
+    "@downloadLocationLimitedByAndroid": {
+        "description": "Note shown when the only download location Android allows is the default one"
+    },
+    "clientCertNoSecureStorage": "Šiame įrenginyje nėra saugios saugyklos, todėl sertifikato išsaugoti nepavyksta. Linux sistemoje įdiekite libsecret ir bandykite dar kartą.",
+    "@clientCertNoSecureStorage": {
+        "description": "Shown when there is no keychain or secret store to keep the certificate in"
+    },
+    "bufferAheadDescription": "Kiek į priekį įkeliamas vaizdo įrašas jį atkuriant. Didesnė reikšmė padeda esant silpnam ryšiui, bet naudoja daugiau vietos. Tiesioginės TV ir perkoduojamų vaizdo įrašų tai neliečia.",
+    "@bufferAheadDescription": {
+        "description": "Description for the buffer ahead setting"
+    },
+    "autoDownloadStorageFull": "Nepakanka vietos saugykloje",
+    "@autoDownloadStorageFull": {
+        "description": "Appended to the last-check summary when the storage limit stopped queueing"
+    },
+    "downloadStorageLimitReached": "Pasiektas saugyklos limitas. Atlaisvinkite vietos arba padidinkite limitą.",
+    "@downloadStorageLimitReached": {
+        "description": "Error shown when a download would exceed the storage limit set in the download settings"
+    },
+    "downloadNotEnoughStorage": "Nepakanka vietos: reikia {needed}, laisva – {free}",
+    "@downloadNotEnoughStorage": {
+        "description": "Error shown when a download would not fit on the device; needed and free are formatted sizes",
+        "placeholders": {
+            "needed": {
+                "type": "String"
+            },
+            "free": {
+                "type": "String"
+            }
+        }
+    },
+    "seasonalDensityLight": "Silpnas",
+    "@seasonalDensityLight": {
+        "description": "Seasonal effect density: fewest particles"
+    },
+    "seasonalDensityHeavy": "Stiprus",
+    "@seasonalDensityHeavy": {
+        "description": "Seasonal effect density: most particles"
+    },
+    "seasonalPetals": "Pavasario žiedlapiai",
+    "@seasonalPetals": {
+        "description": "Seasonal effect: falling cherry blossoms and petals with bees flying by"
+    },
+    "shortcutMoveFocus": "Judėti tarp elementų",
+    "@shortcutMoveFocus": {
+        "description": "What the arrow keys do outside the player"
+    },
+    "focusColorThemeDefault": "Temos numatyta",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "seasonalFollower": "Žymeklio sekiklis",
+    "@seasonalFollower": {
+        "description": "Setting title: shows the holiday piece, like Halloween's planchette, that follows the selected item on Home"
+    },
+    "hideWatchedInRecentRows": "Slėpti žiūrėtus",
+    "@hideWatchedInRecentRows": {
+        "description": "Setting to hide watched items from Recently Added and Recently Released home rows"
+    },
+    "sinceYouWatchedSourceType": "Šaltino tipas",
+    "sinceYouWatchedRecentlyWatched": "Neseniai žiūrėta",
+    "detailsPage": "Išsamios informacijos puslapis",
+    "@detailsPage": {
+        "description": "Settings entry and screen for options that shape the details page"
+    },
+    "holidayValentines": "Šv. Valentino diena",
+    "@holidayValentines": {
+        "description": "Seasonal row title for Valentine's Day"
+    },
+    "siloSectionSeasonalValentinesRomcoms": "Valentino dienos romantinės komedijos",
+    "@siloSectionSeasonalValentinesRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomanticDramas": "Romantinės dramos",
+    "@siloSectionSeasonalValentinesRomanticDramas": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesLoveStories": "Klasikinės meilės istorijos",
+    "@siloSectionSeasonalValentinesLoveStories": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "adminDrawerDatabase": "Duomenų bazė",
+    "libraryCardTitles": "Pavadinimai po plakatais",
+    "@libraryCardTitles": {
+        "description": "Setting that shows or hides the title and details under each card in library grids"
+    },
+    "setupMediaBarBookshelfHint": "Elementai sudėti kaip knygos lentynoje – nugarėlėmis į išorę, o pasirinktas atsuktas viršeliu į priekį.",
+    "@setupMediaBarBookshelfHint": {
+        "description": "What the Bookshelf media bar style looks like"
+    },
+    "setupMediaBarOffHint": "Nėra išskirtos srities. Įėjus patenkama tiesiai į jūsų medijos eilutes.",
+    "@setupMediaBarOffHint": {
+        "description": "What turning the media bar off does to the Home screen"
+    },
+    "loadingAnimationSpeedFast": "Greitas",
+    "@loadingAnimationSpeedFast": {
+        "description": "Loading animation speed option: Fast"
+    },
+    "animationSpeedFast": "Greitas",
+    "@animationSpeedFast": {
+        "description": "Option label for fast animation speed"
+    },
+    "loadingAnimationSpeedSlow": "Lėtas",
+    "@loadingAnimationSpeedSlow": {
+        "description": "Loading animation speed option: Slow"
+    },
+    "animationSpeedSlow": "Lėtas",
+    "@animationSpeedSlow": {
+        "description": "Option label for slow animation speed"
+    },
+    "shortcutSlower": "Sulėtinti",
+    "@shortcutSlower": {
+        "description": "Player shortcut action"
+    },
+    "loadingAnimationSpeedModerate": "Vidutinis",
+    "@loadingAnimationSpeedModerate": {
+        "description": "Loading animation speed option: Moderate"
+    },
+    "loadingAnimationSpeedUltra": "Itin greitas",
+    "@loadingAnimationSpeedUltra": {
+        "description": "Loading animation speed option: Ultra"
+    },
+    "loadingAnimationImageRunner": "Bėgikas",
+    "@loadingAnimationImageRunner": {
+        "description": "Loading animation image option: Runner"
+    },
+    "screensaverComponentRunner": "Bėgikas",
+    "@screensaverComponentRunner": {
+        "description": "Screensaver component: Runner"
+    },
+    "loadingAnimationImageMoonfinLogo": "Moonfin logotipas",
+    "@loadingAnimationImageMoonfinLogo": {
+        "description": "Loading animation image option: Moonfin Logo"
+    },
+    "screensaverComponentMoonfinLogo": "Moonfin logotipas",
+    "@screensaverComponentMoonfinLogo": {
+        "description": "Screensaver component: Moonfin Logo"
+    },
+    "screensaverComponentMovement": "Komponento judėjimas",
+    "@screensaverComponentMovement": {
+        "description": "Setting for screensaver component movement"
+    },
+    "screensaverComponentSize": "Komponento dydis",
+    "@screensaverComponentSize": {
+        "description": "Setting for screensaver component size"
+    },
+    "screensaverComponentPosition": "Komponento padėtis",
+    "@screensaverComponentPosition": {
+        "description": "Setting for screensaver component position"
+    },
+    "screensaverVisualComponents": "Vizualiniai komponentai",
+    "@screensaverVisualComponents": {
+        "description": "Section header for screensaver visual components"
+    },
+    "screensaverDuringAudio": "Rodyti klausantis muzikos ir audioknygų",
+    "@screensaverDuringAudio": {
+        "description": "Screensaver setting that lets the screensaver start while music or an audiobook plays"
+    },
+    "screensaverLibraryContent": "Bibliotekos turinys",
+    "@screensaverLibraryContent": {
+        "description": "Section header for screensaver library content"
+    },
+    "screensaverDuringAudioDescription": "Leiskite įsijungti ekrano užsklandai, kai leidžiami garso įrašai – taip albumo viršelis nebus rodomas ekrane valandų valandas.",
+    "@screensaverDuringAudioDescription": {
+        "description": "Description under the Show During Music and Audiobooks screensaver setting"
+    },
+    "sleepAfterIdleDescriptionAndroid": "Uždaryti Moonfin, kai tiek laiko nepaspaudžiamas joks mygtukas, kad galėtų veikti televizoriaus ekrano užsklanda ir miego laikmatis. Pristabdytas turinys pirmiausia sustabdomas, todėl išlieka vieta, kurioje baigėte žiūrėti.",
+    "@sleepAfterIdleDescriptionAndroid": {
+        "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
+    },
+    "sleepAfterIdleDescriptionAppleTv": "Jei tiek laiko nepaspaudžiamas joks mygtukas, ekranas perduodamas paties Apple TV ekrano užsklandai ir miego nustatymui. Moonfin lieka atidaryta, todėl tęsite nuo tos pačios vietos.",
+    "@sleepAfterIdleDescriptionAppleTv": {
+        "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
+    },
+    "sleepAfterIdle": "Leisti televizoriui užmigti po",
+    "@sleepAfterIdle": {
+        "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
+    },
+    "appIcon": "Programėlės piktograma",
+    "@appIcon": {
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+    },
+    "appIconDeepSea": "Deep Sea",
+    "@appIconDeepSea": {
+        "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+    },
+    "appIconPearl": "Pearl",
+    "@appIconPearl": {
+        "description": "Name of an app icon with the logo on white, named after the gem"
+    },
+    "appIconDusk": "Dusk",
+    "@appIconDusk": {
+        "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+    },
+    "appIconEmber": "Ember",
+    "@appIconEmber": {
+        "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+    },
+    "appIconLagoon": "Lagoon",
+    "@appIconLagoon": {
+        "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+    },
+    "appIconGilded": "Gilded",
+    "@appIconGilded": {
+        "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+    },
+    "appIconBlossom": "Blossom",
+    "@appIconBlossom": {
+        "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+    },
+    "appIconNeon": "Neon",
+    "@appIconNeon": {
+        "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+    },
+    "appIconGraphite": "Graphite",
+    "@appIconGraphite": {
+        "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+    },
+    "appIconStarlight": "Starlight",
+    "@appIconStarlight": {
+        "description": "Name of an app icon with a white logo under a navy night sky with stars"
+    },
+    "appIconAndroidCloses": "Moonfin užsidarys, kad pakeistų savo piktogramą. Vėl atidarykite programėlę naudodami naująją piktogramą.",
+    "@appIconAndroidCloses": {
+        "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
+    },
+    "loadingAnimation": "Įkėlimo animacija",
+    "@loadingAnimation": {
+        "description": "Setting title for custom loading animation"
+    },
+    "loadingAnimationImage": "Vaizdas",
+    "@loadingAnimationImage": {
+        "description": "Title for loading animation image selection"
+    },
+    "loadingAnimationImageMoonPhases": "Mėnulio fazės",
+    "@loadingAnimationImageMoonPhases": {
+        "description": "Loading animation image option: Moon Phases"
+    },
+    "loadingAnimationImageMoonfinPhases": "Moonfin fazės",
+    "@loadingAnimationImageMoonfinPhases": {
+        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+    },
+    "loadingAnimationImageNeonfinPhases": "Neonfin fazės",
+    "@loadingAnimationImageNeonfinPhases": {
+        "description": "Loading animation image option: Neonfin Phases in neon colors"
+    },
+    "loadingAnimationImageSpinner": "Sukutis",
+    "@loadingAnimationImageSpinner": {
+        "description": "Loading animation image option: Spinner"
+    },
+    "loadingAnimationConfiguration": "Įkėlimo animacijos konfigūracija",
+    "@loadingAnimationConfiguration": {
+        "description": "Subtitle header for loading animation settings"
+    },
+    "loadingAnimationPositionTopLeft": "Viršuje kairėje",
+    "@loadingAnimationPositionTopLeft": {
+        "description": "Loading animation position: Top-Left"
+    },
+    "loadingAnimationPositionTopCenter": "Viršuje centre",
+    "@loadingAnimationPositionTopCenter": {
+        "description": "Loading animation position: Top-Center"
+    },
+    "loadingAnimationPositionTopRight": "Viršuje dešinėje",
+    "@loadingAnimationPositionTopRight": {
+        "description": "Loading animation position: Top-Right"
+    },
+    "loadingAnimationPositionMiddleLeft": "Per vidurį kairėje",
+    "@loadingAnimationPositionMiddleLeft": {
+        "description": "Loading animation position: Middle-Left"
+    },
+    "loadingAnimationPositionMiddle": "Per vidurį",
+    "@loadingAnimationPositionMiddle": {
+        "description": "Loading animation position: Middle"
+    },
+    "loadingAnimationPositionMiddleRight": "Per vidurį dešinėje",
+    "@loadingAnimationPositionMiddleRight": {
+        "description": "Loading animation position: Middle-Right"
+    },
+    "showLoadingAnimationText": "Rodyti tekstą",
+    "@showLoadingAnimationText": {
+        "description": "Setting toggle for showing loading animation text"
+    },
+    "loadingAnimationPreview": "Peržiūra",
+    "@loadingAnimationPreview": {
+        "description": "Label for loading animation preview window"
+    },
+    "themePreview": "Peržiūra",
+    "@themePreview": {
+        "description": "Button that draws a theme on screen without saving it"
+    },
+    "playbackInfoWhyAnamorphic": "Šis įrenginys negali atkurti anamorfinio vaizdo įrašo",
+    "@playbackInfoWhyAnamorphic": {
+        "description": "Playback information reason: anamorphic video isn't supported"
+    },
+    "seasonalRow": "Sezoninės eilutės",
+    "@seasonalRow": {
+        "description": "Name of the Home row that shows holiday movies"
+    },
+    "seasonalRowHolidays": "Šventės",
+    "@seasonalRowHolidays": {
+        "description": "Heading for the list of holidays the seasonal row can show"
+    },
+    "seasonalRowAllYear": "Rodyti visus metus",
+    "@seasonalRowAllYear": {
+        "description": "Setting that shows the seasonal row outside the holiday dates"
+    },
+    "siloSectionSeasonalSummerNostalgia": "Vasaros nostalgija",
+    "@siloSectionSeasonalSummerNostalgia": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerClassicSummer": "Klasikiniai vasaros filmai",
+    "@siloSectionSeasonalSummerClassicSummer": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerBlockbusters": "Vasaros kino hitai",
+    "@siloSectionSeasonalSummerBlockbusters": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalStPatricksIrishTv": "Airijos TV",
+    "@siloSectionSeasonalStPatricksIrishTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalStPatricksIrishFilm": "Airijos kinas",
+    "@siloSectionSeasonalStPatricksIrishFilm": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "achievementsStatMovies": "Peržiūrėti filmai",
+    "@achievementsStatMovies": {
+        "description": "Counter label"
+    },
+    "achievementsStatMostMovies": "Daugiausia filmų per dieną",
+    "@achievementsStatMostMovies": {
+        "description": "Counter label"
+    },
+    "spotlightFilmography": "Filmografija",
+    "@spotlightFilmography": {
+        "description": "Title of the spotlight summary card that opens a person's filmography modal"
+    },
+    "siloSectionSeasonalSaturdayMorningCartoons": "Šeštadienio ryto animaciniai filmukai",
+    "@siloSectionSeasonalSaturdayMorningCartoons": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalHalloweenTv": "Helovino TV",
+    "@siloSectionSeasonalHalloweenTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenHorror": "Helovino siaubas",
+    "@siloSectionSeasonalHalloweenHorror": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFamily": "Helovinas šeimai",
+    "@siloSectionSeasonalHalloweenFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalFamilyMovieNight": "Šeimos filmų vakaras",
+    "@siloSectionSeasonalFamilyMovieNight": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalEasterFamily": "Velykiniai filmai",
+    "@siloSectionSeasonalEasterFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalEasterFaith": "Velykų istorijos",
+    "@siloSectionSeasonalEasterFaith": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalChristmasRomcoms": "Kalėdinės romantinės komedijos",
+    "@siloSectionSeasonalChristmasRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFamily": "Kalėdos šeimai",
+    "@siloSectionSeasonalChristmasFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasComedies": "Kalėdinės komedijos",
+    "@siloSectionSeasonalChristmasComedies": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasClassics": "Kalėdinė klasika",
+    "@siloSectionSeasonalChristmasClassics": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
     }
 }

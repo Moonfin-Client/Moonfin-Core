@@ -64,13 +64,14 @@ void main() {
         ),
       ),
     );
-    // Windows can't delete the fixture while the card still reads it.
-    await tester.runAsync(() async {
-      for (var i = 0; i < 50 && imageCache.pendingImageCount > 0; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        await tester.pump();
-      }
-    });
+    // The card reads the picture off the test clock, and Windows won't delete
+    // a file that is still open.
+    for (var i = 0; i < 50 && imageCache.pendingImageCount > 0; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
     return tester
         .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
         .memCacheWidth;

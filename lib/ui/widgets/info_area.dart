@@ -13,6 +13,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../util/tv_ui_scale.dart';
+import 'bidi_text.dart';
 import 'outside_title_details.dart';
 import 'rating_display.dart';
 import 'simple_info_row.dart';
@@ -496,10 +497,18 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
     // already grows with it through the text scaler.
     double box(double px) => tvPx(px) * scale;
 
-    final showRatings =
-        _ratings.isNotEmpty ||
-        item.communityRating != null ||
-        item.criticRating != null;
+    final ratings = RatingsRow(
+      ratings: _ratings,
+      communityRating: item.communityRating,
+      criticRating: item.criticRating,
+      enableAdditionalRatings: _prefs.get(
+        UserPreferences.homeRowsEnableAdditionalRatings,
+      ),
+      enabledRatings: _prefs.get(UserPreferences.homeRowsEnabledRatings),
+      showLabels: _prefs.get(UserPreferences.homeRowsShowRatingLabels),
+      showBadges: _prefs.get(UserPreferences.homeRowsShowRatingBadges),
+      inlineChips: true,
+    ).orNull;
 
     // An episode is titled by its series, and the info line leads with the
     // episode itself.
@@ -522,7 +531,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
       height: 36 / 24,
       shadows: _textShadows,
     );
-    final titleText = Text(
+    final titleText = BidiText(
       title,
       style: titleStyle,
       maxLines: 1,
@@ -560,7 +569,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
           SizedBox(
             height: box(96),
             child: Align(
-              alignment: Alignment.bottomLeft,
+              alignment: AlignmentDirectional.bottomStart,
               child: logoUrl != null
                   ? ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: box(640)),
@@ -568,7 +577,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
                         image: offlineAwareImageProvider(logoUrl),
                         fit: BoxFit.contain,
                         height: box(96),
-                        alignment: Alignment.bottomLeft,
+                        alignment: AlignmentDirectional.bottomStart,
                         // An outside logo arrives late, so the title holds
                         // its place until it's drawn.
                         frameBuilder: logoUrl == outsideLogo
@@ -589,30 +598,13 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
               metadataSummary: _metadataSummary,
             ),
           ),
-          if (showRatings) ...[
+          if (ratings != null) ...[
             SizedBox(height: box(12)),
             SizedBox(
               height: box(40),
               child: Align(
-                alignment: Alignment.centerLeft,
-                child: RatingsRow(
-                  ratings: _ratings,
-                  communityRating: item.communityRating,
-                  criticRating: item.criticRating,
-                  enableAdditionalRatings: _prefs.get(
-                    UserPreferences.homeRowsEnableAdditionalRatings,
-                  ),
-                  enabledRatings: _prefs.get(
-                    UserPreferences.homeRowsEnabledRatings,
-                  ),
-                  showLabels: _prefs.get(
-                    UserPreferences.homeRowsShowRatingLabels,
-                  ),
-                  showBadges: _prefs.get(
-                    UserPreferences.homeRowsShowRatingBadges,
-                  ),
-                  inlineChips: true,
-                ),
+                alignment: AlignmentDirectional.centerStart,
+                child: ratings,
               ),
             ),
           ],
@@ -621,7 +613,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
             Flexible(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: box(1200)),
-                child: Text(
+                child: BidiText(
                   cleanOverview(item.overview),
                   style: overviewStyle,
                   maxLines: 3,

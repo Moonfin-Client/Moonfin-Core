@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/util/game_artwork_cache.dart';
 import 'package:moonfin/util/image_cache_index.dart';
@@ -20,6 +22,9 @@ class _FakePathProvider extends PathProviderPlatform
   @override
   Future<String?> getApplicationSupportPath() async =>
       '${root.path}/support';
+
+  @override
+  Future<String?> getApplicationCachePath() async => '${root.path}/caches';
 }
 
 void main() {
@@ -45,6 +50,78 @@ void main() {
     access.setLastModifiedSync(lastUsed);
     return dir;
   }
+
+  test('the Apple TV index opens in the cache folder', () async {
+    final originalPathProvider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _FakePathProvider(root);
+    addTearDown(() => PathProviderPlatform.instance = originalPathProvider);
+
+    final index = CacheFolderJsonRepository('moonfin-game-systems');
+    addTearDown(index.close);
+    await index.open();
+
+    expect(index.path, '${root.path}/caches/moonfin-game-systems.json');
+    expect(Directory('${root.path}/caches').existsSync(), isTrue);
+    expect(Directory('${root.path}/support').existsSync(), isFalse);
+  });
+
+  TokenFreeCacheRepository coverIndex(File file) {
+    final originalPathProvider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _FakePathProvider(root);
+    addTearDown(() => PathProviderPlatform.instance = originalPathProvider);
+    return TokenFreeCacheRepository(
+      JsonCacheInfoRepository.withFile(file),
+      Config('covers').fileSystem,
+    );
+  }
+
+  test('a cover index holds no token and keeps its older rows', () async {
+    final file = File('${root.path}/covers.json');
+    CacheObject row(String url) =>
+        CacheObject(url, relativePath: 'a.png', validTill: DateTime(2030));
+    file.writeAsStringSync(
+      jsonEncode([
+        row('http://s/a?type=boxart&api_key=secret').toMap()..['_id'] = 1,
+      ]),
+    );
+    final index = coverIndex(file);
+    await index.open();
+
+    expect((await index.get('http://s/a?type=boxart'))?.relativePath, 'a.png');
+    await index.insert(row('http://s/b?X-Plex-Token=secret'));
+    expect(await index.get('http://s/b'), isNotNull);
+    await index.close();
+    expect(file.readAsStringSync(), isNot(contains('secret')));
+  });
+
+  test('of two rows for one cover the one used last stays', () async {
+    final covers = Directory('${root.path}/covers')..createSync();
+    final stale = File('${covers.path}/stale.png')..writeAsStringSync('a');
+    final newer = File('${covers.path}/newer.png')..writeAsStringSync('b');
+    Map<String, dynamic> row(int id, String url, String path, int day) =>
+        CacheObject(
+          url,
+          id: id,
+          relativePath: path,
+          validTill: DateTime(2030),
+          touched: DateTime(2026, 1, day),
+        ).toMap(setTouchedToNow: false);
+    final file = File('${root.path}/covers.json')
+      ..writeAsStringSync(
+        jsonEncode([
+          row(1, 'http://s/a?api_key=old', 'stale.png', 1),
+          row(2, 'http://s/a?api_key=new', 'newer.png', 2),
+        ]),
+      );
+    final index = coverIndex(file);
+    await index.open();
+
+    expect((await index.getAllObjects()).single.relativePath, 'newer.png');
+    expect((await index.get('http://s/a'))?.relativePath, 'newer.png');
+    expect(stale.existsSync(), isFalse);
+    expect(newer.existsSync(), isTrue);
+    await index.close();
+  });
 
   test('cache keys are deterministic and path safe', () {
     final key = gameArtworkCacheKeyForScope('library/Arcade & MAME');

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/gestures.dart';
@@ -1020,7 +1021,10 @@ class _GameSystemScreenState extends State<GameSystemScreen>
         try {
           await gameArtworkCacheManagerForScope(
             _artworkScope,
-          ).getSingleFile(url);
+          ).getSingleFile(
+            url,
+            key: CachedNetworkImageProvider.cacheKeyFor?.call(url) ?? url,
+          );
           dataSource.reportImageLoaded(gameId);
         } catch (error) {
           dataSource.reportImageFailure(

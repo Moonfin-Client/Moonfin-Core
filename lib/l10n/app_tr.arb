@@ -21620,5 +21620,13 @@
     "favoriteSongsRow": "Favori Şarkılar",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "downloadAllItems": "Tüm ögeler",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "Tüm izlenmemiş ögeler",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
     }
 }

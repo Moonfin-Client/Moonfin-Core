@@ -454,7 +454,13 @@ void main() {
     tester,
   ) async {
     await registerPrefs();
-    await tester.pumpWidget(const MaterialApp(home: AppleTvPlayerHostScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppleTvPlayerHostScreen(),
+      ),
+    );
 
     expect(find.byType(PlayerLoadingOverlay), findsOneWidget);
     expect(find.byType(CupertinoActivityIndicator), findsNothing);
@@ -468,7 +474,13 @@ void main() {
 
   testWidgets('removes launch feedback after startup failure', (tester) async {
     await registerPrefs();
-    await tester.pumpWidget(const MaterialApp(home: AppleTvPlayerHostScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppleTvPlayerHostScreen(),
+      ),
+    );
 
     bringupController.add(
       const PlaybackBringupState(phase: PlaybackBringupPhase.failed),
@@ -503,7 +515,13 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     router.push('/play');
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

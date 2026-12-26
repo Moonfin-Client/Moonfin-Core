@@ -14,6 +14,10 @@ class MediaBarCacheStore {
 
   static const _maxAge = Duration(days: 3);
 
+  /// Stands in for the access token in the file, so the art URLs that carry
+  /// one don't leave it on disk.
+  static const _tokenMark = '{moonfin-token}';
+
   Future<File> _file() async {
     final dir = PlatformDetection.isAppleTV
         ? await getApplicationCacheDirectory()
@@ -22,11 +26,14 @@ class MediaBarCacheStore {
   }
 
   /// The slides saved under [cacheKey], or null on any miss.
-  Future<List<MediaBarSlideItem>?> read(String cacheKey) async {
+  Future<List<MediaBarSlideItem>?> read(String cacheKey, String? token) async {
     try {
       final file = await _file();
       if (!file.existsSync()) return null;
-      final decoded = jsonDecode(await file.readAsString());
+      final saved = await file.readAsString();
+      final decoded = jsonDecode(
+        token == null ? saved : saved.replaceAll(_tokenMark, token),
+      );
       if (decoded is! Map || decoded['key'] != cacheKey) return null;
       final savedAt = decoded['savedAt'];
       if (savedAt is! int) return null;
@@ -46,13 +53,20 @@ class MediaBarCacheStore {
 
   /// Writes land in the order they were asked for, so a slower older write
   /// never lands on top of a newer one.
-  Future<void> write(String cacheKey, List<MediaBarSlideItem> slides) {
+  Future<void> write(
+    String cacheKey,
+    List<MediaBarSlideItem> slides,
+    String? token,
+  ) {
     if (slides.isEmpty) return _lastWrite;
-    final payload = jsonEncode({
+    final encoded = jsonEncode({
       'key': cacheKey,
       'savedAt': DateTime.now().millisecondsSinceEpoch,
       'slides': [for (final slide in slides) slide.toJson()],
     });
+    final payload = token == null || token.isEmpty
+        ? encoded
+        : encoded.replaceAll(token, _tokenMark);
     return _lastWrite = _lastWrite.then((_) async {
       try {
         await (await _file()).writeAsString(payload, flush: true);

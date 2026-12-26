@@ -167,7 +167,7 @@ Click-by-click steps for every platform are on [Installation](https://github.com
 
 ## Building
 
-Flutter stable 3.47 or newer is the one thing every platform needs (Dart 3.13 comes with it). Each target also needs its own toolchain: Android Studio with the SDK and NDK for Android, Xcode and CocoaPods for iOS and macOS, the flutter-tvos toolchain for Apple TV, Visual Studio and vcpkg for Windows, and a handful of development packages on Linux. Every Android command also takes a `--flavor`.
+Flutter stable 3.50 or newer is the one thing every platform needs (Dart 3.14 comes with it). Each target also needs its own toolchain: Android Studio with the SDK and NDK for Android, Xcode and CocoaPods for iOS and macOS, the flutter-tvos toolchain for Apple TV, Visual Studio and vcpkg for Windows, and a handful of development packages on Linux. Every Android command also takes a `--flavor`.
 
 ```bash
 git clone https://github.com/Moonfin-Client/Moonfin-Core.git

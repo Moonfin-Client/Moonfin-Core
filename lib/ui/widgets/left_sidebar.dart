@@ -1298,6 +1298,9 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
                   child: SizedBox(
                     width: _kExpandedWidthTV,
                     child: Stack(
+                      // The sidebar stays on the left in a right to left
+                      // language, so its backdrop can't follow the text.
+                      alignment: Alignment.topLeft,
                       children: [
                         if (AppColorScheme.isGlass)
                           SizedBox(

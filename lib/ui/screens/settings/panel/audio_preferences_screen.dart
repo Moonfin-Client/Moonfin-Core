@@ -201,12 +201,11 @@ class _AudioPreferencesScreenState extends State<_AudioPreferencesScreen> {
       : const [AudioPassthroughMode.auto, AudioPassthroughMode.disabled];
 
   Widget _buildRedetectTile() {
+    final l10n = AppLocalizations.of(context);
     return _TvSettingsListTile(
       leading: const Icon(Icons.refresh),
-      title: const Text('Re-detect & apply recommended'),
-      subtitle: const Text(
-        'Re-run audio detection and reset to the recommended settings.',
-      ),
+      title: Text(l10n.audioRedetectTitle),
+      subtitle: Text(l10n.audioRedetectSubtitle),
       onTap: _redetectAndReset,
     );
   }
