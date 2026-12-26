@@ -70,21 +70,42 @@ private final class OutlineLabel: PlatformLabel {
         context.restoreGState()
     }
 
+    /// Core Text strokes with the context's line join, a miter by default, which
+    /// grows spikes on the sharp corners of letters like M at the wider strokes.
+    private func withRoundJoin(in context: CGContext, draw: () -> Void) {
+        context.saveGState()
+        context.setLineJoin(.round)
+        draw()
+        context.restoreGState()
+    }
+
     #if canImport(UIKit)
     override func drawText(in rect: CGRect) {
-        guard cutout != nil, let context = UIGraphicsGetCurrentContext() else {
+        guard let context = UIGraphicsGetCurrentContext() else {
             super.drawText(in: rect)
             return
         }
-        drawCutout(in: context) { $0.drawText(in: rect) }
+        withRoundJoin(in: context) {
+            if cutout == nil {
+                super.drawText(in: rect)
+            } else {
+                drawCutout(in: context) { $0.drawText(in: rect) }
+            }
+        }
     }
     #else
     override func draw(_ dirtyRect: NSRect) {
-        guard cutout != nil, let context = NSGraphicsContext.current?.cgContext else {
+        guard let context = NSGraphicsContext.current?.cgContext else {
             super.draw(dirtyRect)
             return
         }
-        drawCutout(in: context) { $0.cell?.draw(withFrame: bounds, in: self) }
+        withRoundJoin(in: context) {
+            if cutout == nil {
+                super.draw(dirtyRect)
+            } else {
+                drawCutout(in: context) { $0.cell?.draw(withFrame: bounds, in: self) }
+            }
+        }
     }
     #endif
 }

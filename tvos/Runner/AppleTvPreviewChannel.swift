@@ -333,15 +333,10 @@ private final class PreviewPlayer: NSObject, FlutterTexture, PreviewBackend {
 
     @objc private func onFrame() {
         guard let output else { return }
-        #if os(macOS)
-            // Ask on the same clock copyPixelBuffer fetches on. A display link
-            // keeps the item clock close to host time, but a plain timer does
-            // not, and the mismatch means a frame is never reported ready.
-            let time = output.itemTime(forHostTime: CACurrentMediaTime())
-        #else
-            guard let item else { return }
-            let time = item.currentTime()
-        #endif
+        // Ask on the same clock copyPixelBuffer fetches on. The item's own
+        // clock waits on a lock inside the player, and this runs on the main
+        // thread for every frame.
+        let time = output.itemTime(forHostTime: CACurrentMediaTime())
         if output.hasNewPixelBuffer(forItemTime: time) {
             framesShown += 1
             if framesShown == 1 {

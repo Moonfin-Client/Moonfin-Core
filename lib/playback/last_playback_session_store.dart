@@ -85,7 +85,21 @@ class LastPlaybackSessionStore {
         isAudiobook: session.isAudiobook,
       );
     }
-    await prefs.setString(_key, jsonEncode(toStore.toJson()));
+    final json = toStore.toJson();
+    if (_carriesToken(toStore.artUri)) json['artUri'] = null;
+    await prefs.setString(_key, jsonEncode(json));
+  }
+
+  // Any address but the artwork provider's has the server token in it, and the
+  // provider's is the only one read back.
+  static bool _carriesToken(String? artUri) =>
+      artUri != null && !artUri.startsWith('content://');
+
+  /// Saves the stored session again if its artwork address was saved with the
+  /// server token.
+  Future<void> dropStoredToken() async {
+    final session = await load();
+    if (session != null && _carriesToken(session.artUri)) await save(session);
   }
 
   Future<LastPlaybackSession?> load() async {

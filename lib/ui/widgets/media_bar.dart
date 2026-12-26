@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:moonfin/ui/widgets/top_toolbar.dart';
 
+import 'bidi_text.dart';
 import 'offline_aware_image.dart';
 import 'package:flutter/foundation.dart'
     show kIsWeb, listEquals, visibleForTesting;
@@ -49,7 +50,6 @@ import '../../playback/mpv_client_certificate.dart';
 import '../../playback/mpv_player_registry.dart';
 import '../../playback/silo_plugin_for.dart';
 import 'fullscreen_backdrop_switcher.dart';
-import 'home_row_spacing.dart';
 import 'navigation_layout.dart';
 import 'mediabar/bookshelf_layout.dart';
 import 'mediabar/aya_media_bar.dart';
@@ -2122,11 +2122,7 @@ class _MediaBarState extends State<MediaBar>
     final chrome = mobileChromeInsets(context, widget.prefs, widget.height);
     final topInset = isMobile
         ? chrome.top
-        : MediaQuery.paddingOf(context).top +
-              (widget.prefs.get(UserPreferences.navbarPosition) ==
-                      NavbarPosition.top
-                  ? TopToolbar.heightFor(context)
-                  : 0);
+        : topBarInset(context, widget.prefs);
     final bottomInset = widget.rowPeek + chrome.bottom;
     final arrowRoom = arrowsOnBar ? 64.0 : 0.0;
 
@@ -2682,7 +2678,7 @@ class _MediaBarState extends State<MediaBar>
               items: items,
               activeIndex: _currentIndex.clamp(0, items.length - 1),
               height: widget.height,
-              padding: _ayaMediaBarInsets(),
+              padding: AyaMediaBar.insets(context, widget.prefs, widget.height),
               focusExpansionEnabled: widget.prefs.get(
                 UserPreferences.cardFocusExpansion,
               ),
@@ -3191,58 +3187,6 @@ class _MediaBarState extends State<MediaBar>
     );
   }
 
-  EdgeInsets _ayaMediaBarInsets() {
-    final navbarIsTop =
-        widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-
-    final isMobile = PlatformDetection.useMobileUi;
-    final isTvTopNavbar = navbarIsTop && PlatformDetection.isTV && !isMobile;
-    final hasDesktopSidebar = !navbarIsTop && !isMobile;
-
-    final safePadding = MediaQuery.paddingOf(context);
-
-    const contentPadding = 32.0;
-    const mobileHorizontalPadding = 16.0;
-    const mobileBottomPadding = 16.0;
-    const desktopSidebarInset = 56.0;
-    const desktopToolbarVerticalPadding = 10.0;
-
-    if (isMobile) {
-      final topInset =
-          mobileChromeInsets(context, widget.prefs, widget.height).top +
-          (widget.prefs.get(UserPreferences.navbarPosition) ==
-                  NavbarPosition.bottom
-              ? 16.0
-              : 12.0);
-
-      return EdgeInsets.fromLTRB(
-        mobileHorizontalPadding + safePadding.left,
-        topInset,
-        mobileHorizontalPadding + safePadding.right,
-        mobileBottomPadding,
-      );
-    }
-
-    final leftInset = isTvTopNavbar
-        ? tvTopNavbarRowInset + contentPadding
-        : hasDesktopSidebar
-        ? desktopSidebarInset + contentPadding
-        : contentPadding;
-
-    final rightInset = isTvTopNavbar
-        ? tvTopNavbarRowInset + contentPadding
-        : contentPadding;
-
-    final topInset = navbarIsTop
-        ? safePadding.top +
-              TopToolbar.heightFor(context) -
-              desktopToolbarVerticalPadding +
-              contentPadding
-        : contentPadding;
-
-    return EdgeInsets.fromLTRB(leftInset, topInset, rightInset, contentPadding);
-  }
-
   Widget _buildAyaSlideshow(
     BuildContext context,
     List<MediaBarSlideItem> items,
@@ -3294,7 +3238,7 @@ class _MediaBarState extends State<MediaBar>
             items: items,
             activeIndex: clampedIndex,
             height: widget.height,
-            padding: _ayaMediaBarInsets(),
+            padding: AyaMediaBar.insets(context, widget.prefs, widget.height),
             focusExpansionEnabled: widget.prefs.get(
               UserPreferences.cardFocusExpansion,
             ),
@@ -3821,7 +3765,7 @@ class _SlideOverview extends StatelessWidget {
     final lines = isMobile ? 2 : 3;
     return SizedBox(
       height: (style?.fontSize ?? 14) * 1.4 * lines,
-      child: Text(
+      child: BidiText(
         cleanOverview(item.overview),
         style: style?.copyWith(
           color: AppColorScheme.onSurface.withValues(alpha: 0.9),
@@ -3958,7 +3902,7 @@ class _MetadataRow extends StatelessWidget {
   }
 
   Widget _infoText(ThemeData theme, String value) {
-    return Text(
+    return BidiText(
       value,
       style: theme.textTheme.bodySmall?.copyWith(
         color: AppColorScheme.onSurface.withValues(alpha: 0.9),
@@ -3979,7 +3923,7 @@ class _MetadataRow extends StatelessWidget {
         ),
         borderRadius: AppRadius.circular(3),
       ),
-      child: Text(
+      child: BidiText(
         label,
         style: theme.textTheme.labelSmall?.copyWith(
           color: AppColorScheme.onSurface.withValues(alpha: 0.9),

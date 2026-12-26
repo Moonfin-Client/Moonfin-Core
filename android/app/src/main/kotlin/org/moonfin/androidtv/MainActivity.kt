@@ -11,7 +11,6 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -322,7 +321,11 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         discardHeadlessEngine()
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            runCatching { window.colorMode = ActivityInfo.COLOR_MODE_HDR }
+            // The theme's defaultFocusHighlightEnabled doesn't reach the
+            // FlutterView on Android 17, so each view loses it on focus.
+            window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
+                focused?.defaultFocusHighlightEnabled = false
+            }
         }
         // Android 14 and older keep a fullscreen landscape window clear of the
         // camera cutout, which leaves a black strip beside the video. Android
@@ -336,6 +339,11 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         deepLinkFrom(intent)?.let { pendingDeepLink = it }
         gameInputManager?.registerInputDeviceListener(gameInputDeviceListener, null)
     }
+
+    // Left on, the engine hands the router the raw moonfin:// URI right after
+    // DeepLinkService opens its route. The manifest switch for this is read
+    // from the launcher alias the app was opened with, so it's set here.
+    override fun shouldHandleDeeplinking() = false
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

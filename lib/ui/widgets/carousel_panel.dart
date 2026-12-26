@@ -56,11 +56,6 @@ class CarouselPanel extends StatelessWidget {
     Map<String, double> additionalRatings = const {},
     RatingSettings? settings,
   }) {
-    if (item.communityRating == null &&
-        item.criticRating == null &&
-        additionalRatings.isEmpty) {
-      return null;
-    }
     settings ??= UserPreferences.homeRowsRatings;
     return RatingsRow(
       ratings: additionalRatings,
@@ -73,7 +68,7 @@ class CarouselPanel extends StatelessWidget {
       showBadges: prefs.get(settings.badges),
       // A phone's panel is too narrow to shrink every source onto one line.
       singleLine: !PlatformDetection.useMobileUi,
-    );
+    ).orNull;
   }
 
   @override
@@ -83,6 +78,7 @@ class CarouselPanel extends StatelessWidget {
     double px(double tv, double phone) => mobile ? phone : tv * u;
     final backdrop = backdropUrl;
     final hasBackdrop = backdrop != null && backdrop.isNotEmpty;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -103,10 +99,10 @@ class CarouselPanel extends StatelessWidget {
                 // Kept off the panel's top and bottom edge pixels, where the
                 // rounded clip's anti-aliasing lets the picture bleed through
                 // the solid scrim as a bright line.
-                Positioned(
+                PositionedDirectional(
                   top: 1,
                   bottom: 1,
-                  right: 0,
+                  end: 0,
                   width: mobile ? width : width * 0.7,
                   child: BoundedNetworkImage(
                     imageUrl: backdrop,
@@ -116,6 +112,8 @@ class CarouselPanel extends StatelessWidget {
                 ),
                 BakedGradient(
                   gradient: LinearGradient(
+                    begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+                    end: rtl ? Alignment.centerLeft : Alignment.centerRight,
                     colors: mobile
                         ? [
                             _panelFill.withValues(alpha: 0.92),

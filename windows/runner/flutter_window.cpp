@@ -269,6 +269,9 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger(), GetHandle(),
       [this]() { UpdateHdrSyncTimer(); });
 
+  media_controls_ = std::make_unique<MediaControls>(
+      flutter_controller_->engine()->messenger(), GetHandle());
+
   if (!g_hdr_display_channel) {
     g_hdr_display_channel =
         std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
@@ -357,6 +360,7 @@ void FlutterWindow::OnDestroy() {
   hdr_sync_timer_running_ = false;
   hdr_overlay_ = nullptr;
   hdr_video_ = nullptr;
+  media_controls_ = nullptr;
 
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -379,6 +383,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   if (message == kResyncViewMessage) {
     SizeChildToClientArea();
+    return 0;
+  }
+  if (message == MediaControls::kCommandMessage) {
+    if (media_controls_) {
+      media_controls_->OnCommand(wparam, lparam);
+    }
     return 0;
   }
   if (message != WM_SIZE) {

@@ -224,8 +224,8 @@ class LogService extends ChangeNotifier {
         time: DateTime.now(),
         level: level,
         category: category,
-        message: _redact(message),
-        error: error != null ? _redact(error.toString()) : null,
+        message: redact(message),
+        error: error != null ? redact(error.toString()) : null,
       ),
     );
   }
@@ -247,8 +247,8 @@ class LogService extends ChangeNotifier {
         time: DateTime.now(),
         level: LogLevel.error,
         category: LogCategory.general,
-        message: _redact(message),
-        error: _redact(error.toString()),
+        message: redact(message),
+        error: redact(error.toString()),
       ),
     );
   }
@@ -403,7 +403,7 @@ class LogService extends ChangeNotifier {
     LogLevel.error => 1000,
   };
 
-  String _redact(String text) {
+  String redact(String text) {
     var result = text;
 
     final lower = result.toLowerCase();

@@ -3317,7 +3317,7 @@
     "@leftSidebar": {
         "description": "Navigation style: left sidebar"
     },
-    "showShuffleButton": "Afficher le bouton Aléatoire",
+    "showShuffleButton": "Afficher le bouton Surprenez-moi",
     "@showShuffleButton": {
         "description": "Setting for showing shuffle button"
     },
@@ -6507,7 +6507,7 @@
     "settingsLibrariesSubtitle": "Visibilité des bibliothèques, vue des dossiers et gestion multi-serveur",
     "settingsTwentyFourHourClock": "Horloge 24 heures",
     "settingsTwentyFourHourClockSubtitle": "Utilisez le format d'heure sur 24 heures partout où l'horloge est affichée",
-    "settingsShowShuffleButtonInNavigation": "Afficher le bouton de lecture aléatoire dans la barre de navigation",
+    "settingsShowShuffleButtonInNavigation": "Afficher le bouton Surprenez-moi dans la barre de navigation",
     "settingsShowGenresButtonInNavigation": "Afficher le bouton des genres dans la barre de navigation",
     "settingsShowFavoritesButtonInNavigation": "Afficher le bouton Favoris dans la barre de navigation",
     "settingsShowLibrariesButtonInNavigation": "Afficher le bouton des bibliothèques dans la barre de navigation",
@@ -18946,5 +18946,333 @@
     "favoriteSongsRow": "Chansons favorites",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "shufflePickBadge": "AIDEZ-MOI À CHOISIR",
+    "@shufflePickBadge": {
+        "description": "Help me pick shuffle: label on the pill at the top of the shuffle opened from the nav"
+    },
+    "shufflePickProgress": "Question {current} sur {total}",
+    "@shufflePickProgress": {
+        "description": "Help me pick shuffle: which question is showing",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickProgressShort": "{current} sur {total}",
+    "@shufflePickProgressShort": {
+        "description": "Help me pick shuffle: short question counter on phones",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickYourAnswers": "VOS RÉPONSES",
+    "@shufflePickYourAnswers": {
+        "description": "Help me pick shuffle: heading over the list of questions and answers on TV"
+    },
+    "shufflePickChange": "Modifier",
+    "@shufflePickChange": {
+        "description": "Help me pick shuffle: button beside an answer that reopens its question"
+    },
+    "shufflePickQuestionCaption": "QUESTION {number}",
+    "@shufflePickQuestionCaption": {
+        "description": "Help me pick shuffle: small caption above the question",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickTypeTitle": "Film ou série ?",
+    "@shufflePickTypeTitle": {
+        "description": "Help me pick shuffle: first question"
+    },
+    "shufflePickTypeSub": "Choisissez, ou laissez les deux possibilités ouvertes.",
+    "@shufflePickTypeSub": {
+        "description": "Help me pick shuffle: hint under the first question"
+    },
+    "shufflePickMovie": "Un film",
+    "@shufflePickMovie": {
+        "description": "Help me pick shuffle: answer and answer chip for a movie"
+    },
+    "shufflePickShow": "Une série",
+    "@shufflePickShow": {
+        "description": "Help me pick shuffle: answer and answer chip for a TV show"
+    },
+    "shufflePickEither": "Peu importe",
+    "@shufflePickEither": {
+        "description": "Help me pick shuffle: answer that leaves a question open"
+    },
+    "shufflePickAnythingGoes": "Tout me va",
+    "@shufflePickAnythingGoes": {
+        "description": "Help me pick shuffle: hint under Either on the movie or show question"
+    },
+    "shufflePickMovieOrShow": "Film ou série",
+    "@shufflePickMovieOrShow": {
+        "description": "Help me pick shuffle: answer chip when the user picked Either for movie or show"
+    },
+    "shufflePickMovieCount": "{count, plural, one{{count} film} other{{count} films}}",
+    "@shufflePickMovieCount": {
+        "description": "Help me pick shuffle: how many movies a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickShowCount": "{count, plural, one{{count} série} other{{count} séries}}",
+    "@shufflePickShowCount": {
+        "description": "Help me pick shuffle: how many shows a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickTitleCount": "{count, plural, one{{count} titre} other{{count} titres}}",
+    "@shufflePickTitleCount": {
+        "description": "Help me pick shuffle: how many movies and shows a library holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickLibraryTitle": "Quelle bibliothèque ?",
+    "@shufflePickLibraryTitle": {
+        "description": "Help me pick shuffle: library question"
+    },
+    "shufflePickLibrarySubMovies": "Seules les bibliothèques contenant des films sont affichées.",
+    "@shufflePickLibrarySubMovies": {
+        "description": "Help me pick shuffle: hint under the library question after picking a movie"
+    },
+    "shufflePickLibrarySubShows": "Seules les bibliothèques contenant des séries sont affichées.",
+    "@shufflePickLibrarySubShows": {
+        "description": "Help me pick shuffle: hint under the library question after picking a show"
+    },
+    "shufflePickLibrarySubBoth": "Seules les bibliothèques contenant des films ou des séries sont affichées.",
+    "@shufflePickLibrarySubBoth": {
+        "description": "Help me pick shuffle: hint under the library question after picking Either"
+    },
+    "shufflePickGenreTitle": "Un genre en tête ?",
+    "@shufflePickGenreTitle": {
+        "description": "Help me pick shuffle: genre question"
+    },
+    "shufflePickGenreSub": "Choisissez-en un, ou laissez ouvert.",
+    "@shufflePickGenreSub": {
+        "description": "Help me pick shuffle: hint under the genre question"
+    },
+    "shufflePickAnyGenre": "Tous les genres",
+    "@shufflePickAnyGenre": {
+        "description": "Help me pick shuffle: answer that allows every genre"
+    },
+    "shufflePickTimeTitle": "Combien de temps avez-vous ?",
+    "@shufflePickTimeTitle": {
+        "description": "Help me pick shuffle: runtime question, asked for movies only"
+    },
+    "shufflePickTimeSub": "Seuls les films de cette durée seront proposés.",
+    "@shufflePickTimeSub": {
+        "description": "Help me pick shuffle: hint under the runtime question"
+    },
+    "shufflePickTimeShort": "Moins de 90 minutes",
+    "@shufflePickTimeShort": {
+        "description": "Help me pick shuffle: runtime answer for short movies"
+    },
+    "shufflePickTimeShortHint": "Quelque chose de court",
+    "@shufflePickTimeShortHint": {
+        "description": "Help me pick shuffle: hint under Under 90 minutes"
+    },
+    "shufflePickTimeNormal": "Environ 2 heures",
+    "@shufflePickTimeNormal": {
+        "description": "Help me pick shuffle: runtime answer for movies between 90 and 140 minutes"
+    },
+    "shufflePickTimeNormalHint": "Une soirée film classique",
+    "@shufflePickTimeNormalHint": {
+        "description": "Help me pick shuffle: hint under About 2 hours"
+    },
+    "shufflePickTimeLong": "Épique",
+    "@shufflePickTimeLong": {
+        "description": "Help me pick shuffle: runtime answer for movies over 140 minutes"
+    },
+    "shufflePickTimeLongHint": "Les longs films sont les bienvenus",
+    "@shufflePickTimeLongHint": {
+        "description": "Help me pick shuffle: hint under An epic"
+    },
+    "shufflePickDoesntMatter": "Peu importe",
+    "@shufflePickDoesntMatter": {
+        "description": "Help me pick shuffle: answer or hint that leaves a question open"
+    },
+    "shufflePickAnyLength": "Toutes les durées",
+    "@shufflePickAnyLength": {
+        "description": "Help me pick shuffle: hint and answer chip when runtime doesn't matter"
+    },
+    "shufflePickSeenTitle": "Déjà vu ?",
+    "@shufflePickSeenTitle": {
+        "description": "Help me pick shuffle: watched question"
+    },
+    "shufflePickSeenSub": "Découvrez un nouveau titre, ou retrouvez un favori.",
+    "@shufflePickSeenSub": {
+        "description": "Help me pick shuffle: hint under the watched question"
+    },
+    "shufflePickSomethingNew": "Une nouveauté",
+    "@shufflePickSomethingNew": {
+        "description": "Help me pick shuffle: answer and chip for titles not watched yet"
+    },
+    "shufflePickSomethingNewHint": "Pas encore vu",
+    "@shufflePickSomethingNewHint": {
+        "description": "Help me pick shuffle: hint under Something new"
+    },
+    "shufflePickRewatch": "À revoir",
+    "@shufflePickRewatch": {
+        "description": "Help me pick shuffle: answer and chip for titles already watched"
+    },
+    "shufflePickRewatchHint": "Un favori de longue date",
+    "@shufflePickRewatchHint": {
+        "description": "Help me pick shuffle: hint under A rewatch"
+    },
+    "shufflePickSeenOrNot": "Déjà vu ou non",
+    "@shufflePickSeenOrNot": {
+        "description": "Help me pick shuffle: answer chip when watched doesn't matter"
+    },
+    "shufflePickProgressTitle": "Commencer ou continuer une série ?",
+    "@shufflePickProgressTitle": {
+        "description": "Help me pick shuffle: question for shows about whether they were started"
+    },
+    "shufflePickProgressSub": "Commencez une nouvelle série ou reprenez-en une.",
+    "@shufflePickProgressSub": {
+        "description": "Help me pick shuffle: hint under the show progress question"
+    },
+    "shufflePickStartNew": "Commencer une nouvelle série",
+    "@shufflePickStartNew": {
+        "description": "Help me pick shuffle: answer for shows not started yet"
+    },
+    "shufflePickStartNewHint": "Séries que vous n'avez pas commencées",
+    "@shufflePickStartNewHint": {
+        "description": "Help me pick shuffle: hint under Start something new"
+    },
+    "shufflePickKeepWatching": "Continuer à regarder",
+    "@shufflePickKeepWatching": {
+        "description": "Help me pick shuffle: answer and chip for shows already started"
+    },
+    "shufflePickKeepWatchingHint": "Reprenez là où vous vous êtes arrêté",
+    "@shufflePickKeepWatchingHint": {
+        "description": "Help me pick shuffle: hint under Keep watching"
+    },
+    "shufflePickNewOrStarted": "Nouvelle ou commencée",
+    "@shufflePickNewOrStarted": {
+        "description": "Help me pick shuffle: answer chip when show progress doesn't matter"
+    },
+    "shufflePickSurprise": "Surprenez-moi",
+    "@shufflePickSurprise": {
+        "description": "Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub"
+    },
+    "shufflePickPicked": "CHOISI POUR VOUS",
+    "@shufflePickPicked": {
+        "description": "Help me pick shuffle: caption above the pick"
+    },
+    "shufflePickClosest": "CE QUI S'EN RAPPROCHE LE PLUS",
+    "@shufflePickClosest": {
+        "description": "Help me pick shuffle: caption above a pick that ignores some answers"
+    },
+    "shufflePickRelaxed": "{count, plural, one{Aucun titre ne correspond à toutes vos réponses. Critère ignoré : {answers}.} other{Aucun titre ne correspond à toutes vos réponses. Critères ignorés : {answers}.}}",
+    "@shufflePickRelaxed": {
+        "description": "Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "answers": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickRelaxSeen": "déjà vu ou non",
+    "@shufflePickRelaxSeen": {
+        "description": "Help me pick shuffle: names the watched answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxProgress": "série nouvelle ou commencée",
+    "@shufflePickRelaxProgress": {
+        "description": "Help me pick shuffle: names the show progress answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxTime": "durée",
+    "@shufflePickRelaxTime": {
+        "description": "Help me pick shuffle: names the runtime answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxGenre": "genre",
+    "@shufflePickRelaxGenre": {
+        "description": "Help me pick shuffle: names the genre answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxLibrary": "bibliothèque",
+    "@shufflePickRelaxLibrary": {
+        "description": "Help me pick shuffle: names the library answer inside the note about ignored answers"
+    },
+    "shufflePickAnd": "{first} et {second}",
+    "@shufflePickAnd": {
+        "description": "Help me pick shuffle: joins two ignored answers in the note",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickMoreInfo": "Plus d'infos",
+    "@shufflePickMoreInfo": {
+        "description": "Help me pick shuffle: opens the pick's details page"
+    },
+    "shufflePickNotThisOne": "Pas celui-ci",
+    "@shufflePickNotThisOne": {
+        "description": "Help me pick shuffle: shows the next pick"
+    },
+    "shufflePickShuffleAgain": "Relancer",
+    "@shufflePickShuffleAgain": {
+        "description": "Help me pick shuffle: picks again when only one title matched"
+    },
+    "shufflePickStartOver": "Recommencer",
+    "@shufflePickStartOver": {
+        "description": "Help me pick shuffle: clears the answers and asks again"
+    },
+    "shufflePickCount": "{total, plural, one{Suggestion {current} sur {total}} other{Suggestion {current} sur {total}}}",
+    "@shufflePickCount": {
+        "description": "Help me pick shuffle: which pick is showing out of every match",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickAlsoFits": "CORRESPOND AUSSI",
+    "@shufflePickAlsoFits": {
+        "description": "Help me pick shuffle: heading over other titles that match"
+    },
+    "shufflePickInProgress": "En cours",
+    "@shufflePickInProgress": {
+        "description": "Help me pick shuffle: badge on a pick the user started"
+    },
+    "shufflePickNothing": "Aucun titre à proposer",
+    "@shufflePickNothing": {
+        "description": "Help me pick shuffle: shown when no title matches even after ignoring answers"
+    },
+    "shufflePickLoadFailed": "Impossible de charger les données depuis le serveur.",
+    "@shufflePickLoadFailed": {
+        "description": "Help me pick shuffle: shown when a request fails, above a retry button"
     }
 }

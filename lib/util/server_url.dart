@@ -146,21 +146,34 @@ String? quickConnectApprovalUrl(String baseUrl, String code) {
   return '$base/web/#/quickconnect?code=${Uri.encodeQueryComponent(digits)}';
 }
 
+final _tokenParam = RegExp(
+  r'[?&]((?:api_?key|x-emby-token|x-plex-token|token)=[^&#]*)',
+  caseSensitive: false,
+);
+
+/// The access token query parameter of [url] as `name=value`, or null when it
+/// has none.
+String? tokenParamOf(String url) => _tokenParam.firstMatch(url)?.group(1);
+
+/// [url] without its access token query parameter, for anything that keeps
+/// the URL on disk.
+String withoutTokenParam(String url) {
+  final match = _tokenParam.firstMatch(url);
+  if (match == null) return url;
+  final before = url.substring(0, match.start);
+  final after = url.substring(match.end);
+  if (!after.startsWith('&')) return '$before$after';
+  return '$before${url[match.start]}${after.substring(1)}';
+}
+
 /// Appends the access token query parameter so the URL authenticates itself.
 ///
-/// For fetches that go out without the app's Authorization header. Emby URLs
-/// already carry api_key while Jellyfin's don't, and Jellyfin 12 only reads
-/// the ApiKey spelling, so the name comes from the server type.
+/// For fetches that go out without the app's Authorization header. Jellyfin
+/// 12 only reads the ApiKey spelling, so the name comes from the server type.
 String? tokenAuthedUrl(MediaServerClient client, String? url) {
   if (url == null) return null;
   final token = client.accessToken;
-  if (token == null || token.isEmpty) return url;
-  final lower = url.toLowerCase();
-  if (lower.contains('api_key=') ||
-      lower.contains('apikey=') ||
-      lower.contains('x-emby-token=')) {
-    return url;
-  }
+  if (token == null || token.isEmpty || tokenParamOf(url) != null) return url;
   final sep = url.contains('?') ? '&' : '?';
   return '$url$sep${client.serverType.tokenQueryParam}='
       '${Uri.encodeQueryComponent(token)}';

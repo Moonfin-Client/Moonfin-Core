@@ -577,10 +577,19 @@ bool resolveNativeGameBackend({
 bool nativeCoreReachable(String core) =>
     nativeGameBackendSupported && _nativeCoreIsAvailable(core);
 
+/// Whether the iOS app carries [coreId] as an embedded framework. A build can
+/// leave a core out, so [appleBundledCores] alone can't be trusted.
+bool iosCoreIsBundled(String coreId, {String? appDirectory}) {
+  final name = '${coreId}_libretro';
+  final app = appDirectory ?? File(Platform.resolvedExecutable).parent.path;
+  return File('$app/Frameworks/$name.framework/$name').existsSync();
+}
+
 bool _nativeCoreIsAvailable(String core) {
   if (!nativeGameBackendSupported) return false;
   if (!nativeCanPlay(core)) return false;
-  if (PlatformDetection.isAppleTV || PlatformDetection.isIOS) return true;
+  if (PlatformDetection.isAppleTV) return true;
+  if (PlatformDetection.isIOS) return iosCoreIsBundled(libretroCoreId(core)!);
   if (PlatformDetection.isMacOS) {
     final id = libretroCoreId(core);
     return id != null && macosBundledCores.contains(id);

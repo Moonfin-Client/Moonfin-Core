@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' show max;
 import 'dart:ui' show ImageFilter;
 import 'package:collection/collection.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/baked_gradient.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/anime_marker_badge.dart';
@@ -1041,7 +1042,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
       case 'MusicArtist':
         return [
           if (_vm.albums.isNotEmpty)
-            _ModernTab('albums', l10n.albums, (_, _) => _itemGrid(_vm.albums, aspectRatio: 1.0)),
+            _ModernTab(
+              'albums',
+              artistAlbumsTitle(l10n, _vm.albums),
+              (_, _) => _itemGrid(_vm.albums, aspectRatio: 1.0),
+            ),
           if (hasSimilar) similar,
         ];
       case 'Person':
@@ -4337,11 +4342,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               : item.albumArtist
           : item.name;
 
-      final origSubtitle = detailOriginalTitleLine(
-        widget.prefs,
-        series ?? item,
-        hasLogo: false,
-      );
+      final origSubtitle =
+          item.partOfBook ??
+          detailOriginalTitleLine(widget.prefs, series ?? item, hasLogo: false);
 
       final playlistInfo = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4677,7 +4680,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             const SizedBox(height: 8),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: _landscape ? 800 : double.infinity),
-            child: Text(
+            child: BidiText(
               tagline,
               style: textTheme.titleSmall?.copyWith(
                 fontStyle: FontStyle.italic,
@@ -4728,7 +4731,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             maxVisibleButtonsOverride: null,
             rowMaxWidth: _landscape
                 ? ModernLandscapeLayout.heroWidthFor(
-                    MediaQuery.sizeOf(context),
+                    context,
                     hasUpNext: hasUpNext,
                     isBoxSet: item.type == 'BoxSet',
                   )
@@ -5134,9 +5137,12 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     if (tabs.isNotEmpty && _selectedTab >= 0 && _selectedTab < tabs.length && tabs[_selectedTab].id == 'details') {
       final targetItem = _getRelevantEpisode(item) ?? item;
       final isPlayable = targetItem.type != 'Series' && targetItem.type != 'Season' && targetItem.type != 'Person';
+      // A server answers this with an error for an item that has no media
+      // source, such as a playlist or an album.
+      final hasSource = selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId) != null;
       // The card's copy is thrown away when the full item lands, and the
       // request with it.
-      if (isPlayable && !_builtForCardCopy) {
+      if (isPlayable && hasSource && !_builtForCardCopy) {
         _loadPlaybackInfo(targetItem);
       }
     }

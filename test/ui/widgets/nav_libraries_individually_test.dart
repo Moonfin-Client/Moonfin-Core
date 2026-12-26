@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -95,7 +96,7 @@ const _libraries = [
   ),
 ];
 
-Widget _host(Widget chrome, {List<String>? opened}) {
+Widget _host(Widget chrome, {List<String>? opened, Locale? locale}) {
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => Scaffold(body: chrome)),
@@ -109,6 +110,7 @@ Widget _host(Widget chrome, {List<String>? opened}) {
     ],
   );
   return MaterialApp.router(
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: router,
@@ -239,5 +241,26 @@ void main() {
     expect(find.byKey(const ValueKey('sidebar-libraries')), findsNothing);
     expect(_movies, findsOneWidget);
     expect(_shows, findsOneWidget);
+  });
+
+  testWidgets('the open sidebar keeps its backdrop at the left edge in a '
+      'right to left language', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    await tester.pumpWidget(
+      _host(const LeftSidebar(), locale: const Locale('he')),
+    );
+    await tester.pumpAndSettle();
+    NavigationLayout.focusNavbarNotifier.value!();
+    await tester.pumpAndSettle();
+
+    final backdrop = tester
+        .renderObject<RenderStack>(
+          find.descendant(
+            of: find.byWidgetPredicate((w) => w is SizedBox && w.width == 280),
+            matching: find.byType(Stack),
+          ).first,
+        )
+        .firstChild!;
+    expect(backdrop.localToGlobal(Offset.zero).dx, 0);
   });
 }

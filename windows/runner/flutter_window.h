@@ -10,6 +10,7 @@
 
 #include "hdr_overlay_window.h"
 #include "hdr_video_window.h"
+#include "media_controls.h"
 #include "native_game.h"
 #include "win32_window.h"
 
@@ -54,6 +55,8 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<HdrOverlayWindow> hdr_overlay_;
 
   bool hdr_sync_timer_running_ = false;
+
+  std::unique_ptr<MediaControls> media_controls_;
 
   // Native retro-game playback.
   std::unique_ptr<flutter::PluginRegistrarWindows> native_game_registrar_;

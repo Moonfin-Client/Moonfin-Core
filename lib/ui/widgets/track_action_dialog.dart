@@ -7,6 +7,7 @@ import '../../data/repositories/offline_repository.dart';
 import '../../data/services/download_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../util/download_utils.dart';
+import '../../util/signed_in_server_features.dart';
 import 'focusable_dialog_row.dart';
 import 'overlay_sheet.dart';
 
@@ -224,7 +225,10 @@ class TrackActionDialog extends StatelessWidget {
                               onAddToPlaylist!();
                             },
                           ),
-                        if (supportsOffline && !isDownloaded && !isDownloading)
+                        if (supportsOffline &&
+                            itemIsOnActiveServer(track.serverId) &&
+                            !isDownloaded &&
+                            !isDownloading)
                           FocusableDialogRow(
                             icon: Icons.download_for_offline,
                             label: l10n.download,

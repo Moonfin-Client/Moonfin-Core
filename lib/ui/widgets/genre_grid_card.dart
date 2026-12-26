@@ -4,6 +4,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../preference/user_preferences.dart';
 import '../../util/artwork_request_size.dart';
+import 'bidi_text.dart';
 import 'bounded_network_image.dart';
 import 'marquee_text.dart';
 import '../../util/focus/dpad_keys.dart';
@@ -226,7 +227,7 @@ class _GenreGridCardState extends State<GenreGridCard> with FocusStateMixin {
                                     text: widget.genre.name,
                                     style: titleStyle,
                                   )
-                                : Text(
+                                : BidiText(
                                     widget.genre.name,
                                     maxLines: titleMaxLines,
                                     overflow: TextOverflow.ellipsis,
@@ -242,7 +243,7 @@ class _GenreGridCardState extends State<GenreGridCard> with FocusStateMixin {
                                       text: '${widget.genre.itemCount} items',
                                       style: subtitleStyle,
                                     )
-                                  : Text(
+                                  : BidiText(
                                       '${widget.genre.itemCount} items',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,

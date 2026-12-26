@@ -60,11 +60,6 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="moonfin"/>
             </intent-filter>
-            <!-- Keep the engine's built-in deep linking off so raw moonfin://
-                 URIs only reach DeepLinkService. -->
-            <meta-data
-                android:name="flutter_deeplinking_enabled"
-                android:value="false" />
         </activity>
         <!-- One launcher entry per app icon, switched by AppIconSwitcher.
              Never remove or rename one, or a user who picked it is left
