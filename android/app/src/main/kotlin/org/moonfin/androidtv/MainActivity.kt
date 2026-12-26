@@ -320,6 +320,13 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
         rememberLeanbackLaunch(this, intent)
         discardHeadlessEngine()
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // The theme's defaultFocusHighlightEnabled doesn't reach the
+            // FlutterView on Android 17, so each view loses it on focus.
+            window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
+                focused?.defaultFocusHighlightEnabled = false
+            }
+        }
         // Android 14 and older keep a fullscreen landscape window clear of the
         // camera cutout, which leaves a black strip beside the video. Android
         // 15 draws under it already.
