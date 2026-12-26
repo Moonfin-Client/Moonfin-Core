@@ -551,15 +551,12 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
                                   ? 30
                                   : 6,
                               bottom: (ep.playedPercentage ?? 0) > 0 ? 12 : 6,
-                            ),
-                          ),
-                          Positioned(
-                            right: 6,
-                            bottom: (ep.playedPercentage ?? 0) > 0 ? 12 : 6,
-                            child: RecordedByBadge(
-                              item: ep,
-                              cardWidth: _EpisodesRow.cardWidth(
-                                isMobile: widget.isMobile,
+                              bottomRight: RecordedByBadge(
+                                item: ep,
+                                cardWidth: _EpisodesRow.cardWidth(
+                                  isMobile: widget.isMobile,
+                                ),
+                                padding: const EdgeInsets.only(top: 4),
                               ),
                             ),
                           ),
@@ -823,14 +820,11 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
                               itemId: episode.id,
                               scale: 0.8,
                               bottom: (episode.playedPercentage ?? 0) > 0 ? 12 : 6,
-                            ),
-                          ),
-                          Positioned(
-                            right: 6,
-                            bottom: (episode.playedPercentage ?? 0) > 0 ? 12 : 6,
-                            child: RecordedByBadge(
-                              item: episode,
-                              cardWidth: isMobile ? 178.0 : 213.0 * desktopScale,
+                              bottomRight: RecordedByBadge(
+                                item: episode,
+                                cardWidth: isMobile ? 178.0 : 213.0 * desktopScale,
+                                padding: const EdgeInsets.only(top: 4),
+                              ),
                             ),
                           ),
                         ],
@@ -1131,18 +1125,11 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                                 bottom: (episode.playedPercentage ?? 0) > 0
                                     ? 12
                                     : 6,
-                              ),
-                            ),
-                            Positioned(
-                              right: 6,
-                              bottom: (episode.playedPercentage ?? 0) > 0
-                                  ? 12
-                                  : 6,
-                              child: RecordedByBadge(
-                                item: episode,
-                                cardWidth: isMobile
-                                    ? 160.0
-                                    : 196.0 * desktopScale,
+                                bottomRight: RecordedByBadge(
+                                  item: episode,
+                                  cardWidth: isMobile ? 160.0 : 196.0 * desktopScale,
+                                  padding: const EdgeInsets.only(top: 4),
+                                ),
                               ),
                             ),
                             if (episode.isPlayed)

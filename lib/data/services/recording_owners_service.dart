@@ -103,8 +103,9 @@ class RecordingOwnersService extends ChangeNotifier {
   int _session = 0;
   // Set while a re-ping after the endpoints went away is running.
   bool _pingInFlight = false;
-  // When the owner endpoints last answered that they are gone.
-  DateTime? _goneAt;
+  bool _disposed = false;
+  // Runs for a minute after a lookup is told the owner endpoints are gone.
+  Timer? _lookupRest;
 
   RecordingOwnersService({
     required MediaServerClient? Function() client,
@@ -120,6 +121,8 @@ class RecordingOwnersService extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _lookupRest?.cancel();
     liveTvRecordingRevision.removeListener(_onRecordingsChanged);
     super.dispose();
   }
@@ -271,12 +274,7 @@ class RecordingOwnersService extends ChangeNotifier {
   /// failed id stays pending while listeners are told, and a plugin that says
   /// it keeps owners but can't answer gets a rest, so listeners can't loop.
   Future<void> lookupUnknownItems(Iterable<String> itemIds) async {
-    if (!_supported) return;
-    final goneAt = _goneAt;
-    if (goneAt != null &&
-        DateTime.now().difference(goneAt) < const Duration(minutes: 1)) {
-      return;
-    }
+    if (!_supported || _lookupRest != null) return;
     final known = _cache[OwnedKind.item]!;
     final pending = _pendingItems;
     final ids = {
@@ -290,6 +288,16 @@ class RecordingOwnersService extends ChangeNotifier {
     } finally {
       pending.removeAll(ids);
     }
+  }
+
+  // Listeners are told when the rest ends, so they ask again by themselves.
+  void _restLookups() {
+    if (_disposed) return;
+    _lookupRest?.cancel();
+    _lookupRest = Timer(const Duration(minutes: 1), () {
+      _lookupRest = null;
+      notifyListeners();
+    });
   }
 
   // Whether the answer went into the cache.
@@ -314,7 +322,7 @@ class RecordingOwnersService extends ChangeNotifier {
       // A reply from a session since replaced says nothing about this one. A
       // recording change meanwhile only drops the cache, not the session.
       if (session == _session && _ownersEndpointGone(e)) {
-        _goneAt = DateTime.now();
+        _restLookups();
         _ownersWentAway(this);
       }
       return false;

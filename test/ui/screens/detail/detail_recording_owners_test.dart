@@ -56,6 +56,9 @@ class _LookupAdapter implements HttpClientAdapter {
   Set<String>? recordings;
   final requests = <String>[];
 
+  /// The status every answer carries.
+  int status = 200;
+
   /// While set, Lookup answers wait for it to complete.
   Completer<void>? gate;
 
@@ -83,7 +86,7 @@ class _LookupAdapter implements HttpClientAdapter {
         : '{}';
     return ResponseBody.fromString(
       body,
-      200,
+      status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -130,6 +133,8 @@ void main() {
   late _LookupAdapter adapter;
   late RecordingOwnersService owners;
   late _ItemsApi itemsApi;
+  late _Client client;
+  late _Sync sync;
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -138,7 +143,7 @@ void main() {
     await store.init();
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
 
-    final sync = _Sync();
+    sync = _Sync();
     when(() => sync.seerrAvailable).thenReturn(false);
     GetIt.instance.registerSingleton<PluginSyncService>(sync);
 
@@ -170,7 +175,7 @@ void main() {
     when(() => playback.queueService).thenReturn(queue);
     GetIt.instance.registerSingleton<PlaybackManager>(playback);
 
-    final client = _Client();
+    client = _Client();
     when(() => client.baseUrl).thenReturn('http://server.test');
     when(() => client.accessToken).thenReturn('token');
     when(() => client.deviceInfo).thenReturn(
@@ -492,5 +497,42 @@ void main() {
       await owners.lookupUnknownItems(['EPISODE-1']);
       expect(adapter.requests, hasLength(1));
     });
+  });
+
+  testWidgets('a lookup the plugin turned away is tried again a minute later', (
+    tester,
+  ) async {
+    // The plugin's Ping still says it keeps owners.
+    when(() => sync.refreshAvailability(client)).thenAnswer((_) async {
+      owners.setSupported(true);
+      return true;
+    });
+    owners.setSupported(true);
+    adapter
+      ..items['episode1'] = ['Alex']
+      ..status = 503;
+    void ask() => unawaited(owners.lookupUnknownItems(['episode1']));
+    owners.addListener(ask);
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+    }
+
+    ask();
+    await settle();
+    expect(owners.supported, isTrue);
+    expect(adapter.requests, hasLength(1));
+
+    adapter.status = 200;
+    await tester.pump(const Duration(seconds: 59));
+    await settle();
+    expect(adapter.requests, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 1));
+    await settle();
+    expect(adapter.requests, hasLength(2));
+    expect(owners.ownersOf(OwnedKind.item, 'episode1'), hasLength(1));
   });
 }

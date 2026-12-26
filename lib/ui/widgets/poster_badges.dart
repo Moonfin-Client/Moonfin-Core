@@ -187,37 +187,67 @@ class PosterBadgeCorners extends StatelessWidget {
   /// Where the bottom labels start, above the card's progress bar when it has one.
   final double bottom;
 
+  /// Sits in the bottom-right corner, with that corner's labels above it.
+  final Widget? bottomRight;
+
   const PosterBadgeCorners({
     super.key,
     required this.itemId,
     this.scale = 1.0,
     this.top = 6,
     this.bottom = 6,
+    this.bottomRight,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bottomRight = this.bottomRight;
+    final labels = _PosterBadgesLoader(
+      itemId: itemId,
+      builder: (badges) => Stack(
+        children: [
+          for (final corner in [
+            PosterBadgeCorner.topRight,
+            PosterBadgeCorner.bottomLeft,
+            if (bottomRight == null) PosterBadgeCorner.bottomRight,
+          ])
+            if (_cornerColumn(badges, corner, scale) case final column?)
+              Positioned(
+                top: corner == PosterBadgeCorner.topRight ? top : null,
+                bottom: corner == PosterBadgeCorner.topRight ? null : bottom,
+                left: 6,
+                right: 6,
+                child: column,
+              ),
+        ],
+      ),
+    );
     return IgnorePointer(
-      child: _PosterBadgesLoader(
-        itemId: itemId,
-        builder: (badges) => Stack(
-          children: [
-            for (final corner in const [
-              PosterBadgeCorner.topRight,
-              PosterBadgeCorner.bottomLeft,
-              PosterBadgeCorner.bottomRight,
-            ])
-              if (_cornerColumn(badges, corner, scale) case final column?)
+      child: bottomRight == null
+          ? labels
+          : Stack(
+              children: [
+                Positioned.fill(child: labels),
                 Positioned(
-                  top: corner == PosterBadgeCorner.topRight ? top : null,
-                  bottom: corner == PosterBadgeCorner.topRight ? null : bottom,
+                  bottom: bottom,
                   left: 6,
                   right: 6,
-                  child: column,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    verticalDirection: VerticalDirection.up,
+                    children: [
+                      bottomRight,
+                      PosterBadges(
+                        itemId: itemId,
+                        scale: scale,
+                        corner: PosterBadgeCorner.bottomRight,
+                      ),
+                    ],
+                  ),
                 ),
-          ],
-        ),
-      ),
+              ],
+            ),
     );
   }
 }

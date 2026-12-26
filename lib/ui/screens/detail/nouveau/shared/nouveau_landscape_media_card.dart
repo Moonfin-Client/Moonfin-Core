@@ -569,6 +569,18 @@ class NouveauLandscapeMediaCardState
                         ? 40
                         : 10,
                     bottom: 44,
+                    // Clears the play button, and is small enough to clear
+                    // the watched tick.
+                    bottomRight: RecordedByBadge(
+                      item: item,
+                      cardWidth: widget.width * 0.75,
+                      padding: EdgeInsets.fromLTRB(
+                        0,
+                        4,
+                        compact ? 4 : 6,
+                        compact ? 12 : 16,
+                      ),
+                    ),
                   ),
                 ),
 
@@ -612,16 +624,6 @@ class NouveauLandscapeMediaCardState
                         ),
                       ),
                     ),
-                  ),
-                ),
-
-                // Above the play button, smaller so it clears the watched tick.
-                Positioned(
-                  right: compact ? 10 : 12,
-                  bottom: compact ? 56 : 60,
-                  child: RecordedByBadge(
-                    item: item,
-                    cardWidth: widget.width * 0.75,
                   ),
                 ),
 

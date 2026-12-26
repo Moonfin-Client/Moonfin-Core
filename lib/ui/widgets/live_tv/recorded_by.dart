@@ -50,10 +50,14 @@ class RecordedByBadge extends StatelessWidget {
     super.key,
     required this.item,
     required this.cardWidth,
+    this.padding = EdgeInsets.zero,
   });
 
   final AggregatedItem item;
   final double cardWidth;
+
+  /// Applied only when the pictures draw.
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -62,10 +66,13 @@ class RecordedByBadge extends StatelessWidget {
       item: item,
       builder: (owners, text) => Semantics(
         label: text,
-        child: RecordingOwnerBadge(
-          owners: owners,
-          cardWidth: cardWidth,
-          highlightCurrentUser: true,
+        child: Padding(
+          padding: padding,
+          child: RecordingOwnerBadge(
+            owners: owners,
+            cardWidth: cardWidth,
+            highlightCurrentUser: true,
+          ),
         ),
       ),
     );

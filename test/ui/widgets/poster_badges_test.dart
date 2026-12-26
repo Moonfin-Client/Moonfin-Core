@@ -3,9 +3,16 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/repositories/poster_badge_repository.dart';
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/poster_badge_flags.dart';
 import 'package:moonfin/ui/widgets/poster_badges.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockRepository extends Mock implements PosterBadgeRepository {}
 
 Future<void> _pump(WidgetTester tester, PosterBadge badge) => tester.pumpWidget(
   MaterialApp(
@@ -81,5 +88,54 @@ void main() {
         () => vg.loadPicture(SvgStringLoader(file.readAsStringSync()), null),
       );
     }
+  });
+
+  testWidgets('bottom-right labels sit above what the card puts there', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(const {});
+    final store = PreferenceStore();
+    await store.init();
+    final repository = _MockRepository();
+    when(() => repository.rulesListeners).thenReturn({});
+    when(() => repository.maxPerCorner).thenReturn(3);
+    when(() => repository.peek('ep')).thenReturn(const [
+      PosterBadge(
+        label: '4K',
+        color: '#2563EB',
+        corner: PosterBadgeCorner.bottomRight,
+      ),
+    ]);
+    GetIt.instance
+      ..registerSingleton<UserPreferences>(UserPreferences(store))
+      ..registerSingleton<PosterBadgeRepository>(repository);
+    addTearDown(GetIt.instance.reset);
+
+    const owner = ValueKey('owner');
+    Future<void> pump(Widget? bottomRight) => tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 200,
+            height: 120,
+            child: PosterBadgeCorners(itemId: 'ep', bottomRight: bottomRight),
+          ),
+        ),
+      ),
+    );
+
+    await pump(null);
+    final alone = tester.getRect(find.byType(PosterBadgePill));
+
+    await pump(const SizedBox(key: owner, width: 40, height: 40));
+    final pill = tester.getRect(find.byType(PosterBadgePill));
+    final below = tester.getRect(find.byKey(owner));
+    expect(below.bottomRight, alone.bottomRight);
+    expect(pill.bottom, below.top);
+    expect(pill.right, alone.right);
+
+    // Nothing drawn there leaves the label where it always was.
+    await pump(const SizedBox.shrink());
+    expect(tester.getRect(find.byType(PosterBadgePill)), alone);
   });
 }
