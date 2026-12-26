@@ -1035,6 +1035,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       return body;
     }
 
+    // The same area the body's LayoutBuilder sees inside the SafeArea.
+    final safeSize = MediaQuery.paddingOf(context)
+        .deflateSize(MediaQuery.sizeOf(context));
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -1051,7 +1054,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           if (_barSlot(context) case final slot?)
             VerticalBarColumn(
               slot: slot,
-              children: _isLandscapeSize(MediaQuery.sizeOf(context))
+              children: _isLandscapeSize(safeSize)
                   ? [_backButton()]
                   : _headerButtons(),
             ),
