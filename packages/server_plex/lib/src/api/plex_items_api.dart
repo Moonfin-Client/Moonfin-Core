@@ -16,6 +16,10 @@ class PlexItemsApi implements ItemsApi {
   /// again.
   (String, List<Map<String, dynamic>>)? _lastFolder;
 
+  /// The collections each library was last grouped by, so its later pages
+  /// don't ask for them again.
+  final _groupedBy = <String, String>{};
+
   PlexItemsApi(this._dio, {bool Function()? mayDeleteMedia})
     : _mayDeleteMedia = mayDeleteMedia ?? (() => false);
 
@@ -305,6 +309,18 @@ class PlexItemsApi implements ItemsApi {
       if (isFavorite == true) 'userRating': '$plexFavoriteRating',
       if (_wantsGuids(fields)) 'includeGuids': 1,
     };
+    // Plex can't list a collection in place of its titles, so they're filtered
+    // out by collection, which keeps Plex's sort, paging and total. A filtered
+    // or searched list stays whole, since a title that matches would vanish
+    // when its collection doesn't.
+    if (collapseBoxSetItems == true &&
+        sectionKey != null &&
+        types.contains(plexTypeNumbers['BoxSet']) &&
+        minPremiereDate == null &&
+        query.keys.every(const {'type', 'sort', 'includeGuids'}.contains)) {
+      final collections = await _collectionsOf(sectionKey, startIndex ?? 0);
+      if (collections.isNotEmpty) query['collection!'] = collections;
+    }
     final paging = _paging(startIndex, limit);
     var container = await plexContainer(_dio, path, {
       ...query,
@@ -512,6 +528,26 @@ class PlexItemsApi implements ItemsApi {
     }
     return entries;
   }
+
+  /// The tag ids of [section]'s collections, which is how its titles name
+  /// them, not by ratingKey.
+  Future<String> _collectionsOf(String section, int startIndex) async {
+    final known = _groupedBy[section];
+    if (startIndex > 0 && known != null) return known;
+    final container = await plexContainer(
+      _dio,
+      '/library/sections/$section/all',
+      {'type': plexTypeNumbers['BoxSet']},
+    );
+    return _groupedBy[section] = [
+      for (final c in container['Metadata'] as List? ?? const [])
+        if (c is Map) ?c['index'],
+    ].take(_maxGroupedCollections).join(',');
+  }
+
+  /// Keeps the request under the 8 KB a reverse proxy usually allows. Titles
+  /// in the collections past it stay listed.
+  static const _maxGroupedCollections = 800;
 
   static bool _premieredSince(Map<String, dynamic> item, DateTime floor) {
     final premiered = DateTime.tryParse(item['PremiereDate'] as String? ?? '');
