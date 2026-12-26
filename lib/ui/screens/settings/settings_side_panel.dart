@@ -1070,11 +1070,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
               ),
       ),
     );
-    if (barSlot == null) return scaffold;
     return Stack(
       children: [
         scaffold,
-        VerticalBarColumn(slot: barSlot, children: [close]),
+        if (barSlot != null)
+          VerticalBarColumn(slot: barSlot, children: [close]),
       ],
     );
   }

@@ -85,10 +85,12 @@ void main() {
           // service, which this screen never touches itself.
           syncStateProvider.overrideWithValue(SyncState.idle),
         ],
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const DownloadsHome(),
+        child: DeviceHingeScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const DownloadsHome(),
+          ),
         ),
       ),
     );
@@ -256,6 +258,33 @@ void main() {
     }
     expect(find.byIcon(Icons.arrow_back), findsOneWidget);
     expect(find.byIcon(Icons.search), findsOneWidget);
+  });
+
+  testWidgets('the list keeps its scroll when the status bar column appears', (
+    tester,
+  ) async {
+    addTearDown(() => DeviceHinge.debugVerticalBar = null);
+    await pumpHome(
+      tester,
+      items: [for (var i = 0; i < 30; i++) _saved('m$i', name: 'Movie $i')],
+    );
+    final list = find.byType(Scrollable).last;
+    await tester.drag(list, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    final before = tester.state<ScrollableState>(list).position.pixels;
+    expect(before, greaterThan(0));
+
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: Rect.fromLTRB(394, 160, 442, 640),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VerticalBarColumn), findsOneWidget);
+    expect(
+      tester.state<ScrollableState>(find.byType(Scrollable).last).position.pixels,
+      before,
+    );
   });
 
   testWidgets('TV has no back arrow, because the remote already has one', (

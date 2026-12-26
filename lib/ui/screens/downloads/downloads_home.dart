@@ -280,17 +280,17 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
         ),
       ),
     );
-    if (barSlot == null) return scaffold;
     return Stack(
       children: [
         scaffold,
-        VerticalBarColumn(
-          slot: barSlot,
-          children: [
-            _backButton(l10n, size: 40),
-            ..._actions(l10n, catalog.items, size: 40),
-          ],
-        ),
+        if (barSlot != null)
+          VerticalBarColumn(
+            slot: barSlot,
+            children: [
+              _backButton(l10n, size: 40),
+              ..._actions(l10n, catalog.items, size: 40),
+            ],
+          ),
       ],
     );
   }
