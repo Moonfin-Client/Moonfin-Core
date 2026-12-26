@@ -3020,7 +3020,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
 
     return [
       if (sections.shows(DetailSection.cast))
-        ?group('cast', l10n.cast, source.actors, count: true),
+        ?group('cast', l10n.castMembers, source.actors, count: true),
       if (sections.shows(DetailSection.crew))
         ?group('crew', l10n.marqueeDirectorsWriters, [
           ...source.directors,

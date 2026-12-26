@@ -432,7 +432,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ),
         _Tab.episodes => l10n.episodes,
         _Tab.seasons => l10n.seasons,
-        _Tab.cast => short ? l10n.cast : l10n.castAndCrew,
+        _Tab.cast => short ? l10n.castMembers : l10n.castAndCrew,
         _Tab.extras => l10n.extras,
         _Tab.chapters => l10n.chapters,
         _Tab.related => short ? l10n.similar : l10n.moreLikeThis,
@@ -661,7 +661,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ? _names(_vm.directors)
         : null;
     return [
-      if (starring != null) (l10n.cast, starring),
+      if (starring != null) (l10n.castMembers, starring),
       if (directors != null) (l10n.adminMetadataPersonKindDirector, directors),
     ];
   }
