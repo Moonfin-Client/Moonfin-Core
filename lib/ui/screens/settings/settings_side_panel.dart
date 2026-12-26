@@ -920,6 +920,26 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     );
   }
 
+  /// Puts the scroll gutter beside the list, since only the list scrolls.
+  Widget _listSideGutter(
+    BuildContext context,
+    Widget Function(EdgeInsetsGeometry, Widget) sideSafe,
+    Widget panes,
+  ) {
+    final safe = MediaQuery.paddingOf(context);
+    final listOnLeft = Directionality.of(context) == TextDirection.ltr;
+    final inset = listOnLeft ? safe.left : safe.right;
+    final gutter = inset > 0 ? inset + 16 : 0.0;
+    return ScrollGutter(
+      left: listOnLeft ? gutter : 0,
+      right: listOnLeft ? 0 : gutter,
+      child: sideSafe(
+        EdgeInsetsDirectional.fromSTEB(gutter > 0 ? 0 : 16, 12, 16, 16),
+        panes,
+      ),
+    );
+  }
+
   /// The live preview with the focused setting's description under it.
   ///
   /// [sideBySide] puts the description beside the preview, for a pane too
@@ -992,7 +1012,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
         size.width > size.height;
     // An opened folding phone keeps the clock in a screen corner, over the
     // end of the search field.
-    Widget sideSafe(EdgeInsets padding, Widget child) => SafeArea(
+    Widget sideSafe(EdgeInsetsGeometry padding, Widget child) => SafeArea(
       top: false,
       bottom: false,
       child: Padding(padding: padding, child: child),
@@ -1048,19 +1068,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                             const EdgeInsets.fromLTRB(16, 12, 16, 16),
                             panes,
                           )
-                        : ScrollGutter(
-                            left: MediaQuery.paddingOf(context).left + 16,
-                            right: 0,
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                0,
-                                12,
-                                MediaQuery.paddingOf(context).right + 16,
-                                16,
-                              ),
-                              child: panes,
-                            ),
-                          ),
+                        : _listSideGutter(context, sideSafe, panes),
                   )
                 else ...[
                   if (!searching && category.preview)
