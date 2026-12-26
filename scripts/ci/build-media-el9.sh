@@ -52,7 +52,11 @@ release_library() {
   shift
   while [ "$1" != -- ]; do options+=("$1"); shift; done
   source="$(mktemp -d "$src/library.XXXXXX")"
-  curl -fsSL --retry 3 "$2" | tar -xz -C "$source" --strip-components=1
+  # Into a file, so a retry starts over, and one that stalls for 30 seconds
+  # counts as failed.
+  curl -fsSL --retry 3 --connect-timeout 30 --speed-limit 1000 --speed-time 30 \
+    -o "$source.tar.gz" "$2"
+  tar -xzf "$source.tar.gz" -C "$source" --strip-components=1
   (
     cd "$source"
     ./configure --quiet --prefix="$prefix" --libdir="$prefix/lib" "${options[@]}"
