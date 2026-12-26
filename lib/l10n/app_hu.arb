@@ -11433,5 +11433,13 @@
     "favoriteSongsRow": "Kedvenc dalok",
     "@favoriteSongsRow": {
         "description": "Title of the home screen row with favorite songs"
+    },
+    "imdbListsTitle": "IMDb-listák",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "rewatchSortRandom": "Véletlenszerű",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
     }
 }
