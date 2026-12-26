@@ -1,5 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/di/modules/playback_module.dart';
+import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:playback_core/playback_core.dart';
+
+import '../util/media_segment_fakes.dart';
 
 const _streams = <Map<String, dynamic>>[
   <String, dynamic>{'Type': 'Video', 'Index': 0},
@@ -186,35 +191,46 @@ void main() {
     expect(manager.lastExplicitSubtitleEnabled, isNull);
   });
 
-  test("the server's audio is settled before the subtitles", () async {
-    int? audioAtSubtitles;
-    final manager = PlaybackManager()
-      ..setBackend(_TestBackend())
-      ..setResolver(_TestResolver());
-    addTearDown(manager.dispose);
-    manager
-      ..audioTrackSelector = ((_, explicitIndex, serverIndex) =>
-          explicitIndex ?? serverIndex)
-      ..subtitleTrackSelector = (_, _, _) {
-        audioAtSubtitles = manager.audioStreamIndex;
-        return -1;
-      };
+  group("the app's own selectors", () {
+    /// The (audio, subtitles) an episode starts on when the server would start
+    /// on [serverAudio], with subtitles on for foreign audio only.
+    Future<(int?, int?)> startsOn(int? serverAudio) async {
+      final prefs = await testPrefs();
+      await prefs.set(UserPreferences.defaultSubtitleLanguage, 'eng');
+      await prefs.set(UserPreferences.subtitleMode, SubtitleMode.foreign);
+      final manager = PlaybackManager()
+        ..setBackend(_TestBackend())
+        ..setResolver(_TestResolver());
+      addTearDown(manager.dispose);
+      wireTrackSelectors(manager, prefs);
 
-    await manager.playItems(<dynamic>[
-      {
-        ..._episode('e1', [
-          ..._streams,
-          {'Type': 'Audio', 'Index': 3, 'Language': 'jpn'},
-        ]),
-        'DefaultAudioStreamIndex': 3,
-      },
-    ]);
+      await manager.playItems(<dynamic>[
+        {
+          ..._episode('e1', [
+            ..._streams,
+            {'Type': 'Audio', 'Index': 3, 'Language': 'jpn'},
+          ]),
+          'DefaultAudioStreamIndex': serverAudio,
+        },
+      ]);
 
-    expect(audioAtSubtitles, 3);
-    expect(manager.audioStreamIndex, 3);
-    // Not a pick of the viewer's, so it isn't carried to the next episode.
-    expect(manager.audioSelectionExplicit, isFalse);
-    expect(manager.lastExplicitAudioLanguage, isNull);
+      // Not a pick of the viewer's, so it isn't carried to the next episode.
+      expect(manager.audioSelectionExplicit, isFalse);
+      expect(manager.lastExplicitAudioLanguage, isNull);
+      return (manager.audioStreamIndex, manager.subtitleStreamIndex);
+    }
+
+    test("bring up subtitles for the server's foreign audio", () async {
+      expect(await startsOn(3), (3, 2));
+    });
+
+    test("keep them off for the server's English audio", () async {
+      expect(await startsOn(1), (1, -1));
+    });
+
+    test('fall back to English when the server names no track', () async {
+      expect(await startsOn(null), (1, -1));
+    });
   });
 
   group('the picked subtitle carries to the next episode', () {

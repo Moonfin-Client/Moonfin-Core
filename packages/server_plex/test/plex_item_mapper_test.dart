@@ -218,6 +218,56 @@ void main() {
     );
   });
 
+  group('the default audio', () {
+    Object? defaultOf(List<Map<String, dynamic>> streams) {
+      final movie = plexItemToJellyfin({
+        'ratingKey': '1715',
+        'type': 'movie',
+        'title': 'Movie',
+        'Media': [
+          {
+            'id': 3720,
+            'Part': [
+              {'Stream': streams},
+            ],
+          },
+        ],
+      });
+      final source = (movie['MediaSources'] as List).single as Map;
+      return source['DefaultAudioStreamIndex'];
+    }
+
+    test('is the track Plex selected, not the one the file flags', () {
+      expect(
+        defaultOf([
+          {'id': 1, 'index': 0, 'streamType': 1, 'selected': true},
+          {'id': 2, 'index': 1, 'streamType': 2, 'default': true},
+          {'id': 3, 'index': 2, 'streamType': 2, 'selected': true},
+          {'id': 4, 'index': 3, 'streamType': 3, 'selected': true},
+        ]),
+        2,
+      );
+    });
+
+    test('goes by the id of a track without an index, as the streams do', () {
+      expect(
+        defaultOf([
+          {'id': 9001, 'streamType': 2, 'selected': true},
+        ]),
+        9001,
+      );
+    });
+
+    test('is left out when Plex selected none', () {
+      expect(
+        defaultOf([
+          {'id': 2, 'index': 1, 'streamType': 2, 'default': true},
+        ]),
+        isNull,
+      );
+    });
+  });
+
   group('video details', () {
     Map<String, dynamic> video(Map<String, dynamic> stream) {
       final item = plexItemToJellyfin({

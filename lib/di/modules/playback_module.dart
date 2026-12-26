@@ -106,6 +106,38 @@ SessionTrackChoices _sessionTrackChoices(
   subtitleEnabled: manager.lastExplicitSubtitleEnabled,
 );
 
+/// Has [manager] start each item on the audio and subtitles the viewer's
+/// settings call for.
+@visibleForTesting
+void wireTrackSelectors(PlaybackManager manager, UserPreferences prefs) {
+  manager.audioTrackSelector = (audioStreams, explicitIndex, serverIndex) {
+    if (explicitIndex != null) return explicitIndex;
+
+    return selectPlaybackAudioIndex(
+      audioStreams: audioStreams,
+      prefs: prefs,
+      seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
+      serverAudioIndex: serverIndex,
+      session: _sessionTrackChoices(manager, includeSettledAudio: false),
+    );
+  };
+
+  manager
+      .subtitleTrackSelector = (subtitleStreams, audioStreams, explicitIndex) {
+    if (explicitIndex != null) return explicitIndex;
+
+    return selectPlaybackSubtitleIndex(
+      subtitleStreams: subtitleStreams,
+      audioStreams: audioStreams,
+      prefs: prefs,
+      seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
+      session: _sessionTrackChoices(manager, includeSettledAudio: true),
+    );
+  };
+}
+
 /// Why this client refuses to direct play [resolution], or null when it does
 /// not. Named rather than boolean because a client-side refusal leaves the
 /// server's transcodingReasons empty, and a report with no reason at all was
@@ -690,32 +722,7 @@ void registerPlaybackModule() {
   final audioArbiter = PlaybackArbiter();
   _getIt.registerSingleton<PlaybackArbiter>(audioArbiter);
   manager.setAudioArbiter(audioArbiter);
-  manager.audioTrackSelector = (audioStreams, explicitIndex, serverIndex) {
-    if (explicitIndex != null) return explicitIndex;
-
-    return selectPlaybackAudioIndex(
-      audioStreams: audioStreams,
-      prefs: prefs,
-      seriesId: _currentSeriesId(manager),
-      originalLanguage: _currentOriginalLanguage(manager),
-      serverAudioIndex: serverIndex,
-      session: _sessionTrackChoices(manager, includeSettledAudio: false),
-    );
-  };
-
-  manager
-      .subtitleTrackSelector = (subtitleStreams, audioStreams, explicitIndex) {
-    if (explicitIndex != null) return explicitIndex;
-
-    return selectPlaybackSubtitleIndex(
-      subtitleStreams: subtitleStreams,
-      audioStreams: audioStreams,
-      prefs: prefs,
-      seriesId: _currentSeriesId(manager),
-      originalLanguage: _currentOriginalLanguage(manager),
-      session: _sessionTrackChoices(manager, includeSettledAudio: true),
-    );
-  };
+  wireTrackSelectors(manager, prefs);
 
   _getIt.registerSingleton<PlaybackManager>(manager);
 
