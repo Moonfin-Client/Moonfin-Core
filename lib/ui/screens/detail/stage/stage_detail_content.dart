@@ -465,17 +465,19 @@ class _StageDetailContentState extends StagePageState<StageDetailContent> {
       );
     }
 
+    final body = Stack(
+      fit: StackFit.expand,
+      children: [
+        pageBackdrop(item, widget.backdropUrl, landscape: landscape),
+        if (landscape) page else DetailHold(child: page),
+      ],
+    );
+
     return QuickReturnWrapper(
       scrollController: pageScroll,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          pageBackdrop(item, widget.backdropUrl, landscape: landscape),
-          if (landscape) page else DetailHold(child: page),
-        ],
-      ),
+      child: body,
     );
   }
 

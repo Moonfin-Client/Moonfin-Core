@@ -392,6 +392,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   bool _themeMusicStarted = false;
   bool _seerrRedirectDone = false;
   bool _showNavbar = true;
+  DetailScreen? _drawnScreen;
   bool _actionsExpanded = false;
   bool _fullPageOpened = false;
   Timer? _focusedBackdropDebounce;
@@ -555,9 +556,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       });
       return;
     }
-    setState(() {
-      if (_viewModel.state == ItemDetailState.loading) _showNavbar = true;
-    });
+    setState(() {});
     final item = _viewModel.item;
     if (item != null &&
         widget.quickLook &&
@@ -737,9 +736,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     final sections = DetailSectionVisibility.of(_prefs);
     final sectionsChanged = sections != _sectionVisibility;
     _sectionVisibility = sections;
-    setState(() {
-      _showNavbar = true;
-    });
+    setState(() {});
     _maybeLoadParentCollections();
     if (sectionsChanged) _recoverFocusAfterSectionChange();
   }
@@ -791,6 +788,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Whatever replaces the content starts at its top, so a navbar the old
+    // content hid comes back with it.
+    final drawn = _viewModel.state == ItemDetailState.ready ? _screen : null;
+    if (drawn != _drawnScreen) {
+      _drawnScreen = drawn;
+      _showNavbar = true;
+    }
     final type = _viewModel.item?.type;
     final useTargetNode = type != null && type != 'Photo';
     final node = useTargetNode ? _ensureInitialFocusNode() : null;
@@ -1096,9 +1100,9 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         onBackdropItemFocused: a.onBackdropItemFocused,
         autoPlay: a.autoPlay,
         onPlayFromChapter: a.onPlayFromChapter,
-        onToggleNavbar: a.onToggleNavbar,
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
+        onToggleNavbar: a.onToggleNavbar,
       ),
       DetailScreen.minimalist => MinimalistDetailContent(
         viewModel: a.viewModel,
@@ -1168,10 +1172,10 @@ Widget buildDetailContent(DetailScreen screen, DetailContentArgs a) =>
         initialFocusNode: a.initialFocusNode,
         onSelectedMediaSourceChanged: a.onSelectedMediaSourceChanged,
         autoPlay: a.autoPlay,
-        onToggleNavbar: a.onToggleNavbar,
         actionsExpanded: a.actionsExpanded,
         onActionsExpandedChanged: a.onActionsExpandedChanged,
         onPlayFromChapter: a.onPlayFromChapter,
+        onToggleNavbar: a.onToggleNavbar,
       ),
       DetailScreen.none => const SizedBox.shrink(),
     };

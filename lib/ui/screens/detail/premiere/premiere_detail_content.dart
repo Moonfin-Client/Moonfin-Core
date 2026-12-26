@@ -265,35 +265,37 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       ],
     );
 
+    final body = ColoredBox(
+      color: AppColorScheme.background,
+      child: SingleChildScrollView(
+        controller: pageScroll,
+        padding: EdgeInsets.only(
+          bottom: bottomNavContentPadding(context, landscape ? 64 : 32),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            hero,
+            for (final s in parts)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  side.left,
+                  detailRowGap(landscape: landscape),
+                  side.right,
+                  0,
+                ),
+                child: s.child,
+              ),
+          ],
+        ),
+      ),
+    );
+
     return QuickReturnWrapper(
       scrollController: pageScroll,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
-      child: ColoredBox(
-        color: AppColorScheme.background,
-        child: SingleChildScrollView(
-          controller: pageScroll,
-          padding: EdgeInsets.only(
-            bottom: bottomNavContentPadding(context, landscape ? 64 : 32),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              hero,
-              for (final s in parts)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    side.left,
-                    detailRowGap(landscape: landscape),
-                    side.right,
-                    0,
-                  ),
-                  child: s.child,
-                ),
-            ],
-          ),
-        ),
-      ),
+      child: body,
     );
   }
 

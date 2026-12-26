@@ -171,7 +171,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
   UserPreferences get pagePrefs => widget.prefs;
 
   @override
-  ValueChanged<bool>? get pageNavbarToggle => widget.onToggleNavbar;
+  ValueChanged<bool>? get pageNavbarToggle => null;
 
   FocusNode _tabNode(MarqueeTab tab) => pageNode('tab-${tab.name}');
 
@@ -1279,21 +1279,24 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       );
     }
 
+    final body = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (phone)
+          ColoredBox(color: MarqueeTheme.background)
+        else
+          _art(item, m),
+        page,
+        if (phone) ?_offstageStrip(m),
+      ],
+    );
+
     return QuickReturnWrapper(
       scrollController: pageScroll,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (phone)
-            ColoredBox(color: MarqueeTheme.background)
-          else
-            _art(item, m),
-          page,
-          if (phone) ?_offstageStrip(m),
-        ],
-      ),
+      onToggleNavbar: widget.onToggleNavbar,
+      child: body,
     );
   }
 

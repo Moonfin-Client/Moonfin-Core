@@ -47,8 +47,6 @@ class _DetailContentState extends State<_DetailContent> {
   late FocusNode _contentFocusNode;
   final Map<String, FocusNode> _sectionFocusNodes = <String, FocusNode>{};
 
-  bool _showNavbarState = true;
-
   /// The last target this screen put on the shared toolbar notifier, so it
   /// only releases one it still owns. A screen underneath may have reclaimed
   /// it while this one was covered.
@@ -425,23 +423,6 @@ class _DetailContentState extends State<_DetailContent> {
       skipTraversal: true,
     );
     widget.prefs.addListener(_onPrefsChanged);
-    _scrollController.addListener(_onScroll);
-  }
-
-  void _onScroll() {
-    if (!mounted) return;
-    final navbarIsLeft = prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
-    if (PlatformDetection.isTV && navbarIsLeft) return;
-
-    // hide navbar if applicable
-    final scrolledDown = _scrollController.offset > 24.0;
-    if (scrolledDown && _showNavbarState) {
-      _showNavbarState = false;
-      widget.onToggleNavbar?.call(false);
-    } else if (!scrolledDown && !_showNavbarState) {
-      _showNavbarState = true;
-      widget.onToggleNavbar?.call(true);
-    }
   }
 
   void _onPrefsChanged() {
@@ -681,6 +662,7 @@ class _DetailContentState extends State<_DetailContent> {
       scrollController: _scrollController,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      onToggleNavbar: widget.onToggleNavbar,
       child: Focus(
         focusNode: _contentFocusNode,
         child: Stack(

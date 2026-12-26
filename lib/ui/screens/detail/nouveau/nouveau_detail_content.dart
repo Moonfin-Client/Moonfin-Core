@@ -116,8 +116,6 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
 
   bool _personHeroParentFocusInProgress = false;
 
-  bool _showNavbarState = true;
-
   // Read once per build, so the focus chain walks what was last drawn.
   late DetailSectionVisibility _visibility = DetailSectionVisibility.of(
     widget.prefs,
@@ -707,23 +705,6 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
 
     NavigationLayout.focusDetailsPlayButtonNotifier.value =
         widget.initialFocusNode;
-
-    _scrollController.addListener(_onScroll);
-  }
-
-  void _onScroll() {
-    if (!mounted) return;
-    if (PlatformDetection.isTV) return;
-
-    // hide navbar if applicable
-    final scrolledDown = _scrollController.offset > 24.0;
-    if (scrolledDown && _showNavbarState) {
-      _showNavbarState = false;
-      widget.onToggleNavbar?.call(false);
-    } else if (!scrolledDown && !_showNavbarState) {
-      _showNavbarState = true;
-      widget.onToggleNavbar?.call(true);
-    }
   }
 
   void _onViewModelChanged() {
@@ -904,7 +885,15 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => QuickReturnWrapper(
+    scrollController: _scrollController,
+    topFocusNode: widget.initialFocusNode,
+    hideNavbar: true,
+    onToggleNavbar: widget.onToggleNavbar,
+    child: _buildLayout(context),
+  );
+
+  Widget _buildLayout(BuildContext context) {
     final item = _vm.item;
 
     if (item == null) {
@@ -966,63 +955,58 @@ class NouveauDetailContentState extends State<NouveauDetailContent> {
         ? _buildPersonSections()
         : _buildMediaSections(context, item, sectionInsets);
 
-    final heroMinHeight = nouveauHeroMinHeight(size);
-    final heroLayoutScale = nouveauHeroScale(size);
+    if (usePortraitLayout) {
+      final heroMinHeight = nouveauHeroMinHeight(size);
 
-    final layout = usePortraitLayout
-        ? NouveauPortraitLayout(
-            backdrop: backdrop,
-            hero: hero,
-            sections: sections,
-            scrollController: _scrollController,
-            heroPadding: portraitHeroInsets,
-            firstSectionPadding: isPerson
+      return NouveauPortraitLayout(
+        backdrop: backdrop,
+        hero: hero,
+        sections: sections,
+        scrollController: _scrollController,
+        heroPadding: portraitHeroInsets,
+        firstSectionPadding: isPerson
             ? EdgeInsets.fromLTRB(sectionInsets.left, 0, sectionInsets.right, 0)
             : EdgeInsets.zero,
-            remainingSectionsPadding: isPerson
+        remainingSectionsPadding: isPerson
             ? EdgeInsets.fromLTRB(sectionInsets.left, 0, sectionInsets.right, 0)
             : EdgeInsets.zero,
-            heroMinHeight: heroMinHeight,
-            heroToSectionSpacing: isPhonePortrait
+        heroMinHeight: heroMinHeight,
+        heroToSectionSpacing: isPhonePortrait
             ? NouveauSpacing.mobileHeroToSection
             : 48,
-          )
-        : NouveauLandscapeLayout(
-            backdrop: backdrop,
-            hero: hero,
-            sections: sections,
-            scrollController: _scrollController,
-            heroPadding: landscapeContentInsets,
-            compactFirstFold: isPerson,
-            compactHeroHeight: isPerson
-                ? (380.0 * heroLayoutScale).clamp(340.0, 410.0)
-                : (395.0 * heroLayoutScale).clamp(355.0, 425.0),
-            compactHeroToSectionSpacing: isPerson ? 0 : NouveauSpacing.heroToSection,
-            firstSectionPadding: isPerson
-                ? EdgeInsets.fromLTRB(
-                    landscapeContentInsets.left,
-                    0,
-                    landscapeContentInsets.right,
-                    0,
-                  )
-                : EdgeInsets.zero,
-            remainingSectionsPadding: isPerson
-                ? EdgeInsets.fromLTRB(
-                    landscapeContentInsets.left,
-                    0,
-                    landscapeContentInsets.right,
-                    0,
-                  )
-                : EdgeInsets.zero,
-          );
+      );
+    }
 
-    return QuickReturnWrapper(
+    final heroLayoutScale = nouveauHeroScale(size);
+
+    return NouveauLandscapeLayout(
+      backdrop: backdrop,
+      hero: hero,
+      sections: sections,
       scrollController: _scrollController,
-      topFocusNode: widget.initialFocusNode,
-      hideNavbar: true,
-      child: layout,
+      heroPadding: landscapeContentInsets,
+      compactFirstFold: isPerson,
+      compactHeroHeight: isPerson
+          ? (380.0 * heroLayoutScale).clamp(340.0, 410.0)
+          : (395.0 * heroLayoutScale).clamp(355.0, 425.0),
+      compactHeroToSectionSpacing: isPerson ? 0 : NouveauSpacing.heroToSection,
+      firstSectionPadding: isPerson
+          ? EdgeInsets.fromLTRB(
+              landscapeContentInsets.left,
+              0,
+              landscapeContentInsets.right,
+              0,
+            )
+          : EdgeInsets.zero,
+      remainingSectionsPadding: isPerson
+          ? EdgeInsets.fromLTRB(
+              landscapeContentInsets.left,
+              0,
+              landscapeContentInsets.right,
+              0,
+            )
+          : EdgeInsets.zero,
     );
-
   }
 
   List<Widget> _buildPersonSections() {
