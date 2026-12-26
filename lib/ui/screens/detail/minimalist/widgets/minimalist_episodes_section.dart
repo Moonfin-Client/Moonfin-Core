@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +27,7 @@ import '../../detail_layout_metrics.dart';
 import '../../open_season_page.dart';
 import '../../play_item_on_screen.dart';
 import 'minimalist_episode_card.dart';
+import 'minimalist_rail_insets.dart';
 
 /// The gap between the season tabs and the rail under them.
 const double _kTabsToRail = 18;
@@ -313,7 +315,10 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     bool showTabs,
   ) {
     double width({required bool description}) => minimalistEpisodeCardWidth(
-      constraints.maxWidth,
+      math.max(
+        0,
+        constraints.maxWidth - MinimalistRailInsets.of(context).horizontal,
+      ),
       landscape: widget.landscape,
       maxStillHeight: _stillBudget(
         context,
@@ -328,6 +333,12 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
       if (_showDescriptions(context, described, showTabs)) return described;
     }
     return width(description: false);
+  }
+
+  /// The page's side room, kept inside the rail so it scrolls to the edges.
+  EdgeInsets _railPadding(BuildContext context) {
+    final insets = MinimalistRailInsets.of(context);
+    return EdgeInsets.only(left: insets.left, right: insets.right);
   }
 
   /// The show's seasons in the episodes' place, each card asking Seerr for
@@ -346,42 +357,49 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
         return SizedBox(
           key: const ValueKey('minimalist-seerr-seasons'),
           height: railHeight,
-          child: ScrollEdgeArrows(
-            controller: _railController,
-            child: LockedFocusRow<AggregatedItem>(
-              key: _railKey,
-              items: seasons,
-              itemKey: (item, _) => item.id,
-              hubKey: _hubKey(null),
-              itemExtent: cardWidth,
-              itemSpacing: minimalistEpisodeRailGap(
-                landscape: widget.landscape,
-              ),
-              height: railHeight,
+          child: ClipRect(
+            clipper: const _HorizontalClip(),
+            clipBehavior: MinimalistRailInsets.spansWidth(context)
+                ? Clip.hardEdge
+                : Clip.none,
+            child: ScrollEdgeArrows(
               controller: _railController,
-              focusNode: widget.episodesFocusNode,
-              onLeftEdge: widget.onLeftEdge,
-              onRightEdge: widget.onRightEdge,
-              clipBehavior: Clip.none,
-              onTap: (_, season) => request(season),
-              onVerticalNavigation: (isUp) =>
-                  widget.onVerticalNavigation?.call(isUp) ?? false,
-              itemBuilder: (context, season, index, isFocused) {
-                final poster = season.rawData['PosterPath'] as String?;
-                final seasonStatus = status[season.indexNumber];
-                return MinimalistEpisodeCard(
-                  episode: season,
-                  width: cardWidth,
-                  isFocused: isFocused,
-                  imageUrl: poster == null || poster.isEmpty
-                      ? null
-                      : seerrImageUrl(seerrPosterBase, poster),
-                  badge: SeerrMediaStatus.hasDot(seasonStatus)
-                      ? SeerrStatusDot(status: seasonStatus, size: 22)
-                      : null,
-                  onTap: () => request(season),
-                );
-              },
+              child: LockedFocusRow<AggregatedItem>(
+                key: _railKey,
+                items: seasons,
+                itemKey: (item, _) => item.id,
+                hubKey: _hubKey(null),
+                itemExtent: cardWidth,
+                itemSpacing: minimalistEpisodeRailGap(
+                  landscape: widget.landscape,
+                ),
+                height: railHeight,
+                padding: _railPadding(context),
+                controller: _railController,
+                focusNode: widget.episodesFocusNode,
+                onLeftEdge: widget.onLeftEdge,
+                onRightEdge: widget.onRightEdge,
+                clipBehavior: Clip.none,
+                onTap: (_, season) => request(season),
+                onVerticalNavigation: (isUp) =>
+                    widget.onVerticalNavigation?.call(isUp) ?? false,
+                itemBuilder: (context, season, index, isFocused) {
+                  final poster = season.rawData['PosterPath'] as String?;
+                  final seasonStatus = status[season.indexNumber];
+                  return MinimalistEpisodeCard(
+                    episode: season,
+                    width: cardWidth,
+                    isFocused: isFocused,
+                    imageUrl: poster == null || poster.isEmpty
+                        ? null
+                        : seerrImageUrl(seerrPosterBase, poster),
+                    badge: SeerrMediaStatus.hasDot(seasonStatus)
+                        ? SeerrStatusDot(status: seasonStatus, size: 22)
+                        : null,
+                    onTap: () => request(season),
+                  );
+                },
+              ),
             ),
           ),
         );
@@ -474,91 +492,101 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (showTabs) ...[
-              SlidingPillTabs(
-                key: const ValueKey('minimalist-season-tabs'),
-                labels: [for (final n in seasons) _seasonLabel(l10n, n)],
-                selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
-                onChanged: (index) => _selectSeason(seasons[index]),
-                onSelectCurrent: () => openSeasonPage(context, _vm, selected),
-                focusNode: tabsNode,
-                onExitLeft: widget.onLeftEdge,
-                onExitRight: widget.onRightEdge,
-                onVerticalNavigation: (isUp) {
-                  if (!isUp) {
-                    _railKey.currentState?.requestFocusFromMemory();
-                    return true;
-                  }
-                  return widget.onVerticalNavigation?.call(true) ?? false;
-                },
+              Padding(
+                padding: _railPadding(context),
+                child: SlidingPillTabs(
+                  key: const ValueKey('minimalist-season-tabs'),
+                  labels: [for (final n in seasons) _seasonLabel(l10n, n)],
+                  selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
+                  onChanged: (index) => _selectSeason(seasons[index]),
+                  onSelectCurrent: () => openSeasonPage(context, _vm, selected),
+                  focusNode: tabsNode,
+                  onExitLeft: widget.onLeftEdge,
+                  onExitRight: widget.onRightEdge,
+                  onVerticalNavigation: (isUp) {
+                    if (!isUp) {
+                      _railKey.currentState?.requestFocusFromMemory();
+                      return true;
+                    }
+                    return widget.onVerticalNavigation?.call(true) ?? false;
+                  },
+                ),
               ),
               const SizedBox(height: _kTabsToRail),
             ],
             SizedBox(
               key: const ValueKey('minimalist-episode-rail'),
               height: railHeight,
-              child: ScrollEdgeArrows(
-                controller: _railController,
-                child: LockedFocusRow<AggregatedItem>(
-                  key: _railKey,
-                  items: episodes,
-                  itemKey: (item, _) => '${item.serverId}|${item.id}',
-                  hubKey: hubKey,
-                  itemExtent: cardWidth,
-                  itemSpacing: minimalistEpisodeRailGap(
-                    landscape: widget.landscape,
-                  ),
-                  height: railHeight,
+              child: ClipRect(
+                clipper: const _HorizontalClip(),
+                clipBehavior: MinimalistRailInsets.spansWidth(context)
+                    ? Clip.hardEdge
+                    : Clip.none,
+                child: ScrollEdgeArrows(
                   controller: _railController,
-                  focusNode: tabsLead ? null : widget.episodesFocusNode,
-                  // Once the viewer is in the rail, a late next up leaves it
-                  // alone.
-                  onFocusChange: (has) {
-                    if (!has || _startedOnEpisode) return;
-                    _startedOnEpisode = true;
-                    _openedIn = selected;
-                  },
-                  onLeftEdge: widget.onLeftEdge,
-                  onRightEdge: widget.onRightEdge,
-                  clipBehavior: Clip.none,
-                  // The row handles the remote's select and hold. The card
-                  // below handles the pointer, so both have to agree.
-                  onTap: (_, episode) => _openEpisode(context, episode),
-                  onLongPress: (_, episode) =>
-                      _showEpisodeMenu(context, episode),
-                  onVerticalNavigation: (isUp) {
-                    if (isUp && showTabs) {
-                      tabsNode?.requestFocus();
-                      return true;
-                    }
-                    return widget.onVerticalNavigation?.call(isUp) ?? false;
-                  },
-                  itemBuilder: (context, episode, index, isFocused) {
-                    return MinimalistEpisodeCard(
-                      episode: episode,
-                      width: cardWidth,
-                      isFocused: isFocused,
-                      isCurrent: _isEpisode && episode.id == _vm.item?.id,
-                      description: descriptions
-                          ? detailOverview(
-                              episode,
-                              widget.prefs,
-                              isSeerr: _vm.isSeerrOnly,
-                            )
-                          : null,
-                      showDetails: widget.details,
-                      imageUrl: minimalistEpisodeImageUrl(
-                        episode,
-                        _vm,
-                        prefs: widget.prefs,
-                        cardWidth: cardWidth,
-                        devicePixelRatio: MediaQuery.devicePixelRatioOf(
-                          context,
+                  child: LockedFocusRow<AggregatedItem>(
+                    key: _railKey,
+                    items: episodes,
+                    itemKey: (item, _) => '${item.serverId}|${item.id}',
+                    hubKey: hubKey,
+                    itemExtent: cardWidth,
+                    itemSpacing: minimalistEpisodeRailGap(
+                      landscape: widget.landscape,
+                    ),
+                    height: railHeight,
+                    padding: _railPadding(context),
+                    controller: _railController,
+                    focusNode: tabsLead ? null : widget.episodesFocusNode,
+                    // Once the viewer is in the rail, a late next up leaves it
+                    // alone.
+                    onFocusChange: (has) {
+                      if (!has || _startedOnEpisode) return;
+                      _startedOnEpisode = true;
+                      _openedIn = selected;
+                    },
+                    onLeftEdge: widget.onLeftEdge,
+                    onRightEdge: widget.onRightEdge,
+                    clipBehavior: Clip.none,
+                    // The row handles the remote's select and hold. The card
+                    // below handles the pointer, so both have to agree.
+                    onTap: (_, episode) => _openEpisode(context, episode),
+                    onLongPress: (_, episode) =>
+                        _showEpisodeMenu(context, episode),
+                    onVerticalNavigation: (isUp) {
+                      if (isUp && showTabs) {
+                        tabsNode?.requestFocus();
+                        return true;
+                      }
+                      return widget.onVerticalNavigation?.call(isUp) ?? false;
+                    },
+                    itemBuilder: (context, episode, index, isFocused) {
+                      return MinimalistEpisodeCard(
+                        episode: episode,
+                        width: cardWidth,
+                        isFocused: isFocused,
+                        isCurrent: _isEpisode && episode.id == _vm.item?.id,
+                        description: descriptions
+                            ? detailOverview(
+                                episode,
+                                widget.prefs,
+                                isSeerr: _vm.isSeerrOnly,
+                              )
+                            : null,
+                        showDetails: widget.details,
+                        imageUrl: minimalistEpisodeImageUrl(
+                          episode,
+                          _vm,
+                          prefs: widget.prefs,
+                          cardWidth: cardWidth,
+                          devicePixelRatio: MediaQuery.devicePixelRatioOf(
+                            context,
+                          ),
                         ),
-                      ),
-                      onTap: () => _openEpisode(context, episode),
-                      onLongPress: () => _showEpisodeMenu(context, episode),
-                    );
-                  },
+                        onTap: () => _openEpisode(context, episode),
+                        onLongPress: () => _showEpisodeMenu(context, episode),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -613,4 +641,17 @@ String? minimalistEpisodeImageUrl(
     imageApi,
     maxWidth: maxWidth,
   );
+}
+
+/// Clips at the rail's sides only, so a focused card can still grow past its
+/// top and bottom while a card scrolled off the screen draws nothing.
+class _HorizontalClip extends CustomClipper<Rect> {
+  const _HorizontalClip();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, -size.height, size.width, size.height * 2);
+
+  @override
+  bool shouldReclip(_HorizontalClip oldClipper) => false;
 }

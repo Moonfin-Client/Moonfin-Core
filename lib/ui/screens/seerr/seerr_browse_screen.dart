@@ -15,6 +15,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -423,7 +424,12 @@ class _SeerrBrowseHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      padding: safeSidePadding(
+        context,
+        horizontal: hPad,
+        top: topPad,
+        bottom: 4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

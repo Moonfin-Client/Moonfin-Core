@@ -12,6 +12,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -252,11 +253,11 @@ class _MusicHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _horizontalPadding,
-        topPad + 8,
-        _horizontalPadding,
-        4,
+      padding: safeSidePadding(
+        context,
+        horizontal: _horizontalPadding,
+        top: topPad + 8,
+        bottom: 4,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

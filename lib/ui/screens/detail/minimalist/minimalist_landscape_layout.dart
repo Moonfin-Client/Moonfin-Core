@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../util/platform_detection.dart';
+import '../../../../util/safe_scroll_padding.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import 'widgets/minimalist_rail_insets.dart';
 
 /// TV and desktop: the title and buttons sit low on the left over the artwork,
 /// with the episodes along the bottom. Nothing competes with them for the
@@ -43,8 +46,12 @@ class MinimalistLandscapeLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Off TV the episode rail runs to the screen's edges, so it takes the
+    // sides as its own padding rather than sitting inside them.
     return SafeArea(
       bottom: false,
+      left: PlatformDetection.isTV,
+      right: PlatformDetection.isTV,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final bottomInset = bottomContentInset(context);
@@ -54,10 +61,14 @@ class MinimalistLandscapeLayout extends StatelessWidget {
           final brandingToActions = short ? 16.0 : 26.0;
           final contentToEpisodes = short ? 20.0 : 34.0;
           final padding = EdgeInsets.fromLTRB(
-            56,
+            0,
             short ? 24 : 40,
-            56,
+            0,
             44 + bottomInset,
+          );
+          final sides = withSafeSides(
+            context,
+            const EdgeInsets.symmetric(horizontal: 56),
           );
 
           // An unbounded column carries its infinity through, which the rail
@@ -90,25 +101,28 @@ class MinimalistLandscapeLayout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.bottomLeft,
-                          child: content,
+                  child: Padding(
+                    padding: sides,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.bottomLeft,
+                            child: content,
+                          ),
                         ),
-                      ),
-                      if (aside != null) ...[
-                        const SizedBox(width: 48),
-                        Align(alignment: Alignment.bottomRight, child: aside!),
+                        if (aside != null) ...[
+                          const SizedBox(width: 48),
+                          Align(alignment: Alignment.bottomRight, child: aside!),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
                 if (episodesBox != null) ...[
                   SizedBox(height: contentToEpisodes),
-                  episodesBox,
+                  MinimalistRailInsets(insets: sides, child: episodesBox),
                 ],
               ],
             ),
