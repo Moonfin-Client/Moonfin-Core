@@ -141,7 +141,7 @@ int? computeEffectiveAudioIndex({
     final sameLanguage = candidates
         .where((s) => matchLang(s['Language'], language))
         .toList();
-    if (preferAudioDescription) {
+    if (preferAudioDescription && !isAudioDescriptionAudioStream(serverTrack)) {
       // With no language to go by, any described track will do.
       final untagged = const {'', 'und'}.contains(normalizeLanguage(language));
       final described = (untagged ? candidates : sameLanguage)

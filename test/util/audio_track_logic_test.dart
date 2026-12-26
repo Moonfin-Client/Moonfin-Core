@@ -625,6 +625,38 @@ void main() {
         expect(pick(null, described: false), 1);
       });
 
+      test('keeps a server pick that is already described', () {
+        for (final language in [null, 'eng']) {
+          final streams = [
+            {
+              'Type': 'Audio',
+              'Index': 1,
+              'Language': language,
+              'Title': 'Audio Description',
+              'Channels': 2,
+            },
+            {
+              'Type': 'Audio',
+              'Index': 2,
+              'Language': language ?? 'fre',
+              'Title': 'Audio Description',
+              'Channels': 6,
+            },
+          ];
+          expect(
+            computeEffectiveAudioIndex(
+              audioStreams: streams,
+              preferredAudioLanguage: 'auto',
+              fallbackAudioLanguage: '',
+              preferDefaultAudioTrack: false,
+              preferAudioDescription: true,
+              serverAudioIndex: 1,
+            ),
+            1,
+          );
+        }
+      });
+
       test('keeps the server language over described audio in another', () {
         expect(pick('jpn'), 1);
       });
