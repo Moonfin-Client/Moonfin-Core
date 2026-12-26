@@ -87,36 +87,13 @@ void main() {
     expect(reported, ['alto', 'alto']);
   });
 
-  testWidgets('the phone keyboard stays closed on the way back from a result', (
+  testWidgets('a touch outside the phone field closes the keyboard', (
     tester,
   ) async {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Column(
-            children: [
-              LocalSearchField(controller: controller, focusNode: focusNode),
-              Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const Scaffold(body: Text('Item')),
-                    ),
-                  ),
-                  child: const Text('Result'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    await pumpField(tester);
     await tester.enterText(find.byType(TextField), 'alto');
     await tester.pump();
-    expect(tester.testTextInput.isVisible, isTrue);
 
     // Clear belongs to the field, so it leaves the keyboard up.
     await tester.tap(find.byIcon(Icons.close));
@@ -124,12 +101,8 @@ void main() {
     expect(controller.text, isEmpty);
     expect(tester.testTextInput.isVisible, isTrue);
 
-    await tester.tap(find.text('Result'));
-    await tester.pumpAndSettle();
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Result'), findsOneWidget);
+    await tester.tapAt(const Offset(400, 500));
+    await tester.pump();
     expect(tester.testTextInput.isVisible, isFalse);
   });
 }

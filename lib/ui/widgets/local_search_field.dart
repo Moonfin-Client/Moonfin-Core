@@ -146,8 +146,9 @@ class _LocalSearchFieldState extends State<LocalSearchField> {
           controller: widget.controller,
           focusNode: widget.focusNode,
           // Touch leaves a field focused by default, and the keyboard would then
-          // open again over the results on the way back from one.
-          onTapOutside: (_) => widget.focusNode.unfocus(),
+          // open again over the results on the way back from one. Waiting for
+          // the finger to lift lets a back swipe close the keyboard first.
+          onTapUpOutside: (_) => widget.focusNode.unfocus(),
           style: TextStyle(color: foreground, fontSize: 17),
           decoration: InputDecoration(
             hintText: effectiveHint,
