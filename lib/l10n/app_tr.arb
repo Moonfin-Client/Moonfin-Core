@@ -21628,5 +21628,17 @@
     "downloadUnwatchedItems": "Tüm izlenmemiş ögeler",
     "@downloadUnwatchedItems": {
         "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "rewatchRowTitle": "Yeniden İzle",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "rewatchSortRecentlyWatched": "Son İzlenenler",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Rastgele",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
     }
 }
