@@ -49,6 +49,11 @@ class LockedFocusRow<T> extends StatefulWidget {
   final double Function(int index)? itemExtentOf;
   final double leadingPadding;
   final double itemSpacing;
+
+  /// Extra space reserved on the leading side for the focused card's scale
+  /// and focus ring. The row scrolls the active card's visual left edge to
+  /// the list's own leading padding instead of flush against the clip edge.
+  final double focusOutset;
   final ScrollController? controller;
   final FocusNode? focusNode;
   final LockedFocusItemBuilder<T> itemBuilder;
@@ -78,6 +83,7 @@ class LockedFocusRow<T> extends StatefulWidget {
     required this.height,
     this.leadingPadding = 0,
     this.itemSpacing = 0,
+    this.focusOutset = 0,
     this.controller,
     this.focusNode,
     this.onTap,
@@ -132,12 +138,16 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   @override
   void initState() {
     super.initState();
-    _focusNode = widget.focusNode ??
+    _focusNode =
+        widget.focusNode ??
         FocusNode(debugLabel: 'LockedFocusRow:${widget.hubKey}');
     _ownsFocusNode = widget.focusNode == null;
     _scrollController = widget.controller ?? ScrollController();
     _ownsScrollController = widget.controller == null;
-    _focusedIndex = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
+    _focusedIndex = HubFocusMemory.getForHub(
+      widget.hubKey,
+      widget.items.length,
+    );
     widget.glide?.reset(_focusedIndex);
     _syncItemKeys();
     _focusNode.addListener(_onRowFocusChange);
@@ -152,14 +162,17 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
       if (_ownsFocusNode) {
         _focusNode.dispose();
       }
-      _focusNode = widget.focusNode ??
+      _focusNode =
+          widget.focusNode ??
           FocusNode(debugLabel: 'LockedFocusRow:${widget.hubKey}');
       _ownsFocusNode = widget.focusNode == null;
       _focusNode.addListener(_onRowFocusChange);
     }
     if (widget.items.length != oldWidget.items.length) {
-      final clamped =
-          _focusedIndex.clamp(0, widget.items.isEmpty ? 0 : widget.items.length - 1);
+      final clamped = _focusedIndex.clamp(
+        0,
+        widget.items.isEmpty ? 0 : widget.items.length - 1,
+      );
       if (clamped != _focusedIndex) widget.glide?.jumpTo(clamped);
       _focusedIndex = clamped;
     }
@@ -175,7 +188,9 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
         widget.itemKey != oldWidget.itemKey) {
       _syncItemKeys();
     }
-    if (_hasRowFocus && widget.items.isNotEmpty && _focusedIndex < widget.items.length) {
+    if (_hasRowFocus &&
+        widget.items.isNotEmpty &&
+        _focusedIndex < widget.items.length) {
       final oldItem = (oldWidget.items.length > _focusedIndex)
           ? oldWidget.items[_focusedIndex]
           : null;
@@ -204,8 +219,8 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   /// The selected card's layout, while keyboard focus remains on the row.
   BuildContext? get focusedItemContext =>
       _hasRowFocus && _focusedIndex >= 0 && _focusedIndex < _itemKeys.length
-          ? _itemKeys[_focusedIndex].currentContext
-          : null;
+      ? _itemKeys[_focusedIndex].currentContext
+      : null;
 
   /// Keeps the key of every item still present and allocates only for new
   /// ones, so appending a page leaves the existing elements alone.
@@ -251,7 +266,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     _focusedIndex = idx;
     scrollListToOffset(
       _scrollController,
-      _offsetOf(idx) + widget.leadingPadding,
+      _scrollOffsetFor(idx),
       animate: false,
     );
   }
@@ -295,6 +310,12 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     }
   }
 
+  /// The scroll offset that shows [index] with its leading edge inset by
+  /// [LockedFocusRow.leadingPadding] and leaves [LockedFocusRow.focusOutset]
+  /// inside the list so a scaled card and its focus ring never clip.
+  double _scrollOffsetFor(int index, {double drift = 0}) =>
+      _offsetOf(index) - widget.leadingPadding - widget.focusOutset + drift;
+
   void _scrollToIndex(int index) {
     if (widget.glide != null) {
       widget.glide!.moveTo(index);
@@ -305,7 +326,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     final drift = _layoutDrift();
     scrollListToOffset(
       _scrollController,
-      _offsetOf(index) + widget.leadingPadding + drift,
+      _scrollOffsetFor(index, drift: drift),
     ).whenComplete(() {
       // The glide itself can leave a card behind mid-shrink, so check again
       // once it stops.
@@ -338,7 +359,8 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
 
   double _offsetOf(int index) {
     final extentOf = widget.itemExtentOf;
-    if (extentOf == null) return index * (widget.itemExtent + widget.itemSpacing);
+    if (extentOf == null)
+      return index * (widget.itemExtent + widget.itemSpacing);
     var offset = 0.0;
     for (var i = 0; i < index; i++) {
       offset += extentOf(i) + widget.itemSpacing;
@@ -364,25 +386,24 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
       _glideTicker?.stop();
       return;
     }
-    final dt = (elapsed - _glideLastTick).inMicroseconds /
+    final dt =
+        (elapsed - _glideLastTick).inMicroseconds /
         Duration.microsecondsPerSecond;
     _glideLastTick = elapsed;
     final moving = glide.tick(dt.clamp(0.0, 0.05));
     if (_scrollController.hasClients) {
       final position = _scrollController.position;
-      final offset = _glideScrollOffset(glide).clamp(
-        position.minScrollExtent,
-        position.maxScrollExtent,
-      );
+      final offset = _glideScrollOffset(glide)
+          .clamp(position.minScrollExtent, position.maxScrollExtent);
       if (offset != position.pixels) _scrollController.jumpTo(offset);
     }
     if (!moving) _glideTicker?.stop();
   }
 
   double _glideScrollOffset(RowGlide glide) => glide.scrollOffset(
-        leading: widget.leadingPadding + _layoutDrift(),
-        stride: widget.itemExtent + widget.itemSpacing,
-      );
+    leading: -widget.leadingPadding - widget.focusOutset + _layoutDrift(),
+    stride: widget.itemExtent + widget.itemSpacing,
+  );
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (widget.items.isEmpty) return KeyEventResult.ignored;

@@ -8,7 +8,8 @@ class FocusTheme {
   static const double defaultBorderRadius = 8.0;
   static const Duration animationDuration = Duration(milliseconds: 150);
 
-  static double get borderWidth => ThemeRegistry.active.borders.focusBorder.width;
+  static double get borderWidth =>
+      ThemeRegistry.active.borders.focusBorder.width;
 
   static BoxDecoration focusDecoration({
     required bool isFocused,
@@ -23,9 +24,7 @@ class FocusTheme {
       color: backgroundColor,
       borderRadius: AppRadius.circular(effectiveRadius),
       border: isFocused && color != null
-          ? Border.fromBorderSide(
-              borders.focusBorder.copyWith(color: color),
-            )
+          ? Border.fromBorderSide(borders.focusBorder.copyWith(color: color))
           : null,
       boxShadow: isFocused && !suppressFocusGlow && borders.focusGlow.isNotEmpty
           ? borders.focusGlow
@@ -63,7 +62,5 @@ class FocusTheme {
 
   static Color resolveColor(BuildContext context, Color? override) =>
       override ??
-      (GlassFocusHalo.appleStyleActive
-          ? Colors.white
-          : Theme.of(context).colorScheme.primary);
+      (GlassFocusHalo.appleStyleActive ? Colors.white : AppColorScheme.accent);
 }

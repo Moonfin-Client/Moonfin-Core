@@ -380,7 +380,7 @@ class LocalNotificationBootstrap {
   Future<void> initialize() async {
     if (_initialized) return;
 
-    const androidSettings = AndroidInitializationSettings('ic_stat_moonfin');
+    const androidSettings = AndroidInitializationSettings('ic_stat_duofin');
     // The request category adds Approve/Deny buttons. Leaving the action
     // options empty (no `foreground`) lets iOS run them without opening the app.
     final darwinSettings = DarwinInitializationSettings(

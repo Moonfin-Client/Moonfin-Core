@@ -1628,8 +1628,11 @@ class UserPreferences extends ChangeNotifier {
   /// [value] upper-cased when it is a two letter country code, else null.
   static String? parseCountryCode(String? value) {
     final trimmed = (value ?? '').trim();
-    final isCode = trimmed.length == 2 &&
-        trimmed.codeUnits.every((c) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122));
+    final isCode =
+        trimmed.length == 2 &&
+        trimmed.codeUnits.every(
+          (c) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122),
+        );
     return isCode ? trimmed.toUpperCase() : null;
   }
 
@@ -2139,9 +2142,13 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: 365,
   );
 
+  // DuoFin's focus ring follows the active theme's focus border by default.
+  // Inheriting Moonfin's old server-synced colour could turn every focused
+  // card into a foreign-coloured outline. Picking a colour locally still
+  // overrides it.
   static final focusColor = EnumPreference(
     key: 'focus_color',
-    defaultValue: AppTheme.white,
+    defaultValue: AppTheme.themeDefault,
     values: AppTheme.values,
   );
 
@@ -2168,9 +2175,17 @@ class UserPreferences extends ChangeNotifier {
   /// GameController profiles instead of the responder chain, which takes the
   /// arrow presses third party remotes send along with it. Screens where Back
   /// leaves the app turn it back on so Menu reaches the Home screen.
+  ///
+  /// DuoFin also turns this on by default on Android (handhelds and TV) and
+  /// Windows, so a connected controller drives the UI from first launch
+  /// without hunting through settings. Other desktop/mobile platforms keep
+  /// the opt-in default.
   static final gamepadNavigationEnabled = Preference(
     key: 'pref_gamepad_navigation_enabled',
-    defaultValue: PlatformDetection.isAppleTV,
+    defaultValue:
+        PlatformDetection.isAppleTV ||
+        PlatformDetection.isAndroid ||
+        PlatformDetection.isWindows,
   );
 
   /// How far a Siri Remote touchpad swipe moves focus on Apple TV. Belongs to
@@ -2513,9 +2528,8 @@ class UserPreferences extends ChangeNotifier {
       ? RecommendationSystemSource.local
       : get(recommendationSystemSource);
 
-  bool get effectiveRecommendationsApplyParentalRatingCap => get(kidsModeEnabled)
-      ? true
-      : get(recommendationsApplyParentalRatingCap);
+  bool get effectiveRecommendationsApplyParentalRatingCap =>
+      get(kidsModeEnabled) ? true : get(recommendationsApplyParentalRatingCap);
 
   /// Default mobile view for the Live TV guide (Now/Next list vs compact grid).
   static final epgMobileView = EnumPreference(
@@ -2736,6 +2750,7 @@ class UserPreferences extends ChangeNotifier {
     key: 'enable_multi_server_libraries',
     defaultValue: false,
   );
+
   /// Shows every server's movie libraries as one Movies library and their
   /// show libraries as one TV Shows library, with a title several servers
   /// hold listed once.
@@ -3417,6 +3432,7 @@ class UserPreferences extends ChangeNotifier {
     key: 'pref_subtitle_language',
     defaultValue: '',
   );
+
   /// Off keeps the single subtitle list, without the step that picks a
   /// primary or secondary track.
   static final secondarySubtitlesEnabled = Preference<bool>(
@@ -3747,6 +3763,7 @@ class UserPreferences extends ChangeNotifier {
     key: 'osdButtonOrderDesktop',
     defaultValue: '',
   );
+
   /// Android TV keeps its download actions hidden until the Download button is
   /// switched on, so this list starts with it.
   static final hiddenDetailButtonsTv = Preference(
@@ -4569,6 +4586,7 @@ class UserPreferences extends ChangeNotifier {
     key: 'pref_live_direct',
     defaultValue: false,
   );
+
   /// The Watch Parties master switch. The key keeps its SyncPlay name.
   static final syncPlayEnabled = Preference(
     key: 'pref_syncplay_enabled',
@@ -4674,10 +4692,7 @@ class UserPreferences extends ChangeNotifier {
       );
 
   static Preference<bool> pluginMissingOnServer(String serverKey) =>
-      Preference(
-        key: 'pref_plugin_missing_$serverKey',
-        defaultValue: false,
-      );
+      Preference(key: 'pref_plugin_missing_$serverKey', defaultValue: false);
 
   /// How far through the first-run setup this server and user have been taken.
   ///
@@ -4687,10 +4702,7 @@ class UserPreferences extends ChangeNotifier {
   /// kept out of the synced fields so a new device asks rather than inheriting
   /// somebody else's answer.
   static Preference<int> setupWizardVersionForServer(String serverKey) =>
-      Preference(
-        key: 'pref_setup_wizard_version_$serverKey',
-        defaultValue: 0,
-      );
+      Preference(key: 'pref_setup_wizard_version_$serverKey', defaultValue: 0);
 
   /// Bumped only when a release adds a step that earns its place. Everything
   /// already answered stays answered.
@@ -4944,13 +4956,12 @@ class UserPreferences extends ChangeNotifier {
     values: LibraryScrollDirection.values,
   );
 
-  static EnumPreference<LibraryGroupBy> libraryGroupBy(
-    String libraryId,
-  ) => EnumPreference(
-    key: 'library_group_by_$libraryId',
-    defaultValue: LibraryGroupBy.none,
-    values: LibraryGroupBy.values,
-  );
+  static EnumPreference<LibraryGroupBy> libraryGroupBy(String libraryId) =>
+      EnumPreference(
+        key: 'library_group_by_$libraryId',
+        defaultValue: LibraryGroupBy.none,
+        values: LibraryGroupBy.values,
+      );
 
   /// Only written once someone picks it, since the default depends on the
   /// library's type.
@@ -5303,7 +5314,10 @@ class UserPreferences extends ChangeNotifier {
     return SeriesTrackPreference.fromRawString(raw);
   }
 
-  Future<void> setSeriesAudioPreference(String seriesId, SeriesTrackPreference pref) async {
+  Future<void> setSeriesAudioPreference(
+    String seriesId,
+    SeriesTrackPreference pref,
+  ) async {
     final key = Preference(
       key: 'pref_series_audio_lang_$seriesId',
       defaultValue: '',

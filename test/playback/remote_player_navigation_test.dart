@@ -31,6 +31,8 @@ import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/video_player_screen.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
+import 'package:moonfin/util/focus/gamepad/gamepad_connection_status.dart';
+import 'package:moonfin/util/focus/gamepad/gamepad_key_synthesizer.dart';
 import 'package:moonfin/ui/widgets/playback/next_up_overlay.dart';
 
 class _AuthStore extends Fake implements AuthenticationStore {}
@@ -222,6 +224,59 @@ void main() {
       TargetPlatform.iOS,
       TargetPlatform.windows,
     }),
+  );
+
+  testWidgets(
+    'a controller reveals the OSD, activates it, keeps it up while focused, and reaches the seekbar',
+    (tester) async {
+      await open(tester);
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.gamepadNavigationEnabled, true);
+      GamepadConnectionStatus.setConnected(true);
+      addTearDown(() {
+        GamepadConnectionStatus.setConnected(false);
+        GamepadConnectionStatus.inputTick.value = 0;
+      });
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.byType(Slider), findsNothing);
+
+      final pad = GamepadKeySynthesizer();
+      expect(pad.tap(GamepadNavKey.right), isTrue);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(Slider), findsOneWidget);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'video_player_primary_play');
+
+      pad.tap(GamepadNavKey.select);
+      await tester.pump();
+      await tester.pump();
+      expect(manager.pauses, 1);
+
+      final playFocus = FocusManager.instance.primaryFocus;
+      pad.tap(GamepadNavKey.right);
+      await tester.pump();
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus, isNot(playFocus));
+
+      // A focused OSD button keeps the controls up instead of hiding under it.
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.byType(Slider), findsOneWidget);
+
+      // Up from the button row puts focus on the seekbar; right seeks.
+      pad.tap(GamepadNavKey.up);
+      await tester.pump();
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'video_player_tv_seekbar');
+      pad.tap(GamepadNavKey.right);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(manager.seeks, isNotEmpty);
+      // Let the held-seek release settle before the test binding checks timers.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
   );
 
   testWidgets(

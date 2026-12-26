@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="duofinGradient" gradientUnits="userSpaceOnUse" x1="160" y1="140" x2="840" y2="884">
+      <stop offset="0" style="stop-color:#A55CC3" />
+      <stop offset="0.42" style="stop-color:#3D7CD8" />
+      <stop offset="1" style="stop-color:#00A4DC" />
+    </linearGradient>
+    <linearGradient id="duofinPlay" gradientUnits="userSpaceOnUse" x1="360" y1="500" x2="620" y2="500">
+      <stop offset="0" style="stop-color:#3D7CD8" />
+      <stop offset="1" style="stop-color:#12CDE9" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M 330 225 H 512 A 246 287 0 0 1 512 799 H 330 A 105 105 0 0 1 225 694 V 330 A 105 105 0 0 1 330 225 Z"
+    fill="none"
+    stroke="url(#duofinGradient)"
+    stroke-width="143"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  />
+  <path d="M 384 394 L 384 630 L 625 512 Z" fill="url(#duofinPlay)" stroke-linejoin="round" />
+</svg>

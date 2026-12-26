@@ -9,8 +9,12 @@ plugins {
     // (see productFlavors) would fail with "No matching client found". Skipping
     // it there is safe because the initializeApp call is try/caught, so a test
     // build just runs without push.
+    // DuoFin is a distinct application from Moonfin: its own firebase project
+    // would be needed to match the new applicationId. Skip the Google Services
+    // plugin unless a DuoFin google-services.json and DUOFIN_FIREBASE=true are
+    // supplied, so builds never fail on the upstream Moonfin client IDs.
     id("com.google.gms.google-services")
-        .apply(System.getenv("MOONFIN_TEST_ID_SUFFIX").isNullOrEmpty())
+        .apply(System.getenv("DUOFIN_FIREBASE") == "true" && System.getenv("MOONFIN_TEST_ID_SUFFIX").isNullOrEmpty())
     // END: FlutterFire Configuration
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -49,8 +53,11 @@ android {
 
     flavorDimensions += "device"
     productFlavors {
-        val baseAppId = "org.moonfin.androidtv"
-        val baseAppName = "Moonfin"
+        // DuoFin's unique application id. It is deliberately different from
+        // Moonfin's org.moonfin.androidtv so both can be installed side by
+        // side and an update can never be routed to the wrong package.
+        val baseAppId = "io.github.cordless.duofin"
+        val baseAppName = "DuoFin"
         // Optional application-id suffix for on-device testing, set through the
         // environment so an unset build is byte-identical to before:
         //   MOONFIN_TEST_ID_SUFFIX=.hwtest flutter build apk --flavor mobile --debug
@@ -61,7 +68,8 @@ android {
         // saves (SRAM/EEPROM). Those are stored locally and are NOT backed up to
         // the server, so an uninstall can lose real game progress. A distinct id
         // installs alongside instead and touches nothing.
-        val testIdSuffix = System.getenv("MOONFIN_TEST_ID_SUFFIX").orEmpty()
+        val testIdSuffix = System.getenv("DUOFIN_TEST_ID_SUFFIX")?.takeIf { it.isNotEmpty() }
+            ?: System.getenv("MOONFIN_TEST_ID_SUFFIX").orEmpty()
         val abis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         // Phones, tablets and TVs share this package, and the app picks the TV
         // UI and the renderer at runtime.
@@ -142,6 +150,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    implementation("androidx.core:core-ktx:1.15.0")
     implementation("com.google.android.gms:play-services-cast-framework:22.3.1")
     implementation("eu.simonbinder:sqlite3-native-library:3.52.0")
     implementation("androidx.tvprovider:tvprovider:1.1.0")

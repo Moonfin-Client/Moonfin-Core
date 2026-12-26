@@ -1,6 +1,6 @@
 {
     "@@locale": "ta",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin பதிப்பு {version}",
+    "appVersionFooter": "DuoFin பதிப்பு {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin உங்கள் கணினி கீரிங்கை அணுக முடியவில்லை. உள்நுழைவு தொடரலாம், ஆனால் கீரிங் திறக்கப்படும் வரை பாதுகாப்பான டோக்கன் சேமிப்பிடம் கிடைக்காமல் போகலாம்.",
+    "secureStorageUnavailableMessage": "DuoFin உங்கள் கணினி கீரிங்கை அணுக முடியவில்லை. உள்நுழைவு தொடரலாம், ஆனால் கீரிங் திறக்கப்படும் வரை பாதுகாப்பான டோக்கன் சேமிப்பிடம் கிடைக்காமல் போகலாம்.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "பயன்பாட்டை மறுதொடக்கம் செய்யாமல் Moonfin மற்றும் Neon Pulse இடையே மாறவும்",
+    "settingsAppearanceThemeSubtitle": "பயன்பாட்டை மறுதொடக்கம் செய்யாமல் DuoFin மற்றும் Neon Pulse இடையே மாறவும்",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "தற்போதைய Moonfin நீங்கள் அனைவரும் விரும்பி இருக்கிறீர்கள்",
+    "themeMoonfinSubtitle": "தற்போதைய DuoFin நீங்கள் அனைவரும் விரும்பி இருக்கிறீர்கள்",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "நியான் பல்ஸ்",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Moonfin இலிருந்து வெளியேறவா?",
+    "exitApp": "DuoFin இலிருந்து வெளியேறவா?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "அமைக்கப்படவில்லை. Moonfin பயன்பாடு/தரவு கோப்புறைகளில் இயல்புநிலை mpv.conf ஐ முயற்சிக்கும்.",
+    "notSetMpvConf": "அமைக்கப்படவில்லை. DuoFin பயன்பாடு/தரவு கோப்புறைகளில் இயல்புநிலை mpv.conf ஐ முயற்சிக்கும்.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "பதிவிறக்கங்கள்/Moonfin — பிற பயன்பாடுகளுக்குத் தெரியும்",
+    "downloadsVisibleToOtherApps": "பதிவிறக்கங்கள்/DuoFin — பிற பயன்பாடுகளுக்குத் தெரியும்",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "பதிவிறக்கம் செய்யப்பட்ட மீடியா உங்கள் சாதனத்தில் பதிவிறக்கங்கள்/Moonfin இல் சேமிக்கப்படும். இந்தக் கோப்புகள் உங்கள் கேலரி அல்லது மியூசிக் பிளேயர் போன்ற பிற பயன்பாடுகளுக்குத் தெரியும்.\n\nஏற்கனவே உள்ள பதிவிறக்கங்கள் அவற்றின் தற்போதைய இருப்பிடத்திலேயே இருக்கும்.",
+    "saveToDownloadsFolderDescription": "பதிவிறக்கம் செய்யப்பட்ட மீடியா உங்கள் சாதனத்தில் பதிவிறக்கங்கள்/DuoFin இல் சேமிக்கப்படும். இந்தக் கோப்புகள் உங்கள் கேலரி அல்லது மியூசிக் பிளேயர் போன்ற பிற பயன்பாடுகளுக்குத் தெரியும்.\n\nஏற்கனவே உள்ள பதிவிறக்கங்கள் அவற்றின் தற்போதைய இருப்பிடத்திலேயே இருக்கும்.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "ஒரு நூலகத்திற்கு முகப்புப் பக்கத் தெரிவுநிலையை நிலைமாற்று. மாற்றங்கள் நடைமுறைக்கு வர Moonfin ஐ மீண்டும் தொடங்கவும்.",
+    "libraryVisibilityDescription": "ஒரு நூலகத்திற்கு முகப்புப் பக்கத் தெரிவுநிலையை நிலைமாற்று. மாற்றங்கள் நடைமுறைக்கு வர DuoFin ஐ மீண்டும் தொடங்கவும்.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3520,13 +3520,13 @@
     "@mediaBarMode": {
         "description": "Setting for choosing media bar style"
     },
-    "mediaBarModeDescription": "Moonfin, MakD ஆகியவற்றிற்கு இடையே தேர்வு செய்யவும் அல்லது மீடியா பட்டியை அணைக்கவும்",
+    "mediaBarModeDescription": "DuoFin, MakD ஆகியவற்றிற்கு இடையே தேர்வு செய்யவும் அல்லது மீடியா பட்டியை அணைக்கவும்",
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Moonfin இல் விளையாடு",
+    "playInMoonfin": "DuoFin இல் விளையாடு",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "{name} கோரியுள்ளார்",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "உங்கள் Moonfin நூலகத்தில் உருப்படி இல்லை",
+    "itemNotFoundInLibrary": "உங்கள் DuoFin நூலகத்தில் உருப்படி இல்லை",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "சேவையக மறுதொடக்கம் செயலில் உள்ளது",
-    "adminServerRebootMessage": "சேவையக மறுதொடக்கம் செயலில் உள்ளது, Moonfin ஐ மீண்டும் தொடங்கவும்",
+    "adminServerRebootMessage": "சேவையக மறுதொடக்கம் செயலில் உள்ளது, DuoFin ஐ மீண்டும் தொடங்கவும்",
     "adminActiveSessions": "செயலில் உள்ள அமர்வுகள்",
     "adminSessionsLoadFailed": "அமர்வுகளை ஏற்றுவதில் தோல்வி",
     "adminNoActiveSessions": "செயலில் அமர்வுகள் இல்லை",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "வழிசெலுத்தல் பட்டியில் வகைகள் பொத்தானைக் காட்டு",
     "settingsShowFavoritesButtonInNavigation": "வழிசெலுத்தல் பட்டியில் பிடித்தவை பொத்தானைக் காட்டு",
     "settingsShowLibrariesButtonInNavigation": "வழிசெலுத்தல் பட்டியில் நூலகங்கள் பொத்தானைக் காட்டு",
-    "settingsLibraryVisibilitySubtitle": "ஒரு நூலகத்திற்கு முகப்புப் பக்கத் தெரிவுநிலையை நிலைமாற்று. மாற்றங்கள் நடைமுறைக்கு வர Moonfin ஐ மீண்டும் தொடங்கவும்.",
+    "settingsLibraryVisibilitySubtitle": "ஒரு நூலகத்திற்கு முகப்புப் பக்கத் தெரிவுநிலையை நிலைமாற்று. மாற்றங்கள் நடைமுறைக்கு வர DuoFin ஐ மீண்டும் தொடங்கவும்.",
     "settingsMediaBarAndLocalPreviews": "மீடியா பார் & உள்ளூர் மாதிரிக்காட்சிகள்",
     "settingsVisualOverlays": "காட்சி மேலடுக்குகள்",
     "settingsSeasonalSurprise": "பருவகால ஆச்சரியம்",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Discord இல் சேரவும்",
     "settingsJoinDiscordSubtitle": "சமூகத்துடன் அரட்டையடிக்கவும்",
     "settingsJoinTheDiscord": "Discord இல் சேரவும்",
-    "settingsSupportMoonfin": "ஆதரவு Moonfin",
+    "settingsSupportMoonfin": "ஆதரவு DuoFin",
     "settingsLegal": "சட்டபூர்வமானது",
     "settingsLicenses": "உரிமங்கள்",
     "settingsOpenSourceLicenseNotices": "திறந்த மூல உரிம அறிவிப்புகள்",
     "settingsPrivacyPolicy": "தனியுரிமைக் கொள்கை",
-    "settingsPrivacyPolicySubtitle": "Moonfin உங்கள் தரவை எவ்வாறு கையாள்கிறது",
+    "settingsPrivacyPolicySubtitle": "DuoFin உங்கள் தரவை எவ்வாறு கையாள்கிறது",
     "settingsCheckForUpdates": "புதுப்பிப்புகளைச் சரிபார்க்கவும்",
-    "settingsCheckForUpdatesSubtitle": "சமீபத்திய Moonfin வெளியீட்டைப் பார்க்கவும்",
+    "settingsCheckForUpdatesSubtitle": "சமீபத்திய DuoFin வெளியீட்டைப் பார்க்கவும்",
     "settingsPoweredByFlutter": "Flutter மூலம் இயக்கப்படுகிறது",
     "settingsLicenseNoticesCount": "{count, plural, one {# உரிம அறிவிப்பு} other {# உரிம அறிவிப்புகள்}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "சேமித்த தீம்கள்",
-    "savedThemesDescription": "இவை தற்போதைய சர்வருக்காக Moonfin செருகுநிரலிலிருந்து பதிவிறக்கப்பட்ட தீம்கள். நீக்குவது இந்த உள்ளூர் நகலை மட்டுமே அகற்றும்.",
+    "savedThemesDescription": "இவை தற்போதைய சர்வருக்காக DuoFin செருகுநிரலிலிருந்து பதிவிறக்கப்பட்ட தீம்கள். நீக்குவது இந்த உள்ளூர் நகலை மட்டுமே அகற்றும்.",
     "savedThemesEmpty": "இந்த சர்வருக்கான சேமித்த தீம்கள் எதுவும் கிடைக்கவில்லை.",
     "savedThemesCurrentThemeId": "{themeId} • தற்போது செயலில்",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "சேமித்த தீமை நீக்கு",
     "savedThemesManageSubtitle": "இந்தச் சாதனத்தில் பதிவிறக்கிய செருகுநிரல் தீம்களை நிர்வகிக்கவும்",
     "themeEditor": "தீம் எடிட்டர்",
-    "themeEditorSubtitle": "உங்கள் உலாவியில் Moonfin தீம் எடிட்டரைத் திறக்கும்",
+    "themeEditorSubtitle": "உங்கள் உலாவியில் DuoFin தீம் எடிட்டரைத் திறக்கும்",
     "homeScreen": "முகப்புத் திரை",
     "bottomBar": "கீழ்ப் பட்டி",
     "homeRowsStyleClassic": "கிளாசிக்",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "SDH வசன வரிகளை விரும்பு",
     "preferSdhSubtitlesSubtitle": "தானாகத் தேர்ந்தெடுக்கும்போது SDH/CC வசன வரி தடங்களுக்கு முன்னுரிமை அளிக்கும்.",
     "webDiagnostics": "வலை கண்டறிதல்கள்",
-    "webDiagnosticsTitle": "Moonfin வலை கண்டறிதல்கள்",
+    "webDiagnosticsTitle": "DuoFin வலை கண்டறிதல்கள்",
     "webDiagnosticsIntro": "உலாவி இணைப்புச் சிக்கல்களை (CORS, கலப்பு உள்ளடக்கம் மற்றும் கண்டுபிடிப்பு அமைப்புகள்) கண்டறிய இந்தப் பக்கத்தைப் பயன்படுத்தவும்.",
     "webDiagnosticsDetectedMixedContentFailure": "கலப்பு-உள்ளடக்கத் தோல்வி கண்டறியப்பட்டது",
     "webDiagnosticsDetectedCorsPreflightFailure": "CORS/Preflight தோல்வி கண்டறியப்பட்டது",
-    "webDiagnosticsMixedContentFailureBody": "ஒரு HTTPS பக்கம் HTTP சர்வர் URL ஐ அழைக்க முயல்வதை Moonfin கண்டறிந்தது. உங்கள் சர்வரை அடையும் முன்பே உலாவிகள் இந்தக் கோரிக்கையைத் தடுக்கின்றன.",
-    "webDiagnosticsCorsFailureBody": "மீடியா சர்வரில் CORS அல்லது preflight தலைப்புகள் இல்லாததால் பொதுவாக ஏற்படும் உலாவி-நிலைக் கோரிக்கைத் தோல்வியை Moonfin கண்டறிந்தது.",
+    "webDiagnosticsMixedContentFailureBody": "ஒரு HTTPS பக்கம் HTTP சர்வர் URL ஐ அழைக்க முயல்வதை DuoFin கண்டறிந்தது. உங்கள் சர்வரை அடையும் முன்பே உலாவிகள் இந்தக் கோரிக்கையைத் தடுக்கின்றன.",
+    "webDiagnosticsCorsFailureBody": "மீடியா சர்வரில் CORS அல்லது preflight தலைப்புகள் இல்லாததால் பொதுவாக ஏற்படும் உலாவி-நிலைக் கோரிக்கைத் தோல்வியை DuoFin கண்டறிந்தது.",
     "webDiagnosticsTargetUrl": "இலக்கு URL: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "உள்ளமைக்கப்படவில்லை",
     "webDiagnosticsMixedContent": "கலப்பு உள்ளடக்கம்",
     "webDiagnosticsMixedContentDetected": "இந்தப் பக்கம் HTTPS வழியாக ஏற்றப்படுகிறது, ஆனால் உள்ளமைக்கப்பட்ட ஒன்று அல்லது அதற்கு மேற்பட்ட URL கள் HTTP ஆக உள்ளன. HTTPS பக்கங்கள் HTTP API களை அழைப்பதை உலாவிகள் தடுக்கின்றன.",
-    "webDiagnosticsMixedContentFix": "தீர்வு: உங்கள் மீடியா சர்வர் அல்லது ப்ராக்ஸி எண்ட்பாயின்ட்டை HTTPS வழியாக வழங்கவும், அல்லது நம்பகமான உள்ளூர் நெட்வொர்க்குகளில் மட்டும் Moonfin ஐ HTTP வழியாக ஏற்றவும்.",
+    "webDiagnosticsMixedContentFix": "தீர்வு: உங்கள் மீடியா சர்வர் அல்லது ப்ராக்ஸி எண்ட்பாயின்ட்டை HTTPS வழியாக வழங்கவும், அல்லது நம்பகமான உள்ளூர் நெட்வொர்க்குகளில் மட்டும் DuoFin ஐ HTTP வழியாக ஏற்றவும்.",
     "webDiagnosticsNoMixedContentDetected": "தற்போதைய இயக்க நேர அமைப்புகளிலிருந்து வெளிப்படையான கலப்பு-உள்ளடக்க உள்ளமைவு எதுவும் கண்டறியப்படவில்லை.",
     "webDiagnosticsCorsChecklist": "CORS சரிபார்ப்புப் பட்டியல்",
     "webDiagnosticsCorsChecklistItem1": "• Access-Control-Allow-Origin இல் உலாவி மூலத்தை அனுமதிக்கவும்.",
@@ -7288,7 +7288,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "கிளாசிக் என்பது Moonfin இன் அசல் மையப்படுத்தப்பட்ட அமைப்பு. மாடர்ன் என்பது திரைக்கேற்ப மாறும் சினிமா பாணி அமைப்பு.",
+    "detailScreenStyleSubtitle": "கிளாசிக் என்பது DuoFin இன் அசல் மையப்படுத்தப்பட்ட அமைப்பு. மாடர்ன் என்பது திரைக்கேற்ப மாறும் சினிமா பாணி அமைப்பு.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Moonfin பரிந்துரைகள் என்ற உள்ளூர் நூலக அல்காரிதத்தையோ அல்லது ஆன்லைன் TMDb இன் ஒற்றுமை அளவீடுகளையோ பயன்படுத்தும். குறிப்பு: ஆன்லைன் பரிந்துரைகளுக்கு Seerr ஒருங்கிணைப்பு தேவை.",
+    "recommendationSystemSubtitle": "DuoFin பரிந்துரைகள் என்ற உள்ளூர் நூலக அல்காரிதத்தையோ அல்லது ஆன்லைன் TMDb இன் ஒற்றுமை அளவீடுகளையோ பயன்படுத்தும். குறிப்பு: ஆன்லைன் பரிந்துரைகளுக்கு Seerr ஒருங்கிணைப்பு தேவை.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin பரிந்துரைகள்",
+    "recommendationSystemMoonfin": "DuoFin பரிந்துரைகள்",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "TMDb ஒற்றுமை",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "இலக்கு மீடியாவின் பெற்றோர் மதிப்பீட்டின்படி Moonfin பரிந்துரைகளை வரம்பிடும்",
+    "recommendationsApplyParentalRatingCapSubtitle": "இலக்கு மீடியாவின் பெற்றோர் மதிப்பீட்டின்படி DuoFin பரிந்துரைகளை வரம்பிடும்",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "தனிப்பயன் தீம்கள் Moonfin முழுவதும் காட்சிக் கூறுகளை மாற்றும். உங்கள் பாணிக்கு ஏற்ற ஒன்றைத் தேர்வுசெய்யவும்.",
+    "customThemeSubtitle": "தனிப்பயன் தீம்கள் DuoFin முழுவதும் காட்சிக் கூறுகளை மாற்றும். உங்கள் பாணிக்கு ஏற்ற ஒன்றைத் தேர்வுசெய்யவும்.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "உங்கள் ஃபோனில் Moonfin இல் உள்நுழையவும்",
+    "carSignInPrompt": "உங்கள் ஃபோனில் DuoFin இல் உள்நுழையவும்",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller என்பது மென்மையான அனிமேஷன்கள் மற்றும் குறைவான தடங்கலுக்கான Flutter இன் நவீன GPU ரெண்டரர். சில TV பாக்ஸ்கள் மற்றும் பழைய GPU களில் இது கோளாறுகள் அல்லது கருப்பு வீடியோவை ஏற்படுத்தலாம்; அவற்றைக் கண்டால் இதை அணைக்கவும். தானியங்கி உங்கள் சாதனத்திற்கு ஏற்ற சிறந்த இயல்பைத் தேர்வுசெய்யும். பயன்படுத்த Moonfin ஐ மறுதொடக்கம் செய்யவும்.",
+    "impellerRenderingSubtitle": "Impeller என்பது மென்மையான அனிமேஷன்கள் மற்றும் குறைவான தடங்கலுக்கான Flutter இன் நவீன GPU ரெண்டரர். சில TV பாக்ஸ்கள் மற்றும் பழைய GPU களில் இது கோளாறுகள் அல்லது கருப்பு வீடியோவை ஏற்படுத்தலாம்; அவற்றைக் கண்டால் இதை அணைக்கவும். தானியங்கி உங்கள் சாதனத்திற்கு ஏற்ற சிறந்த இயல்பைத் தேர்வுசெய்யும். பயன்படுத்த DuoFin ஐ மறுதொடக்கம் செய்யவும்.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "ரெண்டரிங் எஞ்சினை மாற்ற Moonfin மறுதொடக்கம் செய்ய வேண்டும். இப்போது ஆப்பை மூடி, பயன்படுத்த மீண்டும் திறக்கவும்.",
+    "impellerRestartMessage": "ரெண்டரிங் எஞ்சினை மாற்ற DuoFin மறுதொடக்கம் செய்ய வேண்டும். இப்போது ஆப்பை மூடி, பயன்படுத்த மீண்டும் திறக்கவும்.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9065,9 +9065,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "autoDownloadKeepAll": "அனைத்து",
     "@autoDownloadKeepAll": {
@@ -9419,7 +9419,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin பரிந்துரைகள்",
+    "sinceYouWatchedSourceLocal": "DuoFin பரிந்துரைகள்",
     "sinceYouWatchedSourceOnline": "TMDb ஒற்றுமை",
     "calendarSettingsView": "காண்க",
     "@calendarSettingsView": {

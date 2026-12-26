@@ -1,6 +1,6 @@
 {
     "@@locale": "gl",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin versión {version}",
+    "appVersionFooter": "DuoFin versión {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin non puido acceder ao teu anel de chaves do sistema. O inicio de sesión pode continuar, pero é posible que o almacenamento seguro de tokens non estea dispoñible ata que se desbloquee o anel de chaves.",
+    "secureStorageUnavailableMessage": "DuoFin non puido acceder ao teu anel de chaves do sistema. O inicio de sesión pode continuar, pero é posible que o almacenamento seguro de tokens non estea dispoñible ata que se desbloquee o anel de chaves.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Cambia entre Moonfin e Neon Pulse sen reiniciar a aplicación",
+    "settingsAppearanceThemeSubtitle": "Cambia entre DuoFin e Neon Pulse sen reiniciar a aplicación",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "Look actual de Moonfin que todos che gustaron",
+    "themeMoonfinSubtitle": "Look actual de DuoFin que todos che gustaron",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Neon Pulse",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Saír de Moonfin?",
+    "exitApp": "Saír de DuoFin?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Non definido. Moonfin probará un mpv.conf predeterminado nos cartafoles aplicación/datos.",
+    "notSetMpvConf": "Non definido. DuoFin probará un mpv.conf predeterminado nos cartafoles aplicación/datos.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Descargas/Moonfin: visible para outras aplicacións",
+    "downloadsVisibleToOtherApps": "Descargas/DuoFin: visible para outras aplicacións",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Os medios descargados gardaranse en Descargas/Moonfin no teu dispositivo. Estes ficheiros serán visibles para outras aplicacións, como a túa galería ou reprodutor de música.\n\nAs descargas existentes permanecerán na súa localización actual.",
+    "saveToDownloadsFolderDescription": "Os medios descargados gardaranse en Descargas/DuoFin no teu dispositivo. Estes ficheiros serán visibles para outras aplicacións, como a túa galería ou reprodutor de música.\n\nAs descargas existentes permanecerán na súa localización actual.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "Alterna a visibilidade da páxina de inicio por biblioteca. Reinicia Moonfin para que os cambios teñan efecto.",
+    "libraryVisibilityDescription": "Alterna a visibilidade da páxina de inicio por biblioteca. Reinicia DuoFin para que os cambios teñan efecto.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Xoga en Moonfin",
+    "playInMoonfin": "Xoga en DuoFin",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "Solicitado por {name}",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Non se atopou o elemento na túa biblioteca de Moonfin",
+    "itemNotFoundInLibrary": "Non se atopou o elemento na túa biblioteca de DuoFin",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "Reinicio do servidor en curso",
-    "adminServerRebootMessage": "Reinicio do servidor en curso, reinicie Moonfin",
+    "adminServerRebootMessage": "Reinicio do servidor en curso, reinicie DuoFin",
     "adminActiveSessions": "Sesións activas",
     "adminSessionsLoadFailed": "Produciuse un erro ao cargar as sesións",
     "adminNoActiveSessions": "Non hai sesións activas",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "Mostra o botón de xéneros na barra de navegación",
     "settingsShowFavoritesButtonInNavigation": "Mostra o botón de favoritos na barra de navegación",
     "settingsShowLibrariesButtonInNavigation": "Mostra o botón de bibliotecas na barra de navegación",
-    "settingsLibraryVisibilitySubtitle": "Alterna a visibilidade da páxina de inicio por biblioteca. Reinicia Moonfin para que os cambios teñan efecto.",
+    "settingsLibraryVisibilitySubtitle": "Alterna a visibilidade da páxina de inicio por biblioteca. Reinicia DuoFin para que os cambios teñan efecto.",
     "settingsMediaBarAndLocalPreviews": "Barra multimedia e vistas previas locais",
     "settingsVisualOverlays": "Superposicións visuais",
     "settingsSeasonalSurprise": "Sorpresa estacional",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Únete a Discord",
     "settingsJoinDiscordSubtitle": "Chatea coa comunidade",
     "settingsJoinTheDiscord": "Únete ao Discord",
-    "settingsSupportMoonfin": "Apoio Moonfin",
+    "settingsSupportMoonfin": "Apoio DuoFin",
     "settingsLegal": "LEGAL",
     "settingsLicenses": "Licenzas",
     "settingsOpenSourceLicenseNotices": "Avisos de licenza de código aberto",
     "settingsPrivacyPolicy": "Política de privacidade",
-    "settingsPrivacyPolicySubtitle": "Como manexa Moonfin os teus datos",
+    "settingsPrivacyPolicySubtitle": "Como manexa DuoFin os teus datos",
     "settingsCheckForUpdates": "Consulta as actualizacións",
-    "settingsCheckForUpdatesSubtitle": "Consulta a última versión de Moonfin",
+    "settingsCheckForUpdatesSubtitle": "Consulta a última versión de DuoFin",
     "settingsPoweredByFlutter": "Impulsado por Flutter",
     "settingsLicenseNoticesCount": "{count, plural, one {# aviso de licenza} other {# avisos de licenza}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "Temas gardados",
-    "savedThemesDescription": "Estes son os temas descargados desde o complemento de Moonfin para o servidor actual. Ao eliminalos só se quita esta copia local.",
+    "savedThemesDescription": "Estes son os temas descargados desde o complemento de DuoFin para o servidor actual. Ao eliminalos só se quita esta copia local.",
     "savedThemesEmpty": "Non se atopou ningún tema gardado para este servidor.",
     "savedThemesCurrentThemeId": "{themeId} • Activo actualmente",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "Eliminar o tema gardado",
     "savedThemesManageSubtitle": "Xestiona os temas do complemento descargados neste dispositivo",
     "themeEditor": "Editor de temas",
-    "themeEditorSubtitle": "Abre o Editor de temas de Moonfin no teu navegador",
+    "themeEditorSubtitle": "Abre o Editor de temas de DuoFin no teu navegador",
     "homeScreen": "Pantalla de inicio",
     "bottomBar": "Barra inferior",
     "homeRowsStyleClassic": "Clásico",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "Preferir os subtítulos SDH",
     "preferSdhSubtitlesSubtitle": "Prioriza as pistas de subtítulos SDH/CC ao seleccionar automaticamente.",
     "webDiagnostics": "Diagnóstico web",
-    "webDiagnosticsTitle": "Diagnóstico web de Moonfin",
+    "webDiagnosticsTitle": "Diagnóstico web de DuoFin",
     "webDiagnosticsIntro": "Usa esta páxina para diagnosticar problemas de conectividade do navegador (CORS, contido mixto e configuración de descubrimento).",
     "webDiagnosticsDetectedMixedContentFailure": "Detectouse un fallo de contido mixto",
     "webDiagnosticsDetectedCorsPreflightFailure": "Detectouse un fallo de CORS/preflight",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin detectou unha páxina HTTPS que tenta chamar a un URL de servidor HTTP. Os navegadores bloquean esta solicitude antes de que chegue ao teu servidor.",
-    "webDiagnosticsCorsFailureBody": "Moonfin detectou un fallo de solicitude a nivel de navegador que adoita deberse á falta de cabeceiras CORS ou de preflight no servidor multimedia.",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin detectou unha páxina HTTPS que tenta chamar a un URL de servidor HTTP. Os navegadores bloquean esta solicitude antes de que chegue ao teu servidor.",
+    "webDiagnosticsCorsFailureBody": "DuoFin detectou un fallo de solicitude a nivel de navegador que adoita deberse á falta de cabeceiras CORS ou de preflight no servidor multimedia.",
     "webDiagnosticsTargetUrl": "URL de destino: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "non configurado",
     "webDiagnosticsMixedContent": "Contido mixto",
     "webDiagnosticsMixedContentDetected": "Esta páxina cárgase por HTTPS, pero un ou máis URL configurados son HTTP. Os navegadores bloquean que as páxinas HTTPS chamen a API HTTP.",
-    "webDiagnosticsMixedContentFix": "Solución: serve o teu servidor multimedia ou o punto final do proxy por HTTPS, ou carga Moonfin por HTTP só en redes locais de confianza.",
+    "webDiagnosticsMixedContentFix": "Solución: serve o teu servidor multimedia ou o punto final do proxy por HTTPS, ou carga DuoFin por HTTP só en redes locais de confianza.",
     "webDiagnosticsNoMixedContentDetected": "Non se detectou ningunha configuración obvia de contido mixto na configuración de execución actual.",
     "webDiagnosticsCorsChecklist": "Lista de comprobación de CORS",
     "webDiagnosticsCorsChecklistItem1": "• Permite a orixe do navegador en Access-Control-Allow-Origin.",
@@ -7288,7 +7288,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Clásico é a disposición centrada orixinal de Moonfin. Moderno é unha disposición cinematográfica adaptable.",
+    "detailScreenStyleSubtitle": "Clásico é a disposición centrada orixinal de DuoFin. Moderno é unha disposición cinematográfica adaptable.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Usa o algoritmo local de recomendacións de Moonfin (Recomendacións Moonfin) ou as métricas de similitude en liña de TMDb. Nota: as recomendacións en liña requiren a integración con Seerr.",
+    "recommendationSystemSubtitle": "Usa o algoritmo local de recomendacións de DuoFin (Recomendacións DuoFin) ou as métricas de similitude en liña de TMDb. Nota: as recomendacións en liña requiren a integración con Seerr.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Recomendacións Moonfin",
+    "recommendationSystemMoonfin": "Recomendacións DuoFin",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "Similitude de TMDb",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Limita as suxestións de Recomendacións Moonfin segundo a clasificación parental do contido de destino",
+    "recommendationsApplyParentalRatingCapSubtitle": "Limita as suxestións de Recomendacións DuoFin segundo a clasificación parental do contido de destino",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Os temas personalizados modifican os elementos visuais de todo Moonfin. Escolle unha destas opcións segundo o teu estilo.",
+    "customThemeSubtitle": "Os temas personalizados modifican os elementos visuais de todo DuoFin. Escolle unha destas opcións segundo o teu estilo.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Inicia sesión en Moonfin no teu teléfono",
+    "carSignInPrompt": "Inicia sesión en DuoFin no teu teléfono",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller é o renderizador de GPU moderno de Flutter, para animacións máis fluídas e menos interrupcións. Nalgúns descodificadores de TV e GPU antigas pode provocar defectos visuais ou vídeo en negro; desactívao se os detectas. Automático escolle o mellor valor predeterminado para o teu dispositivo. Reinicia Moonfin para aplicalo.",
+    "impellerRenderingSubtitle": "Impeller é o renderizador de GPU moderno de Flutter, para animacións máis fluídas e menos interrupcións. Nalgúns descodificadores de TV e GPU antigas pode provocar defectos visuais ou vídeo en negro; desactívao se os detectas. Automático escolle o mellor valor predeterminado para o teu dispositivo. Reinicia DuoFin para aplicalo.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "Moonfin ten que reiniciarse para cambiar o motor de renderización. Pecha a aplicación agora e ábrea de novo para aplicalo.",
+    "impellerRestartMessage": "DuoFin ten que reiniciarse para cambiar o motor de renderización. Pecha a aplicación agora e ábrea de novo para aplicalo.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9061,9 +9061,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "autoDownloadKeepAll": "Todos",
     "@autoDownloadKeepAll": {
@@ -9419,7 +9419,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Recomendacións Moonfin",
+    "sinceYouWatchedSourceLocal": "Recomendacións DuoFin",
     "sinceYouWatchedSourceOnline": "Similitude de TMDb",
     "calendarSettingsView": "Ver",
     "@calendarSettingsView": {

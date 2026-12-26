@@ -1,6 +1,6 @@
 {
     "@@locale": "he",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin גרסה {version}",
+    "appVersionFooter": "DuoFin גרסה {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin לא הצליח לגשת למחזיק המפתחות של המערכת שלך. הכניסה יכולה להמשיך, אך ייתכן שאחסון אסימונים מאובטח לא יהיה זמין עד לביטול הנעילה של מחזיק המפתחות.",
+    "secureStorageUnavailableMessage": "DuoFin לא הצליח לגשת למחזיק המפתחות של המערכת שלך. הכניסה יכולה להמשיך, אך ייתכן שאחסון אסימונים מאובטח לא יהיה זמין עד לביטול הנעילה של מחזיק המפתחות.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -172,13 +172,13 @@
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "ברירת המחדל הנקייה והמקורית של Moonfin.",
+    "themeMoonfinSubtitle": "ברירת המחדל הנקייה והמקורית של DuoFin.",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "דופק ניאון",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "לצאת מ- Moonfin?",
+    "exitApp": "לצאת מ- DuoFin?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "לא מוגדר. Moonfin ינסה ברירת מחדל mpv.conf בתיקיות אפליקציות/נתונים.",
+    "notSetMpvConf": "לא מוגדר. DuoFin ינסה ברירת מחדל mpv.conf בתיקיות אפליקציות/נתונים.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "הורדות/Moonfin — גלויות לאפליקציות אחרות",
+    "downloadsVisibleToOtherApps": "הורדות/DuoFin — גלויות לאפליקציות אחרות",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "מדיה שהורדת תישמר להורדות/Moonfin במכשיר שלך. קבצים אלה יהיו גלויים לאפליקציות אחרות כגון הגלריה או נגן המוזיקה שלך.\n\nהורדות קיימות יישארו במיקומן הנוכחי.",
+    "saveToDownloadsFolderDescription": "מדיה שהורדת תישמר להורדות/DuoFin במכשיר שלך. קבצים אלה יהיו גלויים לאפליקציות אחרות כגון הגלריה או נגן המוזיקה שלך.\n\nהורדות קיימות יישארו במיקומן הנוכחי.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "החלף את נראות דף הבית לכל ספריה. הפעל מחדש את Moonfin כדי שהשינויים ייכנסו לתוקף.",
+    "libraryVisibilityDescription": "החלף את נראות דף הבית לכל ספריה. הפעל מחדש את DuoFin כדי שהשינויים ייכנסו לתוקף.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "שחקו ב- Moonfin",
+    "playInMoonfin": "שחקו ב- DuoFin",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "התבקש על ידי {name}",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "הפריט לא נמצא בספריית Moonfin שלך",
+    "itemNotFoundInLibrary": "הפריט לא נמצא בספריית DuoFin שלך",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "אתחול השרת מתבצע",
-    "adminServerRebootMessage": "אתחול השרת מתבצע, אנא הפעל מחדש את Moonfin",
+    "adminServerRebootMessage": "אתחול השרת מתבצע, אנא הפעל מחדש את DuoFin",
     "adminActiveSessions": "הפעלות פעילות",
     "adminSessionsLoadFailed": "טעינת ההפעלות נכשלה",
     "adminNoActiveSessions": "אין הפעלות פעילות",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "הצג את לחצן הז'אנרים בסרגל הניווט",
     "settingsShowFavoritesButtonInNavigation": "הצג את לחצן המועדפים בסרגל הניווט",
     "settingsShowLibrariesButtonInNavigation": "הצג את לחצן הספריות בסרגל הניווט",
-    "settingsLibraryVisibilitySubtitle": "החלף את נראות דף הבית לכל ספריה. הפעל מחדש את Moonfin כדי שהשינויים ייכנסו לתוקף.",
+    "settingsLibraryVisibilitySubtitle": "החלף את נראות דף הבית לכל ספריה. הפעל מחדש את DuoFin כדי שהשינויים ייכנסו לתוקף.",
     "settingsMediaBarAndLocalPreviews": "סרגל מדיה ותצוגות מקדימות מקומיות",
     "settingsVisualOverlays": "שכבות חזותיות",
     "settingsSeasonalSurprise": "הפתעה עונתית",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "הצטרף ל-Discord",
     "settingsJoinDiscordSubtitle": "צ'אט עם הקהילה",
     "settingsJoinTheDiscord": "הצטרף ל-Discord",
-    "settingsSupportMoonfin": "תמכו ב- Moonfin",
+    "settingsSupportMoonfin": "תמכו ב- DuoFin",
     "settingsLegal": "משפטי",
     "settingsLicenses": "רישיונות",
     "settingsOpenSourceLicenseNotices": "הודעות רישיון קוד פתוח",
     "settingsPrivacyPolicy": "מדיניות פרטיות",
-    "settingsPrivacyPolicySubtitle": "כיצד Moonfin מטפל בנתונים שלך",
+    "settingsPrivacyPolicySubtitle": "כיצד DuoFin מטפל בנתונים שלך",
     "settingsCheckForUpdates": "בדוק אם קיימים עדכונים",
-    "settingsCheckForUpdatesSubtitle": "בדוק את המהדורה האחרונה של Moonfin",
+    "settingsCheckForUpdatesSubtitle": "בדוק את המהדורה האחרונה של DuoFin",
     "settingsPoweredByFlutter": "מופעל על ידי Flutter",
     "settingsLicenseNoticesCount": "{count, plural, one {# הודעת רישיון} two {# הודעות רישיון} other {# הודעות רישיון}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "ערכות נושא שמורות",
-    "savedThemesDescription": "אלו ערכות נושא שהורדו מתוסף Moonfin עבור השרת הנוכחי. מחיקה מסירה רק את העותק המקומי הזה.",
+    "savedThemesDescription": "אלו ערכות נושא שהורדו מתוסף DuoFin עבור השרת הנוכחי. מחיקה מסירה רק את העותק המקומי הזה.",
     "savedThemesEmpty": "לא נמצאו ערכות נושא שמורות עבור שרת זה.",
     "savedThemesCurrentThemeId": "{themeId} • פעילה כעת",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "מחק ערכת נושא שמורה",
     "savedThemesManageSubtitle": "נהל ערכות נושא של התוסף שהורדו למכשיר הזה",
     "themeEditor": "עורך ערכות הנושא",
-    "themeEditorSubtitle": "פתח את עורך ערכות הנושא של Moonfin בדפדפן",
+    "themeEditorSubtitle": "פתח את עורך ערכות הנושא של DuoFin בדפדפן",
     "homeScreen": "מסך הבית",
     "bottomBar": "הסרגל התחתון",
     "homeRowsStyleClassic": "קלאסי",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "העדף כתוביות SDH",
     "preferSdhSubtitlesSubtitle": "תעדף רצועות כתוביות SDH/CC בבחירה אוטומטית.",
     "webDiagnostics": "אבחון ווב",
-    "webDiagnosticsTitle": "אבחון ווב של Moonfin",
+    "webDiagnosticsTitle": "אבחון ווב של DuoFin",
     "webDiagnosticsIntro": "השתמש בעמוד זה כדי לאבחן בעיות קישוריות בדפדפן (CORS, תוכן מעורב והגדרות איתור).",
     "webDiagnosticsDetectedMixedContentFailure": "זוהה כשל תוכן מעורב",
     "webDiagnosticsDetectedCorsPreflightFailure": "זוהה כשל CORS/Preflight",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin זיהה עמוד HTTPS שמנסה לפנות לכתובת שרת HTTP. דפדפנים חוסמים בקשה זו עוד לפני שהיא מגיעה לשרת שלך.",
-    "webDiagnosticsCorsFailureBody": "Moonfin זיהה כשל בקשה ברמת הדפדפן, שנגרם בדרך כלל מכותרות CORS או preflight חסרות בשרת המדיה.",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin זיהה עמוד HTTPS שמנסה לפנות לכתובת שרת HTTP. דפדפנים חוסמים בקשה זו עוד לפני שהיא מגיעה לשרת שלך.",
+    "webDiagnosticsCorsFailureBody": "DuoFin זיהה כשל בקשה ברמת הדפדפן, שנגרם בדרך כלל מכותרות CORS או preflight חסרות בשרת המדיה.",
     "webDiagnosticsTargetUrl": "כתובת יעד: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "לא מוגדר",
     "webDiagnosticsMixedContent": "תוכן מעורב",
     "webDiagnosticsMixedContentDetected": "עמוד זה נטען דרך HTTPS, אך אחת או יותר מהכתובות המוגדרות הן HTTP. דפדפנים חוסמים פנייה של עמודי HTTPS לממשקי API מסוג HTTP.",
-    "webDiagnosticsMixedContentFix": "פתרון: הגש את שרת המדיה או את נקודת הקצה של הפרוקסי דרך HTTPS, או טען את Moonfin דרך HTTP ברשתות מקומיות מהימנות בלבד.",
+    "webDiagnosticsMixedContentFix": "פתרון: הגש את שרת המדיה או את נקודת הקצה של הפרוקסי דרך HTTPS, או טען את DuoFin דרך HTTP ברשתות מקומיות מהימנות בלבד.",
     "webDiagnosticsNoMixedContentDetected": "לא זוהתה תצורת תוכן מעורב מובהקת מהגדרות זמן הריצה הנוכחיות.",
     "webDiagnosticsCorsChecklist": "רשימת בדיקה ל-CORS",
     "webDiagnosticsCorsChecklistItem1": "• אפשר את מקור הדפדפן ב-Access-Control-Allow-Origin.",
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "השתמש באלגוריתם הספרייה המקומית של המלצות Moonfin, בהמלצות שרת המדיה שלך, או במדדי הדמיון המקוונים של TMDb. הערה: המלצות מקוונות דורשות חיבור ל-Seerr.",
+    "recommendationSystemSubtitle": "השתמש באלגוריתם הספרייה המקומית של המלצות DuoFin, בהמלצות שרת המדיה שלך, או במדדי הדמיון המקוונים של TMDb. הערה: המלצות מקוונות דורשות חיבור ל-Seerr.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Recommends",
+    "recommendationSystemMoonfin": "DuoFin Recommends",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "דמיון TMDb",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "הגבל את ההצעות של Moonfin Recommends לפי דירוג ההורים של המדיה",
+    "recommendationsApplyParentalRatingCapSubtitle": "הגבל את ההצעות של DuoFin Recommends לפי דירוג ההורים של המדיה",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "ערכות נושא מותאמות משנות רכיבים חזותיים ברחבי Moonfin. בחר אחת מהאפשרויות כדי להתאים לסגנון שלך.",
+    "customThemeSubtitle": "ערכות נושא מותאמות משנות רכיבים חזותיים ברחבי DuoFin. בחר אחת מהאפשרויות כדי להתאים לסגנון שלך.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "היכנס ל-Moonfin בטלפון שלך",
+    "carSignInPrompt": "היכנס ל-DuoFin בטלפון שלך",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller הוא מנוע ה-GPU המודרני של Flutter, לאנימציות חלקות יותר ולפחות קפיצות. בחלק ממכשירי הטלוויזיה ובמעבדים גרפיים ישנים הוא עלול לגרום לתקלות תצוגה או לווידאו שחור; כבה אותו אם אתה נתקל בכך. אוטומטי בוחר את ברירת המחדל הטובה ביותר עבור המכשיר שלך. הפעל מחדש את Moonfin כדי להחיל.",
+    "impellerRenderingSubtitle": "Impeller הוא מנוע ה-GPU המודרני של Flutter, לאנימציות חלקות יותר ולפחות קפיצות. בחלק ממכשירי הטלוויזיה ובמעבדים גרפיים ישנים הוא עלול לגרום לתקלות תצוגה או לווידאו שחור; כבה אותו אם אתה נתקל בכך. אוטומטי בוחר את ברירת המחדל הטובה ביותר עבור המכשיר שלך. הפעל מחדש את DuoFin כדי להחיל.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "יש להפעיל מחדש את Moonfin כדי לשנות את מנוע הרינדור. סגור את האפליקציה עכשיו ופתח אותה שוב כדי להחיל.",
+    "impellerRestartMessage": "יש להפעיל מחדש את DuoFin כדי לשנות את מנוע הרינדור. סגור את האפליקציה עכשיו ופתח אותה שוב כדי להחיל.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9065,9 +9065,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "autoDownloadKeepAll": "הכול",
     "@autoDownloadKeepAll": {
@@ -9419,7 +9419,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
+    "sinceYouWatchedSourceLocal": "DuoFin Recommends",
     "sinceYouWatchedSourceOnline": "דמיון TMDb",
     "calendarSettingsView": "תצוגה",
     "@calendarSettingsView": {
@@ -9762,7 +9762,7 @@
     },
     "recommendationSystemHybrid": "משולב",
     "@recommendationSystemHybrid": {
-        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from DuoFin Recommends"
     },
     "appIconAurora": "Aurora",
     "@appIconAurora": {
@@ -9788,7 +9788,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "מקלדת המערכת משתמשת במקלדת המובנית של הטלוויזיה. קלאסי היא המקלדת המקורית של Moonfin. זכוכית היא חלונית חלבית עם מקשים גדולים יותר. מעוגנת ממלאת את תחתית המסך ומציגה מה שאתה מקליד מעל המקשים.",
+    "keyboardStyleDescription": "מקלדת המערכת משתמשת במקלדת המובנית של הטלוויזיה. קלאסי היא המקלדת המקורית של DuoFin. זכוכית היא חלונית חלבית עם מקשים גדולים יותר. מעוגנת ממלאת את תחתית המסך ומציגה מה שאתה מקליד מעל המקשים.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -10109,7 +10109,7 @@
     "@loadingAnimation": {
         "description": "Setting title for custom loading animation"
     },
-    "loadingAnimationDescription": "התאם אישית את אנימציות הטעינה ברחבי Moonfin",
+    "loadingAnimationDescription": "התאם אישית את אנימציות הטעינה ברחבי DuoFin",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
@@ -10121,9 +10121,9 @@
     "@loadingAnimationImage": {
         "description": "Title for loading animation image selection"
     },
-    "loadingAnimationImageMoonfinLogo": "לוגו Moonfin",
+    "loadingAnimationImageMoonfinLogo": "לוגו DuoFin",
     "@loadingAnimationImageMoonfinLogo": {
-        "description": "Loading animation image option: Moonfin Logo"
+        "description": "Loading animation image option: DuoFin Logo"
     },
     "loadingAnimationImageSpinner": "ספינר",
     "@loadingAnimationImageSpinner": {
@@ -10137,9 +10137,9 @@
     "@loadingAnimationImageMoonPhases": {
         "description": "Loading animation image option: Moon Phases"
     },
-    "loadingAnimationImageMoonfinPhases": "מופעי Moonfin",
+    "loadingAnimationImageMoonfinPhases": "מופעי DuoFin",
     "@loadingAnimationImageMoonfinPhases": {
-        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+        "description": "Loading animation image option: DuoFin Phases in brand gradient"
     },
     "loadingAnimationImageNeonfinPhases": "מופעי Neonfin",
     "@loadingAnimationImageNeonfinPhases": {
@@ -10960,7 +10960,7 @@
     "@sleepAfterIdle": {
         "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
     },
-    "sleepAfterIdleDescriptionAndroid": "סגור את Moonfin לאחר זמן זה ללא לחיצה על כפתור כדי ששומר המסך וטיימר השינה של הטלוויזיה יוכלו לפעול. תוכן מושהה נעצר קודם כדי לשמור את נקודת ההמשך.",
+    "sleepAfterIdleDescriptionAndroid": "סגור את DuoFin לאחר זמן זה ללא לחיצה על כפתור כדי ששומר המסך וטיימר השינה של הטלוויזיה יוכלו לפעול. תוכן מושהה נעצר קודם כדי לשמור את נקודת ההמשך.",
     "@sleepAfterIdleDescriptionAndroid": {
         "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
     },
@@ -10984,9 +10984,9 @@
     "@screensaverAdditionalComponent": {
         "description": "Setting for screensaver additional component"
     },
-    "screensaverComponentMoonfinLogo": "לוגו Moonfin",
+    "screensaverComponentMoonfinLogo": "לוגו DuoFin",
     "@screensaverComponentMoonfinLogo": {
-        "description": "Screensaver component: Moonfin Logo"
+        "description": "Screensaver component: DuoFin Logo"
     },
     "screensaverComponentRunner": "רץ",
     "@screensaverComponentRunner": {
@@ -13905,11 +13905,11 @@
     "@setupMoonbaseTitle": {
         "description": "Row on the last setup wizard step that opens the Moonbase server plugin dialog"
     },
-    "setupMoonbaseHint": "תוסף שרת חינמי שפותח יכולות נוספות ב-Moonfin",
+    "setupMoonbaseHint": "תוסף שרת חינמי שפותח יכולות נוספות ב-DuoFin",
     "@setupMoonbaseHint": {
         "description": "Line under the Moonbase row on the last setup wizard step"
     },
-    "setupMoonbaseIntro": "Moonbase חינמי ורץ על השרת שלך. איתו, Moonfin מקבל:",
+    "setupMoonbaseIntro": "Moonbase חינמי ורץ על השרת שלך. איתו, DuoFin מקבל:",
     "@setupMoonbaseIntro": {
         "description": "First line of the Moonbase dialog, followed by a list of features"
     },
@@ -13984,7 +13984,7 @@
     },
     "setupMediaBarMoonfinHint": "תמונה גדולה עם השם, הפרטים והתקציר מעליה.",
     "@setupMediaBarMoonfinHint": {
-        "description": "What the Moonfin media bar style looks like"
+        "description": "What the DuoFin media bar style looks like"
     },
     "setupMediaBarMakdHint": "תמונה גדולה המובלת על ידי לוגו כותר גדול.",
     "@setupMediaBarMakdHint": {
@@ -14751,7 +14751,7 @@
     },
     "recordPromptSearchLater": "להקליט אוטומטית שידור עתידי ברגע שיימצא, כדי לקבל הקלטה מלאה?",
     "@recordPromptSearchLater": {
-        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+        "description": "Record prompt question when no future showing is known yet and DuoFin will look for one"
     },
     "recordPromptLater": "שידור עתידי",
     "@recordPromptLater": {
@@ -14800,7 +14800,7 @@
     },
     "recordNowAndLater": "הקלט עכשיו ובשידור עתידי",
     "@recordNowAndLater": {
-        "description": "Record prompt choice when no future showing is known yet: record now and let Moonfin find a future showing"
+        "description": "Record prompt choice when no future showing is known yet: record now and let DuoFin find a future showing"
     },
     "recordOnlyLater": "הקלט ב-{when} בלבד",
     "@recordOnlyLater": {
@@ -14813,7 +14813,7 @@
     },
     "recordLaterShowingOnly": "הקלט שידור עתידי בלבד",
     "@recordLaterShowingOnly": {
-        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let Moonfin record a future showing"
+        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let DuoFin record a future showing"
     },
     "laterShowingOnlyRequested": "השידור העתידי יוקלט.",
     "@laterShowingOnlyRequested": {
@@ -14831,13 +14831,13 @@
     "@unableToRequestLaterShowing": {
         "description": "Snackbar when the recording started but asking for a future showing failed"
     },
-    "siloAppUpdateRequired": "שרת Silo זה דורש גרסה חדשה יותר של Moonfin. עדכן את Moonfin כדי להשתמש בו.",
+    "siloAppUpdateRequired": "שרת Silo זה דורש גרסה חדשה יותר של DuoFin. עדכן את DuoFin כדי להשתמש בו.",
     "@siloAppUpdateRequired": {
-        "description": "Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)"
+        "description": "Shown when a Silo server no longer speaks the API this version of DuoFin uses (its API is newer)"
     },
-    "siloServerUpdateRequired": "שרת Silo זה ישן מדי עבור גרסה זו של Moonfin. עדכן את Silo כדי להשתמש בו.",
+    "siloServerUpdateRequired": "שרת Silo זה ישן מדי עבור גרסה זו של DuoFin. עדכן את Silo כדי להשתמש בו.",
     "@siloServerUpdateRequired": {
-        "description": "Shown when a Silo server's API is older than the one this version of Moonfin uses"
+        "description": "Shown when a Silo server's API is older than the one this version of DuoFin uses"
     },
     "siloTooManyAttemptsWait": "יותר מדי ניסיונות. נסה שוב בעוד {wait}.",
     "@siloTooManyAttemptsWait": {
@@ -14865,9 +14865,9 @@
     "@siloPlaybackUnavailable": {
         "description": "Player message: the Silo server has playback switched off for this account"
     },
-    "siloPlaybackUpdateRequired": "שרת Silo זה דורש גרסה חדשה יותר של Moonfin כדי לנגן.",
+    "siloPlaybackUpdateRequired": "שרת Silo זה דורש גרסה חדשה יותר של DuoFin כדי לנגן.",
     "@siloPlaybackUpdateRequired": {
-        "description": "Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses"
+        "description": "Player message: the Silo server no longer speaks the playback protocol this version of DuoFin uses"
     },
     "siloPlaybackEndedOnServer": "הניגון הסתיים בשרת Silo.",
     "@siloPlaybackEndedOnServer": {
@@ -16600,7 +16600,7 @@
     },
     "subtitleSyncStillRunning": "השרת עדיין מסנכרן. התזמון החדש יופיע בפעם הבאה שהכתוביות ייטענו.",
     "@subtitleSyncStillRunning": {
-        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+        "description": "Silo subtitle sync: DuoFin stopped following a job that was still running"
     },
     "animeMarkerFiller": "פילר",
     "@animeMarkerFiller": {
@@ -16844,7 +16844,7 @@
     },
     "appIcon": "סמל האפליקציה",
     "@appIcon": {
-        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon DuoFin shows on the home screen"
     },
     "appIconDeepSea": "מעמקי הים",
     "@appIconDeepSea": {
@@ -16886,7 +16886,7 @@
     "@appIconStarlight": {
         "description": "Name of an app icon with a white logo under a navy night sky with stars"
     },
-    "appIconAndroidCloses": "Moonfin תיסגר כדי להחליף את הסמל שלה. פתח אותה שוב מהסמל החדש.",
+    "appIconAndroidCloses": "DuoFin תיסגר כדי להחליף את הסמל שלה. פתח אותה שוב מהסמל החדש.",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     },
@@ -16894,7 +16894,7 @@
     "@interfaceLayout": {
         "description": "Setting to override which UI layout the app uses"
     },
-    "interfaceLayoutSubtitle": "עקוף את הפריסה שזוהתה אם המכשיר זוהה בצורה שגויה. הפעל מחדש את Moonfin כדי שהשינויים ייכנסו לתוקף.",
+    "interfaceLayoutSubtitle": "עקוף את הפריסה שזוהתה אם המכשיר זוהה בצורה שגויה. הפעל מחדש את DuoFin כדי שהשינויים ייכנסו לתוקף.",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
@@ -17255,7 +17255,7 @@
     "@shortcutToggleFullscreen": {
         "description": "F11 and Alt+Enter anywhere, F in the player"
     },
-    "shortcutQuit": "יציאה מ-Moonfin",
+    "shortcutQuit": "יציאה מ-DuoFin",
     "@shortcutQuit": {
         "description": "What Ctrl+Q does on desktop"
     },
@@ -17391,7 +17391,7 @@
     "@bookReadingUnavailableTitle": {
         "description": "Title of the dialog shown on Apple TV when the user tries to open a book or comic, which tvOS has no reader for"
     },
-    "bookReadingUnavailableMessage": "פתח אותו ב-Moonfin בטלפון, בטאבלט או במחשב כדי לקרוא אותו. ספרי שמע עדיין מתנגנים כאן.",
+    "bookReadingUnavailableMessage": "פתח אותו ב-DuoFin בטלפון, בטאבלט או במחשב כדי לקרוא אותו. ספרי שמע עדיין מתנגנים כאן.",
     "@bookReadingUnavailableMessage": {
         "description": "Body of the dialog shown on Apple TV when the user tries to open a book or comic"
     },
@@ -17910,7 +17910,7 @@
     "@sdCard": {
         "description": "Download location option for a removable storage volume"
     },
-    "downloadLocationLimitedByAndroid": "Android מאפשר ל-Moonfin לכתוב רק לתיקיות שבבעלותו, ובמכשיר זה אין אחסון נשלף. הפעל שמירה לתיקיית ההורדות למעלה כדי לשמור הורדות במיקום שנגיש לאפליקציות אחרות.",
+    "downloadLocationLimitedByAndroid": "Android מאפשר ל-DuoFin לכתוב רק לתיקיות שבבעלותו, ובמכשיר זה אין אחסון נשלף. הפעל שמירה לתיקיית ההורדות למעלה כדי לשמור הורדות במיקום שנגיש לאפליקציות אחרות.",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -18042,7 +18042,7 @@
     "@pinResetFailed": {
         "description": "Shown on sign in when Forgot PIN could not clear a PIN kept on the server"
     },
-    "sleepAfterIdleDescriptionAppleTv": "לאחר זמן זה ללא לחיצה על כפתור, השליטה במסך עוברת לשומר המסך ולהגדרת השינה של Apple TV. Moonfin נשאר פתוח, כך שתוכל להמשיך בדיוק מאיפה שהפסקת.",
+    "sleepAfterIdleDescriptionAppleTv": "לאחר זמן זה ללא לחיצה על כפתור, השליטה במסך עוברת לשומר המסך ולהגדרת השינה של Apple TV. DuoFin נשאר פתוח, כך שתוכל להמשיך בדיוק מאיפה שהפסקת.",
     "@sleepAfterIdleDescriptionAppleTv": {
         "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
     },
@@ -19285,7 +19285,7 @@
     },
     "displaySinceYouWatchedRows": "הצג שורות \"כי צפית\"",
     "displaySinceYouWatchedRowsSubtitle": "הצגה והתאמה אישית של שורות \"כי צפית\" במדורי דף הבית.",
-    "sinceYouWatchedSourceDescription": "בחר מקור המלצות (המלצות Moonfin באמצעות אלגוריתם מקומי מותאם, המלצות השרת משרת המדיה שלך, או מדדי דמיון של TMDb. הערה: המלצות מקוונות דורשות שילוב עם Seerr).",
+    "sinceYouWatchedSourceDescription": "בחר מקור המלצות (המלצות DuoFin באמצעות אלגוריתם מקומי מותאם, המלצות השרת משרת המדיה שלך, או מדדי דמיון של TMDb. הערה: המלצות מקוונות דורשות שילוב עם Seerr).",
     "sinceYouWatchedNumRows": "מספר שורות להוספה",
     "sinceYouWatchedNumRowsDescription": "בחר כמה שורות \"כי צפית\" להציג (1-5)",
     "studiosRowSortingDescription": "מיון שורת האולפנים לפי שם, נוספו לאחרונה ועוד.",
@@ -19330,9 +19330,9 @@
     },
     "hdrToneMapping": "מיפוי גוונים ל-HDR",
     "@hdrToneMapping": {
-        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
+        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so DuoFin tone maps brighter HDR10 video to it"
     },
-    "hdrToneMappingDescription": "הגדר זאת לבהירות המרבית של המסך שלך, וכותרי HDR10 שעובדו בבהירות גבוהה יותר יעברו מיפוי גוונים ב-Moonfin במקום על ידי המסך. דורש tvOS או macOS 26. Dolby Vision ו-HDR10+ מתנגנים כרגיל. ב-Apple TV, שמע Dolby Atmos ב-Dolby Digital Plus מתנגן כסראונד רגיל.",
+    "hdrToneMappingDescription": "הגדר זאת לבהירות המרבית של המסך שלך, וכותרי HDR10 שעובדו בבהירות גבוהה יותר יעברו מיפוי גוונים ב-DuoFin במקום על ידי המסך. דורש tvOS או macOS 26. Dolby Vision ו-HDR10+ מתנגנים כרגיל. ב-Apple TV, שמע Dolby Atmos ב-Dolby Digital Plus מתנגן כסראונד רגיל.",
     "@hdrToneMappingDescription": {
         "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
     },
@@ -19382,7 +19382,7 @@
     },
     "cadenceTipTitle": "הפעל התאמת קצב פריימים",
     "cadenceTipMessage": "וידאו זה אינו יכול להתנגן בצורה חלקה בקצב הרענון הנוכחי של הטלוויזיה שלך. ב-Apple TV, פתח הגדרות > וידאו ושמע > התאמת תוכן והפעל התאמת קצב פריימים.",
-    "cadenceTipSlowdownHint": "או הפעל \"החלקת 24 fps בטלוויזיית 60 Hz\" ב-Moonfin תחת ניגון > איכות ופענוח.",
+    "cadenceTipSlowdownHint": "או הפעל \"החלקת 24 fps בטלוויזיית 60 Hz\" ב-DuoFin תחת ניגון > איכות ופענוח.",
     "externalPlayerLiveTvOnly": "שידור חי בלבד",
     "@externalPlayerLiveTvOnly": {
         "description": "Setting that limits the external player to Live TV channels"
@@ -19482,7 +19482,7 @@
     "@watchPartyRoomsHint": {
         "description": "Note under the room list on the Watch Parties screen"
     },
-    "watchPartyPasteHint": "אפשר גם להדביק כאן קישור הזמנה. בטלפון, הקישור פותח את Moonfin ישירות לתוך הצפייה המשותפת.",
+    "watchPartyPasteHint": "אפשר גם להדביק כאן קישור הזמנה. בטלפון, הקישור פותח את DuoFin ישירות לתוך הצפייה המשותפת.",
     "@watchPartyPasteHint": {
         "description": "Hint under the room code field on the Watch Parties screen"
     },
@@ -19508,7 +19508,7 @@
     "@watchPartyVotingNow": {
         "description": "Room card line: the lobby is voting on what to watch"
     },
-    "watchPartyInviteHint": "הדבק בכל צ'אט. הקישור פותח עמוד בשרת זה עם כפתור \"פתח ב-Moonfin\".",
+    "watchPartyInviteHint": "הדבק בכל צ'אט. הקישור פותח עמוד בשרת זה עם כפתור \"פתח ב-DuoFin\".",
     "@watchPartyInviteHint": {
         "description": "Hint under Copy invite link in the lobby"
     },
@@ -19954,7 +19954,7 @@
             }
         }
     },
-    "autoDownloadTranscodedForegroundNote": "איכויות בקידוד מחדש יורדות רק בזמן ש-Moonfin פתוח. איכות מקורית יורדת גם ברקע.",
+    "autoDownloadTranscodedForegroundNote": "איכויות בקידוד מחדש יורדות רק בזמן ש-DuoFin פתוח. איכות מקורית יורדת גם ברקע.",
     "@autoDownloadTranscodedForegroundNote": {
         "description": "Shown under transcoded options when choosing the quality of an auto-download subscription"
     },
@@ -19962,7 +19962,7 @@
     "@autoDownloadTranscodedRunningNote": {
         "description": "Shown under a running transcoded download that a subscription queued"
     },
-    "autoDownloadForegroundOnly": "יורד רק בזמן ש-Moonfin פתוח",
+    "autoDownloadForegroundOnly": "יורד רק בזמן ש-DuoFin פתוח",
     "@autoDownloadForegroundOnly": {
         "description": "Short note next to a followed series in a transcoded quality"
     },
@@ -19996,7 +19996,7 @@
     "@smartDownloadsEnable": {
         "description": "Switch that swaps a watched downloaded episode for the next episodes of the series"
     },
-    "smartDownloadsEnableDescription": "כשאתה מסיים פרק בכל מכשיר, Moonfin מוריד את הפרקים הבאים. פרקים שהוא מוריד נמחקים לאחר הצפייה.",
+    "smartDownloadsEnableDescription": "כשאתה מסיים פרק בכל מכשיר, DuoFin מוריד את הפרקים הבאים. פרקים שהוא מוריד נמחקים לאחר הצפייה.",
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
@@ -20094,15 +20094,15 @@
     "@autoDownloadBackgroundRefresh": {
         "description": "Setting that lets the system wake the app to check for new episodes"
     },
-    "autoDownloadBackgroundRefreshSubtitle": "אפשר למערכת לבדוק מעת לעת אם יש פרקים חדשים בזמן ש-Moonfin סגור",
+    "autoDownloadBackgroundRefreshSubtitle": "אפשר למערכת לבדוק מעת לעת אם יש פרקים חדשים בזמן ש-DuoFin סגור",
     "@autoDownloadBackgroundRefreshSubtitle": {
         "description": "Explains the background refresh setting"
     },
-    "autoDownloadBackgroundRefreshDenied": "רענון יישומים ברקע מושבת עבור Moonfin. הפעל אותו בהגדרות iOS.",
+    "autoDownloadBackgroundRefreshDenied": "רענון יישומים ברקע מושבת עבור DuoFin. הפעל אותו בהגדרות iOS.",
     "@autoDownloadBackgroundRefreshDenied": {
         "description": "Shown when iOS forbids background refresh for the app"
     },
-    "autoDownloadBackgroundRestrictedAndroid": "השימוש ברקע מוגבל עבור Moonfin בהגדרות Android.",
+    "autoDownloadBackgroundRestrictedAndroid": "השימוש ברקע מוגבל עבור DuoFin בהגדרות Android.",
     "@autoDownloadBackgroundRestrictedAndroid": {
         "description": "Shown when Android restricts the app from running in the background"
     },
@@ -20342,9 +20342,9 @@
     },
     "topShelf": "Top Shelf",
     "@topShelf": {
-        "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
+        "description": "Apple TV settings label for what the tvOS home screen shows above the DuoFin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "מה מוצג במסך הבית של Apple TV מעל סמל Moonfin כשהוא נבחר. הגדרה זו נשמרת במכשיר זה בלבד.",
+    "topShelfDescription": "מה מוצג במסך הבית של Apple TV מעל סמל DuoFin כשהוא נבחר. הגדרה זו נשמרת במכשיר זה בלבד.",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -20352,9 +20352,9 @@
     "@topShelfLatestMedia": {
         "description": "Top Shelf option that shows a carousel of the newest items from the home screen's Latest rows"
     },
-    "topShelfAppBanner": "באנר Moonfin",
+    "topShelfAppBanner": "באנר DuoFin",
     "@topShelfAppBanner": {
-        "description": "Top Shelf option that shows only the static Moonfin logo banner, nothing from the library"
+        "description": "Top Shelf option that shows only the static DuoFin logo banner, nothing from the library"
     },
     "keepVideoClearOfDynamicIsland": "הרחק וידאו מ-Dynamic Island",
     "@keepVideoClearOfDynamicIsland": {
@@ -20632,7 +20632,7 @@
     },
     "settingsApplePlayerUiStandard": "רגיל",
     "@settingsApplePlayerUiStandard": {
-        "description": "Option for the regular Moonfin video player on iPhone and iPad"
+        "description": "Option for the regular DuoFin video player on iPhone and iPad"
     },
     "settingsApplePlayerUiNative": "סגנון Apple מובנה",
     "@settingsApplePlayerUiNative": {
@@ -20726,7 +20726,7 @@
     "@siloNativeOfferTitle": {
         "description": "Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host"
     },
-    "siloNativeOfferMessage": "כתובת זו היא השירות תואם-Jellyfin של {serverName}. Moonfin יכול להתחבר ישירות ל-Silo בכתובת {address}, עם התכונות הייחודיות של Silo.",
+    "siloNativeOfferMessage": "כתובת זו היא השירות תואם-Jellyfin של {serverName}. DuoFin יכול להתחבר ישירות ל-Silo בכתובת {address}, עם התכונות הייחודיות של Silo.",
     "@siloNativeOfferMessage": {
         "description": "Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service",
         "placeholders": {
@@ -20853,7 +20853,7 @@
     "@rommLinked": {
         "description": "Shown when the user's RomM account is linked and the server sent no user name"
     },
-    "rommUnlinkNote": "ניתוק הקישור מפסיק את השימוש של Moonfin במפתח ה-RomM שלך. המפתח נשאר ב-RomM עד שתסיר אותו מאסימוני ה-API שלך שם.",
+    "rommUnlinkNote": "ניתוק הקישור מפסיק את השימוש של DuoFin במפתח ה-RomM שלך. המפתח נשאר ב-RomM עד שתסיר אותו מאסימוני ה-API שלך שם.",
     "@rommUnlinkNote": {
         "description": "Explains what Unlink does on the RomM account screen"
     },
@@ -20861,7 +20861,7 @@
     "@rommLinkExpired": {
         "description": "Error when a RomM link code ran out of time"
     },
-    "rommUnreachable": "Moonfin לא הצליח להגיע ל-RomM. נסה שוב בעוד רגע.",
+    "rommUnreachable": "DuoFin לא הצליח להגיע ל-RomM. נסה שוב בעוד רגע.",
     "@rommUnreachable": {
         "description": "Error when the server couldn't reach RomM while linking"
     },
@@ -21023,7 +21023,7 @@
     "@calendarReminderFailed": {
         "description": "Message when setting or removing a calendar reminder fails"
     },
-    "calendarProblemNeedsSeerr": "מנהל צריך להתחבר ל-Seerr ב-Moonfin לפני שניתן יהיה לטעון את לוח השנה.",
+    "calendarProblemNeedsSeerr": "מנהל צריך להתחבר ל-Seerr ב-DuoFin לפני שניתן יהיה לטעון את לוח השנה.",
     "@calendarProblemNeedsSeerr": {
         "description": "Calendar message when the server can't reach Sonarr and Radarr yet"
     },
@@ -21137,13 +21137,13 @@
     "@remoteMediaNotificationSubtitle": {
         "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
     },
-    "remoteActivityWatching": "צופה ב-Moonfin",
+    "remoteActivityWatching": "צופה ב-DuoFin",
     "@remoteActivityWatching": {
-        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. DuoFin is the app name"
     },
-    "remoteActivityListening": "מאזין ב-Moonfin",
+    "remoteActivityListening": "מאזין ב-DuoFin",
     "@remoteActivityListening": {
-        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. DuoFin is the app name"
     },
     "clickpadSeeking": "אפשר הרצה במשטח הלחיצה",
     "@clickpadSeeking": {

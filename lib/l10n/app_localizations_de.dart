@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'Moonfin';
+  String get appTitle => 'DuoFin';
 
   @override
   String get animeMarkerFiller => 'Filler-Folge';
@@ -245,7 +245,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String appVersionFooter(String version) {
-    return 'Moonfin Version $version';
+    return 'DuoFin Version $version';
   }
 
   @override
@@ -297,7 +297,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get secureStorageUnavailableMessage =>
-      'Moonfin konnte nicht auf den Schlüsselbund deines Systems zugreifen. Du kannst dich trotzdem anmelden, aber die sichere Speicherung des Anmeldetokens ist möglicherweise erst verfügbar, wenn der Schlüsselbund entsperrt ist.';
+      'DuoFin konnte nicht auf den Schlüsselbund deines Systems zugreifen. Du kannst dich trotzdem anmelden, aber die sichere Speicherung des Anmeldetokens ist möglicherweise erst verfügbar, wenn der Schlüsselbund entsperrt ist.';
 
   @override
   String get ok => 'OK';
@@ -588,10 +588,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recommendationSystemSubtitle =>
-      'Verwende den lokalen Algorithmus von Moonfin-Empfehlungen für deine Bibliothek, Server-Empfehlungen von deinem Medienserver oder TMDb-Ähnlichkeit aus dem Internet. Hinweis: Online-Empfehlungen erfordern eine Seerr-Integration.';
+      'Verwende den lokalen Algorithmus von DuoFin-Empfehlungen für deine Bibliothek, Server-Empfehlungen von deinem Medienserver oder TMDb-Ähnlichkeit aus dem Internet. Hinweis: Online-Empfehlungen erfordern eine Seerr-Integration.';
 
   @override
-  String get recommendationSystemMoonfin => 'Moonfin Empfehlungen';
+  String get recommendationSystemMoonfin => 'DuoFin Empfehlungen';
 
   @override
   String get recommendationSystemJellyfin => 'Server-Empfehlungen';
@@ -608,7 +608,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recommendationsApplyParentalRatingCapSubtitle =>
-      'Empfehlungen von Moonfin anhand der Altersfreigabe der empfohlenen Inhalte begrenzen';
+      'Empfehlungen von DuoFin anhand der Altersfreigabe der empfohlenen Inhalte begrenzen';
 
   @override
   String get interfaceStyle => 'Darstellungsstil';
@@ -658,7 +658,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin wird geschlossen, um das Symbol zu ändern. Öffne die App danach über das neue Symbol.';
+      'DuoFin wird geschlossen, um das Symbol zu ändern. Öffne die App danach über das neue Symbol.';
 
   @override
   String get interfaceStyleAutomatic => 'Automatisch';
@@ -674,7 +674,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Das erkannte Layout überschreiben, wenn dieses Gerät falsch erkannt wird. Starte Moonfin neu, damit die Änderungen wirksam werden.';
+      'Das erkannte Layout überschreiben, wenn dieses Gerät falsch erkannt wird. Starte DuoFin neu, damit die Änderungen wirksam werden.';
 
   @override
   String get interfaceLayoutAutomatic => 'Automatisch';
@@ -722,7 +722,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Bei automatischer Einstellung prüft Moonfin die Leistung dieses Geräts und spart bei Geräten mit wenig Arbeitsspeicher Ressourcen: Es werden weniger Bilder zwischengespeichert und Trailer als Standbilder angezeigt. Wird beim nächsten Start vollständig wirksam.';
+      'Bei automatischer Einstellung prüft DuoFin die Leistung dieses Geräts und spart bei Geräten mit wenig Arbeitsspeicher Ressourcen: Es werden weniger Bilder zwischengespeichert und Trailer als Standbilder angezeigt. Wird beim nächsten Start vollständig wirksam.';
 
   @override
   String get performanceModeAuto => 'Auto';
@@ -759,14 +759,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get customThemeSubtitle =>
-      'Benutzerdefinierte Themes verändern das Erscheinungsbild von Moonfin. Wähle die Option, die am besten zu deinem Stil passt.';
+      'Benutzerdefinierte Themes verändern das Erscheinungsbild von DuoFin. Wähle die Option, die am besten zu deinem Stil passt.';
 
   @override
   String get keyboardStyle => 'Tastaturstil';
 
   @override
   String get keyboardStyleDescription =>
-      'Nativ verwendet die eigene Tastatur deines Fernsehers. Klassisch ist die bisherige Moonfin-Tastatur. Glass ist eine milchglasartige Fläche mit größeren Tasten. Angedockt füllt den unteren Bildschirmrand und zeigt deine Eingabe über den Tasten an.';
+      'Nativ verwendet die eigene Tastatur deines Fernsehers. Klassisch ist die bisherige DuoFin-Tastatur. Glass ist eine milchglasartige Fläche mit größeren Tasten. Angedockt füllt den unteren Bildschirmrand und zeigt deine Eingabe über den Tasten an.';
 
   @override
   String get keyboardStyleNative => 'Nativ';
@@ -800,11 +800,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ermöglicht die Navigation und Auswahl von Elementen mit einem verbundenen Gamepad.';
 
   @override
-  String get themeMoonfin => 'Moonfin';
+  String get themeMoonfin => 'DuoFin';
 
   @override
   String get themeMoonfinSubtitle =>
-      'Das ursprüngliche und schlichte Moonfin-Design.';
+      'Das ursprüngliche und schlichte DuoFin-Design.';
 
   @override
   String get themeNeonPulse => 'Neon Pulse';
@@ -903,7 +903,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get exitApp => 'Moonfin beenden?';
+  String get exitApp => 'DuoFin beenden?';
 
   @override
   String get exitAppConfirmation => 'Bist du sicher?';
@@ -2016,10 +2016,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Alle ungesehenen Filme';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Alle Elemente';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Alle ungesehenen Elemente';
 
   @override
   String get downloadScopeLoading => 'Lade Dinge ...';
@@ -2189,7 +2189,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shuffleAllMusic => 'Alle Musik zufällig abspielen';
 
   @override
-  String get carSignInPrompt => 'Melde dich auf deinem Handy bei Moonfin an';
+  String get carSignInPrompt => 'Melde dich auf deinem Handy bei DuoFin an';
 
   @override
   String get carServerUnreachable => 'Server nicht erreichbar';
@@ -2519,7 +2519,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shortcutToggleFullscreen => 'Vollbild an oder aus';
 
   @override
-  String get shortcutQuit => 'Moonfin Beenden';
+  String get shortcutQuit => 'DuoFin Beenden';
 
   @override
   String get shortcutPlayPause => 'Play oder Pause';
@@ -2692,7 +2692,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Öffne es zum Lesen in Moonfin auf einem Handy, Tablet oder Computer. Hörbücher werden hier weiterhin abgespielt.';
+      'Öffne es zum Lesen in DuoFin auf einem Handy, Tablet oder Computer. Hörbücher werden hier weiterhin abgespielt.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -3047,13 +3047,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Stream wird geladen...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Vorherige Wiedergabe wird beendet...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Position wird wiederhergestellt...';
 
   @override
   String get failedToLoadRecordings => 'Aufnahmen konnten nicht geladen werden';
@@ -3539,7 +3539,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get seriesThumbnailsDescription =>
-      'Nur Episoden: Serienbilder verwenden, die zum Bildtyp jeder Reihe passen.';
+      'Nur Episoden: Serienbilder verwenden, die zum Bildtyp jeder Zeile passen.';
 
   @override
   String get homeRowInfoOverlay => 'Startseiten-Info-Overlay';
@@ -3569,7 +3569,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get loadingAnimationDescription =>
-      'Ladeanimationen in ganz Moonfin anpassen';
+      'Ladeanimationen in ganz DuoFin anpassen';
 
   @override
   String get loadingAnimationConfiguration => 'Konfiguration der Ladeanimation';
@@ -3578,7 +3578,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadingAnimationImage => 'Animation';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin-Logo';
+  String get loadingAnimationImageMoonfinLogo => 'DuoFin-Logo';
 
   @override
   String get loadingAnimationImageSpinner => 'Ladekreis';
@@ -3590,7 +3590,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loadingAnimationImageMoonPhases => 'Mondphasen';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin-Phasen';
+  String get loadingAnimationImageMoonfinPhases => 'DuoFin-Phasen';
 
   @override
   String get loadingAnimationImageNeonfinPhases => 'Neonfin-Phasen';
@@ -4766,7 +4766,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notSetMpvConf =>
-      'Nicht gesetzt. Moonfin versucht eine Standard-mpv.conf in App-/Datenordnern.';
+      'Nicht gesetzt. DuoFin versucht eine Standard-mpv.conf in App-/Datenordnern.';
 
   @override
   String get selectMpvConf => 'mpv.conf auswählen';
@@ -5068,14 +5068,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android erlaubt Moonfin nur das Schreiben in eigene Ordner, und dieses Gerät hat keinen Wechselspeicher. Aktiviere oben „Im Downloads-Ordner speichern“, damit Downloads an einem Ort liegen, auf den auch andere Apps zugreifen können.';
+      'Android erlaubt DuoFin nur das Schreiben in eigene Ordner, und dieses Gerät hat keinen Wechselspeicher. Aktiviere oben „Im Downloads-Ordner speichern“, damit Downloads an einem Ort liegen, auf den auch andere Apps zugreifen können.';
 
   @override
   String get saveToDownloadsFolder => 'Im Downloads-Ordner speichern';
 
   @override
   String get downloadsVisibleToOtherApps =>
-      'Downloads/Moonfin — für andere Apps sichtbar';
+      'Downloads/DuoFin — für andere Apps sichtbar';
 
   @override
   String get dangerZone => 'Gefahrenzone';
@@ -5105,7 +5105,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saveToDownloadsFolderDescription =>
-      'Heruntergeladene Medien werden im Downloads/Moonfin-Ordner auf deinem Gerät gespeichert. Diese Dateien sind für andere Apps wie deine Galerie oder deinen Musikplayer sichtbar.\n\nBestehende Downloads verbleiben an ihrem aktuellen Speicherort.';
+      'Heruntergeladene Medien werden im Downloads/DuoFin-Ordner auf deinem Gerät gespeichert. Diese Dateien sind für andere Apps wie deine Galerie oder deinen Musikplayer sichtbar.\n\nBestehende Downloads verbleiben an ihrem aktuellen Speicherort.';
 
   @override
   String get transcodingTimeRemainingUnavailable =>
@@ -5402,7 +5402,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryVisibilityDescription =>
-      'Sichtbarkeit auf der Startseite pro Bibliothek umschalten. Starte Moonfin neu, damit die Änderungen wirksam werden.';
+      'Sichtbarkeit auf der Startseite pro Bibliothek umschalten. Starte DuoFin neu, damit die Änderungen wirksam werden.';
 
   @override
   String get showInNavigation => 'In Navigation anzeigen';
@@ -5474,7 +5474,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die obere Hälfte der ersten Zeile am unteren Rand der Medienleiste anzeigen';
 
   @override
-  String get mediaBarModeMoonfin => 'Moonfin';
+  String get mediaBarModeMoonfin => 'DuoFin';
 
   @override
   String get mediaBarModeMakd => 'MakD';
@@ -5730,7 +5730,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get configureImageTypeForEachRow =>
-      'Bildtyp für jede aktivierte Startseitenreihe konfigurieren';
+      'Bildtyp für jede aktivierte Startseitenzeile konfigurieren';
 
   @override
   String get mergeContinueWatchingAndNextUp =>
@@ -5738,7 +5738,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get combineBothRows =>
-      'Beide Reihen in einen Startseitenbereich zusammenführen.';
+      'Beide Zeilen in einen Startseitenbereich zusammenführen.';
 
   @override
   String get continueWatchingDefaultAction => 'Standardaktion';
@@ -5795,7 +5795,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeRowsStreamingServices => 'Streamingdienste';
 
   @override
-  String get perRowSettings => 'Einstellungen pro Reihe';
+  String get perRowSettings => 'Einstellungen pro Zeile';
 
   @override
   String get autoLogin => 'Automatische Anmeldung';
@@ -5907,11 +5907,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Moonfin nach dieser Zeit ohne Tastendruck schließen, damit Bildschirmschoner und Sleep-Timer des Fernsehers übernehmen können. Pausierte Inhalte werden vorher gestoppt, damit die Fortsetzungsposition erhalten bleibt.';
+      'DuoFin nach dieser Zeit ohne Tastendruck schließen, damit Bildschirmschoner und Sleep-Timer des Fernsehers übernehmen können. Pausierte Inhalte werden vorher gestoppt, damit die Fortsetzungsposition erhalten bleibt.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'Nach dieser Zeit ohne Tastendruck den Bildschirm an den Bildschirmschoner und die Ruhezustandseinstellung deines Apple TV zurückgeben. Moonfin bleibt geöffnet, sodass du genau dort weitermachst, wo du aufgehört hast.';
+      'Nach dieser Zeit ohne Tastendruck den Bildschirm an den Bildschirmschoner und die Ruhezustandseinstellung deines Apple TV zurückgeben. DuoFin bleibt geöffnet, sodass du genau dort weitermachst, wo du aufgehört hast.';
 
   @override
   String get maxAgeRating => 'Maximale Altersfreigabe';
@@ -5956,7 +5956,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensaverBackdropBlack => 'Schwarz';
 
   @override
-  String get screensaverBackdropMoonfin => 'Moonfin';
+  String get screensaverBackdropMoonfin => 'DuoFin';
 
   @override
   String get screensaverBackdropCalm => 'Ruhig';
@@ -5971,7 +5971,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get screensaverAdditionalComponent => 'Zusätzliche Komponente';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin-Logo';
+  String get screensaverComponentMoonfinLogo => 'DuoFin-Logo';
 
   @override
   String get screensaverComponentRunner => 'Läufer';
@@ -6184,7 +6184,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get yourWatchlist => 'Deine Watchlist';
 
   @override
-  String get resetRowsToDefaults => 'Reihen auf Standard zurücksetzen';
+  String get resetRowsToDefaults => 'Zeilen auf Standard zurücksetzen';
 
   @override
   String get enableSeerr => 'Seerr aktivieren';
@@ -6468,11 +6468,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get discoverRowsDescriptionPlugin =>
-      'Aktiviere die Reihen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.';
+      'Aktiviere die Zeilen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.';
 
   @override
   String get discoverRowsDescription =>
-      'Aktiviere die Reihen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.';
+      'Aktiviere die Zeilen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.';
 
   @override
   String get enabled => 'Aktiviert';
@@ -6495,7 +6495,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sourceCode => 'Quellcode';
 
   @override
-  String get sourceCodeUrl => 'https://github.com/Moonfin-Client/Moonfin-Core';
+  String get sourceCodeUrl => 'https://github.com/1738cordless/duofin';
 
   @override
   String get checkForUpdatesNow => 'Jetzt nach Updates suchen';
@@ -6725,7 +6725,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cancelRequest4k => '4K Anfrage abbrechen';
 
   @override
-  String get playInMoonfin => 'In Moonfin abspielen';
+  String get playInMoonfin => 'In DuoFin abspielen';
 
   @override
   String get requestedByLabel => 'Angefragt von';
@@ -6792,7 +6792,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get itemNotFoundInLibrary =>
-      'Element nicht in deiner Moonfin-Bibliothek gefunden';
+      'Element nicht in deiner DuoFin-Bibliothek gefunden';
 
   @override
   String get errorSearchingLibrary => 'Fehler bei der Bibliothekssuche';
@@ -7611,7 +7611,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Kanäle. Sie erscheinen hier, sobald ein Tuner eingerichtet ist und der Server seine Kanäle importiert hat.';
 
   @override
-  String get adminTranscodingHwaAdvanced => 'Fortschrittlich';
+  String get adminTranscodingHwaAdvanced => 'Erweitert';
 
   @override
   String get adminTranscodingHwaHelp =>
@@ -8901,7 +8901,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminServerRebootMessage =>
-      'Server-Neustart wird durchgeführt, bitte starte Moonfin neu';
+      'Server-Neustart wird durchgeführt, bitte starte DuoFin neu';
 
   @override
   String get adminActiveSessions => 'Aktive Sitzungen';
@@ -12867,7 +12867,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsLibraryVisibilitySubtitle =>
-      'Sichtbarkeit auf der Startseite pro Bibliothek umschalten. Starte Moonfin neu, damit die Änderungen wirksam werden.';
+      'Sichtbarkeit auf der Startseite pro Bibliothek umschalten. Starte DuoFin neu, damit die Änderungen wirksam werden.';
 
   @override
   String get settingsMediaBarAndLocalPreviews =>
@@ -12990,7 +12990,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsJoinTheDiscord => 'Discord beitreten';
 
   @override
-  String get settingsSupportMoonfin => 'Moonfin unterstützen';
+  String get settingsSupportMoonfin => 'DuoFin unterstützen';
 
   @override
   String get settingsSupportMoonfinSubtitle =>
@@ -13010,14 +13010,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsPrivacyPolicy => 'Datenschutzrichtlinie';
 
   @override
-  String get settingsPrivacyPolicySubtitle => 'Wie Moonfin mit Daten umgeht';
+  String get settingsPrivacyPolicySubtitle => 'Wie DuoFin mit Daten umgeht';
 
   @override
   String get settingsCheckForUpdates => 'Nach Updates suchen';
 
   @override
   String get settingsCheckForUpdatesSubtitle =>
-      'Nach der neuesten Moonfin-Version suchen';
+      'Nach der neuesten DuoFin-Version suchen';
 
   @override
   String get settingsBoth => 'Beide';
@@ -13560,8 +13560,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeEditor => 'Theme-Editor';
 
   @override
-  String get themeEditorSubtitle =>
-      'Den Moonfin-Theme-Editor im Browser öffnen';
+  String get themeEditorSubtitle => 'Den DuoFin-Theme-Editor im Browser öffnen';
 
   @override
   String get homeScreen => 'Startbildschirm';
@@ -13579,7 +13578,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeRowsStyleCarousel => 'Karussell';
 
   @override
-  String get homeRowsSection => 'Home-Reihen';
+  String get homeRowsSection => 'Startseitenzeilen';
 
   @override
   String get rowsType => 'Zeilentyp';
@@ -13785,10 +13784,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Wähle die Empfehlungsquelle: den eigenen lokalen Algorithmus „Moonfin empfiehlt“, „Server empfiehlt“ von deinem Medienserver oder die Ähnlichkeitswerte von TMDb. Hinweis: Online-Empfehlungen erfordern die Seerr-Integration.';
+      'Wähle die Empfehlungsquelle: den eigenen lokalen Algorithmus „DuoFin empfiehlt“, „Server empfiehlt“ von deinem Medienserver oder die Ähnlichkeitswerte von TMDb. Hinweis: Online-Empfehlungen erfordern die Seerr-Integration.';
 
   @override
-  String get sinceYouWatchedSourceLocal => 'Moonfin-Empfehlungen';
+  String get sinceYouWatchedSourceLocal => 'DuoFin-Empfehlungen';
 
   @override
   String get sinceYouWatchedSourceServer => 'Server-Empfehlungen';
@@ -14104,7 +14103,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get hdrToneMappingDescription =>
-      'Stelle hier die Spitzenhelligkeit deines Bildschirms ein. HDR10-Titel, die heller gemastert sind, werden dann von Moonfin statt vom Bildschirm darauf abgebildet. Erfordert tvOS oder macOS 26. Dolby Vision und HDR10+ werden wie gewohnt abgespielt. Auf dem Apple TV wird Dolby Atmos in Dolby Digital Plus als normaler Surround-Ton abgespielt.';
+      'Stelle hier die Spitzenhelligkeit deines Bildschirms ein. HDR10-Titel, die heller gemastert sind, werden dann von DuoFin statt vom Bildschirm darauf abgebildet. Erfordert tvOS oder macOS 26. Dolby Vision und HDR10+ werden wie gewohnt abgespielt. Auf dem Apple TV wird Dolby Atmos in Dolby Digital Plus als normaler Surround-Ton abgespielt.';
 
   @override
   String get binauralHeadphones => 'Binauraler Ton für Kopfhörer';
@@ -14152,7 +14151,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Oder aktiviere in Moonfin unter Wiedergabe > Qualität & Dekodierung die Option „Flüssige 24 fps auf einem 60-Hz-Fernseher“.';
+      'Oder aktiviere in DuoFin unter Wiedergabe > Qualität & Dekodierung die Option „Flüssige 24 fps auf einem 60-Hz-Fernseher“.';
 
   @override
   String get useExternalPlayer => 'Immer externen Player verwenden';
@@ -14237,7 +14236,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get webDiagnostics => 'Webdiagnose';
 
   @override
-  String get webDiagnosticsTitle => 'Moonfin Webdiagnose';
+  String get webDiagnosticsTitle => 'DuoFin Webdiagnose';
 
   @override
   String get webDiagnosticsIntro =>
@@ -14253,11 +14252,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get webDiagnosticsMixedContentFailureBody =>
-      'Moonfin hat erkannt, dass eine HTTPS-Seite eine HTTP-Server-URL aufrufen will. Browser blockieren diese Anfrage, bevor sie deinen Server erreicht.';
+      'DuoFin hat erkannt, dass eine HTTPS-Seite eine HTTP-Server-URL aufrufen will. Browser blockieren diese Anfrage, bevor sie deinen Server erreicht.';
 
   @override
   String get webDiagnosticsCorsFailureBody =>
-      'Moonfin hat einen Anforderungsfehler auf Browserebene erkannt, der häufig durch fehlende CORS- oder Preflight-Header auf dem Medienserver verursacht wird.';
+      'DuoFin hat einen Anforderungsfehler auf Browserebene erkannt, der häufig durch fehlende CORS- oder Preflight-Header auf dem Medienserver verursacht wird.';
 
   @override
   String webDiagnosticsTargetUrl(String url) {
@@ -14305,7 +14304,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get webDiagnosticsMixedContentFix =>
-      'Lösung: Stelle deinen Medienserver oder Proxy-Endpunkt über HTTPS bereit oder lade Moonfin nur in vertrauenswürdigen lokalen Netzwerken über HTTP.';
+      'Lösung: Stelle deinen Medienserver oder Proxy-Endpunkt über HTTPS bereit oder lade DuoFin nur in vertrauenswürdigen lokalen Netzwerken über HTTP.';
 
   @override
   String get webDiagnosticsNoMixedContentDetected =>
@@ -14628,7 +14627,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get watchPartyPasteHint =>
-      'Du kannst hier auch einen Einladungslink einfügen. Auf einem Handy öffnet der Link Moonfin direkt in der Party.';
+      'Du kannst hier auch einen Einladungslink einfügen. Auf einem Handy öffnet der Link DuoFin direkt in der Party.';
 
   @override
   String watchPartyWatchingCount(int count) {
@@ -14686,7 +14685,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get watchPartyInviteHint =>
-      'Füge ihn in einen beliebigen Chat ein. Er öffnet eine Seite auf diesem Server mit einer „In Moonfin öffnen“-Schaltfläche.';
+      'Füge ihn in einen beliebigen Chat ein. Er öffnet eine Seite auf diesem Server mit einer „In DuoFin öffnen“-Schaltfläche.';
 
   @override
   String get watchPartySendInvite => 'Einladung senden';
@@ -16506,7 +16505,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get impellerRenderingSubtitle =>
-      'Impeller ist der moderne GPU-Renderer von Flutter für flüssigere Animationen und weniger Ruckeln. Auf manchen TV-Boxen und älteren GPUs kann er Grafikfehler oder ein schwarzes Bild verursachen; schalte ihn in diesem Fall aus. „Automatisch“ wählt die beste Standardeinstellung für dein Gerät. Starte Moonfin neu, um die Änderung anzuwenden.';
+      'Impeller ist der moderne GPU-Renderer von Flutter für flüssigere Animationen und weniger Ruckeln. Auf manchen TV-Boxen und älteren GPUs kann er Grafikfehler oder ein schwarzes Bild verursachen; schalte ihn in diesem Fall aus. „Automatisch“ wählt die beste Standardeinstellung für dein Gerät. Starte DuoFin neu, um die Änderung anzuwenden.';
 
   @override
   String get impellerAuto => 'Automatisch';
@@ -16522,7 +16521,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get impellerRestartMessage =>
-      'Moonfin muss neu gestartet werden, um die Rendering-Engine zu ändern. Schließe die App jetzt und öffne sie erneut, um die Änderung anzuwenden.';
+      'DuoFin muss neu gestartet werden, um die Rendering-Engine zu ändern. Schließe die App jetzt und öffne sie erneut, um die Änderung anzuwenden.';
 
   @override
   String get impellerCloseNow => 'App jetzt schließen';
@@ -17255,11 +17254,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupMoonbaseHint =>
-      'Ein kostenloses Server-Plugin, das mehr Funktionen von Moonfin freischaltet';
+      'Ein kostenloses Server-Plugin, das mehr Funktionen von DuoFin freischaltet';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase ist kostenlos und läuft auf deinem Server. Damit bekommt Moonfin:';
+      'Moonbase ist kostenlos und läuft auf deinem Server. Damit bekommt DuoFin:';
 
   @override
   String get setupMoonbaseAskAdmin =>
@@ -17414,7 +17413,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transkodierte Qualitäten werden nur heruntergeladen, solange Moonfin geöffnet ist. Originalqualität wird auch im Hintergrund heruntergeladen.';
+      'Transkodierte Qualitäten werden nur heruntergeladen, solange DuoFin geöffnet ist. Originalqualität wird auch im Hintergrund heruntergeladen.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
@@ -17422,7 +17421,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Lädt nur herunter, solange Moonfin geöffnet ist';
+      'Lädt nur herunter, solange DuoFin geöffnet ist';
 
   @override
   String get autoDownloadQualityTitle => 'Qualität für automatische Downloads';
@@ -17445,7 +17444,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get smartDownloadsEnableDescription =>
-      'Wenn du auf einem beliebigen Gerät eine Episode beendest, lädt Moonfin die nächsten herunter. So heruntergeladene Episoden werden nach dem Ansehen gelöscht.';
+      'Wenn du auf einem beliebigen Gerät eine Episode beendest, lädt DuoFin die nächsten herunter. So heruntergeladene Episoden werden nach dem Ansehen gelöscht.';
 
   @override
   String get smartDownloadsKeepReady => 'Anzahl heruntergeladener Episoden';
@@ -17533,15 +17532,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Dem System erlauben, regelmäßig nach neuen Episoden zu suchen, während Moonfin geschlossen ist';
+      'Dem System erlauben, regelmäßig nach neuen Episoden zu suchen, während DuoFin geschlossen ist';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Die Hintergrundaktualisierung ist für Moonfin deaktiviert. Aktiviere sie in den iOS-Einstellungen.';
+      'Die Hintergrundaktualisierung ist für DuoFin deaktiviert. Aktiviere sie in den iOS-Einstellungen.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Die Hintergrundnutzung ist für Moonfin in den Android-Einstellungen eingeschränkt.';
+      'Die Hintergrundnutzung ist für DuoFin in den Android-Einstellungen eingeschränkt.';
 
   @override
   String get autoDownloadCheckNow => 'Jetzt prüfen';
@@ -17752,13 +17751,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get topShelfDescription =>
-      'Was der Apple-TV-Startbildschirm über dem Moonfin-Symbol anzeigt, wenn es ausgewählt ist. Diese Einstellung gilt nur für dieses Gerät.';
+      'Was der Apple-TV-Startbildschirm über dem DuoFin-Symbol anzeigt, wenn es ausgewählt ist. Diese Einstellung gilt nur für dieses Gerät.';
 
   @override
   String get topShelfLatestMedia => 'Neueste Medien';
 
   @override
-  String get topShelfAppBanner => 'Moonfin-Banner';
+  String get topShelfAppBanner => 'DuoFin-Banner';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
@@ -17970,7 +17969,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsWatchTogetherSection => 'Watch Partys';
 
   @override
-  String get settingsAdvancedSection => 'Fortschrittlich';
+  String get settingsAdvancedSection => 'Erweitert';
 
   @override
   String get settingsDecodingAndRenderingSection => 'Dekodierung & Rendering';
@@ -18668,7 +18667,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'Diese Adresse ist der Jellyfin-kompatible Dienst von $serverName. Moonfin kann sich unter $address direkt mit Silo verbinden, mit den eigenen Funktionen von Silo.';
+    return 'Diese Adresse ist der Jellyfin-kompatible Dienst von $serverName. DuoFin kann sich unter $address direkt mit Silo verbinden, mit den eigenen Funktionen von Silo.';
   }
 
   @override
@@ -18679,11 +18678,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get siloAppUpdateRequired =>
-      'Dieser Silo-Server benötigt eine neuere Version von Moonfin. Aktualisiere Moonfin, um ihn zu verwenden.';
+      'Dieser Silo-Server benötigt eine neuere Version von DuoFin. Aktualisiere DuoFin, um ihn zu verwenden.';
 
   @override
   String get siloServerUpdateRequired =>
-      'Dieser Silo-Server ist für diese Version von Moonfin zu alt. Aktualisiere Silo, um ihn zu verwenden.';
+      'Dieser Silo-Server ist für diese Version von DuoFin zu alt. Aktualisiere Silo, um ihn zu verwenden.';
 
   @override
   String get siloTooManyAttempts =>
@@ -18731,7 +18730,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'Dieser Silo-Server benötigt eine neuere Version von Moonfin für die Wiedergabe.';
+      'Dieser Silo-Server benötigt eine neuere Version von DuoFin für die Wiedergabe.';
 
   @override
   String get siloPlaybackEndedOnServer =>
@@ -18826,7 +18825,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rommUnlinkNote =>
-      'Nach dem Aufheben der Verknüpfung verwendet Moonfin deinen RomM-Schlüssel nicht mehr. Der Schlüssel bleibt in RomM, bis du ihn dort aus deinen API-Tokens entfernst.';
+      'Nach dem Aufheben der Verknüpfung verwendet DuoFin deinen RomM-Schlüssel nicht mehr. Der Schlüssel bleibt in RomM, bis du ihn dort aus deinen API-Tokens entfernst.';
 
   @override
   String get rommUnlink => 'Verknüpfung aufheben';
@@ -18840,7 +18839,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rommUnreachable =>
-      'Moonfin konnte RomM nicht erreichen. Versuche es gleich noch einmal.';
+      'DuoFin konnte RomM nicht erreichen. Versuche es gleich noch einmal.';
 
   @override
   String get rommNotAvailable => 'Dieser Server hat keine RomM-Bibliothek.';
@@ -19243,7 +19242,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'Ein Administrator muss sich in Moonfin bei Seerr anmelden, bevor der Kalender geladen werden kann.';
+      'Ein Administrator muss sich in DuoFin bei Seerr anmelden, bevor der Kalender geladen werden kann.';
 
   @override
   String get calendarProblemNotConfigured =>
@@ -19780,10 +19779,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Systemmediensteuerung anzeigen, wenn auf einem anderen Gerät wiedergegeben wird';
 
   @override
-  String get remoteActivityWatching => 'Wird auf Moonfin geschaut';
+  String get remoteActivityWatching => 'Wird auf DuoFin geschaut';
 
   @override
-  String get remoteActivityListening => 'Wird auf Moonfin gehört';
+  String get remoteActivityListening => 'Wird auf DuoFin gehört';
 
   @override
   String get clickpadSeeking => 'Spulen per Clickpad erlauben';
@@ -20705,128 +20704,142 @@ class AppLocalizationsDe extends AppLocalizations {
   String get favoriteSongsRow => 'Lieblingstitel';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb-Listen';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Die IMDb-Chartzeilen sortieren.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB-Listen';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Die TMDB-Chartzeilen sortieren.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Um diese Funktion zu nutzen, muss in den Moonbase-Einstellungen ein TMDB-API-Schlüssel hinterlegt sein.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr-Zeilen';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Seerr-Zeilen zum Entdecken konfigurieren.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Eigene Zeilen';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'ERWEITERT: Eigene Startseitenzeilen aus verschiedenen Quellen konfigurieren.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Medientyp-Abzeichen';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'FILM-/SERIE-Labels auf externen Startseiten-Karten anzeigen';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Eigene Zeilen aktualisieren';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Vollständige Aktualisierung der Caches für eigene Zeilen erzwingen.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle =>
+      'Eigene Zeilen werden aktualisiert';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Deine eigenen Zeilen und ihre Caches werden aktualisiert...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone =>
+      'Deine eigenen Zeilen wurden aktualisiert.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Eigene Zeilen konnten nicht aktualisiert werden: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Noch einmal ansehen';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Zeile „Noch einmal ansehen“ anzeigen';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Zeile „Noch einmal ansehen“ in den Startseitenbereichen anzeigen';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Sortiermethode für abgeschlossene Elemente wählen';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Zuletzt angesehen';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Zufällig';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Filme einbeziehen';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Gesehene Filme in der Zeile „Noch einmal ansehen“ anzeigen';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Serien einbeziehen';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Gesehene Serien in der Zeile „Noch einmal ansehen“ anzeigen';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Sammlungen einbeziehen';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Gesehene Sammlungen in der Zeile „Noch einmal ansehen“ anzeigen';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Sammlungszeile';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Sammlungszeile von $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Genrezeile';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Wiedergabelisten-Zeile';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Audiozeile';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Nach X Episoden am Stück fragen, ob weitergeschaut werden soll.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Neu erkennen & Empfehlungen anwenden';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Audioerkennung erneut ausführen und auf die empfohlenen Einstellungen zurücksetzen.';
+
+  @override
+  String get updateInstallPermissionTitle => 'Allow app installs';
+
+  @override
+  String get updateInstallPermissionMessage =>
+      'Android needs permission to install DuoFin updates. Allow \"Install unknown apps\" for DuoFin in the settings screen, then check for the update again.';
+
+  @override
+  String get updateInstallFailed =>
+      'Could not open the Android installer. Allow app installs for DuoFin and try again.';
 }

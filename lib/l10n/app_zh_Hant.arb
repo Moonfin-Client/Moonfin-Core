@@ -1,6 +1,6 @@
 {
     "@@locale": "zh_Hant",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin 版本 {version}",
+    "appVersionFooter": "DuoFin 版本 {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin 無法存取您的系統金鑰環。登入可以繼續，但在密鑰環解鎖之前，安全令牌儲存可能不可用。",
+    "secureStorageUnavailableMessage": "DuoFin 無法存取您的系統金鑰環。登入可以繼續，但在密鑰環解鎖之前，安全令牌儲存可能不可用。",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "在 Moonfin 和 Neon Pulse 之間切換，無需重新啟動應用程式",
+    "settingsAppearanceThemeSubtitle": "在 DuoFin 和 Neon Pulse 之間切換，無需重新啟動應用程式",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "目前的 Moonfin 外觀你們都喜歡",
+    "themeMoonfinSubtitle": "目前的 DuoFin 外觀你們都喜歡",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "霓虹脈動",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "退出Moonfin？",
+    "exitApp": "退出DuoFin？",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "未設定。 Moonfin 將嘗試應用程式/資料資料夾中的預設 mpv.conf。",
+    "notSetMpvConf": "未設定。 DuoFin 將嘗試應用程式/資料資料夾中的預設 mpv.conf。",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Downloads/Moonfin — 對其他應用程式可見",
+    "downloadsVisibleToOtherApps": "Downloads/DuoFin — 對其他應用程式可見",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "下載的媒體將會儲存到您裝置上的 Downloads/Moonfin 中。這些檔案將對其他應用程式可見，例如您的圖庫或音樂播放器。\n\n現有下載將保留在目前位置。",
+    "saveToDownloadsFolderDescription": "下載的媒體將會儲存到您裝置上的 Downloads/DuoFin 中。這些檔案將對其他應用程式可見，例如您的圖庫或音樂播放器。\n\n現有下載將保留在目前位置。",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "切換各媒體庫在首頁的顯示狀態。重新啟動 Moonfin 後設定才會生效。",
+    "libraryVisibilityDescription": "切換各媒體庫在首頁的顯示狀態。重新啟動 DuoFin 後設定才會生效。",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3520,13 +3520,13 @@
     "@mediaBarMode": {
         "description": "Setting for choosing media bar style"
     },
-    "mediaBarModeDescription": "在 Moonfin、MakD 之間進行選擇，或關閉媒體列",
+    "mediaBarModeDescription": "在 DuoFin、MakD 之間進行選擇，或關閉媒體列",
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "馬克D",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "在 Moonfin 中播放",
+    "playInMoonfin": "在 DuoFin 中播放",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "由 {name} 請求",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "在您的 Moonfin 媒體庫中找不到此項目",
+    "itemNotFoundInLibrary": "在您的 DuoFin 媒體庫中找不到此項目",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "伺服器正在重啟",
-    "adminServerRebootMessage": "伺服器正在重新啟動，請重新啟動 Moonfin",
+    "adminServerRebootMessage": "伺服器正在重新啟動，請重新啟動 DuoFin",
     "adminActiveSessions": "活躍會話",
     "adminSessionsLoadFailed": "無法載入會話",
     "adminNoActiveSessions": "沒有活動會話",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "在導覽列中顯示類型按鈕",
     "settingsShowFavoritesButtonInNavigation": "在導覽列中顯示收藏夾按鈕",
     "settingsShowLibrariesButtonInNavigation": "在導覽列中顯示庫按鈕",
-    "settingsLibraryVisibilitySubtitle": "切換各媒體庫在首頁的顯示狀態。重新啟動 Moonfin 後設定才會生效。",
+    "settingsLibraryVisibilitySubtitle": "切換各媒體庫在首頁的顯示狀態。重新啟動 DuoFin 後設定才會生效。",
     "settingsMediaBarAndLocalPreviews": "媒體欄和本地預覽",
     "settingsVisualOverlays": "視覺疊加",
     "settingsSeasonalSurprise": "季節性驚喜",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "加入 Discord",
     "settingsJoinDiscordSubtitle": "與社群聊天",
     "settingsJoinTheDiscord": "加入 Discord",
-    "settingsSupportMoonfin": "支援Moonfin",
+    "settingsSupportMoonfin": "支援DuoFin",
     "settingsLegal": "合法的",
     "settingsLicenses": "許可證",
     "settingsOpenSourceLicenseNotices": "開源授權聲明",
     "settingsPrivacyPolicy": "隱私權政策",
-    "settingsPrivacyPolicySubtitle": "Moonfin 如何處理您的數據",
+    "settingsPrivacyPolicySubtitle": "DuoFin 如何處理您的數據",
     "settingsCheckForUpdates": "檢查更新",
-    "settingsCheckForUpdatesSubtitle": "檢查最新的 Moonfin 版本",
+    "settingsCheckForUpdatesSubtitle": "檢查最新的 DuoFin 版本",
     "settingsPoweredByFlutter": "由顫動提供支持",
     "settingsLicenseNoticesCount": "{count, plural, one {# 則授權聲明} other {# 則授權聲明}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "已儲存的主題",
-    "savedThemesDescription": "這些是為目前伺服器從 Moonfin 外掛程式下載的主題。刪除僅會移除此本機副本。",
+    "savedThemesDescription": "這些是為目前伺服器從 DuoFin 外掛程式下載的主題。刪除僅會移除此本機副本。",
     "savedThemesEmpty": "找不到此伺服器的已儲存主題。",
     "savedThemesCurrentThemeId": "{themeId} • 使用中",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "刪除已儲存的主題",
     "savedThemesManageSubtitle": "管理此裝置上已下載的外掛程式主題",
     "themeEditor": "主題編輯器",
-    "themeEditorSubtitle": "在您的瀏覽器中開啟 Moonfin 主題編輯器",
+    "themeEditorSubtitle": "在您的瀏覽器中開啟 DuoFin 主題編輯器",
     "homeScreen": "首頁畫面",
     "bottomBar": "底部列",
     "homeRowsStyleClassic": "經典",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "優先使用 SDH 字幕",
     "preferSdhSubtitlesSubtitle": "自動選取字幕時優先選擇 SDH/CC 字幕軌。",
     "webDiagnostics": "網頁診斷",
-    "webDiagnosticsTitle": "Moonfin 網頁診斷",
+    "webDiagnosticsTitle": "DuoFin 網頁診斷",
     "webDiagnosticsIntro": "使用此頁面診斷瀏覽器連線問題（CORS、混合內容與探索設定）。",
     "webDiagnosticsDetectedMixedContentFailure": "偵測到混合內容失敗",
     "webDiagnosticsDetectedCorsPreflightFailure": "偵測到 CORS／預檢失敗",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin 偵測到 HTTPS 頁面嘗試呼叫 HTTP 的伺服器 URL。瀏覽器會在要求送達您的伺服器之前將其封鎖。",
-    "webDiagnosticsCorsFailureBody": "Moonfin 偵測到瀏覽器層級的要求失敗，這通常是因為媒體伺服器缺少 CORS 或預檢標頭所造成。",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin 偵測到 HTTPS 頁面嘗試呼叫 HTTP 的伺服器 URL。瀏覽器會在要求送達您的伺服器之前將其封鎖。",
+    "webDiagnosticsCorsFailureBody": "DuoFin 偵測到瀏覽器層級的要求失敗，這通常是因為媒體伺服器缺少 CORS 或預檢標頭所造成。",
     "webDiagnosticsTargetUrl": "目標 URL：{url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "未設定",
     "webDiagnosticsMixedContent": "混合內容",
     "webDiagnosticsMixedContentDetected": "此頁面透過 HTTPS 載入，但有一個或多個已設定的 URL 為 HTTP。瀏覽器會封鎖 HTTPS 頁面呼叫 HTTP API。",
-    "webDiagnosticsMixedContentFix": "解決方式：透過 HTTPS 提供您的媒體伺服器或代理端點，或僅在受信任的本地網路上以 HTTP 載入 Moonfin。",
+    "webDiagnosticsMixedContentFix": "解決方式：透過 HTTPS 提供您的媒體伺服器或代理端點，或僅在受信任的本地網路上以 HTTP 載入 DuoFin。",
     "webDiagnosticsNoMixedContentDetected": "從目前的執行階段設定中，未偵測到明顯的混合內容問題。",
     "webDiagnosticsCorsChecklist": "CORS 檢查清單",
     "webDiagnosticsCorsChecklistItem1": "• 在 Access-Control-Allow-Origin 中允許瀏覽器的來源。",
@@ -7288,7 +7288,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "「經典」是 Moonfin 原本的置中版面；「現代」是自適應的電影感版面。",
+    "detailScreenStyleSubtitle": "「經典」是 DuoFin 原本的置中版面；「現代」是自適應的電影感版面。",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "使用 Moonfin Recommends 的本機媒體庫演算法，或線上 TMDb 的相似度指標。注意：線上推薦需要整合 Seerr。",
+    "recommendationSystemSubtitle": "使用 DuoFin Recommends 的本機媒體庫演算法，或線上 TMDb 的相似度指標。注意：線上推薦需要整合 Seerr。",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin 推薦",
+    "recommendationSystemMoonfin": "DuoFin 推薦",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "TMDb 相似度",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "依目標媒體的家長分級限制 Moonfin Recommends 的建議",
+    "recommendationsApplyParentalRatingCapSubtitle": "依目標媒體的家長分級限制 DuoFin Recommends 的建議",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "自訂主題會改變整個 Moonfin 的視覺元素。請選擇一個符合您風格的選項。",
+    "customThemeSubtitle": "自訂主題會改變整個 DuoFin 的視覺元素。請選擇一個符合您風格的選項。",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "請在您的手機上登入 Moonfin",
+    "carSignInPrompt": "請在您的手機上登入 DuoFin",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller 是 Flutter 新一代的 GPU 算圖器，可帶來更流暢的動畫並減少卡頓。在部分電視盒與較舊的 GPU 上可能造成畫面異常或黑畫面；若您遇到這些狀況請將其關閉。「自動」會為您的裝置選擇最合適的預設值。需重新啟動 Moonfin 才會生效。",
+    "impellerRenderingSubtitle": "Impeller 是 Flutter 新一代的 GPU 算圖器，可帶來更流暢的動畫並減少卡頓。在部分電視盒與較舊的 GPU 上可能造成畫面異常或黑畫面；若您遇到這些狀況請將其關閉。「自動」會為您的裝置選擇最合適的預設值。需重新啟動 DuoFin 才會生效。",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "Moonfin 需要重新啟動才能變更算圖引擎。請立即關閉應用程式，再重新開啟以套用。",
+    "impellerRestartMessage": "DuoFin 需要重新啟動才能變更算圖引擎。請立即關閉應用程式，再重新開啟以套用。",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9111,9 +9111,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "autoDownloadKeepAll": "全部",
     "@autoDownloadKeepAll": {
@@ -9465,7 +9465,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin 推薦",
+    "sinceYouWatchedSourceLocal": "DuoFin 推薦",
     "sinceYouWatchedSourceOnline": "TMDb 相似度",
     "calendarSettingsView": "看法",
     "@calendarSettingsView": {

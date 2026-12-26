@@ -45,6 +45,7 @@ on:
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+*'
+      - 'v*'
   pull_request:
     branches:
       - main
@@ -124,17 +125,18 @@ jobs:
                   return any(inputs.get(i) for i in dispatch_inputs) and (apple or not testflight)
               return everywhere or on_push or 'ci:full' in labels or f'ci:{label}' in labels
 
+          # DuoFin targets Android and Windows only; the other job outputs stay
+          # false so forks never need upstream's Apple/Linux signing secrets.
           out = {
               'android':       want('android', ['run_all', 'android']),
-              'ios':           want('apple', ['run_all', 'ios'], apple=True),
-              'macos':         want('apple', ['run_all', 'macos'], apple=True),
-              'tvos':          want('apple', ['run_all', 'tvos'], apple=True),
+              'ios':           False,
+              'macos':         False,
+              'tvos':          False,
               'windows':       want('windows', ['run_all', 'windows']),
               'windows_arm64': want('windows', ['run_all', 'windows_arm64']),
-              'linux':         want('linux', ['run_all', 'linux']),
-              # Web has no release artifact, so it never ran on tags or manual runs.
-              'web':           event in ('pull_request', 'merge_group') and want('web', []),
-              'apple_tests':   want('apple', ['run_all'], apple=True),
+              'linux':         False,
+              'web':           False,
+              'apple_tests':   False,
           }
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               for k, v in out.items():
@@ -191,9 +193,15 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          # On PRs from forks the signing secrets are not available. Skip signing
-          # setup so Gradle falls back to debug signing and the build still runs.
+          # On PRs the signing secrets are not available. Skip signing setup so
+          # Gradle falls back to debug signing and the build still runs.
+          # A tag is a release: refuse to publish a debug-signed APK, because
+          # later release-signed updates could not install over it.
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              echo "Missing ANDROID_KEYSTORE_BASE64 on a tag build; refusing debug-signed release." >&2
+              exit 1
+            fi
             echo "No Android keystore secret; skipping release signing (debug-signed build)."
             exit 0
           fi
@@ -235,7 +243,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: android
-          path: Moonfin_Android_v*.*
+          path: DuoFin_Android_v*.*
 
   # iOS: an unsigned IPA for releases, or a TestFlight upload. It builds with
   # the iOS 27 SDK so the app fills an iPhone Duo's screen and gets its hinge.
@@ -638,9 +646,9 @@ jobs:
       - name: Verify Windows artifact
         shell: pwsh
         run: |
-          $artifacts = Get-ChildItem -Path . -Filter "Moonfin_Windows_v*.exe" -File -ErrorAction SilentlyContinue
+          $artifacts = Get-ChildItem -Path . -Filter "DuoFin_Windows_v*.exe" -File -ErrorAction SilentlyContinue
           if (-not $artifacts -or $artifacts.Count -eq 0) {
-            throw "Windows build did not produce Moonfin_Windows_v*.exe"
+            throw "Windows build did not produce DuoFin_Windows_v*.exe"
           }
           Write-Host "Found Windows artifact(s):"
           $artifacts | ForEach-Object { Write-Host "  - $($_.Name)" }
@@ -649,7 +657,7 @@ jobs:
         id: unsigned-windows
         with:
           name: windows-exe
-          path: Moonfin_Windows_v*.exe
+          path: DuoFin_Windows_v*.exe
           # A re-run still has the last attempt's upload, and two with one name
           # break the replace step below.
           overwrite: true
@@ -658,7 +666,7 @@ jobs:
       # GitHub can take a few seconds to list a new upload, and SignPath fails
       # for good if it asks before then.
       - name: Wait for GitHub to list the installer
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && vars.SIGNPATH_ORGANIZATION_ID != ''
         shell: pwsh
         run: Start-Sleep -Seconds 60
 
@@ -666,7 +674,7 @@ jobs:
       # the token. Inno Setup packs moonfin.exe and its DLLs before this runs,
       # so the installer is signed but the files it carries are not.
       - name: Sign installer
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && vars.SIGNPATH_ORGANIZATION_ID != ''
         uses: SignPath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -681,26 +689,26 @@ jobs:
       # Overwrites the unsigned upload, so the release job sees one artifact per
       # architecture rather than two carrying the same filename.
       - name: Replace with the signed installer
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && vars.SIGNPATH_ORGANIZATION_ID != ''
         uses: actions/upload-artifact@v6
         with:
           name: windows-exe
-          path: signed/Moonfin_Windows_v*.exe
+          path: signed/DuoFin_Windows_v*.exe
           overwrite: true
           if-no-files-found: error
 
       # Tags and manual runs only, since rebuilding for the Store doubles the
       # job's time.
       - name: Build Microsoft Store package
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        if: (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && vars.DUOFIN_BUILD_STORE == 'true'
         shell: pwsh
         run: .\build-windows.ps1 -Store
 
       - uses: actions/upload-artifact@v6
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        if: (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && vars.DUOFIN_BUILD_STORE == 'true'
         with:
           name: windows-msix
-          path: MoonfinStore_Windows_v*.msix
+          path: DuoFinStore_Windows_v*.msix
           if-no-files-found: error
 
   # Windows ARM64 installer EXE (native build on an ARM64 runner)
@@ -775,9 +783,9 @@ jobs:
       - name: Verify Windows ARM64 artifact
         shell: pwsh
         run: |
-          $artifacts = Get-ChildItem -Path . -Filter "Moonfin_WindowsARM64_v*.exe" -File -ErrorAction SilentlyContinue
+          $artifacts = Get-ChildItem -Path . -Filter "DuoFin_WindowsARM64_v*.exe" -File -ErrorAction SilentlyContinue
           if (-not $artifacts -or $artifacts.Count -eq 0) {
-            throw "Windows ARM64 build did not produce Moonfin_WindowsARM64_v*.exe"
+            throw "Windows ARM64 build did not produce DuoFin_WindowsARM64_v*.exe"
           }
           Write-Host "Found Windows ARM64 artifact(s):"
           $artifacts | ForEach-Object { Write-Host "  - $($_.Name)" }
@@ -786,7 +794,7 @@ jobs:
         id: unsigned-windows-arm64
         with:
           name: windows-arm64-exe
-          path: Moonfin_WindowsARM64_v*.exe
+          path: DuoFin_WindowsARM64_v*.exe
           # A re-run still has the last attempt's upload, and two with one name
           # break the replace step below.
           overwrite: true
@@ -795,7 +803,7 @@ jobs:
       # GitHub can take a few seconds to list a new upload, and SignPath fails
       # for good if it asks before then.
       - name: Wait for GitHub to list the installer
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && vars.SIGNPATH_ORGANIZATION_ID != ''
         shell: pwsh
         run: Start-Sleep -Seconds 60
 
@@ -803,7 +811,7 @@ jobs:
       # the token. Inno Setup packs moonfin.exe and its DLLs before this runs,
       # so the installer is signed but the files it carries are not.
       - name: Sign installer
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && vars.SIGNPATH_ORGANIZATION_ID != ''
         uses: SignPath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -818,24 +826,24 @@ jobs:
       # Overwrites the unsigned upload, so the release job sees one artifact per
       # architecture rather than two carrying the same filename.
       - name: Replace with the signed installer
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && vars.SIGNPATH_ORGANIZATION_ID != ''
         uses: actions/upload-artifact@v6
         with:
           name: windows-arm64-exe
-          path: signed/Moonfin_WindowsARM64_v*.exe
+          path: signed/DuoFin_WindowsARM64_v*.exe
           overwrite: true
           if-no-files-found: error
 
       - name: Build Microsoft Store package
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        if: (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && vars.DUOFIN_BUILD_STORE == 'true'
         shell: pwsh
         run: .\build-windows.ps1 -Architecture arm64 -Store
 
       - uses: actions/upload-artifact@v6
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        if: (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && vars.DUOFIN_BUILD_STORE == 'true'
         with:
           name: windows-arm64-msix
-          path: MoonfinStore_WindowsARM64_v*.msix
+          path: DuoFinStore_WindowsARM64_v*.msix
           if-no-files-found: error
 
   # Linux packages, built natively for each architecture
@@ -1277,10 +1285,10 @@ jobs:
       - name: Sign the files for the release watch
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: Moonfin_*
+          subject-path: DuoFin_*
 
       - uses: softprops/action-gh-release@v3
         with:
-          draft: true
-          files: Moonfin_*
+          draft: false
+          files: DuoFin_*
           generate_release_notes: true

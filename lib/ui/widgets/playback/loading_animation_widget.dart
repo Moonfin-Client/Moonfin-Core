@@ -306,7 +306,7 @@ class _MoonfinLogoAnimationState extends State<MoonfinLogoAnimation>
         );
       },
       child: SvgPicture.asset(
-        'assets/icons/moonfin_logo.svg',
+        'assets/icons/duofin_logo.svg',
         width: widget.size,
         height: widget.size,
       ),

@@ -146,3 +146,6 @@ tizen/obj/
 
 # Test bundles written by scripts/ci/bundle_tests.py
 /test/_bundles/
+
+# DuoFin project-local tooling (never commit)
+.tooling/

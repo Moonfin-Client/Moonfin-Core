@@ -157,7 +157,7 @@ class SampleCalendarRepository extends CalendarRepository {
             posterUrl: series?.row.posterPath,
             backdropUrl: series?.row.backdropPath,
             stillUrl: entry.row.thumbPath ?? entry.row.posterPath,
-            network: 'Moonfin',
+            network: 'DuoFin',
             runtimeMinutes: 25,
             itemId: entry.row.seriesId,
           ),

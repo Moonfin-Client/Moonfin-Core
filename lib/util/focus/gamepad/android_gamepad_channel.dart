@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 import '../../platform_detection.dart';
+import 'gamepad_connection_status.dart';
 import 'gamepad_key_synthesizer.dart';
 import 'gamepad_suppressor.dart';
 
@@ -182,6 +183,12 @@ class AndroidGamepadChannel {
           axis: args['axis'] as String? ?? '',
           direction: args['direction'] as String? ?? 'none',
         );
+        return null;
+      case 'onConnection':
+        final args = call.arguments is Map
+            ? (call.arguments as Map).cast<String, dynamic>()
+            : const <String, dynamic>{};
+        GamepadConnectionStatus.setConnected(args['connected'] == true);
         return null;
       default:
         return null;

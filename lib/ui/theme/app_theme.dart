@@ -79,9 +79,8 @@ class AppTheme {
       bodyLarge: body(base.bodyLarge),
       bodyMedium: body(base.bodyMedium),
       bodySmall: body(base.bodySmall),
-      labelLarge: body(base.labelLarge)?.copyWith(
-        color: titles ? c.accent : null,
-      ),
+      labelLarge: body(base.labelLarge)
+          ?.copyWith(color: titles ? c.accent : null),
       labelMedium: body(base.labelMedium),
       labelSmall: body(base.labelSmall),
     );
@@ -96,10 +95,11 @@ class AppTheme {
     final OutlinedBorder buttonShape = pixel
         ? const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
         : apple
-            ? AppShapes.squircle(AppShapes.small)
-            : JellyfinTokens.shapes.smallShape;
-    final inputRadius =
-        pixel ? BorderRadius.zero : JellyfinTokens.shapes.smallRadius;
+        ? AppShapes.squircle(AppShapes.small)
+        : JellyfinTokens.shapes.smallShape;
+    final inputRadius = pixel
+        ? BorderRadius.zero
+        : JellyfinTokens.shapes.smallRadius;
     return ThemeData(
       useMaterial3: true,
       platform: switch (AppUiIdiomResolver.current) {
@@ -126,13 +126,19 @@ class AppTheme {
         surface: c.surface,
         surfaceContainerHighest: c.surfaceVariant,
         error: c.error ?? JellyfinTokens.colors.error,
-        errorContainer: (c.error ?? JellyfinTokens.colors.error).withValues(alpha: 0.2),
+        errorContainer: (c.error ?? JellyfinTokens.colors.error).withValues(
+          alpha: 0.2,
+        ),
         onErrorContainer: c.error ?? JellyfinTokens.colors.error,
         onPrimary: c.onAccent,
         onSurface: c.onSurface,
         scrim: c.scrim,
       ),
       scaffoldBackgroundColor: c.background,
+      // Material widgets' own focus wash follows the DuoFin theme accent, so
+      // it never falls back to Flutter's untinted default while a controller
+      // or keyboard is navigating.
+      focusColor: c.accent.withValues(alpha: 0.20),
       textSelectionTheme: TextSelectionThemeData(
         selectionColor: c.accent.withValues(alpha: 0.40),
         selectionHandleColor: c.accent,
@@ -144,10 +150,7 @@ class AppTheme {
         color: Color.alphaBlend(c.surfaceVariant, c.background),
         shape: buttonShape,
       ),
-      appBarTheme: AppBarTheme(
-        backgroundColor: c.background,
-        elevation: 0,
-      ),
+      appBarTheme: AppBarTheme(backgroundColor: c.background, elevation: 0),
       pageTransitionsTheme: AppUiIdiomResolver.current == AppUiIdiom.iosMobile
           ? _cupertinoTransitions
           : _fadeScaleTransitions,
@@ -211,11 +214,11 @@ class AppTheme {
                 side: const BorderSide(color: Color(0x33FFFFFF), width: 1),
               )
             : pixel
-                ? RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
-                    side: BorderSide(color: c.surfaceVariant, width: 2),
-                  )
-                : JellyfinTokens.shapes.largeShape,
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero,
+                side: BorderSide(color: c.surfaceVariant, width: 2),
+              )
+            : JellyfinTokens.shapes.largeShape,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
@@ -228,7 +231,9 @@ class AppTheme {
     );
   }
 
-  static final darkTheme = buildTheme(ThemeRegistry.resolveById(ThemeRegistry.moonfinId));
+  static final darkTheme = buildTheme(
+    ThemeRegistry.resolveById(ThemeRegistry.moonfinId),
+  );
 
   static const _fadeScaleTransitions = PageTransitionsTheme(
     builders: {
@@ -352,10 +357,7 @@ class _ClosingPicture extends SingleChildRenderObjectWidget {
 
   @override
   _RenderClosingPicture createRenderObject(BuildContext context) =>
-      _RenderClosingPicture(
-        animation,
-        MediaQuery.devicePixelRatioOf(context),
-      );
+      _RenderClosingPicture(animation, MediaQuery.devicePixelRatioOf(context));
 
   @override
   void updateRenderObject(

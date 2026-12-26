@@ -11,8 +11,11 @@ import '../../../preference/user_preferences.dart';
 import '../../platform_detection.dart';
 import 'android_gamepad_channel.dart';
 import 'gamepad_axis_gate.dart';
+import 'gamepad_connection_status.dart';
 import 'gamepad_key_synthesizer.dart';
 import 'gamepad_suppressor.dart';
+
+import '../../focus/dpad_keys.dart' show isGamepadKeyEvent;
 
 /// Drives the UI from a game controller by turning pad input into the same key
 /// events a keyboard or TV remote would produce.
@@ -32,12 +35,22 @@ import 'gamepad_suppressor.dart';
 /// one-shot activations so a held direction never repeats. Axis edge detection
 /// and repeat timing are all it would have contributed, and both are here.
 class GamepadNavigationScope extends StatefulWidget {
-  const GamepadNavigationScope({super.key, required this.child, this.events});
+  const GamepadNavigationScope({
+    super.key,
+    required this.child,
+    this.events,
+    this.connections,
+  });
 
   final Widget child;
 
   /// Stands in for the plugin stream in tests.
   final Stream<NormalizedGamepadEvent>? events;
+
+  /// Stands in for the plugin's connection stream in tests. When [events] is
+  /// given and this is not, connection monitoring is skipped so tests never
+  /// touch a platform channel.
+  final Stream<GamepadConnectionEvent>? connections;
 
   // Only Android and Apple TV hand pad input to Flutter natively, so a desktop
   // set to the TV layout still needs it read here. isIOS leaves out Apple TV.
@@ -58,6 +71,10 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
   /// Below this the stick counts as centred.
   static const double _deadzone = 0.5;
 
+  /// While a direction is held the stick has to fall back inside this before
+  /// it lets go, so noise around the deadzone edge can't chatter focus.
+  static const double _releaseDeadzone = 0.3;
+
   static const MethodChannel _appleTvSystem = MethodChannel(
     'moonfin/appletv_system',
   );
@@ -76,6 +93,7 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
   bool _enabled = false;
 
   StreamSubscription<NormalizedGamepadEvent>? _subscription;
+  StreamSubscription<GamepadConnectionEvent>? _connections;
 
   /// Last quantised direction per axis, one of -1, 0 or 1.
   final Map<GamepadAxis, int> _axisDirection = <GamepadAxis, int>{};
@@ -86,16 +104,65 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
     // Installed here rather than when a game opens, so stick navigation works
     // from launch.
     AndroidGamepadChannel.ensureInstalled();
+    HardwareKeyboard.instance.addHandler(_onHardwareKey);
     _prefs = GetIt.instance<UserPreferences>();
     _prefs.addListener(_onPreferencesChanged);
     _apply(_prefs.get(UserPreferences.gamepadNavigationEnabled));
+    _watchConnections();
   }
 
   @override
   void dispose() {
     _prefs.removeListener(_onPreferencesChanged);
+    HardwareKeyboard.instance.removeHandler(_onHardwareKey);
+    _connections?.cancel();
+    _connections = null;
     _stopListening();
     super.dispose();
+  }
+
+  /// Any real pad key event proves a controller is attached. This is how
+  /// Android reports pads, whose buttons arrive as native key events rather
+  /// than through the plugin stream.
+  bool _onHardwareKey(KeyEvent event) {
+    if (event is KeyDownEvent &&
+        !GamepadKeySynthesizer.isSynthetic(event.physicalKey) &&
+        isGamepadKeyEvent(event)) {
+      GamepadConnectionStatus.markInput();
+    }
+    return false;
+  }
+
+  /// Tracks controllers being attached and removed so the UI can show their
+  /// status and a freshly attached pad starts working immediately.
+  void _watchConnections() {
+    if (!GamepadNavigationScope.isConfigurable) return;
+    if (widget.events != null && widget.connections == null) return;
+    try {
+      final stream = widget.connections ?? Gamepads.connectionEvents;
+      _connections = stream.listen((event) {
+        if (event.type == GamepadConnectionEventType.connected) {
+          GamepadConnectionStatus.setConnected(true);
+        } else {
+          unawaited(_refreshConnectionStatus());
+        }
+      }, onError: (Object _) {});
+    } catch (_) {}
+    if (widget.connections == null) {
+      unawaited(_refreshConnectionStatus());
+    }
+  }
+
+  Future<void> _refreshConnectionStatus() async {
+    // Android's native channel owns the real pad list there.
+    if (PlatformDetection.isAndroid) return;
+    try {
+      final pads = await Gamepads.list();
+      for (final pad in pads) {
+        pad.dispose();
+      }
+      GamepadConnectionStatus.setConnected(pads.isNotEmpty);
+    } catch (_) {}
   }
 
   void _onPreferencesChanged() {
@@ -168,12 +235,14 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
     if (GamepadSuppressor.suppressed) return;
     final button = event.button;
     if (button != null) {
+      GamepadConnectionStatus.markInput();
       _onButton(button, pressed: event.value != 0);
       return;
     }
     final axis = event.axis;
     if (axis == null) return;
     if (!_axisGate.admit(event.gamepadId, axis, event.value)) return;
+    GamepadConnectionStatus.markInput();
     _onAxis(axis, event.value);
   }
 
@@ -212,8 +281,8 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
       return;
     }
 
-    final direction = quantiseAxis(value, _deadzone);
     final previous = _axisDirection[axis] ?? 0;
+    final direction = _quantiseWithHysteresis(value, previous);
     if (direction == previous) return;
     _axisDirection[axis] = direction;
 
@@ -228,6 +297,23 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
     if (previous == 1) _release(positive);
     if (direction == -1) _press(negative);
     if (direction == 1) _press(positive);
+  }
+
+  /// Quantises with hysteresis: a held direction only releases once the stick
+  /// comes back well inside the deadzone, so a stick resting near the edge
+  /// can't flicker focus on and off.
+  int _quantiseWithHysteresis(double value, int previous) {
+    if (previous == -1) {
+      if (value <= -_releaseDeadzone) return -1;
+      if (value >= _deadzone) return 1;
+      return 0;
+    }
+    if (previous == 1) {
+      if (value >= _releaseDeadzone) return 1;
+      if (value <= -_deadzone) return -1;
+      return 0;
+    }
+    return quantiseAxis(value, _deadzone);
   }
 
   void _fireScroll(GamepadAxis axis, int direction) {

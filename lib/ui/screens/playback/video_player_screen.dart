@@ -79,6 +79,7 @@ import 'hdr_overlay_capture.dart';
 import '../../../util/device_hinge.dart';
 import '../../../util/focus/back_key_release.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/gamepad/gamepad_connection_status.dart';
 import '../../../util/focus/gamepad/gamepad_key_synthesizer.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/playback_time_label.dart';
@@ -641,8 +642,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   bool get _isCurrentPreroll => _isPrerollQueueItem(_queue.currentItem);
 
-  bool get _isCinemaSkipVisible =>
-      _isCurrentPreroll && _cinemaSkip.visible;
+  bool get _isCinemaSkipVisible => _isCurrentPreroll && _cinemaSkip.visible;
 
   void _configureCinemaSkip() => _cinemaSkip.configure(
     enabled: _prefs.get(UserPreferences.cinemaModeSkipEnabled),
@@ -743,11 +743,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final client = item != null
         ? _clientForItem(item)
         : GetIt.instance<MediaServerClient>();
-    return MediaSegmentService(
-      client,
-      client.features,
-      _prefs,
-    );
+    return MediaSegmentService(client, client.features, _prefs);
   }
 
   void _ensureDesktopOverlayFocus() {
@@ -905,6 +901,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
     FocusManager.instance.addListener(_restoreOverlayFocus);
     _overlayFocus.addListener(_onOverlayFocusChanged);
+    GamepadConnectionStatus.connected.addListener(_onGamepadStatusChanged);
+    _tvSeekbarFocus.addListener(_onSeekbarFocusChange);
     // A right-click hides the controls, so the browser's own menu stays shut.
     if (kIsWeb) unawaited(BrowserContextMenu.disableContextMenu());
     if (PlatformDetection.isTV || PlatformDetection.isMobile) {
@@ -1034,9 +1032,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       setState(() {});
     });
     _syncMedia3VolumeBoostLevel(resetWhenUnavailable: true);
-    if (PlatformDetection.isTV) {
-      _tvSeekbarFocus.addListener(_onSeekbarFocusChange);
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _showControls(focusSeekbar: true);
       if (PlatformDetection.useNativeVideoSurface) {
@@ -1288,6 +1283,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _pausedBackgroundExit.dispose();
     FocusManager.instance.removeListener(_restoreOverlayFocus);
     _overlayFocus.removeListener(_onOverlayFocusChanged);
+    GamepadConnectionStatus.connected.removeListener(_onGamepadStatusChanged);
+    _tvSeekbarFocus.removeListener(_onSeekbarFocusChange);
     _overlayFocus.dispose();
     _tvSeekbarFocus.dispose();
     _tvSkipSegmentFocus.dispose();
@@ -1401,9 +1398,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
     _lastCastErrorAt = now;
     _lastCastErrorMessage = message;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showThrottledPlaybackError(String message) {
@@ -1423,9 +1419,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     _lastPlaybackErrorAt = now;
     _lastPlaybackErrorMessage = normalized;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(normalized)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(normalized)));
   }
 
   void _showBringupFailureIfAny(PlaybackBringupState state) {
@@ -2821,9 +2816,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _lastOutroMarkedItemId = itemId;
     try {
       final mutations = ItemMutationRepository(_clientForQueueItem(item));
-      unawaited(
-        mutations.setPlayed(itemId, isPlayed: true).catchError((_) {}),
-      );
+      unawaited(mutations.setPlayed(itemId, isPlayed: true).catchError((_) {}));
       final raw = _rawDataForQueueItem(item);
       if (raw != null) {
         final existingUserData = raw['UserData'];
@@ -3101,12 +3094,55 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _scheduleHide(delay: hideDelay);
         return;
       }
+      // While a controller is walking the OSD buttons, keep the controls up
+      // instead of hiding them from under the focused button. TV keeps its
+      // existing timed hide.
+      final focused = FocusManager.instance.primaryFocus;
+      if (!PlatformDetection.isTV &&
+          _controllerUiActive &&
+          focused != null &&
+          focused != _overlayFocus &&
+          focused != FocusManager.instance.rootScope) {
+        _scheduleHide(delay: hideDelay);
+        return;
+      }
       if (!_state.isPlaying && !_hasPausedDescriptionCard) return;
       setState(() => _controlsVisible = false);
     });
   }
 
   bool get _kidsMode => _prefs.get(UserPreferences.kidsModeEnabled);
+
+  /// Whether OSD buttons use the controller/keyboard focus treatment (focus
+  /// ring, D-pad stepping and click activation). On Android and Windows this
+  /// is on by default, so a controller connected by Bluetooth or hot-plugged
+  /// later can drive the player immediately.
+  bool get _osdFocusButtons =>
+      PlatformDetection.isTV ||
+      (_prefs.get(UserPreferences.gamepadNavigationEnabled) &&
+          (PlatformDetection.isAndroid || PlatformDetection.isWindows));
+
+  /// Whether a controller (or TV remote) is actually driving the UI right
+  /// now, so automatic focus moves only happen when something can use them.
+  bool get _controllerUiActive =>
+      PlatformDetection.isTV ||
+      (_prefs.get(UserPreferences.gamepadNavigationEnabled) &&
+          (PlatformDetection.isAndroid || PlatformDetection.isWindows) &&
+          GamepadConnectionStatus.connected.value);
+
+  void _onGamepadStatusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// Key events that came from a controller rather than a keyboard.
+  ///
+  /// Desktop pads are synthesised by GamepadNavigationScope and carry a
+  /// private physical-key range; Android pads arrive as real key events whose
+  /// deviceType names the pad/d-pad source.
+  bool _isGamepadSourced(KeyEvent event) =>
+      GamepadKeySynthesizer.isRemote(event.physicalKey) ||
+      GamepadKeySynthesizer.isSynthetic(event.physicalKey) ||
+      isGamepadKeyEvent(event);
 
   // The paused description covers the picture where the controls sit, so
   // with one to show the controls still hide while paused and it shows once
@@ -3122,7 +3158,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _focusTvPrimaryButton() {
-    if (!PlatformDetection.isTV) return;
+    if (!_controllerUiActive) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controlsVisible) return;
       _primaryPlayFocus.requestFocus();
@@ -3145,8 +3181,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (!mounted || !_controlsVisible || _isOsdLocked) return;
       // A retry lands a few frames late, so a press may already have moved
       // focus on to the buttons. It stays there.
-      if (attempt > 0 &&
-          FocusManager.instance.primaryFocus != _overlayFocus) {
+      if (attempt > 0 && FocusManager.instance.primaryFocus != _overlayFocus) {
         return;
       }
       _tvSeekbarFocus.requestFocus();
@@ -3161,7 +3196,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _focusTvSkipSegment({int attempt = 0}) {
-    if (!PlatformDetection.isTV ||
+    if (!_controllerUiActive ||
         _routeCovered ||
         (!_isSkipSegmentButtonVisible && !_isCinemaSkipVisible)) {
       return;
@@ -3186,7 +3221,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   void _focusPreferredTvOverlayTarget() {
-    if (!PlatformDetection.isTV) return;
+    if (!_controllerUiActive) return;
     if (_showNextUp) {
       _focusNextUpPlay();
       return;
@@ -3950,8 +3985,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
 
     final primaryFocus = FocusManager.instance.primaryFocus;
-    final fromRemote = GamepadKeySynthesizer.isRemote(event.physicalKey);
-    if (fromRemote &&
+    final fromGamepad = _isGamepadSourced(event);
+    if (fromGamepad &&
         !PlatformDetection.isTV &&
         (event.logicalKey.isDirectional ||
             event.logicalKey == LogicalKeyboardKey.select)) {
@@ -3988,7 +4023,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return KeyEventResult.ignored;
     }
 
-    if (PlatformDetection.isTV || fromRemote) {
+    if (PlatformDetection.isTV || fromGamepad) {
       // The timer does the stepping, so repeats would only move focus around
       // while the seek bar is still taking it.
       if (event is KeyRepeatEvent && event.logicalKey == _heldSeekKey) {
@@ -4379,7 +4414,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             onHorizontalDragUpdate: swipeSeek ? _onSwipeSeekUpdate : null,
             onHorizontalDragEnd: swipeSeek ? _onSwipeSeekEnd : null,
             onLongPressStart: holdForSpeed ? _onSurfaceLongPressStart : null,
-            onLongPressEnd: holdForSpeed ? (_) => _onSurfaceLongPressEnd() : null,
+            onLongPressEnd: holdForSpeed
+                ? (_) => _onSurfaceLongPressEnd()
+                : null,
             onLongPressCancel: holdForSpeed ? _onSurfaceLongPressEnd : null,
             behavior: HitTestBehavior.opaque,
             child: Listener(
@@ -4396,7 +4433,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                   ? _handleScrollSignal
                   : null,
               child: MouseRegion(
-                cursor: PlatformDetection.useDesktopUi &&
+                cursor:
+                    PlatformDetection.useDesktopUi &&
                         !_controlsVisible &&
                         !_isCinemaSkipVisible
                     ? SystemMouseCursors.none
@@ -4570,26 +4608,34 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                         ),
                       if (_isCinemaSkipVisible)
                         SkipSegmentOverlay(
-                          key: ValueKey('cinema-preroll-${_cinemaSkip.generation}'),
+                          key: ValueKey(
+                            'cinema-preroll-${_cinemaSkip.generation}',
+                          ),
                           segment: MediaSegment(
                             id: '__cinema_preroll__${_cinemaSkip.generation}',
-                            itemId: _itemIdForQueueItem(_queue.currentItem) ?? '',
+                            itemId:
+                                _itemIdForQueueItem(_queue.currentItem) ?? '',
                             type: MediaSegmentType.preview,
                             start: Duration.zero,
                             end: _cinemaSkip.duration,
                           ),
-                          actionLabel: AppLocalizations.of(context).settingsSkip,
+                          actionLabel: AppLocalizations.of(context)
+                              .settingsSkip,
                           focusNode: _tvSkipSegmentFocus,
                           onSkip: _cinemaSkip.skip,
                           onDismiss: _dismissCinemaSkip,
                           positionStream: _state.positionStream,
                           initialPosition: _state.position,
-                          rightInset: 24.0 +
-                              (PlatformDetection.isMobile && !PlatformDetection.isTV
+                          rightInset:
+                              24.0 +
+                              (PlatformDetection.isMobile &&
+                                      !PlatformDetection.isTV
                                   ? MediaQuery.viewPaddingOf(context).right
                                   : 0),
-                          bottomInset: MediaQuery.viewPaddingOf(context).bottom +
-                              (PlatformDetection.isMobile && !PlatformDetection.isTV
+                          bottomInset:
+                              MediaQuery.viewPaddingOf(context).bottom +
+                              (PlatformDetection.isMobile &&
+                                      !PlatformDetection.isTV
                                   ? 16
                                   : 24),
                         ),
@@ -4603,13 +4649,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               _nextUpItem!.primaryImageTag != null &&
                                   _prefs.get(UserPreferences.nextUpBehavior) !=
                                       NextUpBehavior.minimal
-                              ? _clientForItem(
-                                  _nextUpItem!,
-                                ).imageApi.getPrimaryImageUrl(
-                                  _nextUpItem!.id,
-                                  maxWidth: 400,
-                                  tag: _nextUpItem!.primaryImageTag,
-                                )
+                              ? _clientForItem(_nextUpItem!).imageApi
+                                    .getPrimaryImageUrl(
+                                      _nextUpItem!.id,
+                                      maxWidth: 400,
+                                      tag: _nextUpItem!.primaryImageTag,
+                                    )
                               : null,
                           timeoutMs: _prefs.get(UserPreferences.nextUpTimeout),
                           onPlayNext: _handleNextUpPlay,
@@ -4768,9 +4813,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 child: Align(
                   alignment: const Alignment(0, -0.4),
                   child: Text(
-                    AppLocalizations.of(
-                      context,
-                    ).playerPlayingInPictureInPicture,
+                    AppLocalizations.of(context)
+                        .playerPlayingInPictureInPicture,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70, fontSize: 28),
                   ),
@@ -4901,9 +4945,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return _withDisplayMatchFps((fps) {
       final label = fps == null
           ? _bringupLabel()
-          : AppLocalizations.of(
-              context,
-            ).playerMatchingDisplayRate(frameRateLabel(fps));
+          : AppLocalizations.of(context)
+                .playerMatchingDisplayRate(frameRateLabel(fps));
       return Positioned.fill(
         child: IgnorePointer(
           child: DecoratedBox(
@@ -4944,9 +4987,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             // While the TV switches to the video's rate, say so instead.
             final shown = fps == null
                 ? label
-                : AppLocalizations.of(
-                    context,
-                  ).playerMatchingDisplayRate(frameRateLabel(fps));
+                : AppLocalizations.of(context)
+                      .playerMatchingDisplayRate(frameRateLabel(fps));
             return PlacedPlayerLoadingOverlay(label: shown);
           }),
         );
@@ -5469,11 +5511,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return null;
     }
 
-    return _clientForQueueItem(item).imageApi.getLogoImageUrl(
-      normalizedItemId,
-      maxWidth: 420,
-      tag: normalizedTag,
-    );
+    return _clientForQueueItem(item).imageApi
+        .getLogoImageUrl(normalizedItemId, maxWidth: 420, tag: normalizedTag);
   }
 
   String? _artworkUrlForQueueItem(dynamic item) {
@@ -5530,19 +5569,34 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                colors: [Colors.black87, Colors.transparent],
+                colors: [Color(0xCC000000), Colors.transparent],
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildSeekbar(),
-                const SizedBox(height: AppSpacing.spaceXs),
-                if (_transportDocked)
-                  _buildDockedControlsRow()
-                else
-                  _buildSecondaryControlsRow(),
-              ],
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.42),
+                borderRadius: AppRadius.circular(22),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x66000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildSeekbar(),
+                  const SizedBox(height: AppSpacing.spaceXs),
+                  if (_transportDocked)
+                    _withSeekbarUpTarget(_buildDockedControlsRow())
+                  else
+                    _withSeekbarUpTarget(_buildSecondaryControlsRow()),
+                ],
+              ),
             ),
           ),
         ],
@@ -5705,7 +5759,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                           child: Focus(
                             focusNode: _tvSeekbarFocus,
                             onKeyEvent: (node, event) {
-                              if (!PlatformDetection.isTV ||
+                              if (!_osdFocusButtons ||
                                   (event is! KeyDownEvent &&
                                       event is! KeyRepeatEvent)) {
                                 return KeyEventResult.ignored;
@@ -5739,6 +5793,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                   return KeyEventResult.handled;
                                 case LogicalKeyboardKey.select:
                                 case LogicalKeyboardKey.enter:
+                                case LogicalKeyboardKey.gameButtonA:
+                                case LogicalKeyboardKey.accept:
                                   _togglePlayPause();
                                   _showControls(focusSeekbar: true);
                                   return KeyEventResult.handled;
@@ -5747,7 +5803,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               }
                             },
                             child: ExcludeFocus(
-                              excluding: PlatformDetection.isTV,
+                              excluding: _osdFocusButtons,
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
@@ -5804,7 +5860,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
   }
 
-
   /// The seek bar slider itself, lifted out so the marker layer can stack
   /// over it without pushing the whole tree past the line limit.
   Widget _buildSeekSlider({
@@ -5816,16 +5871,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       data: osdSeekBarTheme(thumbFocused: _seekbarFocused),
       child: Slider(
         value: positionMs.clamp(0.0, durationMs),
-        secondaryTrackValue: bufferMs.clamp(
-          0.0,
-          durationMs,
-        ),
+        secondaryTrackValue: bufferMs.clamp(0.0, durationMs),
         max: durationMs,
         onChangeStart: (v) {
-          _suppressSeekPrompts(
-            duration:
-                _seekDragPromptSuppressionDuration,
-          );
+          _suppressSeekPrompts(duration: _seekDragPromptSuppressionDuration);
           _pendingScrubSeekTarget = null;
           _beginScrub();
           setState(() {
@@ -5836,14 +5885,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         },
         onChanged: (v) {
           _suppressSeekPrompts(
-            duration:
-                _seekDragPromptSuppressionDuration,
+            duration: _seekDragPromptSuppressionDuration,
             dismissVisiblePrompts: false,
           );
           setState(() => _seekValue = v);
-          _prefetchVisibleTrickplayPreview(
-            Duration(milliseconds: v.round()),
-          );
+          _prefetchVisibleTrickplayPreview(Duration(milliseconds: v.round()));
         },
         onChangeEnd: (v) {
           _suppressSeekPrompts();
@@ -6116,6 +6162,28 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _prefs.get(UserPreferences.playerTransportPosition) ==
           PlayerTransportPosition.docked;
 
+  /// Lets Up from the OSD buttons on phone/desktop layouts reach the seek bar,
+  /// matching the TV bottom row wrapper. Without it the controller had no way
+  /// up to scrubbing when the transport was not docked.
+  Widget _withSeekbarUpTarget(Widget child) {
+    if (!_osdFocusButtons) return child;
+    return Focus(
+      skipTraversal: true,
+      canRequestFocus: false,
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+          return KeyEventResult.ignored;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+          _tvSeekbarFocus.requestFocus();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: child,
+    );
+  }
+
   /// The transport leads the bottom row the way it does on TV. A phone held
   /// upright hasn't the width for both, so there it sits on its own line.
   Widget _buildDockedControlsRow() {
@@ -6123,10 +6191,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         MediaQuery.of(context).orientation == Orientation.portrait) {
       return Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildDockedTransportRow(),
-          _buildSecondaryControlsRow(),
-        ],
+        children: [_buildDockedTransportRow(), _buildSecondaryControlsRow()],
       );
     }
     return Row(
@@ -6182,6 +6247,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                 size: size,
                 extent: extent,
                 focusNode: _primaryPlayFocus,
+                emphasized: true,
                 tooltip: _tooltipMessage(
                   isPlaying ? l10n.pause : l10n.play,
                   shortcut: 'Space',
@@ -7507,67 +7573,72 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (_isSeeking && hasTrickplay) {
       return const SizedBox.shrink();
     }
-    return StreamBuilder<bool>(
-      stream: _state.playingStream,
-      initialData: _state.isPlaying,
-      builder: (context, snap) {
-        final l10n = AppLocalizations.of(context);
-        final isPlaying = _isPlayingShown;
+    return _withSeekbarUpTarget(
+      StreamBuilder<bool>(
+        stream: _state.playingStream,
+        initialData: _state.isPlaying,
+        builder: (context, snap) {
+          final l10n = AppLocalizations.of(context);
+          final isPlaying = _isPlayingShown;
 
-        return osdCenterTransport(
-          _osdButtonScale,
-          (button, size, extent) => switch (button) {
-            OsdTransportButton.previous => _controlButton(
-              Icons.skip_previous_rounded,
-              onPressed: _manager.previous,
-              size: size,
-              extent: extent,
-              tooltip: l10n.playerTooltipPrevious,
-            ),
-            OsdTransportButton.seekBack => _controlButton(
-              seekBackIcon(_prefs.get(UserPreferences.skipBackLength)),
-              onPressed: () =>
-                  _seekRelative(-_prefs.get(UserPreferences.skipBackLength)),
-              size: size,
-              extent: extent,
-              tooltip: _tooltipMessage(
-                l10n.playerTooltipSeekBack,
-                shortcut: 'Left',
+          return osdCenterTransport(
+            _osdButtonScale,
+            (button, size, extent) => switch (button) {
+              OsdTransportButton.previous => _controlButton(
+                Icons.skip_previous_rounded,
+                onPressed: _manager.previous,
+                size: size,
+                extent: extent,
+                tooltip: l10n.playerTooltipPrevious,
               ),
-            ),
-            OsdTransportButton.playPause => _controlButton(
-              isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              onPressed: () =>
-                  isPlaying ? _manager.pause() : _resumeWithConfiguredRewind(),
-              size: size,
-              extent: extent,
-              focusNode: _primaryPlayFocus,
-              tooltip: _tooltipMessage(
-                isPlaying ? l10n.pause : l10n.play,
-                shortcut: 'Space',
+              OsdTransportButton.seekBack => _controlButton(
+                seekBackIcon(_prefs.get(UserPreferences.skipBackLength)),
+                onPressed: () =>
+                    _seekRelative(-_prefs.get(UserPreferences.skipBackLength)),
+                size: size,
+                extent: extent,
+                tooltip: _tooltipMessage(
+                  l10n.playerTooltipSeekBack,
+                  shortcut: 'Left',
+                ),
               ),
-            ),
-            OsdTransportButton.seekForward => _controlButton(
-              seekForwardIcon(_prefs.get(UserPreferences.skipForwardLength)),
-              onPressed: () =>
-                  _seekRelative(_prefs.get(UserPreferences.skipForwardLength)),
-              size: size,
-              extent: extent,
-              tooltip: _tooltipMessage(
-                l10n.playerTooltipSeekForward,
-                shortcut: 'Right',
+              OsdTransportButton.playPause => _controlButton(
+                isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                onPressed: () => isPlaying
+                    ? _manager.pause()
+                    : _resumeWithConfiguredRewind(),
+                size: size,
+                extent: extent,
+                focusNode: _primaryPlayFocus,
+                emphasized: true,
+                tooltip: _tooltipMessage(
+                  isPlaying ? l10n.pause : l10n.play,
+                  shortcut: 'Space',
+                ),
               ),
-            ),
-            OsdTransportButton.next => _controlButton(
-              Icons.skip_next_rounded,
-              onPressed: _manager.next,
-              size: size,
-              extent: extent,
-              tooltip: l10n.next,
-            ),
-          },
-        );
-      },
+              OsdTransportButton.seekForward => _controlButton(
+                seekForwardIcon(_prefs.get(UserPreferences.skipForwardLength)),
+                onPressed: () => _seekRelative(
+                  _prefs.get(UserPreferences.skipForwardLength),
+                ),
+                size: size,
+                extent: extent,
+                tooltip: _tooltipMessage(
+                  l10n.playerTooltipSeekForward,
+                  shortcut: 'Right',
+                ),
+              ),
+              OsdTransportButton.next => _controlButton(
+                Icons.skip_next_rounded,
+                onPressed: _manager.next,
+                size: size,
+                extent: extent,
+                tooltip: l10n.next,
+              ),
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -7724,28 +7795,26 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     FocusNode? focusNode,
     Color iconColor = Colors.white,
     VoidCallback? onRightBoundary,
+    bool emphasized = false,
   }) {
     if (PlatformDetection.isTV) {
       return _TvFocusButton(
         focusNode: focusNode,
         extent: extent,
         tooltip: tooltip,
+        emphasized: emphasized,
         onPressed: () => _handleControlButtonPress(onPressed),
         onRightBoundary: onRightBoundary,
         child: AdaptiveIcon(icon, color: iconColor, size: size),
       );
     }
-    final button = SizedBox(
-      width: extent,
-      height: extent,
-      child: IconButton(
-        focusNode: focusNode,
-        onPressed: () => _handleControlButtonPress(onPressed),
-        tooltip: PlatformDetection.useDesktopUi ? tooltip : null,
-        icon: AdaptiveIcon(icon, color: iconColor, size: size),
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(),
-      ),
+    final button = _OsdIconButton(
+      focusNode: focusNode,
+      extent: extent,
+      tooltip: PlatformDetection.useDesktopUi ? tooltip : null,
+      emphasized: emphasized,
+      onPressed: () => _handleControlButtonPress(onPressed),
+      icon: AdaptiveIcon(icon, color: iconColor, size: size),
     );
     if (onLongPress == null) return button;
     return GestureDetector(
@@ -8134,8 +8203,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   /// its crop.
   ZoomMode get _effectiveZoomMode {
     if (!_letterboxCropApplied) return _zoomMode;
-    final fullscreen =
-        !PlatformDetection.useDesktopUi || _isDesktopFullscreen;
+    final fullscreen = !PlatformDetection.useDesktopUi || _isDesktopFullscreen;
     final cropper = _activeMediaKitBackend?.letterboxCropper;
     if (cropper is MpvLetterboxCropper) {
       final screen = MediaQuery.sizeOf(context);
@@ -8169,8 +8237,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _showPlayerToast(switch (result) {
           LetterboxScanResult.cropped => l10n.playerBlackBarsCropped,
           LetterboxScanResult.noBars => l10n.playerNoBlackBarsFound,
-          LetterboxScanResult.inconclusive =>
-            l10n.playerBlackBarsNotDetected,
+          LetterboxScanResult.inconclusive => l10n.playerBlackBarsNotDetected,
         });
       });
     }
@@ -8727,9 +8794,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         position: position,
       );
 
-  bool get _isPlayingShown => _castOwnsTransport
-      ? castReportsPlaying(_castService)
-      : _displayPlaying;
+  bool get _isPlayingShown =>
+      _castOwnsTransport ? castReportsPlaying(_castService) : _displayPlaying;
 
   Duration get _transportPosition => _castOwnsTransport
       ? Duration(microseconds: _castService.remotePositionNotifier.value ~/ 10)
@@ -8937,7 +9003,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         CastTargetKind.dlna => 'DLNA',
         _ => l10n.cast,
       };
-      _showThrottledCastError(l10n.castActionFailed(label, describeError(e, l10n)));
+      _showThrottledCastError(
+        l10n.castActionFailed(label, describeError(e, l10n)),
+      );
     }
   }
 
@@ -9019,6 +9087,134 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 }
 
+class _OsdIconButton extends StatefulWidget {
+  const _OsdIconButton({
+    required this.extent,
+    required this.icon,
+    this.focusNode,
+    this.tooltip,
+    this.onPressed,
+    this.emphasized = false,
+  });
+
+  final FocusNode? focusNode;
+  final double extent;
+  final Widget icon;
+  final String? tooltip;
+  final VoidCallback? onPressed;
+  final bool emphasized;
+
+  @override
+  State<_OsdIconButton> createState() => _OsdIconButtonState();
+}
+
+class _OsdIconButtonState extends State<_OsdIconButton> {
+  FocusNode? _ownedNode;
+  bool _focused = false;
+
+  FocusNode get _node =>
+      widget.focusNode ?? (_ownedNode ??= FocusNode(debugLabel: 'osd_button'));
+
+  @override
+  void initState() {
+    super.initState();
+    _node.addListener(_onFocusChanged);
+    _focused = _node.hasFocus;
+  }
+
+  @override
+  void didUpdateWidget(_OsdIconButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      final oldNode = oldWidget.focusNode ?? _ownedNode;
+      oldNode?.removeListener(_onFocusChanged);
+      if (oldWidget.focusNode == null) {
+        _ownedNode?.dispose();
+        _ownedNode = null;
+      }
+      _node.addListener(_onFocusChanged);
+      _focused = _node.hasFocus;
+    }
+  }
+
+  @override
+  void dispose() {
+    _node.removeListener(_onFocusChanged);
+    _ownedNode?.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChanged() {
+    if (!mounted) return;
+    setState(() => _focused = _node.hasFocus);
+    if (_focused) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_node.hasFocus) return;
+        Scrollable.ensureVisible(
+          context,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = widget.emphasized ? Colors.white : AppColorScheme.accent;
+    return SizedBox(
+      width: widget.extent,
+      height: widget.extent,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          IgnorePointer(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 130),
+              curve: Curves.easeOut,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.emphasized
+                    ? AppColorScheme.accent.withValues(
+                        alpha: _focused ? 1.0 : 0.88,
+                      )
+                    : (_focused
+                          ? Colors.white.withValues(alpha: 0.20)
+                          : Colors.transparent),
+                border: _focused ? Border.all(color: ring, width: 2) : null,
+                boxShadow: _focused
+                    ? [
+                        BoxShadow(
+                          color: ring.withValues(alpha: 0.35),
+                          blurRadius: 12,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
+          ),
+          IconButton(
+            focusNode: _node,
+            onPressed: widget.onPressed,
+            tooltip: widget.tooltip,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            icon: widget.icon,
+            padding: EdgeInsets.zero,
+            constraints: BoxConstraints.tightFor(
+              width: widget.extent,
+              height: widget.extent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TvFocusButton extends StatefulWidget {
   const _TvFocusButton({
     required this.extent,
@@ -9027,6 +9223,7 @@ class _TvFocusButton extends StatefulWidget {
     this.tooltip,
     this.onPressed,
     this.onRightBoundary,
+    this.emphasized = false,
   });
 
   final FocusNode? focusNode;
@@ -9034,6 +9231,9 @@ class _TvFocusButton extends StatefulWidget {
   final String? tooltip;
   final VoidCallback? onPressed;
   final VoidCallback? onRightBoundary;
+
+  /// Draws the button as the primary action (the filled accent play button).
+  final bool emphasized;
   final Widget child;
 
   @override
@@ -9044,6 +9244,7 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
   late FocusNode _effectiveNode;
   bool _ownsNode = false;
   bool _focused = false;
+  bool _hovered = false;
 
   @override
   void initState() {
@@ -9109,6 +9310,8 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
   Widget build(BuildContext context) {
     final tooltipText = widget.tooltip;
     final hasTooltip = tooltipText != null && tooltipText.isNotEmpty;
+    final active = _focused || _hovered;
+    final ringColor = widget.emphasized ? Colors.white : AppColorScheme.accent;
     final focusWidget = Focus(
       focusNode: _effectiveNode,
       onKeyEvent: (_, event) {
@@ -9128,39 +9331,82 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
         }
         if (widget.onPressed != null &&
             event is KeyDownEvent &&
-            (event.logicalKey == LogicalKeyboardKey.select ||
-                event.logicalKey == LogicalKeyboardKey.enter)) {
+            event.logicalKey.isSelectKey) {
           widget.onPressed!();
           return KeyEventResult.handled;
         }
+        if (event is KeyUpEvent && event.logicalKey.isSelectKey) {
+          return _focused ? KeyEventResult.handled : KeyEventResult.ignored;
+        }
         return KeyEventResult.ignored;
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: widget.extent,
-        height: widget.extent,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: _focused
-              ? Colors.white.withValues(alpha: 0.22)
-              : Colors.transparent,
-          border: _focused
-              ? Border.fromBorderSide(
-                  ThemeRegistry.active.borders.focusBorder.copyWith(
-                    color: Colors.white,
-                    width: 2,
-                  ),
-                )
-              : null,
+      child: MouseRegion(
+        cursor: widget.onPressed != null
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        onEnter: (_) {
+          if (!_hovered) setState(() => _hovered = true);
+        },
+        onExit: (_) {
+          if (_hovered) setState(() => _hovered = false);
+        },
+        child: AnimatedScale(
+          scale: _focused ? 1.08 : 1.0,
+          duration: const Duration(milliseconds: 130),
+          curve: Curves.easeOut,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 130),
+            curve: Curves.easeOut,
+            width: widget.extent,
+            height: widget.extent,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: widget.emphasized
+                  ? AppColorScheme.accent.withValues(alpha: active ? 1.0 : 0.88)
+                  : (_focused
+                        ? Colors.white.withValues(alpha: 0.22)
+                        : (_hovered
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : Colors.transparent)),
+              border: _focused
+                  ? Border.fromBorderSide(
+                      ThemeRegistry.active.borders.focusBorder.copyWith(
+                        color: ringColor,
+                        width: 2,
+                      ),
+                    )
+                  : null,
+              boxShadow: _focused
+                  ? [
+                      BoxShadow(
+                        color: ringColor.withValues(alpha: 0.35),
+                        blurRadius: 14,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : (widget.emphasized
+                        ? [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null),
+            ),
+            child: Center(child: widget.child),
+          ),
         ),
-        child: Center(child: widget.child),
       ),
     );
     final button = widget.onPressed != null
         ? GestureDetector(onTap: widget.onPressed, child: focusWidget)
         : focusWidget;
 
-    if (!_focused || !hasTooltip) {
+    final showTooltip =
+        hasTooltip &&
+        (_focused || (PlatformDetection.useDesktopUi && _hovered));
+    if (!showTooltip) {
       return button;
     }
 
@@ -9244,7 +9490,8 @@ class _ChapterRowState extends State<_ChapterRow> {
           const stride = _PlayerRowTile.landscapeWidth + _gap;
           final viewport = constraints.maxWidth;
           final content = 2 * _padding + widget.count * stride - _gap;
-          final centered = _padding +
+          final centered =
+              _padding +
               widget.initialIndex * stride -
               (viewport - _PlayerRowTile.landscapeWidth) / 2;
           _controller ??= ScrollController(

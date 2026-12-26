@@ -167,8 +167,8 @@ enum _EventKind { down, repeat, up }
 class GamepadKeyRepeater {
   GamepadKeyRepeater(this._synthesizer);
 
-  static const Duration _initialDelay = Duration(milliseconds: 700);
-  static const Duration _subsequentDelay = Duration(milliseconds: 200);
+  static const Duration _initialDelay = Duration(milliseconds: 450);
+  static const Duration _subsequentDelay = Duration(milliseconds: 130);
 
   final GamepadKeySynthesizer _synthesizer;
   final Map<GamepadNavKey, Timer> _timers = <GamepadNavKey, Timer>{};

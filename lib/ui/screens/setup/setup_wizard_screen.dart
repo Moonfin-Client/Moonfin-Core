@@ -15,6 +15,8 @@ import '../../../preference/media_bar_style.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/gamepad/gamepad_connection_status.dart';
+import '../../../util/focus/gamepad/gamepad_navigation_scope.dart';
 import '../../../util/language_codes.dart';
 import '../../../util/platform_detection.dart';
 import '../../navigation/destinations.dart';
@@ -102,11 +104,13 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
   @override
   void initState() {
     super.initState();
+    GamepadConnectionStatus.connected.addListener(_onControllerChanged);
     _prepare();
   }
 
   @override
   void dispose() {
+    GamepadConnectionStatus.connected.removeListener(_onControllerChanged);
     _scopeNode.dispose();
     _skipNode.dispose();
     _nextNode.dispose();
@@ -274,10 +278,25 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     () => FocusNode(debugLabel: 'setupOption ${step.name} $index'),
   );
 
+  /// A controller attached after the step was drawn should still land on the
+  /// chosen option, but only when nothing is focused yet.
+  void _onControllerChanged() {
+    if (!mounted || !_ready) return;
+    if (!GamepadConnectionStatus.connected.value) return;
+    if (!_prefs.get(UserPreferences.gamepadNavigationEnabled)) return;
+    final primary = FocusManager.instance.primaryFocus;
+    if (primary == null || primary == _scopeNode) _focusSelection();
+  }
+
   /// Puts the incoming step's chosen row under the remote. autofocus can't,
   /// because focus is still on the button that opened the step.
   void _focusSelection() {
-    if (PlatformDetection.useMobileUi) return;
+    // On a phone layout only take focus when a controller can drive it; a
+    // touch user shouldn't see a focus highlight appear out of nowhere.
+    if (PlatformDetection.useMobileUi &&
+        !_prefs.get(UserPreferences.gamepadNavigationEnabled)) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_ready) return;
       final step = _steps[_index];
@@ -378,6 +397,14 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     final selected = math.max(0, options.indexWhere((o) => o.selected));
 
     if (PlatformDetection.useMobileUi) {
+      return _buildPhone(l10n, step, options, selected);
+    }
+    // A 4:3 window or a narrow desktop gets the single-column layout, which
+    // never letterboxes or squeezes the two-pane stage.
+    final size = MediaQuery.sizeOf(context);
+    final aspect = size.width / math.max(size.height, 1);
+    if (!PlatformDetection.useLeanbackUi &&
+        (aspect < 1.45 || size.width < 960)) {
       return _buildPhone(l10n, step, options, selected);
     }
     final focused = (_focused[step] ?? selected).clamp(0, options.length - 1);
@@ -709,15 +736,36 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
         children: [
           Row(
             children: [
-              for (var i = 0; i < _steps.length; i++) ...[
-                if (i > 0) const SizedBox(width: 4),
-                _ProgressSegment(width: 36, height: 3, state: i - _index),
-              ],
-              const SizedBox(width: AppSpacing.spaceMd),
-              _StepCount(text: l10n.setupStepOf(_index + 1, _steps.length)),
-              const SizedBox(width: AppSpacing.spaceMd),
-              _SettingChip(label: path.last),
-              const Spacer(),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < _steps.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 4),
+                          _ProgressSegment(
+                            width: 36,
+                            height: 3,
+                            state: i - _index,
+                          ),
+                        ],
+                        const SizedBox(width: AppSpacing.spaceMd),
+                        _StepCount(
+                          text: l10n.setupStepOf(_index + 1, _steps.length),
+                        ),
+                        const SizedBox(width: AppSpacing.spaceMd),
+                        _SettingChip(label: path.last),
+                        const SizedBox(width: AppSpacing.spaceSm),
+                        const _ControllerStatusChip(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.spaceSm),
               _SetupTextButton(
                 label: l10n.setupSkip,
                 focusNode: _skipNode,
@@ -841,128 +889,191 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     final onSurface = AppColorScheme.onSurface;
     final path = _settingsPathFor(step, l10n);
     final isLast = _index >= _steps.length - 1;
+    final optionNodes = [
+      for (var i = 0; i < options.length; i++) _optionNode(step, i),
+    ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 20, right: AppSpacing.spaceMd),
-          child: SizedBox(
-            height: 44,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    spacing: 6,
-                    children: [
-                      for (var i = 0; i < _steps.length; i++)
-                        Expanded(
-                          child: _ProgressSegment(height: 4, state: i - _index),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 640;
+        final landscape = constraints.maxWidth > constraints.maxHeight;
+        final horizontalPad = compact ? 14.0 : 20.0;
+        final maxPreviewHeight =
+            (constraints.maxHeight * (landscape ? 0.44 : 0.38)).clamp(
+              110.0,
+              420.0,
+            );
+        final previewWidth = (constraints.maxWidth - horizontalPad * 2).clamp(
+          120.0,
+          720.0,
+        );
+        final previewHeight = math.min(
+          previewWidth / setupPreviewAspect(),
+          maxPreviewHeight,
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPad,
+                compact ? 4 : 8,
+                horizontalPad,
+                0,
+              ),
+              child: SizedBox(
+                height: 40,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        spacing: 6,
+                        children: [
+                          for (var i = 0; i < _steps.length; i++)
+                            Expanded(
+                              child: _ProgressSegment(
+                                height: 4,
+                                state: i - _index,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.spaceSm),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const _ControllerStatusChip(),
+                            const SizedBox(width: AppSpacing.spaceXs),
+                            _SetupTextButton(
+                              label: l10n.setupSkip,
+                              focusNode: _skipNode,
+                              order: 90,
+                              onPressed: () => unawaited(_skip()),
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.spaceLg),
-                _SetupTextButton(
-                  label: l10n.setupSkip,
-                  focusNode: _skipNode,
-                  order: 90,
-                  onPressed: () => unawaited(_skip()),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPad,
+                  compact ? 4 : 8,
+                  horizontalPad,
+                  8,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        _StepCount(
+                          text: l10n.setupStepOf(_index + 1, _steps.length),
+                        ),
+                        const SizedBox(width: AppSpacing.spaceSm),
+                        Flexible(child: _SettingChip(label: path.last)),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.spaceSm),
+                    Text(
+                      _questionFor(step, l10n),
+                      style: TextStyle(
+                        color: onSurface,
+                        fontSize: compact
+                            ? AppTypography.fontSizeLg
+                            : AppTypography.fontSizeXl,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.spaceXs),
+                    _SettingsPath(segments: path),
+                    SizedBox(height: compact ? 8 : 12),
+                    SizedBox(
+                      height: previewHeight,
+                      child: _PreviewCarousel(
+                        options: options,
+                        selected: selected,
+                      ),
+                    ),
+                    SizedBox(height: compact ? 8 : 12),
+                    _ChipStrip(
+                      key: ValueKey(step),
+                      options: options,
+                      selected: selected,
+                      focusNodes: optionNodes,
+                      onNavigateUp: () => _skipNode.requestFocus(),
+                      onNavigateDown: () => _nextNode.requestFocus(),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      options[selected].hint,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: onSurface.withValues(alpha: 0.65),
+                        fontSize: AppTypography.fontSizeXs,
+                        height: 1.35,
+                      ),
+                    ),
+                    if (step == SetupStep.tour) ...[
+                      const SizedBox(height: AppSpacing.spaceSm),
+                      _buildPlaybackSection(l10n),
+                      const SizedBox(height: AppSpacing.spaceXs),
+                      _SettingsPath(segments: _languagesPath(l10n)),
+                      if (_offerMoonbase) ...[
+                        const SizedBox(height: AppSpacing.spaceSm),
+                        _buildMoonbaseRow(l10n),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPad,
+                6,
+                horizontalPad,
+                compact ? 6 : 12,
+              ),
+              child: Row(
+                spacing: AppSpacing.spaceMd,
                 children: [
-                  _StepCount(
-                    text: l10n.setupStepOf(_index + 1, _steps.length),
+                  if (_index > 0)
+                    SizedBox(
+                      width: compact ? 84 : 96,
+                      child: _PhoneButton(
+                        label: l10n.back,
+                        order: 91,
+                        onPressed: _goBack,
+                      ),
+                    ),
+                  Expanded(
+                    child: _PhoneButton(
+                      label: isLast ? l10n.done : l10n.next,
+                      order: 93,
+                      filled: true,
+                      focusNode: _nextNode,
+                      onPressed: _advance,
+                    ),
                   ),
-                  const SizedBox(width: AppSpacing.spaceSm),
-                  Flexible(child: _SettingChip(label: path.last)),
                 ],
               ),
-              const SizedBox(height: AppSpacing.spaceSm),
-              Text(
-                _questionFor(step, l10n),
-                style: TextStyle(
-                  color: onSurface,
-                  fontSize: AppTypography.fontSizeXl,
-                  fontWeight: FontWeight.w600,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.spaceSm),
-              _SettingsPath(segments: path),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Expanded(
-          child: _PreviewCarousel(options: options, selected: selected),
-        ),
-        const SizedBox(height: 14),
-        _ChipStrip(key: ValueKey(step), options: options, selected: selected),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-          child: SizedBox(
-            height: 36,
-            child: Text(
-              options[selected].hint,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: onSurface.withValues(alpha: 0.65),
-                fontSize: AppTypography.fontSizeXs,
-                height: 1.35,
-              ),
             ),
-          ),
-        ),
-        if (step == SetupStep.tour)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.spaceXs,
-              children: [
-                _buildPlaybackSection(l10n),
-                _SettingsPath(segments: _languagesPath(l10n)),
-                if (_offerMoonbase) _buildMoonbaseRow(l10n),
-              ],
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, AppSpacing.spaceMd),
-          child: Row(
-            spacing: AppSpacing.spaceMd,
-            children: [
-              if (_index > 0)
-                SizedBox(
-                  width: 96,
-                  child: _PhoneButton(
-                    label: l10n.back,
-                    order: 91,
-                    onPressed: _goBack,
-                  ),
-                ),
-              Expanded(
-                child: _PhoneButton(
-                  label: isLast ? l10n.done : l10n.next,
-                  order: 93,
-                  filled: true,
-                  onPressed: _advance,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 
@@ -1089,7 +1200,8 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     final client = _client;
     if (client == null || _moonbaseInstalled || _dialogOpen) return;
     _dialogOpen = true;
-    final isAdmin = GetIt.instance.isRegistered<UserRepository>() &&
+    final isAdmin =
+        GetIt.instance.isRegistered<UserRepository>() &&
         (GetIt.instance<UserRepository>().currentUser?.isAdministrator ??
             false);
     final installed = await showMoonbaseDialog(
@@ -1203,6 +1315,61 @@ class _StepCount extends StatelessWidget {
         color: AppColorScheme.onSurface.withValues(alpha: 0.6),
         fontSize: AppTypography.fontSizeXs,
       ),
+    );
+  }
+}
+
+class _ControllerStatusChip extends StatelessWidget {
+  const _ControllerStatusChip();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!GamepadNavigationScope.isConfigurable) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<bool>(
+      valueListenable: GamepadConnectionStatus.connected,
+      builder: (context, connected, _) {
+        final color = connected
+            ? AppColorScheme.accent
+            : AppColorScheme.onSurface.withValues(alpha: 0.55);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: BoxDecoration(
+            color: connected
+                ? AppColorScheme.accent.withValues(alpha: 0.14)
+                : AppColorScheme.onSurface.withValues(alpha: 0.06),
+            borderRadius: AppRadius.circular(11),
+            border: Border.all(
+              color: connected
+                  ? AppColorScheme.accent.withValues(alpha: 0.65)
+                  : AppColorScheme.onSurface.withValues(alpha: 0.16),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 5,
+            children: [
+              Icon(
+                connected
+                    ? Icons.sports_esports_rounded
+                    : Icons.videogame_asset_outlined,
+                size: 13,
+                color: color,
+              ),
+              Text(
+                '${l10n.controller}: ${connected ? l10n.pluginConnected : l10n.none}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: AppTypography.fontSizeXs,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -1561,10 +1728,20 @@ class _PreviewCarousel extends StatelessWidget {
 /// The options by name under the phone preview. The chosen chip scrolls to
 /// the middle so it never sits off screen.
 class _ChipStrip extends StatefulWidget {
-  const _ChipStrip({super.key, required this.options, required this.selected});
+  const _ChipStrip({
+    super.key,
+    required this.options,
+    required this.selected,
+    this.focusNodes,
+    this.onNavigateUp,
+    this.onNavigateDown,
+  });
 
   final List<_SetupOption> options;
   final int selected;
+  final List<FocusNode>? focusNodes;
+  final VoidCallback? onNavigateUp;
+  final VoidCallback? onNavigateDown;
 
   @override
   State<_ChipStrip> createState() => _ChipStripState();
@@ -1610,7 +1787,32 @@ class _ChipStripState extends State<_ChipStrip> {
               _Focusable(
                 key: _keys.putIfAbsent(i, GlobalKey.new),
                 order: i,
+                focusNode: widget.focusNodes?[i],
                 onPressed: widget.options[i].onSelect,
+                onKey: (event) {
+                  if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+                    return KeyEventResult.ignored;
+                  }
+                  final key = event.logicalKey;
+                  if (key == LogicalKeyboardKey.arrowLeft && i > 0) {
+                    widget.focusNodes?[i - 1].requestFocus();
+                    return KeyEventResult.handled;
+                  }
+                  if (key == LogicalKeyboardKey.arrowRight &&
+                      i < widget.options.length - 1) {
+                    widget.focusNodes?[i + 1].requestFocus();
+                    return KeyEventResult.handled;
+                  }
+                  if (key == LogicalKeyboardKey.arrowUp) {
+                    widget.onNavigateUp?.call();
+                    return KeyEventResult.handled;
+                  }
+                  if (key == LogicalKeyboardKey.arrowDown) {
+                    widget.onNavigateDown?.call();
+                    return KeyEventResult.handled;
+                  }
+                  return KeyEventResult.ignored;
+                },
                 builder: (focused) {
                   final selected = i == widget.selected;
                   return AnimatedContainer(
@@ -1707,7 +1909,18 @@ class _FocusableState extends State<_Focusable> {
         focusNode: node,
         onFocusChange: (value) {
           setState(() => _focused = value);
-          if (value) widget.onFocused?.call();
+          if (value) {
+            widget.onFocused?.call();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              Scrollable.ensureVisible(
+                context,
+                alignment: 0.5,
+                duration: const Duration(milliseconds: 120),
+                curve: Curves.easeOut,
+              );
+            });
+          }
         },
         onKeyEvent: (node, event) {
           final handled = widget.onKey?.call(event);
@@ -2133,18 +2346,21 @@ class _PhoneButton extends StatelessWidget {
     required this.order,
     required this.onPressed,
     this.filled = false,
+    this.focusNode,
   });
 
   final String label;
   final int order;
   final VoidCallback onPressed;
   final bool filled;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     final onSurface = AppColorScheme.onSurface;
     return _Focusable(
       order: order,
+      focusNode: focusNode,
       onPressed: onPressed,
       builder: (focused) => AnimatedContainer(
         duration: const Duration(milliseconds: 160),

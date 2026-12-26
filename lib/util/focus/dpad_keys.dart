@@ -1,7 +1,23 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart';
 
 extension KeyEventActionable on KeyEvent {
   bool get isActionable => this is KeyDownEvent || this is KeyRepeatEvent;
+}
+
+/// Whether this key event came from a game controller or TV remote rather
+/// than a keyboard.
+///
+/// Android tags key events with the originating InputDevice source, so a real
+/// pad's d-pad and face buttons are distinguishable from a hardware keyboard.
+/// On desktop the pad is synthesised into keys by GamepadNavigationScope and
+/// carries a private physical-key range instead.
+bool isGamepadKeyEvent(KeyEvent event) {
+  final type = event.deviceType;
+  return type == ui.KeyEventDeviceType.gamepad ||
+      type == ui.KeyEventDeviceType.joystick ||
+      type == ui.KeyEventDeviceType.directionalPad;
 }
 
 bool isActivateKey(KeyEvent event) =>

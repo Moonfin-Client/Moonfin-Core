@@ -38,13 +38,13 @@ function Get-AppVersion {
 
 $flutterExe = Get-FlutterCommand
 $appVersion = Get-AppVersion
-$apkSource = Join-Path $repoRoot "build\app\outputs\flutter-apk\app-release.apk"
-$apkOutput = Join-Path $repoRoot "Moonfin_Android_v$appVersion.apk"
+$apkSource = Join-Path $repoRoot "build\app\outputs\flutter-apk\app-mobile-release.apk"
+$apkOutput = Join-Path $repoRoot "DuoFin_Android_v$appVersion.apk"
 $checkerScript = Join-Path $repoRoot "scripts\check-android-16kb-pages.sh"
 
 Push-Location $repoRoot
 try {
-  Write-Host "Moonfin version: $appVersion"
+  Write-Host "DuoFin version: $appVersion"
 
   Write-Host "Cleaning previous Flutter outputs..."
   & $flutterExe clean
@@ -58,8 +58,8 @@ try {
     throw "flutter pub get failed with exit code $LASTEXITCODE"
   }
 
-  Write-Host "Building Android release APK (arm64-v8a only)..."
-  & $flutterExe build apk --release --target-platform android-arm64
+  Write-Host "Building Android release APK for phones, tablets and TVs (all ABIs)..."
+  & $flutterExe build apk --release --flavor mobile --dart-define=DISTRIBUTION_CHANNEL=apk
   if ($LASTEXITCODE -ne 0) {
     throw "flutter build apk failed with exit code $LASTEXITCODE"
   }

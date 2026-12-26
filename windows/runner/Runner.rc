@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "org.moonfin" "\0"
-            VALUE "FileDescription", "Moonfin" "\0"
+            VALUE "CompanyName", "DuoFin" "\0"
+            VALUE "FileDescription", "DuoFin" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "moonfin" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 org.moonfin. All rights reserved." "\0"
-            VALUE "OriginalFilename", "moonfin.exe" "\0"
-            VALUE "ProductName", "Moonfin" "\0"
+            VALUE "InternalName", "duofin" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 DuoFin contributors. Based on Moonfin. GPLv3." "\0"
+            VALUE "OriginalFilename", "duofin.exe" "\0"
+            VALUE "ProductName", "DuoFin" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

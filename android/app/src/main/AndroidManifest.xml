@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Lets the built-in updater hand a downloaded DuoFin APK to the system
+         package installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <!-- Lets the app write its own home screen channel rows on Android TV. -->
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
@@ -49,16 +52,16 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
-                <data android:scheme="moonfin"/>
+                <data android:scheme="duofin"/>
             </intent-filter>
-            <!-- moonfin://item?id=... / moonfin://play?id=... / moonfin://search?query=... /
-                 moonfin://live-tv/guide / moonfin://live-tv/recordings deep links,
+            <!-- duofin://item?id=... / duofin://play?id=... / duofin://search?query=... /
+                 duofin://live-tv/guide / duofin://live-tv/recordings deep links,
                  delivered to Dart by app_links. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="moonfin"/>
+                <data android:scheme="duofin"/>
             </intent-filter>
         </activity>
         <!-- One launcher entry per app icon, switched by AppIconSwitcher.
@@ -247,7 +250,7 @@
             android:value="seerr_notifications" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_stat_moonfin" />
+            android:resource="@drawable/ic_stat_duofin" />
 
         <!-- The SDK starts with the process and would fetch an FCM token on
              its own, TV included. PushMessagingService asks for one only when
@@ -300,6 +303,17 @@
             android:authorities="${applicationId}.artwork"
             android:exported="true"
             android:grantUriPermissions="true" />
+
+        <!-- Shares the downloaded DuoFin update APK with the system installer. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updater"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/updater_paths" />
+        </provider>
 
         <meta-data android:name="com.google.android.gms.car.application"
                    android:resource="@xml/automotive_app_desc"/>

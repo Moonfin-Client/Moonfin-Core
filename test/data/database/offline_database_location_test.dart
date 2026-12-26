@@ -42,7 +42,7 @@ void main() {
   test(
     'keeps the old database for the whole launch after a hot journal',
     () async {
-      final old = File('${root.path}/home/Moonfin/DB/offline.db')
+      final old = File('${root.path}/home/DuoFin/DB/offline.db')
         ..createSync(recursive: true)
         ..writeAsStringSync('old');
       final journal = File('${old.path}-journal')..writeAsStringSync('journal');
@@ -54,7 +54,7 @@ void main() {
       journal.deleteSync();
       expect((await offlineDatabaseFile()).path, old.path);
       expect(
-        File('${root.path}/support/Moonfin/DB/offline.db').existsSync(),
+        File('${root.path}/support/DuoFin/DB/offline.db').existsSync(),
         isFalse,
       );
     },

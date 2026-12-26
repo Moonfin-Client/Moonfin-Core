@@ -1,6 +1,6 @@
 {
     "@@locale": "tr",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin sürümü {version}",
+    "appVersionFooter": "DuoFin sürümü {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin sistem anahtarlığınıza erişemedi. Giriş işlemine devam edilebilir, ancak anahtarlık kilidi açılana kadar güvenli jeton depolama özelliği kullanılamayabilir.",
+    "secureStorageUnavailableMessage": "DuoFin sistem anahtarlığınıza erişemedi. Giriş işlemine devam edilebilir, ancak anahtarlık kilidi açılana kadar güvenli jeton depolama özelliği kullanılamayabilir.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -172,13 +172,13 @@
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "Orijinal, sade Moonfin varsayılanı.",
+    "themeMoonfinSubtitle": "Orijinal, sade DuoFin varsayılanı.",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Neon Pulse",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Moonfin'den çıkılsın mı?",
+    "exitApp": "DuoFin'den çıkılsın mı?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3046,7 +3046,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Ayarlanmadı. Moonfin, uygulama/veri klasörlerinde varsayılan bir mpv.conf dosyasını deneyecektir.",
+    "notSetMpvConf": "Ayarlanmadı. DuoFin, uygulama/veri klasörlerinde varsayılan bir mpv.conf dosyasını deneyecektir.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3253,7 +3253,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "İndirilenler/Moonfin — diğer uygulamalar tarafından görülebilir",
+    "downloadsVisibleToOtherApps": "İndirilenler/DuoFin — diğer uygulamalar tarafından görülebilir",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3289,7 +3289,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "İndirilen medya cihazınızda İndirilenler/Moonfin klasörüne kaydedilecektir. Bu dosyalar galeriniz veya müzik çalarınız gibi diğer uygulamalar tarafından görülebilecektir.\n\nMevcut indirilenler mevcut konumlarında kalacaktır.",
+    "saveToDownloadsFolderDescription": "İndirilen medya cihazınızda İndirilenler/DuoFin klasörüne kaydedilecektir. Bu dosyalar galeriniz veya müzik çalarınız gibi diğer uygulamalar tarafından görülebilecektir.\n\nMevcut indirilenler mevcut konumlarında kalacaktır.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3466,9 +3466,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4165,9 +4165,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Moonfin'da oynat",
+    "playInMoonfin": "DuoFin'da oynat",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "{name} tarafından istendi",
     "@requestedByName": {
@@ -4219,7 +4219,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Öğe Moonfin kitaplığınızda bulunamadı",
+    "itemNotFoundInLibrary": "Öğe DuoFin kitaplığınızda bulunamadı",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4475,7 +4475,7 @@
         }
     },
     "adminServerRebootInProgress": "Sunucu yeniden başlatma işlemi devam ediyor",
-    "adminServerRebootMessage": "Sunucu yeniden başlatılıyor, lütfen Moonfin'i yeniden başlatın",
+    "adminServerRebootMessage": "Sunucu yeniden başlatılıyor, lütfen DuoFin'i yeniden başlatın",
     "adminActiveSessions": "Aktif Oturumlar",
     "adminSessionsLoadFailed": "Oturumlar yüklenemedi",
     "adminNoActiveSessions": "Aktif oturum yok",
@@ -6266,11 +6266,11 @@
     "@subtitlePreviewText": {
         "description": "Sample text shown in the subtitle live preview"
     },
-    "libraryVisibilityDescription": "Kitaplık başına ana sayfa görünürlüğünü değiştirin. Değişikliklerin etkili olması için Moonfin yeniden başlatın.",
+    "libraryVisibilityDescription": "Kitaplık başına ana sayfa görünürlüğünü değiştirin. Değişikliklerin etkili olması için DuoFin yeniden başlatın.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -6511,7 +6511,7 @@
     "settingsShowGenresButtonInNavigation": "Gezinme çubuğunda türler butonunu göster",
     "settingsShowFavoritesButtonInNavigation": "Gezinme çubuğunda favoriler butonunu göster",
     "settingsShowLibrariesButtonInNavigation": "Gezinti çubuğunda kütüphaneler butonunu göster",
-    "settingsLibraryVisibilitySubtitle": "Kitaplık başına ana sayfa görünürlüğünü değiştirin. Değişikliklerin etkili olması için Moonfin yeniden başlatın.",
+    "settingsLibraryVisibilitySubtitle": "Kitaplık başına ana sayfa görünürlüğünü değiştirin. Değişikliklerin etkili olması için DuoFin yeniden başlatın.",
     "settingsMediaBarAndLocalPreviews": "Medya Çubuğu ve Yerel Önizlemeler",
     "settingsVisualOverlays": "Görsel Kaplamalar",
     "settingsSeasonalSurprise": "Sezonluk Sürpriz",
@@ -6530,14 +6530,14 @@
     "settingsJoinDiscord": "Discord'a Katıl",
     "settingsJoinDiscordSubtitle": "Toplulukla sohbet et",
     "settingsJoinTheDiscord": "Discord'a Katıl",
-    "settingsSupportMoonfin": "Moonfin'e Destek Ol",
+    "settingsSupportMoonfin": "DuoFin'e Destek Ol",
     "settingsLegal": "YASAL",
     "settingsLicenses": "Lisanslar",
     "settingsOpenSourceLicenseNotices": "Açık kaynak lisans bildirimleri",
     "settingsPrivacyPolicy": "Gizlilik Politikası",
-    "settingsPrivacyPolicySubtitle": "Moonfin verilerinizi nasıl işler",
+    "settingsPrivacyPolicySubtitle": "DuoFin verilerinizi nasıl işler",
     "settingsCheckForUpdates": "Güncellemeleri Kontrol Et",
-    "settingsCheckForUpdatesSubtitle": "En son Moonfin sürümünü kontrol edin",
+    "settingsCheckForUpdatesSubtitle": "En son DuoFin sürümünü kontrol edin",
     "settingsPoweredByFlutter": "Flutter tarafından desteklenmektedir",
     "settingsLicenseNoticesCount": "{count, plural, one {# lisans bildirimi} other {# lisans bildirimi}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "Kayıtlı Temalar",
-    "savedThemesDescription": "Bunlar, mevcut sunucu için Moonfin eklentisinden indirilen temalardır. Silme işlemi yalnızca bu yerel kopyayı kaldırır.",
+    "savedThemesDescription": "Bunlar, mevcut sunucu için DuoFin eklentisinden indirilen temalardır. Silme işlemi yalnızca bu yerel kopyayı kaldırır.",
     "savedThemesEmpty": "Bu sunucu için kayıtlı tema bulunamadı.",
     "savedThemesCurrentThemeId": "{themeId} • Şu an aktif",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "Kayıtlı temayı sil",
     "savedThemesManageSubtitle": "Bu cihazdaki indirilen eklenti temalarını yönetin",
     "themeEditor": "Tema Editörü",
-    "themeEditorSubtitle": "Moonfin Tema Editörünü tarayıcınızda açın",
+    "themeEditorSubtitle": "DuoFin Tema Editörünü tarayıcınızda açın",
     "homeScreen": "Ana Sayfa",
     "bottomBar": "Alt Bar",
     "homeRowsStyleClassic": "Klasik",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "SDH Altyazıları Tercih Et",
     "preferSdhSubtitlesSubtitle": "Otomatik seçim yaparken SDH/CC altyazı parçalarına öncelik ver.",
     "webDiagnostics": "Web Tanılama",
-    "webDiagnosticsTitle": "Moonfin Web Tanılama",
+    "webDiagnosticsTitle": "DuoFin Web Tanılama",
     "webDiagnosticsIntro": "Tarayıcı bağlantı sorunlarını (CORS, karma içerik ve keşif ayarları) tanılamak için bu sayfayı kullanın.",
     "webDiagnosticsDetectedMixedContentFailure": "Karma İçerik Hatası Tespit Edildi",
     "webDiagnosticsDetectedCorsPreflightFailure": "CORS/Ön Kontrol Hatası Tespit Edildi",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin, bir HTTPS sayfasının HTTP sunucu URL'sini çağırmaya çalıştığını tespit etti. Tarayıcılar, bu isteği henüz sunucunuza ulaşmadan engeller.",
-    "webDiagnosticsCorsFailureBody": "Moonfin, genellikle medya sunucusundaki eksik CORS veya ön kontrol (preflight) üst bilgilerinden kaynaklanan, tarayıcı düzeyinde bir istek hatası tespit etti.",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin, bir HTTPS sayfasının HTTP sunucu URL'sini çağırmaya çalıştığını tespit etti. Tarayıcılar, bu isteği henüz sunucunuza ulaşmadan engeller.",
+    "webDiagnosticsCorsFailureBody": "DuoFin, genellikle medya sunucusundaki eksik CORS veya ön kontrol (preflight) üst bilgilerinden kaynaklanan, tarayıcı düzeyinde bir istek hatası tespit etti.",
     "webDiagnosticsTargetUrl": "Hedef URL: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "Yapılandırılmadı",
     "webDiagnosticsMixedContent": "Karma İçerik",
     "webDiagnosticsMixedContentDetected": "Bu sayfa HTTPS üzerinden yüklendi, ancak yapılandırılan URL'lerden biri veya daha fazlası HTTP. Tarayıcılar, HTTPS sayfalarının HTTP API'lerini çağırmasını engeller.",
-    "webDiagnosticsMixedContentFix": "Çözüm: Medya sunucunuzu veya vekil sunucu (proxy) uç noktanızı HTTPS üzerinden sunun ya da Moonfin'i yalnızca güvenilir yerel ağlarda HTTP üzerinden yükleyin.",
+    "webDiagnosticsMixedContentFix": "Çözüm: Medya sunucunuzu veya vekil sunucu (proxy) uç noktanızı HTTPS üzerinden sunun ya da DuoFin'i yalnızca güvenilir yerel ağlarda HTTP üzerinden yükleyin.",
     "webDiagnosticsNoMixedContentDetected": "Mevcut çalışma zamanı ayarlarında bariz bir karma içerik yapılandırması tespit edilmedi.",
     "webDiagnosticsCorsChecklist": "CORS Kontrol Listesi",
     "webDiagnosticsCorsChecklistItem1": "• Access-Control-Allow-Origin üst bilgisinde tarayıcı kaynağına izin verin.",
@@ -8103,7 +8103,7 @@
     "@contextMenuHideFromNextUp": {
         "description": "Context menu action to hide a show from the Next Up section"
     },
-    "carSignInPrompt": "Moonfin'e telefon üzerinden giriş yap",
+    "carSignInPrompt": "DuoFin'e telefon üzerinden giriş yap",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8119,7 +8119,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Moonfin Önerileri'ni hedef medyanın ebeveyn yaş sınırına göre kısıtla",
+    "recommendationsApplyParentalRatingCapSubtitle": "DuoFin Önerileri'ni hedef medyanın ebeveyn yaş sınırına göre kısıtla",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -8230,7 +8230,7 @@
     "@glassQualityReduced": {
         "description": "Glass quality option: lightweight zero-blur glass"
     },
-    "customThemeSubtitle": "Özel temalar, Moonfin genelindeki görsel ögeleri değiştirir. Tarzınıza uygun seçeneklerden birini belirleyin.",
+    "customThemeSubtitle": "Özel temalar, DuoFin genelindeki görsel ögeleri değiştirir. Tarzınıza uygun seçeneklerden birini belirleyin.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -8459,7 +8459,7 @@
     },
     "rewatchPlaylist": "Oynatma Listesini Yeniden İzle",
     "noSubtitlesFound": "Altyazı bulunamadı.",
-    "impellerRenderingSubtitle": "Impeller, daha akıcı animasyonlar ve daha az takılma sağlayan Flutter'ın modern GPU işleme motorudur. Bazı TV kutularında (TV Box) ve eski grafik işlemcilerde (GPU) ekran bozulmalarına veya siyah ekrana neden olabilir; bu gibi durumlarla karşılaşırsanız özelliği Kapatın. Otomatik seçeneği, cihazınız için en iyi varsayılanı belirler. Değişiklikleri uygulamak için Moonfin'i yeniden başlatın.",
+    "impellerRenderingSubtitle": "Impeller, daha akıcı animasyonlar ve daha az takılma sağlayan Flutter'ın modern GPU işleme motorudur. Bazı TV kutularında (TV Box) ve eski grafik işlemcilerde (GPU) ekran bozulmalarına veya siyah ekrana neden olabilir; bu gibi durumlarla karşılaşırsanız özelliği Kapatın. Otomatik seçeneği, cihazınız için en iyi varsayılanı belirler. Değişiklikleri uygulamak için DuoFin'i yeniden başlatın.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8504,11 +8504,11 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Önerileri",
+    "recommendationSystemMoonfin": "DuoFin Önerileri",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
-    "recommendationSystemSubtitle": "Yerel kütüphane algoritması olan Moonfin Önerileri'ni, medya sunucunuzdan gelen Sunucu Önerileri'ni veya çevrimiçi TMDb Benzerlik Ölçütleri'ni kullanın. Not: Çevrimiçi öneriler Seerr entegrasyonu gerektirir.",
+    "recommendationSystemSubtitle": "Yerel kütüphane algoritması olan DuoFin Önerileri'ni, medya sunucunuzdan gelen Sunucu Önerileri'ni veya çevrimiçi TMDb Benzerlik Ölçütleri'ni kullanın. Not: Çevrimiçi öneriler Seerr entegrasyonu gerektirir.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
@@ -8598,7 +8598,7 @@
     },
     "forced": "Zorunlu",
     "transcodeAudioCodecNotSupported": "Ses kodeki desteklenmiyor.",
-    "impellerRestartMessage": "İşleme motorunu değiştirmek için Moonfin'in yeniden başlatılması gerekiyor. Değişiklikleri uygulamak için uygulamayı şimdi kapatın ve ardından tekrar açın.",
+    "impellerRestartMessage": "İşleme motorunu değiştirmek için DuoFin'in yeniden başlatılması gerekiyor. Değişiklikleri uygulamak için uygulamayı şimdi kapatın ve ardından tekrar açın.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9474,7 +9474,7 @@
     "@sdCard": {
         "description": "Download location option for a removable storage volume"
     },
-    "downloadLocationLimitedByAndroid": "Android, Moonfin uygulamasının yalnızca kendi sahip olduğu klasörlere yazmasına izin veriyor ve bu cihazda çıkarılabilir depolama alanı yok. İndirmelerin diğer uygulamaların erişebileceği bir yere kaydedilmesi için yukarıdaki 'İndirilenler klasörüne kaydet' seçeneğini açın.",
+    "downloadLocationLimitedByAndroid": "Android, DuoFin uygulamasının yalnızca kendi sahip olduğu klasörlere yazmasına izin veriyor ve bu cihazda çıkarılabilir depolama alanı yok. İndirmelerin diğer uygulamaların erişebileceği bir yere kaydedilmesi için yukarıdaki 'İndirilenler klasörüne kaydet' seçeneğini açın.",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -9628,7 +9628,7 @@
     "@interfaceLayout": {
         "description": "Setting to override which UI layout the app uses"
     },
-    "interfaceLayoutSubtitle": "Bu cihaz için algılanan düzen yanlış okunduğunda geçersiz kılın. Değişikliklerin etkili olması için Moonfin'i yeniden başlatın.",
+    "interfaceLayoutSubtitle": "Bu cihaz için algılanan düzen yanlış okunduğunda geçersiz kılın. Değişikliklerin etkili olması için DuoFin'i yeniden başlatın.",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
@@ -10686,7 +10686,7 @@
     "@shortcutToggleFullscreen": {
         "description": "F11 and Alt+Enter anywhere, F in the player"
     },
-    "shortcutQuit": "Moonfin'den çık",
+    "shortcutQuit": "DuoFin'den çık",
     "@shortcutQuit": {
         "description": "What Ctrl+Q does on desktop"
     },
@@ -10909,7 +10909,7 @@
     "@loadingAnimation": {
         "description": "Setting title for custom loading animation"
     },
-    "loadingAnimationDescription": "Moonfin genelinde kullanılan yükleme animasyonlarını özelleştir",
+    "loadingAnimationDescription": "DuoFin genelinde kullanılan yükleme animasyonlarını özelleştir",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
@@ -10921,9 +10921,9 @@
     "@loadingAnimationImage": {
         "description": "Title for loading animation image selection"
     },
-    "loadingAnimationImageMoonfinLogo": "Moonfin Logo",
+    "loadingAnimationImageMoonfinLogo": "DuoFin Logo",
     "@loadingAnimationImageMoonfinLogo": {
-        "description": "Loading animation image option: Moonfin Logo"
+        "description": "Loading animation image option: DuoFin Logo"
     },
     "loadingAnimationImageSpinner": "Yükleme çarkı",
     "@loadingAnimationImageSpinner": {
@@ -10937,9 +10937,9 @@
     "@loadingAnimationImageMoonPhases": {
         "description": "Loading animation image option: Moon Phases"
     },
-    "loadingAnimationImageMoonfinPhases": "Moonfin Evreleri",
+    "loadingAnimationImageMoonfinPhases": "DuoFin Evreleri",
     "@loadingAnimationImageMoonfinPhases": {
-        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+        "description": "Loading animation image option: DuoFin Phases in brand gradient"
     },
     "loadingAnimationImageNeonfinPhases": "Neonfin Evreleri",
     "@loadingAnimationImageNeonfinPhases": {
@@ -11212,9 +11212,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "screensaverBackdropCalm": "Sakin",
     "@screensaverBackdropCalm": {
@@ -11232,9 +11232,9 @@
     "@screensaverAdditionalComponent": {
         "description": "Setting for screensaver additional component"
     },
-    "screensaverComponentMoonfinLogo": "Moonfin Logo",
+    "screensaverComponentMoonfinLogo": "DuoFin Logo",
     "@screensaverComponentMoonfinLogo": {
-        "description": "Screensaver component: Moonfin Logo"
+        "description": "Screensaver component: DuoFin Logo"
     },
     "screensaverComponentRunner": "Kayan Yazı",
     "@screensaverComponentRunner": {
@@ -11495,7 +11495,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "Sistem, TV'nizin kendi klavyesini kullanır. Klasik, özgün Moonfin klavyesidir. Cam, daha büyük tuşlara sahip buzlu bir paneldir. Sabit, ekranın alt kısmını kaplar ve yazdıklarınızı tuşların üstünde gösterir.",
+    "keyboardStyleDescription": "Sistem, TV'nizin kendi klavyesini kullanır. Klasik, özgün DuoFin klavyesidir. Cam, daha büyük tuşlara sahip buzlu bir paneldir. Sabit, ekranın alt kısmını kaplar ve yazdıklarınızı tuşların üstünde gösterir.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -11639,7 +11639,7 @@
     "@bookReadingUnavailableTitle": {
         "description": "Title of the dialog shown on Apple TV when the user tries to open a book or comic, which tvOS has no reader for"
     },
-    "bookReadingUnavailableMessage": "Okumak için Moonfin'i telefonda, tablette veya bilgisayarda açın. Sesli kitaplar burada yine de oynatılır.",
+    "bookReadingUnavailableMessage": "Okumak için DuoFin'i telefonda, tablette veya bilgisayarda açın. Sesli kitaplar burada yine de oynatılır.",
     "@bookReadingUnavailableMessage": {
         "description": "Body of the dialog shown on Apple TV when the user tries to open a book or comic"
     },
@@ -14519,7 +14519,7 @@
     },
     "setupMediaBarMoonfinHint": "Başlığın, ayrıntıların ve özetin üzerine bindirildiği büyük görsel.",
     "@setupMediaBarMoonfinHint": {
-        "description": "What the Moonfin media bar style looks like"
+        "description": "What the DuoFin media bar style looks like"
     },
     "setupMediaBarMakdHint": "Büyük bir başlık logosunun öne çıktığı büyük görsel.",
     "@setupMediaBarMakdHint": {
@@ -14579,7 +14579,7 @@
             }
         }
     },
-    "autoDownloadTranscodedForegroundNote": "Dönüştürülmüş kaliteler yalnızca Moonfin açıkken iner. Özgün kalite arka planda da iner.",
+    "autoDownloadTranscodedForegroundNote": "Dönüştürülmüş kaliteler yalnızca DuoFin açıkken iner. Özgün kalite arka planda da iner.",
     "@autoDownloadTranscodedForegroundNote": {
         "description": "Shown under transcoded options when choosing the quality of an auto-download subscription"
     },
@@ -14587,7 +14587,7 @@
     "@autoDownloadTranscodedRunningNote": {
         "description": "Shown under a running transcoded download that a subscription queued"
     },
-    "autoDownloadForegroundOnly": "Yalnızca Moonfin açıkken indirir",
+    "autoDownloadForegroundOnly": "Yalnızca DuoFin açıkken indirir",
     "@autoDownloadForegroundOnly": {
         "description": "Short note next to a followed series in a transcoded quality"
     },
@@ -14621,7 +14621,7 @@
     "@smartDownloadsEnable": {
         "description": "Switch that swaps a watched downloaded episode for the next episodes of the series"
     },
-    "smartDownloadsEnableDescription": "Herhangi bir cihazda bir bölümü bitirdiğinizde Moonfin sonrakileri indirir. İndirdiği bölümler izlendikten sonra silinir.",
+    "smartDownloadsEnableDescription": "Herhangi bir cihazda bir bölümü bitirdiğinizde DuoFin sonrakileri indirir. İndirdiği bölümler izlendikten sonra silinir.",
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
@@ -14706,15 +14706,15 @@
     "@autoDownloadBackgroundRefresh": {
         "description": "Setting that lets the system wake the app to check for new episodes"
     },
-    "autoDownloadBackgroundRefreshSubtitle": "Moonfin kapalıyken sistemin yeni bölümleri düzenli olarak kontrol etmesine izin verin",
+    "autoDownloadBackgroundRefreshSubtitle": "DuoFin kapalıyken sistemin yeni bölümleri düzenli olarak kontrol etmesine izin verin",
     "@autoDownloadBackgroundRefreshSubtitle": {
         "description": "Explains the background refresh setting"
     },
-    "autoDownloadBackgroundRefreshDenied": "Moonfin için Arka Planda Uygulama Yenileme devre dışı. iOS Ayarları'ndan etkinleştirin.",
+    "autoDownloadBackgroundRefreshDenied": "DuoFin için Arka Planda Uygulama Yenileme devre dışı. iOS Ayarları'ndan etkinleştirin.",
     "@autoDownloadBackgroundRefreshDenied": {
         "description": "Shown when iOS forbids background refresh for the app"
     },
-    "autoDownloadBackgroundRestrictedAndroid": "Moonfin için arka plan kullanımı Android Ayarları'nda kısıtlanmış.",
+    "autoDownloadBackgroundRestrictedAndroid": "DuoFin için arka plan kullanımı Android Ayarları'nda kısıtlanmış.",
     "@autoDownloadBackgroundRestrictedAndroid": {
         "description": "Shown when Android restricts the app from running in the background"
     },
@@ -15006,9 +15006,9 @@
     },
     "topShelf": "Top Shelf",
     "@topShelf": {
-        "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
+        "description": "Apple TV settings label for what the tvOS home screen shows above the DuoFin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "Moonfin simgesi seçildiğinde Apple TV ana ekranının simgenin üstünde ne gösterdiği. Bu ayar bu cihazda kalır.",
+    "topShelfDescription": "DuoFin simgesi seçildiğinde Apple TV ana ekranının simgenin üstünde ne gösterdiği. Bu ayar bu cihazda kalır.",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -15016,9 +15016,9 @@
     "@topShelfLatestMedia": {
         "description": "Top Shelf option that shows a carousel of the newest items from the home screen's Latest rows"
     },
-    "topShelfAppBanner": "Moonfin afişi",
+    "topShelfAppBanner": "DuoFin afişi",
     "@topShelfAppBanner": {
-        "description": "Top Shelf option that shows only the static Moonfin logo banner, nothing from the library"
+        "description": "Top Shelf option that shows only the static DuoFin logo banner, nothing from the library"
     },
     "keepVideoClearOfDynamicIsland": "Videoyu Dynamic Island'dan Uzak Tut",
     "@keepVideoClearOfDynamicIsland": {
@@ -15754,7 +15754,7 @@
     },
     "settingsApplePlayerUiStandard": "Standart",
     "@settingsApplePlayerUiStandard": {
-        "description": "Option for the regular Moonfin video player on iPhone and iPad"
+        "description": "Option for the regular DuoFin video player on iPhone and iPad"
     },
     "settingsApplePlayerUiNative": "Apple yerel stili",
     "@settingsApplePlayerUiNative": {
@@ -15854,7 +15854,7 @@
     },
     "recordPromptSearchLater": "Tam bir kayıt için, bulunduğunda gelecekteki bir yayını da otomatik olarak kaydetmek ister misiniz?",
     "@recordPromptSearchLater": {
-        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+        "description": "Record prompt question when no future showing is known yet and DuoFin will look for one"
     },
     "recordPromptNow": "Şimdi",
     "@recordPromptNow": {
@@ -15916,7 +15916,7 @@
     },
     "recordNowAndLater": "Şimdi ve Gelecekteki Yayını Kaydet",
     "@recordNowAndLater": {
-        "description": "Record prompt choice when no future showing is known yet: record now and let Moonfin find a future showing"
+        "description": "Record prompt choice when no future showing is known yet: record now and let DuoFin find a future showing"
     },
     "recordOnlyLater": "Yalnızca {when} Kaydet",
     "@recordOnlyLater": {
@@ -15929,7 +15929,7 @@
     },
     "recordLaterShowingOnly": "Yalnızca Gelecekteki Yayını Kaydet",
     "@recordLaterShowingOnly": {
-        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let Moonfin record a future showing"
+        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let DuoFin record a future showing"
     },
     "laterShowingOnlyRequested": "Gelecekteki yayın kaydedilecek.",
     "@laterShowingOnlyRequested": {
@@ -16009,7 +16009,7 @@
     "@siloNativeOfferTitle": {
         "description": "Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host"
     },
-    "siloNativeOfferMessage": "Bu adres, {serverName} sunucusunun Jellyfin uyumlu hizmetidir. Moonfin, Silo'nun kendi özellikleriyle {address} adresinden Silo'ya doğrudan bağlanabilir.",
+    "siloNativeOfferMessage": "Bu adres, {serverName} sunucusunun Jellyfin uyumlu hizmetidir. DuoFin, Silo'nun kendi özellikleriyle {address} adresinden Silo'ya doğrudan bağlanabilir.",
     "@siloNativeOfferMessage": {
         "description": "Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service",
         "placeholders": {
@@ -16029,13 +16029,13 @@
     "@siloNativeOfferKeep": {
         "description": "Button: add the address as a Jellyfin server, as entered"
     },
-    "siloAppUpdateRequired": "Bu Silo sunucusu Moonfin'in daha yeni bir sürümünü gerektiriyor. Kullanmak için Moonfin'i güncelleyin.",
+    "siloAppUpdateRequired": "Bu Silo sunucusu DuoFin'in daha yeni bir sürümünü gerektiriyor. Kullanmak için DuoFin'i güncelleyin.",
     "@siloAppUpdateRequired": {
-        "description": "Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)"
+        "description": "Shown when a Silo server no longer speaks the API this version of DuoFin uses (its API is newer)"
     },
-    "siloServerUpdateRequired": "Bu Silo sunucusu Moonfin'in bu sürümü için çok eski. Kullanmak için Silo'yu güncelleyin.",
+    "siloServerUpdateRequired": "Bu Silo sunucusu DuoFin'in bu sürümü için çok eski. Kullanmak için Silo'yu güncelleyin.",
     "@siloServerUpdateRequired": {
-        "description": "Shown when a Silo server's API is older than the one this version of Moonfin uses"
+        "description": "Shown when a Silo server's API is older than the one this version of DuoFin uses"
     },
     "siloTooManyAttempts": "Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
     "@siloTooManyAttempts": {
@@ -16085,9 +16085,9 @@
     "@siloPlaybackUnavailable": {
         "description": "Player message: the Silo server has playback switched off for this account"
     },
-    "siloPlaybackUpdateRequired": "Bu Silo sunucusu oynatma için Moonfin'in daha yeni bir sürümünü gerektiriyor.",
+    "siloPlaybackUpdateRequired": "Bu Silo sunucusu oynatma için DuoFin'in daha yeni bir sürümünü gerektiriyor.",
     "@siloPlaybackUpdateRequired": {
-        "description": "Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses"
+        "description": "Player message: the Silo server no longer speaks the playback protocol this version of DuoFin uses"
     },
     "siloPlaybackEndedOnServer": "Oynatma Silo sunucusunda sonlandırıldı.",
     "@siloPlaybackEndedOnServer": {
@@ -16203,7 +16203,7 @@
     "@rommLinked": {
         "description": "Shown when the user's RomM account is linked and the server sent no user name"
     },
-    "rommUnlinkNote": "Bağlantıyı kaldırmak, Moonfin'in RomM anahtarınızı kullanmasını durdurur. Anahtar, oradaki API belirteçlerinizden kaldırana kadar RomM'de kalır.",
+    "rommUnlinkNote": "Bağlantıyı kaldırmak, DuoFin'in RomM anahtarınızı kullanmasını durdurur. Anahtar, oradaki API belirteçlerinizden kaldırana kadar RomM'de kalır.",
     "@rommUnlinkNote": {
         "description": "Explains what Unlink does on the RomM account screen"
     },
@@ -16219,7 +16219,7 @@
     "@rommLinkDenied": {
         "description": "Error when the user declined the RomM link request"
     },
-    "rommUnreachable": "Moonfin RomM'e ulaşamadı. Biraz sonra tekrar deneyin.",
+    "rommUnreachable": "DuoFin RomM'e ulaşamadı. Biraz sonra tekrar deneyin.",
     "@rommUnreachable": {
         "description": "Error when the server couldn't reach RomM while linking"
     },
@@ -16799,8 +16799,8 @@
     "displaySinceYouWatchedRows": "İzlediğiniz İçin Satırlarını Göster",
     "displaySinceYouWatchedRowsSubtitle": "İzlediğiniz İçin satırlarını Ana Ekran Bölümleri'nde göster ve özelleştir.",
     "sinceYouWatchedSource": "Öneri Kaynağı",
-    "sinceYouWatchedSourceDescription": "Öneri kaynağını seçin (Moonfin Önerileri özel yerel algoritması, medya sunucunuzdan gelen Sunucu Önerileri veya TMDb'nin benzerlik ölçütleri. Not: Çevrimiçi öneriler Seerr entegrasyonu gerektirir).",
-    "sinceYouWatchedSourceLocal": "Moonfin Önerileri",
+    "sinceYouWatchedSourceDescription": "Öneri kaynağını seçin (DuoFin Önerileri özel yerel algoritması, medya sunucunuzdan gelen Sunucu Önerileri veya TMDb'nin benzerlik ölçütleri. Not: Çevrimiçi öneriler Seerr entegrasyonu gerektirir).",
+    "sinceYouWatchedSourceLocal": "DuoFin Önerileri",
     "sinceYouWatchedSourceServer": "Sunucu Önerileri",
     "sinceYouWatchedSourceOnline": "TMDb Benzerliği",
     "sinceYouWatchedSourceType": "Kaynak Tipi",
@@ -16816,7 +16816,7 @@
     "cadenceSlowdownSubtitle": "Kare Hızı Eşleştirme kapalıyken 24 fps videoyu %0,1 daha yavaş oynatır; böylece video TV'ye kare atlamadan uyum sağlar. Ses bir AV alıcıya doğrudan aktarılıyorsa kullanılmaz.",
     "cadenceTipTitle": "Kare Hızını Eşleştirmeyi Açın",
     "cadenceTipMessage": "Bu video, TV'nizin mevcut yenileme hızında akıcı oynatılamıyor. Apple TV'nizde Ayarlar > Video ve Ses > İçeriği Eşleştir yolunu izleyin ve Kare Hızını Eşleştir seçeneğini açın.",
-    "cadenceTipSlowdownHint": "Ya da Moonfin'de Oynatma > Kalite ve Kod Çözme altındaki 60 Hz TV'de Akıcı 24 fps seçeneğini açın.",
+    "cadenceTipSlowdownHint": "Ya da DuoFin'de Oynatma > Kalite ve Kod Çözme altındaki 60 Hz TV'de Akıcı 24 fps seçeneğini açın.",
     "watchPartyResumeAt": "{time} noktasından devam et",
     "@watchPartyResumeAt": {
         "description": "Host button that starts the staged item for the whole Watch Party part way through, at the earliest point any member reached. The time is a position like 42:10",
@@ -16872,11 +16872,11 @@
     "@setupMoonbaseTitle": {
         "description": "Row on the last setup wizard step that opens the Moonbase server plugin dialog"
     },
-    "setupMoonbaseHint": "Moonfin'in daha fazla özelliğinin kilidini açan ücretsiz bir sunucu eklentisi",
+    "setupMoonbaseHint": "DuoFin'in daha fazla özelliğinin kilidini açan ücretsiz bir sunucu eklentisi",
     "@setupMoonbaseHint": {
         "description": "Line under the Moonbase row on the last setup wizard step"
     },
-    "setupMoonbaseIntro": "Moonbase ücretsizdir ve sunucunuzda çalışır. Moonbase ile Moonfin şunları kazanır:",
+    "setupMoonbaseIntro": "Moonbase ücretsizdir ve sunucunuzda çalışır. Moonbase ile DuoFin şunları kazanır:",
     "@setupMoonbaseIntro": {
         "description": "First line of the Moonbase dialog, followed by a list of features"
     },
@@ -17191,7 +17191,7 @@
     "@calendarProblemAdminsOnly": {
         "description": "Calendar message when the server admin keeps the calendar to admins"
     },
-    "calendarProblemNeedsSeerr": "Takvimin yüklenebilmesi için bir yöneticinin Moonfin'de Seerr'e giriş yapması gerekiyor.",
+    "calendarProblemNeedsSeerr": "Takvimin yüklenebilmesi için bir yöneticinin DuoFin'de Seerr'e giriş yapması gerekiyor.",
     "@calendarProblemNeedsSeerr": {
         "description": "Calendar message when the server can't reach Sonarr and Radarr yet"
     },
@@ -17431,11 +17431,11 @@
     "@sleepAfterIdle": {
         "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
     },
-    "sleepAfterIdleDescriptionAndroid": "Bu süre boyunca hiçbir tuşa basılmazsa Moonfin kapanır; böylece TV'nizin kendi ekran koruyucusu ve uyku zamanlayıcısı devreye girebilir. Duraklatılmış içerik önce durdurulur, böylece kaldığınız yer korunur.",
+    "sleepAfterIdleDescriptionAndroid": "Bu süre boyunca hiçbir tuşa basılmazsa DuoFin kapanır; böylece TV'nizin kendi ekran koruyucusu ve uyku zamanlayıcısı devreye girebilir. Duraklatılmış içerik önce durdurulur, böylece kaldığınız yer korunur.",
     "@sleepAfterIdleDescriptionAndroid": {
         "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
     },
-    "sleepAfterIdleDescriptionAppleTv": "Bu süre boyunca hiçbir tuşa basılmazsa ekran, Apple TV'nizin kendi ekran koruyucusuna ve uyku ayarına devredilir. Moonfin açık kalır, böylece kaldığınız yerden devam edersiniz.",
+    "sleepAfterIdleDescriptionAppleTv": "Bu süre boyunca hiçbir tuşa basılmazsa ekran, Apple TV'nizin kendi ekran koruyucusuna ve uyku ayarına devredilir. DuoFin açık kalır, böylece kaldığınız yerden devam edersiniz.",
     "@sleepAfterIdleDescriptionAppleTv": {
         "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
     },
@@ -17641,7 +17641,7 @@
     "@watchPartyRoomsEmpty": {
         "description": "Empty room list on the Watch Parties screen"
     },
-    "watchPartyPasteHint": "Buraya davet bağlantısı yapıştırmak da işe yarar. Telefonda bağlantı, Moonfin'i doğrudan partiye açar.",
+    "watchPartyPasteHint": "Buraya davet bağlantısı yapıştırmak da işe yarar. Telefonda bağlantı, DuoFin'i doğrudan partiye açar.",
     "@watchPartyPasteHint": {
         "description": "Hint under the room code field on the Watch Parties screen"
     },
@@ -17707,7 +17707,7 @@
     "@watchPartyYours": {
         "description": "Title of the lobby and party controls"
     },
-    "watchPartyInviteHint": "Herhangi bir sohbete yapıştırın. Bu sunucuda, Moonfin'de Aç düğmesi olan bir sayfa açılır.",
+    "watchPartyInviteHint": "Herhangi bir sohbete yapıştırın. Bu sunucuda, DuoFin'de Aç düğmesi olan bir sayfa açılır.",
     "@watchPartyInviteHint": {
         "description": "Hint under Copy invite link in the lobby"
     },
@@ -18854,13 +18854,13 @@
     "@remoteMediaNotificationSubtitle": {
         "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
     },
-    "remoteActivityWatching": "Moonfin üzerinden izleniyor",
+    "remoteActivityWatching": "DuoFin üzerinden izleniyor",
     "@remoteActivityWatching": {
-        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. DuoFin is the app name"
     },
-    "remoteActivityListening": "Moonfin üzerinden dinleniyor",
+    "remoteActivityListening": "DuoFin üzerinden dinleniyor",
     "@remoteActivityListening": {
-        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. DuoFin is the app name"
     },
     "topNavbarStyleClassic": "Klasik",
     "@topNavbarStyleClassic": {
@@ -19435,9 +19435,9 @@
     },
     "hdrToneMapping": "HDR ton eşleme",
     "@hdrToneMapping": {
-        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
+        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so DuoFin tone maps brighter HDR10 video to it"
     },
-    "hdrToneMappingDescription": "Bunu ekranınızın tepe parlaklığına ayarlayın; böylece daha yüksek parlaklıkta masterlanmış HDR10 içerikler, ekran yerine Moonfin'de bu parlaklığa göre ton eşlemeden geçirilir. tvOS 26 veya macOS 26 gerektirir. Dolby Vision ve HDR10+ her zamanki gibi oynatılır. Apple TV'de Dolby Digital Plus içindeki Dolby Atmos standart surround olarak çalınır.",
+    "hdrToneMappingDescription": "Bunu ekranınızın tepe parlaklığına ayarlayın; böylece daha yüksek parlaklıkta masterlanmış HDR10 içerikler, ekran yerine DuoFin'de bu parlaklığa göre ton eşlemeden geçirilir. tvOS 26 veya macOS 26 gerektirir. Dolby Vision ve HDR10+ her zamanki gibi oynatılır. Apple TV'de Dolby Digital Plus içindeki Dolby Atmos standart surround olarak çalınır.",
     "@hdrToneMappingDescription": {
         "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
     },
@@ -19823,7 +19823,7 @@
     },
     "recommendationSystemHybrid": "Hibrit",
     "@recommendationSystemHybrid": {
-        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from DuoFin Recommends"
     },
     "goToAlbumOrArtist": "Albüme veya Sanatçıya Git",
     "@goToAlbumOrArtist": {
@@ -20891,7 +20891,7 @@
     },
     "appIcon": "Uygulama Simgesi",
     "@appIcon": {
-        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon DuoFin shows on the home screen"
     },
     "appIconDeepSea": "Derin Deniz",
     "@appIconDeepSea": {
@@ -20933,7 +20933,7 @@
     "@appIconStarlight": {
         "description": "Name of an app icon with a white logo under a navy night sky with stars"
     },
-    "appIconAndroidCloses": "Simgeyi değiştirmek için Moonfin kapanacak. Uygulamayı yeni simgesinden yeniden açın.",
+    "appIconAndroidCloses": "Simgeyi değiştirmek için DuoFin kapanacak. Uygulamayı yeni simgesinden yeniden açın.",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     },
@@ -21352,7 +21352,7 @@
     },
     "subtitleSyncStillRunning": "Sunucu hâlâ eşitliyor. Yeni zamanlama, altyazılar bir sonraki yüklendiğinde görünür.",
     "@subtitleSyncStillRunning": {
-        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+        "description": "Silo subtitle sync: DuoFin stopped following a job that was still running"
     },
     "avatarPickerPeople": "İnsanlar",
     "@avatarPickerPeople": {

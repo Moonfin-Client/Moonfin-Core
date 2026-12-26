@@ -8,6 +8,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/focus/dpad_keys.dart';
 import '../../util/platform_detection.dart';
 import 'marquee_text.dart';
 import 'overlay_sheet.dart';
@@ -44,7 +45,8 @@ Future<T?> showStyledPlayerDialog<T>(
             mediaQuery.viewInsets.bottom,
             keyboardSpace,
           );
-          final maxDialogHeight = mediaQuery.size.height -
+          final maxDialogHeight =
+              mediaQuery.size.height -
               mediaQuery.padding.vertical -
               effectiveBottomInset -
               24;
@@ -72,7 +74,12 @@ Future<T?> showStyledPlayerDialog<T>(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(24, 0, 24, subtitle != null ? 4 : 12),
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    0,
+                    24,
+                    subtitle != null ? 4 : 12,
+                  ),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: titleImage == null
@@ -100,15 +107,23 @@ Future<T?> showStyledPlayerDialog<T>(
                       ),
                     ),
                   ),
-                Container(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
                 const SizedBox(height: 8),
                 Flexible(child: builder(dialogContext)),
                 if (showCancel) ...[
                   const SizedBox(height: 4),
-                  Container(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                  Container(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.08),
+                  ),
                   const SizedBox(height: 4),
                   _TrackRow(
-                    option: TrackOption(label: AppLocalizations.of(dialogContext).cancel),
+                    option: TrackOption(
+                      label: AppLocalizations.of(dialogContext).cancel,
+                    ),
                     isSelected: false,
                     onTap: () => Navigator.pop(dialogContext),
                     dimmed: true,
@@ -289,7 +304,7 @@ class _TrackRowState extends State<_TrackRow> {
   @override
   void initState() {
     super.initState();
-    _focusNode.addListener(() => setState(() => _isFocused = _focusNode.hasFocus));
+    _focusNode.addListener(_onFocusChanged);
     if (widget.autofocus) {
       // On TV a navigator observer focuses a new route's first focusable
       // after autofocus resolves, so the selected row takes it back here.
@@ -299,8 +314,25 @@ class _TrackRowState extends State<_TrackRow> {
     }
   }
 
+  void _onFocusChanged() {
+    if (!mounted) return;
+    setState(() => _isFocused = _focusNode.hasFocus);
+    if (_focusNode.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_focusNode.hasFocus) return;
+        Scrollable.ensureVisible(
+          context,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+        );
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _focusNode.removeListener(_onFocusChanged);
     _focusNode.dispose();
     super.dispose();
   }
@@ -308,47 +340,83 @@ class _TrackRowState extends State<_TrackRow> {
   @override
   Widget build(BuildContext context) {
     final focusColor = Color(_prefs.get(UserPreferences.focusColor).colorValue);
+    final themeFocus = Theme.of(context).colorScheme.primary;
+    // The settable focus colour wins when it differs from plain white; the
+    // active theme's accent otherwise, so the ring never reads as a default
+    // debug outline.
+    final ringColor = focusColor == Colors.white ? themeFocus : focusColor;
     final labelColor = widget.dimmed
-      ? Colors.white.withValues(alpha: 0.5)
-      : Colors.white.withValues(alpha: _isFocused ? 0.95 : 0.8);
+        ? Colors.white.withValues(alpha: 0.5)
+        : Colors.white.withValues(alpha: _isFocused ? 0.98 : 0.8);
     final subtitleColor = widget.dimmed
-      ? Colors.white.withValues(alpha: 0.35)
-      : Colors.white.withValues(alpha: _isFocused ? 0.72 : 0.6);
+        ? Colors.white.withValues(alpha: 0.35)
+        : Colors.white.withValues(alpha: _isFocused ? 0.78 : 0.62);
 
     return Focus(
       focusNode: _focusNode,
       autofocus: widget.autofocus,
       onKeyEvent: (_, event) {
-        if (event is KeyDownEvent &&
-            (event.logicalKey == LogicalKeyboardKey.select ||
-                event.logicalKey == LogicalKeyboardKey.enter)) {
-          widget.onTap();
-          return KeyEventResult.handled;
+        if (event.logicalKey.isSelectKey) {
+          if (event is KeyDownEvent || event is KeyRepeatEvent) {
+            if (event is KeyDownEvent) widget.onTap();
+            return KeyEventResult.handled;
+          }
+          if (event is KeyUpEvent) return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
       },
       child: GestureDetector(
         onTap: widget.onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
           width: double.infinity,
-          color: _isFocused ? focusColor.withValues(alpha: 0.2) : Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          decoration: BoxDecoration(
+            color: _isFocused
+                ? ringColor.withValues(alpha: 0.16)
+                : Colors.transparent,
+            borderRadius: AppRadius.circular(12),
+            border: Border.all(
+              color: _isFocused
+                  ? ringColor.withValues(alpha: 0.85)
+                  : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               if (widget.option.icon case final icon?)
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
-                  child: Icon(icon, color: Colors.white70, size: 20),
+                  child: Icon(
+                    icon,
+                    color: _isFocused
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.8),
+                    size: 20,
+                  ),
                 )
               else if (widget.isSelected)
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
-                  child: Icon(Icons.check_circle, color: AppColorScheme.accent, size: 20),
+                  child: Icon(
+                    Icons.check_circle,
+                    color: AppColorScheme.accent,
+                    size: 20,
+                  ),
                 )
               else
-                const Padding(
-                  padding: EdgeInsets.only(right: 12),
-                  child: Icon(Icons.radio_button_unchecked, color: Colors.white38, size: 20),
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Icon(
+                    Icons.radio_button_unchecked,
+                    color: _isFocused
+                        ? Colors.white.withValues(alpha: 0.75)
+                        : Colors.white38,
+                    size: 20,
+                  ),
                 ),
               Expanded(
                 child: Column(
@@ -364,10 +432,9 @@ class _TrackRowState extends State<_TrackRow> {
                         widget.option.label,
                         style: TextStyle(fontSize: 16, color: labelColor),
                         maxLines: widget.option.labelMaxLines,
-                        overflow:
-                            widget.option.labelMaxLines == 1
-                                ? TextOverflow.ellipsis
-                                : null,
+                        overflow: widget.option.labelMaxLines == 1
+                            ? TextOverflow.ellipsis
+                            : null,
                       ),
                     if (widget.option.subtitle != null)
                       (widget.option.scrollSubtitle
@@ -394,10 +461,12 @@ class _TrackRowState extends State<_TrackRow> {
                           spacing: 6,
                           runSpacing: 6,
                           children: widget.option.badges
-                              .map((badge) => _OptionBadge(
-                                    label: badge,
-                                    dimmed: widget.dimmed,
-                                  ))
+                              .map(
+                                (badge) => _OptionBadge(
+                                  label: badge,
+                                  dimmed: widget.dimmed,
+                                ),
+                              )
                               .toList(growable: false),
                         ),
                       ),

@@ -1,6 +1,6 @@
 {
     "@@locale": "sv",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin version {version}",
+    "appVersionFooter": "DuoFin version {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin kunde inte komma åt systemets nyckelring. Du kan fortsätta logga in, men dina åtkomsttoken kanske inte kan lagras säkert förrän nyckelringen har låsts upp.",
+    "secureStorageUnavailableMessage": "DuoFin kunde inte komma åt systemets nyckelring. Du kan fortsätta logga in, men dina åtkomsttoken kanske inte kan lagras säkert förrän nyckelringen har låsts upp.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -172,13 +172,13 @@
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "Moonfins ursprungliga, avskalade standardtema.",
+    "themeMoonfinSubtitle": "DuoFins ursprungliga, avskalade standardtema.",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Neon Pulse",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Vill du avsluta Moonfin?",
+    "exitApp": "Vill du avsluta DuoFin?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3046,7 +3046,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Ingen sökväg har angetts. Moonfin söker efter mpv.conf i app- och datamapparna.",
+    "notSetMpvConf": "Ingen sökväg har angetts. DuoFin söker efter mpv.conf i app- och datamapparna.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3253,7 +3253,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Nedladdningar/Moonfin — synlig för andra appar",
+    "downloadsVisibleToOtherApps": "Nedladdningar/DuoFin — synlig för andra appar",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3289,7 +3289,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Nedladdade media kommer att sparas till Downloads/Moonfin på din enhet. Dessa filer kommer att vara synliga för andra appar som ditt galleri eller din musikspelare.\n\nBefintliga nedladdningar kommer att finnas kvar på sin nuvarande plats.",
+    "saveToDownloadsFolderDescription": "Nedladdade media kommer att sparas till Downloads/DuoFin på din enhet. Dessa filer kommer att vara synliga för andra appar som ditt galleri eller din musikspelare.\n\nBefintliga nedladdningar kommer att finnas kvar på sin nuvarande plats.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3466,9 +3466,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4165,9 +4165,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Spela i Moonfin",
+    "playInMoonfin": "Spela i DuoFin",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "Efterfrågad av {name}",
     "@requestedByName": {
@@ -4219,7 +4219,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Objektet hittades inte i ditt Moonfin-bibliotek",
+    "itemNotFoundInLibrary": "Objektet hittades inte i ditt DuoFin-bibliotek",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4475,7 +4475,7 @@
         }
     },
     "adminServerRebootInProgress": "Serverns omstart pågår",
-    "adminServerRebootMessage": "Serverns omstart pågår, starta om Moonfin",
+    "adminServerRebootMessage": "Serverns omstart pågår, starta om DuoFin",
     "adminActiveSessions": "Aktiva sessioner",
     "adminSessionsLoadFailed": "Det gick inte att läsa in sessioner",
     "adminNoActiveSessions": "Inga aktiva sessioner",
@@ -6266,11 +6266,11 @@
     "@subtitlePreviewText": {
         "description": "Sample text shown in the subtitle live preview"
     },
-    "libraryVisibilityDescription": "Välj vilka bibliotek som ska visas på startskärmen. Starta om Moonfin för att ändringarna ska börja gälla.",
+    "libraryVisibilityDescription": "Välj vilka bibliotek som ska visas på startskärmen. Starta om DuoFin för att ändringarna ska börja gälla.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -6511,7 +6511,7 @@
     "settingsShowGenresButtonInNavigation": "Visa genreknappen i navigeringsfältet",
     "settingsShowFavoritesButtonInNavigation": "Visa favoritknappen i navigeringsfältet",
     "settingsShowLibrariesButtonInNavigation": "Visa biblioteksknappen i navigeringsfältet",
-    "settingsLibraryVisibilitySubtitle": "Välj vilka bibliotek som ska visas på startskärmen. Starta om Moonfin för att ändringarna ska börja gälla.",
+    "settingsLibraryVisibilitySubtitle": "Välj vilka bibliotek som ska visas på startskärmen. Starta om DuoFin för att ändringarna ska börja gälla.",
     "settingsMediaBarAndLocalPreviews": "Mediefält och lokala förhandsvisningar",
     "settingsVisualOverlays": "Visuella överlägg",
     "settingsSeasonalSurprise": "Säsongsbetonad överraskning",
@@ -6528,16 +6528,16 @@
     "settingsReportAnIssue": "Rapportera ett problem",
     "settingsReportAnIssueSubtitle": "Öppna ärendehanteraren på GitHub",
     "settingsJoinDiscord": "Gå med i Discord",
-    "settingsJoinDiscordSubtitle": "Chatta med andra Moonfin-användare",
+    "settingsJoinDiscordSubtitle": "Chatta med andra DuoFin-användare",
     "settingsJoinTheDiscord": "Gå med i Discord",
-    "settingsSupportMoonfin": "Stöd Moonfin",
+    "settingsSupportMoonfin": "Stöd DuoFin",
     "settingsLegal": "JURIDISK INFORMATION",
     "settingsLicenses": "Licenser",
     "settingsOpenSourceLicenseNotices": "Licensinformation för programvara med öppen källkod",
     "settingsPrivacyPolicy": "Sekretesspolicy",
-    "settingsPrivacyPolicySubtitle": "Hur Moonfin hanterar dina data",
+    "settingsPrivacyPolicySubtitle": "Hur DuoFin hanterar dina data",
     "settingsCheckForUpdates": "Sök efter uppdateringar",
-    "settingsCheckForUpdatesSubtitle": "Sök efter den senaste versionen av Moonfin",
+    "settingsCheckForUpdatesSubtitle": "Sök efter den senaste versionen av DuoFin",
     "settingsPoweredByFlutter": "Drivs av Flutter",
     "settingsLicenseNoticesCount": "{count, plural, one {# licensmeddelande} other {# licensmeddelanden}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "Sparade teman",
-    "savedThemesDescription": "Det här är teman som laddats ner från Moonfin-pluginet för den aktuella servern. Borttagning tar endast bort den lokala kopian.",
+    "savedThemesDescription": "Det här är teman som laddats ner från DuoFin-pluginet för den aktuella servern. Borttagning tar endast bort den lokala kopian.",
     "savedThemesEmpty": "Inga sparade teman hittades för den här servern.",
     "savedThemesCurrentThemeId": "{themeId} • Används nu",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "Ta bort sparat tema",
     "savedThemesManageSubtitle": "Hantera teman som har laddats ner från tillägget till den här enheten",
     "themeEditor": "Temaredigerare",
-    "themeEditorSubtitle": "Öppna Moonfins temaredigerare i webbläsaren",
+    "themeEditorSubtitle": "Öppna DuoFins temaredigerare i webbläsaren",
     "homeScreen": "Startskärm",
     "bottomBar": "Nedre fält",
     "homeRowsStyleClassic": "Klassisk",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "Föredra SDH-undertexter",
     "preferSdhSubtitlesSubtitle": "Prioritera SDH-/CC-undertextspår vid automatiskt val.",
     "webDiagnostics": "Webbdiagnostik",
-    "webDiagnosticsTitle": "Moonfin webbdiagnostik",
+    "webDiagnosticsTitle": "DuoFin webbdiagnostik",
     "webDiagnosticsIntro": "Använd den här sidan för att felsöka anslutningsproblem i webbläsaren (CORS, blandat innehåll och identifieringsinställningar).",
     "webDiagnosticsDetectedMixedContentFailure": "Fel med blandat innehåll upptäckt",
     "webDiagnosticsDetectedCorsPreflightFailure": "CORS-/preflight-fel upptäckt",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin upptäckte att en HTTPS-sida försöker anropa en server-URL över HTTP. Webbläsare blockerar sådana anrop innan de når din server.",
-    "webDiagnosticsCorsFailureBody": "Moonfin upptäckte ett anropsfel på webbläsarnivå som vanligtvis beror på att CORS- eller preflight-huvuden saknas på mediaservern.",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin upptäckte att en HTTPS-sida försöker anropa en server-URL över HTTP. Webbläsare blockerar sådana anrop innan de når din server.",
+    "webDiagnosticsCorsFailureBody": "DuoFin upptäckte ett anropsfel på webbläsarnivå som vanligtvis beror på att CORS- eller preflight-huvuden saknas på mediaservern.",
     "webDiagnosticsTargetUrl": "Mål-URL: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "inte konfigurerad",
     "webDiagnosticsMixedContent": "Blandat innehåll",
     "webDiagnosticsMixedContentDetected": "Den här sidan läses in över HTTPS, men en eller flera konfigurerade URL:er använder HTTP. Webbläsare blockerar HTTPS-sidor från att anropa HTTP-API:er.",
-    "webDiagnosticsMixedContentFix": "Åtgärd: publicera din mediaserver eller proxyslutpunkt via HTTPS, eller läs in Moonfin över HTTP endast på betrodda lokala nätverk.",
+    "webDiagnosticsMixedContentFix": "Åtgärd: publicera din mediaserver eller proxyslutpunkt via HTTPS, eller läs in DuoFin över HTTP endast på betrodda lokala nätverk.",
     "webDiagnosticsNoMixedContentDetected": "Ingen uppenbar konfiguration med blandat innehåll upptäcktes utifrån de aktuella körtidsinställningarna.",
     "webDiagnosticsCorsChecklist": "CORS-checklista",
     "webDiagnosticsCorsChecklistItem1": "• Tillåt webbläsarens ursprung i Access-Control-Allow-Origin.",
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Välj ”Moonfin rekommenderar” för förslag från ditt lokala bibliotek, ”Servern rekommenderar” för förslag från medieservern eller TMDb för likhetsbaserade förslag online. Förslag online kräver Seerr.",
+    "recommendationSystemSubtitle": "Välj ”DuoFin rekommenderar” för förslag från ditt lokala bibliotek, ”Servern rekommenderar” för förslag från medieservern eller TMDb för likhetsbaserade förslag online. Förslag online kräver Seerr.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin rekommenderar",
+    "recommendationSystemMoonfin": "DuoFin rekommenderar",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "TMDb-likhet",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Begränsa förslagen från Moonfin rekommenderar efter innehållets åldersgräns",
+    "recommendationsApplyParentalRatingCapSubtitle": "Begränsa förslagen från DuoFin rekommenderar efter innehållets åldersgräns",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Anpassade teman ändrar visuella element i hela Moonfin. Välj ett av alternativen som passar din stil.",
+    "customThemeSubtitle": "Anpassade teman ändrar visuella element i hela DuoFin. Välj ett av alternativen som passar din stil.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Logga in på Moonfin på din telefon",
+    "carSignInPrompt": "Logga in på DuoFin på din telefon",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller är Flutters moderna GPU-renderare som ger mjukare animationer och mindre hackande. På vissa TV-boxar och äldre GPU:er kan den orsaka grafikfel eller svart video – stäng av den om du ser sådant. Automatiskt väljer det bästa standardvärdet för din enhet. Starta om Moonfin för att tillämpa ändringen.",
+    "impellerRenderingSubtitle": "Impeller är Flutters moderna GPU-renderare som ger mjukare animationer och mindre hackande. På vissa TV-boxar och äldre GPU:er kan den orsaka grafikfel eller svart video – stäng av den om du ser sådant. Automatiskt väljer det bästa standardvärdet för din enhet. Starta om DuoFin för att tillämpa ändringen.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "Moonfin måste startas om för att byta renderingsmotor. Stäng appen nu och öppna den igen för att tillämpa ändringen.",
+    "impellerRestartMessage": "DuoFin måste startas om för att byta renderingsmotor. Stäng appen nu och öppna den igen för att tillämpa ändringen.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9141,9 +9141,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "autoDownloadKeepAll": "Alla",
     "@autoDownloadKeepAll": {
@@ -9515,7 +9515,7 @@
     "@settingsPreviewSaved": {
         "description": "Tag on the option that is saved while another option is being tried in the Settings live preview"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin rekommenderar",
+    "sinceYouWatchedSourceLocal": "DuoFin rekommenderar",
     "sinceYouWatchedSourceOnline": "TMDb-likhet",
     "calendarSettingsView": "Vy",
     "@calendarSettingsView": {
@@ -9900,7 +9900,7 @@
     "@interfaceLayout": {
         "description": "Setting to override which UI layout the app uses"
     },
-    "interfaceLayoutSubtitle": "Åsidosätt den upptäckta layouten om enheten avläses felaktigt. Starta om Moonfin för att ändringarna ska träda i kraft.",
+    "interfaceLayoutSubtitle": "Åsidosätt den upptäckta layouten om enheten avläses felaktigt. Starta om DuoFin för att ändringarna ska träda i kraft.",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
@@ -9956,7 +9956,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "Inbyggt använder tv:ns eget tangentbord. Klassiskt är Moonfins ursprungliga tangentbord. Glas har större tangenter på en panel som liknar frostat glas. Dockat fyller nedre delen av skärmen och visar det du skriver ovanför tangenterna.",
+    "keyboardStyleDescription": "Inbyggt använder tv:ns eget tangentbord. Klassiskt är DuoFins ursprungliga tangentbord. Glas har större tangenter på en panel som liknar frostat glas. Dockat fyller nedre delen av skärmen och visar det du skriver ovanför tangenterna.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -10395,7 +10395,7 @@
     "@shortcutToggleFullscreen": {
         "description": "F11 and Alt+Enter anywhere, F in the player"
     },
-    "shortcutQuit": "Avsluta Moonfin",
+    "shortcutQuit": "Avsluta DuoFin",
     "@shortcutQuit": {
         "description": "What Ctrl+Q does on desktop"
     },
@@ -10535,7 +10535,7 @@
     "@bookReadingUnavailableTitle": {
         "description": "Title of the dialog shown on Apple TV when the user tries to open a book or comic, which tvOS has no reader for"
     },
-    "bookReadingUnavailableMessage": "Öppna den i Moonfin på en mobil, surfplatta eller dator för att läsa den. Ljudböckerna kan fortfarande spelas upp här.",
+    "bookReadingUnavailableMessage": "Öppna den i DuoFin på en mobil, surfplatta eller dator för att läsa den. Ljudböckerna kan fortfarande spelas upp här.",
     "@bookReadingUnavailableMessage": {
         "description": "Body of the dialog shown on Apple TV when the user tries to open a book or comic"
     },
@@ -10777,7 +10777,7 @@
     "@loadingAnimation": {
         "description": "Setting title for custom loading animation"
     },
-    "loadingAnimationDescription": "Anpassa de laddningsanimationer som används i hela Moonfin",
+    "loadingAnimationDescription": "Anpassa de laddningsanimationer som används i hela DuoFin",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
@@ -10789,9 +10789,9 @@
     "@loadingAnimationImage": {
         "description": "Title for loading animation image selection"
     },
-    "loadingAnimationImageMoonfinLogo": "Moonfin-logotypen",
+    "loadingAnimationImageMoonfinLogo": "DuoFin-logotypen",
     "@loadingAnimationImageMoonfinLogo": {
-        "description": "Loading animation image option: Moonfin Logo"
+        "description": "Loading animation image option: DuoFin Logo"
     },
     "loadingAnimationImageSpinner": "Spinner",
     "@loadingAnimationImageSpinner": {
@@ -10805,9 +10805,9 @@
     "@loadingAnimationImageMoonPhases": {
         "description": "Loading animation image option: Moon Phases"
     },
-    "loadingAnimationImageMoonfinPhases": "Moonfin-faser",
+    "loadingAnimationImageMoonfinPhases": "DuoFin-faser",
     "@loadingAnimationImageMoonfinPhases": {
-        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+        "description": "Loading animation image option: DuoFin Phases in brand gradient"
     },
     "loadingAnimationImageNeonfinPhases": "Neonfins faser",
     "@loadingAnimationImageNeonfinPhases": {
@@ -11145,9 +11145,9 @@
     "@detailButtonsSectionDescription": {
         "description": "Explains that the play buttons can't be hidden and that the list is per device kind"
     },
-    "screensaverComponentMoonfinLogo": "Moonfin-logotypen",
+    "screensaverComponentMoonfinLogo": "DuoFin-logotypen",
     "@screensaverComponentMoonfinLogo": {
-        "description": "Screensaver component: Moonfin Logo"
+        "description": "Screensaver component: DuoFin Logo"
     },
     "screensaverComponentRunner": "Löpare",
     "@screensaverComponentRunner": {
@@ -11671,7 +11671,7 @@
     "@sdCard": {
         "description": "Download location option for a removable storage volume"
     },
-    "downloadLocationLimitedByAndroid": "Android tillåter endast Moonfin att skriva till de mappar som appen äger, och den här enheten har inget utbytbart lagringsutrymme. Aktivera alternativet ”Spara i mappen Nedladdningar” ovan för att spara nedladdningar på en plats som andra appar kan komma åt.",
+    "downloadLocationLimitedByAndroid": "Android tillåter endast DuoFin att skriva till de mappar som appen äger, och den här enheten har inget utbytbart lagringsutrymme. Aktivera alternativet ”Spara i mappen Nedladdningar” ovan för att spara nedladdningar på en plats som andra appar kan komma åt.",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -12058,11 +12058,11 @@
     "@sleepAfterIdle": {
         "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
     },
-    "sleepAfterIdleDescriptionAndroid": "Stäng Moonfin efter en så lång tid utan att du tryckt på någon knapp, så att TV:ns egen skärmsläckare och vilolägesinställning kan ta över. Allt som är pausat avbryts först, så att återupptagningspunkten bevaras.",
+    "sleepAfterIdleDescriptionAndroid": "Stäng DuoFin efter en så lång tid utan att du tryckt på någon knapp, så att TV:ns egen skärmsläckare och vilolägesinställning kan ta över. Allt som är pausat avbryts först, så att återupptagningspunkten bevaras.",
     "@sleepAfterIdleDescriptionAndroid": {
         "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
     },
-    "sleepAfterIdleDescriptionAppleTv": "Efter en längre tid utan att du tryckt på någon knapp återgår skärmen till Apple TV:s egen skärmsläckare och viloläge. Moonfin förblir öppet, så du kan fortsätta precis där du slutade.",
+    "sleepAfterIdleDescriptionAppleTv": "Efter en längre tid utan att du tryckt på någon knapp återgår skärmen till Apple TV:s egen skärmsläckare och viloläge. DuoFin förblir öppet, så du kan fortsätta precis där du slutade.",
     "@sleepAfterIdleDescriptionAppleTv": {
         "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
     },
@@ -13646,7 +13646,7 @@
     "displaySinceYouWatchedRows": "Visa rader med ”Eftersom du tittade på”",
     "displaySinceYouWatchedRowsSubtitle": "Visa och anpassa raderna ”Eftersom du tittade på” på startsidan.",
     "sinceYouWatchedSource": "Källa till rekommendationen",
-    "sinceYouWatchedSourceDescription": "Välj mellan Moonfins egna lokala rekommendationer, rekommendationer från din medieserver eller TMDb:s likhetsmått. För rekommendationer online krävs Seerr.",
+    "sinceYouWatchedSourceDescription": "Välj mellan DuoFins egna lokala rekommendationer, rekommendationer från din medieserver eller TMDb:s likhetsmått. För rekommendationer online krävs Seerr.",
     "sinceYouWatchedSourceType": "Källtyp",
     "sinceYouWatchedSourceTypeDescription": "Välj vilken typ av innehåll som ska rekommenderas",
     "sinceYouWatchedSourceItem": "Källobjekt",
@@ -13693,7 +13693,7 @@
     "cadenceSlowdownSubtitle": "När funktionen ”Match Frame Rate” är avstängd spelas videon med 24 fps upp 0,1 % långsammare så att den passar TV:n utan att bildrutor går förlorade. Används inte när ljudet skickas vidare till en receiver.",
     "cadenceTipTitle": "Aktivera anpassning till bildfrekvens",
     "cadenceTipMessage": "Den här videon kan inte spelas upp smidigt med din TV:s nuvarande uppdateringsfrekvens. Öppna Inställningar > Video och ljud > Anpassa innehåll på din Apple TV och aktivera Anpassa bildfrekvens.",
-    "cadenceTipSlowdownHint": "Du kan också aktivera ”Jämn bild med 24 fps på en 60 Hz-TV” i Moonfin under Uppspelning > Kvalitet och avkodning.",
+    "cadenceTipSlowdownHint": "Du kan också aktivera ”Jämn bild med 24 fps på en 60 Hz-TV” i DuoFin under Uppspelning > Kvalitet och avkodning.",
     "externalPlayerLiveTvOnly": "Endast direktsänd TV",
     "@externalPlayerLiveTvOnly": {
         "description": "Setting that limits the external player to Live TV channels"
@@ -13977,7 +13977,7 @@
     "@watchPartyRoomsEmpty": {
         "description": "Empty room list on the Watch Parties screen"
     },
-    "watchPartyPasteHint": "Du kan även klistra in en inbjudningslänk här. På mobilen öppnar länken tittargruppen direkt i Moonfin.",
+    "watchPartyPasteHint": "Du kan även klistra in en inbjudningslänk här. På mobilen öppnar länken tittargruppen direkt i DuoFin.",
     "@watchPartyPasteHint": {
         "description": "Hint under the room code field on the Watch Parties screen"
     },
@@ -14043,7 +14043,7 @@
     "@watchPartyYours": {
         "description": "Title of the lobby and party controls"
     },
-    "watchPartyInviteHint": "Klistra in den i valfri chatt. Då öppnas en sida på den här servern med en knapp som heter ”Öppna i Moonfin”.",
+    "watchPartyInviteHint": "Klistra in den i valfri chatt. Då öppnas en sida på den här servern med en knapp som heter ”Öppna i DuoFin”.",
     "@watchPartyInviteHint": {
         "description": "Hint under Copy invite link in the lobby"
     },
@@ -15867,11 +15867,11 @@
     "@setupMoonbaseTitle": {
         "description": "Row on the last setup wizard step that opens the Moonbase server plugin dialog"
     },
-    "setupMoonbaseHint": "Ett kostnadsfritt servertillägg som ger Moonfin fler funktioner",
+    "setupMoonbaseHint": "Ett kostnadsfritt servertillägg som ger DuoFin fler funktioner",
     "@setupMoonbaseHint": {
         "description": "Line under the Moonbase row on the last setup wizard step"
     },
-    "setupMoonbaseIntro": "Moonbase är gratis och körs på din server. Med det får Moonfin:",
+    "setupMoonbaseIntro": "Moonbase är gratis och körs på din server. Med det får DuoFin:",
     "@setupMoonbaseIntro": {
         "description": "First line of the Moonbase dialog, followed by a list of features"
     },
@@ -16039,7 +16039,7 @@
     },
     "setupMediaBarMoonfinHint": "Stor omslagsbild med titel, information och beskrivning ovanpå.",
     "@setupMediaBarMoonfinHint": {
-        "description": "What the Moonfin media bar style looks like"
+        "description": "What the DuoFin media bar style looks like"
     },
     "setupMediaBarMakdHint": "Stor omslagsbild med titellogotypen i fokus.",
     "@setupMediaBarMakdHint": {
@@ -16127,7 +16127,7 @@
             }
         }
     },
-    "autoDownloadTranscodedForegroundNote": "Omkodade versioner laddas endast ner medan Moonfin är öppet. Originalversionen laddas också ner i bakgrunden.",
+    "autoDownloadTranscodedForegroundNote": "Omkodade versioner laddas endast ner medan DuoFin är öppet. Originalversionen laddas också ner i bakgrunden.",
     "@autoDownloadTranscodedForegroundNote": {
         "description": "Shown under transcoded options when choosing the quality of an auto-download subscription"
     },
@@ -16135,7 +16135,7 @@
     "@autoDownloadTranscodedRunningNote": {
         "description": "Shown under a running transcoded download that a subscription queued"
     },
-    "autoDownloadForegroundOnly": "Nedladdningar sker endast när Moonfin är öppet",
+    "autoDownloadForegroundOnly": "Nedladdningar sker endast när DuoFin är öppet",
     "@autoDownloadForegroundOnly": {
         "description": "Short note next to a followed series in a transcoded quality"
     },
@@ -16169,7 +16169,7 @@
     "@smartDownloadsEnable": {
         "description": "Switch that swaps a watched downloaded episode for the next episodes of the series"
     },
-    "smartDownloadsEnableDescription": "När du har sett klart ett avsnitt på vilken enhet som helst laddar Moonfin ner de följande avsnitten. De avsnitt som laddas ner raderas så snart du har sett dem.",
+    "smartDownloadsEnableDescription": "När du har sett klart ett avsnitt på vilken enhet som helst laddar DuoFin ner de följande avsnitten. De avsnitt som laddas ner raderas så snart du har sett dem.",
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
@@ -16267,15 +16267,15 @@
     "@autoDownloadBackgroundRefresh": {
         "description": "Setting that lets the system wake the app to check for new episodes"
     },
-    "autoDownloadBackgroundRefreshSubtitle": "Låt systemet regelbundet söka efter nya avsnitt även när Moonfin är stängt",
+    "autoDownloadBackgroundRefreshSubtitle": "Låt systemet regelbundet söka efter nya avsnitt även när DuoFin är stängt",
     "@autoDownloadBackgroundRefreshSubtitle": {
         "description": "Explains the background refresh setting"
     },
-    "autoDownloadBackgroundRefreshDenied": "Bakgrundsuppdatering av appar är inaktiverad för Moonfin. Aktivera den i iOS-inställningarna.",
+    "autoDownloadBackgroundRefreshDenied": "Bakgrundsuppdatering av appar är inaktiverad för DuoFin. Aktivera den i iOS-inställningarna.",
     "@autoDownloadBackgroundRefreshDenied": {
         "description": "Shown when iOS forbids background refresh for the app"
     },
-    "autoDownloadBackgroundRestrictedAndroid": "Bakgrundsanvändningen är begränsad för Moonfin i Android-inställningarna.",
+    "autoDownloadBackgroundRestrictedAndroid": "Bakgrundsanvändningen är begränsad för DuoFin i Android-inställningarna.",
     "@autoDownloadBackgroundRestrictedAndroid": {
         "description": "Shown when Android restricts the app from running in the background"
     },
@@ -16543,9 +16543,9 @@
     },
     "topShelf": "Översta hyllan",
     "@topShelf": {
-        "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
+        "description": "Apple TV settings label for what the tvOS home screen shows above the DuoFin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "Det som visas på Apple TV:s startskärm ovanför Moonfin-ikonen när den väljs. Denna inställning sparas på den här enheten.",
+    "topShelfDescription": "Det som visas på Apple TV:s startskärm ovanför DuoFin-ikonen när den väljs. Denna inställning sparas på den här enheten.",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -16553,9 +16553,9 @@
     "@topShelfLatestMedia": {
         "description": "Top Shelf option that shows a carousel of the newest items from the home screen's Latest rows"
     },
-    "topShelfAppBanner": "Moonfin-banner",
+    "topShelfAppBanner": "DuoFin-banner",
     "@topShelfAppBanner": {
-        "description": "Top Shelf option that shows only the static Moonfin logo banner, nothing from the library"
+        "description": "Top Shelf option that shows only the static DuoFin logo banner, nothing from the library"
     },
     "keepVideoClearOfDynamicIsland": "Håll videobilden fri från Dynamic Island",
     "@keepVideoClearOfDynamicIsland": {
@@ -16619,9 +16619,9 @@
     },
     "hdrToneMapping": "HDR-tonmappning",
     "@hdrToneMapping": {
-        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
+        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so DuoFin tone maps brighter HDR10 video to it"
     },
-    "hdrToneMappingDescription": "Ange skärmens maximala ljusstyrka. För HDR10-titlar som mastrats för högre ljusstyrka sköter då Moonfin tonmappningen i stället för skärmen. Kräver tvOS eller macOS 26. Dolby Vision och HDR10+ spelas upp som vanligt. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanligt surroundljud.",
+    "hdrToneMappingDescription": "Ange skärmens maximala ljusstyrka. För HDR10-titlar som mastrats för högre ljusstyrka sköter då DuoFin tonmappningen i stället för skärmen. Kräver tvOS eller macOS 26. Dolby Vision och HDR10+ spelas upp som vanligt. På Apple TV spelas Dolby Atmos i Dolby Digital Plus upp som vanligt surroundljud.",
     "@hdrToneMappingDescription": {
         "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
     },
@@ -17485,7 +17485,7 @@
     },
     "settingsApplePlayerUiStandard": "Standard",
     "@settingsApplePlayerUiStandard": {
-        "description": "Option for the regular Moonfin video player on iPhone and iPad"
+        "description": "Option for the regular DuoFin video player on iPhone and iPad"
     },
     "settingsApplePlayerUiNative": "Apples egen stil",
     "@settingsApplePlayerUiNative": {
@@ -17581,7 +17581,7 @@
     },
     "recordPromptSearchLater": "Vill du också spela in en senare sändning automatiskt när en hittas, så att du får med hela programmet?",
     "@recordPromptSearchLater": {
-        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+        "description": "Record prompt question when no future showing is known yet and DuoFin will look for one"
     },
     "recordPromptLater": "Kommande sändning",
     "@recordPromptLater": {
@@ -17635,7 +17635,7 @@
     },
     "recordNowAndLater": "Spela in nu och vid en senare sändning",
     "@recordNowAndLater": {
-        "description": "Record prompt choice when no future showing is known yet: record now and let Moonfin find a future showing"
+        "description": "Record prompt choice when no future showing is known yet: record now and let DuoFin find a future showing"
     },
     "recordOnlyLater": "Spela bara in {when}",
     "@recordOnlyLater": {
@@ -17648,7 +17648,7 @@
     },
     "recordLaterShowingOnly": "Spela bara in den senare sändningen",
     "@recordLaterShowingOnly": {
-        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let Moonfin record a future showing"
+        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let DuoFin record a future showing"
     },
     "laterShowingOnlyRequested": "Den senare sändningen kommer att spelas in.",
     "@laterShowingOnlyRequested": {
@@ -17724,7 +17724,7 @@
     "@siloNativeOfferTitle": {
         "description": "Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host"
     },
-    "siloNativeOfferMessage": "Den här adressen är {serverName}:s Jellyfin-kompatibla tjänst. Moonfin kan ansluta direkt till Silo via {address} och utnyttja Silos egna funktioner.",
+    "siloNativeOfferMessage": "Den här adressen är {serverName}:s Jellyfin-kompatibla tjänst. DuoFin kan ansluta direkt till Silo via {address} och utnyttja Silos egna funktioner.",
     "@siloNativeOfferMessage": {
         "description": "Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service",
         "placeholders": {
@@ -17744,13 +17744,13 @@
     "@siloNativeOfferKeep": {
         "description": "Button: add the address as a Jellyfin server, as entered"
     },
-    "siloAppUpdateRequired": "Den här Silo-servern kräver en nyare version av Moonfin. Uppdatera Moonfin för att kunna använda den.",
+    "siloAppUpdateRequired": "Den här Silo-servern kräver en nyare version av DuoFin. Uppdatera DuoFin för att kunna använda den.",
     "@siloAppUpdateRequired": {
-        "description": "Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)"
+        "description": "Shown when a Silo server no longer speaks the API this version of DuoFin uses (its API is newer)"
     },
-    "siloServerUpdateRequired": "Den här Silo-servern är för gammal för den här versionen av Moonfin. Uppdatera Silo för att kunna använda den.",
+    "siloServerUpdateRequired": "Den här Silo-servern är för gammal för den här versionen av DuoFin. Uppdatera Silo för att kunna använda den.",
     "@siloServerUpdateRequired": {
-        "description": "Shown when a Silo server's API is older than the one this version of Moonfin uses"
+        "description": "Shown when a Silo server's API is older than the one this version of DuoFin uses"
     },
     "siloTooManyAttempts": "För många försök. Försök igen senare.",
     "@siloTooManyAttempts": {
@@ -17791,9 +17791,9 @@
     "@siloPlaybackUnavailable": {
         "description": "Player message: the Silo server has playback switched off for this account"
     },
-    "siloPlaybackUpdateRequired": "Uppdatera Moonfin för att kunna spela upp innehåll från den här Silo-servern.",
+    "siloPlaybackUpdateRequired": "Uppdatera DuoFin för att kunna spela upp innehåll från den här Silo-servern.",
     "@siloPlaybackUpdateRequired": {
-        "description": "Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses"
+        "description": "Player message: the Silo server no longer speaks the playback protocol this version of DuoFin uses"
     },
     "siloPlaybackEndedOnServer": "Uppspelningen avslutades på Silo-servern.",
     "@siloPlaybackEndedOnServer": {
@@ -17913,7 +17913,7 @@
     "@rommLinked": {
         "description": "Shown when the user's RomM account is linked and the server sent no user name"
     },
-    "rommUnlinkNote": "Om du tar bort kopplingen kan Moonfin inte längre använda din RomM-nyckel. Nyckeln finns kvar i RomM tills du tar bort den från dina API-tokens där.",
+    "rommUnlinkNote": "Om du tar bort kopplingen kan DuoFin inte längre använda din RomM-nyckel. Nyckeln finns kvar i RomM tills du tar bort den från dina API-tokens där.",
     "@rommUnlinkNote": {
         "description": "Explains what Unlink does on the RomM account screen"
     },
@@ -17925,7 +17925,7 @@
     "@rommLinkDenied": {
         "description": "Error when the user declined the RomM link request"
     },
-    "rommUnreachable": "Moonfin kunde inte nå RomM. Försök igen om en stund.",
+    "rommUnreachable": "DuoFin kunde inte nå RomM. Försök igen om en stund.",
     "@rommUnreachable": {
         "description": "Error when the server couldn't reach RomM while linking"
     },
@@ -18438,7 +18438,7 @@
     "@calendarProblemAdminsOnly": {
         "description": "Calendar message when the server admin keeps the calendar to admins"
     },
-    "calendarProblemNeedsSeerr": "En administratör måste logga in på Seerr i Moonfin innan kalendern kan laddas.",
+    "calendarProblemNeedsSeerr": "En administratör måste logga in på Seerr i DuoFin innan kalendern kan laddas.",
     "@calendarProblemNeedsSeerr": {
         "description": "Calendar message when the server can't reach Sonarr and Radarr yet"
     },
@@ -19066,13 +19066,13 @@
     "@remoteMediaNotificationSubtitle": {
         "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
     },
-    "remoteActivityWatching": "Tittar i Moonfin",
+    "remoteActivityWatching": "Tittar i DuoFin",
     "@remoteActivityWatching": {
-        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. DuoFin is the app name"
     },
-    "remoteActivityListening": "Lyssnar i Moonfin",
+    "remoteActivityListening": "Lyssnar i DuoFin",
     "@remoteActivityListening": {
-        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. DuoFin is the app name"
     },
     "clickpadSeeking": "Tillåt spolning med klickplattan",
     "@clickpadSeeking": {
@@ -19800,7 +19800,7 @@
     },
     "recommendationSystemHybrid": "Hybrid",
     "@recommendationSystemHybrid": {
-        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from DuoFin Recommends"
     },
     "downloadQualityHigh": "Hög",
     "@downloadQualityHigh": {
@@ -20893,7 +20893,7 @@
     },
     "appIcon": "Appikon",
     "@appIcon": {
-        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon DuoFin shows on the home screen"
     },
     "appIconDeepSea": "Djuphavet",
     "@appIconDeepSea": {
@@ -20935,7 +20935,7 @@
     "@appIconStarlight": {
         "description": "Name of an app icon with a white logo under a navy night sky with stars"
     },
-    "appIconAndroidCloses": "Moonfin kommer att stängas för att byta ikon. Öppna den igen via den nya ikonen.",
+    "appIconAndroidCloses": "DuoFin kommer att stängas för att byta ikon. Öppna den igen via den nya ikonen.",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     },
@@ -21509,7 +21509,7 @@
     },
     "subtitleSyncStillRunning": "Servern synkroniserar fortfarande. Den nya tidsinställningen visar nästa gång undertexterna laddas in.",
     "@subtitleSyncStillRunning": {
-        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+        "description": "Silo subtitle sync: DuoFin stopped following a job that was still running"
     },
     "downloadAllItems": "Alla objekt",
     "@downloadAllItems": {

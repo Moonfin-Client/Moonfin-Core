@@ -22,10 +22,7 @@ class DesktopUpdateCheckResult {
   final DesktopUpdateCheckStatus status;
   final DesktopUpdateInfo? update;
 
-  const DesktopUpdateCheckResult({
-    required this.status,
-    this.update,
-  });
+  const DesktopUpdateCheckResult({required this.status, this.update});
 }
 
 class DesktopUpdateInfo {
@@ -47,7 +44,12 @@ class AppUpdateService {
   AppUpdateService(this._store, this._userPreferences);
 
   static const _latestReleaseHost = 'api.github.com';
-  static const _latestReleasePath = '/repos/Moonfin-Client/Moonfin-Core/releases/latest';
+
+  /// DuoFin releases only. Never point this at the upstream Moonfin repo, or
+  /// an update would install Moonfin over DuoFin.
+  static const _latestReleasePath =
+      '/repos/1738cordless/duofin/releases/latest';
+  static const _releasesUrl = 'https://github.com/1738cordless/duofin/releases';
   static const _checkCooldown = Duration(hours: 24);
 
   static const _lastCheckMsKey = 'app_update_last_check_ms';
@@ -118,7 +120,9 @@ class AppUpdateService {
     }
 
     if (respectNotificationPreference) {
-      final notificationsEnabled = _userPreferences.get(UserPreferences.updateNotificationsEnabled);
+      final notificationsEnabled = _userPreferences.get(
+        UserPreferences.updateNotificationsEnabled,
+      );
       if (!notificationsEnabled) {
         return const DesktopUpdateCheckResult(
           status: DesktopUpdateCheckStatus.disabledByPreference,
@@ -129,7 +133,10 @@ class AppUpdateService {
     final now = DateTime.now().toUtc();
     final lastCheckMs = _store.getInt(_lastCheckMsKey);
     if (enforceCooldown && lastCheckMs != null && lastCheckMs > 0) {
-      final lastCheckAt = DateTime.fromMillisecondsSinceEpoch(lastCheckMs, isUtc: true);
+      final lastCheckAt = DateTime.fromMillisecondsSinceEpoch(
+        lastCheckMs,
+        isUtc: true,
+      );
       if (now.difference(lastCheckAt) < _checkCooldown) {
         return const DesktopUpdateCheckResult(
           status: DesktopUpdateCheckStatus.rateLimited,
@@ -202,14 +209,21 @@ class AppUpdateService {
 
   Future<_LatestRelease?> _fetchLatestRelease() async {
     final client = HttpClient()
-      ..userAgent = 'MoonfinUpdateChecker/1.0'
+      ..userAgent = 'DuoFinUpdateChecker/1.0'
       ..connectionTimeout = const Duration(seconds: 10);
 
     try {
-      final request = await client.getUrl(Uri.https(_latestReleaseHost, _latestReleasePath));
-      request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
+      final request = await client.getUrl(
+        Uri.https(_latestReleaseHost, _latestReleasePath),
+      );
+      request.headers.set(
+        HttpHeaders.acceptHeader,
+        'application/vnd.github+json',
+      );
 
-      final response = await request.close().timeout(const Duration(seconds: 10));
+      final response = await request.close().timeout(
+        const Duration(seconds: 10),
+      );
       if (response.statusCode < 200 || response.statusCode >= 300) {
         await response.drain<void>();
         return null;
@@ -226,8 +240,7 @@ class AppUpdateService {
         return null;
       }
 
-      final htmlUrl = decoded['html_url']?.toString() ??
-          'https://github.com/Moonfin-Client/Moonfin-Core/releases/latest';
+      final htmlUrl = decoded['html_url']?.toString() ?? '$_releasesUrl/latest';
 
       final assetsJson = decoded['assets'];
       final assets = <_ReleaseAsset>[];
@@ -238,14 +251,21 @@ class AppUpdateService {
           }
           final name = asset['name']?.toString();
           final downloadUrl = asset['browser_download_url']?.toString();
-          if (name == null || name.isEmpty || downloadUrl == null || downloadUrl.isEmpty) {
+          if (name == null ||
+              name.isEmpty ||
+              downloadUrl == null ||
+              downloadUrl.isEmpty) {
             continue;
           }
           assets.add(_ReleaseAsset(name: name, downloadUrl: downloadUrl));
         }
       }
 
-      return _LatestRelease(version: tagName, assets: assets, releaseNotesUrl: htmlUrl);
+      return _LatestRelease(
+        version: tagName,
+        assets: assets,
+        releaseNotesUrl: htmlUrl,
+      );
     } catch (_) {
       return null;
     } finally {
@@ -253,55 +273,106 @@ class AppUpdateService {
     }
   }
 
-  /// Asset to download for this build's channel, or null when there is no
-  /// single asset to pick (Linux) or none matched.
+  /// Asset to download for this build's channel.
+  ///
+  /// Only DuoFin-named assets are ever considered for an installable package:
+  /// a release may carry extra files, and an upstream Moonfin-named asset must
+  /// never be picked for an automatic install.
   _ReleaseAsset? _selectAsset(List<_ReleaseAsset> assets) {
-    if (assets.isEmpty) return null;
+    final isArm64 = Platform.version.toLowerCase().contains('windows_arm64');
+    final chosen = selectAssetName(
+      assets.map((asset) => asset.name),
+      channel: AppDistribution.channel,
+      isArm64: isArm64,
+    );
+    if (chosen == null) return null;
+    for (final asset in assets) {
+      if (asset.name == chosen) return asset;
+    }
+    return null;
+  }
 
-    switch (AppDistribution.channel) {
-      case DistributionChannel.apk:
-        return _firstByExtension(assets, const ['.apk']);
-      case DistributionChannel.macosDmg:
-        return _firstByExtension(assets, const ['.dmg']);
-      case DistributionChannel.windows:
-        final isArm64 = Platform.version.toLowerCase().contains('windows_arm64');
-        if (isArm64) {
-          return _firstWhere(assets, '.exe', requireSubstring: 'arm64') ??
-              _firstByExtension(assets, const ['.exe']);
-        } else {
-          return _firstWhere(assets, '.exe', excludeSubstring: 'arm64') ??
-              _firstByExtension(assets, const ['.exe']);
+  /// The release-asset name [selectAssetName] picks, exposed so tests can
+  /// cover the Moonfin/Moonfin filter and platform selection without network.
+  static String? selectAssetName(
+    Iterable<String> assetNames, {
+    required DistributionChannel channel,
+    bool isArm64 = false,
+  }) {
+    final names = assetNames.toList(growable: false);
+    final candidates = names
+        .where((name) => !name.toLowerCase().contains('moonfin'))
+        .toList(growable: false);
+    if (candidates.isEmpty) return null;
+
+    String? firstWhere(
+      String extension, {
+      String? requireSubstring,
+      String? extraSubstring,
+      String? excludeSubstring,
+    }) {
+      for (final name in candidates) {
+        final lower = name.toLowerCase();
+        if (!lower.endsWith(extension)) continue;
+        if (requireSubstring != null && !lower.contains(requireSubstring)) {
+          continue;
         }
+        if (extraSubstring != null && !lower.contains(extraSubstring)) {
+          continue;
+        }
+        if (excludeSubstring != null && lower.contains(excludeSubstring)) {
+          continue;
+        }
+        return name;
+      }
+      return null;
+    }
+
+    String? firstByExtension(List<String> extensions) {
+      for (final extension in extensions) {
+        for (final name in candidates) {
+          if (name.toLowerCase().endsWith(extension)) return name;
+        }
+      }
+      return null;
+    }
+
+    switch (channel) {
+      case DistributionChannel.apk:
+        return firstWhere(
+              '.apk',
+              requireSubstring: 'duofin',
+              excludeSubstring: 'beta',
+            ) ??
+            firstWhere('.apk', excludeSubstring: 'beta') ??
+            firstByExtension(const ['.apk']);
+      case DistributionChannel.macosDmg:
+        return firstWhere('.dmg', requireSubstring: 'duofin') ??
+            firstByExtension(const ['.dmg']);
+      case DistributionChannel.windows:
+        if (isArm64) {
+          return firstWhere(
+                '.exe',
+                requireSubstring: 'duofin',
+                extraSubstring: 'arm64',
+              ) ??
+              firstWhere('.exe', extraSubstring: 'arm64') ??
+              firstByExtension(const ['.exe']);
+        }
+        return firstWhere(
+              '.exe',
+              requireSubstring: 'duofin',
+              excludeSubstring: 'arm64',
+            ) ??
+            firstWhere(
+              '.exe',
+              extraSubstring: 'duofin',
+              excludeSubstring: 'arm64',
+            ) ??
+            firstByExtension(const ['.exe']);
       default:
         return null;
     }
-  }
-
-  _ReleaseAsset? _firstWhere(
-    List<_ReleaseAsset> assets,
-    String extension, {
-    String? requireSubstring,
-    String? excludeSubstring,
-  }) {
-    for (final asset in assets) {
-      final lower = asset.name.toLowerCase();
-      if (!lower.endsWith(extension)) continue;
-      if (requireSubstring != null && !lower.contains(requireSubstring)) continue;
-      if (excludeSubstring != null && lower.contains(excludeSubstring)) continue;
-      return asset;
-    }
-    return null;
-  }
-
-  _ReleaseAsset? _firstByExtension(List<_ReleaseAsset> assets, List<String> preferredExtensions) {
-    for (final extension in preferredExtensions) {
-      for (final asset in assets) {
-        if (asset.name.toLowerCase().endsWith(extension)) {
-          return asset;
-        }
-      }
-    }
-    return null;
   }
 
   bool _isNewerVersion(String candidate, String current) {

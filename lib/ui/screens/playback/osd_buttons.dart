@@ -116,7 +116,11 @@ List<String> visibleOsdButtonIds(UserPreferences prefs) {
     for (final button in osdButtonLayout.ordered(
       arranged
           ? OsdButton.values
-          : {OsdButton.subtitles, OsdButton.audio, ...OsdButton.values}.toList(),
+          : {
+              OsdButton.subtitles,
+              OsdButton.audio,
+              ...OsdButton.values,
+            }.toList(),
       (button) => button.id,
       prefs,
     ))
@@ -168,8 +172,11 @@ String zoomModeLabel(AppLocalizations l10n, ZoomMode mode) => switch (mode) {
 
 enum OsdTransportButton { previous, seekBack, playPause, seekForward, next }
 
-typedef OsdTransportBuilder =
-    Widget Function(OsdTransportButton button, double iconSize, double extent);
+typedef OsdTransportBuilder = Widget Function(
+  OsdTransportButton button,
+  double iconSize,
+  double extent,
+);
 
 /// The transport in the middle of the picture, with play centered and the
 /// seeks and skips spreading out from it.
@@ -278,8 +285,6 @@ SliderThemeData osdSeekBarTheme({required bool thumbFocused}) =>
       activeTrackColor: AppColorScheme.rangeProgress,
       secondaryActiveTrackColor: AppColorScheme.seekbarBuffered,
       inactiveTrackColor: AppColorScheme.rangeTrack,
-      thumbColor: PlatformDetection.isTV && thumbFocused
-          ? Colors.white
-          : AppColorScheme.rangeThumb,
+      thumbColor: thumbFocused ? Colors.white : AppColorScheme.rangeThumb,
       overlayColor: AppColorScheme.rangeThumb.withValues(alpha: 0.2),
     );

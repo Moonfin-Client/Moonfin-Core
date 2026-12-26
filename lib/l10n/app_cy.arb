@@ -1,6 +1,6 @@
 {
     "@@locale": "cy",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "fersiwn Moonfin {version}",
+    "appVersionFooter": "fersiwn DuoFin {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Ni allai Moonfin gyrchu cylch allweddi eich system. Gall mewngofnodi barhau, ond mae'n bosibl na fydd storfa docynnau ddiogel ar gael nes bod y cylch allweddi wedi'i ddatgloi.",
+    "secureStorageUnavailableMessage": "Ni allai DuoFin gyrchu cylch allweddi eich system. Gall mewngofnodi barhau, ond mae'n bosibl na fydd storfa docynnau ddiogel ar gael nes bod y cylch allweddi wedi'i ddatgloi.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Newid rhwng Moonfin a Neon Pulse heb ailgychwyn yr app",
+    "settingsAppearanceThemeSubtitle": "Newid rhwng DuoFin a Neon Pulse heb ailgychwyn yr app",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "Golwg gyfredol Moonfin rydych chi i gyd wedi dod i garu",
+    "themeMoonfinSubtitle": "Golwg gyfredol DuoFin rydych chi i gyd wedi dod i garu",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Pwls Neon",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Gadael Moonfin?",
+    "exitApp": "Gadael DuoFin?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Heb ei osod. Bydd Moonfin yn ceisio mpv.conf rhagosodedig mewn ffolderi app/data.",
+    "notSetMpvConf": "Heb ei osod. Bydd DuoFin yn ceisio mpv.conf rhagosodedig mewn ffolderi app/data.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Lawrlwythiadau / Moonfin - yn weladwy i apiau eraill",
+    "downloadsVisibleToOtherApps": "Lawrlwythiadau / DuoFin - yn weladwy i apiau eraill",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Bydd cyfryngau wedi'u lawrlwytho yn cael eu cadw i Lawrlwythiadau / Moonfin ar eich dyfais. Bydd y ffeiliau hyn yn weladwy i apiau eraill fel eich oriel neu chwaraewr cerddoriaeth.\n\nBydd lawrlwythiadau presennol yn aros yn eu lleoliad presennol.",
+    "saveToDownloadsFolderDescription": "Bydd cyfryngau wedi'u lawrlwytho yn cael eu cadw i Lawrlwythiadau / DuoFin ar eich dyfais. Bydd y ffeiliau hyn yn weladwy i apiau eraill fel eich oriel neu chwaraewr cerddoriaeth.\n\nBydd lawrlwythiadau presennol yn aros yn eu lleoliad presennol.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "Toglo gwelededd tudalen gartref fesul llyfrgell. Ailgychwyn Moonfin i newidiadau ddod i rym.",
+    "libraryVisibilityDescription": "Toglo gwelededd tudalen gartref fesul llyfrgell. Ailgychwyn DuoFin i newidiadau ddod i rym.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Chwarae yn Moonfin",
+    "playInMoonfin": "Chwarae yn DuoFin",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "Cais gan {name}",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Ni chanfuwyd yr eitem yn eich llyfrgell Moonfin",
+    "itemNotFoundInLibrary": "Ni chanfuwyd yr eitem yn eich llyfrgell DuoFin",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "Mae ailgychwyn gweinydd ar y gweill",
-    "adminServerRebootMessage": "Ailgychwyn gweinydd ar y gweill, ailgychwynwch Moonfin",
+    "adminServerRebootMessage": "Ailgychwyn gweinydd ar y gweill, ailgychwynwch DuoFin",
     "adminActiveSessions": "Sesiynau Gweithredol",
     "adminSessionsLoadFailed": "Wedi methu llwytho sesiynau",
     "adminNoActiveSessions": "Dim sesiynau gweithredol",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "Dangoswch y botwm genres yn y bar llywio",
     "settingsShowFavoritesButtonInNavigation": "Dangoswch y botwm ffefrynnau yn y bar llywio",
     "settingsShowLibrariesButtonInNavigation": "Dangoswch y botwm llyfrgelloedd yn y bar llywio",
-    "settingsLibraryVisibilitySubtitle": "Toglo gwelededd tudalen gartref fesul llyfrgell. Ailgychwyn Moonfin i newidiadau ddod i rym.",
+    "settingsLibraryVisibilitySubtitle": "Toglo gwelededd tudalen gartref fesul llyfrgell. Ailgychwyn DuoFin i newidiadau ddod i rym.",
     "settingsMediaBarAndLocalPreviews": "Bar Cyfryngau a Rhagolygon Lleol",
     "settingsVisualOverlays": "Troshaenau Gweledol",
     "settingsSeasonalSurprise": "Syndod Tymhorol",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Ymunwch â Discord",
     "settingsJoinDiscordSubtitle": "Sgwrsio gyda'r gymuned",
     "settingsJoinTheDiscord": "Ymunwch â'r Discord",
-    "settingsSupportMoonfin": "Cefnogwch Moonfin",
+    "settingsSupportMoonfin": "Cefnogwch DuoFin",
     "settingsLegal": "CYFREITHIOL",
     "settingsLicenses": "Trwyddedau",
     "settingsOpenSourceLicenseNotices": "Hysbysiadau trwydded ffynhonnell agored",
     "settingsPrivacyPolicy": "Polisi Preifatrwydd",
-    "settingsPrivacyPolicySubtitle": "Sut mae Moonfin yn trin eich data",
+    "settingsPrivacyPolicySubtitle": "Sut mae DuoFin yn trin eich data",
     "settingsCheckForUpdates": "Gwiriwch am Ddiweddariadau",
-    "settingsCheckForUpdatesSubtitle": "Gwiriwch am y datganiad Moonfin diweddaraf",
+    "settingsCheckForUpdatesSubtitle": "Gwiriwch am y datganiad DuoFin diweddaraf",
     "settingsPoweredByFlutter": "Wedi'i bweru gan Flutter",
     "settingsLicenseNoticesCount": "{count, plural, one {# hysbysiad trwydded} zero {# o hysbysiadau trwydded} other {# hysbysiad trwydded}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "Themâu wedi'u cadw",
-    "savedThemesDescription": "Mae'r rhain yn themâu wedi'u llwytho i lawr o'r ategyn Moonfin ar gyfer y gweinydd presennol. Mae dileu yn dileu'r copi lleol hwn yn unig.",
+    "savedThemesDescription": "Mae'r rhain yn themâu wedi'u llwytho i lawr o'r ategyn DuoFin ar gyfer y gweinydd presennol. Mae dileu yn dileu'r copi lleol hwn yn unig.",
     "savedThemesEmpty": "Ni chanfuwyd unrhyw themâu sydd wedi'u cadw ar gyfer y gweinydd hwn.",
     "savedThemesCurrentThemeId": "{themeId} • Yn weithredol ar hyn o bryd",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "Dileu thema sydd wedi'i chadw",
     "savedThemesManageSubtitle": "Rheoli themâu ategyn wedi'u lawrlwytho ar y ddyfais hon",
     "themeEditor": "Golygydd Thema",
-    "themeEditorSubtitle": "Agorwch y Golygydd Thema Moonfin yn eich porwr",
+    "themeEditorSubtitle": "Agorwch y Golygydd Thema DuoFin yn eich porwr",
     "homeScreen": "Sgrin Cartref",
     "bottomBar": "Bar Gwaelod",
     "homeRowsStyleClassic": "Clasurol",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "Gwell isdeitlau SDH",
     "preferSdhSubtitlesSubtitle": "Blaenoriaethu traciau is-deitl SDH/CC wrth ddewis yn awtomatig.",
     "webDiagnostics": "Diagnosteg gwe",
-    "webDiagnosticsTitle": "Moonfin Diagnosteg Gwe",
+    "webDiagnosticsTitle": "DuoFin Diagnosteg Gwe",
     "webDiagnosticsIntro": "Defnyddiwch y dudalen hon i wneud diagnosis o broblemau cysylltedd porwr (CORS, cynnwys cymysg, a gosodiadau darganfod).",
     "webDiagnosticsDetectedMixedContentFailure": "Canfod Methiant Cynnwys Cymysg",
     "webDiagnosticsDetectedCorsPreflightFailure": "Wedi canfod CORS/Methiant Rhag Hedfan",
-    "webDiagnosticsMixedContentFailureBody": "Canfu Moonfin dudalen HTTPS yn ceisio galw URL gweinydd HTTP. Mae porwyr yn rhwystro'r cais hwn cyn iddo gyrraedd eich gweinydd.",
-    "webDiagnosticsCorsFailureBody": "Canfu Moonfin fethiant cais ar lefel porwr a achosir yn aml gan fod penawdau CORS neu rag-hedfan ar goll ar y gweinydd cyfryngau.",
+    "webDiagnosticsMixedContentFailureBody": "Canfu DuoFin dudalen HTTPS yn ceisio galw URL gweinydd HTTP. Mae porwyr yn rhwystro'r cais hwn cyn iddo gyrraedd eich gweinydd.",
+    "webDiagnosticsCorsFailureBody": "Canfu DuoFin fethiant cais ar lefel porwr a achosir yn aml gan fod penawdau CORS neu rag-hedfan ar goll ar y gweinydd cyfryngau.",
     "webDiagnosticsTargetUrl": "URL targed: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "heb ei ffurfweddu",
     "webDiagnosticsMixedContent": "Cynnwys Cymysg",
     "webDiagnosticsMixedContentDetected": "Mae'r dudalen hon wedi'i llwytho dros HTTPS, ond mae un neu fwy o URLau wedi'u ffurfweddu yn HTTP. Mae porwyr yn rhwystro tudalennau HTTPS rhag galw APIs HTTP.",
-    "webDiagnosticsMixedContentFix": "Trwsio: gwasanaethwch eich gweinydd cyfryngau neu bwynt terfyn dirprwy trwy HTTPS, neu llwythwch Moonfin dros HTTP ar rwydweithiau lleol dibynadwy yn unig.",
+    "webDiagnosticsMixedContentFix": "Trwsio: gwasanaethwch eich gweinydd cyfryngau neu bwynt terfyn dirprwy trwy HTTPS, neu llwythwch DuoFin dros HTTP ar rwydweithiau lleol dibynadwy yn unig.",
     "webDiagnosticsNoMixedContentDetected": "Dim ffurfweddiad cynnwys cymysg amlwg wedi'i ganfod o'r gosodiadau amser rhedeg cyfredol.",
     "webDiagnosticsCorsChecklist": "Rhestr Wirio CORS",
     "webDiagnosticsCorsChecklistItem1": "• Caniatáu tarddiad y porwr yn Access-Control-Allow-Origin.",
@@ -7288,7 +7288,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Clasurol yw cynllun canolog gwreiddiol Moonfin. Modern yw cynllun sinematig ymatebol.",
+    "detailScreenStyleSubtitle": "Clasurol yw cynllun canolog gwreiddiol DuoFin. Modern yw cynllun sinematig ymatebol.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Defnyddiwch algorithm llyfrgell leol Moonfin Recommends neu Fetrigau Tebygrwydd ar-lein TMDb. Sylwer: mae angen integreiddio Seerr ar gyfer argymhellion ar-lein.",
+    "recommendationSystemSubtitle": "Defnyddiwch algorithm llyfrgell leol DuoFin Recommends neu Fetrigau Tebygrwydd ar-lein TMDb. Sylwer: mae angen integreiddio Seerr ar gyfer argymhellion ar-lein.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Recommends",
+    "recommendationSystemMoonfin": "DuoFin Recommends",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "Tebygrwydd TMDb",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Cyfyngu awgrymiadau Moonfin Recommends yn ôl dosbarthiad oedran y cyfrwng targed",
+    "recommendationsApplyParentalRatingCapSubtitle": "Cyfyngu awgrymiadau DuoFin Recommends yn ôl dosbarthiad oedran y cyfrwng targed",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Mae themâu personol yn newid elfennau gweledol ar draws Moonfin. Dewiswch un o'r opsiynau hyn i weddu i'ch arddull.",
+    "customThemeSubtitle": "Mae themâu personol yn newid elfennau gweledol ar draws DuoFin. Dewiswch un o'r opsiynau hyn i weddu i'ch arddull.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Mewngofnodwch i Moonfin ar eich ffôn",
+    "carSignInPrompt": "Mewngofnodwch i DuoFin ar eich ffôn",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller yw rendrwr GPU modern Flutter, ar gyfer animeiddiadau llyfnach a llai o hercian. Ar rai bocsys teledu a GPUau hŷn gall achosi namau neu fideo du; diffoddwch ef os gwelwch chi'r rheini. Mae Awtomatig yn dewis y rhagosodiad gorau ar gyfer eich dyfais. Ailgychwynnwch Moonfin i'w osod.",
+    "impellerRenderingSubtitle": "Impeller yw rendrwr GPU modern Flutter, ar gyfer animeiddiadau llyfnach a llai o hercian. Ar rai bocsys teledu a GPUau hŷn gall achosi namau neu fideo du; diffoddwch ef os gwelwch chi'r rheini. Mae Awtomatig yn dewis y rhagosodiad gorau ar gyfer eich dyfais. Ailgychwynnwch DuoFin i'w osod.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "Mae angen i Moonfin ailgychwyn i newid yr injan rendro. Caewch yr ap nawr, yna ei ailagor i osod y newid.",
+    "impellerRestartMessage": "Mae angen i DuoFin ailgychwyn i newid yr injan rendro. Caewch yr ap nawr, yna ei ailagor i osod y newid.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9312,9 +9312,9 @@
     "@interfaceLayoutDesktop": {
         "description": "Interface layout option: desktop layout"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "settingsAdvancedSection": "Uwch",
     "@settingsAdvancedSection": {
@@ -9419,7 +9419,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
+    "sinceYouWatchedSourceLocal": "DuoFin Recommends",
     "sinceYouWatchedSourceOnline": "Tebygrwydd TMDb",
     "calendarSettingsView": "Golwg",
     "@calendarSettingsView": {

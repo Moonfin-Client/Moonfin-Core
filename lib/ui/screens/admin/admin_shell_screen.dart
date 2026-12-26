@@ -595,7 +595,7 @@ class _ExitMark extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SvgPicture.asset(
-                    'assets/icons/moonfin_logo.svg',
+                    'assets/icons/duofin_logo.svg',
                     width: size,
                     height: size,
                     colorFilter: ColorFilter.mode(

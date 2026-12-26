@@ -1,6 +1,6 @@
 {
     "@@locale": "id",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin versi {version}",
+    "appVersionFooter": "DuoFin versi {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin tidak dapat mengakses keyring sistem Anda. Login tetap dapat dilanjutkan, tetapi penyimpanan token aman mungkin tidak tersedia sampai keyring dibuka.",
+    "secureStorageUnavailableMessage": "DuoFin tidak dapat mengakses keyring sistem Anda. Login tetap dapat dilanjutkan, tetapi penyimpanan token aman mungkin tidak tersedia sampai keyring dibuka.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Beralih antara Moonfin dan Neon Pulse tanpa memulai ulang aplikasi",
+    "settingsAppearanceThemeSubtitle": "Beralih antara DuoFin dan Neon Pulse tanpa memulai ulang aplikasi",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "Tampilan Moonfin saat ini yang sudah Anda sukai",
+    "themeMoonfinSubtitle": "Tampilan DuoFin saat ini yang sudah Anda sukai",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Neon Pulse",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Keluar dari Moonfin?",
+    "exitApp": "Keluar dari DuoFin?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Belum diatur. Moonfin akan mencoba mpv.conf default di folder app/data.",
+    "notSetMpvConf": "Belum diatur. DuoFin akan mencoba mpv.conf default di folder app/data.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Downloads/Moonfin — terlihat oleh aplikasi lain",
+    "downloadsVisibleToOtherApps": "Downloads/DuoFin — terlihat oleh aplikasi lain",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Media yang diunduh akan disimpan ke Downloads/Moonfin di perangkat Anda. File-file ini akan terlihat oleh aplikasi lain seperti galeri atau pemutar musik Anda.\n\nUnduhan yang sudah ada akan tetap berada di lokasi saat ini.",
+    "saveToDownloadsFolderDescription": "Media yang diunduh akan disimpan ke Downloads/DuoFin di perangkat Anda. File-file ini akan terlihat oleh aplikasi lain seperti galeri atau pemutar musik Anda.\n\nUnduhan yang sudah ada akan tetap berada di lokasi saat ini.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "Atur visibilitas halaman beranda untuk tiap pustaka. Mulai ulang Moonfin agar perubahan berlaku.",
+    "libraryVisibilityDescription": "Atur visibilitas halaman beranda untuk tiap pustaka. Mulai ulang DuoFin agar perubahan berlaku.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Putar di Moonfin",
+    "playInMoonfin": "Putar di DuoFin",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "Diminta oleh {name}",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Item tidak ditemukan di pustaka Moonfin Anda",
+    "itemNotFoundInLibrary": "Item tidak ditemukan di pustaka DuoFin Anda",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "Restart server sedang berlangsung",
-    "adminServerRebootMessage": "Restart server sedang berlangsung, silakan mulai ulang Moonfin",
+    "adminServerRebootMessage": "Restart server sedang berlangsung, silakan mulai ulang DuoFin",
     "adminActiveSessions": "Sesi Aktif",
     "adminSessionsLoadFailed": "Gagal memuat sesi",
     "adminNoActiveSessions": "Tidak ada sesi aktif",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "Tampilkan tombol genre di bilah navigasi",
     "settingsShowFavoritesButtonInNavigation": "Tampilkan tombol favorit di bilah navigasi",
     "settingsShowLibrariesButtonInNavigation": "Tampilkan tombol pustaka di bilah navigasi",
-    "settingsLibraryVisibilitySubtitle": "Atur visibilitas halaman beranda per pustaka. Mulai ulang Moonfin agar perubahan berlaku.",
+    "settingsLibraryVisibilitySubtitle": "Atur visibilitas halaman beranda per pustaka. Mulai ulang DuoFin agar perubahan berlaku.",
     "settingsMediaBarAndLocalPreviews": "Media Bar & Pratinjau Lokal",
     "settingsVisualOverlays": "Overlay Visual",
     "settingsSeasonalSurprise": "Kejutan Musiman",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Gabung Discord",
     "settingsJoinDiscordSubtitle": "Mengobrol dengan komunitas",
     "settingsJoinTheDiscord": "Gabung ke Discord",
-    "settingsSupportMoonfin": "Dukung Moonfin",
+    "settingsSupportMoonfin": "Dukung DuoFin",
     "settingsLegal": "HUKUM",
     "settingsLicenses": "Lisensi",
     "settingsOpenSourceLicenseNotices": "Pemberitahuan lisensi open source",
     "settingsPrivacyPolicy": "Kebijakan Privasi",
-    "settingsPrivacyPolicySubtitle": "Cara Moonfin menangani data Anda",
+    "settingsPrivacyPolicySubtitle": "Cara DuoFin menangani data Anda",
     "settingsCheckForUpdates": "Periksa Pembaruan",
-    "settingsCheckForUpdatesSubtitle": "Periksa rilis Moonfin terbaru",
+    "settingsCheckForUpdatesSubtitle": "Periksa rilis DuoFin terbaru",
     "settingsPoweredByFlutter": "Didukung oleh Flutter",
     "settingsLicenseNoticesCount": "{count, plural, one {# pemberitahuan lisensi} other {# pemberitahuan lisensi}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "Tema tersimpan",
-    "savedThemesDescription": "Ini adalah tema yang diunduh dari plugin Moonfin untuk server saat ini. Menghapusnya hanya menghapus salinan lokal ini.",
+    "savedThemesDescription": "Ini adalah tema yang diunduh dari plugin DuoFin untuk server saat ini. Menghapusnya hanya menghapus salinan lokal ini.",
     "savedThemesEmpty": "Tidak ada tema tersimpan yang ditemukan untuk server ini.",
     "savedThemesCurrentThemeId": "{themeId} -  Saat ini aktif",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "Hapus tema tersimpan",
     "savedThemesManageSubtitle": "Kelola tema plugin yang diunduh pada perangkat ini",
     "themeEditor": "Editor Tema",
-    "themeEditorSubtitle": "Buka Editor Tema Moonfin di browser Anda",
+    "themeEditorSubtitle": "Buka Editor Tema DuoFin di browser Anda",
     "homeScreen": "Layar Beranda",
     "bottomBar": "Bilah Bawah",
     "homeRowsStyleClassic": "Klasik",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "Utamakan subtitle SDH",
     "preferSdhSubtitlesSubtitle": "Prioritaskan track subtitle SDH/CC saat memilih otomatis.",
     "webDiagnostics": "Diagnostik web",
-    "webDiagnosticsTitle": "Diagnostik Web Moonfin",
+    "webDiagnosticsTitle": "Diagnostik Web DuoFin",
     "webDiagnosticsIntro": "Gunakan halaman ini untuk mendiagnosis masalah konektivitas browser (CORS, mixed content, dan pengaturan discovery).",
     "webDiagnosticsDetectedMixedContentFailure": "Kegagalan Mixed Content Terdeteksi",
     "webDiagnosticsDetectedCorsPreflightFailure": "Kegagalan CORS/Preflight Terdeteksi",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin mendeteksi halaman HTTPS yang mencoba memanggil URL server HTTP. Browser memblokir permintaan ini sebelum mencapai server Anda.",
-    "webDiagnosticsCorsFailureBody": "Moonfin mendeteksi kegagalan permintaan pada tingkat browser yang umumnya disebabkan oleh header CORS atau preflight yang tidak ada pada server media.",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin mendeteksi halaman HTTPS yang mencoba memanggil URL server HTTP. Browser memblokir permintaan ini sebelum mencapai server Anda.",
+    "webDiagnosticsCorsFailureBody": "DuoFin mendeteksi kegagalan permintaan pada tingkat browser yang umumnya disebabkan oleh header CORS atau preflight yang tidak ada pada server media.",
     "webDiagnosticsTargetUrl": "URL Target: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "tidak dikonfigurasi",
     "webDiagnosticsMixedContent": "Konten Campuran",
     "webDiagnosticsMixedContentDetected": "Halaman ini dimuat melalui HTTPS, tetapi satu atau lebih URL yang dikonfigurasi menggunakan HTTP. Browser memblokir halaman HTTPS untuk memanggil API HTTP.",
-    "webDiagnosticsMixedContentFix": "Perbaikan: sajikan server media atau endpoint proxy Anda melalui HTTPS, atau muat Moonfin melalui HTTP hanya pada jaringan lokal tepercaya.",
+    "webDiagnosticsMixedContentFix": "Perbaikan: sajikan server media atau endpoint proxy Anda melalui HTTPS, atau muat DuoFin melalui HTTP hanya pada jaringan lokal tepercaya.",
     "webDiagnosticsNoMixedContentDetected": "Tidak ada konfigurasi mixed content yang jelas terdeteksi dari pengaturan runtime saat ini.",
     "webDiagnosticsCorsChecklist": "Daftar Periksa CORS",
     "webDiagnosticsCorsChecklistItem1": "-  Izinkan origin browser di Access-Control-Allow-Origin.",
@@ -7593,7 +7593,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Klasik adalah tata letak Moonfin asli yang terpusat. Modern adalah tata letak sinematik yang responsif.",
+    "detailScreenStyleSubtitle": "Klasik adalah tata letak DuoFin asli yang terpusat. Modern adalah tata letak sinematik yang responsif.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7625,13 +7625,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Gunakan algoritme pustaka lokal Moonfin Recommends atau metrik kemiripan TMDb online. Catatan: rekomendasi online memerlukan integrasi Seerr.",
+    "recommendationSystemSubtitle": "Gunakan algoritme pustaka lokal DuoFin Recommends atau metrik kemiripan TMDb online. Catatan: rekomendasi online memerlukan integrasi Seerr.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Recommends",
+    "recommendationSystemMoonfin": "DuoFin Recommends",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "Kemiripan TMDb",
     "@recommendationSystemTmdb": {
@@ -7641,7 +7641,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Batasi saran Moonfin Recommends berdasarkan rating orang tua dari media yang dituju",
+    "recommendationsApplyParentalRatingCapSubtitle": "Batasi saran DuoFin Recommends berdasarkan rating orang tua dari media yang dituju",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7689,7 +7689,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Tema kustom mengubah elemen visual di seluruh Moonfin. Pilih salah satu opsi berikut yang sesuai dengan gaya Anda.",
+    "customThemeSubtitle": "Tema kustom mengubah elemen visual di seluruh DuoFin. Pilih salah satu opsi berikut yang sesuai dengan gaya Anda.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7837,7 +7837,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Masuk ke Moonfin di ponsel Anda",
+    "carSignInPrompt": "Masuk ke DuoFin di ponsel Anda",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller adalah perender GPU modern dari Flutter untuk animasi yang lebih mulus dan minim patah-patah. Pada sebagian TV box dan GPU lama, Impeller dapat menyebabkan gangguan tampilan atau video hitam; matikan jika Anda mengalaminya. Otomatis memilih nilai bawaan terbaik untuk perangkat Anda. Mulai ulang Moonfin untuk menerapkannya.",
+    "impellerRenderingSubtitle": "Impeller adalah perender GPU modern dari Flutter untuk animasi yang lebih mulus dan minim patah-patah. Pada sebagian TV box dan GPU lama, Impeller dapat menyebabkan gangguan tampilan atau video hitam; matikan jika Anda mengalaminya. Otomatis memilih nilai bawaan terbaik untuk perangkat Anda. Mulai ulang DuoFin untuk menerapkannya.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "Moonfin perlu dimulai ulang untuk mengubah mesin rendering. Tutup aplikasi sekarang, lalu buka kembali untuk menerapkannya.",
+    "impellerRestartMessage": "DuoFin perlu dimulai ulang untuk mengubah mesin rendering. Tutup aplikasi sekarang, lalu buka kembali untuk menerapkannya.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9061,9 +9061,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "autoDownloadKeepAll": "Semua",
     "@autoDownloadKeepAll": {
@@ -9419,7 +9419,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
+    "sinceYouWatchedSourceLocal": "DuoFin Recommends",
     "sinceYouWatchedSourceOnline": "Kemiripan TMDb",
     "calendarSettingsView": "Lihat",
     "@calendarSettingsView": {

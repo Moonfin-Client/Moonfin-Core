@@ -219,7 +219,7 @@ class SampleSystemApi implements SystemApi {
 
   static const _info = {
     'Id': sampleServerId,
-    'ServerName': 'Moonfin Sample Library',
+    'ServerName': 'DuoFin Sample Library',
     'Version': '10.11.0',
     'ProductName': 'Jellyfin Server',
     'StartupWizardCompleted': true,

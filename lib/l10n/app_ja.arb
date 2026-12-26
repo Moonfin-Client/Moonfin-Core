@@ -1,6 +1,6 @@
 {
     "@@locale": "ja",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin バージョン {version}",
+    "appVersionFooter": "DuoFin バージョン {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin はシステム キーリングにアクセスできませんでした。ログインは続行できますが、キーリングのロックが解除されるまで安全なトークン ストレージを利用できなくなる可能性があります。",
+    "secureStorageUnavailableMessage": "DuoFin はシステム キーリングにアクセスできませんでした。ログインは続行できますが、キーリングのロックが解除されるまで安全なトークン ストレージを利用できなくなる可能性があります。",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "アプリを再起動せずに Moonfin と Neon Pulse を切り替える",
+    "settingsAppearanceThemeSubtitle": "アプリを再起動せずに DuoFin と Neon Pulse を切り替える",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "皆さんが気に入った現在の Moonfin の外観",
+    "themeMoonfinSubtitle": "皆さんが気に入った現在の DuoFin の外観",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Neon Pulse",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Moonfin を終了しますか?",
+    "exitApp": "DuoFin を終了しますか?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "設定されていません。 Moonfin は、app/data フォルダー内のデフォルトの mpv.conf を試行します。",
+    "notSetMpvConf": "設定されていません。 DuoFin は、app/data フォルダー内のデフォルトの mpv.conf を試行します。",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "ダウンロード/Moonfin — 他のアプリに表示されます",
+    "downloadsVisibleToOtherApps": "ダウンロード/DuoFin — 他のアプリに表示されます",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "ダウンロードしたメディアは、デバイスの Downloads/Moonfin に保存されます。これらのファイルは、ギャラリーや音楽プレーヤーなどの他のアプリに表示されます。\n\n既存のダウンロードは現在の場所に残ります。",
+    "saveToDownloadsFolderDescription": "ダウンロードしたメディアは、デバイスの Downloads/DuoFin に保存されます。これらのファイルは、ギャラリーや音楽プレーヤーなどの他のアプリに表示されます。\n\n既存のダウンロードは現在の場所に残ります。",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "ライブラリごとにホームページの表示を切り替えます。変更を有効にするには、Moonfin を再起動します。",
+    "libraryVisibilityDescription": "ライブラリごとにホームページの表示を切り替えます。変更を有効にするには、DuoFin を再起動します。",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "マクド",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Moonfin でプレイする",
+    "playInMoonfin": "DuoFin でプレイする",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "{name} がリクエスト",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Moonfin ライブラリにアイテムが見つかりません",
+    "itemNotFoundInLibrary": "DuoFin ライブラリにアイテムが見つかりません",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "サーバーの再起動が進行中です",
-    "adminServerRebootMessage": "サーバーの再起動が進行中です。Moonfin を再起動してください。",
+    "adminServerRebootMessage": "サーバーの再起動が進行中です。DuoFin を再起動してください。",
     "adminActiveSessions": "アクティブなセッション",
     "adminSessionsLoadFailed": "セッションのロードに失敗しました",
     "adminNoActiveSessions": "アクティブなセッションはありません",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "ナビゲーションバーにジャンルボタンを表示する",
     "settingsShowFavoritesButtonInNavigation": "ナビゲーションバーにお気に入りボタンを表示する",
     "settingsShowLibrariesButtonInNavigation": "ナビゲーション バーにライブラリ ボタンを表示する",
-    "settingsLibraryVisibilitySubtitle": "ライブラリごとにホームページの表示を切り替えます。変更を有効にするには、Moonfin を再起動します。",
+    "settingsLibraryVisibilitySubtitle": "ライブラリごとにホームページの表示を切り替えます。変更を有効にするには、DuoFin を再起動します。",
     "settingsMediaBarAndLocalPreviews": "メディアバーとローカルプレビュー",
     "settingsVisualOverlays": "ビジュアルオーバーレイ",
     "settingsSeasonalSurprise": "季節のサプライズ",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Discord に参加する",
     "settingsJoinDiscordSubtitle": "コミュニティとチャットする",
     "settingsJoinTheDiscord": "Discord に参加する",
-    "settingsSupportMoonfin": "Moonfin をサポート",
+    "settingsSupportMoonfin": "DuoFin をサポート",
     "settingsLegal": "法律上の",
     "settingsLicenses": "ライセンス",
     "settingsOpenSourceLicenseNotices": "オープンソースライセンスに関する通知",
     "settingsPrivacyPolicy": "プライバシーポリシー",
-    "settingsPrivacyPolicySubtitle": "Moonfin によるデータの処理方法",
+    "settingsPrivacyPolicySubtitle": "DuoFin によるデータの処理方法",
     "settingsCheckForUpdates": "アップデートをチェックする",
-    "settingsCheckForUpdatesSubtitle": "最新の Moonfin リリースを確認してください",
+    "settingsCheckForUpdatesSubtitle": "最新の DuoFin リリースを確認してください",
     "settingsPoweredByFlutter": "フラッター搭載",
     "settingsLicenseNoticesCount": "{count, plural, one {# 件のライセンス表記} other {# 件のライセンス表記}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "保存したテーマ",
-    "savedThemesDescription": "現在のサーバーの Moonfin プラグインからダウンロードしたテーマです。削除してもこのデバイス上のコピーが消えるだけです。",
+    "savedThemesDescription": "現在のサーバーの DuoFin プラグインからダウンロードしたテーマです。削除してもこのデバイス上のコピーが消えるだけです。",
     "savedThemesEmpty": "このサーバーの保存済みテーマは見つかりませんでした。",
     "savedThemesCurrentThemeId": "{themeId} • 現在使用中",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "保存したテーマを削除",
     "savedThemesManageSubtitle": "このデバイスにダウンロードしたプラグインのテーマを管理します",
     "themeEditor": "テーマエディター",
-    "themeEditorSubtitle": "ブラウザーで Moonfin テーマエディターを開きます",
+    "themeEditorSubtitle": "ブラウザーで DuoFin テーマエディターを開きます",
     "homeScreen": "ホーム画面",
     "bottomBar": "下部バー",
     "homeRowsStyleClassic": "クラシック",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "SDH 字幕を優先",
     "preferSdhSubtitlesSubtitle": "自動選択時に SDH / CC の字幕トラックを優先します。",
     "webDiagnostics": "Web 診断",
-    "webDiagnosticsTitle": "Moonfin Web 診断",
+    "webDiagnosticsTitle": "DuoFin Web 診断",
     "webDiagnosticsIntro": "このページでは、ブラウザーの接続に関する問題 (CORS、混在コンテンツ、検出設定) を診断できます。",
     "webDiagnosticsDetectedMixedContentFailure": "混在コンテンツによるエラーを検出しました",
     "webDiagnosticsDetectedCorsPreflightFailure": "CORS / プリフライトのエラーを検出しました",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin は、HTTPS のページから HTTP のサーバー URL を呼び出そうとしているのを検出しました。ブラウザーはこのリクエストをサーバーに届く前にブロックします。",
-    "webDiagnosticsCorsFailureBody": "Moonfin はブラウザーレベルのリクエスト失敗を検出しました。多くの場合、メディアサーバー側で CORS やプリフライトのヘッダーが不足していることが原因です。",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin は、HTTPS のページから HTTP のサーバー URL を呼び出そうとしているのを検出しました。ブラウザーはこのリクエストをサーバーに届く前にブロックします。",
+    "webDiagnosticsCorsFailureBody": "DuoFin はブラウザーレベルのリクエスト失敗を検出しました。多くの場合、メディアサーバー側で CORS やプリフライトのヘッダーが不足していることが原因です。",
     "webDiagnosticsTargetUrl": "対象 URL: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "未設定",
     "webDiagnosticsMixedContent": "混在コンテンツ",
     "webDiagnosticsMixedContentDetected": "このページは HTTPS で読み込まれていますが、設定された URL に HTTP のものが含まれています。ブラウザーは HTTPS のページから HTTP の API を呼び出すことをブロックします。",
-    "webDiagnosticsMixedContentFix": "対処法: メディアサーバーまたはプロキシのエンドポイントを HTTPS で公開するか、信頼できるローカルネットワークでのみ Moonfin を HTTP で読み込んでください。",
+    "webDiagnosticsMixedContentFix": "対処法: メディアサーバーまたはプロキシのエンドポイントを HTTPS で公開するか、信頼できるローカルネットワークでのみ DuoFin を HTTP で読み込んでください。",
     "webDiagnosticsNoMixedContentDetected": "現在の実行時設定からは、明らかな混在コンテンツの構成は検出されませんでした。",
     "webDiagnosticsCorsChecklist": "CORS チェックリスト",
     "webDiagnosticsCorsChecklistItem1": "• Access-Control-Allow-Origin でブラウザーのオリジンを許可する。",
@@ -7288,7 +7288,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "クラシックは従来の Moonfin の中央寄せレイアウトです。モダンはレスポンシブなシネマティックレイアウトです。",
+    "detailScreenStyleSubtitle": "クラシックは従来の DuoFin の中央寄せレイアウトです。モダンはレスポンシブなシネマティックレイアウトです。",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Moonfin Recommends のローカルライブラリ用アルゴリズム、またはオンラインの TMDb 類似度指標を使用します。注: オンラインのおすすめには Seerr 連携が必要です。",
+    "recommendationSystemSubtitle": "DuoFin Recommends のローカルライブラリ用アルゴリズム、またはオンラインの TMDb 類似度指標を使用します。注: オンラインのおすすめには Seerr 連携が必要です。",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Recommends",
+    "recommendationSystemMoonfin": "DuoFin Recommends",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "TMDb 類似度",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Moonfin Recommends のおすすめを対象作品の視聴年齢制限で絞り込みます",
+    "recommendationsApplyParentalRatingCapSubtitle": "DuoFin Recommends のおすすめを対象作品の視聴年齢制限で絞り込みます",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "カスタムテーマは Moonfin 全体の見た目を変更します。好みに合わせて選択してください。",
+    "customThemeSubtitle": "カスタムテーマは DuoFin 全体の見た目を変更します。好みに合わせて選択してください。",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "スマートフォンで Moonfin にサインインしてください",
+    "carSignInPrompt": "スマートフォンで DuoFin にサインインしてください",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8893,7 +8893,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller は Flutter の新しい GPU レンダラーで、アニメーションが滑らかになり、カクつきが減ります。一部の TV ボックスや古い GPU では表示の乱れや映像が黒くなることがあり、その場合はオフにしてください。自動はお使いのデバイスに最適な設定を選びます。適用するには Moonfin を再起動してください。",
+    "impellerRenderingSubtitle": "Impeller は Flutter の新しい GPU レンダラーで、アニメーションが滑らかになり、カクつきが減ります。一部の TV ボックスや古い GPU では表示の乱れや映像が黒くなることがあり、その場合はオフにしてください。自動はお使いのデバイスに最適な設定を選びます。適用するには DuoFin を再起動してください。",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8904,7 +8904,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "レンダリングエンジンを変更するには Moonfin の再起動が必要です。アプリをいったん終了し、開き直すと適用されます。",
+    "impellerRestartMessage": "レンダリングエンジンを変更するには DuoFin の再起動が必要です。アプリをいったん終了し、開き直すと適用されます。",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9075,9 +9075,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "autoDownloadKeepAll": "全て",
     "@autoDownloadKeepAll": {
@@ -9429,7 +9429,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
+    "sinceYouWatchedSourceLocal": "DuoFin Recommends",
     "sinceYouWatchedSourceOnline": "TMDb 類似度",
     "calendarSettingsView": "ビュー",
     "@calendarSettingsView": {

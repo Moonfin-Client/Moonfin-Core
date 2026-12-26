@@ -1,6 +1,6 @@
 {
     "@@locale": "af",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin weergawe {version}",
+    "appVersionFooter": "DuoFin weergawe {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin kon nie toegang tot jou stelselsleutelring kry nie. Aanmelding kan voortgaan, maar veilige tokenberging is dalk onbeskikbaar totdat die sleutelring ontsluit is.",
+    "secureStorageUnavailableMessage": "DuoFin kon nie toegang tot jou stelselsleutelring kry nie. Aanmelding kan voortgaan, maar veilige tokenberging is dalk onbeskikbaar totdat die sleutelring ontsluit is.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "Skakel tussen Moonfin en Neon Pulse sonder om die toepassing te herbegin",
+    "settingsAppearanceThemeSubtitle": "Skakel tussen DuoFin en Neon Pulse sonder om die toepassing te herbegin",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "Huidige Moonfin-voorkoms waarvan jy almal begin hou het",
+    "themeMoonfinSubtitle": "Huidige DuoFin-voorkoms waarvan jy almal begin hou het",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Neon polsslag",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Verlaat Moonfin?",
+    "exitApp": "Verlaat DuoFin?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Nie gestel nie. Moonfin sal 'n verstek mpv.conf in app/data-vouers probeer.",
+    "notSetMpvConf": "Nie gestel nie. DuoFin sal 'n verstek mpv.conf in app/data-vouers probeer.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Aflaaie/Moonfin — sigbaar vir ander toepassings",
+    "downloadsVisibleToOtherApps": "Aflaaie/DuoFin — sigbaar vir ander toepassings",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Afgelaaide media sal na Downloads/Moonfin op jou toestel gestoor word. Hierdie lêers sal sigbaar wees vir ander programme soos jou gallery of musiekspeler.\n\nBestaande aflaaie sal op hul huidige ligging bly.",
+    "saveToDownloadsFolderDescription": "Afgelaaide media sal na Downloads/DuoFin op jou toestel gestoor word. Hierdie lêers sal sigbaar wees vir ander programme soos jou gallery of musiekspeler.\n\nBestaande aflaaie sal op hul huidige ligging bly.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "Wissel tuisbladsigbaarheid per biblioteek. Herbegin Moonfin vir veranderinge om in werking te tree.",
+    "libraryVisibilityDescription": "Wissel tuisbladsigbaarheid per biblioteek. Herbegin DuoFin vir veranderinge om in werking te tree.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Speel in Moonfin",
+    "playInMoonfin": "Speel in DuoFin",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "Versoek deur {name}",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Item nie in jou Moonfin-biblioteek gevind nie",
+    "itemNotFoundInLibrary": "Item nie in jou DuoFin-biblioteek gevind nie",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "Bediener herlaai aan die gang",
-    "adminServerRebootMessage": "Bediener herlaai aan die gang, herbegin asseblief Moonfin",
+    "adminServerRebootMessage": "Bediener herlaai aan die gang, herbegin asseblief DuoFin",
     "adminActiveSessions": "Aktiewe sessies",
     "adminSessionsLoadFailed": "Kon nie sessies laai nie",
     "adminNoActiveSessions": "Geen aktiewe sessies nie",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "Wys die genres-knoppie in die navigasiebalk",
     "settingsShowFavoritesButtonInNavigation": "Wys die gunstelinge-knoppie in die navigasiebalk",
     "settingsShowLibrariesButtonInNavigation": "Wys die biblioteke-knoppie in die navigasiebalk",
-    "settingsLibraryVisibilitySubtitle": "Wissel tuisbladsigbaarheid per biblioteek. Herbegin Moonfin vir veranderinge om in werking te tree.",
+    "settingsLibraryVisibilitySubtitle": "Wissel tuisbladsigbaarheid per biblioteek. Herbegin DuoFin vir veranderinge om in werking te tree.",
     "settingsMediaBarAndLocalPreviews": "Mediabalk en plaaslike voorskoue",
     "settingsVisualOverlays": "Visuele oorlegsels",
     "settingsSeasonalSurprise": "Seisoenale verrassing",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Sluit aan by Discord",
     "settingsJoinDiscordSubtitle": "Gesels met die gemeenskap",
     "settingsJoinTheDiscord": "Sluit aan by die Discord",
-    "settingsSupportMoonfin": "Ondersteun Moonfin",
+    "settingsSupportMoonfin": "Ondersteun DuoFin",
     "settingsLegal": "WETLIK",
     "settingsLicenses": "Lisensies",
     "settingsOpenSourceLicenseNotices": "Oopbron lisensie kennisgewings",
     "settingsPrivacyPolicy": "Privaatheidsbeleid",
-    "settingsPrivacyPolicySubtitle": "Hoe Moonfin jou data hanteer",
+    "settingsPrivacyPolicySubtitle": "Hoe DuoFin jou data hanteer",
     "settingsCheckForUpdates": "Kyk vir opdaterings",
-    "settingsCheckForUpdatesSubtitle": "Kyk vir die nuutste Moonfin-vrystelling",
+    "settingsCheckForUpdatesSubtitle": "Kyk vir die nuutste DuoFin-vrystelling",
     "settingsPoweredByFlutter": "Aangedryf deur Flutter",
     "settingsLicenseNoticesCount": "{count, plural, one {# lisensiekennisgewing} other {# lisensiekennisgewings}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "Gestoorde temas",
-    "savedThemesDescription": "Dit is temas wat afgelaai is vanaf die Moonfin-inprop vir die huidige bediener. Deur uitvee word slegs hierdie plaaslike kopie verwyder.",
+    "savedThemesDescription": "Dit is temas wat afgelaai is vanaf die DuoFin-inprop vir die huidige bediener. Deur uitvee word slegs hierdie plaaslike kopie verwyder.",
     "savedThemesEmpty": "Geen gestoorde temas is vir hierdie bediener gevind nie.",
     "savedThemesCurrentThemeId": "{themeId} • Tans aktief",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "Vee gestoorde tema uit",
     "savedThemesManageSubtitle": "Bestuur afgelaaide inprop-temas op hierdie toestel",
     "themeEditor": "Tema Editor",
-    "themeEditorSubtitle": "Maak die Moonfin Theme Editor in jou blaaier oop",
+    "themeEditorSubtitle": "Maak die DuoFin Theme Editor in jou blaaier oop",
     "homeScreen": "Tuisskerm",
     "bottomBar": "Onderste balk",
     "homeRowsStyleClassic": "Klassiek",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "Verkies SDH-onderskrifte",
     "preferSdhSubtitlesSubtitle": "Prioritiseer SDH/CC-onderskrifsnitte wanneer u outomaties kies.",
     "webDiagnostics": "Web diagnostiek",
-    "webDiagnosticsTitle": "Moonfin Webdiagnostiek",
+    "webDiagnosticsTitle": "DuoFin Webdiagnostiek",
     "webDiagnosticsIntro": "Gebruik hierdie bladsy om blaaierverbindingskwessies (CORS, gemengde inhoud en ontdekkinginstellings) te diagnoseer.",
     "webDiagnosticsDetectedMixedContentFailure": "Bespeur gemengde inhoud mislukking",
     "webDiagnosticsDetectedCorsPreflightFailure": "Bespeur CORS/Voorvlug-mislukking",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin het 'n HTTPS-bladsy bespeur wat probeer om 'n HTTP-bediener-URL te bel. Blaaiers blokkeer hierdie versoek voordat dit jou bediener bereik.",
-    "webDiagnosticsCorsFailureBody": "Moonfin het 'n blaaiervlakversoekfout bespeur wat algemeen veroorsaak word deur ontbrekende CORS of voorafvlugopskrifte op die mediabediener.",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin het 'n HTTPS-bladsy bespeur wat probeer om 'n HTTP-bediener-URL te bel. Blaaiers blokkeer hierdie versoek voordat dit jou bediener bereik.",
+    "webDiagnosticsCorsFailureBody": "DuoFin het 'n blaaiervlakversoekfout bespeur wat algemeen veroorsaak word deur ontbrekende CORS of voorafvlugopskrifte op die mediabediener.",
     "webDiagnosticsTargetUrl": "Teiken-URL: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "nie gekonfigureer nie",
     "webDiagnosticsMixedContent": "Gemengde inhoud",
     "webDiagnosticsMixedContentDetected": "Hierdie bladsy word oor HTTPS gelaai, maar een of meer gekonfigureerde URL's is HTTP. Blaaiers blokkeer HTTPS-bladsye om HTTP API's te roep.",
-    "webDiagnosticsMixedContentFix": "Stel reg: bedien jou mediabediener of instaanbediener-eindpunt via HTTPS, of laai Moonfin slegs oor HTTP op vertroude plaaslike netwerke.",
+    "webDiagnosticsMixedContentFix": "Stel reg: bedien jou mediabediener of instaanbediener-eindpunt via HTTPS, of laai DuoFin slegs oor HTTP op vertroude plaaslike netwerke.",
     "webDiagnosticsNoMixedContentDetected": "Geen ooglopende konfigurasie vir gemengde inhoud bespeur vanaf huidige looptydinstellings nie.",
     "webDiagnosticsCorsChecklist": "CORS Kontrolelys",
     "webDiagnosticsCorsChecklistItem1": "• Laat die blaaier oorsprong toe in Access-Control-Allow-Origin.",
@@ -7288,7 +7288,7 @@
     "@detailScreenStyle": {
         "description": "Label for the media detail screen layout style setting"
     },
-    "detailScreenStyleSubtitle": "Klassiek is die oorspronklike gesentreerde Moonfin-uitleg. Modern is 'n responsiewe filmiese uitleg.",
+    "detailScreenStyleSubtitle": "Klassiek is die oorspronklike gesentreerde DuoFin-uitleg. Modern is 'n responsiewe filmiese uitleg.",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "Gebruik die Moonfin Recommends-algoritme vir jou plaaslike biblioteek of TMDb se aanlyn ooreenkomsmetrieke. Let wel: aanlyn aanbevelings vereis Seerr-integrasie.",
+    "recommendationSystemSubtitle": "Gebruik die DuoFin Recommends-algoritme vir jou plaaslike biblioteek of TMDb se aanlyn ooreenkomsmetrieke. Let wel: aanlyn aanbevelings vereis Seerr-integrasie.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin Recommends",
+    "recommendationSystemMoonfin": "DuoFin Recommends",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "TMDb-ooreenkoms",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Beperk Moonfin Recommends-voorstelle volgens die ouderdomsgradering van die teikenmedia",
+    "recommendationsApplyParentalRatingCapSubtitle": "Beperk DuoFin Recommends-voorstelle volgens die ouderdomsgradering van die teikenmedia",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Pasgemaakte temas verander visuele elemente regoor Moonfin. Kies een van hierdie opsies wat by jou styl pas.",
+    "customThemeSubtitle": "Pasgemaakte temas verander visuele elemente regoor DuoFin. Kies een van hierdie opsies wat by jou styl pas.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Meld op jou foon by Moonfin aan",
+    "carSignInPrompt": "Meld op jou foon by DuoFin aan",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8897,7 +8897,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller is Flutter se moderne GPU-weergeër vir gladder animasies en minder hakkel. Op sommige TV-bokse en ouer GPU's kan dit foute of swart video veroorsaak; skakel dit af as jy dit sien. Outomaties kies die beste verstek vir jou toestel. Herbegin Moonfin om dit toe te pas.",
+    "impellerRenderingSubtitle": "Impeller is Flutter se moderne GPU-weergeër vir gladder animasies en minder hakkel. Op sommige TV-bokse en ouer GPU's kan dit foute of swart video veroorsaak; skakel dit af as jy dit sien. Outomaties kies die beste verstek vir jou toestel. Herbegin DuoFin om dit toe te pas.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8908,7 +8908,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "Moonfin moet herbegin om die weergee-enjin te verander. Maak die app nou toe en heropen dit om die verandering toe te pas.",
+    "impellerRestartMessage": "DuoFin moet herbegin om die weergee-enjin te verander. Maak die app nou toe en heropen dit om die verandering toe te pas.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9141,9 +9141,9 @@
     "@seerrDownloading": {
         "description": "Seerr download bar label when the server reports no usable file sizes"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "detailMetadataGenres": "Genres",
     "@detailMetadataGenres": {
@@ -9419,7 +9419,7 @@
     "@keyboardStyleGlass": {
         "description": "Keyboard style option: a frosted glass panel with larger keys"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin Recommends",
+    "sinceYouWatchedSourceLocal": "DuoFin Recommends",
     "sinceYouWatchedSourceOnline": "TMDb-ooreenkoms",
     "calendarSettingsView": "Uitsig",
     "@calendarSettingsView": {

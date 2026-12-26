@@ -201,8 +201,8 @@ class TopShelfService {
       'imageURL': ?image1x,
       'contentImageURL': ?image1x,
       'imageURL2x': ?image2x,
-      'displayURL': 'moonfin://item?$query',
-      'playURL': 'moonfin://play?$query',
+      'displayURL': 'duofin://item?$query',
+      'playURL': 'duofin://play?$query',
     };
   }
 

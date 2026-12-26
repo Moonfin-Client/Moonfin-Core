@@ -137,13 +137,19 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
     }
 
     private val gameInputDeviceListener = object : InputManager.InputDeviceListener {
-        override fun onInputDeviceAdded(deviceId: Int) {}
+        override fun onInputDeviceAdded(deviceId: Int) {
+            notifyGamepadConnection()
+        }
 
-        override fun onInputDeviceRemoved(deviceId: Int) =
+        override fun onInputDeviceRemoved(deviceId: Int) {
             gameInputRouter.onDeviceRemoved(deviceId)
+            notifyGamepadConnection()
+        }
 
-        override fun onInputDeviceChanged(deviceId: Int) =
+        override fun onInputDeviceChanged(deviceId: Int) {
             gameInputRouter.onDeviceChanged(deviceId)
+            notifyGamepadConnection()
+        }
     }
 
     private val gameInputRouter = GameInputRouter(object : GameInputRouter.Callbacks {
@@ -425,6 +431,11 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
             AppIconSwitcher.CHANNEL,
         ).setMethodCallHandler(AppIconSwitcher(applicationContext))
 
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "duofin/updater",
+        ).setMethodCallHandler(UpdaterMethodCallHandler(this))
+
         val exitHistory = ProcessExitHistory.get(this)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -507,6 +518,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
             flutterEngine.dartExecutor.binaryMessenger,
             GAMEPAD_CHANNEL,
         )
+        notifyGamepadConnection()
         gamepadChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "setActive" -> {
@@ -1020,6 +1032,22 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
             gamepadChannel?.invokeMethod(
                 "onNavigate",
                 mapOf("axis" to axis, "direction" to direction),
+            )
+        }
+    }
+
+    /// Tells Dart whether a physical gamepad is currently attached, so the
+    /// controller status UI stays right across hot-plug and unplug.
+    private fun notifyGamepadConnection() {
+        val connected = try {
+            gameInputRouter.gamepadDevices().isNotEmpty()
+        } catch (_: Throwable) {
+            false
+        }
+        runOnUiThread {
+            gamepadChannel?.invokeMethod(
+                "onConnection",
+                mapOf("connected" to connected),
             )
         }
     }

@@ -1778,7 +1778,7 @@ Widget _sampleTrickplayFrame(int index, {bool large = false, String? still}) {
                 width: logoSize,
                 height: logoSize,
                 child: SvgPicture.asset(
-                  'assets/icons/moonfin_logo.svg',
+                  'assets/icons/duofin_logo.svg',
                   fit: BoxFit.contain,
                 ),
               ),

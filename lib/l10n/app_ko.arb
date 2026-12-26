@@ -1,6 +1,6 @@
 {
     "@@locale": "ko",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin 버전 {version}",
+    "appVersionFooter": "DuoFin 버전 {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin이 시스템 키링에 액세스할 수 없습니다. 로그인은 계속할 수 있지만 키링이 잠금 해제될 때까지 보안 토큰 저장을 사용하지 못할 수 있습니다.",
+    "secureStorageUnavailableMessage": "DuoFin이 시스템 키링에 액세스할 수 없습니다. 로그인은 계속할 수 있지만 키링이 잠금 해제될 때까지 보안 토큰 저장을 사용하지 못할 수 있습니다.",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -172,13 +172,13 @@
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "깔끔한 기본 Moonfin 스타일입니다.",
+    "themeMoonfinSubtitle": "깔끔한 기본 DuoFin 스타일입니다.",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "네온 펄스",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "Moonfin을(를) 종료하시겠습니까?",
+    "exitApp": "DuoFin을(를) 종료하시겠습니까?",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "설정되지 않았습니다. Moonfin은 app/data 폴더에서 기본 mpv.conf를 시도합니다.",
+    "notSetMpvConf": "설정되지 않았습니다. DuoFin은 app/data 폴더에서 기본 mpv.conf를 시도합니다.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "다운로드/Moonfin — 다른 앱에 표시",
+    "downloadsVisibleToOtherApps": "다운로드/DuoFin — 다른 앱에 표시",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "다운로드한 미디어는 기기의 Downloads/Moonfin에 저장됩니다. 이러한 파일은 갤러리나 음악 플레이어와 같은 다른 앱에 표시됩니다.\n\n기존 다운로드는 현재 위치에 유지됩니다.",
+    "saveToDownloadsFolderDescription": "다운로드한 미디어는 기기의 Downloads/DuoFin에 저장됩니다. 이러한 파일은 갤러리나 음악 플레이어와 같은 다른 앱에 표시됩니다.\n\n기존 다운로드는 현재 위치에 유지됩니다.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "라이브러리별로 홈 페이지 표시 여부를 전환합니다. 변경 사항을 적용하려면 Moonfin을 다시 시작하세요.",
+    "libraryVisibilityDescription": "라이브러리별로 홈 페이지 표시 여부를 전환합니다. 변경 사항을 적용하려면 DuoFin을 다시 시작하세요.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Moonfin에서 재생",
+    "playInMoonfin": "DuoFin에서 재생",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "{name} 요청",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Moonfin 라이브러리에서 항목을 찾을 수 없습니다.",
+    "itemNotFoundInLibrary": "DuoFin 라이브러리에서 항목을 찾을 수 없습니다.",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "서버 재부팅 진행 중",
-    "adminServerRebootMessage": "서버 재부팅이 진행 중입니다. Moonfin을 다시 시작해주세요.",
+    "adminServerRebootMessage": "서버 재부팅이 진행 중입니다. DuoFin을 다시 시작해주세요.",
     "adminActiveSessions": "활성 세션",
     "adminSessionsLoadFailed": "세션을 불러오지 못했습니다.",
     "adminNoActiveSessions": "활성 세션 없음",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "탐색 바에 장르 버튼 표시",
     "settingsShowFavoritesButtonInNavigation": "탐색 바에 즐겨찾기 버튼 표시",
     "settingsShowLibrariesButtonInNavigation": "탐색 바에 라이브러리 버튼 표시",
-    "settingsLibraryVisibilitySubtitle": "라이브러리별로 홈 페이지 표시 여부를 전환합니다. 변경 사항을 적용하려면 Moonfin을 다시 시작하세요.",
+    "settingsLibraryVisibilitySubtitle": "라이브러리별로 홈 페이지 표시 여부를 전환합니다. 변경 사항을 적용하려면 DuoFin을 다시 시작하세요.",
     "settingsMediaBarAndLocalPreviews": "미디어 바 및 로컬 미리보기",
     "settingsVisualOverlays": "시각적 오버레이",
     "settingsSeasonalSurprise": "계절 깜짝 이벤트",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Discord 참여하기",
     "settingsJoinDiscordSubtitle": "커뮤니티와 채팅",
     "settingsJoinTheDiscord": "Discord 참여하기",
-    "settingsSupportMoonfin": "Moonfin 후원",
+    "settingsSupportMoonfin": "DuoFin 후원",
     "settingsLegal": "법적 고지",
     "settingsLicenses": "라이선스",
     "settingsOpenSourceLicenseNotices": "오픈소스 라이선스 공지",
     "settingsPrivacyPolicy": "개인 정보 보호 정책",
-    "settingsPrivacyPolicySubtitle": "Moonfin이 데이터를 처리하는 방법",
+    "settingsPrivacyPolicySubtitle": "DuoFin이 데이터를 처리하는 방법",
     "settingsCheckForUpdates": "업데이트 확인",
-    "settingsCheckForUpdatesSubtitle": "최신 Moonfin 릴리스를 확인합니다",
+    "settingsCheckForUpdatesSubtitle": "최신 DuoFin 릴리스를 확인합니다",
     "settingsPoweredByFlutter": "Flutter에서 제공",
     "settingsLicenseNoticesCount": "{count, plural, one {라이선스 고지 #건} other {라이선스 고지 #건}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "저장된 테마",
-    "savedThemesDescription": "현재 서버의 Moonfin 플러그인에서 다운로드한 테마입니다. 삭제해도 이 기기의 사본만 지워집니다.",
+    "savedThemesDescription": "현재 서버의 DuoFin 플러그인에서 다운로드한 테마입니다. 삭제해도 이 기기의 사본만 지워집니다.",
     "savedThemesEmpty": "이 서버에 저장된 테마가 없습니다.",
     "savedThemesCurrentThemeId": "{themeId} • 현재 사용 중",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "저장된 테마 삭제",
     "savedThemesManageSubtitle": "이 기기에 다운로드한 플러그인 테마를 관리합니다",
     "themeEditor": "테마 편집기",
-    "themeEditorSubtitle": "브라우저에서 Moonfin 테마 편집기를 엽니다",
+    "themeEditorSubtitle": "브라우저에서 DuoFin 테마 편집기를 엽니다",
     "homeScreen": "홈 화면",
     "bottomBar": "하단 바",
     "homeRowsStyleClassic": "클래식",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "SDH 자막 우선",
     "preferSdhSubtitlesSubtitle": "자막을 자동으로 선택할 때 SDH/CC 트랙을 우선합니다.",
     "webDiagnostics": "웹 진단",
-    "webDiagnosticsTitle": "Moonfin 웹 진단",
+    "webDiagnosticsTitle": "DuoFin 웹 진단",
     "webDiagnosticsIntro": "이 페이지에서 브라우저 연결 문제(CORS, 혼합 콘텐츠, 검색 설정)를 진단할 수 있습니다.",
     "webDiagnosticsDetectedMixedContentFailure": "혼합 콘텐츠 오류 감지됨",
     "webDiagnosticsDetectedCorsPreflightFailure": "CORS/프리플라이트 오류 감지됨",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin이 HTTPS 페이지에서 HTTP 서버 URL을 호출하려는 시도를 감지했습니다. 브라우저는 이 요청이 서버에 도달하기 전에 차단합니다.",
-    "webDiagnosticsCorsFailureBody": "Moonfin이 브라우저 수준의 요청 실패를 감지했습니다. 보통 미디어 서버에 CORS 또는 프리플라이트 헤더가 없을 때 발생합니다.",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin이 HTTPS 페이지에서 HTTP 서버 URL을 호출하려는 시도를 감지했습니다. 브라우저는 이 요청이 서버에 도달하기 전에 차단합니다.",
+    "webDiagnosticsCorsFailureBody": "DuoFin이 브라우저 수준의 요청 실패를 감지했습니다. 보통 미디어 서버에 CORS 또는 프리플라이트 헤더가 없을 때 발생합니다.",
     "webDiagnosticsTargetUrl": "대상 URL: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "설정되지 않음",
     "webDiagnosticsMixedContent": "혼합 콘텐츠",
     "webDiagnosticsMixedContentDetected": "이 페이지는 HTTPS로 로드되었지만 설정된 URL 중 하나 이상이 HTTP입니다. 브라우저는 HTTPS 페이지에서 HTTP API를 호출하지 못하게 차단합니다.",
-    "webDiagnosticsMixedContentFix": "해결 방법: 미디어 서버나 프록시 엔드포인트를 HTTPS로 제공하거나, 신뢰할 수 있는 로컬 네트워크에서만 Moonfin을 HTTP로 사용하세요.",
+    "webDiagnosticsMixedContentFix": "해결 방법: 미디어 서버나 프록시 엔드포인트를 HTTPS로 제공하거나, 신뢰할 수 있는 로컬 네트워크에서만 DuoFin을 HTTP로 사용하세요.",
     "webDiagnosticsNoMixedContentDetected": "현재 실행 설정에서 뚜렷한 혼합 콘텐츠 문제가 감지되지 않았습니다.",
     "webDiagnosticsCorsChecklist": "CORS 점검 목록",
     "webDiagnosticsCorsChecklistItem1": "• Access-Control-Allow-Origin에 브라우저 출처를 허용하세요.",
@@ -7320,13 +7320,13 @@
     "@recommendationSystem": {
         "description": "Label for the Recommendation System setting"
     },
-    "recommendationSystemSubtitle": "로컬 라이브러리 기반 Moonfin 추천 알고리즘, 미디어 서버의 추천 기능 또는 온라인 TMDB 유사도 지표를 사용합니다. 참고: 온라인 추천에는 Seerr 연동이 필요합니다.",
+    "recommendationSystemSubtitle": "로컬 라이브러리 기반 DuoFin 추천 알고리즘, 미디어 서버의 추천 기능 또는 온라인 TMDB 유사도 지표를 사용합니다. 참고: 온라인 추천에는 Seerr 연동이 필요합니다.",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "recommendationSystemMoonfin": "Moonfin 추천",
+    "recommendationSystemMoonfin": "DuoFin 추천",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "TMDb 유사도",
     "@recommendationSystemTmdb": {
@@ -7336,7 +7336,7 @@
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "대상 미디어의 시청 등급에 따라 Moonfin 추천 항목을 제한합니다",
+    "recommendationsApplyParentalRatingCapSubtitle": "대상 미디어의 시청 등급에 따라 DuoFin 추천 항목을 제한합니다",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "사용자 지정 테마는 Moonfin 전반의 시각 요소를 바꿉니다. 취향에 맞는 테마를 선택하세요.",
+    "customThemeSubtitle": "사용자 지정 테마는 DuoFin 전반의 시각 요소를 바꿉니다. 취향에 맞는 테마를 선택하세요.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "휴대폰에서 Moonfin에 로그인하세요",
+    "carSignInPrompt": "휴대폰에서 DuoFin에 로그인하세요",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8893,7 +8893,7 @@
     "@impellerRendering": {
         "description": "Title of the setting that selects the Flutter rendering engine (Impeller vs. legacy)."
     },
-    "impellerRenderingSubtitle": "Impeller는 더 부드러운 애니메이션과 적은 끊김을 제공하는 Flutter의 최신 GPU 렌더러입니다. 일부 TV 박스나 오래된 GPU에서는 화면 깨짐이나 검은 영상이 나타날 수 있으며, 이 경우 끄세요. 자동은 기기에 가장 알맞은 기본값을 선택합니다. 적용하려면 Moonfin을 다시 시작하세요.",
+    "impellerRenderingSubtitle": "Impeller는 더 부드러운 애니메이션과 적은 끊김을 제공하는 Flutter의 최신 GPU 렌더러입니다. 일부 TV 박스나 오래된 GPU에서는 화면 깨짐이나 검은 영상이 나타날 수 있으며, 이 경우 끄세요. 자동은 기기에 가장 알맞은 기본값을 선택합니다. 적용하려면 DuoFin을 다시 시작하세요.",
     "@impellerRenderingSubtitle": {
         "description": "Explanatory description under the rendering engine setting."
     },
@@ -8904,7 +8904,7 @@
     "@impellerRestartTitle": {
         "description": "Title of the dialog shown after changing the rendering engine."
     },
-    "impellerRestartMessage": "렌더링 엔진을 변경하려면 Moonfin을 다시 시작해야 합니다. 지금 앱을 종료한 후 다시 실행하면 적용됩니다.",
+    "impellerRestartMessage": "렌더링 엔진을 변경하려면 DuoFin을 다시 시작해야 합니다. 지금 앱을 종료한 후 다시 실행하면 적용됩니다.",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -9091,7 +9091,7 @@
     "@sdCard": {
         "description": "Download location option for a removable storage volume"
     },
-    "downloadLocationLimitedByAndroid": "Android에서는 Moonfin이 소유한 폴더에만 쓸 수 있도록 제한하고 있으며, 이 기기에는 이동식 저장소가 없습니다. 다른 앱이 접근할 수 있는 위치에 다운로드 항목을 보관하려면 위의 '다운로드 폴더에 저장'을 켜세요.",
+    "downloadLocationLimitedByAndroid": "Android에서는 DuoFin이 소유한 폴더에만 쓸 수 있도록 제한하고 있으며, 이 기기에는 이동식 저장소가 없습니다. 다른 앱이 접근할 수 있는 위치에 다운로드 항목을 보관하려면 위의 '다운로드 폴더에 저장'을 켜세요.",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -9983,7 +9983,7 @@
     "@seriesRecordingCancelled": {
         "description": "Snackbar confirmation after cancelling a live TV series recording"
     },
-    "interfaceLayoutSubtitle": "이 기기에서 잘못 읽히는 경우 감지된 레이아웃을 재정의합니다. 변경 사항을 적용하려면 Moonfin을 다시 시작하세요.",
+    "interfaceLayoutSubtitle": "이 기기에서 잘못 읽히는 경우 감지된 레이아웃을 재정의합니다. 변경 사항을 적용하려면 DuoFin을 다시 시작하세요.",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
@@ -10620,7 +10620,7 @@
     "@shortcutToggleFullscreen": {
         "description": "F11 and Alt+Enter anywhere, F in the player"
     },
-    "shortcutQuit": "Moonfin 종료",
+    "shortcutQuit": "DuoFin 종료",
     "@shortcutQuit": {
         "description": "What Ctrl+Q does on desktop"
     },
@@ -10946,7 +10946,7 @@
     "@loadingAnimation": {
         "description": "Setting title for custom loading animation"
     },
-    "loadingAnimationDescription": "Moonfin 전체에서 사용하는 로딩 애니메이션을 사용자 지정합니다",
+    "loadingAnimationDescription": "DuoFin 전체에서 사용하는 로딩 애니메이션을 사용자 지정합니다",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
@@ -10958,9 +10958,9 @@
     "@loadingAnimationImage": {
         "description": "Title for loading animation image selection"
     },
-    "loadingAnimationImageMoonfinLogo": "Moonfin 로고",
+    "loadingAnimationImageMoonfinLogo": "DuoFin 로고",
     "@loadingAnimationImageMoonfinLogo": {
-        "description": "Loading animation image option: Moonfin Logo"
+        "description": "Loading animation image option: DuoFin Logo"
     },
     "loadingAnimationImageSpinner": "스피너",
     "@loadingAnimationImageSpinner": {
@@ -10974,9 +10974,9 @@
     "@loadingAnimationImageMoonPhases": {
         "description": "Loading animation image option: Moon Phases"
     },
-    "loadingAnimationImageMoonfinPhases": "Moonfin 위상",
+    "loadingAnimationImageMoonfinPhases": "DuoFin 위상",
     "@loadingAnimationImageMoonfinPhases": {
-        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+        "description": "Loading animation image option: DuoFin Phases in brand gradient"
     },
     "loadingAnimationImageNeonfinPhases": "Neonfin 위상",
     "@loadingAnimationImageNeonfinPhases": {
@@ -11742,9 +11742,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "screensaverBackdropCalm": "차분함",
     "@screensaverBackdropCalm": {
@@ -11762,9 +11762,9 @@
     "@screensaverAdditionalComponent": {
         "description": "Setting for screensaver additional component"
     },
-    "screensaverComponentMoonfinLogo": "Moonfin 로고",
+    "screensaverComponentMoonfinLogo": "DuoFin 로고",
     "@screensaverComponentMoonfinLogo": {
-        "description": "Screensaver component: Moonfin Logo"
+        "description": "Screensaver component: DuoFin Logo"
     },
     "screensaverComponentRunner": "러너",
     "@screensaverComponentRunner": {
@@ -13891,7 +13891,7 @@
             }
         }
     },
-    "autoDownloadTranscodedForegroundNote": "트랜스코딩 품질은 Moonfin이 열려 있을 때만 다운로드됩니다. 원본 품질은 백그라운드에서도 다운로드됩니다.",
+    "autoDownloadTranscodedForegroundNote": "트랜스코딩 품질은 DuoFin이 열려 있을 때만 다운로드됩니다. 원본 품질은 백그라운드에서도 다운로드됩니다.",
     "@autoDownloadTranscodedForegroundNote": {
         "description": "Shown under transcoded options when choosing the quality of an auto-download subscription"
     },
@@ -13899,7 +13899,7 @@
     "@autoDownloadTranscodedRunningNote": {
         "description": "Shown under a running transcoded download that a subscription queued"
     },
-    "autoDownloadForegroundOnly": "Moonfin이 열려 있을 때만 다운로드",
+    "autoDownloadForegroundOnly": "DuoFin이 열려 있을 때만 다운로드",
     "@autoDownloadForegroundOnly": {
         "description": "Short note next to a followed series in a transcoded quality"
     },
@@ -13994,15 +13994,15 @@
     "@autoDownloadBackgroundRefresh": {
         "description": "Setting that lets the system wake the app to check for new episodes"
     },
-    "autoDownloadBackgroundRefreshSubtitle": "Moonfin이 닫혀 있어도 시스템이 주기적으로 새 에피소드를 확인할 수 있게 합니다",
+    "autoDownloadBackgroundRefreshSubtitle": "DuoFin이 닫혀 있어도 시스템이 주기적으로 새 에피소드를 확인할 수 있게 합니다",
     "@autoDownloadBackgroundRefreshSubtitle": {
         "description": "Explains the background refresh setting"
     },
-    "autoDownloadBackgroundRefreshDenied": "Moonfin의 백그라운드 앱 새로고침이 꺼져 있습니다. iOS 설정에서 켜세요.",
+    "autoDownloadBackgroundRefreshDenied": "DuoFin의 백그라운드 앱 새로고침이 꺼져 있습니다. iOS 설정에서 켜세요.",
     "@autoDownloadBackgroundRefreshDenied": {
         "description": "Shown when iOS forbids background refresh for the app"
     },
-    "autoDownloadBackgroundRestrictedAndroid": "Android 설정에서 Moonfin의 백그라운드 사용이 제한되어 있습니다.",
+    "autoDownloadBackgroundRestrictedAndroid": "Android 설정에서 DuoFin의 백그라운드 사용이 제한되어 있습니다.",
     "@autoDownloadBackgroundRestrictedAndroid": {
         "description": "Shown when Android restricts the app from running in the background"
     },
@@ -14294,9 +14294,9 @@
     },
     "topShelf": "Top Shelf",
     "@topShelf": {
-        "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
+        "description": "Apple TV settings label for what the tvOS home screen shows above the DuoFin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "Moonfin 아이콘을 선택했을 때 Apple TV 홈 화면에서 아이콘 위에 표시되는 내용입니다. 이 설정은 이 기기에만 저장됩니다.",
+    "topShelfDescription": "DuoFin 아이콘을 선택했을 때 Apple TV 홈 화면에서 아이콘 위에 표시되는 내용입니다. 이 설정은 이 기기에만 저장됩니다.",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -14304,9 +14304,9 @@
     "@topShelfLatestMedia": {
         "description": "Top Shelf option that shows a carousel of the newest items from the home screen's Latest rows"
     },
-    "topShelfAppBanner": "Moonfin 배너",
+    "topShelfAppBanner": "DuoFin 배너",
     "@topShelfAppBanner": {
-        "description": "Top Shelf option that shows only the static Moonfin logo banner, nothing from the library"
+        "description": "Top Shelf option that shows only the static DuoFin logo banner, nothing from the library"
     },
     "keepVideoClearOfDynamicIsland": "Dynamic Island를 피해 영상 표시",
     "@keepVideoClearOfDynamicIsland": {
@@ -14729,7 +14729,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "시스템은 TV 자체 키보드를 사용합니다. 클래식은 기존 Moonfin 키보드입니다. 글래스는 키가 더 큰 반투명 패널입니다. 도킹은 화면 아래쪽을 채우고 입력한 내용을 키 위에 표시합니다.",
+    "keyboardStyleDescription": "시스템은 TV 자체 키보드를 사용합니다. 클래식은 기존 DuoFin 키보드입니다. 글래스는 키가 더 큰 반투명 패널입니다. 도킹은 화면 아래쪽을 채우고 입력한 내용을 키 위에 표시합니다.",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -14801,7 +14801,7 @@
     "@bookReadingUnavailableTitle": {
         "description": "Title of the dialog shown on Apple TV when the user tries to open a book or comic, which tvOS has no reader for"
     },
-    "bookReadingUnavailableMessage": "휴대폰, 태블릿 또는 컴퓨터의 Moonfin에서 열어 읽으세요. 오디오북은 여기서도 재생할 수 있습니다.",
+    "bookReadingUnavailableMessage": "휴대폰, 태블릿 또는 컴퓨터의 DuoFin에서 열어 읽으세요. 오디오북은 여기서도 재생할 수 있습니다.",
     "@bookReadingUnavailableMessage": {
         "description": "Body of the dialog shown on Apple TV when the user tries to open a book or comic"
     },
@@ -15251,7 +15251,7 @@
     },
     "setupMediaBarMoonfinHint": "큰 아트워크 위에 제목, 세부 정보, 개요를 겹쳐 표시합니다.",
     "@setupMediaBarMoonfinHint": {
-        "description": "What the Moonfin media bar style looks like"
+        "description": "What the DuoFin media bar style looks like"
     },
     "setupMediaBarMakdHint": "큰 제목 로고를 중심으로 한 큰 아트워크입니다.",
     "@setupMediaBarMakdHint": {
@@ -15277,7 +15277,7 @@
     "@setupMediaBarOffHint": {
         "description": "What turning the media bar off does to the Home screen"
     },
-    "smartDownloadsEnableDescription": "어느 기기에서든 에피소드를 다 보면 Moonfin이 다음 에피소드를 다운로드합니다. 이렇게 다운로드된 에피소드는 시청 후 삭제됩니다.",
+    "smartDownloadsEnableDescription": "어느 기기에서든 에피소드를 다 보면 DuoFin이 다음 에피소드를 다운로드합니다. 이렇게 다운로드된 에피소드는 시청 후 삭제됩니다.",
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
@@ -15730,7 +15730,7 @@
     },
     "settingsApplePlayerUiStandard": "표준",
     "@settingsApplePlayerUiStandard": {
-        "description": "Option for the regular Moonfin video player on iPhone and iPad"
+        "description": "Option for the regular DuoFin video player on iPhone and iPad"
     },
     "settingsApplePlayerUiNative": "Apple 기본 스타일",
     "@settingsApplePlayerUiNative": {
@@ -15830,7 +15830,7 @@
     },
     "recordPromptSearchLater": "전체 녹화본을 얻기 위해 이후 방송을 찾으면 자동으로 녹화할까요?",
     "@recordPromptSearchLater": {
-        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+        "description": "Record prompt question when no future showing is known yet and DuoFin will look for one"
     },
     "recordPromptNow": "지금 방송",
     "@recordPromptNow": {
@@ -15892,7 +15892,7 @@
     },
     "recordNowAndLater": "지금 및 이후 방송 녹화",
     "@recordNowAndLater": {
-        "description": "Record prompt choice when no future showing is known yet: record now and let Moonfin find a future showing"
+        "description": "Record prompt choice when no future showing is known yet: record now and let DuoFin find a future showing"
     },
     "recordOnlyLater": "{when}만 녹화",
     "@recordOnlyLater": {
@@ -15905,7 +15905,7 @@
     },
     "recordLaterShowingOnly": "이후 방송만 녹화",
     "@recordLaterShowingOnly": {
-        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let Moonfin record a future showing"
+        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let DuoFin record a future showing"
     },
     "laterShowingOnlyRequested": "이후 방송이 녹화됩니다.",
     "@laterShowingOnlyRequested": {
@@ -15985,7 +15985,7 @@
     "@siloNativeOfferTitle": {
         "description": "Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host"
     },
-    "siloNativeOfferMessage": "이 주소는 {serverName}의 Jellyfin 호환 서비스입니다. Moonfin은 {address}에서 Silo에 직접 연결해 Silo 고유 기능을 사용할 수 있습니다.",
+    "siloNativeOfferMessage": "이 주소는 {serverName}의 Jellyfin 호환 서비스입니다. DuoFin은 {address}에서 Silo에 직접 연결해 Silo 고유 기능을 사용할 수 있습니다.",
     "@siloNativeOfferMessage": {
         "description": "Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service",
         "placeholders": {
@@ -16005,13 +16005,13 @@
     "@siloNativeOfferKeep": {
         "description": "Button: add the address as a Jellyfin server, as entered"
     },
-    "siloAppUpdateRequired": "이 Silo 서버를 사용하려면 최신 버전의 Moonfin이 필요합니다. Moonfin을 업데이트하세요.",
+    "siloAppUpdateRequired": "이 Silo 서버를 사용하려면 최신 버전의 DuoFin이 필요합니다. DuoFin을 업데이트하세요.",
     "@siloAppUpdateRequired": {
-        "description": "Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)"
+        "description": "Shown when a Silo server no longer speaks the API this version of DuoFin uses (its API is newer)"
     },
-    "siloServerUpdateRequired": "이 Silo 서버는 이 버전의 Moonfin에서 사용하기에 너무 오래되었습니다. Silo를 업데이트하세요.",
+    "siloServerUpdateRequired": "이 Silo 서버는 이 버전의 DuoFin에서 사용하기에 너무 오래되었습니다. Silo를 업데이트하세요.",
     "@siloServerUpdateRequired": {
-        "description": "Shown when a Silo server's API is older than the one this version of Moonfin uses"
+        "description": "Shown when a Silo server's API is older than the one this version of DuoFin uses"
     },
     "siloTooManyAttempts": "시도 횟수가 너무 많습니다. 나중에 다시 시도하세요.",
     "@siloTooManyAttempts": {
@@ -16061,9 +16061,9 @@
     "@siloPlaybackUnavailable": {
         "description": "Player message: the Silo server has playback switched off for this account"
     },
-    "siloPlaybackUpdateRequired": "이 Silo 서버에서 재생하려면 최신 버전의 Moonfin이 필요합니다.",
+    "siloPlaybackUpdateRequired": "이 Silo 서버에서 재생하려면 최신 버전의 DuoFin이 필요합니다.",
     "@siloPlaybackUpdateRequired": {
-        "description": "Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses"
+        "description": "Player message: the Silo server no longer speaks the playback protocol this version of DuoFin uses"
     },
     "siloPlaybackEndedOnServer": "Silo 서버에서 재생이 종료되었습니다.",
     "@siloPlaybackEndedOnServer": {
@@ -16179,7 +16179,7 @@
     "@rommLinked": {
         "description": "Shown when the user's RomM account is linked and the server sent no user name"
     },
-    "rommUnlinkNote": "연결을 해제하면 Moonfin이 더 이상 RomM 키를 사용하지 않습니다. 키는 RomM의 API 토큰에서 직접 삭제할 때까지 RomM에 남아 있습니다.",
+    "rommUnlinkNote": "연결을 해제하면 DuoFin이 더 이상 RomM 키를 사용하지 않습니다. 키는 RomM의 API 토큰에서 직접 삭제할 때까지 RomM에 남아 있습니다.",
     "@rommUnlinkNote": {
         "description": "Explains what Unlink does on the RomM account screen"
     },
@@ -16195,7 +16195,7 @@
     "@rommLinkDenied": {
         "description": "Error when the user declined the RomM link request"
     },
-    "rommUnreachable": "Moonfin이 RomM에 연결할 수 없습니다. 잠시 후 다시 시도하세요.",
+    "rommUnreachable": "DuoFin이 RomM에 연결할 수 없습니다. 잠시 후 다시 시도하세요.",
     "@rommUnreachable": {
         "description": "Error when the server couldn't reach RomM while linking"
     },
@@ -16504,7 +16504,7 @@
     "@calendarReleaseDigital": {
         "description": "Release format before the date in the Radarr calendar row, e.g. 'Digital · Tomorrow (Nov 4)'"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin 추천",
+    "sinceYouWatchedSourceLocal": "DuoFin 추천",
     "sinceYouWatchedSourceServer": "서버 추천",
     "sinceYouWatchedSourceOnline": "TMDb 유사도",
     "calendarSettingsView": "보기",
@@ -16809,11 +16809,11 @@
     },
     "recommendationSystemHybrid": "하이브리드",
     "@recommendationSystemHybrid": {
-        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from DuoFin Recommends"
     },
     "appIcon": "앱 아이콘",
     "@appIcon": {
-        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon DuoFin shows on the home screen"
     },
     "appIconDeepSea": "Deep Sea",
     "@appIconDeepSea": {
@@ -16855,7 +16855,7 @@
     "@appIconStarlight": {
         "description": "Name of an app icon with a white logo under a navy night sky with stars"
     },
-    "appIconAndroidCloses": "아이콘을 변경하기 위해 Moonfin이 종료됩니다. 새 아이콘으로 다시 실행해 주세요.",
+    "appIconAndroidCloses": "아이콘을 변경하기 위해 DuoFin이 종료됩니다. 새 아이콘으로 다시 실행해 주세요.",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     },
@@ -17357,11 +17357,11 @@
     "@sleepAfterIdle": {
         "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
     },
-    "sleepAfterIdleDescriptionAndroid": "버튼 입력 없이 이 시간이 지나면 TV 자체 화면 보호기와 절전 타이머가 작동하도록 Moonfin을 종료합니다. 일시정지된 항목은 먼저 정지되어 이어보기 위치가 유지됩니다.",
+    "sleepAfterIdleDescriptionAndroid": "버튼 입력 없이 이 시간이 지나면 TV 자체 화면 보호기와 절전 타이머가 작동하도록 DuoFin을 종료합니다. 일시정지된 항목은 먼저 정지되어 이어보기 위치가 유지됩니다.",
     "@sleepAfterIdleDescriptionAndroid": {
         "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
     },
-    "sleepAfterIdleDescriptionAppleTv": "버튼 입력 없이 이 시간이 지나면 Apple TV의 화면 보호기와 절전 설정으로 화면을 넘깁니다. Moonfin은 열린 상태로 유지되므로 중단한 위치부터 바로 이어볼 수 있습니다.",
+    "sleepAfterIdleDescriptionAppleTv": "버튼 입력 없이 이 시간이 지나면 Apple TV의 화면 보호기와 절전 설정으로 화면을 넘깁니다. DuoFin은 열린 상태로 유지되므로 중단한 위치부터 바로 이어볼 수 있습니다.",
     "@sleepAfterIdleDescriptionAppleTv": {
         "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
     },
@@ -18308,7 +18308,7 @@
     "displaySinceYouWatchedRows": "시청 기록 기반 추천 행 표시",
     "displaySinceYouWatchedRowsSubtitle": "홈 섹션에서 시청 기록 기반 추천 행을 표시하고 사용자 지정합니다.",
     "sinceYouWatchedSource": "추천 소스",
-    "sinceYouWatchedSourceDescription": "추천 소스를 선택합니다 (Moonfin 추천 로컬 알고리즘, 미디어 서버 추천 또는 TMDB 유사도 지표. 참고: 온라인 추천에는 Seerr 연동이 필요합니다).",
+    "sinceYouWatchedSourceDescription": "추천 소스를 선택합니다 (DuoFin 추천 로컬 알고리즘, 미디어 서버 추천 또는 TMDB 유사도 지표. 참고: 온라인 추천에는 Seerr 연동이 필요합니다).",
     "sinceYouWatchedSourceType": "소스 유형",
     "sinceYouWatchedSourceTypeDescription": "추천할 항목 유형을 선택합니다",
     "sinceYouWatchedSourceItem": "기준 항목",
@@ -18346,9 +18346,9 @@
     },
     "hdrToneMapping": "HDR 톤 매핑",
     "@hdrToneMapping": {
-        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
+        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so DuoFin tone maps brighter HDR10 video to it"
     },
-    "hdrToneMappingDescription": "화면의 최대 밝기로 설정하면 이보다 밝게 마스터링된 HDR10 영상은 화면 대신 Moonfin에서 톤 매핑을 처리합니다. tvOS 또는 macOS 26이 필요합니다. Dolby Vision과 HDR10+는 기존과 동일하게 재생되며, Apple TV에서는 Dolby Digital Plus 기반 Dolby Atmos가 일반 서라운드로 재생됩니다.",
+    "hdrToneMappingDescription": "화면의 최대 밝기로 설정하면 이보다 밝게 마스터링된 HDR10 영상은 화면 대신 DuoFin에서 톤 매핑을 처리합니다. tvOS 또는 macOS 26이 필요합니다. Dolby Vision과 HDR10+는 기존과 동일하게 재생되며, Apple TV에서는 Dolby Digital Plus 기반 Dolby Atmos가 일반 서라운드로 재생됩니다.",
     "@hdrToneMappingDescription": {
         "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
     },
@@ -18398,7 +18398,7 @@
     },
     "cadenceTipTitle": "프레임 속도 일치 켜기",
     "cadenceTipMessage": "현재 TV 주사율에서는 이 영상을 부드럽게 재생할 수 없습니다. Apple TV의 설정 > 비디오 및 오디오 > 콘텐츠 일치에서 '프레임 속도 일치'를 켜세요.",
-    "cadenceTipSlowdownHint": "또는 Moonfin의 재생 > 화질 및 디코딩에서 '60 Hz TV에서 24 fps 부드럽게 재생'을 켜세요.",
+    "cadenceTipSlowdownHint": "또는 DuoFin의 재생 > 화질 및 디코딩에서 '60 Hz TV에서 24 fps 부드럽게 재생'을 켜세요.",
     "rewindSubtitles": "짧은 되감기 시 자막 표시",
     "@rewindSubtitles": {
         "description": "Setting that turns subtitles on for a moment after the viewer goes back a few seconds"
@@ -18552,7 +18552,7 @@
     "@watchPartyRoomsEmpty": {
         "description": "Empty room list on the Watch Parties screen"
     },
-    "watchPartyPasteHint": "초대 링크를 붙여넣어도 됩니다. 휴대폰에서는 링크를 열면 바로 Moonfin 파티로 이동합니다.",
+    "watchPartyPasteHint": "초대 링크를 붙여넣어도 됩니다. 휴대폰에서는 링크를 열면 바로 DuoFin 파티로 이동합니다.",
     "@watchPartyPasteHint": {
         "description": "Hint under the room code field on the Watch Parties screen"
     },
@@ -18618,7 +18618,7 @@
     "@watchPartyYours": {
         "description": "Title of the lobby and party controls"
     },
-    "watchPartyInviteHint": "채팅방에 붙여넣어 공유하세요. 이 서버의 'Moonfin에서 열기' 버튼이 있는 페이지로 연결됩니다.",
+    "watchPartyInviteHint": "채팅방에 붙여넣어 공유하세요. 이 서버의 'DuoFin에서 열기' 버튼이 있는 페이지로 연결됩니다.",
     "@watchPartyInviteHint": {
         "description": "Hint under Copy invite link in the lobby"
     },
@@ -19272,11 +19272,11 @@
     "@setupMoonbaseTitle": {
         "description": "Row on the last setup wizard step that opens the Moonbase server plugin dialog"
     },
-    "setupMoonbaseHint": "Moonfin의 더 많은 기능을 열어주는 무료 서버 플러그인",
+    "setupMoonbaseHint": "DuoFin의 더 많은 기능을 열어주는 무료 서버 플러그인",
     "@setupMoonbaseHint": {
         "description": "Line under the Moonbase row on the last setup wizard step"
     },
-    "setupMoonbaseIntro": "Moonbase는 무료이며 서버에서 실행됩니다. 설치하면 Moonfin에서 다음 기능을 사용할 수 있습니다:",
+    "setupMoonbaseIntro": "Moonbase는 무료이며 서버에서 실행됩니다. 설치하면 DuoFin에서 다음 기능을 사용할 수 있습니다:",
     "@setupMoonbaseIntro": {
         "description": "First line of the Moonbase dialog, followed by a list of features"
     },
@@ -19804,7 +19804,7 @@
     "@calendarProblemAdminsOnly": {
         "description": "Calendar message when the server admin keeps the calendar to admins"
     },
-    "calendarProblemNeedsSeerr": "캘린더를 불러오려면 먼저 관리자가 Moonfin에서 Seerr에 로그인해야 합니다.",
+    "calendarProblemNeedsSeerr": "캘린더를 불러오려면 먼저 관리자가 DuoFin에서 Seerr에 로그인해야 합니다.",
     "@calendarProblemNeedsSeerr": {
         "description": "Calendar message when the server can't reach Sonarr and Radarr yet"
     },
@@ -20404,13 +20404,13 @@
     "@remoteMediaNotificationSubtitle": {
         "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
     },
-    "remoteActivityWatching": "Moonfin에서 시청 중",
+    "remoteActivityWatching": "DuoFin에서 시청 중",
     "@remoteActivityWatching": {
-        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. DuoFin is the app name"
     },
-    "remoteActivityListening": "Moonfin에서 감상 중",
+    "remoteActivityListening": "DuoFin에서 감상 중",
     "@remoteActivityListening": {
-        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. DuoFin is the app name"
     },
     "clickpadSeeking": "클릭패드 탐색 허용",
     "@clickpadSeeking": {
@@ -21503,7 +21503,7 @@
     },
     "subtitleSyncStillRunning": "서버에서 계속 싱크를 맞추고 있습니다. 다음에 자막을 불러올 때 새 타이밍이 적용됩니다.",
     "@subtitleSyncStillRunning": {
-        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+        "description": "Silo subtitle sync: DuoFin stopped following a job that was still running"
     },
     "rewatchRowTitle": "다시 보기",
     "@rewatchRowTitle": {

@@ -17,10 +17,10 @@ bool IsPackaged() {
          APPMODEL_ERROR_NO_PACKAGE;
 }
 
-// Registers the moonfin:// scheme for the current user, pointing at this
+// Registers the duofin:// scheme for the current user, pointing at this
 // executable. Written on every launch so a moved or updated install keeps
 // working. HKCU needs no elevation and no installer step.
-void RegisterMoonfinScheme() {
+void RegisterDuofinScheme() {
   wchar_t exe_path[MAX_PATH];
   if (::GetModuleFileName(nullptr, exe_path, MAX_PATH) == 0) {
     return;
@@ -28,12 +28,12 @@ void RegisterMoonfinScheme() {
   std::wstring command = L"\"" + std::wstring(exe_path) + L"\" \"%1\"";
 
   HKEY scheme_key;
-  if (::RegCreateKeyEx(HKEY_CURRENT_USER, L"Software\\Classes\\moonfin", 0,
+  if (::RegCreateKeyEx(HKEY_CURRENT_USER, L"Software\\Classes\\duofin", 0,
                        nullptr, 0, KEY_WRITE, nullptr, &scheme_key,
                        nullptr) != ERROR_SUCCESS) {
     return;
   }
-  const wchar_t description[] = L"URL:Moonfin";
+  const wchar_t description[] = L"URL:DuoFin";
   ::RegSetValueEx(scheme_key, nullptr, 0, REG_SZ,
                   reinterpret_cast<const BYTE *>(description),
                   sizeof(description));
@@ -58,7 +58,7 @@ void RegisterMoonfinScheme() {
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
-  // A moonfin:// launch while the app is already open hands the link to the
+  // A duofin:// launch while the app is already open hands the link to the
   // running instance and exits instead of opening a second window.
   if (SendAppLinkToInstance()) {
     return EXIT_SUCCESS;
@@ -74,9 +74,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
   // Registry writes from a packaged app land in a private per-app hive, so the
-  // Store build gets moonfin:// from protocol_activation in pubspec.yaml.
+  // Store build gets duofin:// from protocol_activation in pubspec.yaml.
   if (!IsPackaged()) {
-    RegisterMoonfinScheme();
+    RegisterDuofinScheme();
   }
 
   flutter::DartProject project(L"data");
@@ -90,7 +90,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"Moonfin", origin, size)) {
+  if (!window.Create(L"DuoFin", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

@@ -301,17 +301,17 @@ function New-InnoScript {
   }
 
   $iss = @"
-#define MyAppName "Moonfin"
+#define MyAppName "DuoFin"
 #define MyAppVersion "$AppVersion"
-#define MyAppPublisher "Moonfin"
-#define MyAppExeName "moonfin.exe"
+#define MyAppPublisher "DuoFin"
+#define MyAppExeName "duofin.exe"
 
 [Setup]
-AppId={{2B684544-2B56-47BE-B52F-6F7A94BCA4E1}
+AppId={{7C4F1D2A-9B83-4E6A-A1D5-3F2E8B6C9D41}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\Moonfin
+DefaultDirName={autopf}\DuoFin
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=$OutputDir
@@ -325,6 +325,8 @@ PrivilegesRequiredOverridesAllowed=dialog
 UsePreviousPrivileges=yes
 ArchitecturesAllowed=$archesAllowed
 ArchitecturesInstallIn64BitMode=$archesInstallIn64Bit
+CloseApplications=yes
+RestartApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -340,7 +342,7 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\moonfin"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\duofin"; Flags: dontcreatekey uninsdeletekey
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
@@ -356,21 +358,21 @@ if ($Store) {
   $isccExe = Get-IsccPath
 }
 $appVersion = Get-AppVersion
-# x64 keeps the original "Moonfin_Windows_v<version>" name; arm64 follows the same
+# Installer assets are named DuoFin_Windows_v<version>; arm64 follows the same
 # scheme with a "WindowsARM64" platform token.
 if ($Architecture -eq 'arm64') {
-  $installerBaseName = "Moonfin_WindowsARM64_v$appVersion"
+  $installerBaseName = "DuoFin_WindowsARM64_v$appVersion"
 } else {
-  $installerBaseName = "Moonfin_Windows_v$appVersion"
+  $installerBaseName = "DuoFin_Windows_v$appVersion"
 }
-# Named outside Moonfin_* so the release job doesn't attach it, since an
+# Named outside DuoFin_* so the release job doesn't attach it, since an
 # unsigned MSIX only installs through the Store.
-$storePackageBaseName = $installerBaseName -replace '^Moonfin_', 'MoonfinStore_'
+$storePackageBaseName = $installerBaseName -replace '^DuoFin_', 'DuoFinStore_'
 $distributionChannel = if ($Store) { 'msstore' } else { 'windows' }
 
 Push-Location $repoRoot
 try {
-  Write-Host "Moonfin version: $appVersion (target: $Architecture)"
+  Write-Host "DuoFin version: $appVersion (target: $Architecture)"
 
   Assert-ToolchainVersions -FlutterExe $flutterExe
 
@@ -386,7 +388,7 @@ try {
   Invoke-CheckedCommand -Name "flutter build windows" -FilePath $flutterExe -Arguments @("build", "windows", "--release", "--dart-define=DISTRIBUTION_CHANNEL=$distributionChannel")
 
   $releaseDir = Join-Path $repoRoot "build\windows\$Architecture\runner\Release"
-  $releaseExe = Join-Path $releaseDir "moonfin.exe"
+  $releaseExe = Join-Path $releaseDir "duofin.exe"
   if (-not (Test-Path $releaseExe)) {
     throw "Missing release binary: $releaseExe"
   }
@@ -419,7 +421,7 @@ try {
 
   $outputDir = Join-Path $repoRoot "build\windows\installer"
   $iconPath = Join-Path $repoRoot "windows\runner\resources\app_icon.ico"
-  $issPath = Join-Path $outputDir "moonfin.generated.iss"
+  $issPath = Join-Path $outputDir "duofin.generated.iss"
   $outputExe = Join-Path $outputDir "$installerBaseName.exe"
   $rootExe = Join-Path $repoRoot "$installerBaseName.exe"
 

@@ -1,6 +1,6 @@
 {
     "@@locale": "zh",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -82,7 +82,7 @@
     "@selectServer": {
         "description": "Button to navigate back to server selection"
     },
-    "appVersionFooter": "Moonfin 版本 {version}",
+    "appVersionFooter": "DuoFin 版本 {version}",
     "@appVersionFooter": {
         "description": "App version shown in footer",
         "placeholders": {
@@ -156,7 +156,7 @@
     "@secureStorageUnavailable": {
         "description": "Dialog title when system keyring is inaccessible"
     },
-    "secureStorageUnavailableMessage": "Moonfin 无法访问系统密钥环。仍可继续登录，但在密钥环解锁前，安全令牌存储可能不可用。",
+    "secureStorageUnavailableMessage": "DuoFin 无法访问系统密钥环。仍可继续登录，但在密钥环解锁前，安全令牌存储可能不可用。",
     "@secureStorageUnavailableMessage": {
         "description": "Explanation when secure storage is not available"
     },
@@ -168,17 +168,17 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "可在 Moonfin 与 Neon Pulse 之间切换，无需重启应用。",
+    "settingsAppearanceThemeSubtitle": "可在 DuoFin 与 Neon Pulse 之间切换，无需重启应用。",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Moonfin",
+    "themeMoonfin": "DuoFin",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
-    "themeMoonfinSubtitle": "原版简洁清爽的 Moonfin 默认界面。",
+    "themeMoonfinSubtitle": "原版简洁清爽的 DuoFin 默认界面。",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Neon Pulse",
     "@themeNeonPulse": {
@@ -249,7 +249,7 @@
             }
         }
     },
-    "exitApp": "退出 Moonfin？",
+    "exitApp": "退出 DuoFin？",
     "@exitApp": {
         "description": "Title of exit confirmation dialog"
     },
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "未设置。Moonfin 将尝试使用应用/数据文件夹中的默认 mpv.conf。",
+    "notSetMpvConf": "未设置。DuoFin 将尝试使用应用/数据文件夹中的默认 mpv.conf。",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Downloads/Moonfin — 对其他应用可见",
+    "downloadsVisibleToOtherApps": "Downloads/DuoFin — 对其他应用可见",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "下载的媒体将保存到你的设备上的 Downloads/Moonfin 中。这些文件将对其他应用可见，例如你的图库或音乐播放器。\n\n现有下载将保留在当前位置。",
+    "saveToDownloadsFolderDescription": "下载的媒体将保存到你的设备上的 Downloads/DuoFin 中。这些文件将对其他应用可见，例如你的图库或音乐播放器。\n\n现有下载将保留在当前位置。",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "切换每个媒体库的主页可见性。重启 Moonfin 以使更改生效。",
+    "libraryVisibilityDescription": "切换每个媒体库的主页可见性。重启 DuoFin 以使更改生效。",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Moonfin",
+    "mediaBarModeMoonfin": "DuoFin",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "MakD",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "在 Moonfin 中播放",
+    "playInMoonfin": "在 DuoFin 中播放",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "由 {name} 请求",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "在你的 Moonfin 媒体库中未找到此媒体项",
+    "itemNotFoundInLibrary": "在你的 DuoFin 媒体库中未找到此媒体项",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "服务器正在重启",
-    "adminServerRebootMessage": "服务器正在重启，请重启 Moonfin",
+    "adminServerRebootMessage": "服务器正在重启，请重启 DuoFin",
     "adminActiveSessions": "活跃会话",
     "adminSessionsLoadFailed": "无法加载会话",
     "adminNoActiveSessions": "暂无活跃会话",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "在导航栏中显示类型按钮",
     "settingsShowFavoritesButtonInNavigation": "在导航栏中显示收藏按钮",
     "settingsShowLibrariesButtonInNavigation": "在导航栏中显示媒体库按钮",
-    "settingsLibraryVisibilitySubtitle": "切换每个媒体库的主页可见性。重启 Moonfin 以使更改生效。",
+    "settingsLibraryVisibilitySubtitle": "切换每个媒体库的主页可见性。重启 DuoFin 以使更改生效。",
     "settingsMediaBarAndLocalPreviews": "媒体栏和本地预览",
     "settingsVisualOverlays": "视觉叠加",
     "settingsSeasonalSurprise": "季节性惊喜",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "加入 Discord",
     "settingsJoinDiscordSubtitle": "与社区聊天",
     "settingsJoinTheDiscord": "加入 Discord",
-    "settingsSupportMoonfin": "支持 Moonfin",
+    "settingsSupportMoonfin": "支持 DuoFin",
     "settingsLegal": "法律信息",
     "settingsLicenses": "许可证",
     "settingsOpenSourceLicenseNotices": "开源许可声明",
     "settingsPrivacyPolicy": "隐私政策",
-    "settingsPrivacyPolicySubtitle": "Moonfin 如何处理你的数据",
+    "settingsPrivacyPolicySubtitle": "DuoFin 如何处理你的数据",
     "settingsCheckForUpdates": "检查更新",
-    "settingsCheckForUpdatesSubtitle": "检查最新的 Moonfin 版本",
+    "settingsCheckForUpdatesSubtitle": "检查最新的 DuoFin 版本",
     "settingsPoweredByFlutter": "由 Flutter 提供支持",
     "settingsLicenseNoticesCount": "{count, plural, one {# 条许可证声明} other {# 条许可证声明}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "已保存的主题",
-    "savedThemesDescription": "这些主题来自当前服务器的 Moonfin 插件。删除时只会移除此设备上的本地副本。",
+    "savedThemesDescription": "这些主题来自当前服务器的 DuoFin 插件。删除时只会移除此设备上的本地副本。",
     "savedThemesEmpty": "找不到该服务器的已保存主题。",
     "savedThemesCurrentThemeId": "{themeId} • 当前启用",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "移除已保存主题",
     "savedThemesManageSubtitle": "管理此设备上下载的插件主题",
     "themeEditor": "主题编辑器",
-    "themeEditorSubtitle": "在浏览器中打开 Moonfin 主题编辑器",
+    "themeEditorSubtitle": "在浏览器中打开 DuoFin 主题编辑器",
     "homeScreen": "主屏幕",
     "bottomBar": "底栏",
     "homeRowsStyleClassic": "经典",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "优先使用 SDH 字幕",
     "preferSdhSubtitlesSubtitle": "自动选择时优先选择 SDH/CC 字幕轨道。",
     "webDiagnostics": "Web 诊断",
-    "webDiagnosticsTitle": "Moonfin Web 诊断",
+    "webDiagnosticsTitle": "DuoFin Web 诊断",
     "webDiagnosticsIntro": "使用此页面可以诊断浏览器连接问题（CORS、混合内容和发现设置）。",
     "webDiagnosticsDetectedMixedContentFailure": "检测到混合内容失败",
     "webDiagnosticsDetectedCorsPreflightFailure": "检测到 CORS/预检失败",
-    "webDiagnosticsMixedContentFailureBody": "Moonfin 检测到一个 HTTPS 页面试图调用 HTTP 服务器 URL。浏览器会在请求到达你的服务器之前阻止该请求。",
-    "webDiagnosticsCorsFailureBody": "Moonfin 检测到浏览器请求失败，常见原因是媒体服务器缺少 CORS 或预检请求标头。",
+    "webDiagnosticsMixedContentFailureBody": "DuoFin 检测到一个 HTTPS 页面试图调用 HTTP 服务器 URL。浏览器会在请求到达你的服务器之前阻止该请求。",
+    "webDiagnosticsCorsFailureBody": "DuoFin 检测到浏览器请求失败，常见原因是媒体服务器缺少 CORS 或预检请求标头。",
     "webDiagnosticsTargetUrl": "目标 URL：{url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "未配置",
     "webDiagnosticsMixedContent": "混合内容",
     "webDiagnosticsMixedContentDetected": "此页面通过 HTTPS 加载，但有一个或多个配置的 URL 使用 HTTP。浏览器会阻止 HTTPS 页面调用 HTTP API。",
-    "webDiagnosticsMixedContentFix": "修复：通过 HTTPS 为你的媒体服务器或代理端点提供服务，或仅在受信任的本地网络上通过 HTTP 加载 Moonfin。",
+    "webDiagnosticsMixedContentFix": "修复：通过 HTTPS 为你的媒体服务器或代理端点提供服务，或仅在受信任的本地网络上通过 HTTP 加载 DuoFin。",
     "webDiagnosticsNoMixedContentDetected": "从当前运行时设置中未检测到明显的混合内容配置。",
     "webDiagnosticsCorsChecklist": "CORS 清单",
     "webDiagnosticsCorsChecklistItem1": "• 在 Access-Control-Allow-Origin 中允许浏览器来源。",
@@ -7619,7 +7619,7 @@
     "transcodeAudioChannelsNotSupported": "音频声道数不受支持。",
     "sortAlphabetical": "字母顺序",
     "sortReleaseDescending": "发行顺序（降序）",
-    "impellerRestartMessage": "Moonfin 需要重启以更改渲染引擎。立即关闭应用，然后重新打开以应用更改。",
+    "impellerRestartMessage": "DuoFin 需要重启以更改渲染引擎。立即关闭应用，然后重新打开以应用更改。",
     "@impellerRestartMessage": {
         "description": "Body of the dialog shown after changing the rendering engine."
     },
@@ -7668,11 +7668,11 @@
             }
         }
     },
-    "recommendationSystemSubtitle": "使用 Moonfin Recommends 本地媒体库算法、Jellyfin Recommends 服务器引擎，或在线 TMDb 的相似度指标。注意：在线推荐需要集成 Seerr。",
+    "recommendationSystemSubtitle": "使用 DuoFin Recommends 本地媒体库算法、Jellyfin Recommends 服务器引擎，或在线 TMDb 的相似度指标。注意：在线推荐需要集成 Seerr。",
     "@recommendationSystemSubtitle": {
         "description": "Explanation under the recommendation system setting"
     },
-    "detailScreenStyleMoonfin": "Moonfin",
+    "detailScreenStyleMoonfin": "DuoFin",
     "@detailScreenStyleMoonfin": {
         "description": "Detail screen style option: the classic centered layout"
     },
@@ -8160,7 +8160,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "在手机上登录 Moonfin",
+    "carSignInPrompt": "在手机上登录 DuoFin",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -8168,11 +8168,11 @@
     "@adminRefreshAllLibraries": {
         "description": "Floating action button text to refresh all libraries"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "按目标媒体的家长分级限制 Moonfin 推荐内容",
+    "recommendationsApplyParentalRatingCapSubtitle": "按目标媒体的家长分级限制 DuoFin 推荐内容",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
-    "customThemeSubtitle": "自定义主题可更改 Moonfin 全部视觉元素，从中挑选一款贴合你的使用风格。",
+    "customThemeSubtitle": "自定义主题可更改 DuoFin 全部视觉元素，从中挑选一款贴合你的使用风格。",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -8192,9 +8192,9 @@
     "@deletedScenes": {
         "description": "Tab label for deleted scenes special features"
     },
-    "recommendationSystemMoonfin": "Moonfin 智能推荐",
+    "recommendationSystemMoonfin": "DuoFin 智能推荐",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystem": "推荐系统",
     "@recommendationSystem": {
@@ -8215,7 +8215,7 @@
     },
     "audiobookNoChapters": "无章节",
     "settingsAlwaysExpandNavbarLabels": "始终显示顶部导航栏中的文本标签",
-    "detailScreenStyleSubtitle": "Moonfin 是经典布局；Modern 是自适应影院风布局。Spotlight 是一种以主视觉区优先、带有弹出式内容卡片的布局。Nouveau 是一种全屏布局，各个版块沿页面自上而下堆叠。Minimalist 是有封面图、一个播放按钮和各集列表。",
+    "detailScreenStyleSubtitle": "DuoFin 是经典布局；Modern 是自适应影院风布局。Spotlight 是一种以主视觉区优先、带有弹出式内容卡片的布局。Nouveau 是一种全屏布局，各个版块沿页面自上而下堆叠。Minimalist 是有封面图、一个播放按钮和各集列表。",
     "@detailScreenStyleSubtitle": {
         "description": "Explanation under the detail screen style setting"
     },
@@ -9184,7 +9184,7 @@
     "@sdCard": {
         "description": "Download location option for a removable storage volume"
     },
-    "downloadLocationLimitedByAndroid": "Android 系统只允许 Moonfin 写入其拥有的文件夹，而此设备没有可移动存储设备。请启用上方的“保存到下载文件夹”选项，将下载内容保存到其他应用可以访问的位置。",
+    "downloadLocationLimitedByAndroid": "Android 系统只允许 DuoFin 写入其拥有的文件夹，而此设备没有可移动存储设备。请启用上方的“保存到下载文件夹”选项，将下载内容保存到其他应用可以访问的位置。",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -9418,7 +9418,7 @@
     "@interfaceLayout": {
         "description": "Setting to override which UI layout the app uses"
     },
-    "interfaceLayoutSubtitle": "当此设备识别错误时覆盖检测到的布局。重启 Moonfin 使更改生效。",
+    "interfaceLayoutSubtitle": "当此设备识别错误时覆盖检测到的布局。重启 DuoFin 使更改生效。",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
@@ -10027,7 +10027,7 @@
     "@loadingAnimation": {
         "description": "Setting title for custom loading animation"
     },
-    "loadingAnimationDescription": "自定义 Moonfin 各处使用的加载动画",
+    "loadingAnimationDescription": "自定义 DuoFin 各处使用的加载动画",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
@@ -10039,9 +10039,9 @@
     "@loadingAnimationImage": {
         "description": "Title for loading animation image selection"
     },
-    "loadingAnimationImageMoonfinLogo": "Moonfin 徽标",
+    "loadingAnimationImageMoonfinLogo": "DuoFin 徽标",
     "@loadingAnimationImageMoonfinLogo": {
-        "description": "Loading animation image option: Moonfin Logo"
+        "description": "Loading animation image option: DuoFin Logo"
     },
     "loadingAnimationImageSpinner": "旋转环",
     "@loadingAnimationImageSpinner": {
@@ -10055,9 +10055,9 @@
     "@loadingAnimationImageMoonPhases": {
         "description": "Loading animation image option: Moon Phases"
     },
-    "loadingAnimationImageMoonfinPhases": "Moonfin 月相",
+    "loadingAnimationImageMoonfinPhases": "DuoFin 月相",
     "@loadingAnimationImageMoonfinPhases": {
-        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+        "description": "Loading animation image option: DuoFin Phases in brand gradient"
     },
     "loadingAnimationImageNeonfinPhases": "霓虹月相",
     "@loadingAnimationImageNeonfinPhases": {
@@ -10211,9 +10211,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Moonfin",
+    "screensaverBackdropMoonfin": "DuoFin",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "screensaverBackdropCalm": "静谧",
     "@screensaverBackdropCalm": {
@@ -10231,9 +10231,9 @@
     "@screensaverAdditionalComponent": {
         "description": "Setting for screensaver additional component"
     },
-    "screensaverComponentMoonfinLogo": "Moonfin 徽标",
+    "screensaverComponentMoonfinLogo": "DuoFin 徽标",
     "@screensaverComponentMoonfinLogo": {
-        "description": "Screensaver component: Moonfin Logo"
+        "description": "Screensaver component: DuoFin Logo"
     },
     "screensaverComponentRunner": "奔跑者",
     "@screensaverComponentRunner": {
@@ -10387,7 +10387,7 @@
             }
         }
     },
-    "autoDownloadTranscodedForegroundNote": "转码画质仅在 Moonfin 运行时下载；原片画质可后台下载。",
+    "autoDownloadTranscodedForegroundNote": "转码画质仅在 DuoFin 运行时下载；原片画质可后台下载。",
     "@autoDownloadTranscodedForegroundNote": {
         "description": "Shown under transcoded options when choosing the quality of an auto-download subscription"
     },
@@ -10395,7 +10395,7 @@
     "@autoDownloadTranscodedRunningNote": {
         "description": "Shown under a running transcoded download that a subscription queued"
     },
-    "autoDownloadForegroundOnly": "仅 Moonfin 运行时才会下载",
+    "autoDownloadForegroundOnly": "仅 DuoFin 运行时才会下载",
     "@autoDownloadForegroundOnly": {
         "description": "Short note next to a followed series in a transcoded quality"
     },
@@ -10465,15 +10465,15 @@
     "@autoDownloadBackgroundRefresh": {
         "description": "Setting that lets the system wake the app to check for new episodes"
     },
-    "autoDownloadBackgroundRefreshSubtitle": "允许系统在 Moonfin 关闭时定期检查新剧集",
+    "autoDownloadBackgroundRefreshSubtitle": "允许系统在 DuoFin 关闭时定期检查新剧集",
     "@autoDownloadBackgroundRefreshSubtitle": {
         "description": "Explains the background refresh setting"
     },
-    "autoDownloadBackgroundRefreshDenied": "Moonfin 的后台应用刷新已被禁用，请前往 iOS 设置开启。",
+    "autoDownloadBackgroundRefreshDenied": "DuoFin 的后台应用刷新已被禁用，请前往 iOS 设置开启。",
     "@autoDownloadBackgroundRefreshDenied": {
         "description": "Shown when iOS forbids background refresh for the app"
     },
-    "autoDownloadBackgroundRestrictedAndroid": "Android 设置限制了 Moonfin 后台运行权限。",
+    "autoDownloadBackgroundRestrictedAndroid": "Android 设置限制了 DuoFin 后台运行权限。",
     "@autoDownloadBackgroundRestrictedAndroid": {
         "description": "Shown when Android restricts the app from running in the background"
     },
@@ -10863,7 +10863,7 @@
     "@additionalParts": {
         "description": "Heading for the other files of a movie split across several files, like DVD1 and DVD2"
     },
-    "libraryStyleClassic": "Moonfin",
+    "libraryStyleClassic": "DuoFin",
     "@libraryStyleClassic": {
         "description": "Library style option: the original header"
     },
@@ -10920,7 +10920,7 @@
     "@librarySortGenre": {
         "description": "Sort option: by genre"
     },
-    "bookLibraryStyleClassic": "Moonfin",
+    "bookLibraryStyleClassic": "DuoFin",
     "@bookLibraryStyleClassic": {
         "description": "Book library style option: the original shelves"
     },
@@ -10930,7 +10930,7 @@
     },
     "adminEmbyConnect": "Emby Connect",
     "adminTranscodingHwaAdvanced": "高级",
-    "musicLibraryStyleClassic": "Moonfin",
+    "musicLibraryStyleClassic": "DuoFin",
     "@musicLibraryStyleClassic": {
         "description": "Music library style option: the original rows"
     },
@@ -10938,7 +10938,7 @@
     "@keyNameDelete": {
         "description": "Key cap label for the Delete key"
     },
-    "keyboardStyleClassic": "Moonfin",
+    "keyboardStyleClassic": "DuoFin",
     "@keyboardStyleClassic": {
         "description": "Keyboard style option: the original in-app keyboard"
     },
@@ -11110,7 +11110,7 @@
     "@calendarReleaseDigital": {
         "description": "Release format before the date in the Radarr calendar row, e.g. 'Digital · Tomorrow (Nov 4)'"
     },
-    "sinceYouWatchedSourceLocal": "Moonfin 智能推荐",
+    "sinceYouWatchedSourceLocal": "DuoFin 智能推荐",
     "sinceYouWatchedSourceOnline": "TMDb 相似影片推荐",
     "calendarSettingsSpecials": "特别篇",
     "@calendarSettingsSpecials": {
@@ -11507,7 +11507,7 @@
     "@keyboardStyle": {
         "description": "Label for the setting that picks how the on-screen keyboard looks, or whether the TV's own keyboard is used"
     },
-    "keyboardStyleDescription": "原生使用电视自带的键盘。经典是 Moonfin 原有的键盘。玻璃是带更大按键的磨砂面板。停靠式占据屏幕底部，并在按键上方显示你输入的内容。",
+    "keyboardStyleDescription": "原生使用电视自带的键盘。经典是 DuoFin 原有的键盘。玻璃是带更大按键的磨砂面板。停靠式占据屏幕底部，并在按键上方显示你输入的内容。",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
@@ -11750,7 +11750,7 @@
     "@shortcutToggleFullscreen": {
         "description": "F11 and Alt+Enter anywhere, F in the player"
     },
-    "shortcutQuit": "退出 Moonfin",
+    "shortcutQuit": "退出 DuoFin",
     "@shortcutQuit": {
         "description": "What Ctrl+Q does on desktop"
     },
@@ -11886,7 +11886,7 @@
     "@bookReadingUnavailableTitle": {
         "description": "Title of the dialog shown on Apple TV when the user tries to open a book or comic, which tvOS has no reader for"
     },
-    "bookReadingUnavailableMessage": "请在手机、平板电脑或电脑上的 Moonfin 中打开阅读。有声读物仍可在此播放。",
+    "bookReadingUnavailableMessage": "请在手机、平板电脑或电脑上的 DuoFin 中打开阅读。有声读物仍可在此播放。",
     "@bookReadingUnavailableMessage": {
         "description": "Body of the dialog shown on Apple TV when the user tries to open a book or comic"
     },
@@ -12959,11 +12959,11 @@
     "@sleepAfterIdle": {
         "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
     },
-    "sleepAfterIdleDescriptionAndroid": "在无按键操作达到此时间后关闭 Moonfin，以便电视自带的屏幕保护程序和睡眠定时器接管。暂停的内容会先停止，从而保留续播进度。",
+    "sleepAfterIdleDescriptionAndroid": "在无按键操作达到此时间后关闭 DuoFin，以便电视自带的屏幕保护程序和睡眠定时器接管。暂停的内容会先停止，从而保留续播进度。",
     "@sleepAfterIdleDescriptionAndroid": {
         "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
     },
-    "sleepAfterIdleDescriptionAppleTv": "在无按键操作达到此时间后，将屏幕交还给 Apple TV 自带的屏幕保护程序和睡眠设置。Moonfin 保持运行，因此你可以从上次的位置继续观看。",
+    "sleepAfterIdleDescriptionAppleTv": "在无按键操作达到此时间后，将屏幕交还给 Apple TV 自带的屏幕保护程序和睡眠设置。DuoFin 保持运行，因此你可以从上次的位置继续观看。",
     "@sleepAfterIdleDescriptionAppleTv": {
         "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
     },
@@ -14087,7 +14087,7 @@
     "displaySinceYouWatchedRows": "显示“观看之后”行",
     "displaySinceYouWatchedRowsSubtitle": "在首页栏目中显示并自定义“观看之后”行。",
     "sinceYouWatchedSource": "推荐来源",
-    "sinceYouWatchedSourceDescription": "选择推荐来源（Moonfin Recommends 为本地媒体库算法，Server Recommends 来自媒体服务器，TMDb 使用在线相似度指标。注意：在线推荐需要集成 Seerr）。",
+    "sinceYouWatchedSourceDescription": "选择推荐来源（DuoFin Recommends 为本地媒体库算法，Server Recommends 来自媒体服务器，TMDb 使用在线相似度指标。注意：在线推荐需要集成 Seerr）。",
     "sinceYouWatchedSourceServer": "服务器推荐",
     "sinceYouWatchedSourceType": "来源类型",
     "sinceYouWatchedSourceTypeDescription": "选择要推荐的媒体项类型",
@@ -14121,7 +14121,7 @@
     "cadenceSlowdownSubtitle": "当“匹配帧率”关闭时，将 24 fps 视频放慢 0.1%，使其适配电视且不丢帧。当音频直通到功放时不使用此项。",
     "cadenceTipTitle": "开启“匹配帧率”",
     "cadenceTipMessage": "此视频无法在你电视当前的刷新率下流畅播放。请在 Apple TV 上打开“设置”>“视频和音频”>“匹配内容”，然后开启“匹配帧率”。",
-    "cadenceTipSlowdownHint": "或在 Moonfin 的“播放”>“画质与解码”下开启“在 60 Hz 电视上流畅播放 24 fps”。",
+    "cadenceTipSlowdownHint": "或在 DuoFin 的“播放”>“画质与解码”下开启“在 60 Hz 电视上流畅播放 24 fps”。",
     "externalPlayerLiveTvOnly": "仅限直播电视",
     "@externalPlayerLiveTvOnly": {
         "description": "Setting that limits the external player to Live TV channels"
@@ -14376,7 +14376,7 @@
     "@watchPartyRoomsEmpty": {
         "description": "Empty room list on the Watch Parties screen"
     },
-    "watchPartyPasteHint": "也可以在此粘贴邀请链接。在手机上，该链接会直接在 Moonfin 中打开并进入派对。",
+    "watchPartyPasteHint": "也可以在此粘贴邀请链接。在手机上，该链接会直接在 DuoFin 中打开并进入派对。",
     "@watchPartyPasteHint": {
         "description": "Hint under the room code field on the Watch Parties screen"
     },
@@ -14442,7 +14442,7 @@
     "@watchPartyYours": {
         "description": "Title of the lobby and party controls"
     },
-    "watchPartyInviteHint": "将其粘贴到任意聊天中即可。它会打开此服务器上的一个页面，其中带有“在 Moonfin 中打开”按钮。",
+    "watchPartyInviteHint": "将其粘贴到任意聊天中即可。它会打开此服务器上的一个页面，其中带有“在 DuoFin 中打开”按钮。",
     "@watchPartyInviteHint": {
         "description": "Hint under Copy invite link in the lobby"
     },
@@ -15962,11 +15962,11 @@
     "@setupMoonbaseTitle": {
         "description": "Row on the last setup wizard step that opens the Moonbase server plugin dialog"
     },
-    "setupMoonbaseHint": "一个免费的服务器插件，可解锁 Moonfin 的更多功能",
+    "setupMoonbaseHint": "一个免费的服务器插件，可解锁 DuoFin 的更多功能",
     "@setupMoonbaseHint": {
         "description": "Line under the Moonbase row on the last setup wizard step"
     },
-    "setupMoonbaseIntro": "Moonbase 免费且运行在你的服务器上。安装后，Moonfin 将获得：",
+    "setupMoonbaseIntro": "Moonbase 免费且运行在你的服务器上。安装后，DuoFin 将获得：",
     "@setupMoonbaseIntro": {
         "description": "First line of the Moonbase dialog, followed by a list of features"
     },
@@ -16045,7 +16045,7 @@
     },
     "setupMediaBarMoonfinHint": "大尺寸图片，片名、详情和简介叠加显示其上。",
     "@setupMediaBarMoonfinHint": {
-        "description": "What the Moonfin media bar style looks like"
+        "description": "What the DuoFin media bar style looks like"
     },
     "setupMediaBarMakdHint": "大尺寸图片，以醒目的片名标识为主。",
     "@setupMediaBarMakdHint": {
@@ -16095,7 +16095,7 @@
     "@smartDownloadsEnable": {
         "description": "Switch that swaps a watched downloaded episode for the next episodes of the series"
     },
-    "smartDownloadsEnableDescription": "当你在任意设备上观看完一集后，Moonfin 会自动下载后续剧集。已下载的剧集在观看后会被删除。",
+    "smartDownloadsEnableDescription": "当你在任意设备上观看完一集后，DuoFin 会自动下载后续剧集。已下载的剧集在观看后会被删除。",
     "@smartDownloadsEnableDescription": {
         "description": "Explains the smart downloads switch, including that watched episodes are deleted"
     },
@@ -16223,9 +16223,9 @@
     },
     "topShelf": "顶部推荐栏",
     "@topShelf": {
-        "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
+        "description": "Apple TV settings label for what the tvOS home screen shows above the DuoFin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "选中 Moonfin 图标时，Apple TV 主屏幕上方显示的内容。此设置仅在本设备上生效。",
+    "topShelfDescription": "选中 DuoFin 图标时，Apple TV 主屏幕上方显示的内容。此设置仅在本设备上生效。",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -16233,9 +16233,9 @@
     "@topShelfLatestMedia": {
         "description": "Top Shelf option that shows a carousel of the newest items from the home screen's Latest rows"
     },
-    "topShelfAppBanner": "Moonfin 横幅",
+    "topShelfAppBanner": "DuoFin 横幅",
     "@topShelfAppBanner": {
-        "description": "Top Shelf option that shows only the static Moonfin logo banner, nothing from the library"
+        "description": "Top Shelf option that shows only the static DuoFin logo banner, nothing from the library"
     },
     "keepVideoClearOfDynamicIsland": "视频避开灵动岛",
     "@keepVideoClearOfDynamicIsland": {
@@ -17037,7 +17037,7 @@
     },
     "settingsApplePlayerUiStandard": "标准",
     "@settingsApplePlayerUiStandard": {
-        "description": "Option for the regular Moonfin video player on iPhone and iPad"
+        "description": "Option for the regular DuoFin video player on iPhone and iPad"
     },
     "settingsApplePlayerUiNative": "原生 Apple 风格",
     "@settingsApplePlayerUiNative": {
@@ -17137,7 +17137,7 @@
     },
     "recordPromptSearchLater": "是否在找到后续场次后自动录制，以获得完整录制？",
     "@recordPromptSearchLater": {
-        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+        "description": "Record prompt question when no future showing is known yet and DuoFin will look for one"
     },
     "recordPromptLater": "后续场次",
     "@recordPromptLater": {
@@ -17195,7 +17195,7 @@
     },
     "recordNowAndLater": "立即录制并录制后续场次",
     "@recordNowAndLater": {
-        "description": "Record prompt choice when no future showing is known yet: record now and let Moonfin find a future showing"
+        "description": "Record prompt choice when no future showing is known yet: record now and let DuoFin find a future showing"
     },
     "recordOnlyLater": "仅录制{when}",
     "@recordOnlyLater": {
@@ -17208,7 +17208,7 @@
     },
     "recordLaterShowingOnly": "仅录制后续场次",
     "@recordLaterShowingOnly": {
-        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let Moonfin record a future showing"
+        "description": "Record prompt choice when no future showing is known yet: skip the airing now and let DuoFin record a future showing"
     },
     "laterShowingOnlyRequested": "将录制后续场次。",
     "@laterShowingOnlyRequested": {
@@ -17284,7 +17284,7 @@
     "@siloNativeOfferTitle": {
         "description": "Title of the dialog shown when the address being added is Silo's Jellyfin-compatible service and Silo's own API answers on another port of the same host"
     },
-    "siloNativeOfferMessage": "此地址是 {serverName} 的 Jellyfin 兼容服务。Moonfin 可以直接通过 {address} 连接到 Silo，并使用 Silo 自有功能。",
+    "siloNativeOfferMessage": "此地址是 {serverName} 的 Jellyfin 兼容服务。DuoFin 可以直接通过 {address} 连接到 Silo，并使用 Silo 自有功能。",
     "@siloNativeOfferMessage": {
         "description": "Body of the dialog offering to add a Silo server natively instead of through its Jellyfin-compatible service",
         "placeholders": {
@@ -17304,13 +17304,13 @@
     "@siloNativeOfferKeep": {
         "description": "Button: add the address as a Jellyfin server, as entered"
     },
-    "siloAppUpdateRequired": "此 Silo 服务器需要更高版本的 Moonfin。请更新 Moonfin 后再使用。",
+    "siloAppUpdateRequired": "此 Silo 服务器需要更高版本的 DuoFin。请更新 DuoFin 后再使用。",
     "@siloAppUpdateRequired": {
-        "description": "Shown when a Silo server no longer speaks the API this version of Moonfin uses (its API is newer)"
+        "description": "Shown when a Silo server no longer speaks the API this version of DuoFin uses (its API is newer)"
     },
-    "siloServerUpdateRequired": "此 Silo 服务器版本过低，无法兼容当前版本的 Moonfin。请更新 Silo 后再使用。",
+    "siloServerUpdateRequired": "此 Silo 服务器版本过低，无法兼容当前版本的 DuoFin。请更新 Silo 后再使用。",
     "@siloServerUpdateRequired": {
-        "description": "Shown when a Silo server's API is older than the one this version of Moonfin uses"
+        "description": "Shown when a Silo server's API is older than the one this version of DuoFin uses"
     },
     "siloTooManyAttempts": "尝试次数过多。请稍后重试。",
     "@siloTooManyAttempts": {
@@ -17360,9 +17360,9 @@
     "@siloPlaybackUnavailable": {
         "description": "Player message: the Silo server has playback switched off for this account"
     },
-    "siloPlaybackUpdateRequired": "此 Silo 服务器需要更高版本的 Moonfin 才能播放。",
+    "siloPlaybackUpdateRequired": "此 Silo 服务器需要更高版本的 DuoFin 才能播放。",
     "@siloPlaybackUpdateRequired": {
-        "description": "Player message: the Silo server no longer speaks the playback protocol this version of Moonfin uses"
+        "description": "Player message: the Silo server no longer speaks the playback protocol this version of DuoFin uses"
     },
     "siloPlaybackEndedOnServer": "播放已在 Silo 服务器上结束。",
     "@siloPlaybackEndedOnServer": {
@@ -17478,7 +17478,7 @@
     "@rommLinked": {
         "description": "Shown when the user's RomM account is linked and the server sent no user name"
     },
-    "rommUnlinkNote": "解除关联后，Moonfin 将无法使用你的 RomM 密钥。该密钥会一直保留在 RomM 中，直到你在 RomM 的 API 令牌里将其移除。",
+    "rommUnlinkNote": "解除关联后，DuoFin 将无法使用你的 RomM 密钥。该密钥会一直保留在 RomM 中，直到你在 RomM 的 API 令牌里将其移除。",
     "@rommUnlinkNote": {
         "description": "Explains what Unlink does on the RomM account screen"
     },
@@ -17494,7 +17494,7 @@
     "@rommLinkDenied": {
         "description": "Error when the user declined the RomM link request"
     },
-    "rommUnreachable": "Moonfin 无法连接到 RomM。请稍后重试。",
+    "rommUnreachable": "DuoFin 无法连接到 RomM。请稍后重试。",
     "@rommUnreachable": {
         "description": "Error when the server couldn't reach RomM while linking"
     },
@@ -18007,7 +18007,7 @@
     "@calendarProblemAdminsOnly": {
         "description": "Calendar message when the server admin keeps the calendar to admins"
     },
-    "calendarProblemNeedsSeerr": "需要先在 Moonfin 中登录 Seerr，日历才能加载。",
+    "calendarProblemNeedsSeerr": "需要先在 DuoFin 中登录 Seerr，日历才能加载。",
     "@calendarProblemNeedsSeerr": {
         "description": "Calendar message when the server can't reach Sonarr and Radarr yet"
     },
@@ -18611,13 +18611,13 @@
     "@remoteMediaNotificationSubtitle": {
         "description": "Subtitle for the remote playback notification toggle in General settings on Android mobile"
     },
-    "remoteActivityWatching": "正在 Moonfin 上观看",
+    "remoteActivityWatching": "正在 DuoFin 上观看",
     "@remoteActivityWatching": {
-        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors a video another device on the same account is playing. DuoFin is the app name"
     },
-    "remoteActivityListening": "正在 Moonfin 上收听",
+    "remoteActivityListening": "正在 DuoFin 上收听",
     "@remoteActivityListening": {
-        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. Moonfin is the app name"
+        "description": "Line in the Android media notification that mirrors music or an audiobook another device on the same account is playing. DuoFin is the app name"
     },
     "clickpadSeeking": "允许触控板定位进度",
     "@clickpadSeeking": {

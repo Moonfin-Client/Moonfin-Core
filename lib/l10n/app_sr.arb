@@ -1,6 +1,6 @@
 {
     "@@locale": "sr",
-    "appTitle": "Moonfin",
+    "appTitle": "DuoFin",
     "@appTitle": {
         "description": "The application title"
     },
@@ -172,13 +172,13 @@
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
-    "themeMoonfin": "Мунфин (Moonfin)",
+    "themeMoonfin": "Мунфин (DuoFin)",
     "@themeMoonfin": {
-        "description": "Display name for the Moonfin theme"
+        "description": "Display name for the DuoFin theme"
     },
     "themeMoonfinSubtitle": "Оригинални, једноставни подразумевани изглед Мунфина.",
     "@themeMoonfinSubtitle": {
-        "description": "Preview description for the Moonfin theme"
+        "description": "Preview description for the DuoFin theme"
     },
     "themeNeonPulse": "Неонски пулс",
     "@themeNeonPulse": {
@@ -3080,7 +3080,7 @@
     "@customMpvConfPath": {
         "description": "Setting for custom mpv.conf path"
     },
-    "notSetMpvConf": "Није подешено. Мунфин (Moonfin) ће покушати да пронађе подразумевану датотеку mpv.conf у фасциклама апликације или података.",
+    "notSetMpvConf": "Није подешено. Мунфин (DuoFin) ће покушати да пронађе подразумевану датотеку mpv.conf у фасциклама апликације или података.",
     "@notSetMpvConf": {
         "description": "Description when no custom mpv.conf is set"
     },
@@ -3307,7 +3307,7 @@
     "@saveToDownloadsFolder": {
         "description": "Setting for saving to downloads folder"
     },
-    "downloadsVisibleToOtherApps": "Downloads/Moonfin — видљиво другим апликацијама",
+    "downloadsVisibleToOtherApps": "Downloads/DuoFin — видљиво другим апликацијама",
     "@downloadsVisibleToOtherApps": {
         "description": "Description for downloads folder visibility"
     },
@@ -3343,7 +3343,7 @@
     "@saveToDownloadsFolderQuestion": {
         "description": "Dialog title for saving to downloads folder"
     },
-    "saveToDownloadsFolderDescription": "Преузети медијски садржај биће сачуван у фасцикли Downloads/Moonfin на вашем уређају. Те датотеке биће видљиве другим апликацијама, као што су галерија или музички плејер.\n\nПостојећа преузимања остаће на тренутној локацији.",
+    "saveToDownloadsFolderDescription": "Преузети медијски садржај биће сачуван у фасцикли Downloads/DuoFin на вашем уређају. Те датотеке биће видљиве другим апликацијама, као што су галерија или музички плејер.\n\nПостојећа преузимања остаће на тренутној локацији.",
     "@saveToDownloadsFolderDescription": {
         "description": "Description for saving to downloads folder"
     },
@@ -3475,7 +3475,7 @@
     "@libraryVisibility": {
         "description": "Section title for library visibility"
     },
-    "libraryVisibilityDescription": "Укључите или искључите видљивост сваке библиотеке на почетној страници. Поново покрените Мунфин (Moonfin) да би промене ступиле на снагу.",
+    "libraryVisibilityDescription": "Укључите или искључите видљивост сваке библиотеке на почетној страници. Поново покрените Мунфин (DuoFin) да би промене ступиле на снагу.",
     "@libraryVisibilityDescription": {
         "description": "Explanation shown on the library visibility settings screen"
     },
@@ -3524,9 +3524,9 @@
     "@mediaBarModeDescription": {
         "description": "Description for media bar style setting"
     },
-    "mediaBarModeMoonfin": "Мунфин (Moonfin)",
+    "mediaBarModeMoonfin": "Мунфин (DuoFin)",
     "@mediaBarModeMoonfin": {
-        "description": "Media bar style option: Moonfin"
+        "description": "Media bar style option: DuoFin"
     },
     "mediaBarModeMakd": "МакД (MakD)",
     "@mediaBarModeMakd": {
@@ -4084,7 +4084,7 @@
     "@sourceCode": {
         "description": "Link to source code"
     },
-    "sourceCodeUrl": "https://github.com/Moonfin-Client/Moonfin-Core",
+    "sourceCodeUrl": "https://github.com/1738cordless/duofin",
     "@sourceCodeUrl": {
         "description": "Displayed source code repository URL"
     },
@@ -4252,9 +4252,9 @@
     "@cancelRequest": {
         "description": "Button/dialog title to cancel a media request"
     },
-    "playInMoonfin": "Пусти у Мунфину (Moonfin)",
+    "playInMoonfin": "Пусти у Мунфину (DuoFin)",
     "@playInMoonfin": {
-        "description": "Button to play available media in Moonfin"
+        "description": "Button to play available media in DuoFin"
     },
     "requestedByName": "Затражио/ла: {name}",
     "@requestedByName": {
@@ -4306,7 +4306,7 @@
     "@keep": {
         "description": "Button to keep/dismiss a cancel dialog"
     },
-    "itemNotFoundInLibrary": "Ставка није пронађена у вашој библиотеци Мунфина (Moonfin)",
+    "itemNotFoundInLibrary": "Ставка није пронађена у вашој библиотеци Мунфина (DuoFin)",
     "@itemNotFoundInLibrary": {
         "description": "Snackbar when Seerr item cannot be found in Jellyfin"
     },
@@ -4610,7 +4610,7 @@
         }
     },
     "adminServerRebootInProgress": "Поновно покретање сервера је у току",
-    "adminServerRebootMessage": "Поновно покретање сервера је у току, поново покрените Мунфин (Moonfin)",
+    "adminServerRebootMessage": "Поновно покретање сервера је у току, поново покрените Мунфин (DuoFin)",
     "adminActiveSessions": "Активне сесије",
     "adminSessionsLoadFailed": "Учитавање сесија није успело",
     "adminNoActiveSessions": "Нема активних сесија",
@@ -6498,7 +6498,7 @@
     "settingsShowGenresButtonInNavigation": "Прикажи дугме за жанрове у траци за навигацију",
     "settingsShowFavoritesButtonInNavigation": "Прикажи дугме за омиљене у траци за навигацију",
     "settingsShowLibrariesButtonInNavigation": "Прикажи дугме за библиотеке у траци за навигацију",
-    "settingsLibraryVisibilitySubtitle": "Укључите или искључите видљивост сваке библиотеке на почетној страници. Поново покрените Мунфин (Moonfin) да би промене ступиле на снагу.",
+    "settingsLibraryVisibilitySubtitle": "Укључите или искључите видљивост сваке библиотеке на почетној страници. Поново покрените Мунфин (DuoFin) да би промене ступиле на снагу.",
     "settingsMediaBarAndLocalPreviews": "Медијска трака и локални прегледи",
     "settingsVisualOverlays": "Визуелни преклопи",
     "settingsSeasonalSurprise": "Сезонско изненађење",
@@ -6517,14 +6517,14 @@
     "settingsJoinDiscord": "Придружи се Дискорду (Discord)",
     "settingsJoinDiscordSubtitle": "Разговарајте са заједницом",
     "settingsJoinTheDiscord": "Придружи се Дискорду (Discord)",
-    "settingsSupportMoonfin": "Подржи Мунфин (Moonfin)",
+    "settingsSupportMoonfin": "Подржи Мунфин (DuoFin)",
     "settingsLegal": "ПРАВНЕ ИНФОРМАЦИЈЕ",
     "settingsLicenses": "Лиценце",
     "settingsOpenSourceLicenseNotices": "Обавештења о лиценцама отвореног кода",
     "settingsPrivacyPolicy": "Политика приватности",
-    "settingsPrivacyPolicySubtitle": "Како Мунфин (Moonfin) поступа са вашим подацима",
+    "settingsPrivacyPolicySubtitle": "Како Мунфин (DuoFin) поступа са вашим подацима",
     "settingsCheckForUpdates": "Провери да ли постоје ажурирања",
-    "settingsCheckForUpdatesSubtitle": "Проверите да ли је доступно најновије издање Мунфина (Moonfin)",
+    "settingsCheckForUpdatesSubtitle": "Проверите да ли је доступно најновије издање Мунфина (DuoFin)",
     "settingsPoweredByFlutter": "Поверед би Флуттер",
     "settingsLicenseNoticesCount": "{count, plural, one {# лиценцно обавештење} few {# лиценцна обавештења} other {# лиценцних обавештења}}",
     "@settingsLicenseNoticesCount": {
@@ -6994,7 +6994,7 @@
         }
     },
     "savedThemesTitle": "Сачуване теме",
-    "savedThemesDescription": "Ово су теме преузете из додатка Муфин (Moonfin) за тренутни сервер. Брисањем се уклања само локална копија.",
+    "savedThemesDescription": "Ово су теме преузете из додатка Муфин (DuoFin) за тренутни сервер. Брисањем се уклања само локална копија.",
     "savedThemesEmpty": "За овај сервер нису пронађене сачуване теме.",
     "savedThemesCurrentThemeId": "{themeId} • Тренутно активна",
     "@savedThemesCurrentThemeId": {
@@ -7008,7 +7008,7 @@
     "savedThemesDeleteTooltip": "Избриши сачувану тему",
     "savedThemesManageSubtitle": "Управљај преузетим темама додатка на овом уређају",
     "themeEditor": "Уређивач тема",
-    "themeEditorSubtitle": "Отвори уређивач тема Муфин (Moonfin) у прегледачу",
+    "themeEditorSubtitle": "Отвори уређивач тема Муфин (DuoFin) у прегледачу",
     "homeScreen": "Почетни екран",
     "bottomBar": "Доња трака",
     "homeRowsStyleClassic": "Класични",
@@ -7057,12 +7057,12 @@
     "preferSdhSubtitles": "Дај предност титловима за глуве и наглуве",
     "preferSdhSubtitlesSubtitle": "При аутоматском избору дај предност титловима за глуве и наглуве (SDH/CC).",
     "webDiagnostics": "Веб-дијагностика",
-    "webDiagnosticsTitle": "Веб-дијагностика Муфин (Moonfin)",
+    "webDiagnosticsTitle": "Веб-дијагностика Муфин (DuoFin)",
     "webDiagnosticsIntro": "Ову страницу користите за откривање проблема са повезивањем прегледача (ЦОРС (CORS), мешовит садржај и поставке откривања сервера).",
     "webDiagnosticsDetectedMixedContentFailure": "Откривен је неуспех због мешовитог садржаја",
     "webDiagnosticsDetectedCorsPreflightFailure": "Откривен је неуспех ЦОРС-а (CORS) или претходне провере",
-    "webDiagnosticsMixedContentFailureBody": "Муфин (Moonfin) је открио да страница учитана преко ХТТПС-а (HTTPS) покушава да приступи адреси сервера преко ХТТП-а (HTTP). Прегледачи блокирају овај захтев пре него што стигне до сервера.",
-    "webDiagnosticsCorsFailureBody": "Муфин (Moonfin) је открио неуспех захтева на нивоу прегледача, који је често последица недостајућих заглавља за ЦОРС (CORS) или претходну проверу на медијском серверу.",
+    "webDiagnosticsMixedContentFailureBody": "Муфин (DuoFin) је открио да страница учитана преко ХТТПС-а (HTTPS) покушава да приступи адреси сервера преко ХТТП-а (HTTP). Прегледачи блокирају овај захтев пре него што стигне до сервера.",
+    "webDiagnosticsCorsFailureBody": "Муфин (DuoFin) је открио неуспех захтева на нивоу прегледача, који је често последица недостајућих заглавља за ЦОРС (CORS) или претходну проверу на медијском серверу.",
     "webDiagnosticsTargetUrl": "Циљна адреса: {url}",
     "@webDiagnosticsTargetUrl": {
         "description": "Target URL shown in diagnostics summary",
@@ -7092,7 +7092,7 @@
     "notConfigured": "није подешено",
     "webDiagnosticsMixedContent": "Мешовит садржај",
     "webDiagnosticsMixedContentDetected": "Ова страница је учитана преко ХТТПС-а (HTTPS), али једна или више подешених адреса користе ХТТП (HTTP). Прегледачи блокирају приступ ХТТП (HTTP) програмским интерфејсима са страница учитаних преко ХТТПС-а (HTTPS).",
-    "webDiagnosticsMixedContentFix": "Решење: омогућите приступ медијском серверу или адреси посредника преко ХТТПС-а (HTTPS), или учитајте Муфин (Moonfin) преко ХТТП-а (HTTP) само на поузданим локалним мрежама.",
+    "webDiagnosticsMixedContentFix": "Решење: омогућите приступ медијском серверу или адреси посредника преко ХТТПС-а (HTTPS), или учитајте Муфин (DuoFin) преко ХТТП-а (HTTP) само на поузданим локалним мрежама.",
     "webDiagnosticsNoMixedContentDetected": "У тренутним поставкама окружења нису уочена очигледна подешавања мешовитог садржаја.",
     "webDiagnosticsCorsChecklist": "Контролна листа за ЦОРС (CORS)",
     "webDiagnosticsCorsChecklistItem1": "• Дозволите порекло прегледача у заглављу Access-Control-Allow-Origin.",
@@ -7326,7 +7326,7 @@
     },
     "recommendationSystemMoonfin": "Мунфинове препоруке",
     "@recommendationSystemMoonfin": {
-        "description": "Recommendation system option: Moonfin Recommends"
+        "description": "Recommendation system option: DuoFin Recommends"
     },
     "recommendationSystemTmdb": "Сличност према ТМДБ-у (TMDb)",
     "@recommendationSystemTmdb": {
@@ -7384,7 +7384,7 @@
     "@customThemeTitle": {
         "description": "Title for the custom theme settings section"
     },
-    "customThemeSubtitle": "Прилагођене теме мењају изглед елемената широм апликације Мунфин (Moonfin). Изаберите једну од понуђених опција према свом укусу.",
+    "customThemeSubtitle": "Прилагођене теме мењају изглед елемената широм апликације Мунфин (DuoFin). Изаберите једну од понуђених опција према свом укусу.",
     "@customThemeSubtitle": {
         "description": "Description under custom themes section"
     },
@@ -7557,7 +7557,7 @@
     "@shuffleAllMusic": {
         "description": "Car browse action that shuffles the whole music library"
     },
-    "carSignInPrompt": "Пријавите се у апликацију Мунфин (Moonfin) на телефону",
+    "carSignInPrompt": "Пријавите се у апликацију Мунфин (DuoFin) на телефону",
     "@carSignInPrompt": {
         "description": "Shown in the car when no account is signed in"
     },
@@ -9199,7 +9199,7 @@
     "@loadingAnimation": {
         "description": "Setting title for custom loading animation"
     },
-    "loadingAnimationDescription": "Прилагодите анимације учитавања које се користе широм Мунфина (Moonfin)",
+    "loadingAnimationDescription": "Прилагодите анимације учитавања које се користе широм Мунфина (DuoFin)",
     "@loadingAnimationDescription": {
         "description": "Description for loading animation customization settings"
     },
@@ -9211,9 +9211,9 @@
     "@loadingAnimationImage": {
         "description": "Title for loading animation image selection"
     },
-    "loadingAnimationImageMoonfinLogo": "Лого Мунфина (Moonfin)",
+    "loadingAnimationImageMoonfinLogo": "Лого Мунфина (DuoFin)",
     "@loadingAnimationImageMoonfinLogo": {
-        "description": "Loading animation image option: Moonfin Logo"
+        "description": "Loading animation image option: DuoFin Logo"
     },
     "loadingAnimationImageSpinner": "Ротирајући индикатор",
     "@loadingAnimationImageSpinner": {
@@ -9227,9 +9227,9 @@
     "@loadingAnimationImageMoonPhases": {
         "description": "Loading animation image option: Moon Phases"
     },
-    "loadingAnimationImageMoonfinPhases": "Мене Мунфина (Moonfin)",
+    "loadingAnimationImageMoonfinPhases": "Мене Мунфина (DuoFin)",
     "@loadingAnimationImageMoonfinPhases": {
-        "description": "Loading animation image option: Moonfin Phases in brand gradient"
+        "description": "Loading animation image option: DuoFin Phases in brand gradient"
     },
     "loadingAnimationImageNeonfinPhases": "Мене Неонфина (Neonfin)",
     "@loadingAnimationImageNeonfinPhases": {
@@ -9444,9 +9444,9 @@
     "@screensaverBackdropBlack": {
         "description": "Screensaver backdrop: Black"
     },
-    "screensaverBackdropMoonfin": "Мунфин (Moonfin)",
+    "screensaverBackdropMoonfin": "Мунфин (DuoFin)",
     "@screensaverBackdropMoonfin": {
-        "description": "Screensaver backdrop: Moonfin"
+        "description": "Screensaver backdrop: DuoFin"
     },
     "screensaverBackdropCalm": "Смирена",
     "@screensaverBackdropCalm": {
@@ -9464,9 +9464,9 @@
     "@screensaverAdditionalComponent": {
         "description": "Setting for screensaver additional component"
     },
-    "screensaverComponentMoonfinLogo": "Лого Мунфина (Moonfin)",
+    "screensaverComponentMoonfinLogo": "Лого Мунфина (DuoFin)",
     "@screensaverComponentMoonfinLogo": {
-        "description": "Screensaver component: Moonfin Logo"
+        "description": "Screensaver component: DuoFin Logo"
     },
     "screensaverComponentRunner": "Покретни елемент",
     "@screensaverComponentRunner": {
@@ -10902,7 +10902,7 @@
     "@sdCard": {
         "description": "Download location option for a removable storage volume"
     },
-    "downloadLocationLimitedByAndroid": "Андроид (Android) дозвољава Мунфину (Moonfin) да уписује само у фасцикле које припадају апликацији, а овај уређај нема преносиво складиште. Укључите опцију „Сачувај у фасциклу за преузимања“ изнад да би преузимања била на месту доступном другим апликацијама.",
+    "downloadLocationLimitedByAndroid": "Андроид (Android) дозвољава Мунфину (DuoFin) да уписује само у фасцикле које припадају апликацији, а овај уређај нема преносиво складиште. Укључите опцију „Сачувај у фасциклу за преузимања“ изнад да би преузимања била на месту доступном другим апликацијама.",
     "@downloadLocationLimitedByAndroid": {
         "description": "Note shown when the only download location Android allows is the default one"
     },
@@ -12897,7 +12897,7 @@
             }
         }
     },
-    "autoDownloadTranscodedForegroundNote": "Транскодирани квалитети преузимају се само док је Мунфин (Moonfin) отворен. Оригинални квалитет се преузима и у позадини.",
+    "autoDownloadTranscodedForegroundNote": "Транскодирани квалитети преузимају се само док је Мунфин (DuoFin) отворен. Оригинални квалитет се преузима и у позадини.",
     "@autoDownloadTranscodedForegroundNote": {
         "description": "Shown under transcoded options when choosing the quality of an auto-download subscription"
     },
@@ -12905,7 +12905,7 @@
     "@autoDownloadTranscodedRunningNote": {
         "description": "Shown under a running transcoded download that a subscription queued"
     },
-    "autoDownloadForegroundOnly": "Преузима се само док је Мунфин (Moonfin) отворен",
+    "autoDownloadForegroundOnly": "Преузима се само док је Мунфин (DuoFin) отворен",
     "@autoDownloadForegroundOnly": {
         "description": "Short note next to a followed series in a transcoded quality"
     },
@@ -12975,15 +12975,15 @@
     "@autoDownloadBackgroundRefresh": {
         "description": "Setting that lets the system wake the app to check for new episodes"
     },
-    "autoDownloadBackgroundRefreshSubtitle": "Дозволи систему да повремено проверава има ли нових епизода док је Мунфин (Moonfin) затворен",
+    "autoDownloadBackgroundRefreshSubtitle": "Дозволи систему да повремено проверава има ли нових епизода док је Мунфин (DuoFin) затворен",
     "@autoDownloadBackgroundRefreshSubtitle": {
         "description": "Explains the background refresh setting"
     },
-    "autoDownloadBackgroundRefreshDenied": "Освежавање апликације у позадини је онемогућено за Мунфин (Moonfin). Омогућите га у подешавањима иОС-а (iOS).",
+    "autoDownloadBackgroundRefreshDenied": "Освежавање апликације у позадини је онемогућено за Мунфин (DuoFin). Омогућите га у подешавањима иОС-а (iOS).",
     "@autoDownloadBackgroundRefreshDenied": {
         "description": "Shown when iOS forbids background refresh for the app"
     },
-    "autoDownloadBackgroundRestrictedAndroid": "Употреба Мунфина (Moonfin) у позадини ограничена је у подешавањима Андроида (Android).",
+    "autoDownloadBackgroundRestrictedAndroid": "Употреба Мунфина (DuoFin) у позадини ограничена је у подешавањима Андроида (Android).",
     "@autoDownloadBackgroundRestrictedAndroid": {
         "description": "Shown when Android restricts the app from running in the background"
     },
@@ -13275,9 +13275,9 @@
     },
     "topShelf": "Горња полица",
     "@topShelf": {
-        "description": "Apple TV settings label for what the tvOS home screen shows above the Moonfin icon. Top Shelf is Apple's name for that area"
+        "description": "Apple TV settings label for what the tvOS home screen shows above the DuoFin icon. Top Shelf is Apple's name for that area"
     },
-    "topShelfDescription": "Садржај који се приказује изнад иконе Мунфина (Moonfin) на почетном екрану Епл ТВ-а (Apple TV) када је изабрана. Ово подешавање важи само за овај уређај.",
+    "topShelfDescription": "Садржај који се приказује изнад иконе Мунфина (DuoFin) на почетном екрану Епл ТВ-а (Apple TV) када је изабрана. Ово подешавање важи само за овај уређај.",
     "@topShelfDescription": {
         "description": "Apple TV settings subtitle for the Top Shelf option"
     },
@@ -13285,9 +13285,9 @@
     "@topShelfLatestMedia": {
         "description": "Top Shelf option that shows a carousel of the newest items from the home screen's Latest rows"
     },
-    "topShelfAppBanner": "Банер Мунфина (Moonfin)",
+    "topShelfAppBanner": "Банер Мунфина (DuoFin)",
     "@topShelfAppBanner": {
-        "description": "Top Shelf option that shows only the static Moonfin logo banner, nothing from the library"
+        "description": "Top Shelf option that shows only the static DuoFin logo banner, nothing from the library"
     },
     "keepVideoClearOfDynamicIsland": "Не прекривај видео динамичким острвом",
     "@keepVideoClearOfDynamicIsland": {
