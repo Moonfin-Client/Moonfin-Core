@@ -244,6 +244,31 @@ void main() {
     }
   });
 
+  test('Silo keeps favorites and ratings on fewer kinds of item', () {
+    final silo = _for(ServerType.silo);
+    for (final type in ['Movie', 'Series', 'Episode']) {
+      expect(silo.supportsFavoriteFor(type), isTrue, reason: type);
+    }
+    for (final type in ['Season', 'BoxSet', 'Person']) {
+      expect(silo.supportsFavoriteFor(type), isFalse, reason: type);
+    }
+    for (final type in ['Movie', 'Series']) {
+      expect(silo.supportsPersonalRatingFor(type), isTrue, reason: type);
+    }
+    for (final type in ['Season', 'Episode', 'BoxSet']) {
+      expect(silo.supportsPersonalRatingFor(type), isFalse, reason: type);
+    }
+
+    final jellyfin = _for(ServerType.jellyfin);
+    expect(jellyfin.supportsFavoriteFor('Season'), isTrue);
+    expect(jellyfin.supportsPersonalRatingFor('Episode'), isTrue);
+    expect(_for(ServerType.plex).supportsFavoriteFor('Person'), isFalse);
+    expect(
+      _for(ServerType.plex).supportsPersonalRatingFor('Movie'),
+      isFalse,
+    );
+  });
+
   group('supportsLanguageFilters', () {
     test('is on from Jellyfin 12.0', () {
       expect(_detector(ServerType.jellyfin, '12.0.0').supportsLanguageFilters, isTrue);

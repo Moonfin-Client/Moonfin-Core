@@ -2100,7 +2100,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           isActive: item.isPlayed,
           activeColor: AppColorScheme.accent,
         ),
-      if (shows(DetailButton.favorite))
+      if (shows(DetailButton.favorite) &&
+          itemServerSupports(
+            item.serverId,
+            (f) => f.supportsFavoriteFor(item.type),
+          ))
         DetailButton.favorite: _DetailActionButton(
           label: item.isFavorite ? l10n.favorited : l10n.favorite,
           icon: Icons.favorite,

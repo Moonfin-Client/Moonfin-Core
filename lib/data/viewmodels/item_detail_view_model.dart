@@ -689,7 +689,8 @@ class ItemDetailViewModel extends ChangeNotifier {
   bool get supportsNumericUserRatings =>
       _client.userLibraryApi.supportsNumericUserRatings;
 
-  bool get supportsPersonalRating => _client.features.supportsPersonalRatings;
+  bool get supportsPersonalRating =>
+      _client.features.supportsPersonalRatingFor(_item?.type);
 
   bool get supportsFractionalRatings =>
       _client.features.supportsFractionalRatings;

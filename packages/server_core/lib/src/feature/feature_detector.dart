@@ -121,6 +121,19 @@ class FeatureDetector {
   /// person favorites.
   bool get supportsPersonFavorites => !_isPlex && !_isSilo;
 
+  /// Favoriting an item of [itemType]. Silo keeps favorites on films, shows
+  /// and episodes, so a season or a collection has none there.
+  bool supportsFavoriteFor(String? itemType) => switch (itemType) {
+    'Person' => supportsPersonFavorites,
+    'Season' || 'BoxSet' => !_isSilo,
+    _ => true,
+  };
+
+  /// Rating an item of [itemType]. Silo rates films and shows only.
+  bool supportsPersonalRatingFor(String? itemType) =>
+      supportsPersonalRatings &&
+      !(_isSilo && const {'Season', 'Episode', 'BoxSet'}.contains(itemType));
+
   /// Trailer links on items. Plex keeps none, so a trailer is searched for on
   /// YouTube instead.
   bool get supportsRemoteTrailers => !_isPlex;
