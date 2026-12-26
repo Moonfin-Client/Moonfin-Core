@@ -14684,5 +14684,29 @@
     "siloSectionSeasonalChristmasClassics": "Kalėdinė klasika",
     "@siloSectionSeasonalChristmasClassics": {
         "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "customRowsTitle": "Pasirinktinės eilutės",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "rewatchRowTitle": "Žiūrėti iš naujo",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Rodyti „Žiūrėti iš naujo“ eilutę",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "rewatchSortRecentlyWatched": "Neseniai žiūrėta",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Atsitiktinis",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "stillWatchingPromptDescription": "Paklausti, ar tęsti žiūrėjimą, po X epizodų iš eilės.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
     }
 }
