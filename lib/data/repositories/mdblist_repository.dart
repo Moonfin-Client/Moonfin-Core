@@ -31,6 +31,8 @@ class MdbListRepository {
   );
 
   final _cache = <String, Map<String, double>>{};
+  // Where each cached rating lives on its own site, kept and dropped with it.
+  final _pages = <String, Map<String, String>>{};
   final _pending = <String, Completer<Map<String, double>?>>{};
   final _negativeCache = <String, DateTime>{};
   final _tmdbIdByItemId = <String, String?>{};
@@ -76,6 +78,20 @@ class MdbListRepository {
     }
   }
 
+  /// The page each of [item]'s ratings comes from, by source, as MDBList sent
+  /// it: only the end of the address, like "/m/jaws". Empty until [getRatings]
+  /// has the title's ratings.
+  Map<String, String> ratingPagesFor(AggregatedItem item) =>
+      _pages['${_ratingsType(item.type)}:${item.tmdbId}'] ?? const {};
+
+  // MDBList only has movie and show level ratings. Episodes route through
+  // getRatingsForItem and everything else has nothing to fetch.
+  static String? _ratingsType(String? mediaType) => switch (mediaType) {
+    'Movie' || 'movie' => 'movie',
+    'Series' || 'show' => 'show',
+    _ => null,
+  };
+
   Future<Map<String, double>?> getRatings({
     required String tmdbId,
     required String mediaType,
@@ -88,13 +104,7 @@ class MdbListRepository {
       _unavailableSince = null;
     }
 
-    // MDBList only has movie and show level ratings. Episodes route through
-    // getRatingsForItem and everything else has nothing to fetch.
-    final type = switch (mediaType) {
-      'Movie' || 'movie' => 'movie',
-      'Series' || 'show' => 'show',
-      _ => null,
-    };
+    final type = _ratingsType(mediaType);
     if (type == null) return null;
 
     final cacheKey = '$type:$tmdbId';
@@ -158,10 +168,7 @@ class MdbListRepository {
           ?.cast<Map<String, dynamic>>()
           .where((r) => r['source'] != null)
           .map((r) {
-            final rawSource = (r['source'] as String).toLowerCase();
-            final source = rawSource == 'popcorn'
-                ? 'tomatoes_audience'
-                : rawSource;
+            final source = _sourceKey(r['source'] as String);
             final value = switch (source) {
               'metacriticuser' =>
                 (r['score'] as num?)?.toDouble() ??
@@ -176,7 +183,14 @@ class MdbListRepository {
           .whereType<MapEntry<String, double>>();
 
       final result = Map<String, double>.fromEntries(ratings ?? []);
-      _storeCacheEntry(cacheKey, result);
+      _storeCacheEntry(cacheKey, result, {
+        for (final rating in (data['ratings'] as List?) ?? const [])
+          if (rating case {
+            'source': final String source,
+            'url': final String page,
+          })
+            _sourceKey(source): page,
+      });
       return completeWith(result);
     } on DioException catch (e) {
       final statusCode = e.response?.statusCode;
@@ -287,6 +301,7 @@ class MdbListRepository {
 
   void clearCache() {
     _cache.clear();
+    _pages.clear();
     _pending.clear();
     _negativeCache.clear();
     _tmdbIdByItemId.clear();
@@ -306,12 +321,24 @@ class MdbListRepository {
     return cached;
   }
 
-  void _storeCacheEntry(String cacheKey, Map<String, double> result) {
+  void _storeCacheEntry(
+    String cacheKey,
+    Map<String, double> result,
+    Map<String, String> pages,
+  ) {
     _cache.remove(cacheKey);
     _cache[cacheKey] = result;
+    _pages[cacheKey] = pages;
     while (_cache.length > _maxCacheEntries) {
-      _cache.remove(_cache.keys.first);
+      final oldest = _cache.keys.first;
+      _cache.remove(oldest);
+      _pages.remove(oldest);
     }
+  }
+
+  static String _sourceKey(String source) {
+    final key = source.toLowerCase();
+    return key == 'popcorn' ? 'tomatoes_audience' : key;
   }
 }
 

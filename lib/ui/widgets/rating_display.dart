@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/models/aggregated_item.dart';
 import '../../data/models/media_bar_slide_item.dart';
+import '../../data/repositories/mdblist_repository.dart';
 import '../../data/services/rating_icon_provider.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/detail_trailer.dart';
 import '../../util/personal_rating_intervals.dart';
+import '../../util/platform_detection.dart';
+import '../../util/rating_links.dart';
 import '../../util/tv_ui_scale.dart';
 import 'settings/settings_preview_scope.dart';
 
@@ -85,6 +90,10 @@ class RatingsRow extends StatelessWidget {
   /// Centers each line of a wrapping row under a centered title.
   final bool centered;
 
+  /// The page a tap on each source's rating opens. One that isn't here does
+  /// nothing.
+  final Map<String, String> links;
+
   const RatingsRow({
     super.key,
     required this.ratings,
@@ -100,12 +109,14 @@ class RatingsRow extends StatelessWidget {
     this.columns = false,
     this.columnTextScale = 1,
     this.centered = false,
+    this.links = const {},
   });
 
   /// Null when there is nothing to draw, so the caller skips its spacing too.
   ///
   /// Drops scores outside their scale and draws nothing at all in Kids Mode. A
-  /// screen with no room for the sources' names passes [labels] false.
+  /// screen with no room for the sources' names passes [labels] false. Each
+  /// rating opens its own page, except on a TV, which has no browser for it.
   static Widget? forDetailScreen({
     required AggregatedItem item,
     required Map<String, double> extraRatings,
@@ -131,6 +142,14 @@ class RatingsRow extends StatelessWidget {
       columns: columns,
       columnTextScale: columnTextScale,
       centered: centered,
+      links: PlatformDetection.isTV
+          ? const {}
+          : ratingLinksFor(
+              item,
+              GetIt.instance.isRegistered<MdbListRepository>()
+                  ? GetIt.instance<MdbListRepository>().ratingPagesFor(item)
+                  : const {},
+            ),
     ).orNull;
   }
 
@@ -210,19 +229,22 @@ class RatingsRow extends StatelessWidget {
     final filtered = _shown;
     if (filtered.isEmpty) return const SizedBox.shrink();
 
-    if (columns) return _columns(filtered.take(7), columnTextScale);
+    if (columns) return _columns(filtered.take(7), columnTextScale, links);
 
     final children = [
       for (final item in filtered)
-        _SingleRating(
-          source: item.key,
-          value: item.value,
-          valueText: item.key == 'personal'
-              ? _formatPersonal(context, item.value)
-              : null,
-          showLabel: showLabels,
-          showBadge: showBadges,
-          inline: inlineChips,
+        _RatingLink(
+          url: links[item.key],
+          child: _SingleRating(
+            source: item.key,
+            value: item.value,
+            valueText: item.key == 'personal'
+                ? _formatPersonal(context, item.value)
+                : null,
+            showLabel: showLabels,
+            showBadge: showBadges,
+            inline: inlineChips,
+          ),
         ),
     ];
 
@@ -250,7 +272,11 @@ class RatingsRow extends StatelessWidget {
 
 /// One column per source. With no width to share, as in a row that
 /// scrolls, each column is as wide as its text.
-Widget _columns(Iterable<MapEntry<String, double>> ratings, double scale) =>
+Widget _columns(
+  Iterable<MapEntry<String, double>> ratings,
+  double scale,
+  Map<String, String> links,
+) =>
     LayoutBuilder(
       builder: (context, constraints) {
         final share = constraints.hasBoundedWidth;
@@ -263,6 +289,7 @@ Widget _columns(Iterable<MapEntry<String, double>> ratings, double scale) =>
               for (final (index, entry) in ratings.indexed)
                 _ratingCell(
                   share,
+                  links[entry.key],
                   DecoratedBox(
                     decoration: BoxDecoration(
                       border: index == 0
@@ -323,8 +350,46 @@ Widget _columns(Iterable<MapEntry<String, double>> ratings, double scale) =>
       },
     );
 
-Widget _ratingCell(bool share, Widget child) =>
-    share ? Expanded(child: child) : child;
+Widget _ratingCell(bool share, String? url, Widget child) {
+  final cell = _RatingLink(url: url, child: child);
+  return share ? Expanded(child: cell) : cell;
+}
+
+/// A rating that opens the page it comes from, or just [child] without one.
+class _RatingLink extends StatelessWidget {
+  final String? url;
+  final Widget child;
+
+  const _RatingLink({required this.url, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = this.url;
+    if (url == null) return child;
+    return Tooltip(
+      // The site rather than the source, since the server's own rating has
+      // none of its own.
+      message: Uri.parse(url).host.replaceFirst('www.', ''),
+      excludeFromSemantics: true,
+      child: Semantics(
+        link: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            // Each style moves focus around its page by hand, and none of them
+            // stops at the ratings.
+            canRequestFocus: false,
+            borderRadius: AppRadius.circular(4),
+            // InkWell keeps the arrow on desktop; a link shows the hand.
+            mouseCursor: SystemMouseCursors.click,
+            onTap: () => launchTrailerExternally(url),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _SingleRating extends StatelessWidget {
   final String source;
