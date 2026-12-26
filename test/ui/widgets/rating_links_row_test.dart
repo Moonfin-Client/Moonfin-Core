@@ -47,7 +47,6 @@ void main() {
   });
 
   tearDown(() async {
-    PlatformDetection.setTvMode(false);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
     await GetIt.instance.reset();
@@ -147,12 +146,18 @@ void main() {
     expect(opened, ['https://www.imdb.com/title/tt0073195/']);
   });
 
-  testWidgets('a TV has no browser, so nothing opens there', (tester) async {
-    PlatformDetection.setTvMode(true);
-    await show(tester);
+  group('on a TV', () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.tv));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
 
-    expect(find.text('7.7'), findsOneWidget);
-    expect(find.byType(InkWell), findsNothing);
-    expect(find.byType(Tooltip), findsNothing);
+    testWidgets('there is no browser, so no rating opens', (tester) async {
+      await show(tester);
+
+      expect(find.text('7.7'), findsOneWidget);
+      expect(find.byType(InkWell), findsNothing);
+      expect(find.byType(Tooltip), findsNothing);
+    });
   });
 }
