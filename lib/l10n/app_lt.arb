@@ -761,7 +761,7 @@
     "@readStatus": {
         "description": "Filter label for read/watched items in book libraries"
     },
-    "watched": "Žiūrėta",
+    "watched": "Žiūrėtas",
     "@watched": {
         "description": "Filter label for watched items"
     },
@@ -9125,7 +9125,7 @@
     "@achievementsAppearance": {
         "description": "Row that opens the avatars and rank titles a profile can wear"
     },
-    "achievementsStatsWatched": "Žiūrėta",
+    "achievementsStatsWatched": "Žiūrėtas",
     "@achievementsStatsWatched": {
         "description": "Section of counters for what a user has watched"
     },
@@ -14363,7 +14363,7 @@
         "description": "Setting to hide watched items from Recently Added and Recently Released home rows"
     },
     "sinceYouWatchedSourceType": "Šaltino tipas",
-    "sinceYouWatchedRecentlyWatched": "Neseniai žiūrėta",
+    "sinceYouWatchedRecentlyWatched": "Neseniai žiūrėtas",
     "detailsPage": "Išsamios informacijos puslapis",
     "@detailsPage": {
         "description": "Settings entry and screen for options that shape the details page"
@@ -14697,7 +14697,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "rewatchSortRecentlyWatched": "Neseniai žiūrėta",
+    "rewatchSortRecentlyWatched": "Neseniai žiūrėtas",
     "@rewatchSortRecentlyWatched": {
         "description": "Settings: Rewatch row sort option, last watched first"
     },
@@ -14951,7 +14951,7 @@
     "@watchPartyStatusJoining": {
         "description": "Member status in a watch party lobby"
     },
-    "achievementsStatRewatches": "Pakartotinai žiūrėta",
+    "achievementsStatRewatches": "Pakartotinai žiūrėti",
     "@achievementsStatRewatches": {
         "description": "Counter label"
     },
