@@ -63,8 +63,11 @@ double gridLineStart(GridGeometry geometry, int index) =>
 }
 
 /// Page targets whose focus hasn't landed yet, so key repeats arriving before
-/// the next frame page on from there instead of from the old card.
+/// it does page on from there instead of from the old card.
 final _pendingPageTargets = Expando<int>('pendingPageTarget');
+
+/// Frames to wait for a target card to build before asking it anyway.
+const _maxLandingFrames = 60;
 
 FocusNode? _pagedFocus;
 
@@ -77,7 +80,8 @@ bool takePagedFocus(FocusNode node) {
 }
 
 /// Pages [controller]'s grid from the card at [fromIndex] and focuses the card
-/// it lands on. False when there was nowhere to go.
+/// it lands on. False when there was nowhere to go. [focusNodeFor] answers null
+/// once the list it was asked about is gone, which drops the page.
 bool pageGrid(
   BuildContext context, {
   required ScrollController controller,
@@ -85,7 +89,7 @@ bool pageGrid(
   required int fromIndex,
   required int direction,
   required int itemCount,
-  required FocusNode Function(int index) focusNodeFor,
+  required FocusNode? Function(int index) focusNodeFor,
 }) {
   if (!controller.hasClients || controller.positions.length != 1) return false;
   final position = controller.position;
@@ -104,19 +108,33 @@ bool pageGrid(
   if (page == null) return false;
   position.jumpTo(page.offset);
   _pendingPageTargets[position] = page.index;
-  // Wait for the target card to be built at the new offset.
-  if (pending == null) {
+  if (pending != null) return true;
+
+  // A TV builds cards a few a frame, so the target can take several to appear.
+  // Asking it for focus sooner would leave the request on a card a later repeat
+  // passes over, to steal focus whenever that card is built.
+  var framesLeft = _maxLandingFrames;
+  void landAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _pendingPageTargets[position];
-      _pendingPageTargets[position] = null;
-      if (target != null && context.mounted) {
-        final node = focusNodeFor(target);
-        if (!node.hasPrimaryFocus) _pagedFocus = node;
-        node.requestFocus();
+      final node = target == null || !context.mounted
+          ? null
+          : focusNodeFor(target);
+      if (node != null &&
+          !(node.context?.mounted ?? false) &&
+          framesLeft-- > 0) {
+        landAfterFrame();
+        return;
       }
+      _pendingPageTargets[position] = null;
+      if (node == null) return;
+      if (!node.hasPrimaryFocus) _pagedFocus = node;
+      node.requestFocus();
     });
     // At either end the view may not move, which leaves no frame on its way.
     WidgetsBinding.instance.ensureVisualUpdate();
   }
+
+  landAfterFrame();
   return true;
 }

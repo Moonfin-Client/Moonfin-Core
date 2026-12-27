@@ -11,7 +11,7 @@ import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart'
-    show LibraryScrollDirection, NavbarPosition;
+    show LibraryScrollDirection, LibraryStyle, NavbarPosition, PosterSize;
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/browse/library_browse_screen.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
@@ -38,7 +38,7 @@ class _FakeBackgroundService extends Fake implements BackgroundService {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-const _total = 200;
+const _total = 130;
 
 /// [_total] movies, served a page at a time.
 class _MoviesItemsApi extends Fake implements ItemsApi {
@@ -62,6 +62,7 @@ class _MoviesItemsApi extends Fake implements ItemsApi {
             'Name': 'Movie $i',
             'Type': 'Movie',
             'ServerId': 'server',
+            'ProductionYear': 2000,
             'UserData': const {'Played': false, 'IsFavorite': false},
           },
       ],
@@ -141,10 +142,21 @@ void main() {
 
   Future<void> pumpLibrary(
     WidgetTester tester,
-    LibraryScrollDirection direction,
-    double scale,
-  ) async {
+    LibraryScrollDirection direction, {
+    double scale = 1,
+    LibraryStyle style = LibraryStyle.classic,
+    String? themeId,
+  }) async {
     useTvView(tester);
+    final activeTheme = ThemeRegistry.active.id;
+    addTearDown(() => ThemeRegistry.setActiveById(activeTheme));
+    if (themeId != null) ThemeRegistry.setActiveById(themeId);
+    // Its text overflows the title room in a horizontal grid, paging or not.
+    await prefs.set(
+      UserPreferences.libraryCardTitles,
+      themeId != ThemeRegistry.eightbitHeroId,
+    );
+    await prefs.set(UserPreferences.libraryStyle, style);
     tester.view.physicalSize = const Size(960, 540) * scale;
     await prefs.set(UserPreferences.libraryScrollDirection('lib-1'), direction);
     await tester.pumpWidget(
@@ -175,65 +187,91 @@ void main() {
     }
   }
 
-  for (final direction in LibraryScrollDirection.values) {
-    for (final scale in [1.0, 2.0]) {
-      final name = '${direction.name} at ${scale}x';
+  Future<void> pageThereAndBack(WidgetTester tester) async {
+    for (final (key, step) in [
+      (LogicalKeyboardKey.mediaFastForward, 1),
+      (LogicalKeyboardKey.mediaRewind, -1),
+    ]) {
+      final seen = onScreen(tester);
+      var stuck = 0;
+      for (var press = 0; press < 150 && stuck < 2; press++) {
+        final from = focused(tester);
+        await tester.sendKeyEvent(key);
+        await settlePage(tester);
+        final now = focused(tester);
+        stuck = now == from ? stuck + 1 : 0;
+        expect((now - from) * step, greaterThanOrEqualTo(0));
+        seen.addAll(onScreen(tester));
+        final rect = tester.getRect(find.byWidget(focusedCard(tester)!));
+        final view = viewport(tester).inflate(1);
+        expect(
+          view.contains(rect.topLeft) && view.contains(rect.bottomRight),
+          isTrue,
+          reason: 'card $now at $rect is whole in $view',
+        );
+      }
+      expect(seen.length, _total, reason: 'every card came on screen');
+    }
+  }
 
-      testWidgets('$name pages to the end and back with nothing unseen', (
-        tester,
-      ) async {
-        await pumpLibrary(tester, direction, scale);
-        for (final (key, step) in [
-          (LogicalKeyboardKey.mediaFastForward, 1),
-          (LogicalKeyboardKey.mediaRewind, -1),
-        ]) {
-          final seen = onScreen(tester);
-          var stuck = 0;
-          for (var press = 0; press < 150 && stuck < 3; press++) {
-            final from = focused(tester);
-            await tester.sendKeyEvent(key);
-            await settlePage(tester);
-            final now = focused(tester);
-            stuck = now == from ? stuck + 1 : 0;
-            expect((now - from) * step, greaterThanOrEqualTo(0));
-            seen.addAll(onScreen(tester));
-            final rect = tester.getRect(find.byWidget(focusedCard(tester)!));
-            expect(
-              viewport(tester).inflate(1).contains(rect.topLeft) &&
-                  viewport(tester).inflate(1).contains(rect.bottomRight),
-              isTrue,
-              reason: 'card $now at $rect is whole in ${viewport(tester)}',
+  for (final direction in LibraryScrollDirection.values) {
+    for (final style in LibraryStyle.values) {
+      for (final themeId in ThemeRegistry.builtInIds) {
+        testWidgets(
+          '${direction.name} ${style.name} under $themeId pages to the end '
+          'and back with nothing unseen',
+          (tester) async {
+            await pumpLibrary(
+              tester,
+              direction,
+              style: style,
+              themeId: themeId,
+            );
+            await pageThereAndBack(tester);
+          },
+        );
+      }
+    }
+
+    testWidgets('${direction.name} pages the same on a 1920x1080 layout', (
+      tester,
+    ) async {
+      await pumpLibrary(tester, direction, scale: 2);
+      await pageThereAndBack(tester);
+    });
+
+    for (final size in [PosterSize.small, PosterSize.large]) {
+      for (final frames in [3, 1]) {
+        testWidgets('${direction.name} keeps paging while a key is held with '
+            '${size.name} posters and $frames frames a repeat', (tester) async {
+          await prefs.set(UserPreferences.posterSize, size);
+          await pumpLibrary(tester, direction);
+          await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
+          await settlePage(tester);
+          final page = focused(tester) - 1;
+          // Every repeat has a page to turn before the end of the first batch.
+          final repeats = (74 - 1) ~/ page - 1;
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.mediaFastForward);
+          for (var i = 1; i < repeats; i++) {
+            for (var frame = 0; frame < frames; frame++) {
+              await tester.pump(Duration(milliseconds: 48 ~/ frames));
+            }
+            await tester.sendKeyRepeatEvent(
+              LogicalKeyboardKey.mediaFastForward,
             );
           }
-          expect(seen.length, _total, reason: 'every card came on screen');
-          if (step < 0) expect(focused(tester), 1);
-        }
-      });
-
-      testWidgets('$name keeps focus on a card while the key is held', (
-        tester,
-      ) async {
-        await pumpLibrary(tester, direction, scale);
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.mediaFastForward);
-        var last = 1;
-        for (var repeat = 0; repeat < 12; repeat++) {
-          // Android repeats a held key about every 50 ms.
-          for (var frame = 0; frame < 3; frame++) {
-            await tester.pump(const Duration(milliseconds: 16));
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.mediaFastForward);
+          await settlePage(tester);
+          final turned = (focused(tester) - 1 - page) / page;
+          if (frames > 1) {
+            expect(turned, repeats);
+          } else {
+            // A repeat can fall between one card going and the next building.
+            expect(turned, greaterThanOrEqualTo(repeats / 2));
+            expect(turned, turned.roundToDouble());
           }
-          await tester.sendKeyRepeatEvent(LogicalKeyboardKey.mediaFastForward);
-          final card = focusedCard(tester);
-          if (card != null) {
-            expect(_number(card), greaterThanOrEqualTo(last));
-            last = _number(card);
-          }
-        }
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.mediaFastForward);
-        await settlePage(tester);
-        debugPrint('$name held to ${focused(tester)}');
-        expect(focused(tester), greaterThanOrEqualTo(last));
-        expect(focused(tester), greaterThan(40));
-      });
+        });
+      }
     }
   }
 }

@@ -221,6 +221,7 @@ void main() {
     );
     late List<FocusNode> nodes;
     late ScrollController controller;
+    late ValueNotifier<bool> built;
 
     // Lazily built, so the card a page away doesn't exist yet.
     Future<void> pumpGrid(WidgetTester tester) async {
@@ -229,7 +230,9 @@ void main() {
       addTearDown(tester.view.reset);
       nodes = List.generate(200, (i) => FocusNode(debugLabel: 'card$i'));
       controller = ScrollController();
+      built = ValueNotifier(true);
       addTearDown(() {
+        built.dispose();
         for (final node in nodes) {
           node.dispose();
         }
@@ -246,8 +249,13 @@ void main() {
               mainAxisSpacing: 20,
             ),
             itemCount: nodes.length,
-            itemBuilder: (_, i) =>
-                Focus(focusNode: nodes[i], child: const SizedBox.expand()),
+            // Stands in for a TV building cards a few a frame.
+            itemBuilder: (_, i) => ValueListenableBuilder(
+              valueListenable: built,
+              builder: (_, ready, _) => ready || i < 20
+                  ? Focus(focusNode: nodes[i], child: const SizedBox.expand())
+                  : const SizedBox.expand(),
+            ),
           ),
         ),
       );
@@ -304,6 +312,49 @@ void main() {
       expect(page(tester, 185, 1), isTrue);
       await tester.pump();
       expect(nodes[197].hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('a repeat pages on from a card that has yet to build', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      built.value = false;
+      page(tester, 1, 1);
+      await tester.pump();
+      await tester.pump();
+      page(tester, 1, 1);
+      await tester.pump();
+      built.value = true;
+      await tester.pump();
+      await tester.pump();
+      expect(nodes[41].hasPrimaryFocus, isTrue);
+
+      // The card passed over must not claim focus when it does get built.
+      page(tester, 41, -1);
+      page(tester, 41, -1);
+      await tester.pump();
+      await tester.pump();
+      expect(nodes[1].hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('a page is dropped when its list is gone', (tester) async {
+      await pumpGrid(tester);
+      pageGrid(
+        tester.element(find.byType(GridView)),
+        controller: controller,
+        geometry: geometry,
+        fromIndex: 1,
+        direction: 1,
+        itemCount: nodes.length,
+        focusNodeFor: (_) => null,
+      );
+      await tester.pump();
+      expect(nodes[21].hasFocus, isFalse);
+      controller.jumpTo(0);
+      await tester.pump();
+      expect(page(tester, 1, 1), isTrue);
+      await tester.pump();
+      expect(nodes[21].hasPrimaryFocus, isTrue, reason: 'nothing left over');
     });
 
     testWidgets('paging back to the focused card leaves nothing behind', (

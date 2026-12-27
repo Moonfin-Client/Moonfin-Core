@@ -294,11 +294,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   LibraryBrowseState? _lastState;
 
+  /// Counts the lists shown so far, so a page asked of one that has since been
+  /// replaced isn't carried out on the next.
+  int _gridReloads = 0;
+
   void _onChanged() {
     // A new sort or filter starts over at the top. The grid stayed up through
     // the reload, so its scroll and remembered card belong to the old list.
     if (_lastState == LibraryBrowseState.loading &&
         _vm.state == LibraryBrowseState.ready) {
+      _gridReloads++;
       if (_scrollController.hasClients) _scrollController.jumpTo(0);
       if (lastFocusedGridIndex != null) lastFocusedGridIndex = 0;
       // A new list that starts like the old one still needs the grid's focus
@@ -474,6 +479,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }) {
     final geometry = _gridGeometry;
     if (geometry == null) return;
+    final reloads = _gridReloads;
     final moved = pageGrid(
       context,
       controller: _scrollController,
@@ -482,11 +488,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       direction: direction,
       itemCount: itemCount,
       focusNodeFor: (index) {
+        if (reloads != _gridReloads) return null;
         final focusIndex = focusIndexOf?.call(index) ?? index;
-        // The card may still be waiting to build when more items arrive, and
-        // the focus restore that follows would go back to the old one.
-        lastFocusedGridIndex = focusIndex;
-        return getGridItemFocusNode(focusIndex);
+        final node = getGridItemFocusNode(focusIndex);
+        // Items arriving in the same frame restore focus to the last card that
+        // had it, which would undo the page.
+        if (_isShown(node)) lastFocusedGridIndex = focusIndex;
+        return node;
       },
     );
     if (!moved && direction > 0 && _vm.hasMore) _vm.loadMore();
