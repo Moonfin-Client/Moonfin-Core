@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,6 +168,7 @@ void main() {
   late _Manager manager;
   late _Backend backend;
   late _UserLibraryApi userLibrary;
+  late _Client client;
   late AppLocalizations l10n;
 
   const twoHours = Duration(hours: 2);
@@ -194,7 +196,8 @@ void main() {
     userLibrary = _UserLibraryApi();
     when(() => userLibrary.markFavorite(any())).thenAnswer((_) async {});
     when(() => userLibrary.unmarkFavorite(any())).thenAnswer((_) async {});
-    final client = _Client();
+    client = _Client();
+    when(() => client.serverType).thenReturn(ServerType.jellyfin);
     when(() => client.userLibraryApi).thenReturn(userLibrary);
     when(() => client.baseUrl).thenReturn('http://server');
     when(() => client.userId).thenReturn('user');
@@ -291,6 +294,28 @@ void main() {
     await tester.pump();
     verify(() => userLibrary.unmarkFavorite('ard')).called(1);
     expect(find.byTooltip(l10n.favoriteChannel), findsOneWidget);
+  });
+
+  testWidgets('multiview is offered only where it can run', (tester) async {
+    PlatformDetection.setTvMode(false);
+    Future<bool> offered(TargetPlatform platform, ServerType server) async {
+      debugDefaultTargetPlatformOverride = platform;
+      when(() => client.serverType).thenReturn(server);
+      await pumpPlayer(tester);
+      final found = find.byTooltip(l10n.multiview).evaluate().isNotEmpty;
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      debugDefaultTargetPlatformOverride = null;
+      return found;
+    }
+
+    expect(await offered(TargetPlatform.linux, ServerType.jellyfin), isTrue);
+    expect(await offered(TargetPlatform.windows, ServerType.emby), isTrue);
+    expect(await offered(TargetPlatform.android, ServerType.jellyfin), isTrue);
+    expect(await offered(TargetPlatform.iOS, ServerType.jellyfin), isFalse);
+    expect(await offered(TargetPlatform.macOS, ServerType.jellyfin), isFalse);
+    expect(await offered(TargetPlatform.linux, ServerType.plex), isFalse);
+    expect(await offered(TargetPlatform.linux, ServerType.silo), isFalse);
   });
 
   testWidgets('Channel Up works off TV too', (tester) async {

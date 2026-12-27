@@ -236,7 +236,11 @@ class MultiviewTile extends ChangeNotifier {
     await _endSession();
     bool overtaken() => generation != _generation;
     if (overtaken()) return;
-    await _owner._readyToOpen(this);
+    await _owner._audioClaim;
+    // Checked before waiting on other tiles: this tile's own release would be
+    // queued behind that wait, and two tiles could wait on each other.
+    if (overtaken()) return;
+    await _owner._othersReleased(this);
     if (overtaken()) return;
 
     final item = AggregatedItem(
@@ -528,13 +532,10 @@ class LiveTvMultiviewController extends ChangeNotifier implements AudioOwnable {
 
   /// Waits until other tiles' streams on their way out are closed, so a new
   /// one can have the tuner.
-  Future<void> _readyToOpen(MultiviewTile tile) async {
-    await _audioClaim;
-    await Future.wait([
-      for (final MapEntry(key: release, value: owner) in _releases.entries)
-        if (!identical(owner, tile)) release,
-    ]);
-  }
+  Future<void> _othersReleased(MultiviewTile tile) => Future.wait([
+    for (final MapEntry(key: release, value: owner) in _releases.entries)
+      if (!identical(owner, tile)) release,
+  ]);
 
   Future<void> _trackRelease(MultiviewTile tile, Future<void> release) {
     _releases[release] = tile;

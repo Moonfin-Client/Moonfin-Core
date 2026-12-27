@@ -20,6 +20,15 @@ class _ThemeMusic implements AudioOwnable {
   Future<void> onAudioRevoked(RevokeReason reason) async => revoked.add(reason);
 }
 
+class _SlowOwner implements AudioOwnable {
+  @override
+  AudioProducer get audioProducerId => AudioProducer.themeMusic;
+
+  @override
+  Future<void> onAudioRevoked(RevokeReason reason) =>
+      Future<void>.delayed(const Duration(seconds: 1));
+}
+
 void main() {
   /// Runs [body] with [count] channels up, then closes everything and checks
   /// that each stream the server opened came back exactly once.
@@ -201,13 +210,49 @@ void main() {
       async.elapse(const Duration(seconds: 1));
     }, count: 3);
 
+    test('leaving before the sound was handed over still finishes', () {
+      fakeAsync((async) {
+        final arbiter = PlaybackArbiter()..register(_SlowOwner());
+        unawaited(arbiter.acquire(AudioProducer.themeMusic));
+        async.flushMicrotasks();
+        final h = MultiviewHarness(arbiter: arbiter);
+        h.controller
+          ..add(channel('1'))
+          ..add(channel('2'));
+        async.flushMicrotasks();
+        expect(h.server.openedChannels, isEmpty);
+
+        var closed = false;
+        unawaited(h.controller.closeAll().then((_) => closed = true));
+        async.elapse(const Duration(seconds: 30));
+        expect(closed, isTrue);
+        expect(h.server.openedChannels, isEmpty);
+        expect(h.players.map((player) => player.disposals), [1, 1]);
+      });
+    });
+
     multiview('exit and an immediate return fill every tuner again', (
       async,
       h,
     ) {
-      unawaited(h.controller.closeAll());
+      late MultiviewHarness again;
+      unawaited(
+        h.controller.closeAll().then((_) {
+          again = MultiviewHarness(server: h.server);
+          for (var i = 1; i <= 4; i++) {
+            again.controller.add(channel('$i'));
+          }
+        }),
+      );
       async.elapse(const Duration(seconds: 1));
-      expect(h.server.busy, isEmpty);
+      expect(
+        again.controller.tiles.map((tile) => tile.status),
+        everyElement(MultiviewTileStatus.playing),
+      );
+      expect(h.server.busy, hasLength(4));
+      expect(h.server.log.where((line) => line.startsWith('refused')), isEmpty);
+      again.controller.dispose();
+      async.elapse(const Duration(seconds: 1));
     });
 
     multiview('a directly played channel lets go of the server copy once', (
