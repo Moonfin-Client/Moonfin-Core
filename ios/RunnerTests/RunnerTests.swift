@@ -1,3 +1,4 @@
+import AVFoundation
 import MediaPlayer
 import UIKit
 import QuartzCore
@@ -932,5 +933,139 @@ final class SubtitleFallbackFontTests: XCTestCase {
             // Missing glyphs all draw the same box, so only real ones change when reversed.
             XCTAssertNotEqual(fallback, render(String(text.reversed())), family)
         }
+    }
+}
+
+@MainActor
+final class AirPlayControllerTests: XCTestCase {
+    // Spins the main run loop until the condition holds, for up to 30 seconds
+    // since CI simulators are slow.
+    @discardableResult
+    private func waitUntil(_ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(30)
+        while !condition() && Date() < deadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return condition()
+    }
+
+    // The app uses UIScene, so a window must belong to the connected scene to be
+    // shown, or the player's presentation never completes.
+    private func makeHostController() throws -> UIViewController {
+        let scene = try XCTUnwrap(
+            UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first,
+            "No connected window scene"
+        )
+        let window = UIWindow(windowScene: scene)
+        let hostVC = UIViewController()
+        window.rootViewController = hostVC
+        window.makeKeyAndVisible()
+        addTeardownBlock { @MainActor in
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        return hostVC
+    }
+
+    // 10 s of black 64x64 H.264 at 2 fps, every frame a keyframe so seeks land
+    // where asked. Encoded ahead of time, since the encoder can stall on CI.
+    private static let testVideoBase64 = """
+        AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAALqbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAJxAAAQAAAQAA
+        AAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA
+        Ajl0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAJxAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAA
+        AAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAACcQAAAAAAABAAAAAAGxbWRpYQAAACBtZGhk
+        AAAAAAAAAAAAAAAAAABAAAACgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABXG1p
+        bmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAARxzdGJsAAAAuHN0c2QA
+        AAAAAAAAAQAAAKhhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABDExhdmMgbGlieDI2NAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAK/+EAFmdCwArcQmwEQAAAAwBAAAADAQPEieABAAVozgOSyAAAABBwYXNwAAAA
+        AQAAAAEAAAAUYnRydAAAAAAAAAGwAAAAAAAAABhzdHRzAAAAAAAAAAEAAAAUAAAgAAAAABxzdHNjAAAAAAAAAAEAAAABAAAAFAAA
+        AAEAAAAUc3RzegAAAAAAAAAbAAAAFAAAABRzdGNvAAAAAAAAAAEAAAMaAAAAPXVkdGEAAAA1bWV0YQAAAAAAAAAhaGRscgAAAAAA
+        AAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAIaWxzdAAAAAhmcmVlAAACJG1kYXQAAAAXZYiEBLyYoAAjPycnJ1111111111114AAAAAX
+        ZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddd
+        deAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ111
+        1111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAAL
+        b8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiE
+        B7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AA
+        AAAXZYiCAe8mKAALb8nJyddddddddddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddd
+        dddddeAAAAAXZYiEB7yYoAAtvycnJ1111111111114AAAAAXZYiCAe8mKAALb8nJyddddddddddddeA=
+        """
+
+    private func makeTestVideoURL() throws -> URL {
+        let data = try XCTUnwrap(
+            Data(base64Encoded: Self.testVideoBase64, options: .ignoreUnknownCharacters)
+        )
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("airplay-resume-\(UUID().uuidString).mp4")
+        try data.write(to: url)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        return url
+    }
+
+    func testPresentPlayerForAirPlaySeeksToResumePositionWithoutDoubleCounting() throws {
+        let videoURL = try makeTestVideoURL()
+        let hostVC = try makeHostController()
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        controller.presentPlayerForAirPlay(
+            urlString: videoURL.absoluteString,
+            title: "Resume Test",
+            positionSeconds: 5.0,
+            from: hostVC
+        )
+
+        // Past 6 s the periodic time observer has fired after the seek to 5 s.
+        var firstPosition: Double?
+        waitUntil {
+            let current = controller.avPlayer?.currentTime().seconds ?? 0
+            if firstPosition == nil, current > 0 { firstPosition = current }
+            return current >= 6.0 && controller.latestPositionTicks >= 60_000_000
+        }
+
+        // Playing from the start would reach 6s too, so check where it began.
+        XCTAssertGreaterThanOrEqual(firstPosition ?? -1, 4.5, "Expected playback to begin at ~5s")
+
+        let currentSeconds = controller.avPlayer?.currentTime().seconds ?? -1
+        XCTAssertGreaterThanOrEqual(currentSeconds, 6.0, "Expected AVPlayer to seek to ~5s and play past 6s, got \(currentSeconds)")
+        XCTAssertLessThan(currentSeconds, 10.0, "Expected AVPlayer near 6s, got \(currentSeconds)")
+
+        let reportedSeconds = Double(controller.latestPositionTicks) / 10_000_000.0
+        XCTAssertGreaterThanOrEqual(reportedSeconds, 5.0)
+        XCTAssertLessThan(reportedSeconds, 10.0, "Reported position must not double-count start offset, got \(reportedSeconds)")
+
+        controller.pause()
+        controller.seek(positionTicks: Int64(2.0 * 10_000_000))
+        waitUntil {
+            let current = controller.avPlayer?.currentTime().seconds ?? 99
+            return current >= 1.5 && current <= 3.5
+        }
+
+        let afterSeek = controller.avPlayer?.currentTime().seconds ?? -1
+        XCTAssertGreaterThanOrEqual(afterSeek, 1.5)
+        XCTAssertLessThanOrEqual(afterSeek, 3.5)
+    }
+
+    func testSeekDuringResumeSeekStillPlays() throws {
+        let hostVC = try makeHostController()
+
+        let controller = AirPlayController()
+        defer { controller.stop() }
+
+        // A stream that never gets ready, so the resume seek stays pending.
+        controller.presentPlayerForAirPlay(
+            urlString: "http://10.255.255.1/never/master.m3u8",
+            title: "Seek During Resume",
+            positionSeconds: 600.0,
+            from: hostVC
+        )
+
+        XCTAssertTrue(waitUntil {
+            hostVC.presentedViewController.map { !$0.isBeingPresented } ?? false
+        }, "Player was never presented")
+        XCTAssertEqual(controller.avPlayer?.rate ?? -1, 0)
+
+        controller.seek(positionTicks: Int64(120.0 * 10_000_000))
+        XCTAssertGreaterThan(controller.avPlayer?.rate ?? 0, 0)
     }
 }

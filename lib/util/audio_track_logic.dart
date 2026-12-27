@@ -26,6 +26,16 @@ bool isAudioDescriptionAudioStream(Map<String, dynamic> stream) {
   ).hasMatch(titleParts);
 }
 
+/// The audio track the file itself plays: the one it flags as default, or its
+/// first.
+int? fileDefaultAudioIndex(List<Map<String, dynamic>> streams) {
+  final audio = streams.where((s) => s['Type'] == 'Audio');
+  final chosen =
+      audio.where((s) => s['IsDefault'] == true).firstOrNull ??
+      audio.firstOrNull;
+  return (chosen?['Index'] as num?)?.toInt();
+}
+
 bool matchLang(String? streamLanguage, String target) {
   final targetClean = target.trim();
   final targetLower = targetClean.toLowerCase();

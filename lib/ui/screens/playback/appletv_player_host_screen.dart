@@ -26,6 +26,7 @@ import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/theme_music_service.dart';
 import '../../../data/services/cast/cast_service.dart';
 import '../../../data/services/cast/cast_target.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/repositories/anime_marker_repository.dart';
 import '../../../data/repositories/calendar_repository.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
@@ -2049,19 +2050,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final texture = await backend.suspendPlayer();
     if (!mounted) return;
     setState(() => _castTexture = texture);
-    final queue = manager.queueService;
-    final queueItems = queue.items
-        .skip(math.max(0, queue.currentIndex))
-        .whereType<AggregatedItem>()
-        .toList(growable: false);
     try {
       await showRemotePlayToSessionDialog(
         context,
-        item: item,
-        queueItems: queueItems.length > 1 ? queueItems : null,
-        startPositionTicks: manager.state.position.inMicroseconds * 10,
-        audioStreamIndex: manager.audioStreamIndex,
-        subtitleStreamIndex: manager.subtitleStreamIndex,
+        PlaybackSelection.playing(manager, item),
       );
       await pauseLocalPlaybackForCastHandoff();
     } finally {

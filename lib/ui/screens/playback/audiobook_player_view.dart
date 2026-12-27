@@ -16,6 +16,7 @@ import '../../../data/services/audiobook_bookmarks_service.dart';
 import '../../../data/services/audiobook_notes_service.dart';
 import '../../../data/services/audiobook_resume_service.dart';
 import '../../../data/services/cast/cast_service.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/storage_path_service.dart';
 import '../../../l10n/app_localizations.dart';
@@ -1228,8 +1229,10 @@ class _AudiobookPlayerViewState extends State<AudiobookPlayerView> {
   Future<void> _castToDevice(AggregatedItem item) async {
     await showRemotePlayToSessionDialog(
       context,
-      item: item,
-      startPositionTicks: _state.position.inMicroseconds * 10,
+      PlaybackSelection.serverDefaults(
+        item: item,
+        startPositionTicks: _state.position.inMicroseconds * 10,
+      ),
     );
     await pauseLocalPlaybackForCastHandoff();
   }

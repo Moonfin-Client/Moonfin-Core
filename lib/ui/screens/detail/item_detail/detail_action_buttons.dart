@@ -5532,17 +5532,50 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         );
         return;
       }
-      final resumeTicks = nextUp.playbackPosition == null
-          ? null
-          : nextUp.playbackPosition!.inMicroseconds * 10;
+      // Next Up comes without its streams, so they're loaded first, as Play
+      // does. Without them the tracks are unknown, which isn't the same as
+      // subtitles off.
+      final episode = await _ensureHydrated(nextUp);
+      if (!context.mounted) return;
       await showRemotePlayToSessionDialog(
         context,
-        item: nextUp,
-        startPositionTicks: resumeTicks,
+        episode.mediaSources.isEmpty
+            ? PlaybackSelection.serverDefaults(
+                item: episode,
+                startPositionTicks: episode.playbackPositionTicks,
+              )
+            : _castSelection(
+                episode,
+                mediaSourceId: null,
+                pinMediaSource: false,
+                omitDefaultAudio: true,
+              ),
       );
       return;
     }
 
+    await showRemotePlayToSessionDialog(
+      context,
+      _castSelection(
+        item,
+        mediaSourceId: widget.selectedMediaSourceId,
+        pinMediaSource: _isPickedVersion(
+          widget.viewModel,
+          widget.selectedMediaSourceId,
+        ),
+      ),
+    );
+  }
+
+  /// [item] from its resume point, with the tracks Play would pick.
+  /// [omitDefaultAudio] leaves out the audio the file plays anyway, since
+  /// sending it as a pick makes some receivers transcode.
+  PlaybackSelection _castSelection(
+    AggregatedItem item, {
+    required String? mediaSourceId,
+    required bool pinMediaSource,
+    bool omitDefaultAudio = false,
+  }) {
     final mediaStreams = _mediaStreamsForCurrentSelection(item);
     final audioStreams = mediaStreams
         .where((s) => s['Type'] == 'Audio')
@@ -5550,26 +5583,22 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final subtitleStreams = mediaStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
-    final subtitleStreamIndex = _effectiveSubtitleStreamIndex(
-      subtitleStreams,
-      audioStreams,
+    var audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
+    if (omitDefaultAudio &&
+        audioStreamIndex == fileDefaultAudioIndex(audioStreams)) {
+      audioStreamIndex = null;
+    }
+    return PlaybackSelection(
       item: item,
-    );
-    final positionTicks = item.playbackPosition == null
-        ? null
-        : item.playbackPosition!.inMicroseconds * 10;
-    await showRemotePlayToSessionDialog(
-      context,
-      item: item,
-      startPositionTicks: positionTicks,
-      mediaSourceId: widget.selectedMediaSourceId,
-      pinMediaSource: _isPickedVersion(
-        widget.viewModel,
-        widget.selectedMediaSourceId,
-      ),
+      startPositionTicks: item.playbackPositionTicks,
+      mediaSourceId: mediaSourceId,
+      pinMediaSource: pinMediaSource,
       audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
+      subtitleStreamIndex: _effectiveSubtitleStreamIndex(
+        subtitleStreams,
+        audioStreams,
+        item: item,
+      ),
     );
   }
 
