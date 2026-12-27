@@ -338,6 +338,20 @@ class SeerrDiscoverPage {
   factory SeerrDiscoverPage.fromJson(Map<String, dynamic> json) =>
       _$SeerrDiscoverPageFromJson(json);
 
+  /// Allseerr mixes books and artists with string IDs into a page of TMDB
+  /// results. Skip those rows without losing the movies, shows or people.
+  factory SeerrDiscoverPage.fromSearchJson(Map<String, dynamic> json) {
+    final results = json['results'];
+    if (results is! List) return SeerrDiscoverPage.fromJson(json);
+    return SeerrDiscoverPage.fromJson({
+      ...json,
+      'results': results
+          .whereType<Map<String, dynamic>>()
+          .where((item) => item['id'] is num)
+          .toList(),
+    });
+  }
+
   Map<String, dynamic> toJson() => _$SeerrDiscoverPageToJson(this);
 }
 

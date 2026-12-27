@@ -674,7 +674,7 @@ class SeerrRepository {
     int limit = 20,
     int offset = 0,
   }) => _withClient(
-    (c) async => SeerrDiscoverPage.fromJson(
+    (c) async => SeerrDiscoverPage.fromSearchJson(
       await c.search(query, mediaType: mediaType, limit: limit, offset: offset),
     ),
   );
