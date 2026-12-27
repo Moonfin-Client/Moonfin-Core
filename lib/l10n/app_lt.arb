@@ -7396,7 +7396,7 @@
     "@themeGlassSubtitle": {
         "description": "Preview description for the Glass theme"
     },
-    "theme8BitHero": "8 bitų herojus",
+    "theme8BitHero": "8-bit Hero",
     "@theme8BitHero": {
         "description": "Display name for the 8-bit Hero theme"
     },
@@ -14962,5 +14962,39 @@
     "oledMode": "OLED režimas",
     "@oledMode": {
         "description": "Label for the setting that deepens blacks and enriches artwork on OLED displays"
+    },
+    "homeRowFollowAllRows": "Atkartoti visas eilutes",
+    "@homeRowFollowAllRows": {
+        "description": "Row type choice: the row uses the type set under All rows"
+    },
+    "homeRowFollowAllRowsLine": "Atkartoti visas eilutes ({type})",
+    "@homeRowFollowAllRowsLine": {
+        "description": "Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "autoDownloadFollowedSeries": "Sekami serialai",
+    "@autoDownloadFollowedSeries": {
+        "description": "Settings section header listing the series with auto-download on"
+    },
+    "autoDownloadRemove": "Nebesekti",
+    "@autoDownloadRemove": {
+        "description": "Tooltip on the button that removes a followed series"
+    },
+    "mediaBarFollowedFirst": "Sekami serialai pirmiausia",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "setupTourQuestion": "Viskas paruošta. Štai kas dar čia yra.",
+    "@setupTourQuestion": {
+        "description": "Heading of the final setup wizard screen"
+    },
+    "adminNetworkingOtherPublishedUriHint": "pvz. 192.168.1.0/24=http://192.168.1.5:8096",
+    "upscaleFullHdVideo": "Padidinti 1080p vaizdo įrašo raišką",
+    "@upscaleFullHdVideo": {
+        "description": "Apple player setting that sharpens 1080p video up to the resolution of a larger screen, such as a 4K TV"
     }
 }
