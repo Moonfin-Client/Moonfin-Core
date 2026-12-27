@@ -2584,6 +2584,20 @@ void main() {
     expect(_focusedLabel(), 'GuideSearch');
   });
 
+  testWidgets('desktop Browse fits scaled labels', (tester) async {
+    _useLayout(InterfaceLayout.desktop);
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    stubLocalGroup();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 180);
+    await pumpGuide(tester, initialFilter: local, size: const Size(2300, 1250));
+    final button = find.ancestor(of: find.text('Local'), matching: find.byType(FilledButton));
+    final label = find.descendant(of: button, matching: find.text('Local'));
+    expect(button, findsOneWidget);
+    final paragraph = tester.renderObject<RenderBox>(label);
+    expect(paragraph.size.height, greaterThanOrEqualTo(paragraph.computeMinIntrinsicHeight(paragraph.size.width)));
+  });
+
   testTvGuide('compact Search supports moving out and activating', (tester) async {
     channelCount = 12;
     await pumpRoutedGuide(tester);

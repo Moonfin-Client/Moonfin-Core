@@ -2359,7 +2359,6 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             borderRadius: BorderRadius.circular(24),
           ),
           minimumSize: Size(0, browseHeight),
-          maximumSize: Size(double.infinity, browseHeight),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           iconSize: 18,
