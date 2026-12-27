@@ -11083,7 +11083,7 @@
     "@loadingAnimationPositionMiddle": {
         "description": "Loading animation position: Middle"
     },
-    "osdButtons": "Botones del reproductor",
+    "osdButtons": "Botones del Reproductor",
     "@osdButtons": {
         "description": "Settings screen for choosing which buttons the player shows"
     },
