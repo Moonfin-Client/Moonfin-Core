@@ -12,33 +12,34 @@ class LiveProgressWatch {
 
   int? _lastPositionMs;
   int? _sinceMs;
-  bool _reported = false;
 
   /// Forgets the current window, e.g. for a new source.
   void reset() {
     _lastPositionMs = null;
     _sinceMs = null;
-    _reported = false;
   }
 
-  /// Returns true once per freeze, the first time the position has stood
-  /// still for longer than [windowMs].
+  /// Returns true each time the position has stood still for longer than
+  /// [windowMs]. It repeats because a retry the manager is holding can be
+  /// dropped by the next flip to ready.
   bool observe({
     required int nowMs,
     required int positionMs,
     required bool? playWhenReady,
     required bool sawFirstFrame,
   }) {
-    final moved = positionMs != _lastPositionMs;
+    // Only forward counts: a sliding playlist lowers the position of a player
+    // that is standing still.
+    final last = _lastPositionMs;
+    final moved = last == null || positionMs > last;
     _lastPositionMs = positionMs;
     // A pause, a startup or a position that moved all restart the window.
     if (playWhenReady != true || !sawFirstFrame || moved || _sinceMs == null) {
       _sinceMs = nowMs;
-      _reported = false;
       return false;
     }
-    if (_reported || nowMs - _sinceMs! <= windowMs) return false;
-    _reported = true;
+    if (nowMs - _sinceMs! <= windowMs) return false;
+    _sinceMs = nowMs;
     return true;
   }
 }

@@ -244,6 +244,10 @@ class Media3PlayerBackend extends PlayerBackend
   bool _bufferingFailed = false;
   final _liveProgress = LiveProgressWatch();
 
+  /// Whether [appPaused] released the video player, which then stands still
+  /// without ever reporting a pause.
+  bool _releasedInBackground = false;
+
   /// The watchdogs' clock, swapped in tests.
   @visibleForTesting
   int Function() watchdogClock = () => DateTime.now().millisecondsSinceEpoch;
@@ -1007,6 +1011,7 @@ class Media3PlayerBackend extends PlayerBackend
     _bufferingNudgedAtMs = 0;
     _bufferingFailed = false;
     _liveProgress.reset();
+    _releasedInBackground = false;
     _watchdogTimer ??= Timer.periodic(
       const Duration(seconds: 2),
       (_) => _checkPlaybackWatchdogs(),
@@ -1090,6 +1095,7 @@ class Media3PlayerBackend extends PlayerBackend
     // resetting every buffering timer. Live is judged by the position alone
     // and handed to the manager's retune ladder as a stream error.
     if (_sourceIsLive &&
+        !_releasedInBackground &&
         _liveProgress.observe(
           nowMs: nowMs,
           positionMs: _position.inMilliseconds,
@@ -1608,6 +1614,7 @@ class Media3PlayerBackend extends PlayerBackend
   Future<bool> resumeLiveEdge() async {
     if (!_sourceIsLive) return false;
     _diag('Media3: resuming the live edge after the source ran out');
+    _liveProgress.reset();
     await _invoke<void>('resumeLive');
     return true;
   }
@@ -1639,10 +1646,14 @@ class Media3PlayerBackend extends PlayerBackend
       _teardown('release', previewOnly ? const {'previewOnly': true} : null);
 
   Future<void> appPaused() async {
+    // Live audio keeps playing in the background, so it stays watched.
+    _releasedInBackground = !_watchdogItemIsAudio;
     await _invoke<void>('appPaused');
   }
 
   Future<void> appResumed() async {
+    _releasedInBackground = false;
+    _liveProgress.reset();
     await _invoke<void>('appResumed');
   }
 

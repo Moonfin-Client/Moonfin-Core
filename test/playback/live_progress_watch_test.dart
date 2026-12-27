@@ -33,13 +33,28 @@ void main() {
     expect(tick(positionMs: 5000), isTrue);
   });
 
-  test('it reports a freeze once, not on every tick', () {
+  test('a freeze that lasts is reported again after each further window', () {
     tick(positionMs: 0, advanceMs: 0);
-    for (var i = 0; i < 7; i++) {
-      tick(positionMs: 0);
+    final reports = <int>[];
+    for (var i = 0; i < 21; i++) {
+      if (tick(positionMs: 0)) reports.add(now);
     }
-    for (var i = 0; i < 20; i++) {
-      expect(tick(positionMs: 0), isFalse);
+    expect(reports, [14000, 28000, 42000]);
+  });
+
+  test('a position that only slips back still counts as frozen', () {
+    // A sliding playlist drops its oldest segments, which lowers the reported
+    // position of a player that is standing still.
+    var reported = false;
+    for (var i = 0; i < 12; i++) {
+      reported |= tick(positionMs: 60000 - (i ~/ 3) * 6000);
+    }
+    expect(reported, isTrue);
+  });
+
+  test('playback that carries on after a jump back never trips', () {
+    for (var i = 0; i < 60; i++) {
+      expect(tick(positionMs: 100000 + i * 2000 - (i ~/ 3) * 6000), isFalse);
     }
   });
 

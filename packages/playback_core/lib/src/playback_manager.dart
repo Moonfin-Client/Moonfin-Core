@@ -580,6 +580,9 @@ class PlaybackManager implements AudioOwnable {
       // or a stall starts the count again (see [_armReconnectProven]).
       _reconnectProvenTimer?.cancel();
       _reconnectProvenTimer = null;
+      // So does a live recovery, or a channel flickering between ready and
+      // buffering could look proven at the moment the timer ends.
+      _cancelLiveRecoveryProven();
       return;
     }
     _liveFrameSeenSinceOpen = true;
@@ -596,8 +599,9 @@ class PlaybackManager implements AudioOwnable {
   }
 
   /// Once a recovery has the channel playing again, gives the budget back
-  /// after [_liveRecoveryProvenAfter], unless another attempt starts first.
-  /// A channel that never plays still gives up after the full budget.
+  /// after [_liveRecoveryProvenAfter] of unbroken playback, unless another
+  /// attempt starts first. A channel that never plays still gives up after the
+  /// full budget.
   void _armLiveRecoveryProven() {
     if (_liveRecoveryAttempts == 0) return;
     if (_liveRecoveryProvenTimer?.isActive ?? false) return;
