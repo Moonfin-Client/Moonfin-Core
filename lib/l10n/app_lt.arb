@@ -12040,7 +12040,7 @@
     "@settingsSignInSection": {
         "description": "Section header on the Account settings screen"
     },
-    "settingsRewatchSection": "Žiūrėti iš naujo",
+    "settingsRewatchSection": "Pakartotinė peržiūra",
     "@settingsRewatchSection": {
         "description": "Section header on the Home Sections settings screen for the Rewatch row"
     },
@@ -14689,7 +14689,7 @@
     "@customRowsTitle": {
         "description": "Settings: page and tile for home rows built from external lists"
     },
-    "rewatchRowTitle": "Žiūrėti iš naujo",
+    "rewatchRowTitle": "Pakartotinė peržiūra",
     "@rewatchRowTitle": {
         "description": "Title of the home screen row with finished titles to watch again"
     },
