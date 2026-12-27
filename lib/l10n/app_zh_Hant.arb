@@ -12763,5 +12763,39 @@
     "notificationHistoryEmpty": "目前沒有通知",
     "@notificationHistoryEmpty": {
         "description": "Shown when the notification history is empty"
+    },
+    "testNotificationSent": "已傳送至 {count, plural, =1{1 部裝置} other{{count} 部裝置}}.",
+    "@testNotificationSent": {
+        "description": "Test notification result when the push reached devices",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationRemoved": "{count, plural, =1{1 部裝置} other{{count} 部裝置}}已取消註冊，系統已將其移除",
+    "@testNotificationRemoved": {
+        "description": "Test notification result for devices whose push registration had expired",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationUnreachable": "無法連線至 {count, plural, =1{1 部裝置} other{{count} 部裝置}}",
+    "@testNotificationUnreachable": {
+        "description": "Test notification result for devices the push failed to reach",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationNoDevices": "已傳送應用程式內通知，目前沒有已註冊推播的裝置。",
+    "@testNotificationNoDevices": {
+        "description": "Test notification result when no device is registered for push"
     }
 }
