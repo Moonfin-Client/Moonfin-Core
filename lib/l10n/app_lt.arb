@@ -14950,5 +14950,13 @@
     "watchPartyStatusJoining": "Jungiasi",
     "@watchPartyStatusJoining": {
         "description": "Member status in a watch party lobby"
+    },
+    "achievementsStatRewatches": "Pakartotinai žiūrėta",
+    "@achievementsStatRewatches": {
+        "description": "Counter label"
+    },
+    "achievementsStatsVariety": "Įvairovė",
+    "@achievementsStatsVariety": {
+        "description": "Section of counters for how widely a user watches"
     }
 }
