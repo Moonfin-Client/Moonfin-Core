@@ -52,6 +52,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     var isPlaying: Bool { state == .playing }
 
+    /// Whether the app last asked to play. The picture in picture window moves
+    /// the player without asking.
+    private(set) var wantsPlayback = false
+
     /// True while the primary or secondary subtitle file is loading.
     var isSubtitleLoading: Bool {
         guard let engine = Self._sharedEngine else { return false }
@@ -1196,6 +1200,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 Self.engineOwner = self
             }
         #endif
+        wantsPlayback = sourceConfiguration.autoPlay
         endNativePrimaryBridge(restoreNative: false)
         nativePrimaryBridgeFailure = nil
         // A load from a healthy or just ended session goes straight to
@@ -1446,11 +1451,13 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     }
 
     func pause() {
+        wantsPlayback = false
         pendingPlayGeneration = nil
         Self.sharedEngine()?.pause()
     }
 
     func resume() {
+        wantsPlayback = true
         guard let engine = Self.sharedEngine() else { return }
         guard foregroundRestore != nil || needsForegroundRestore(engine) else {
             engine.play()

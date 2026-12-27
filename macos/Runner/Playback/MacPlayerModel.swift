@@ -219,7 +219,7 @@ final class MacPlayerModel {
     init(player: AetherPlayerWrapper) {
         self.player = player
         scrub.isLive = { [weak self] in self?.meta.isLive == true }
-        scrub.inParty = { [weak self] in self?.party != nil }
+        scrub.inParty = { [weak self] in self?.isGroupCoordinated == true }
         scrub.send = { [weak self] in self?.send($0) }
         scrub.onChange = { [weak self] in self?.scrubVersion += 1 }
         trickplay.onLoad = { [weak self] in self?.scrubVersion += 1 }
@@ -290,6 +290,8 @@ final class MacPlayerModel {
             if panel == .party { panel = nil }
         }
     }
+
+    var isGroupCoordinated: Bool { party != nil || meta.syncPlay != nil }
 
     /// The party is waiting for everyone, or counting down to the start.
     var isPartyHolding: Bool { party?.waitingTitle != nil || party?.countdownTo != nil }
@@ -581,7 +583,7 @@ final class MacPlayerModel {
         case .audio: return !meta.isLive || meta.audioTracks.count > 1
         case .cast: return meta.hasCast
         case .castDevices: return meta.canCast
-        case .syncplay: return meta.syncPlay != nil || party != nil
+        case .syncplay: return isGroupCoordinated
         case .info: return !meta.infoSections.isEmpty
         case .channels: return !meta.channels.isEmpty
         case .record: return meta.record != nil
@@ -685,7 +687,7 @@ final class MacPlayerModel {
     func togglePlayPause() {
         // A pause before the first frame would otherwise wait out of sight.
         if !hasStarted { start(at: now) }
-        if party != nil {
+        if isGroupCoordinated {
             if scrub.targetMs != nil {
                 scrub.commit()
             } else {
@@ -712,7 +714,7 @@ final class MacPlayerModel {
     /// Undoes the first half of a double click. `isPaused` can still be from
     /// before that click, so it isn't asked.
     func restore(playing: Bool) {
-        if party != nil {
+        if isGroupCoordinated {
             send(["event": playing ? "play" : "pause"])
         } else {
             playing ? player.resume() : player.pause()
@@ -721,7 +723,8 @@ final class MacPlayerModel {
 
     func step(byMs delta: Int) {
         guard !meta.isLive || rewind != nil else { return }
-        scrub.jump(toMs: (scrub.shownMs ?? scrub.positionMs) + delta)
+        let fromMs = party == nil ? scrub.stepBaseMs : scrub.positionMs
+        scrub.jump(toMs: (scrub.shownMs ?? fromMs) + delta)
     }
 
     func scrub(to fraction: Double) {
@@ -744,7 +747,7 @@ final class MacPlayerModel {
 
     func holdSpeed(_ held: Bool) -> Bool {
         if held {
-            guard player.state == .playing, !cinema.active, meta.syncPlay == nil, party == nil else {
+            guard player.state == .playing, !cinema.active, !isGroupCoordinated else {
                 return false
             }
             speedBeforeHold = rate

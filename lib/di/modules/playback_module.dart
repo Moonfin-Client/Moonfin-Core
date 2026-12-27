@@ -477,6 +477,8 @@ void registerPlaybackModule() {
     // interlaced video as a black picture.
     ..deinterlaceLiveTvOnServer =
         PlatformDetection.isApple || PlatformDetection.isAppleTV;
+  manager.onTransportInterceptorChanged = () =>
+      unawaited(pipService.setInGroup(manager.hasTransportInterceptor));
   // A launch that hangs goes quiet in the network log, since the stall sits
   // between requests. The bringup phases bracket every stage of a start, so
   // the last phase in a report names the stage that never finished.

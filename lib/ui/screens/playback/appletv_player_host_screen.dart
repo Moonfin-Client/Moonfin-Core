@@ -736,7 +736,6 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     prefs.get(UserPreferences.trickPlayFollowScrubPosition),
     prefs.get(UserPreferences.trickPlayPauseWhileScrubbing),
     prefs.get(UserPreferences.appleTvClickpadSeekMode).name,
-    prefs.get(UserPreferences.syncPlayEnabled),
     // A track is saved when it changes, which a session remote can do too.
     _manager?.subtitleStreamIndex,
     _manager?.audioStreamIndex,
@@ -1744,11 +1743,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   Map<String, dynamic>? _syncPlayPayload() {
     final sync = _syncPlay;
-    // With the setting off the group ignores the player, so it has to move
-    // itself.
-    if (sync == null || !sync.state.enabled || !sync.syncPlayEnabled) {
-      return null;
-    }
+    if (sync == null || !sync.state.enabled) return null;
     return {
       'groupName': sync.state.groupName ?? 'SyncPlay',
       'participants': sync.state.participants,

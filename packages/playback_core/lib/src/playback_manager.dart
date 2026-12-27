@@ -1588,7 +1588,10 @@ class PlaybackManager implements AudioOwnable {
     interceptor,
   ) {
     _transportInterceptor = interceptor;
+    onTransportInterceptorChanged?.call();
   }
+
+  void Function()? onTransportInterceptorChanged;
 
   /// Whether transport actions are being routed to a coordinator (SyncPlay)
   /// instead of reaching the player directly. Housekeeping that would seek
