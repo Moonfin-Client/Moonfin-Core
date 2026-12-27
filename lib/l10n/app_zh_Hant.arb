@@ -12623,5 +12623,33 @@
     "yourWatchlist": "你的待看清單",
     "@yourWatchlist": {
         "description": "Seerr row: watchlist"
+    },
+    "showMissingCollectionItems": "顯示合輯缺少的項目",
+    "@showMissingCollectionItems": {
+        "description": "Setting title to show missing items from Seerr on Collection pages"
+    },
+    "showMissingCollectionItemsDesc": "在合輯頁面中一併顯示缺少的項目",
+    "@showMissingCollectionItemsDesc": {
+        "description": "Setting subtitle explaining that missing items will be included on Collection pages"
+    },
+    "showSeerrAvailabilityBadges": "顯示 Seerr 可用性徽標",
+    "@showSeerrAvailabilityBadges": {
+        "description": "Setting title for showing Seerr availability badges on posters across the app"
+    },
+    "seerrBadgeStyle": "徽標樣式",
+    "@seerrBadgeStyle": {
+        "description": "Setting title for how posters show their Seerr status"
+    },
+    "seerrBadgeStyleDescription": "「徽標」會在角落以圓點顯示 Seerr 狀態，「橫幅」則會在海報上方顯示狀態。",
+    "@seerrBadgeStyleDescription": {
+        "description": "Setting description for the Seerr badge style choices"
+    },
+    "seerrBadgeStyleBadge": "徽標",
+    "@seerrBadgeStyleBadge": {
+        "description": "Seerr badge style that shows a status dot in a poster corner"
+    },
+    "showSeerrAvailabilityBadgesDescription": "在整個應用程式的海報與季數上顯示 Seerr 狀態",
+    "@showSeerrAvailabilityBadgesDescription": {
+        "description": "Setting description for showing Seerr availability badges on posters across the app"
     }
 }
