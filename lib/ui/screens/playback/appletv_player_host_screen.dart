@@ -110,7 +110,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   MediaSegmentService? _segmentService;
   String? _segmentsLoadedForItemId;
   String? _deviceLabel;
-  final _detailsFetchedItemIds = <String>{};
+  final _detailsFetchedItems = Set<AggregatedItem>.identity();
   StreamSubscription<Duration>? _positionSub;
   RewindSubtitles? _rewindSubtitles;
   QuickSubtitleToggle? _quickSubtitles;
@@ -1121,17 +1121,20 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final item = _manager?.queueService.currentItem;
     if (item is! AggregatedItem) return;
     if (item.chapters.isNotEmpty && item.mediaSources.isNotEmpty) return;
-    // A title with none would otherwise be asked for every time the queue
-    // comes back to it, so each item is tried once.
-    if (!_detailsFetchedItemIds.add(item.id)) return;
     final client = _clientForQueueItem(item);
     if (client == null) return;
+    // A title with none would otherwise be asked for every time the queue
+    // comes back to it, so each item is asked for once unless that fails. By
+    // instance, since a playlist can hold the same title twice.
+    if (!_detailsFetchedItems.add(item)) return;
     final Map<String, dynamic> details;
     try {
       details = await client.itemsApi.getItem(item.id);
     } catch (_) {
+      _detailsFetchedItems.remove(item);
       return;
     }
+    if (!mounted) return;
     var changed = false;
     for (final key in const ['Chapters', 'MediaSources']) {
       final current = item.rawData[key];
