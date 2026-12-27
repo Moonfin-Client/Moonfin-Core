@@ -12805,5 +12805,17 @@
     "notificationChannelRequestUpdates": "請求更新",
     "@notificationChannelRequestUpdates": {
         "description": "Android notification channel for approved, declined and available requests"
+    },
+    "notificationChannelNewMedia": "新媒體",
+    "@notificationChannelNewMedia": {
+        "description": "Android notification channel for media added to the library"
+    },
+    "notificationChannelReminders": "提醒",
+    "@notificationChannelReminders": {
+        "description": "Android notification channel for calendar reminders"
+    },
+    "notificationChannelMessages": "伺服器訊息",
+    "@notificationChannelMessages": {
+        "description": "Android notification channel for messages from the server admin"
     }
 }
