@@ -4811,6 +4811,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               unawaited(mediaKitBackend.hdrOutput.window.claim(this, rect)),
           onDetached: () =>
               unawaited(mediaKitBackend.hdrOutput.window.release(this)),
+          zoomMode: _effectiveZoomMode,
+          onZoomMode: (mode) =>
+              unawaited(mediaKitBackend.setNativeWindowZoom(mode)),
         ),
       );
     }
