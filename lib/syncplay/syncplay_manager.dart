@@ -117,9 +117,11 @@ class SyncPlayManager extends ChangeNotifier {
   int? _lastClockOffsetMs;
   int _groupRequests = 0;
   int? _groupRequestSession;
+  String? _groupRequestToken;
   int _membership = 0;
   int _groupUpdates = 0;
   int _groupReads = 0;
+  int _appliedGroupRead = 0;
   String? _lastCommandKey;
   int _lastSyncPositionMs = 0;
   int _lastSyncTimeMs = 0;
@@ -465,6 +467,7 @@ class SyncPlayManager extends ChangeNotifier {
 
   int _startGroupRequest() {
     _groupRequestSession = _usersGeneration;
+    _groupRequestToken = _currentClient?.accessToken;
     return ++_groupRequests;
   }
 
@@ -474,17 +477,17 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   /// Leaves the group a previous session's create or join joined, while the
-  /// client still holds that session's token and nothing newer has started.
+  /// client still holds that session's token and no newer request uses it.
   void _dropStaleGroupRequest(
     SyncPlayApi api,
     MediaServerClient? client,
     String? token,
     int request,
   ) {
+    final newerRequest = request != _groupRequests;
     if (token != null &&
         client?.accessToken == token &&
-        request == _groupRequests &&
-        !_state.enabled) {
+        (newerRequest ? _groupRequestToken != token : !_state.enabled)) {
       unawaited(_leaveQuietly(api));
     }
     _endGroupRequest(request);
@@ -599,11 +602,13 @@ class SyncPlayManager extends ChangeNotifier {
     bool superseded() =>
         membership != _membership ||
         updates != _groupUpdates ||
-        read != _groupReads ||
+        read < _appliedGroupRead ||
         _state.groupId != groupId;
     try {
       final group = await api.getGroup(groupId);
       if (superseded()) return;
+      _appliedGroupRead = read;
+      _errorMessage = null;
       _state.groupId = group.groupId;
       _state.groupName = group.groupName;
       _state.participants = group.participants;
@@ -623,6 +628,8 @@ class SyncPlayManager extends ChangeNotifier {
           _resetState();
           return;
         }
+        _appliedGroupRead = read;
+        _errorMessage = null;
         _state.groupName = match.groupName;
         _state.participants = match.participants;
         _state.lastUpdateAt = match.lastUpdatedAt;
@@ -1094,7 +1101,7 @@ class SyncPlayManager extends ChangeNotifier {
     }
     final positionMs = _clampedPositionMs(adjusted);
     _lastSyncPositionMs = positionMs;
-    _lastSyncTimeMs = serverNow;
+    _lastSyncTimeMs = _timeSync == null ? command.whenUtcMs : serverNow;
     _lastGroupSeekTargetMs = _clampedPositionMs(raw);
     _lastGroupSeekAtMs = DateTime.now().millisecondsSinceEpoch;
     // The server has moved the group into Waiting: every other client is

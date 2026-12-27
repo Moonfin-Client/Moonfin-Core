@@ -449,7 +449,7 @@ void main() {
     },
   );
 
-  test('only the newest of two overlapping group reads is applied', () async {
+  test('an older group read does not overwrite a newer one', () async {
     await join();
     manager.handleGroupUpdate(
       const SyncPlayGroupUpdate(
@@ -488,4 +488,68 @@ void main() {
 
     expect(manager.state.groupState, SyncPlayGroupState.paused);
   });
+
+  test('a group read still applies when a newer one fails', () async {
+    await join();
+    manager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.groupJoined,
+        payload: SyncPlayGroupJoinedPayload(
+          SyncPlayGroupInfo(
+            groupId: 'g1',
+            groupName: 'Group',
+            state: SyncPlayGroupState.idle,
+          ),
+        ),
+      ),
+    );
+    manager.handleRealtimeConnected();
+    manager.handleRealtimeConnected();
+    await settle();
+
+    api.groupReads[1].completeError(Exception('offline'));
+    await settle();
+    api.groupReads[0].complete(
+      const SyncPlayGroupInfo(
+        groupId: 'g1',
+        groupName: 'Group',
+        state: SyncPlayGroupState.paused,
+      ),
+    );
+    await settle();
+
+    expect(manager.state.groupState, SyncPlayGroupState.paused);
+    expect(manager.errorMessage, isNull);
+  });
+
+  test(
+    'a join for the previous server leaves when the next one joins',
+    () async {
+      api.joinGate = Completer<void>();
+      final joining = manager.joinGroup('g1');
+      await settle();
+      await manager.leaveForSessionChange();
+
+      final otherApi = _FakeSyncPlayApi();
+      final other = _MockMediaServerClient();
+      when(() => other.baseUrl).thenReturn('http://other');
+      when(() => other.serverType).thenReturn(ServerType.jellyfin);
+      when(() => other.syncPlayApi).thenReturn(otherApi);
+      when(() => other.accessToken).thenReturn('token-b');
+      manager.setActiveClient(other);
+      otherApi.joinGate = Completer<void>();
+      final joiningOther = manager.joinGroup('g2');
+      await settle();
+
+      api.joinGate!.complete();
+      await joining;
+
+      expect(api.calls, ['join', 'leave']);
+      expect(otherApi.calls, ['join']);
+      otherApi.joinGate!.complete();
+      await joiningOther;
+      await manager.leaveForSessionChange(notifyServer: false);
+    },
+  );
 }
