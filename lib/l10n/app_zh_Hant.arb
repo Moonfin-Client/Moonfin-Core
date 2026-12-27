@@ -168,7 +168,7 @@
     "@settingsAppearanceTheme": {
         "description": "Title for the theme selection screen and theme settings entry"
     },
-    "settingsAppearanceThemeSubtitle": "在 Moonfin 和 Neon Pulse 之間切換，無需重新啟動應用程式",
+    "settingsAppearanceThemeSubtitle": "在 Moonfin 和 Neon Pulse 之間切換，無需重新啟動應用程式。",
     "@settingsAppearanceThemeSubtitle": {
         "description": "Subtitle for the theme selection screen and theme settings entry"
     },
@@ -176,7 +176,7 @@
     "@themeMoonfin": {
         "description": "Display name for the Moonfin theme"
     },
-    "themeMoonfinSubtitle": "目前的 Moonfin 外觀你們都喜歡",
+    "themeMoonfinSubtitle": "原始簡潔的 Moonfin 預設主題。",
     "@themeMoonfinSubtitle": {
         "description": "Preview description for the Moonfin theme"
     },
@@ -624,7 +624,7 @@
     "@unreadBooksReady": {
         "description": "Subtitle for unread discoveries rail"
     },
-    "quickAccessFavorites": "快速存取您經​​常閱讀的書籍。",
+    "quickAccessFavorites": "快速存取您經常閱讀的書籍。",
     "@quickAccessFavorites": {
         "description": "Subtitle for favorites book rail"
     },
@@ -986,7 +986,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "沒有找到該作者的書籍。",
+    "noBooksFound": "沒有找到該作者的書籍",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -1337,7 +1337,7 @@
     "@deleteDownloadedFiles": {
         "description": "Dialog title for deleting downloaded files"
     },
-    "deleteLocalFilesMessage": "要刪除 {typeLabel} 的本機檔案嗎？\n這將釋出儲存空間，您之後可以重新下載。",
+    "deleteLocalFilesMessage": "要刪除 {typeLabel} 的本機檔案嗎？\n\n這將釋出儲存空間，您之後可以重新下載。",
     "@deleteLocalFilesMessage": {
         "description": "Confirmation message for deleting local downloaded files",
         "placeholders": {
@@ -1714,7 +1714,7 @@
             }
         }
     },
-    "auto": "汽車",
+    "auto": "自動",
     "@auto": {
         "description": "Label for automatic bitrate selection"
     },
@@ -3768,7 +3768,7 @@
     "@libraryArt": {
         "description": "Screensaver mode: library art"
     },
-    "logo": "標識",
+    "logo": "標誌",
     "@logo": {
         "description": "Screensaver mode: logo"
     },
@@ -4889,7 +4889,7 @@
     "adminSavePermissions": "保存權限",
     "adminEnableAllLibraryAccess": "允許存取所有媒體庫",
     "adminSaveAccess": "儲存存取權限",
-    "adminChangePassword": "更改密碼",
+    "adminChangePassword": "變更密碼",
     "adminNewPassword": "新密碼",
     "adminConfirmPassword": "確認密碼",
     "adminSetPassword": "設定密碼",
@@ -5697,14 +5697,14 @@
     "adminMetadataStudios": "製片商",
     "adminMetadataPeople": "人們",
     "adminMetadataAddGenre": "添加流派",
-    "adminMetadataAddTag": "添加標籤",
+    "adminMetadataAddTag": "新增標籤",
     "adminMetadataAddStudio": "新增製片商",
     "adminMetadataAddPerson": "新增人員",
     "adminMetadataEditPerson": "編輯人物",
     "adminMetadataRole": "角色",
     "adminMetadataImagePrimary": "基本的",
     "adminMetadataImageBackdrop": "背景",
-    "adminMetadataImageLogo": "標識",
+    "adminMetadataImageLogo": "標誌",
     "adminMetadataImageBanner": "橫幅",
     "adminMetadataImageThumb": "大拇指",
     "adminMetadataRecursive": "遞迴",
@@ -6595,7 +6595,7 @@
     "settingsLiveTvDirectSubtitle": "啟用直播電視直接播放",
     "settingsOpenGroups": "公開組",
     "settingsOpenGroupsSubtitle": "建立、加入或管理 SyncPlay 群組",
-    "settingsSyncplayEnabled": "SyncPlay 已啟用",
+    "settingsSyncplayEnabled": "觀影派對",
     "settingsSyncplayEnabledSubtitle": "啟用群組觀看功能",
     "settingsSyncplayButton": "SyncPlay 按鈕",
     "settingsSyncplayButtonSubtitle": "在導覽列上顯示 SyncPlay 按鈕",
@@ -7332,7 +7332,7 @@
     "@recommendationSystemTmdb": {
         "description": "Recommendation system option: TMDb Similarity"
     },
-    "recommendationsApplyParentalRatingCap": "套用家長分級上限？",
+    "recommendationsApplyParentalRatingCap": "推薦內容套用分級限制",
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
@@ -8156,7 +8156,7 @@
     "@submitReport": {
         "description": "Button to submit an issue report"
     },
-    "adminDrawerDisplay": "顯示",
+    "adminDrawerDisplay": "展示",
     "adminDrawerMetadata": "中繼資料",
     "adminDrawerNfo": "NFO 設定",
     "adminActivitySeverityAll": "所有嚴重程度",
@@ -8226,7 +8226,7 @@
     "adminLibRefreshInterval": "自動重新整理中繼資料",
     "adminLibRefreshNever": "永不",
     "adminLibDefault": "預設",
-    "adminLibDisplayTitle": "顯示",
+    "adminLibDisplayTitle": "展示",
     "adminLibDisplaySection": "媒體庫顯示",
     "adminLibFolderView": "顯示資料夾檢視以呈現原始媒體資料夾",
     "adminLibSpecialsInSeasons": "將特別篇顯示於其首播的季別中",
@@ -8287,7 +8287,7 @@
     "adminBlockUnratedItems": "封鎖沒有分級或分級無法辨識的項目",
     "adminUnratedBook": "書籍",
     "adminUnratedChannelContent": "頻道",
-    "adminUnratedLiveTvChannel": "直播電視",
+    "adminUnratedLiveTvChannel": "電視直播",
     "adminUnratedMovie": "電影",
     "adminUnratedMusic": "音樂",
     "adminUnratedTrailer": "預告片",
@@ -8810,7 +8810,7 @@
     "@libraryWriteAccessFixSteps": {
         "description": "Troubleshooting steps for write access issues"
     },
-    "dismiss": "知道了",
+    "dismiss": "關閉",
     "@dismiss": {
         "description": "Dismiss button text"
     },
@@ -9199,7 +9199,7 @@
     "@detailSectionGroupOther": {
         "description": "Group heading for Details screen sections that fit no other group"
     },
-    "detailSectionLogo": "標識",
+    "detailSectionLogo": "標誌",
     "@detailSectionLogo": {
         "description": "Details screen section: the title logo artwork"
     },
@@ -9627,7 +9627,7 @@
     "@animeMarkerRecap": {
         "description": "Badge on an anime episode that recaps earlier episodes"
     },
-    "signingIn": "登入中",
+    "signingIn": "登入中…",
     "@signingIn": {
         "description": "Shown under the user list while a tapped user is being signed in"
     },
@@ -9643,11 +9643,11 @@
     "@timesUpTitle": {
         "description": "Title of the screen that covers the app when the user's access schedule doesn't allow the current time"
     },
-    "timesUpMessage": "此帳戶目前無法使用",
+    "timesUpMessage": "此帳戶目前無法使用。",
     "@timesUpMessage": {
         "description": "Explanation on the Time's up screen"
     },
-    "timesUpMessageNamed": "{name}的帳戶目前無法使用",
+    "timesUpMessageNamed": "{name}的帳戶目前無法使用。",
     "@timesUpMessageNamed": {
         "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
         "placeholders": {
@@ -9665,7 +9665,7 @@
             }
         }
     },
-    "timesUpResumesToday": "今天 {time} 起即可再次使用",
+    "timesUpResumesToday": "今天 {time} 起即可再次使用。",
     "@timesUpResumesToday": {
         "description": "When access returns, on the Time's up screen, for a time later today",
         "placeholders": {
@@ -9674,7 +9674,7 @@
             }
         }
     },
-    "timesUpResumesTomorrow": "明天{time}起即可再次使用",
+    "timesUpResumesTomorrow": "明天{time}起即可再次使用。",
     "@timesUpResumesTomorrow": {
         "description": "When access returns, on the Time's up screen, for a time tomorrow",
         "placeholders": {
@@ -9683,7 +9683,7 @@
             }
         }
     },
-    "timesUpResumesOn": "{day}{time}起即可再次使用",
+    "timesUpResumesOn": "{day}{time}起即可再次使用。",
     "@timesUpResumesOn": {
         "description": "When access returns, on the Time's up screen, for a time on a later day",
         "placeholders": {
@@ -9695,7 +9695,7 @@
             }
         }
     },
-    "loginForbidden": "此帳戶目前無法登入，可能超出允許時段、已鎖定或停用，請稍後再試或聯絡管理員",
+    "loginForbidden": "此帳戶目前無法登入，可能超出允許時段、已鎖定或停用，請稍後再試或聯絡管理員。",
     "@loginForbidden": {
         "description": "Sign in error when the server refuses the account with a 403, which Jellyfin does for an access schedule, a lockout or a disabled account without saying which"
     },
@@ -9771,7 +9771,7 @@
     "@avatarPickerTitle": {
         "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
     },
-    "avatarPickerSubtitle": "這將成為你在此伺服器上的個人頭像",
+    "avatarPickerSubtitle": "這將成為你在此伺服器上的個人頭像。",
     "@avatarPickerSubtitle": {
         "description": "Line under the title of the avatar picker"
     },
@@ -10115,7 +10115,7 @@
     "@interfaceLayout": {
         "description": "Setting to override which UI layout the app uses"
     },
-    "interfaceLayoutSubtitle": "當系統誤判此裝置時，手動覆寫偵測到的版面配置，重啟 Moonfin 後生效",
+    "interfaceLayoutSubtitle": "當系統誤判此裝置時，手動覆寫偵測到的版面配置，重啟 Moonfin 後生效。",
     "@interfaceLayoutSubtitle": {
         "description": "Subtitle for the interface layout setting"
     },
@@ -10155,7 +10155,7 @@
     "@rendererMode": {
         "description": "Label for the TV graphics renderer setting"
     },
-    "rendererModeSubtitle": "「自動」會在繪圖效能足夠流暢的電視盒上使用 Impeller，其餘裝置則使用 Skia，若動畫或影片顯示異常，請改選 Skia，此設定將於下次啟動時生效",
+    "rendererModeSubtitle": "「自動」會在繪圖效能足夠流暢的電視盒上使用 Impeller，其餘裝置則使用 Skia，若動畫或影片顯示異常，請改選 Skia，此設定將於下次啟動時生效。",
     "@rendererModeSubtitle": {
         "description": "Explanation under the TV graphics renderer setting"
     },
@@ -10267,7 +10267,7 @@
     "@gameSavingBeforeExit": {
         "description": "Shown over the paused game while it saves on the way out"
     },
-    "gameSaveFailedStillPlaying": "無法儲存進度，仍在遊玩中",
+    "gameSaveFailedStillPlaying": "無法儲存進度，仍在遊玩中。",
     "@gameSaveFailedStillPlaying": {
         "description": "Message shown when Save & exit could not save, so the game keeps running"
     },
@@ -10311,7 +10311,7 @@
     "@bookFormatComic": {
         "description": "Semantic label for the comic format badge on library cards"
     },
-    "noBooksFoundDescription": "此媒體庫尚無任何書籍、有聲書或漫畫",
+    "noBooksFoundDescription": "此媒體庫尚無任何書籍、有聲書或漫畫。",
     "@noBooksFoundDescription": {
         "description": "Description shown when a books library has no items"
     },
@@ -10594,7 +10594,7 @@
     "@keyboardShortcutsSubtitle": {
         "description": "Subtitle of the About tile that opens the keyboard shortcut list"
     },
-    "keyboardShortcutsPlayerHint": "播放時按？或 F1 可原地檢視清單",
+    "keyboardShortcutsPlayerHint": "播放時按？或 F1 可原地檢視清單。",
     "@keyboardShortcutsPlayerHint": {
         "description": "Footnote on the keyboard shortcuts settings screen"
     },
@@ -10662,7 +10662,7 @@
     "@keyNamePageDown": {
         "description": "Key cap label for the Page Down key"
     },
-    "keyNameEnd": "End",
+    "keyNameEnd": "結束",
     "@keyNameEnd": {
         "description": "Key cap label for the End key"
     },
@@ -13407,7 +13407,7 @@
     "embyPremiereSaveAnyway": "仍然儲存",
     "embyPremiereEnterKey": "輸入金鑰",
     "adminPremiereNote": "需要 Emby Premiere。伺服器會保留此設定，直到 Premiere 啟用後才會生效。",
-    "adminExternalIdLabel": "{name} ID",
+    "adminExternalIdLabel": "{name} Id",
     "@adminExternalIdLabel": {
         "placeholders": {
             "name": {
@@ -13768,7 +13768,7 @@
     "adminMetadataPersonKindRemixer": "重混師",
     "adminMetadataPersonKindCreator": "創作者",
     "adminMetadataPersonKindArtist": "藝人",
-    "adminMetadataPersonKindAlbumArtist": "專輯演出者",
+    "adminMetadataPersonKindAlbumArtist": "專輯藝人",
     "adminMetadataPersonKindIllustrator": "插畫家",
     "adminMetadataPersonKindPenciller": "鉛筆稿師",
     "adminMetadataPersonKindInker": "墨線師",
@@ -14164,7 +14164,7 @@
     "@clientCertStartUpload": {
         "description": "Button on a TV that opens a one-time page a phone on the same network can send the certificate to"
     },
-    "clientCertUploadHint": "請用手機掃描此 QR 碼，或在手機瀏覽器中開啟該網址，然後選擇檔案並輸入密碼。",
+    "clientCertUploadHint": "請用手機掃描此 QR code，或在手機瀏覽器中開啟該網址，然後選擇檔案並輸入密碼。",
     "@clientCertUploadHint": {
         "description": "Shown under the QR code while the TV waits for the phone to send the certificate"
     },
@@ -14977,7 +14977,7 @@
             }
         }
     },
-    "watchParties": "SyncPlay 已啟用",
+    "watchParties": "觀影派對",
     "@watchParties": {
         "description": "Name of the feature: the settings page, the screen with the room list and the Home row"
     },
@@ -18159,7 +18159,7 @@
     "@settingsSkippingAndQueueSection": {
         "description": "Section header on the Playback settings screen"
     },
-    "settingsWatchTogetherSection": "SyncPlay 已啟用",
+    "settingsWatchTogetherSection": "觀影派對",
     "@settingsWatchTogetherSection": {
         "description": "Section header on the Playback settings screen for SyncPlay"
     },
