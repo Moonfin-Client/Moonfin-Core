@@ -6806,7 +6806,7 @@ class HomeRowListState extends State<HomeRowList>
                         : (isSeerrGenreCard
                             ? [Positioned.fill(child: SeerrGenreLabel(name: item.name))]
                             : serverBadge),
-                    overlayOccupiesBottom: serverBadge.isNotEmpty,
+                    bottomOverlay: serverOverlayExtent(item, serverBadge),
                     imageUnderlays: [
                       if (glide != null &&
                           canUseExpandedV2Card &&

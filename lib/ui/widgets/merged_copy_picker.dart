@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../util/media_source_summary.dart';
 import '../theme/app_theme_controller.dart';
 import 'media_badge.dart';
+import 'poster_badges.dart' show BottomOverlay;
 import 'track_selector_dialog.dart';
 
 const _detailsTimeout = Duration(seconds: 4);
@@ -171,6 +172,13 @@ List<Widget> mergedServerCountOverlays(
     ),
   ];
 }
+
+/// The room [serverOverlays] or [mergedServerCountOverlays] take on a card: a
+/// name can reach across it, a count stays in its corner.
+BottomOverlay serverOverlayExtent(AggregatedItem item, List<Widget> overlays) =>
+    overlays.isEmpty
+    ? BottomOverlay.none
+    : (serverCountOf(item) > 1 ? BottomOverlay.left : BottomOverlay.full);
 
 /// What a card says about its server: how many hold its title, or
 /// [serverName] when only one does. A person's round portrait would clip the

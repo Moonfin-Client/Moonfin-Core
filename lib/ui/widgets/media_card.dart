@@ -207,9 +207,9 @@ class MediaCard extends StatefulWidget {
   /// favorite heart shifts down, like it does for the Seerr badge.
   final bool overlayOccupiesTopLeft;
 
-  /// Set when an [imageOverlays] entry sits in the bottom left corner, so the
+  /// Set when an [imageOverlays] entry sits along the bottom edge, so the
   /// admin's labels move up clear of it.
-  final bool overlayOccupiesBottom;
+  final BottomOverlay bottomOverlay;
 
   const MediaCard({
     super.key,
@@ -252,7 +252,7 @@ class MediaCard extends StatefulWidget {
     this.imageUnderlays = const [],
     this.imageSourceAspectRatio,
     this.overlayOccupiesTopLeft = false,
-    this.overlayOccupiesBottom = false,
+    this.bottomOverlay = BottomOverlay.none,
     this.isGenreFallback = false,
     this.fitImage = false,
     this.isBanner = false,
@@ -538,7 +538,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       imageUnderlays: widget.imageUnderlays,
                       imageSourceAspectRatio: widget.imageSourceAspectRatio,
                       overlayOccupiesTopLeft: widget.overlayOccupiesTopLeft,
-                      overlayOccupiesBottom: widget.overlayOccupiesBottom,
+                      bottomOverlay: widget.bottomOverlay,
                       animeMarkerItemId: widget.animeMarkerItemId,
                       posterBadgeItemId: widget.posterBadgeItemId,
                       recordingItemId: widget.recordingItemId,
@@ -826,7 +826,7 @@ class _CardImage extends StatelessWidget {
   final List<Widget> imageUnderlays;
   final double? imageSourceAspectRatio;
   final bool overlayOccupiesTopLeft;
-  final bool overlayOccupiesBottom;
+  final BottomOverlay bottomOverlay;
   final bool isGenreFallback;
   final bool fitImage;
   final String? animeMarkerItemId;
@@ -856,7 +856,7 @@ class _CardImage extends StatelessWidget {
     this.imageUnderlays = const [],
     this.imageSourceAspectRatio,
     this.overlayOccupiesTopLeft = false,
-    this.overlayOccupiesBottom = false,
+    this.bottomOverlay = BottomOverlay.none,
     this.isGenreFallback = false,
     this.fitImage = false,
     this.animeMarkerItemId,
@@ -1100,7 +1100,7 @@ class _CardImage extends StatelessWidget {
                           bannerInset +
                           (showSeerrDot || _showWatchedIndicator ? 34 : 6),
                       bottom: showsProgressBar(playedPercentage) ? 18 : 6,
-                      bottomLeftTaken: overlayOccupiesBottom,
+                      bottomOverlay: bottomOverlay,
                     ),
                   ),
                 ...imageOverlays,

@@ -40,6 +40,7 @@ import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
+import '../../widgets/poster_badges.dart' show BottomOverlay;
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/rating_display.dart';
@@ -1943,6 +1944,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           item,
           hasProgressBar: showsProgressBar(playedPercentage),
         ),
+        bottomOverlay: serverCountOf(item) > 1
+            ? BottomOverlay.left
+            : BottomOverlay.none,
         title: _title(item),
         subtitle: _cardSubtitle(item),
         showLabel: _showCardTitles,
@@ -2225,6 +2229,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                           item,
                           hasProgressBar: showsProgressBar(playedPercentage),
                         ),
+                        bottomOverlay: serverCountOf(item) > 1
+                            ? BottomOverlay.left
+                            : BottomOverlay.none,
                         title: _title(item),
                         subtitle: _cardSubtitle(item),
                         showLabel: _showCardTitles,

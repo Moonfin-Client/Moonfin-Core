@@ -1684,7 +1684,7 @@ class _SearchScreenState extends State<SearchScreen>
       subtitle: serverOnSubtitle ? serverName : _subtitle(item),
       imageUrl: _imageUrl(item, maxWidth: requestWidth),
       imageOverlays: serverBadge,
-      overlayOccupiesBottom: serverBadge.isNotEmpty,
+      bottomOverlay: serverOverlayExtent(item, serverBadge),
       width: width,
       aspectRatio: ar,
       isFavorite: item.isFavorite,
