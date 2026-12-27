@@ -1,10 +1,7 @@
 import 'package:get_it/get_it.dart';
 
-import '../data/models/series_track_preference.dart';
-import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import 'playback_track_selection.dart';
-import 'subtitle_track_logic.dart';
 
 /// The audio track playback would start on, so a detail screen can mark the
 /// one that will play rather than whichever the container flags as default.
@@ -44,55 +41,11 @@ int? highlightedSubtitleIndex({
   if (activePlaybackIndex != null) return activePlaybackIndex;
   if (subtitleStreams.isEmpty) return -1;
 
-  final prefs = GetIt.instance<UserPreferences>();
-
-  final seriesPref = seriesId != null && seriesId.isNotEmpty
-      ? prefs.getSeriesSubtitlePreference(seriesId)
-      : SeriesTrackPreference.empty;
-  if (seriesPref.isNone) return -1;
-  if (seriesPref.isNotEmpty) {
-    final matched = matchSeriesTrackIndex(
-      streams: subtitleStreams,
-      pref: seriesPref,
-    );
-    if (matched != null) return matched;
-  }
-
-  final activeAudioStream = audioStreams.firstWhere(
-    (s) => s['Index'] == activeAudioIndex,
-    orElse: () => const <String, dynamic>{},
-  );
-
-  var subtitleMode = prefs.get(UserPreferences.subtitleMode);
-  var preferredLanguage =
-      prefs.get(UserPreferences.defaultSubtitleLanguage) as String? ?? '';
-
-  // No track here carries the remembered one, so fall back to its language and
-  // turn subtitles on to show it.
-  if (seriesPref.language.isNotEmpty) {
-    preferredLanguage = seriesPref.language;
-    if (subtitleMode == SubtitleMode.none) {
-      subtitleMode = SubtitleMode.always;
-    }
-  }
-
-  return computeEffectiveSubtitleIndex(
+  return selectPlaybackSubtitleIndex(
     subtitleStreams: subtitleStreams,
-    selectedSubtitleIndex: null,
-    activePlaybackSubtitleIndex: null,
-    subtitleMode: subtitleMode,
-    preferredLanguage: preferredLanguage,
-    fallbackLanguage:
-        prefs.get(UserPreferences.fallbackSubtitleLanguage) as String? ?? '',
-    preferSdh: prefs.get(UserPreferences.preferSdhSubtitles) as bool? ?? false,
-    preferTextSubtitles:
-        prefs.get(UserPreferences.preferTextSubtitles) as bool? ?? false,
-    preferExternalSubtitles:
-        prefs.get(UserPreferences.preferExternalSubtitles) as bool? ?? false,
-    pgsDirectPlay: prefs.get(UserPreferences.pgsDirectPlay) as bool? ?? false,
-    assDirectPlay: prefs.get(UserPreferences.assDirectPlay) as bool? ?? false,
-    preferredAudioLanguage:
-        prefs.get(UserPreferences.defaultAudioLanguage) as String? ?? 'auto',
-    activeAudioLanguage: activeAudioStream['Language'] as String?,
+    audioStreams: audioStreams,
+    prefs: GetIt.instance<UserPreferences>(),
+    seriesId: seriesId,
+    session: SessionTrackChoices(explicitAudioIndex: activeAudioIndex),
   );
 }

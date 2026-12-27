@@ -86,18 +86,6 @@ void main() {
       },
     ];
 
-    test('returns explicit index if valid and exists', () {
-      final index = computeEffectiveAudioIndex(
-        audioStreams: testStreams,
-        preferredAudioLanguage: 'spa',
-        fallbackAudioLanguage: 'fre',
-        preferDefaultAudioTrack: false,
-        preferAudioDescription: false,
-        explicitAudioIndex: 2,
-      );
-      expect(index, 2);
-    });
-
     test('returns null when streams are empty', () {
       final index = computeEffectiveAudioIndex(
         audioStreams: [],

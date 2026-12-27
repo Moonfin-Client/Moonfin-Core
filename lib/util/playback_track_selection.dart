@@ -26,21 +26,11 @@ class SessionTrackChoices {
   final bool? subtitleEnabled;
 }
 
-/// The server's pick of audio track, when the viewer leaves the audio language
-/// to it ("Auto (Server Default)"), or null when they chose a language.
-int? autoServerAudioIndex(UserPreferences prefs, Object? serverAudioIndex) {
-  final language =
-      (prefs.get(UserPreferences.defaultAudioLanguage) as String? ?? 'auto')
-          .trim()
-          .toLowerCase();
-  if (language.isNotEmpty && language != 'auto') return null;
-  return serverAudioIndex is int ? serverAudioIndex : null;
-}
-
 /// The audio track playback starts on when nothing was picked for this item:
 /// the series' remembered track first, then the viewer's language settings.
 /// [serverAudioIndex] is the media source's DefaultAudioStreamIndex, the track
-/// the server would start on.
+/// the server would start on, which counts while the audio language is "Auto
+/// (Server Default)".
 int? selectPlaybackAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   required UserPreferences prefs,
@@ -66,11 +56,12 @@ int? selectPlaybackAudioIndex({
     }
   }
 
+  final language =
+      prefs.get(UserPreferences.defaultAudioLanguage) as String? ?? 'auto';
+  final isAuto = const {'', 'auto'}.contains(language.trim().toLowerCase());
   return computeEffectiveAudioIndex(
     audioStreams: audioStreams,
-    preferredAudioLanguage:
-        session.audioLanguage ??
-        (prefs.get(UserPreferences.defaultAudioLanguage) as String? ?? 'auto'),
+    preferredAudioLanguage: session.audioLanguage ?? language,
     fallbackAudioLanguage:
         prefs.get(UserPreferences.fallbackAudioLanguage) as String? ?? '',
     preferDefaultAudioTrack:
@@ -80,7 +71,9 @@ int? selectPlaybackAudioIndex({
     originalLanguage: originalLanguage,
     lastExplicitAudioIndex: session.audioIndex,
     lastExplicitAudioTitle: session.audioTitle,
-    serverAudioIndex: autoServerAudioIndex(prefs, serverAudioIndex),
+    serverAudioIndex: isAuto && serverAudioIndex is int
+        ? serverAudioIndex
+        : null,
   );
 }
 

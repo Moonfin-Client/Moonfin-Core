@@ -159,7 +159,7 @@ void main() {
     test('a chosen language ignores the server', () async {
       await prefs.set(UserPreferences.defaultAudioLanguage, 'eng');
       expect(audioFor(2), 1);
-      // Missing from the file, so English as before rather than the server.
+      // Missing from the file, so English rather than the server's pick.
       await prefs.set(UserPreferences.defaultAudioLanguage, 'kor');
       expect(audioFor(2), 1);
     });

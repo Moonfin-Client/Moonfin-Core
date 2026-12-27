@@ -50,7 +50,7 @@ bool matchLang(String? streamLanguage, String target) {
 }
 
 /// [serverAudioIndex] is the track the server picked. Callers pass it only when
-/// the audio language is left to the server, see [autoServerAudioIndex].
+/// the audio language is left to the server.
 int? computeEffectiveAudioIndex({
   required List<Map<String, dynamic>> audioStreams,
   required String preferredAudioLanguage,
@@ -58,7 +58,6 @@ int? computeEffectiveAudioIndex({
   required bool preferDefaultAudioTrack,
   required bool preferAudioDescription,
   String? originalLanguage,
-  int? explicitAudioIndex,
   int? lastExplicitAudioIndex,
   String? lastExplicitAudioTitle,
   int? serverAudioIndex,
@@ -66,17 +65,11 @@ int? computeEffectiveAudioIndex({
   final streams = audioStreams.where((s) => s['Type'] == 'Audio').toList();
   if (streams.isEmpty) return null;
 
-  // 1. Explicit selection check
-  if (explicitAudioIndex != null) {
-    final hasExplicit = streams.any((s) => s['Index'] == explicitAudioIndex);
-    if (hasExplicit) return explicitAudioIndex;
-  }
-
-  // 2. Filter commentary tracks
+  // 1. Filter commentary tracks
   final nonCommentary = streams.where((s) => !isCommentaryAudioStream(s)).toList();
   var candidates = nonCommentary.isNotEmpty ? nonCommentary : streams;
 
-  // 3. Filter audio description tracks if not preferred
+  // 2. Filter audio description tracks if not preferred
   if (!preferAudioDescription) {
     final nonAd = candidates.where((s) => !isAudioDescriptionAudioStream(s)).toList();
     if (nonAd.isNotEmpty) {
@@ -84,7 +77,7 @@ int? computeEffectiveAudioIndex({
     }
   }
 
-  // 4. Prefer Default Audio Track
+  // 3. Prefer Default Audio Track
   if (preferDefaultAudioTrack) {
     final defaultTracks = candidates.where((s) => s['IsDefault'] == true).toList();
     if (defaultTracks.isNotEmpty) {
@@ -114,7 +107,7 @@ int? computeEffectiveAudioIndex({
     return _rankAudioCandidates(matches, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
   }
 
-  // 5-6. Match preferred language, then fallback language
+  // 4-5. Match preferred language, then fallback language
   for (final language in [preferredAudioLanguage, fallbackAudioLanguage]) {
     if (language.trim().toLowerCase() == _originalLanguagePref) {
       final originalFlagged = candidates.where((s) => s['IsOriginal'] == true).toList();
@@ -131,7 +124,7 @@ int? computeEffectiveAudioIndex({
     if (matches.isNotEmpty) return preferRemembered(matches);
   }
 
-  // 7. The server's pick. Its language is kept when the viewer wants described
+  // 6. The server's pick. Its language is kept when the viewer wants described
   // audio, or when the pick itself was filtered out above.
   final serverTrack = streams
       .where((s) => serverAudioIndex != null && s['Index'] == serverAudioIndex)
@@ -153,11 +146,11 @@ int? computeEffectiveAudioIndex({
     if (sameLanguage.isNotEmpty) return preferRemembered(sameLanguage);
   }
 
-  // 8. Match English fallback
+  // 7. Match English fallback
   final englishMatches = candidates.where((s) => matchLang(s['Language'], 'eng')).toList();
   if (englishMatches.isNotEmpty) return preferRemembered(englishMatches);
 
-  // 9. Fall back to default track or first candidate
+  // 8. Fall back to default track or first candidate
   return _rankAudioCandidates(candidates, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
 }
 
