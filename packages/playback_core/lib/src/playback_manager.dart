@@ -558,15 +558,22 @@ class PlaybackManager implements AudioOwnable {
   bool get _isActuallyPlaying =>
       state.isPlaying && !state.isBuffering && !_livePositionFrozen;
 
-  /// Set by a `live_playback_frozen` error, cleared when the position moves on
-  /// or a recovery attempt starts.
+  /// Set by a `live_playback_frozen` error, cleared when the position moves on.
   bool _livePositionFrozen = false;
 
   /// When the live position last moved forward, null until it does. Some
   /// engines report no live position at all.
   DateTime? _livePositionMovedAt;
 
+  bool get _livePositionStale {
+    final movedAt = _livePositionMovedAt;
+    return movedAt != null &&
+        clock().difference(movedAt) > const Duration(seconds: 5);
+  }
+
   void _onLivePositionMoved() {
+    // A standstill breaks the 20s a recovery has to play for.
+    if (_livePositionStale) _cancelLiveRecoveryProven();
     _livePositionMovedAt = clock();
     if (!_livePositionFrozen) {
       // Some engines report playing and buffering only when they change, so
@@ -641,11 +648,7 @@ class PlaybackManager implements AudioOwnable {
       if (!_isActuallyPlaying) return;
       // Ready but standing still proves nothing; the position moving on starts
       // the count again.
-      final movedAt = _livePositionMovedAt;
-      if (movedAt != null &&
-          clock().difference(movedAt) > const Duration(seconds: 5)) {
-        return;
-      }
+      if (_livePositionStale) return;
       _diagnosticLogger?.call(
         'Live recovery: playing for ${_liveRecoveryProvenAfter.inSeconds}s '
         'after attempt $_liveRecoveryAttempts, budget restored',
@@ -1970,7 +1973,6 @@ class PlaybackManager implements AudioOwnable {
       _liveRecoveryAttempts = 0;
     }
     _cancelLiveRecoveryProven();
-    _forgetLivePosition();
     _lastLiveRecoveryAt = now;
     final attempt = ++_liveRecoveryAttempts;
     _liveRecoveryInFlight = true;

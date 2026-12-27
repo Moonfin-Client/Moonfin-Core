@@ -1677,6 +1677,7 @@ class Media3PlayerBackend extends PlayerBackend
 
   @override
   Future<void> seekTo(Duration position) async {
+    _liveProgress.reset();
     await _invoke<void>('seek', {'positionMs': position.inMilliseconds});
   }
 

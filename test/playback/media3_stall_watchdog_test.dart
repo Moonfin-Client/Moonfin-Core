@@ -360,6 +360,21 @@ void main() {
       expect(errors, hasLength(1));
     });
 
+    test('rewinding again and again is not a freeze', () async {
+      final errors = await playFrozen(isLive: true, ticks: 1);
+
+      for (var i = 1; i <= 10; i++) {
+        final target = 2310000 - i * 10000;
+        await backend.seekTo(Duration(milliseconds: target));
+        nowMs += 2000;
+        await state(positionMs: target + 2000, playing: true);
+        backend.runWatchdogsForTest();
+      }
+      await pumpEventQueue();
+
+      expect(errors, isEmpty);
+    });
+
     test('a player released in the background is not a freeze', () async {
       final errors = await playFrozen(isLive: true, ticks: 1);
 

@@ -2470,6 +2470,7 @@ void main() {
               final stalled = flickers && i.isEven;
               stalled ? backend.emitNotPlaying() : backend.emitPlaying();
               backend.emitBuffering(stalled);
+            watch.noteBuffering(stalled);
               async.flushMicrotasks();
               final nowOpens =
                   backend.playedUrls.length + backend.resumeLiveEdgeCalls;
@@ -2503,37 +2504,40 @@ void main() {
       });
     }
 
-    test('a channel that froze just before the 20s is up has not proven '
-        'itself', () {
-      fakeAsync((async) {
-        final backend = _TestBackend();
-        final resolver = _TestResolver();
-        final manager = fakeManager(backend, resolver, _TestService(), async);
-        try {
-          unawaited(manager.playItems(<dynamic>[_liveChannel]));
-          async.flushMicrotasks();
-          spendBudgetThenPlay(backend, async);
-
-          // Moves for 8s, then stands still while still reporting ready.
-          for (var i = 1; i <= 22; i++) {
-            async.elapse(const Duration(seconds: 1));
-            backend.emitPosition(Duration(seconds: i < 8 ? i : 8));
-            backend.emitPlaying();
+    for (final (name, moves) in <(String, bool Function(int))>[
+      ('never moves', (s) => false),
+      ('freezes just before the 20s is up', (s) => s <= 8),
+      ('stands still until just before the 20s is up', (s) => s >= 19),
+    ]) {
+      test('a ready channel that $name has not proven itself', () {
+        fakeAsync((async) {
+          final backend = _TestBackend();
+          final resolver = _TestResolver();
+          final manager = fakeManager(backend, resolver, _TestService(), async);
+          try {
+            unawaited(manager.playItems(<dynamic>[_liveChannel]));
             async.flushMicrotasks();
-          }
-          backend.emitError(<String, dynamic>{
-            'event': 'error',
-            'kind': 'live_playback_frozen',
-          });
-          async.flushMicrotasks();
+            // An engine that is known to report a live position.
+            backend.emitPosition(const Duration(seconds: 1));
+            spendBudgetThenPlay(backend, async);
 
-          expect(backend.resumeLiveEdgeCalls, 1);
-          expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
-        } finally {
-          manager.dispose();
-        }
+            for (var s = 1; s <= 22; s++) {
+              async.elapse(const Duration(seconds: 1));
+              if (moves(s)) backend.emitPosition(Duration(seconds: 1 + s));
+              backend.emitPlaying();
+              async.flushMicrotasks();
+            }
+            backend.emitCompleted();
+            async.flushMicrotasks();
+
+            expect(backend.resumeLiveEdgeCalls, 1);
+            expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+          } finally {
+            manager.dispose();
+          }
+        });
       });
-    });
+    }
 
     test('a channel that pauses for breath as the 20s ends proves itself later, '
         'on an engine that only reports changes', () {
@@ -2584,6 +2588,11 @@ void main() {
           frozen();
           expect(backend.resumeLiveEdgeCalls, 1);
 
+          // Ready alone doesn't end the recovery.
+          backend.emitPlaying();
+          async.flushMicrotasks();
+          expect(manager.liveRecoveryStatus, isNotNull);
+
           // Held for the second attempt's gap.
           async.elapse(const Duration(seconds: 5));
           frozen();
@@ -2596,6 +2605,7 @@ void main() {
           }
           expect(resolver.calls, 1);
           expect(backend.resumeLiveEdgeCalls, 1);
+          expect(manager.liveRecoveryStatus, isNull);
         } finally {
           manager.dispose();
         }
