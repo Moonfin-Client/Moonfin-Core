@@ -2491,10 +2491,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _showNextUp &&
         _nextUpItem != null) {
       _manager.suppressAutoNext = false;
-      setState(() {
-        _showNextUp = false;
-        _nextUpDismissed = true;
-      });
+      setState(() => _showNextUp = false);
     }
     if (_sleep.isActive == _sleepActive) return;
     setState(() => _sleepActive = _sleep.isActive);

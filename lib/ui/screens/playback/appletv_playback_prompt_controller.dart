@@ -316,7 +316,6 @@ class AppleTvPlaybackPromptController {
     _commands.setSuppressAutoNext(false);
     _nextUpTimer?.cancel();
     _showNextUp = false;
-    _nextUpDismissed = true;
     unawaited(_commands.hideNextUp());
   }
 

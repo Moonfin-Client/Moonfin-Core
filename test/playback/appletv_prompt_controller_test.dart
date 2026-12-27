@@ -211,6 +211,13 @@ void main() {
         async.elapse(const Duration(minutes: 1));
         expect(h.commands.count('advanceNext'), 0);
         expect(h.commands.count('exitPlayback'), 0);
+
+        // The viewer didn't dismiss the card, so it's back without the timer.
+        h.tick(remainingMs: 800);
+        expect(h.commands.count('showNextUp'), 1);
+        h.stopsAtEndOfItem = false;
+        h.tick(remainingMs: 700);
+        expect(h.commands.count('showNextUp'), 2);
       });
     });
 
