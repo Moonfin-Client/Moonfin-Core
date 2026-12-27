@@ -521,10 +521,17 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   List<AggregatedItem> get _episodes {
     final season = _shownSeason;
-    return [
+    final episodes = [
       for (final episode in _allEpisodes)
         if (_vm.seasonOf(episode) == season) episode,
-    ]..sort(_vm.compareInSeason);
+    ];
+    // The server sorts by season number, so its order only breaks where some
+    // of a season's episodes have none.
+    final numbered = episodes.where((e) => e.parentIndexNumber != null).length;
+    if (numbered > 0 && numbered < episodes.length) {
+      episodes.sort(_vm.compareInSeason);
+    }
+    return episodes;
   }
 
   /// The episode the viewer would carry on with, or this page's own.

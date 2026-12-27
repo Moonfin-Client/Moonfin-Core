@@ -398,6 +398,43 @@ void main() {
     );
   });
 
+  testWidgets("a season keeps the server's order when every episode is alike", (
+    tester,
+  ) async {
+    for (final season in [1, null]) {
+      final vm = viewModel('Series');
+      addTearDown(vm.dispose);
+      when(
+        () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+      ).thenAnswer(
+        (_) async => {
+          'Items': [
+            for (final name in ['Zulu', 'Alpha'])
+              {
+                'Id': name,
+                'Name': name,
+                'Type': 'Episode',
+                'IndexNumber': season,
+                'ParentIndexNumber': season,
+                'SeasonId': 'season-1',
+                'SeriesId': 'item-1',
+              },
+          ],
+        },
+      );
+
+      await pumpContent(tester, vm);
+      await tester.tap(find.text('Episodes'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('Zulu')).dy,
+        lessThan(tester.getTopLeft(find.text('Alpha')).dy),
+        reason: 'season $season',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('a show with one season still gets its season picker', (
     tester,
   ) async {
