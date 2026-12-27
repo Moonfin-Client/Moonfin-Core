@@ -162,8 +162,14 @@ class FakeMultiviewPlayer implements MultiviewPlayer {
 }
 
 class MultiviewHarness {
-  MultiviewHarness({int tuners = 4, this.directPlay = true})
-    : server = FakeTvServer(tuners: tuners) {
+  MultiviewHarness({
+    int tuners = 4,
+    this.directPlay = true,
+    FakeTvServer? server,
+    PlaybackArbiter? arbiter,
+  }) : server = server ?? FakeTvServer(tuners: tuners),
+       arbiter = arbiter ?? PlaybackArbiter() {
+    server = this.server;
     controller = LiveTvMultiviewController(
       streams: MultiviewStreams(
         resolver: server,
@@ -177,14 +183,14 @@ class MultiviewHarness {
         players.add(player);
         return player;
       },
-      arbiter: arbiter,
+      arbiter: this.arbiter,
       log: messages.add,
     );
   }
 
   final FakeTvServer server;
   final bool directPlay;
-  final arbiter = PlaybackArbiter();
+  final PlaybackArbiter arbiter;
   final players = <FakeMultiviewPlayer>[];
   final messages = <String>[];
   bool autoStart = true;
