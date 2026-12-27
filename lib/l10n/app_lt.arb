@@ -769,7 +769,7 @@
     "@unread": {
         "description": "Status label for an unread book"
     },
-    "unwatched": "Nežiūrėta",
+    "unwatched": "Nežiūrėtas",
     "@unwatched": {
         "description": "Filter label for unwatched items"
     },
@@ -6546,7 +6546,7 @@
     "settingsOfflineDownloadsSubtitle": "Atsisiuntimo kokybė, saugyklos apribojimai ir eilės dydis",
     "settingsSyncplaySubtitle": "Žiūrėkite su draugais šiame serveryje, visi vienu metu",
     "settingsAdvancedOptionsSubtitle": "Specializuotos grotuvo savybės. Naudokite atsargiai, nes kai kurios parinktys gali sukelti atkūrimo problemų",
-    "settingsSkipIntrosAndOutros": "Praleisti įžangas ir pabaigas?",
+    "settingsSkipIntrosAndOutros": "Praleisti įžangas ir pabaigos titrus?",
     "settingsPromptUser": "Klausti naudotojo",
     "settingsSkip": "Praleisti",
     "settingsDoNothing": "Nieko nedaryti",
@@ -7124,7 +7124,7 @@
     "photos": "Nuotraukos",
     "people": "Žmonės",
     "recentlyReleasedEpisodes": "Neseniai išleisti epizodai",
-    "watchAgain": "Žiūrėti dar kartą",
+    "watchAgain": "Peržiūrėti iš naujo",
     "guestAppearances": "Svečių pasirodymai",
     "appearancesSeerr": "Pasirodymai (Seerr)",
     "watchWithGroup": "Žiūrėkite su grupe",
@@ -8879,7 +8879,7 @@
     "sortCustomDragDrop": "Pasirinktinis (vilkti ir paleisti)",
     "playlistSortOptions": "Grojaraščio rikiavimo parinktys",
     "resetSort": "Atstatyti rikiavimą",
-    "rewatchSeasonEpisode": "Žiūrėti iš naujo S{season}:E{episode}",
+    "rewatchSeasonEpisode": "Žiūrėti dar kartą S{season}:E{episode}",
     "@rewatchSeasonEpisode": {
         "placeholders": {
             "season": {
@@ -8890,7 +8890,7 @@
             }
         }
     },
-    "rewatchPlaylist": "Žiūrėti grojaraštį iš naujo",
+    "rewatchPlaylist": "Žiūrėti grojaraštį dar kartą",
     "noSubtitlesFound": "Subtitrų nerasta.",
     "adminControls": "Administratoriaus valdikliai",
     "impellerRendering": "Atvaizdavimo variklis (Impeller)",
@@ -9506,7 +9506,7 @@
     "@playbackTimeAboveBarRight": {
         "description": "Progress bar time slot above the bar on the right"
     },
-    "settingsSkipButtonAutoHideDescription": "Automatiškai paslėpti įžangos ir pabaigos praleidimo mygtuką po kelių sekundžių.",
+    "settingsSkipButtonAutoHideDescription": "Automatiškai paslėpti įžangos ir pabaigos titrų praleidimo mygtuką po kelių sekundžių.",
     "personalRatingStars": "5 žvaigždės",
     "@personalRatingStars": {
         "description": "Personal rating style using a five-star scale."
@@ -12040,7 +12040,7 @@
     "@settingsSignInSection": {
         "description": "Section header on the Account settings screen"
     },
-    "settingsRewatchSection": "Pakartotinė peržiūra",
+    "settingsRewatchSection": "Žiūrėti dar kartą",
     "@settingsRewatchSection": {
         "description": "Section header on the Home Sections settings screen for the Rewatch row"
     },
@@ -14689,11 +14689,11 @@
     "@customRowsTitle": {
         "description": "Settings: page and tile for home rows built from external lists"
     },
-    "rewatchRowTitle": "Pakartotinė peržiūra",
+    "rewatchRowTitle": "Žiūrėti dar kartą",
     "@rewatchRowTitle": {
         "description": "Title of the home screen row with finished titles to watch again"
     },
-    "displayRewatchRow": "Rodyti „Žiūrėti iš naujo“ eilutę",
+    "displayRewatchRow": "Rodyti „Žiūrėti dar kartą“ eilutę",
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
@@ -21381,7 +21381,7 @@
     "@shufflePickSomethingNewHint": {
         "description": "Help me pick shuffle: hint under Something new"
     },
-    "shufflePickRewatch": "Pakartotinė peržiūra",
+    "shufflePickRewatch": "Žiūrėti dar kartą",
     "@shufflePickRewatch": {
         "description": "Help me pick shuffle: answer and chip for titles already watched"
     },
@@ -21655,5 +21655,14 @@
     "audioRedetectSubtitle": "Iš naujo atlikti garso aptikimą ir atkurti rekomenduojamus nustatymus.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
-    }
+    },
+    "savedMediaNoActiveDownloads": "Šiuo metu niekas nesisiunčia",
+    "@savedMediaNoActiveDownloads": {
+        "description": "Empty state for the active downloads tab"
+    },
+    "afterHoursCastSkipIntro": "Praleisti įžangą",
+    "@afterHoursCastSkipIntro": {
+        "description": "Name of a powerup in the Buffer Run arcade game, shown on its How to play card, named after the Skip Intro button. Keep it short, it shows as a heading in a small column"
+    },
+    "adminLibIntroDetection": "Aptikti įžangas"
 }
