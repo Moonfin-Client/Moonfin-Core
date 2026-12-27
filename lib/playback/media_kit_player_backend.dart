@@ -577,11 +577,27 @@ class MediaKitPlayerBackend extends PlayerBackend
 
   /// Null lets media_kit pick, which is `auto` on desktop and `auto-safe` on
   /// Android, or `no` in an emulator.
-  static String? _controllerHwdec(bool enabled) => enabled
+  static String? controllerHwdec(bool enabled) => enabled
       ? (PlatformDetection.isAndroid && PlatformDetection.isTV
             ? 'auto-copy'
             : (PlatformDetection.isLinux ? 'auto-safe' : null))
       : 'no';
+
+  /// How mpv reads from the network, in every player that opens a stream.
+  static const mpvNetworkOptions = {
+    // A connection that died while playback sat paused is only noticed when
+    // the resumed read blocks and times out, and the reconnect options can't
+    // re-open the stream until the read gives up, so this bounds how long a
+    // resume can sit frozen.
+    'network-timeout': '20',
+    // mpv builds with libcurl read http through it, which has no read
+    // timeout and ignores network-timeout and the reconnect options below,
+    // so a resume on a stalled connection can sit frozen.
+    'curl-enabled': 'no',
+    'stream-lavf-o':
+        'reconnect=1,reconnect_on_network_error=1,reconnect_on_http_error=5xx,'
+        'reconnect_streamed=1,reconnect_delay_max=5',
+  };
 
   /// The backend lives as long as the app, so a toggle change has to reach mpv
   /// when the next title opens. Null while the toggle hasn't moved, so a
@@ -592,7 +608,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     required bool enabled,
   }) {
     if (enabled == applied) return null;
-    return _controllerHwdec(enabled) ??
+    return controllerHwdec(enabled) ??
         (PlatformDetection.isAndroid ? 'auto-safe' : 'auto');
   }
 
@@ -833,7 +849,7 @@ class MediaKitPlayerBackend extends PlayerBackend
     Future<void> Function(int handle)? onNativeHandleReady,
   }) {
     final hwDecodingEnabled = prefs.get(UserPreferences.hardwareDecoding);
-    final hwdec = _controllerHwdec(hwDecodingEnabled);
+    final hwdec = controllerHwdec(hwDecodingEnabled);
 
     final player = MpvPlayerRegistry.instance.create(
       configuration: PlayerConfiguration(
@@ -849,11 +865,9 @@ class MediaKitPlayerBackend extends PlayerBackend
     unawaited(player.setPlaylistMode(PlaylistMode.none));
     final platform = player.platform;
     if (platform is NativePlayer) {
-      // A connection that died while playback sat paused is only noticed when
-      // the resumed read blocks and times out, and the reconnect options can't
-      // re-open the stream until the read gives up, so this bounds how long a
-      // resume can sit frozen.
-      _nativeSetProperty(platform, 'network-timeout', '20');
+      for (final MapEntry(:key, :value) in mpvNetworkOptions.entries) {
+        _nativeSetProperty(platform, key, value);
+      }
       // Before the custom mpv.conf, so a volume-max there still wins.
       _nativeSetProperty(platform, 'volume-max', maxVolume.toStringAsFixed(0));
       // mpv stops reading ahead at 150MiB, which a high bitrate remux burns
@@ -864,16 +878,6 @@ class MediaKitPlayerBackend extends PlayerBackend
       if (!PlatformDetection.isAndroid && !PlatformDetection.isIOS) {
         _nativeSetProperty(platform, 'demuxer-max-bytes', '256MiB');
       }
-      // mpv builds with libcurl read http through it, which has no read
-      // timeout and ignores network-timeout and the reconnect options below,
-      // so a resume on a stalled connection can sit frozen.
-      _nativeSetProperty(platform, 'curl-enabled', 'no');
-      _nativeSetProperty(
-        platform,
-        'stream-lavf-o',
-        'reconnect=1,reconnect_on_network_error=1,reconnect_on_http_error=5xx,'
-            'reconnect_streamed=1,reconnect_delay_max=5',
-      );
       // Surface the CEA-608/708 captions broadcasters carry inside the video
       // as an mpv subtitle track. It only appears once caption data is seen,
       // and every server-index mapping in this file skips it by codec.

@@ -1,0 +1,265 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/playback/multiview/multiview_controller.dart';
+import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/screens/livetv/live_tv_multiview_screen.dart';
+import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+import 'package:server_core/server_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/multiview_fakes.dart';
+
+class _Client extends Mock implements MediaServerClient {}
+
+class _Screensaver extends Fake implements ScreensaverController {
+  @override
+  void setPlaybackActive(bool active) {}
+}
+
+void main() {
+  group('multiviewLayout', () {
+    const landscape = Size(1600, 900);
+    const portrait = Size(900, 1600);
+
+    test('fills the screen without overlap for every count', () {
+      for (final size in [landscape, portrait]) {
+        for (var count = 1; count <= 4; count++) {
+          final rects = multiviewLayout(count, size);
+          expect(rects, hasLength(count));
+          final area = rects.fold(0.0, (sum, r) => sum + r.width * r.height);
+          expect(area, closeTo(size.width * size.height, 1));
+          for (final a in rects) {
+            for (final b in rects) {
+              if (identical(a, b)) continue;
+              final shared = a.intersect(b);
+              expect(shared.width < 0.01 || shared.height < 0.01, isTrue);
+            }
+          }
+        }
+      }
+    });
+
+    test('two sit side by side, or stacked in portrait', () {
+      final wide = multiviewLayout(2, landscape);
+      expect(wide[0].top, wide[1].top);
+      final tall = multiviewLayout(2, portrait);
+      expect(tall[0].left, tall[1].left);
+    });
+
+    test('three are one large and two small', () {
+      for (final size in [landscape, portrait]) {
+        final [large, a, b] = multiviewLayout(3, size);
+        expect(a.size, b.size);
+        expect(
+          large.width * large.height,
+          greaterThan(2 * a.width * a.height),
+        );
+      }
+    });
+  });
+
+  group('screen', () {
+    late MultiviewHarness h;
+    GuideChannel? result;
+    var popped = false;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      final store = PreferenceStore();
+      await store.init();
+      GetIt.instance
+        ..registerSingleton<UserPreferences>(UserPreferences(store))
+        ..registerSingleton<ScreensaverController>(_Screensaver());
+      result = null;
+      popped = false;
+    });
+
+    tearDown(GetIt.instance.reset);
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    /// Opens the screen on channel 1 and adds the rest from the picker.
+    Future<void> open(WidgetTester tester, {int count = 2}) async {
+      tester.view
+        ..physicalSize = const Size(1600, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      h = MultiviewHarness();
+      final channels = [for (var i = 1; i <= 6; i++) channel('$i')];
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await Navigator.of(context).push<GuideChannel>(
+                  MaterialPageRoute(
+                    builder: (_) => LiveTvMultiviewScreen(
+                      client: _Client(),
+                      channels: channels,
+                      initialChannel: channels.first,
+                      controller: h.controller,
+                    ),
+                  ),
+                );
+                popped = true;
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await settle(tester);
+      for (var i = 2; i <= count; i++) {
+        if (i > 2) {
+          await tester.tap(find.byTooltip('Add channel'));
+          await settle(tester);
+        }
+        await tester.tap(find.text('Channel $i').last);
+        await settle(tester);
+      }
+      expect(h.controller.tiles, hasLength(count));
+    }
+
+    /// Lets the screen's timers run out before the test ends.
+    Future<void> close(WidgetTester tester) async {
+      if (!popped) await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(popped, isTrue);
+      expect(h.server.busy, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    }
+
+    Finder highlighted() => find.byWidgetPredicate(
+      (widget) =>
+          widget is Container &&
+          widget.foregroundDecoration is BoxDecoration &&
+          (widget.foregroundDecoration! as BoxDecoration).border!.top.color ==
+              AppColorScheme.accent,
+    );
+
+    testWidgets('asks for a second channel, and a tap moves sound and border', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(highlighted(), findsOneWidget);
+      expect(tester.getCenter(highlighted()).dx, lessThan(800));
+
+      await tester.tapAt(const Offset(1200, 300));
+      await settle(tester);
+      expect(h.audible, [h.playerOf(1)]);
+      expect(highlighted(), findsOneWidget);
+      expect(tester.getCenter(highlighted()).dx, greaterThan(800));
+      await close(tester);
+    });
+
+    testWidgets('arrow keys move the selection and Enter opens the actions', (
+      tester,
+    ) async {
+      await open(tester, count: 4);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await settle(tester);
+      expect(h.controller.selected, h.controller.tiles[1]);
+      expect(h.audible, [h.playerOf(1)]);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await settle(tester);
+      expect(h.controller.selected, h.controller.tiles[3]);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+      expect(find.text('Remove'), findsOneWidget);
+      // Full, so there is no room to offer another.
+      expect(find.text('Add channel'), findsNothing);
+      await tester.tap(find.text('Remove'));
+      await settle(tester);
+      expect(h.controller.tiles.map((tile) => tile.channel.id), [
+        '1',
+        '2',
+        '3',
+      ]);
+      await close(tester);
+    });
+
+    testWidgets('a failed tile shows its own error and retries', (
+      tester,
+    ) async {
+      await open(tester);
+      h.server.failing.add('5');
+      h.controller.change(h.controller.tiles[1], channel('5'));
+      await tester.pump(const Duration(seconds: 3));
+      await settle(tester);
+      expect(find.text('Failed to play Channel 5'), findsOneWidget);
+      expect(h.controller.tiles[0].status, MultiviewTileStatus.playing);
+
+      h.server.failing.clear();
+      await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+      await settle(tester);
+      expect(find.text('Failed to play Channel 5'), findsNothing);
+      expect(h.controller.tiles[1].status, MultiviewTileStatus.playing);
+      await close(tester);
+    });
+
+    testWidgets('fullscreen leaves with the channel once all are released', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tapAt(const Offset(1200, 300));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Fullscreen'));
+      await settle(tester);
+      expect(popped, isTrue);
+      expect(result?.id, '2');
+      await close(tester);
+    });
+
+    testWidgets('Android frees the tuners in the background, desktop plays on', (
+      tester,
+    ) async {
+      await open(tester);
+      void cycle(List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      const away = [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ];
+      const back = [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ];
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      cycle(away);
+      await tester.pump(const Duration(seconds: 1));
+      expect(h.server.busy, hasLength(2));
+      cycle(back);
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      cycle(away);
+      await tester.pump(const Duration(seconds: 1));
+      expect(h.server.busy, isEmpty);
+      cycle(back);
+      await settle(tester);
+      expect(h.server.busy, hasLength(2));
+      debugDefaultTargetPlatformOverride = null;
+      await close(tester);
+    });
+  });
+}

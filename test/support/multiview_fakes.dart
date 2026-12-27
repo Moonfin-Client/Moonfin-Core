@@ -1,0 +1,200 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart' show Fake;
+import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
+import 'package:moonfin/playback/multiview/multiview_controller.dart';
+import 'package:moonfin/playback/multiview/multiview_player.dart';
+import 'package:playback_core/playback_core.dart';
+
+GuideChannel channel(String id) => GuideChannel(
+  id: id,
+  name: 'Channel $id',
+  rawData: {'Id': id, 'Type': 'TvChannel'},
+);
+
+/// A server with a fixed number of tuners that keeps count of its streams,
+/// so a leak or a release too many shows up as it would on a real one.
+class FakeTvServer extends Fake implements MediaStreamResolver, PlayerService {
+  FakeTvServer({this.tuners = 4});
+
+  final int tuners;
+  final log = <String>[];
+  final busy = <String>{};
+
+  /// How often each stream was given back.
+  final releases = <String, int>{};
+  final failing = <String>{};
+  final directPlayAsked = <String, List<bool>>{};
+  StreamPlayMethod method = StreamPlayMethod.directStream;
+
+  /// Holds a channel's tune until completed, for closing a tile meanwhile.
+  final holds = <String, Completer<void>>{};
+  var _opened = 0;
+
+  List<String> get openedChannels => [
+    for (final line in log)
+      if (line.startsWith('open ')) line.split(' ')[1].split('#').first,
+  ];
+
+  void _release(String id) {
+    log.add('release $id');
+    releases.update(id, (count) => count + 1, ifAbsent: () => 1);
+    busy.remove(id);
+  }
+
+  @override
+  Future<StreamResolutionResult> resolve(
+    dynamic mediaItem, {
+    Map<String, dynamic>? deviceProfile,
+    int? maxStreamingBitrate,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    int? startTimeTicks,
+    String? mediaSourceId,
+    bool pinMediaSource = false,
+    bool enableDirectPlay = true,
+    bool enableDirectStream = true,
+    bool enableTranscoding = true,
+  }) async {
+    final channelId = mediaItem.id as String;
+    (directPlayAsked[channelId] ??= []).add(enableDirectPlay);
+    if (failing.contains(channelId)) throw StateError('no such channel');
+    if (busy.length >= tuners) {
+      log.add('refused $channelId');
+      throw StateError('simultaneous stream limit has been reached');
+    }
+    final id = '$channelId#${++_opened}';
+    log.add('open $id');
+    busy.add(id);
+    await holds[channelId]?.future;
+    return StreamResolutionResult(
+      streamUrl: 'http://server/$id',
+      mediaSourceId: channelId,
+      liveStreamId: id,
+      playSessionId: 'session-$id',
+      playMethod: enableDirectStream ? method : StreamPlayMethod.transcode,
+    );
+  }
+
+  @override
+  Future<void> onPlaybackStart(
+    dynamic mediaItem,
+    StreamResolutionResult resolution, {
+    int? positionTicks,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+  }) async => log.add('start ${resolution.liveStreamId}');
+
+  @override
+  Future<void> onPlaybackProgress(
+    dynamic mediaItem,
+    StreamResolutionResult resolution,
+    Duration position, {
+    bool isPaused = false,
+    int? audioStreamIndex,
+    int? subtitleStreamIndex,
+    int? volumeLevel,
+    bool? isMuted,
+  }) async => log.add('progress ${resolution.liveStreamId}');
+
+  @override
+  Future<void> onPlaybackStop(
+    dynamic mediaItem,
+    StreamResolutionResult resolution,
+    Duration position, {
+    bool releaseLiveStream = true,
+  }) async {
+    log.add('stop ${resolution.liveStreamId}');
+    // As slow as a server that has to wait for its encoder.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    if (releaseLiveStream) _release(resolution.liveStreamId!);
+  }
+
+  @override
+  Future<void> closeLiveStream(String liveStreamId) async =>
+      _release(liveStreamId);
+
+  @override
+  Future<void> stopTranscoding(StreamResolutionResult resolution) async =>
+      log.add('encoder ${resolution.liveStreamId}');
+}
+
+class FakeMultiviewPlayer implements MultiviewPlayer {
+  final _events = StreamController<MultiviewPlayerEvent>.broadcast(sync: true);
+  double volume = 0;
+  String? url;
+  var opens = 0;
+  var disposals = 0;
+
+  /// Channels start on their own unless a test wants to say when.
+  bool autoStart = true;
+
+  void emit(MultiviewPlayerEvent event) => _events.add(event);
+
+  @override
+  Stream<MultiviewPlayerEvent> get events => _events.stream;
+
+  @override
+  Duration get position => const Duration(seconds: 3);
+
+  @override
+  Future<void> open(StreamResolutionResult resolution) async {
+    opens++;
+    url = resolution.streamUrl;
+    if (autoStart) emit(MultiviewPlayerEvent.progress);
+  }
+
+  @override
+  Future<void> setVolume(double volume) async => this.volume = volume;
+
+  @override
+  Future<void> stop() async => url = null;
+
+  @override
+  Future<void> dispose() async {
+    disposals++;
+    unawaited(_events.close());
+  }
+
+  @override
+  Widget buildView() => const SizedBox.expand();
+}
+
+class MultiviewHarness {
+  MultiviewHarness({int tuners = 4, this.directPlay = true})
+    : server = FakeTvServer(tuners: tuners) {
+    controller = LiveTvMultiviewController(
+      streams: MultiviewStreams(
+        resolver: server,
+        service: server,
+        serverId: 'server',
+        deviceProfile: ({required forceTranscode}) => {},
+        directPlayEnabled: () => directPlay,
+      ),
+      createPlayer: () {
+        final player = FakeMultiviewPlayer()..autoStart = autoStart;
+        players.add(player);
+        return player;
+      },
+      arbiter: arbiter,
+      log: messages.add,
+    );
+  }
+
+  final FakeTvServer server;
+  final bool directPlay;
+  final arbiter = PlaybackArbiter();
+  final players = <FakeMultiviewPlayer>[];
+  final messages = <String>[];
+  bool autoStart = true;
+  late final LiveTvMultiviewController controller;
+
+  List<FakeMultiviewPlayer> get audible => [
+    for (final player in players)
+      if (player.volume > 0) player,
+  ];
+
+  FakeMultiviewPlayer playerOf(int index) =>
+      controller.tiles[index].player as FakeMultiviewPlayer;
+}

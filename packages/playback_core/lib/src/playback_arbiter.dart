@@ -2,6 +2,7 @@ import 'dart:async';
 
 enum AudioProducer {
   mainPlayback,
+  multiview,
   game,
   mediaBarTrailer,
   inlinePreview,

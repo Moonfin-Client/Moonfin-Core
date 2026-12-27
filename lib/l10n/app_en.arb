@@ -3775,6 +3775,18 @@
     "@liveTvJumpToLive": {
         "description": "Live TV player button that leaves a rewound or paused stream and returns to what is airing now"
     },
+    "multiview": "Multiview",
+    "@multiview": {
+        "description": "Live TV player button that shows several channels on screen at once"
+    },
+    "multiviewAddChannel": "Add channel",
+    "@multiviewAddChannel": {
+        "description": "Multiview button that opens a list of channels to add to the screen"
+    },
+    "multiviewChangeChannel": "Change channel",
+    "@multiviewChangeChannel": {
+        "description": "Multiview action that swaps the selected channel for another one"
+    },
     "guideNextProgram": "Next: {time}  {title}",
     "@guideNextProgram": {
         "description": "Guide card line for the upcoming program, e.g. 'Next: 9:00 PM  The News'",
