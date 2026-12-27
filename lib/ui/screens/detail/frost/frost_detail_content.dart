@@ -17,6 +17,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/seerr_preferences.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/focus/dpad_keys.dart';
+import '../../../../util/focus/key_event_utils.dart';
 import '../../../../util/media_source_summary.dart';
 import '../../../../util/overview_text.dart';
 import '../../../../util/platform_detection.dart';
@@ -40,6 +41,7 @@ import '../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../widgets/seerr/seerr_status_pill.dart';
 import '../../../widgets/seerr_icons.dart';
 import '../../../widgets/top_toolbar.dart';
+import '../../browse/library_selection_cards.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../detail_selection.dart';
@@ -69,8 +71,9 @@ enum _Tab {
 enum _Seg { recommended, similar, about }
 
 /// A title Frost can point at. A Seerr one carries its request status, and a
-/// library one has none.
+/// library one its item.
 typedef _Poster = ({
+  AggregatedItem? item,
   String title,
   String? imageUrl,
   int? seerrStatus,
@@ -271,6 +274,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         (type == 'Series' || type == 'Episode')) {
       unawaited(_vm.loadAllSeriesEpisodes());
     }
+    if (selecting) pageSelection!.selection.listChanged();
   }
 
   @override
@@ -306,12 +310,24 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     _enter(last?.context?.mounted == true ? last : widget.initialFocusNode);
   }
 
+  /// Only the Items tab has the collection's titles.
+  @override
+  String? get openGroup => _tab == _Tab.items ? null : '';
+
+  @override
+  void openTitles() {
+    _selectTab(_Tab.items);
+    _trackHome();
+  }
+
   FocusNode _tabNode(_Tab tab) => pageNode('tab-${tab.name}');
 
-  FocusNode _node(_Tab tab, Object index) => pageNode('${tab.name}-$index');
+  FocusNode _node(_Tab tab, Object index) => tab == _Tab.items && index is int
+      ? cardNode('items-$index', row: 0, index: index)
+      : pageNode('${tab.name}-$index');
 
   /// OK on a tab, or Up off the toolbar: where focus was in that tab, or
-  /// where it starts.
+  /// where it starts. Without anything there it's the selection bar over it.
   void _enterContent() {
     final remembered = _memory[_tab];
     if (remembered?.context?.mounted == true) return remembered!.requestFocus();
@@ -328,13 +344,15 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       start.requestFocus();
     } else if (segment.context?.mounted == true) {
       segment.requestFocus();
+    } else if (selecting) {
+      toNavbar();
     } else {
       _toActions();
     }
   }
 
   void _toNavbar() {
-    if (navbarIsTop) toNavbar();
+    if (selecting || navbarIsTop) toNavbar();
   }
 
   void _remember(_Tab tab, FocusNode node, bool focused) {
@@ -342,7 +360,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   }
 
   void _toSidebar() {
-    if (!navbarIsTop) NavigationLayout.focusNavbarNotifier.value?.call();
+    if (navbarIsTop || selecting) return;
+    NavigationLayout.focusNavbarNotifier.value?.call();
   }
 
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
@@ -573,6 +592,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   /// page, since its id is a TMDB number the server can't look up.
   _Poster _itemPoster(AggregatedItem item) => item.serverId == 'seerr'
       ? (
+          item: null,
           title: item.name,
           imageUrl: switch (item.rawData['PosterPath']) {
             final String path when path.isNotEmpty => '$seerrPosterBase$path',
@@ -590,6 +610,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       : _libraryPoster(item);
 
   _Poster _libraryPoster(AggregatedItem item) => (
+    item: item,
     title: item.name,
     imageUrl: item.primaryImageTag == null
         ? null
@@ -627,6 +648,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     return [
       for (final item in items)
         (
+          item: null,
           title: item.title ?? item.name ?? '',
           imageUrl: item.posterPath == null
               ? null
@@ -870,7 +892,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final page = _tv(item, sections, tabs, l10n);
     if (!PlatformDetection.isTV) return page;
     return PopScope(
-      canPop: _home,
+      // Back ends selecting before it goes anywhere.
+      canPop: _home || selecting,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _goHome();
       },
@@ -949,6 +972,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       key: actionsKey,
       viewModel: _vm,
       itemId: _vm.item?.id,
+      onSelectItems: pageSelection?.onSelectItems,
+      selectingItems: selecting,
       selectedMediaSourceId: widget.selectedMediaSourceId,
       onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
       tvPlayFocusNode: widget.initialFocusNode,
@@ -1034,7 +1059,9 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                   ],
                 ),
               ),
-              if (!overview)
+              // Without a navbar over the window the selection bar takes the
+              // place of its heading.
+              if (!overview && (navbarIsTop || !selecting))
                 Positioned(
                   left: 56,
                   top: 32,
@@ -1150,11 +1177,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     return _FrostFocus(
       focusNode: _tabNode(tab),
       onFocusChange: (focused) {
-        if (focused) _selectTab(tab);
+        // Another tab drops the selection, so then it takes an OK.
+        if (focused && !selecting) _selectTab(tab);
         _trackHome();
       },
-      // Focus picks the tab, but a click doesn't move focus, so it has to.
-      onSelect: selected ? _enterContent : _tabNode(tab).requestFocus,
+      // Focus picks the tab, but a click doesn't move focus, so it has to. The
+      // tab can have the focus already, from while titles were selected.
+      onSelect: selected
+          ? _enterContent
+          : () {
+              _tabNode(tab).requestFocus();
+              _selectTab(tab);
+            },
       onLeft: index > 0
           ? () => _tabNode(tabs[index - 1]).requestFocus()
           : _offRowStart,
@@ -2129,6 +2163,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     double aspect = 16 / 9,
     int? seerrStatus,
     double badge = 26,
+    Widget? selectionMark,
   }) => ClipRRect(
     borderRadius: AppRadius.circular(radius),
     child: SizedBox(
@@ -2179,6 +2214,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 ),
               ),
             ),
+          ?selectionMark,
         ],
       ),
     ),
@@ -2557,22 +2593,37 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     VoidCallback? upFromTop,
     String prefix = '',
   }) {
-    final node = _node(_tab, '$prefix$index');
+    final node = _node(_tab, prefix.isEmpty ? index : '$prefix$index');
     final keys = _gridKeys(index, count, columns, upFromTop: upFromTop);
     final l10n = AppLocalizations.of(context);
     final status = poster.seerrStatus;
+    final radius = phone ? 12.0 : 16.0;
+    // Only the collection's own titles have a menu and can be selected.
+    final item = _tab == _Tab.items ? poster.item : null;
+    final selection = item == null ? null : pageSelection?.selection;
     return _FrostFocus(
       focusNode: node,
       onFocusChange: (focused) {
         _remember(_tab, node, focused);
-        // shortcut: only focus loads the next page, so a phone's touch grid
-        // stops at the first 50 titles. Add a scroll listener if that turns
-        // out to matter.
+        // shortcut: only focus and Select All load more, so a phone's touch
+        // grid stops at the first 50 titles until then. Add a scroll listener
+        // if that turns out to matter.
         if (focused && _tab == _Tab.items && index >= count - columns * 2) {
           unawaited(_vm.loadMoreCollectionItems());
         }
       },
-      onSelect: poster.open,
+      onSelect: () {
+        if (item != null && (selection?.tapSelects(item, index) ?? false)) {
+          return;
+        }
+        poster.open();
+      },
+      onLongPress: item == null || item.isSeerrOnly
+          ? null
+          : () => onCollectionCardMenu(item),
+      onTouchLongPress: item == null
+          ? null
+          : selection?.onCardTouchLongPress(item, index),
       onLeft: keys.left,
       onRight: keys.right,
       onUp: keys.up,
@@ -2594,10 +2645,16 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               builder: (context, constraints) => _thumb(
                 poster.imageUrl,
                 width: constraints.maxWidth,
-                radius: phone ? 12 : 16,
+                radius: radius,
                 aspect: 2 / 3,
                 seerrStatus: status,
                 badge: phone ? 22 : 26,
+                selectionMark: item == null
+                    ? null
+                    : selection?.cardMark(
+                        item,
+                        radius: AppRadius.circular(radius),
+                      ),
               ),
             ),
             SizedBox(height: phone ? 6 : 10),
@@ -2863,12 +2920,19 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           left: 12,
           right: 12,
           bottom: 12 + bottom,
-          child: _glass(
-            radius: 30,
-            color: _tint(0.55),
-            shadow: true,
-            padding: const EdgeInsets.all(6),
-            child: _actions(phone: true),
+          // It sits over the titles, so it makes way while they're selected.
+          child: Visibility(
+            visible: !selecting,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: _glass(
+              radius: 30,
+              color: _tint(0.55),
+              shadow: true,
+              padding: const EdgeInsets.all(6),
+              child: _actions(phone: true),
+            ),
           ),
         ),
       ],
@@ -3174,6 +3238,13 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 class _FrostFocus extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onSelect;
+
+  /// The secondary click, a held OK and the menu key. With it a short OK
+  /// counts once it's let go.
+  final VoidCallback? onLongPress;
+
+  /// Takes a finger's long press in place of [onLongPress].
+  final VoidCallback? onTouchLongPress;
   final ValueChanged<bool>? onFocusChange;
   final VoidCallback? onLeft;
   final VoidCallback? onRight;
@@ -3185,6 +3256,8 @@ class _FrostFocus extends StatefulWidget {
   const _FrostFocus({
     this.focusNode,
     this.onSelect,
+    this.onLongPress,
+    this.onTouchLongPress,
     this.onFocusChange,
     this.onLeft,
     this.onRight,
@@ -3201,6 +3274,14 @@ class _FrostFocus extends StatefulWidget {
 class _FrostFocusState extends State<_FrostFocus> {
   bool _focused = false;
   bool _hovered = false;
+  final _selectKeys = LongPressSelectKeyHandler();
+  PointerDeviceKind? _longPressKind;
+
+  @override
+  void dispose() {
+    _selectKeys.dispose();
+    super.dispose();
+  }
 
   void _onFocusChange(bool focused) {
     setState(() => _focused = focused);
@@ -3216,7 +3297,14 @@ class _FrostFocusState extends State<_FrostFocus> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (isActivateKey(event)) {
+    if (widget.onLongPress case final onLongPress?) {
+      final held = _selectKeys.handleKeyEvent(
+        event,
+        onTap: () => widget.onSelect?.call(),
+        onLongPress: onLongPress,
+      );
+      if (held != KeyEventResult.ignored) return held;
+    } else if (isActivateKey(event)) {
       widget.onSelect?.call();
       return widget.onSelect == null
           ? KeyEventResult.ignored
@@ -3252,6 +3340,19 @@ class _FrostFocusState extends State<_FrostFocus> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onSelect,
+        onLongPressDown: widget.onLongPress == null
+            ? null
+            : (details) => _longPressKind = details.kind,
+        onLongPress: widget.onLongPress == null
+            ? null
+            : () {
+                // As in MediaCard.
+                final onTouch = _longPressKind == PointerDeviceKind.mouse
+                    ? null
+                    : widget.onTouchLongPress;
+                (onTouch ?? widget.onLongPress)?.call();
+              },
+        onSecondaryTap: widget.onLongPress,
         child: widget.builder(context, _focused || _hovered),
       ),
     ),

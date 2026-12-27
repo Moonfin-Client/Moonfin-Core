@@ -423,21 +423,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   );
   LibrarySelection get _selection => _detailSelection.selection;
 
-  /// The styles that can select among a collection's titles.
-  static const _selectingScreens = {
-    DetailScreen.stage,
-    DetailScreen.premiere,
-    DetailScreen.classic,
-    DetailScreen.quickLook,
-    DetailScreen.modern,
-    DetailScreen.nouveau,
-    DetailScreen.spotlight,
-    DetailScreen.minimalist,
-    DetailScreen.marquee,
-  };
-
+  /// Every style can select among a collection's titles, but a theme's own
+  /// layout can't.
   bool get _canSelect =>
-      _selectingScreens.contains(_screen) &&
+      _screen != DetailScreen.detailsTree &&
       _viewModel.item?.type == 'BoxSet' &&
       !_viewModel.isCardCopy;
 
