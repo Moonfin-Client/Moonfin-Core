@@ -184,7 +184,7 @@
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
-    "themeNeonPulseSubtitle": "Synthwave-tyyli magentahehkuilla, syaanilla tekstillä ja voimakkaammalla kromikontrastilla",
+    "themeNeonPulseSubtitle": "Synthwave tyyli magentahehkuulla, syaanilla tekstillä ja voimakkaammalla kromikontrastilla",
     "@themeNeonPulseSubtitle": {
         "description": "Preview description for the Neon Pulse theme"
     },
@@ -236,7 +236,7 @@
     "@noReachableAddress": {
         "description": "Shown when a discovered server has no usable address"
     },
-    "invalidServerExchangeResponse": "Virheellinen vastaus palvelimen vaihtopisteeltä",
+    "invalidServerExchangeResponse": "Palvelimen vaihto-päätepisteeltä saatiin virheellinen vastaus",
     "@invalidServerExchangeResponse": {
         "description": "Error when server exchange returns invalid data"
     },
@@ -584,7 +584,7 @@
     "@popularNow": {
         "description": "Book rail title for popular items"
     },
-    "savedForLater": "Tallennettu myöhempää käyttöä varten",
+    "savedForLater": "Tallennettu Myöhemmäksi",
     "@savedForLater": {
         "description": "Book rail title for bookmarked items"
     },
@@ -600,7 +600,7 @@
     "@pickUpAgain": {
         "description": "Book rail title for in-progress bookmarked items"
     },
-    "bookHighlightsDescription": "Kirjasi, joissa on korostuksia, suosikkeja tai lukuedistymää.",
+    "bookHighlightsDescription": "Kirjasi, joissa on korostuksia, suosikkeja tai lukuedistymistä.",
     "@bookHighlightsDescription": {
         "description": "Subtitle for saved highlights section"
     },
@@ -724,7 +724,7 @@
     "@noBookmarkedItems": {
         "description": "Empty state for bookmarks grid"
     },
-    "nothingMatchesSection": "Tässä osiossa ei ole vielä mitään. Kokeile toista välilehteä tai palaa asiaan kirjaston synkronoinnin päätyttyä.",
+    "nothingMatchesSection": "Tälle osiolle ei löydy vielä mitään. Kokeile toista välilehteä tai palaa asiaan kirjaston synkronoinnin päätyttyä.",
     "@nothingMatchesSection": {
         "description": "Empty state for book experience when no items match"
     },
@@ -898,7 +898,7 @@
     "@trackList": {
         "description": "AppBar title for the item list screen"
     },
-    "itemListPlaceholder": "Tuoteluettelo tulee näkyviin tähän",
+    "itemListPlaceholder": "Kohdelista näkyy täällä",
     "@itemListPlaceholder": {
         "description": "Placeholder text for an empty item list screen"
     },
@@ -918,7 +918,7 @@
     "@moreLikeThis": {
         "description": "Section header for similar items"
     },
-    "castAndCrew": "Näyttelijät & tuotantoryhmä",
+    "castAndCrew": "Näyttelijät & Tekijät",
     "@castAndCrew": {
         "description": "Section header for cast and crew section"
     },
@@ -958,7 +958,7 @@
     "@discography": {
         "description": "Section header for artist discography"
     },
-    "similarArtists": "Samankaltaisia artisteja",
+    "similarArtists": "Samankaltaiset Artistit",
     "@similarArtists": {
         "description": "Section header for similar artists"
     },
@@ -7431,7 +7431,7 @@
     "@gameEmulatorSettings": {
         "description": "In-game menu action opening the emulator settings"
     },
-    "gameNoCoreOptions": "Tällä ytimellä ei ole säädettäviä asetuksia.",
+    "gameNoCoreOptions": "Tässä ytimessä ei ole säädettäviä asetuksia.",
     "@gameNoCoreOptions": {
         "description": "Shown when a game core exposes no settings"
     },
@@ -8998,7 +8998,7 @@
     "@finalizingDownload": {
         "description": "Status label shown while a finished download is being moved to its final location and validated"
     },
-    "failedToDeleteItemWithError": "Poistotoiminto epäonnistui seuraavan virheen vuoksi: {error}",
+    "failedToDeleteItemWithError": "Poistotoiminto epäonnistui seuraavalla virheellä: {error}",
     "@failedToDeleteItemWithError": {
         "description": "Error message when item deletion fails, including the specific error details",
         "placeholders": {
@@ -15553,7 +15553,7 @@
     "@keyboardSpace": {
         "description": "Label on the on-screen keyboard's space bar, lowercase like a printed key"
     },
-    "keyboardHoldForAccents": "Pidä painettuna isoja kirjaimia varten",
+    "keyboardHoldForAccents": "odota aksentteja",
     "@keyboardHoldForAccents": {
         "description": "On-screen keyboard hint next to an OK button cap: holding OK on a letter shows its accented versions"
     },
