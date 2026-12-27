@@ -1,6 +1,6 @@
 import AVKit
 import SwiftUI
-import prismatic_texture
+import prismatic_engine
 
 extension View {
     /// Liquid Glass where the system has it. The dark tint keeps white symbols

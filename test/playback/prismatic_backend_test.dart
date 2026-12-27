@@ -17,7 +17,6 @@ import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_native_video/moonfin_native_video.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
-import 'package:prismatic_texture/prismatic_surface_view.dart';
 import 'package:server_core/server_core.dart';
 
 import '../util/media_segment_fakes.dart';

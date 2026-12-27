@@ -4,8 +4,6 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/widgets.dart';
 import 'package:prismatic_engine/prismatic_engine.dart';
-import 'package:prismatic_texture/prismatic_texture.dart';
-import 'package:prismatic_texture/prismatic_window_texture.dart';
 
 import '../data/services/youtube_stream_resolver.dart';
 import '../preference/user_preferences.dart';
