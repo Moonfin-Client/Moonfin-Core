@@ -12178,7 +12178,7 @@
     "@searchMusic": {
         "description": "Placeholder and label for the search control in a music library"
     },
-    "bookSeriesCount": "{count, plural, =1{一個系列} other{{count} 個系列}}",
+    "bookSeriesCount": "{count, plural, =1{1 個系列} other{{count} 個系列}}",
     "@bookSeriesCount": {
         "description": "How many series a book library holds",
         "placeholders": {
@@ -12196,7 +12196,7 @@
             }
         }
     },
-    "bookBrowseAllTitles": "{count, plural, =1{瀏覽一本作品} other{瀏覽全部{count} 本作品}}",
+    "bookBrowseAllTitles": "{count, plural, =1{瀏覽 1 本作品} other{瀏覽全部{count} 本作品}}",
     "@bookBrowseAllTitles": {
         "description": "Link from the book library to the full title grid",
         "placeholders": {
