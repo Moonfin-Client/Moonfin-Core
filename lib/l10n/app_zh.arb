@@ -18844,5 +18844,2705 @@
     "rewatchSortRandom": "随机",
     "@rewatchSortRandom": {
         "description": "Settings: Rewatch row sort option, random order"
+    },
+    "timesUpMessageNamed": "{name} 的账号当前不可用。",
+    "@timesUpMessageNamed": {
+        "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpBackIn": "{minutes, plural, =1{1 分钟后恢复访问} other{{minutes} 分钟后恢复访问}}",
+    "@timesUpBackIn": {
+        "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "profilePictureChange": "更换头像",
+    "@profilePictureChange": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that opens a picker for a new profile picture"
+    },
+    "profilePictureRemove": "移除头像",
+    "@profilePictureRemove": {
+        "description": "Menu item on the signed-in profile in the Switch User screen that removes its profile picture"
+    },
+    "profilePictureEditHint": "更改头像",
+    "@profilePictureEditHint": {
+        "description": "Tooltip and screen reader label of the camera button on the signed-in profile's avatar in the Switch User screen"
+    },
+    "profilePictureUnsupported": "此图片无法在 {server} 上用作头像",
+    "@profilePictureUnsupported": {
+        "description": "Error under the signed-in profile in the Switch User screen when the picked file can't be used. {server} is the server's product name",
+        "placeholders": {
+            "server": {
+                "type": "String",
+                "example": "Jellyfin"
+            }
+        }
+    },
+    "profilePictureFailed": "无法更新头像",
+    "@profilePictureFailed": {
+        "description": "Error under the signed-in profile in the Switch User screen when changing or removing its picture failed"
+    },
+    "avatarPickerTitle": "选择头像",
+    "@avatarPickerTitle": {
+        "description": "Menu item on the signed-in profile in the Switch User screen, and the title of the picker it opens, which lists the drawn avatars the server offers as profile pictures"
+    },
+    "avatarPickerSubtitle": "这将成为你在此服务器上的头像。",
+    "@avatarPickerSubtitle": {
+        "description": "Line under the title of the avatar picker"
+    },
+    "avatarPickerAnimals": "动物",
+    "@avatarPickerAnimals": {
+        "description": "Tab in the avatar picker that shows the avatars of drawn animals"
+    },
+    "avatarPickerUse": "使用此头像",
+    "@avatarPickerUse": {
+        "description": "Button in the avatar picker that makes the chosen avatar the profile picture. On TV it's the hint beside the OK key"
+    },
+    "avatarPickerUpdated": "头像已更新",
+    "@avatarPickerUpdated": {
+        "description": "Confirmation in the avatar picker after the new profile picture was saved"
+    },
+    "avatarPickerUploadPhoto": "上传照片",
+    "@avatarPickerUploadPhoto": {
+        "description": "Button in the avatar picker that opens a file picker to use a photo instead"
+    },
+    "avatarPickerNew": "新头像",
+    "@avatarPickerNew": {
+        "description": "Caption under the chosen avatar in the avatar picker, beside the current picture"
+    },
+    "avatarPickerYourPicture": "当前头像",
+    "@avatarPickerYourPicture": {
+        "description": "Caption beside the current profile picture in the TV avatar picker"
+    },
+    "avatarPickerKeepCurrent": "保留当前头像",
+    "@avatarPickerKeepCurrent": {
+        "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
+    },
+    "detailScreenStyleTreeDescription": "启用 {themeName} 布局时，用于音乐、书籍和播放列表",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "detailScreenStyleMarquee": "影院灯牌",
+    "@detailScreenStyleMarquee": {
+        "description": "Detail screen style option: tabs ringed with bulbs over the title, a ticket-shaped Play button, and each part of the page behind its own tab"
+    },
+    "detailShowFullDate": "显示完整日期",
+    "@detailShowFullDate": {
+        "description": "Label for the detail screen setting to show full release or air dates instead of only the year"
+    },
+    "detailShowFullDateSubtitle": "在详情页显示完整的上映或播出日期，而不仅仅是年份",
+    "@detailShowFullDateSubtitle": {
+        "description": "Explanation under the show full date setting"
+    },
+    "recommendationSystemHybrid": "混合",
+    "@recommendationSystemHybrid": {
+        "description": "Recommendation system option that puts the server's picks first and fills the rest from Moonfin Recommends"
+    },
+    "appIcon": "应用图标",
+    "@appIcon": {
+        "description": "Setting on iPhone, iPad, Apple TV and Android that picks which icon Moonfin shows on the home screen"
+    },
+    "appIconDeepSea": "深海",
+    "@appIconDeepSea": {
+        "description": "Name of an app icon with the logo on dark navy blue, like the deep ocean"
+    },
+    "appIconPearl": "珍珠",
+    "@appIconPearl": {
+        "description": "Name of an app icon with the logo on white, named after the gem"
+    },
+    "appIconDusk": "暮色",
+    "@appIconDusk": {
+        "description": "Name of an app icon with a white logo on deep purple, like the sky after sunset"
+    },
+    "appIconEmber": "余烬",
+    "@appIconEmber": {
+        "description": "Name of an app icon with a gold to pink logo on warm black, like glowing coals"
+    },
+    "appIconLagoon": "礁湖",
+    "@appIconLagoon": {
+        "description": "Name of an app icon with a white logo on teal and cyan, like shallow tropical water"
+    },
+    "appIconGilded": "鎏金",
+    "@appIconGilded": {
+        "description": "Name of an app icon with a gold logo on dark ink, meaning covered in gold"
+    },
+    "appIconNeon": "霓虹",
+    "@appIconNeon": {
+        "description": "Name of an app icon drawing the logo as glowing pink and cyan neon tubes on black"
+    },
+    "appIconGraphite": "石墨",
+    "@appIconGraphite": {
+        "description": "Name of an app icon with a silver logo on dark gray, named after the gray mineral"
+    },
+    "appIconBlossom": "繁花",
+    "@appIconBlossom": {
+        "description": "Name of an app icon with a white logo on peach and pink, like flower petals"
+    },
+    "appIconStarlight": "星光",
+    "@appIconStarlight": {
+        "description": "Name of an app icon with a white logo under a navy night sky with stars"
+    },
+    "appIconAndroidCloses": "Moonfin 将关闭以更改图标。请通过新图标重新打开。",
+    "@appIconAndroidCloses": {
+        "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
+    },
+    "goToAlbumOrArtist": "前往专辑或艺人",
+    "@goToAlbumOrArtist": {
+        "description": "Tooltip of the Now Playing button that lists the playing track's album and artists to open"
+    },
+    "downloadQualityHigh": "高",
+    "@downloadQualityHigh": {
+        "description": "Download quality preset with the largest converted file, shown before its bitrate, like High • 4 Mbps"
+    },
+    "downloadQualityLow": "低",
+    "@downloadQualityLow": {
+        "description": "Download quality preset with a small converted file, shown before its bitrate, like Low • 1 Mbps"
+    },
+    "downloadAllItems": "全部内容",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "全部未观看内容",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "carListenNow": "现在就听",
+    "@carListenNow": {
+        "description": "Car tab with quick starts, recently played and in-progress items"
+    },
+    "carRecentlyPlayed": "最近播放",
+    "@carRecentlyPlayed": {
+        "description": "Car shelf and tile listing the music played most recently"
+    },
+    "carInstantMix": "即时混音",
+    "@carInstantMix": {
+        "description": "Car tile that plays a mix of similar songs, seeded from the last song played"
+    },
+    "playerQueue": "播放队列",
+    "@playerQueue": {
+        "description": "Video player control and dialog title for the queue of a playlist that's playing"
+    },
+    "playerPreviousQueueItem": "播放队列上一项",
+    "@playerPreviousQueueItem": {
+        "description": "Go to the previous queued item, not a chapter"
+    },
+    "playerNextQueueItem": "播放队列下一项",
+    "@playerNextQueueItem": {
+        "description": "Go to the next queued item, not a chapter"
+    },
+    "bitrateValueKbps": "{kbps} kbps",
+    "@bitrateValueKbps": {
+        "description": "Bitrate label in kilobits per second, like 500 kbps",
+        "placeholders": {
+            "kbps": {
+                "type": "int"
+            }
+        }
+    },
+    "unknownSize": "未知大小",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "unknownCodec": "未知编解码器",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "showPlaybackStats": "显示播放统计",
+    "@showPlaybackStats": {
+        "description": "Button in the playback information sheet that shows live network and buffer stats with small graphs over the video"
+    },
+    "hidePlaybackStats": "隐藏播放统计",
+    "@hidePlaybackStats": {
+        "description": "Button in the playback information sheet that hides the live network and buffer stats over the video"
+    },
+    "playbackStatsNetworkActivity": "网络活动",
+    "@playbackStatsNetworkActivity": {
+        "description": "Row in the playback stats over the video: how much data arrived in the last second, like 12.4 Mbps"
+    },
+    "playbackStatsBufferHealth": "缓冲状态",
+    "@playbackStatsBufferHealth": {
+        "description": "Row in the playback stats over the video: seconds of video loaded ahead of the play position, like 95.3 / 120 s"
+    },
+    "playbackStatsBufferMemory": "缓冲内存",
+    "@playbackStatsBufferMemory": {
+        "description": "Row in the playback stats over the video: memory the loaded video uses out of the most it may use, like 210 / 384 MB"
+    },
+    "playbackStatsRebuffers": "重新缓冲次数",
+    "@playbackStatsRebuffers": {
+        "description": "Row in the playback stats over the video: how many times playback stopped to load more, not counting seeks"
+    },
+    "liveTvWatchFromStart": "从头观看",
+    "@liveTvWatchFromStart": {
+        "description": "Button label, shown when tuning to a channel whose current program is being recorded, that plays the recording from its beginning instead of the live channel"
+    },
+    "liveTvRecordingFromStartPrompt": "此节目正在录制，你可以从头开始观看。",
+    "@liveTvRecordingFromStartPrompt": {
+        "description": "Message in the prompt shown when tuning to a channel whose current program is being recorded, offering to play the recording from its beginning"
+    },
+    "playerLoadingStream": "正在加载串流…",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "playerStoppingPrevious": "正在停止上次播放…",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "正在恢复播放进度…",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "searchStillSearching": "仍在搜索 {sources}",
+    "@searchStillSearching": {
+        "description": "Search screen, next to a small spinner while the rest of the results already show. {sources} is the names of the result sections that haven't answered yet, such as \"Seerr · Games\"",
+        "placeholders": {
+            "sources": {
+                "type": "String"
+            }
+        }
+    },
+    "seasonEpisodeRangeLabel": "S{season}:E{first}-{last}",
+    "@seasonEpisodeRangeLabel": {
+        "description": "Season and episode label for one file holding several episodes, like S1:E1-2",
+        "placeholders": {
+            "season": {
+                "type": "int"
+            },
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "episodeRangeLabel": "第 {first}-{last} 集",
+    "@episodeRangeLabel": {
+        "description": "Episode label for one file holding several episodes, like Episode 1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "focusColorThemeDefault": "主题默认",
+    "@focusColorThemeDefault": {
+        "description": "Focus border color option that uses the active theme's own focus color"
+    },
+    "playerSwipeSeek": "滑动调节进度",
+    "@playerSwipeSeek": {
+        "description": "Setting that lets a sideways swipe on the video move playback back or ahead"
+    },
+    "playerSwipeSeekDescription": "控制栏隐藏时，在播放器上左右滑动即可快退或快进",
+    "@playerSwipeSeekDescription": {
+        "description": "Description for the swipe to seek setting"
+    },
+    "actionButtonsOnScreenCappedDescription": "Stage 最多显示 5 个按钮，Quick Look 最多显示 6 个，Frost 根据屏幕显示 5 或 6 个。其余按钮位于“更多”中。",
+    "@actionButtonsOnScreenCappedDescription": {
+        "description": "Subtitle of Action Buttons on Screen while Stage, Quick Look or Frost is the details style, since those styles cap the row"
+    },
+    "detailSectionMinimalistFallbackSubtitle": "在 Minimalist 交由 Spotlight 呈现的页面上显示",
+    "@detailSectionMinimalistFallbackSubtitle": {
+        "description": "Subtitle under a Details section switch that the Minimalist style only shows on the pages it leaves to the Spotlight style"
+    },
+    "preferFileDefaultAudioTrackDescription": "匹配语言前，优先选择文件中标记为默认的音轨。",
+    "@preferFileDefaultAudioTrackDescription": {
+        "description": "Description for the Prefer Default Audio Track setting, which picks the track the file flags as default before any language matching"
+    },
+    "settingsAudioDelayDecoded": "音频延迟（解码）",
+    "@settingsAudioDelayDecoded": {
+        "description": "Title of the saved audio delay applied to audio the device decodes (Media3 and mpv engines)"
+    },
+    "settingsAudioDelayDecodedDescription": "本设备解码音频时应用于所有视频。负值表示声音提前播放。",
+    "settingsAudioDelayPassthrough": "音频延迟（源码直通）",
+    "@settingsAudioDelayPassthrough": {
+        "description": "Title of the saved audio delay applied to passthrough audio (Media3 and mpv engines)"
+    },
+    "settingsAudioDelayPassthroughDescription": "音频源码直通至电视或功放时应用于所有视频。负值表示声音提前播放。",
+    "settingsAudioPassthroughSystemNote": "哪些音频会原样传输至功放由你的 Apple 设备自行决定。DTS 和 TrueHD 始终会先在设备上解码。",
+    "@settingsAudioPassthroughSystemNote": {
+        "description": "Read-only note in Audio settings on iPhone, iPad, Apple TV and Mac, where the system handles passthrough and the app has no passthrough controls"
+    },
+    "settingsAudioPassthroughOutputIecTrueHd": "仅 TrueHD 使用应用封装器",
+    "@settingsAudioPassthroughOutputIecTrueHd": {
+        "description": "Passthrough Output option where the app packs only TrueHD and the system handles every other format (Android TV, Media3 engine)"
+    },
+    "settingsAudioPassthroughOutputIecTrueHdLabel": "应用（仅 TrueHD）",
+    "@settingsAudioPassthroughOutputIecTrueHdLabel": {
+        "description": "Short value shown on the Passthrough Output setting row when the TrueHD-only app packer is selected"
+    },
+    "settingsAudioPassthroughOutputPlatformHint": "适用于大多数电视和功放。建议先尝试此项。",
+    "@settingsAudioPassthroughOutputPlatformHint": {
+        "description": "Hint under the Automatic option in the Passthrough Output picker, saying when to use it"
+    },
+    "settingsAudioPassthroughOutputIecHint": "如果“自动”模式下源码直通无声或异常，请尝试此项。",
+    "@settingsAudioPassthroughOutputIecHint": {
+        "description": "Hint under the App packer option in the Passthrough Output picker, saying when to use it"
+    },
+    "settingsAudioPassthroughOutputIecTrueHdHint": "如果“自动”模式下播放 TrueHD 没有 Atmos 效果，而使用应用封装器时其他格式无法开始播放，请尝试此项。",
+    "@settingsAudioPassthroughOutputIecTrueHdHint": {
+        "description": "Hint under the TrueHD-only app packer option in the Passthrough Output picker, saying when to use it"
+    },
+    "settingsAudioPassthroughFallback": "无声时解码源码直通",
+    "@settingsAudioPassthroughFallback": {
+        "description": "Title of the Linux switch that decodes a passthrough track on the device when the output plays it silently"
+    },
+    "settingsAudioPassthroughFallbackDescription": "如果输出设备无法播放源码直通音轨且没有声音，则改为在本设备上解码。",
+    "@settingsAudioPassthroughFallbackDescription": {
+        "description": "Subtitle of the Linux switch that decodes a passthrough track on the device when the output plays it silently"
+    },
+    "mediaBarOverlayColor": "遮罩颜色",
+    "@mediaBarOverlayColor": {
+        "description": "Media bar setting for the color the bar tints its info card and wash with"
+    },
+    "mediaBarOverlayOpacity": "遮罩不透明度",
+    "@mediaBarOverlayOpacity": {
+        "description": "Media bar setting for how strong the overlay color is"
+    },
+    "mediaBarSortOrderDescription": "所选媒体栏轮播图的显示顺序",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "mediaBarSortDefault": "来源默认",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "mediaBarSortReleaseDateNewest": "发布日期（从新到旧）",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "mediaBarSortReleaseDateOldest": "发布日期（从旧到新）",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "mediaBarNewEpisode": "新分集",
+    "@mediaBarNewEpisode": {
+        "description": "Media bar label on a series with a single episode that aired recently"
+    },
+    "mediaBarFollowedFirst": "追看剧集优先",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "mediaBarFollowedFirstDescription": "已开始观看或标记为收藏的剧集将优先显示。",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "homeRowsPaddingClassic": "经典行下边距",
+    "@homeRowsPaddingClassic": {
+        "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
+    },
+    "homeRowsPaddingModern": "现代行下边距",
+    "@homeRowsPaddingModern": {
+        "description": "Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows"
+    },
+    "notificationsSettingsSubtitle": "服务器提醒、免打扰时段与历史记录",
+    "@notificationsSettingsSubtitle": {
+        "description": "Subtitle for the Notifications settings category"
+    },
+    "notificationsSeerrLink": "选择要接收的请求、问题和媒体库提醒",
+    "@notificationsSeerrLink": {
+        "description": "Subtitle of the tile in the Seerr settings that opens the notification settings"
+    },
+    "notificationsNewEpisodesDescription": "电影始终会发送通知；“我在看的剧集”指你已收藏或已开始观看的剧集。",
+    "@notificationsNewEpisodesDescription": {
+        "description": "Description of the new episodes choice"
+    },
+    "notificationsNewEpisodesAll": "所有剧集",
+    "@notificationsNewEpisodesAll": {
+        "description": "Option that notifies about new episodes of every show"
+    },
+    "notificationsNewEpisodesWatching": "仅我在看的剧集",
+    "@notificationsNewEpisodesWatching": {
+        "description": "Option that notifies only about new episodes of shows the user favorited or started"
+    },
+    "notificationsRecordingsSubtitle": "你预约的录制任务完成或失败时",
+    "@notificationsRecordingsSubtitle": {
+        "description": "Subtitle of the Live TV recording notifications toggle"
+    },
+    "quietHours": "免打扰时段",
+    "@quietHours": {
+        "description": "Title of the quiet hours setting for notifications"
+    },
+    "quietHoursSubtitle": "暂存手机通知，在时段结束后汇总发送",
+    "@quietHoursSubtitle": {
+        "description": "Subtitle of the quiet hours switch"
+    },
+    "quietHoursEnd": "结束时间",
+    "@quietHoursEnd": {
+        "description": "Label for the quiet hours end time"
+    },
+    "notificationHistory": "通知历史",
+    "@notificationHistory": {
+        "description": "Title of the screen listing past notifications"
+    },
+    "notificationHistoryUnread": "{count, plural, =0{暂无未读} =1{1 条未读} other{{count} 条未读}}",
+    "@notificationHistoryUnread": {
+        "description": "Unread count shown on the notification history entry",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "notificationHistoryEmpty": "暂无通知",
+    "@notificationHistoryEmpty": {
+        "description": "Shown when the notification history is empty"
+    },
+    "testNotificationSent": "已发送至 {count, plural, =1{1 台设备} other{{count} 台设备}}。",
+    "@testNotificationSent": {
+        "description": "Test notification result when the push reached devices",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationRemoved": "{count, plural, =1{1 台设备因注册失效，已被移除。} other{{count} 台设备因注册失效，已被移除。}}",
+    "@testNotificationRemoved": {
+        "description": "Test notification result for devices whose push registration had expired",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationUnreachable": "{count, plural, =1{无法送达 1 台设备。} other{无法送达 {count} 台设备。}}",
+    "@testNotificationUnreachable": {
+        "description": "Test notification result for devices the push failed to reach",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
+    },
+    "testNotificationNoDevices": "已发送应用内通知，没有已注册推送的设备。",
+    "@testNotificationNoDevices": {
+        "description": "Test notification result when no device is registered for push"
+    },
+    "notificationChannelRequests": "新请求",
+    "@notificationChannelRequests": {
+        "description": "Android notification channel for new media requests"
+    },
+    "notificationChannelRequestUpdates": "请求更新",
+    "@notificationChannelRequestUpdates": {
+        "description": "Android notification channel for approved, declined and available requests"
+    },
+    "notificationChannelNewMedia": "新增媒体",
+    "@notificationChannelNewMedia": {
+        "description": "Android notification channel for media added to the library"
+    },
+    "notificationChannelReminders": "提醒",
+    "@notificationChannelReminders": {
+        "description": "Android notification channel for calendar reminders"
+    },
+    "notificationChannelMessages": "服务器消息",
+    "@notificationChannelMessages": {
+        "description": "Android notification channel for messages from the server admin"
+    },
+    "notificationChannelWatchParty": "观影派对",
+    "@notificationChannelWatchParty": {
+        "description": "Android notification channel for watch party alerts"
+    },
+    "removeRequest": "移除请求",
+    "@removeRequest": {
+        "description": "Button and dialog title for deleting a failed Silo request"
+    },
+    "removeFailedRequestForTitle": "你提交的“{title}”失败请求将被删除，之后可以重新请求。",
+    "@removeFailedRequestForTitle": {
+        "description": "Confirmation message before deleting a failed Silo request",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "removeFailedRequestRefused": "未能移除该请求。该请求已重试，或部分内容已入库。",
+    "@removeFailedRequestRefused": {
+        "description": "Snackbar when Silo refuses to delete a failed request because it changed"
+    },
+    "removeOthersFailedRequestForTitle": "{name} 提交的“{title}”失败请求将被删除，对方之后可以重新请求。",
+    "@removeOthersFailedRequestForTitle": {
+        "description": "Confirmation message before an admin deletes another user's failed Silo request",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            },
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "removeFailedRequestError": "无法移除该请求。请重试。",
+    "@removeFailedRequestError": {
+        "description": "Snackbar when deleting a failed Silo request fails for a reason other than the request changing"
+    },
+    "issueTypeMetadata": "详情或图片",
+    "@issueTypeMetadata": {
+        "description": "Issue type option on Silo: wrong title details or artwork"
+    },
+    "issueTypeVersion": "版本有误",
+    "@issueTypeVersion": {
+        "description": "Issue type option on Silo"
+    },
+    "issueDetailsOptional": "补充说明（选填）",
+    "@issueDetailsOptional": {
+        "description": "Label of the text box in Silo's Report Issue dialog when a description isn't required"
+    },
+    "issueDetailsRequiredHint": "选择“其他”时，请描述具体问题。",
+    "@issueDetailsRequiredHint": {
+        "description": "Hint in Silo's Report Issue dialog when Other is picked and the text box is empty"
+    },
+    "issueDetailsTooLong": "请勿超过 {max} 个字符。",
+    "@issueDetailsTooLong": {
+        "description": "Hint in Silo's Report Issue dialog when the description is too long",
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "issueReportPrivate": "只有你和管理员可以看到你的反馈。",
+    "@issueReportPrivate": {
+        "description": "Note in Silo's Report Issue dialog"
+    },
+    "issueReportSharedWithTracker": "在 Silo 中，只有你和管理员可以看到你的反馈。此反馈还会连同你的名字一起发送至管理员使用的问题跟踪系统。",
+    "@issueReportSharedWithTracker": {
+        "description": "Note in Silo's Report Issue dialog when the server forwards reports to an issue tracker such as Seerr"
+    },
+    "issueReported": "问题已提交",
+    "@issueReported": {
+        "description": "Message after a Silo issue report was sent"
+    },
+    "issueStatusDismissed": "已忽略",
+    "@issueStatusDismissed": {
+        "description": "Status of a Silo issue the admins closed without a fix"
+    },
+    "issueReportCount": "{count, plural, =1{1 人报告} other{{count} 人报告}}",
+    "@issueReportCount": {
+        "description": "On an issue card in a Silo admin's Issues tab: how many people reported it",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "reportedByNameAndOthers": "{name} 及另外 {count} 人已反馈",
+    "@reportedByNameAndOthers": {
+        "description": "On an issue card in a Silo admin's Issues tab when several people reported the same issue",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "issueCommentSharedWithTracker": "评论也会发送至服务器管理员使用的问题跟踪系统。",
+    "@issueCommentSharedWithTracker": {
+        "description": "Under the comment box of a Silo issue whose comments are also sent to an issue tracker such as Seerr"
+    },
+    "withdrawIssueAction": "撤回问题",
+    "@withdrawIssueAction": {
+        "description": "Button that removes the viewer's own issue report from a Silo server"
+    },
+    "withdrawIssueConfirm": "确定撤回此问题吗？你的报告和评论将被删除。",
+    "@withdrawIssueConfirm": {
+        "description": "Confirmation before withdrawing the viewer's own issue report on Silo"
+    },
+    "deleteSiloIssueConfirm": "确定删除此问题吗？其中的报告和时间线将被删除。问题跟踪器中的副本会保留。",
+    "@deleteSiloIssueConfirm": {
+        "description": "Confirmation before a Silo admin deletes an issue with everyone's reports"
+    },
+    "issueReportDisabled": "此服务器已关闭问题反馈。",
+    "@issueReportDisabled": {
+        "description": "Error when reporting an issue on a Silo server where issues were turned off"
+    },
+    "issueReportUnavailable": "你已无法访问此内容。",
+    "@issueReportUnavailable": {
+        "description": "Error when reporting an issue for a title the profile can no longer open"
+    },
+    "issueReportQuota": "未解决的问题反馈过多，待部分问题解决后可继续提交。",
+    "@issueReportQuota": {
+        "description": "Error when the account has too many open issue reports"
+    },
+    "issueReportLater": "当前无法提交更多问题反馈，请稍后再试。",
+    "@issueReportLater": {
+        "description": "Error when the account reached the daily issue report limit"
+    },
+    "issueReportFailed": "无法提交此问题，请重试。",
+    "@issueReportFailed": {
+        "description": "Generic error when an issue report fails"
+    },
+    "issueActionFailed": "无法更新此问题，请重试。",
+    "@issueActionFailed": {
+        "description": "Snackbar when resolving, reopening or deleting an issue fails"
+    },
+    "kidsModeNoPin": "此设备未设置儿童模式 PIN 码，因此儿童模式将保持开启。清除应用数据可将其关闭。",
+    "@kidsModeNoPin": {
+        "description": "Shown when Exit Kids Mode is picked but no PIN was ever saved on this device"
+    },
+    "kidsShowsTitle": "我的剧集",
+    "@kidsShowsTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed show as a big round picture. Written for a young child"
+    },
+    "kidsShowsSayIt": "说出来",
+    "@kidsShowsSayIt": {
+        "description": "Kids Mode button that starts voice search. Written for a young child"
+    },
+    "kidsShowsSpellIt": "拼出来",
+    "@kidsShowsSpellIt": {
+        "description": "Kids Mode button that opens a big A to Z letter pad for spelling the name of a show or movie. Written for a young child"
+    },
+    "kidsShowsEmpty": "这里还没有剧集",
+    "@kidsShowsEmpty": {
+        "description": "Shown on the Kids Mode My Shows screen when there are no shows to show"
+    },
+    "kidsSpellPickLetter": "选一个字母",
+    "@kidsSpellPickLetter": {
+        "description": "Hint in the empty box above the Kids Mode letter pad, before any letter is picked. Written for a young child"
+    },
+    "kidsSpellNoMatch": "没找到叫“{letters}”的内容",
+    "@kidsSpellNoMatch": {
+        "description": "Shown on the Kids Mode letter pad when no show or movie matches the picked letters. {letters} is what the child spelled, like BXQ. Written for a young child",
+        "placeholders": {
+            "letters": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsSpellTryAnother": "换个字母试试，或者看看这些吧",
+    "@kidsSpellTryAnother": {
+        "description": "Shown under the no-match line on the Kids Mode letter pad, above a few favorite shows. Written for a young child"
+    },
+    "kidsMoviesTitle": "我的电影",
+    "@kidsMoviesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows every allowed movie as a big round picture. Written for a young child"
+    },
+    "kidsMoviesEmpty": "这里还没有电影",
+    "@kidsMoviesEmpty": {
+        "description": "Shown on the Kids Mode My Movies screen when there are no movies to show"
+    },
+    "kidsGamesTitle": "我的游戏",
+    "@kidsGamesTitle": {
+        "description": "Kids Mode Home tile and the title of its screen, which shows the retro games the child may play. Written for a young child"
+    },
+    "kidsGamesEmpty": "这里还没有游戏",
+    "@kidsGamesEmpty": {
+        "description": "Shown on the Kids Mode My Games screen when there are no games to show"
+    },
+    "kidsHomeGreeting": "嗨，{name}！",
+    "@kidsHomeGreeting": {
+        "description": "Greeting at the top of Kids Mode Home. {name} is the profile's name. Written for a young child",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAsk": "问问 {names}",
+    "@kidsModeAsk": {
+        "description": "Kids Mode entry that asks grown-ups to turn Kids Mode off. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskSubtitle": "给他们发消息，请他们关闭儿童模式",
+    "@kidsModeAskSubtitle": {
+        "description": "Explanation under the Ask entry in Kids Mode"
+    },
+    "kidsModeAskOr": "{first} 或 {last}",
+    "@kidsModeAskOr": {
+        "description": "Joins the last grown-up title onto the list in Ask Mom or Dad. {first} is one title or a comma separated list of them, {last} is the final title",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "last": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskWaiting": "正在等 {names} 回复",
+    "@kidsModeAskWaiting": {
+        "description": "Shown while Kids Mode waits on a grown-up's answer. {names} is a list of titles like Mom or Dad. Written for a young child",
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskYes": "{title} 同意了",
+    "@kidsModeAskYes": {
+        "description": "Shown when a grown-up approves leaving Kids Mode. {title} is what the child calls them, like Mom. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskNo": "{title} 说现在还不行",
+    "@kidsModeAskNo": {
+        "description": "Shown when a grown-up denies leaving Kids Mode. {title} is what the child calls them, like Dad. Written for a young child",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsModeAskEnded": "暂时没人回复，待会儿再问问吧。",
+    "@kidsModeAskEnded": {
+        "description": "Shown when an ask to leave Kids Mode ran out without an answer. Written for a young child"
+    },
+    "kidsModeAskFailed": "消息没发出去，再试一次吧。",
+    "@kidsModeAskFailed": {
+        "description": "Shown when the ask to leave Kids Mode couldn't reach the server. Written for a young child"
+    },
+    "kidsAskTitle": "{name} 想要退出儿童模式",
+    "@kidsAskTitle": {
+        "description": "Heading on a grown-up's device when a child asks to leave Kids Mode. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskBody": "批准后，{name} 正在使用的设备将退出儿童模式。",
+    "@kidsAskBody": {
+        "description": "Explanation on a grown-up's device under the ask to leave Kids Mode. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskApproved": "正在为 {name} 关闭儿童模式",
+    "@kidsAskApproved": {
+        "description": "Shown on a grown-up's device after approving a child's ask. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskDenied": "{name} 的儿童模式将继续保持开启",
+    "@kidsAskDenied": {
+        "description": "Shown on a grown-up's device after denying a child's ask. {name} is the child's user name",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskAlreadyAnswered": "{title} 已答复",
+    "@kidsAskAlreadyAnswered": {
+        "description": "Shown when another grown-up answered the ask first. {title} is what the child calls them, like Mom",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "kidsAskGone": "此申请已失效",
+    "@kidsAskGone": {
+        "description": "Shown when a child's ask to leave Kids Mode expired or can't be found"
+    },
+    "kidsAskInKidsMode": "此设备当前处于儿童模式，需要家长在自己的设备上处理。",
+    "@kidsAskInKidsMode": {
+        "description": "Shown instead of Approve and Deny when the device that opened a child's ask is itself in Kids Mode"
+    },
+    "kidsPlayerWords": "屏幕上的字",
+    "@kidsPlayerWords": {
+        "description": "Switch in the Kids Mode player that turns subtitles on and off. Written for a young child"
+    },
+    "kidsPlayerAlmostDone": "快看完啦！",
+    "@kidsPlayerAlmostDone": {
+        "description": "Shown next to the Kids Mode player's progress bar near the end of an episode or movie. Written for a young child"
+    },
+    "contextMenuGoToSeason": "前往该季",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "themeStoreNetworkErrorMessage": "无法下载此主题。请检查网络连接后重试。",
+    "@themeStoreNetworkErrorMessage": {
+        "description": "Shown when a Theme Store theme can't be downloaded because the network failed"
+    },
+    "savedThemesListDescription": "显示来自服务器以及从主题商店保存的主题。此处仅可删除主题商店的主题。",
+    "@savedThemesListDescription": {
+        "description": "Description at the top of the Saved Themes screen, which lists server and Theme Store themes"
+    },
+    "themePreviewRevert": "还原",
+    "@themePreviewRevert": {
+        "description": "Button in the theme preview bar that goes back to the theme shown before the preview"
+    },
+    "themeLayoutPromptTitle": "{themeName} 拥有专属布局",
+    "@themeLayoutPromptTitle": {
+        "description": "Title of the question asked after picking a theme that comes with its own layout settings",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutPromptMessage": "也要在此设备上使用其布局吗？这将更改：{settings}。",
+    "@themeLayoutPromptMessage": {
+        "description": "Body of the theme layout question. settings is a comma separated list of the setting names it would change",
+        "placeholders": {
+            "settings": {
+                "type": "String"
+            }
+        }
+    },
+    "themeLayoutUse": "应用此布局",
+    "@themeLayoutUse": {
+        "description": "Button that applies a picked theme's layout settings on this device"
+    },
+    "themeLayoutKeepMine": "保留我的布局",
+    "@themeLayoutKeepMine": {
+        "description": "Button that keeps the user's own layout settings after picking a theme that has its own"
+    },
+    "themeLayoutRestore": "恢复之前的布局",
+    "@themeLayoutRestore": {
+        "description": "Theme screen action that puts back the layout settings a theme's layout replaced"
+    },
+    "themeLayoutScreens": "详情页布局",
+    "@themeLayoutScreens": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the details page itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeLayoutMediaBar": "媒体栏布局",
+    "@themeLayoutMediaBar": {
+        "description": "Item in the list of what a theme's layout changes, for a theme that lays out the media bar itself. Shown inside themeLayoutPromptMessage with the other setting names"
+    },
+    "themeScreenLayouts": "使用主题布局",
+    "@themeScreenLayouts": {
+        "description": "Switch on the details page and media bar settings that lays the details page and the media bar out the way the active theme does. One switch covers both"
+    },
+    "themeMediaBarLayoutSubtitle": "由 {themeName} 以专属方式布局媒体栏，替代上方模式",
+    "@themeMediaBarLayoutSubtitle": {
+        "description": "Subtitle of the switch on the media bar settings that lays the media bar out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "themeScreenLayoutsSubtitle": "由 {themeName} 以专属方式布局此页面，替代上方样式",
+    "@themeScreenLayoutsSubtitle": {
+        "description": "Subtitle of the switch that lays the details page out the way the active theme does",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowsAllRows": "所有行",
+    "@homeRowsAllRows": {
+        "description": "Rows settings: heading of the section that sets the type, details and image type for every row that follows it"
+    },
+    "homeRowsAllRowsTypeDescription": "设为“跟随所有行”的行将采用此设置",
+    "@homeRowsAllRowsTypeDescription": {
+        "description": "Rows settings: description under the All rows Row type tile"
+    },
+    "homeRowsAllRowsImageTypeDescription": "设为“跟随所有行”的行所用的卡片图片",
+    "@homeRowsAllRowsImageTypeDescription": {
+        "description": "Rows settings: description under the All rows Image Type tile, shown when All rows is Classic"
+    },
+    "homeRowTypeCarouselDescription": "行下方显示详情面板",
+    "@homeRowTypeCarouselDescription": {
+        "description": "Row type choice: what the Carousel type looks like"
+    },
+    "homeRowTypeModernDescription": "卡片下方显示简短信息",
+    "@homeRowTypeModernDescription": {
+        "description": "Row type choice: what the Modern type looks like"
+    },
+    "homeRowTypeClassicDescription": "自选图片类型，详情显示在首页顶部",
+    "@homeRowTypeClassicDescription": {
+        "description": "Row type choice: what the Classic type looks like"
+    },
+    "homeRowTypeClassicPlainDescription": "卡片保持原比例，不显示详情",
+    "@homeRowTypeClassicPlainDescription": {
+        "description": "Row type choice: what Classic looks like for music and My Media rows, which have no details or image type"
+    },
+    "homeRowFollowAllRows": "跟随所有行",
+    "@homeRowFollowAllRows": {
+        "description": "Row type choice: the row uses the type set under All rows"
+    },
+    "homeRowFollowAllRowsNow": "当前为 {type}",
+    "@homeRowFollowAllRowsNow": {
+        "description": "Row type choice: under Follow All rows, the type All rows has now, such as 'Carousel right now'",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowFollowAllRowsLine": "跟随所有行（{type}）",
+    "@homeRowFollowAllRowsLine": {
+        "description": "Rows list: line under a row that follows All rows, with All rows' type, such as 'Follow All rows (Carousel)'",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowDetailsOn": "显示详情",
+    "@homeRowDetailsOn": {
+        "description": "Rows list: part of the line under a row whose details are shown"
+    },
+    "homeRowDetailsOff": "隐藏详情",
+    "@homeRowDetailsOff": {
+        "description": "Rows list: part of the line under a row whose details are hidden"
+    },
+    "homeRowDetailsCarouselDescription": "在该行下方的面板中显示当前焦点项的详情",
+    "@homeRowDetailsCarouselDescription": {
+        "description": "Description of the Details switch for a Carousel row"
+    },
+    "homeRowDetailsModernDescription": "在卡片下方显示当前焦点项的评分和简介",
+    "@homeRowDetailsModernDescription": {
+        "description": "Description of the Details switch for a Modern row"
+    },
+    "homeRowDetailsClassicDescription": "在首页顶部显示当前焦点项的详情",
+    "@homeRowDetailsClassicDescription": {
+        "description": "Description of the Details switch for a Classic row"
+    },
+    "homeRowImageTypeDescription": "此行的卡片图片",
+    "@homeRowImageTypeDescription": {
+        "description": "Description of the Image Type tile on one row's settings page"
+    },
+    "homeRowShowOnHome": "在首页显示",
+    "@homeRowShowOnHome": {
+        "description": "Switch at the top of one row's settings page on TV that turns the row on or off"
+    },
+    "homeRowMusicNote": "音乐行始终使用方形封面且不显示详情，因此不提供“轮播”“图片类型”和“详情”选项。",
+    "@homeRowMusicNote": {
+        "description": "Note on a music row's settings page"
+    },
+    "homeRowMyMediaNote": "“我的媒体”保留媒体库磁贴且不显示详情，因此不提供“轮播”“图片类型”和“详情”选项。",
+    "@homeRowMyMediaNote": {
+        "description": "Note on a My Media row's settings page"
+    },
+    "homeRowMergedNextUpNote": "已与“继续观看”合并，样式跟随该行设置。",
+    "@homeRowMergedNextUpNote": {
+        "description": "Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row"
+    },
+    "upscaleLowResolutionVideo": "超分放大低于 1080p 的视频",
+    "@upscaleLowResolutionVideo": {
+        "description": "Apple player setting that sharpens SD and 720p video up to the screen's resolution on the device"
+    },
+    "upscaleLowResolutionVideoSubtitle": "将标清和 720p 视频锐化放大以适配屏幕。需要 iOS、tvOS 或 macOS 26，且会增加耗电。HDR 和 Dolby Vision 播放不受影响。",
+    "@upscaleLowResolutionVideoSubtitle": {
+        "description": "Subtitle for the setting that upscales video below 1080p on Apple devices"
+    },
+    "upscaleFullHdVideo": "超分放大 1080p 视频",
+    "@upscaleFullHdVideo": {
+        "description": "Apple player setting that sharpens 1080p video up to the resolution of a larger screen, such as a 4K TV"
+    },
+    "upscaleFullHdVideoSubtitle": "在高于 1080p 的屏幕上（如 4K 电视）锐化放大 1080p 视频。需要 iOS、tvOS 或 macOS 26，且会增加耗电。在 Apple TV 上，Dolby Digital Plus 中的 Dolby Atmos 将以普通环绕声播放。",
+    "@upscaleFullHdVideoSubtitle": {
+        "description": "Subtitle for the setting that upscales 1080p video on Apple devices. Dolby Atmos and Dolby Digital Plus are product names"
+    },
+    "upscaleAnimationLineArt": "动漫线条超分放大",
+    "@upscaleAnimationLineArt": {
+        "description": "Apple player setting that upscales anime and other drawn animation with a scaler made for line art"
+    },
+    "upscaleAnimationLineArtSubtitle": "对动画剧集及“动漫”类型的所有内容（最高 1080p）使用专为手绘动画设计的缩放算法。需要 iOS、tvOS 或 macOS 26，且会增加耗电。",
+    "@upscaleAnimationLineArtSubtitle": {
+        "description": "Subtitle for the line art upscaling setting. Anime and Animation are genre names from the media library"
+    },
+    "hdrToneMapping": "HDR 色调映射",
+    "@hdrToneMapping": {
+        "description": "Apple TV and Mac player setting that picks the screen's peak brightness so Moonfin tone maps brighter HDR10 video to it"
+    },
+    "hdrToneMappingDescription": "请设为屏幕的峰值亮度，高于该亮度的 HDR10 内容将由 Moonfin 而非屏幕进行色调映射。需要 tvOS 或 macOS 26。Dolby Vision 和 HDR10+ 播放不受影响。在 Apple TV 上，Dolby Digital Plus 中的 Dolby Atmos 将以普通环绕声播放。",
+    "@hdrToneMappingDescription": {
+        "description": "Description for the HDR tone mapping setting. HDR10, HDR10+, Dolby Vision, Dolby Atmos and Dolby Digital Plus are product names"
+    },
+    "binauralHeadphones": "耳机双耳音频",
+    "@binauralHeadphones": {
+        "description": "iPhone, iPad and Apple TV audio setting that renders surround sound as 3D stereo for headphones"
+    },
+    "binauralHeadphonesSubtitle": "将 5.1 和 7.1 音频渲染为 3D 立体声，营造环绕听感。仅在连接耳机时启用。",
+    "@binauralHeadphonesSubtitle": {
+        "description": "Subtitle for the binaural headphones setting"
+    },
+    "atmosSpeakerLayout": "Atmos 扬声器布局",
+    "@atmosSpeakerLayout": {
+        "description": "Apple TV setting for the Dolby Atmos speaker layout of the receiver or soundbar. Atmos is a product name"
+    },
+    "atmosSpeakerLayoutDescription": "在 Apple TV 自行解码的视频（如 AV1）上保留 Dolby Atmos。请选择你的功放或回音壁对应的扬声器布局；如果不支持 Atmos，请保持关闭。",
+    "@atmosSpeakerLayoutDescription": {
+        "description": "Description for the Atmos speaker layout setting. Atmos and AV1 are names and stay as is"
+    },
+    "loudnessTarget": "目标响度",
+    "@loudnessTarget": {
+        "description": "Apple player setting that raises quietly mixed movies and shows to a chosen loudness"
+    },
+    "loudnessTargetDescription": "将混音偏轻的电影和剧集提升至均衡响度，绝不会压低音量。开启时，Atmos 将以普通环绕声播放，并关闭源码直通。",
+    "@loudnessTargetDescription": {
+        "description": "Description for the loudness target setting. Atmos is a product name"
+    },
+    "loudnessTargetStandard": "标准（-24 LUFS）",
+    "@loudnessTargetStandard": {
+        "description": "Loudness target option at broadcast loudness. LUFS is a unit and stays as is"
+    },
+    "loudnessTargetLoud": "响亮（-16 LUFS）",
+    "@loudnessTargetLoud": {
+        "description": "Louder loudness target option. LUFS is a unit and stays as is"
+    },
+    "bufferAhead": "提前缓冲",
+    "@bufferAhead": {
+        "description": "Setting for how far ahead a video loads while it plays"
+    },
+    "bufferAheadDescription": "播放时提前加载的缓冲量。调高有助于在弱网环境下流畅播放，但会占用更多存储空间。直播电视和转码视频不受影响。",
+    "@bufferAheadDescription": {
+        "description": "Description for the buffer ahead setting"
+    },
+    "bufferAheadWholeVideo": "整个视频",
+    "@bufferAheadWholeVideo": {
+        "description": "Buffer ahead option that loads as much of the video ahead as storage allows"
+    },
+    "rewindSubtitles": "短时回退时显示字幕",
+    "@rewindSubtitles": {
+        "description": "Setting that turns subtitles on for a moment after the viewer goes back a few seconds"
+    },
+    "rewindSubtitlesDescription": "关闭字幕时，回退 30 秒以内将临时显示字幕，直至播放回到原位置。",
+    "@rewindSubtitlesDescription": {
+        "description": "Description for the subtitles on short rewind setting"
+    },
+    "quickSubtitleToggle": "字幕快捷开关",
+    "@quickSubtitleToggle": {
+        "description": "Setting title for one-press subtitle toggling"
+    },
+    "quickSubtitleToggleDescriptionTv": "控制栏隐藏时按上键，或短按遥控器上的 CC 键即可开关字幕。长按 CC 键可选择字幕轨。",
+    "@quickSubtitleToggleDescriptionTv": {
+        "description": "Description for quick subtitle toggle on TV devices"
+    },
+    "quickSubtitleToggleDescriptionMobile": "轻点字幕按钮即可开关字幕。长按可选择字幕轨。",
+    "@quickSubtitleToggleDescriptionMobile": {
+        "description": "Description for quick subtitle toggle on mobile devices"
+    },
+    "quickSubtitleToggleDescriptionDesktop": "按 C 键或点击字幕按钮即可开关字幕。长按按钮可选择字幕轨。",
+    "@quickSubtitleToggleDescriptionDesktop": {
+        "description": "Description for quick subtitle toggle on desktop and web"
+    },
+    "quickSubtitleToggleToast": "字幕切换提示",
+    "@quickSubtitleToggleToast": {
+        "description": "Setting title for showing a toast when quick-toggling subtitles"
+    },
+    "quickSubtitleToggleToastDescription": "快捷开关字幕时显示简短提示。",
+    "@quickSubtitleToggleToastDescription": {
+        "description": "Description for showing a toast when quick-toggling subtitles"
+    },
+    "playerSubtitlesOff": "字幕：关闭",
+    "@playerSubtitlesOff": {
+        "description": "Player toast shown when subtitles are toggled off"
+    },
+    "playerSubtitlesOn": "字幕：{track}",
+    "@playerSubtitlesOn": {
+        "description": "Player toast shown when subtitles are toggled on",
+        "placeholders": {
+            "track": {
+                "type": "String"
+            }
+        }
+    },
+    "playerNoSubtitlesAvailable": "无可用字幕",
+    "@playerNoSubtitlesAvailable": {
+        "description": "Player toast shown when quick-toggling subtitles on media with no subtitle tracks"
+    },
+    "transcodeServerBitrateExceededWithValues": "文件比特率（{fileBitrate}）超出服务器设置的串流上限（{maxBitrate}）。",
+    "@transcodeServerBitrateExceededWithValues": {
+        "description": "Reason a file can't direct play: its bitrate is above the server's own limit",
+        "placeholders": {
+            "fileBitrate": {
+                "type": "String"
+            },
+            "maxBitrate": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistSortPill": "排序：{sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "筛选：{filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "personalRatingIntervals": "评分精度",
+    "@personalRatingIntervals": {
+        "description": "Selects the step granularity for personal ratings and their display precision."
+    },
+    "personalRatingIntervalWhole": "整数（1）",
+    "@personalRatingIntervalWhole": {
+        "description": "Short label for whole-number personal rating steps."
+    },
+    "personalRatingIntervalHalf": "半分（0.5）",
+    "@personalRatingIntervalHalf": {
+        "description": "Short label for half-step (0.5) personal rating intervals."
+    },
+    "personalRatingIntervalQuarter": "四分之一（0.25）",
+    "@personalRatingIntervalQuarter": {
+        "description": "Short label for quarter-step (0.25) personal rating intervals."
+    },
+    "toggleMediaDescriptionVisibility": "切换媒体简介显示",
+    "@toggleMediaDescriptionVisibility": {
+        "description": "Setting title to open media description visibility subpage"
+    },
+    "toggleMediaDescriptionVisibilityDescription": "在各类详情页中隐藏媒体简介。",
+    "@toggleMediaDescriptionVisibilityDescription": {
+        "description": "Setting description to open media description visibility subpage"
+    },
+    "mediaDescriptionVisibilityTitle": "媒体简介显示",
+    "@mediaDescriptionVisibilityTitle": {
+        "description": "Title for the media description visibility settings screen"
+    },
+    "hideMediaDescriptionMovie": "电影页面",
+    "@hideMediaDescriptionMovie": {
+        "description": "Setting title to hide descriptions on movie pages"
+    },
+    "hideMediaDescriptionMovieSubtitle": "在电影详情页隐藏简介",
+    "@hideMediaDescriptionMovieSubtitle": {
+        "description": "Setting description to hide descriptions on movie detail pages"
+    },
+    "hideMediaDescriptionShow": "剧集页面",
+    "@hideMediaDescriptionShow": {
+        "description": "Setting title to hide descriptions on show pages"
+    },
+    "hideMediaDescriptionShowSubtitle": "在剧集详情页隐藏简介",
+    "@hideMediaDescriptionShowSubtitle": {
+        "description": "Setting description to hide descriptions on TV show detail pages"
+    },
+    "hideMediaDescriptionSeason": "分季页面",
+    "@hideMediaDescriptionSeason": {
+        "description": "Setting title to hide descriptions on season pages"
+    },
+    "hideMediaDescriptionSeasonSubtitle": "在分季详情页隐藏简介",
+    "@hideMediaDescriptionSeasonSubtitle": {
+        "description": "Setting description to hide descriptions on season detail pages"
+    },
+    "hideMediaDescriptionEpisode": "单集页面",
+    "@hideMediaDescriptionEpisode": {
+        "description": "Setting title to hide descriptions on episode pages"
+    },
+    "hideMediaDescriptionEpisodeSubtitle": "在单集详情页、各季分集列表和播放器抽屉中隐藏简介",
+    "@hideMediaDescriptionEpisodeSubtitle": {
+        "description": "Setting description to hide descriptions on episode detail pages, season episode lists, and player drawer"
+    },
+    "hideMediaDescriptionBoxSet": "合集页面",
+    "@hideMediaDescriptionBoxSet": {
+        "description": "Setting title to hide descriptions on collection pages"
+    },
+    "hideMediaDescriptionBoxSetSubtitle": "在合集和套装页面隐藏简介",
+    "@hideMediaDescriptionBoxSetSubtitle": {
+        "description": "Setting description to hide descriptions on collection and box set pages"
+    },
+    "minimalistEpisodeDetails": "极简分集详情",
+    "@minimalistEpisodeDetails": {
+        "description": "Setting title to show each episode's description, runtime and progress on the Minimalist details style"
+    },
+    "minimalistEpisodeDetailsSubtitle": "在“极简”样式的分集卡片上显示每集的简介、时长和观看进度。",
+    "@minimalistEpisodeDetailsSubtitle": {
+        "description": "Description for the setting that shows episode details on the Minimalist details style's episode cards"
+    },
+    "setupStyleMarquee": "影院灯牌",
+    "@setupStyleMarquee": {
+        "description": "Name of the detail layout with tabs ringed with bulbs and a ticket-shaped Play button, offered in the setup wizard"
+    },
+    "setupDetailMarqueeHint": "标题上方设有亮灯标签，播放按钮呈票根造型，页面各部分通过独立标签切换。",
+    "@setupDetailMarqueeHint": {
+        "description": "What the Marquee detail screen style gives you"
+    },
+    "marqueeNowShowing": "正在热映",
+    "@marqueeNowShowing": {
+        "description": "Small spaced-out label over the title on the Marquee details page, like a cinema sign"
+    },
+    "marqueeDirectorsWriters": "导演与编剧",
+    "@marqueeDirectorsWriters": {
+        "description": "Title of the row of directors and writers in the Cast & Crew tab of the Marquee details page"
+    },
+    "marqueePartOf": "所属合集",
+    "@marqueePartOf": {
+        "description": "Title of the row of collections a title belongs to, first row of the Similar tab on the Marquee details page"
+    },
+    "marqueeEpisodeNumber": "第 {episode} 集",
+    "@marqueeEpisodeNumber": {
+        "description": "Short episode number before an episode's name in the Marquee phone episode list, like E4",
+        "placeholders": {
+            "episode": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeEpisodeRange": "E{first}-{last}",
+    "@marqueeEpisodeRange": {
+        "description": "Short episode number for one file holding several episodes, before its name in the Marquee phone episode list, like E1-2",
+        "placeholders": {
+            "first": {
+                "type": "int"
+            },
+            "last": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeDirectPlayYes": "此设备直接播放",
+    "@marqueeDirectPlayYes": {
+        "description": "Chip in the Details tab of the Marquee details page when this device plays the file as it is"
+    },
+    "marqueeEpisodeDetails": "分集详情",
+    "@marqueeEpisodeDetails": {
+        "description": "Title of the block under a season's episodes on the Marquee details page, with the picked episode's file, streams and Direct Play check"
+    },
+    "marqueeOpenSeason": "打开此季",
+    "@marqueeOpenSeason": {
+        "description": "Tooltip of the button on a season poster of the Marquee details page that opens that season's tab"
+    },
+    "marqueeNowReading": "正在阅读",
+    "@marqueeNowReading": {
+        "description": "Kicker above a book's title on the Marquee details page, like 'Now showing' for a film"
+    },
+    "marqueeSeriesBook": "{series}，第 {number} 本",
+    "@marqueeSeriesBook": {
+        "description": "Under a book's title on the Marquee details page: its series and its number in it, e.g. 'Dune Chronicles, book 2'",
+        "placeholders": {
+            "series": {
+                "type": "String"
+            },
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeChapterOf": "第 {number} 章（共 {count} 章）",
+    "@marqueeChapterOf": {
+        "description": "Above an audiobook's chapter list on the Marquee details page: the chapter being listened to, e.g. 'Chapter 4 of 32'",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeInTitles": "{count, plural, =1{参与 1 部作品} other{参与 {count} 部作品}}",
+    "@marqueeInTitles": {
+        "description": "Kicker over a person's name on the Marquee details page: how many titles of the library they appear in",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeComingSoon": "即将上映",
+    "@marqueeComingSoon": {
+        "description": "Kicker over a title on the Marquee details page when it is not out yet"
+    },
+    "marqueeNotInLibrary": "不在媒体库中",
+    "@marqueeNotInLibrary": {
+        "description": "On the Marquee details page of a title from Seerr that the library does not have, where a library title shows its file"
+    },
+    "marqueeRequestedOn": "已于 {date} 请求",
+    "@marqueeRequestedOn": {
+        "description": "On the Marquee details page of a title from Seerr: when it was requested, e.g. 'Requested Nov 28'",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "marqueeItemCount": "{count, plural, =1{1 项} other{{count} 项}}",
+    "@marqueeItemCount": {
+        "description": "How many items a playlist holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmCount": "{count, plural, =1{1 部电影} other{{count} 部电影}}",
+    "@marqueeFilmCount": {
+        "description": "How many films a collection holds, on the Marquee details page (kicker, info line, Play button stub)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeFilmOf": "{position} / {count}",
+    "@marqueeFilmOf": {
+        "description": "Stub of a collection's Resume button on the Marquee details page: which film Play resumes, e.g. '2 of 3'",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeInLibrary": "媒体库中已有 {count} 部",
+    "@marqueeInLibrary": {
+        "description": "Info line of a collection on the Marquee details page: how many of its films the library holds, when Seerr lists the others",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "marqueeDirectPlayNo": "此设备需转码",
+    "@marqueeDirectPlayNo": {
+        "description": "Chip in the Details tab of the Marquee details page when the server has to convert the file for this device, followed by the reason"
+    },
+    "setupTopNavbarStyleQuestion": "顶部栏采用哪种样式？",
+    "@setupTopNavbarStyleQuestion": {
+        "description": "Setup question asking which style the top navigation bar should use"
+    },
+    "setupSidebarStyleQuestion": "侧边栏采用哪种样式？",
+    "@setupSidebarStyleQuestion": {
+        "description": "Setup question asking which style the left navigation sidebar should use"
+    },
+    "arrangeRows": "整理行",
+    "@arrangeRows": {
+        "description": "Switch above the Home rows list on TV. While on, Select turns rows on and off and Left/Right moves them instead of opening each row's page"
+    },
+    "arrangeRowsSubtitle": "开启或关闭各行，并使用左、右键移动位置",
+    "@arrangeRowsSubtitle": {
+        "description": "Subtitle for the Arrange Rows switch"
+    },
+    "advancedPlaybackOpenInExternalPlayer": "使用外部播放器打开",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "转码串流：高画质（1080p）",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "转码串流：中画质（720p）",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "转码串流：低画质（480p）",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
+    },
+    "shuffleBackdrops": "随机轮播背景图",
+    "@shuffleBackdrops": {
+        "description": "Setting to randomize the order of cycling backdrop images on the details screen"
+    },
+    "shuffleBackdropsDescription": "按服务器顺序或随机顺序显示背景图",
+    "@shuffleBackdropsDescription": {
+        "description": "Subtitle explaining the Shuffle Backdrops setting on the details screen"
+    },
+    "backdropDuration": "背景图显示时长",
+    "@backdropDuration": {
+        "description": "Setting for how long each backdrop image is displayed before cycling to the next on the details screen"
+    },
+    "playbackInfoNoteTranscodeVideoBitrate": "服务器正在转换视频，以符合串流上限。",
+    "@playbackInfoNoteTranscodeVideoBitrate": {
+        "description": "Playback information note under the play method when only the video is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeAudioBitrate": "服务器正在转换音频，以符合串流上限。",
+    "@playbackInfoNoteTranscodeAudioBitrate": {
+        "description": "Playback information note under the play method when only the audio is transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeBothBitrate": "服务器正在转换视频和音频，以符合串流上限。",
+    "@playbackInfoNoteTranscodeBothBitrate": {
+        "description": "Playback information note under the play method when the video and the audio are transcoded and the bitrate is the only reason"
+    },
+    "playbackInfoNoteTranscodeUnknownBitrate": "服务器正在转换此文件，以符合串流上限。",
+    "@playbackInfoNoteTranscodeUnknownBitrate": {
+        "description": "Playback information note under the play method for a transcode when the bitrate is the only reason and it isn't known what is converted"
+    },
+    "siloPlaybackStoppedOnServer": "已在 Silo 服务器上停止本次播放。",
+    "@siloPlaybackStoppedOnServer": {
+        "description": "Player message above the administrator's reason: an administrator stopped this playback on the Silo server"
+    },
+    "topNavbarStyle": "顶部栏样式",
+    "@topNavbarStyle": {
+        "description": "Settings title for choosing how the top navigation bar looks"
+    },
+    "topNavbarStyleTabline": "下划线",
+    "@topNavbarStyleTabline": {
+        "description": "Top bar style: text tabs with an underline and no container"
+    },
+    "topNavbarStyleAtlas": "图集",
+    "@topNavbarStyleAtlas": {
+        "description": "Top bar style: a solid bar whose tabs open a panel of shortcuts and artwork"
+    },
+    "topNavbarStyleClassicHint": "标准顶部栏",
+    "@topNavbarStyleClassicHint": {
+        "description": "Hint under the Classic top bar style option"
+    },
+    "topNavbarStyleTablineHint": "纯文字下划线标签，无底框",
+    "@topNavbarStyleTablineHint": {
+        "description": "Hint under the Tabline top bar style option"
+    },
+    "topNavbarStyleAtlasHint": "标签可展开快捷入口与配图面板",
+    "@topNavbarStyleAtlasHint": {
+        "description": "Hint under the Atlas top bar style option"
+    },
+    "sidebarStyle": "侧边栏样式",
+    "@sidebarStyle": {
+        "description": "Settings title for choosing how the left sidebar looks"
+    },
+    "sidebarStyleReel": "转轮",
+    "@sidebarStyleReel": {
+        "description": "Sidebar style: a wheel of destinations that turns through a fixed focus window"
+    },
+    "sidebarStyleMosaic": "磁贴",
+    "@sidebarStyleMosaic": {
+        "description": "Sidebar style: a panel of tiles with each library shown by its artwork"
+    },
+    "sidebarStyleClassicHint": "标准侧边栏",
+    "@sidebarStyleClassicHint": {
+        "description": "Hint under the Classic sidebar style option"
+    },
+    "sidebarStyleReelHint": "可转动切换各入口的转轮",
+    "@sidebarStyleReelHint": {
+        "description": "Hint under the Reel sidebar style option"
+    },
+    "sidebarStyleMosaicHint": "展示媒体库配图的磁贴面板",
+    "@sidebarStyleMosaicHint": {
+        "description": "Hint under the Mosaic sidebar style option"
+    },
+    "navContinueIn": "在 {section} 中继续",
+    "@navContinueIn": {
+        "description": "Heading over the items to resume in one library, shown in the Atlas top bar panel",
+        "placeholders": {
+            "section": {
+                "type": "String"
+            }
+        }
+    },
+    "navFeatured": "精选：{title}",
+    "@navFeatured": {
+        "description": "Caption on the Home tile of the Mosaic sidebar naming what the home screen features",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "navOpenMenu": "打开菜单",
+    "@navOpenMenu": {
+        "description": "Accessibility label of the button that opens the Reel or Mosaic sidebar"
+    },
+    "navReelSwipeHint": "滑动旋转，轻点中间进入",
+    "@navReelSwipeHint": {
+        "description": "Hint at the bottom of the Reel sidebar on phones"
+    },
+    "siloSectionBecauseYouEnjoy": "因为你喜欢 {genres}",
+    "@siloSectionBecauseYouEnjoy": {
+        "description": "Title of a row a Silo server offers for Home. {genres}: one or more genre names joined by the server, not translated",
+        "placeholders": {
+            "genres": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionBecauseYouWatched": "因为你看过",
+    "@siloSectionBecauseYouWatched": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionBecauseYouWatchedTitle": "因为你看过 {title}",
+    "@siloSectionBecauseYouWatchedTitle": {
+        "description": "Title of a row a Silo server offers for Home. {title}: the title of a movie or show the profile watched",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionForYou": "为你推荐",
+    "@siloSectionForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHiddenGems": "遗珠佳作",
+    "@siloSectionHiddenGems": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionHighlyRatedInLibrary": "媒体库高分精选",
+    "@siloSectionHighlyRatedInLibrary": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionNextInYourSeries": "继续追剧",
+    "@siloSectionNextInYourSeries": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPickedFromYourHistory": "根据观看记录精选",
+    "@siloSectionPickedFromYourHistory": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionPopularOnServer": "此服务器热门",
+    "@siloSectionPopularOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionProfilesLikeYouEnjoyed": "相似观众也喜欢",
+    "@siloSectionProfilesLikeYouEnjoyed": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRandomPicks": "随机精选",
+    "@siloSectionRandomPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedAudiobooks": "最近添加的有声书",
+    "@siloSectionRecentlyAddedAudiobooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedEbooks": "最近添加的电子书",
+    "@siloSectionRecentlyAddedEbooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedIn": "{library} 中最近添加",
+    "@siloSectionRecentlyAddedIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyAddedManga": "最近添加的漫画",
+    "@siloSectionRecentlyAddedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedMovies": "最近添加的电影",
+    "@siloSectionRecentlyAddedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyAddedTv": "最近添加的剧集",
+    "@siloSectionRecentlyAddedTv": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedAudiobooks": "最近发布的有声书",
+    "@siloSectionRecentlyReleasedAudiobooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedEbooks": "最近发布的电子书",
+    "@siloSectionRecentlyReleasedEbooks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedEpisodesIn": "{library} 中最近发布的分集",
+    "@siloSectionRecentlyReleasedEpisodesIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyReleasedIn": "{library} 中最近发布",
+    "@siloSectionRecentlyReleasedIn": {
+        "description": "Title of a row a Silo server offers for Home. {library}: the name of a library on the server, as the server names it",
+        "placeholders": {
+            "library": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionRecentlyReleasedManga": "最近发布的漫画",
+    "@siloSectionRecentlyReleasedManga": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecentlyReleasedMovies": "最近上映的电影",
+    "@siloSectionRecentlyReleasedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionRecommendedForYou": "为你推荐",
+    "@siloSectionRecommendedForYou": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionReturningShows": "回归剧集",
+    "@siloSectionReturningShows": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionSeasonalChristmasClassics": "圣诞经典",
+    "@siloSectionSeasonalChristmasClassics": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasComedies": "圣诞喜剧",
+    "@siloSectionSeasonalChristmasComedies": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFamily": "合家欢圣诞",
+    "@siloSectionSeasonalChristmasFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasFavorites": "圣诞精选",
+    "@siloSectionSeasonalChristmasFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasHallmark": "Hallmark 圣诞精选",
+    "@siloSectionSeasonalChristmasHallmark": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalChristmasRomcoms": "圣诞爱情喜剧",
+    "@siloSectionSeasonalChristmasRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "siloSectionSeasonalEasterFaith": "复活节故事",
+    "@siloSectionSeasonalEasterFaith": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalEasterFamily": "复活节电影",
+    "@siloSectionSeasonalEasterFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (easter)"
+    },
+    "siloSectionSeasonalFamilyMovieNightFavorites": "合家欢精选",
+    "@siloSectionSeasonalFamilyMovieNightFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalFamilyMovieNight": "家庭电影之夜",
+    "@siloSectionSeasonalFamilyMovieNight": {
+        "description": "Title of a seasonal row on a Silo server's Home (familyMovieNight)"
+    },
+    "siloSectionSeasonalHalloweenAnimated": "万圣节动画",
+    "@siloSectionSeasonalHalloweenAnimated": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFamily": "合家欢万圣节",
+    "@siloSectionSeasonalHalloweenFamily": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenFavorites": "万圣节精选",
+    "@siloSectionSeasonalHalloweenFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenHorror": "万圣节恐怖",
+    "@siloSectionSeasonalHalloweenHorror": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalHalloweenTv": "万圣节剧集",
+    "@siloSectionSeasonalHalloweenTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalNewYearFavorites": "新年电影",
+    "@siloSectionSeasonalNewYearFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (newYear)"
+    },
+    "siloSectionSeasonalSaturdayMorningCartoons": "周六早间动画",
+    "@siloSectionSeasonalSaturdayMorningCartoons": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSaturdayMorningModern": "周六早间精选",
+    "@siloSectionSeasonalSaturdayMorningModern": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalSaturdayMorningNineties": "90 年代周六晨间动画",
+    "@siloSectionSeasonalSaturdayMorningNineties": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
+    },
+    "siloSectionSeasonalStPatricksIrishFilm": "爱尔兰电影",
+    "@siloSectionSeasonalStPatricksIrishFilm": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalStPatricksIrishTv": "爱尔兰剧集",
+    "@siloSectionSeasonalStPatricksIrishTv": {
+        "description": "Title of a seasonal row on a Silo server's Home (stPatricks)"
+    },
+    "siloSectionSeasonalSummerBlockbusters": "夏日大片",
+    "@siloSectionSeasonalSummerBlockbusters": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerClassicSummer": "经典夏日电影",
+    "@siloSectionSeasonalSummerClassicSummer": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalSummerNostalgia": "夏日怀旧",
+    "@siloSectionSeasonalSummerNostalgia": {
+        "description": "Title of a seasonal row on a Silo server's Home (summer)"
+    },
+    "siloSectionSeasonalThanksgivingFavorites": "感恩节电影",
+    "@siloSectionSeasonalThanksgivingFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalThanksgivingFeelGood": "暖心精选",
+    "@siloSectionSeasonalThanksgivingFeelGood": {
+        "description": "Title of a seasonal row on a Silo server's Home (thanksgiving)"
+    },
+    "siloSectionSeasonalValentinesFavorites": "情人节精选",
+    "@siloSectionSeasonalValentinesFavorites": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesLoveStories": "经典爱情故事",
+    "@siloSectionSeasonalValentinesLoveStories": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomanticDramas": "浪漫剧情片",
+    "@siloSectionSeasonalValentinesRomanticDramas": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalValentinesRomcoms": "情人节浪漫喜剧",
+    "@siloSectionSeasonalValentinesRomcoms": {
+        "description": "Title of a seasonal row on a Silo server's Home (valentines)"
+    },
+    "siloSectionSeasonalPicks": "当季精选",
+    "@siloSectionSeasonalPicks": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopGenre": "精选 {genre}",
+    "@siloSectionTopGenre": {
+        "description": "Title of a row a Silo server offers for Home. {genre}: a genre name as the server sends it, not translated",
+        "placeholders": {
+            "genre": {
+                "type": "String"
+            }
+        }
+    },
+    "siloSectionTopPicksToday": "今日精选",
+    "@siloSectionTopPicksToday": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRated": "评分最高",
+    "@siloSectionTopRated": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRatedMovies": "高分电影",
+    "@siloSectionTopRatedMovies": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTopRatedTv": "高分剧集",
+    "@siloSectionTopRatedTv": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingOnServer": "服务器热门",
+    "@siloSectionTrendingOnServer": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "siloSectionTrendingThisWeek": "本周热门",
+    "@siloSectionTrendingThisWeek": {
+        "description": "Title of a row a Silo server offers for Home"
+    },
+    "recordingsScopeMine": "我的",
+    "@recordingsScopeMine": {
+        "description": "Live TV recordings scope toggle: only recordings the signed-in user asked for"
+    },
+    "recordingsScopeEveryone": "所有人",
+    "@recordingsScopeEveryone": {
+        "description": "Live TV recordings scope toggle: every recording on the server"
+    },
+    "myRecordings": "我的录制",
+    "@myRecordings": {
+        "description": "Title of the list of recordings the signed-in user scheduled"
+    },
+    "myRecordingsEmpty": "你预约的录制内容将显示在此处。",
+    "@myRecordingsEmpty": {
+        "description": "Empty state of My Recordings"
+    },
+    "addToMyRecordings": "添加到我的录制",
+    "@addToMyRecordings": {
+        "description": "Action: join a recording another user already scheduled"
+    },
+    "addedToMyRecordings": "已添加到我的录制",
+    "@addedToMyRecordings": {
+        "description": "Confirmation after the user adds a recording, or one being scheduled, to their own recordings"
+    },
+    "addSeriesToMyRecordings": "将剧集添加到我的录制",
+    "@addSeriesToMyRecordings": {
+        "description": "Action: join a series recording another user already scheduled"
+    },
+    "ownerRecordingOne": "{name} 正在录制此内容",
+    "@ownerRecordingOne": {
+        "description": "Names the other users who are recording this (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingTwo": "{first} 和 {second} 正在录制此内容",
+    "@ownerRecordingTwo": {
+        "description": "Names the other users who are recording this (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerRecordingMany": "{count, plural, other{另有 {count} 位用户正在录制此内容}}",
+    "@ownerRecordingMany": {
+        "description": "Names the other users who are recording this (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "ownerWaitingOne": "{name} 也在等待此内容",
+    "@ownerWaitingOne": {
+        "description": "Names the other users also waiting for this incomplete recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingTwo": "{first} 和 {second} 也在等待此内容",
+    "@ownerWaitingTwo": {
+        "description": "Names the other users also waiting for this incomplete recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "ownerWaitingMany": "{count, plural, other{另有 {count} 位用户也在等待此内容}}",
+    "@ownerWaitingMany": {
+        "description": "Names the other users also waiting for this incomplete recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelOne": "{name} 的“我的录制”中也有此项。取消后，所有人的录制都将停止。",
+    "@sharedCancelOne": {
+        "description": "Warning before cancelling a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelTwo": "{first} 和 {second} 的“我的录制”中也有此项。取消后，所有人的录制都将停止。",
+    "@sharedCancelTwo": {
+        "description": "Warning before cancelling a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedCancelMany": "{count, plural, other{另有 {count} 位用户在“我的录制”中也有此内容。取消后将停止所有人的录制。}}",
+    "@sharedCancelMany": {
+        "description": "Warning before cancelling a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedDeleteOne": "{name} 的“我的录制”中也包含此内容。删除后将为所有人移除。",
+    "@sharedDeleteOne": {
+        "description": "Warning before deleting a shared recording (one other user)",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteTwo": "{first} 和 {second} 的“我的录制”中也包含此内容。删除后将为所有人移除。",
+    "@sharedDeleteTwo": {
+        "description": "Warning before deleting a shared recording (two other users)",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "sharedDeleteMany": "{count, plural, other{另有 {count} 位用户在“我的录制”中也有此内容。删除后将从所有人的录制中移除。}}",
+    "@sharedDeleteMany": {
+        "description": "Warning before deleting a shared recording (three or more other users)",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharedCancelForEveryone": "为所有人取消",
+    "@sharedCancelForEveryone": {
+        "description": "Button: cancel a shared recording for all users"
+    },
+    "sharedDeleteForEveryone": "为所有人删除",
+    "@sharedDeleteForEveryone": {
+        "description": "Button: delete a shared recording for all users"
+    },
+    "sharedSeriesChange": "其他用户也录制了此剧集。更改将应用至所有人。",
+    "@sharedSeriesChange": {
+        "description": "Warning before changing a series recording other users share"
+    },
+    "sharedKeepAsIs": "保持不变",
+    "@sharedKeepAsIs": {
+        "description": "Button: leave the shared series recording unchanged"
+    },
+    "sharedChangeForEveryone": "为所有人更改",
+    "@sharedChangeForEveryone": {
+        "description": "Button: change a shared series recording for all users"
+    },
+    "showOriginalTitle": "显示原标题",
+    "@showOriginalTitle": {
+        "description": "Settings label for choosing how an item's original title is displayed"
+    },
+    "showOriginalTitleDetailsDescription": "当原标题与本地化标题不同时，在详情页显示原标题",
+    "@showOriginalTitleDetailsDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Details Page settings screen"
+    },
+    "showOriginalTitleLibraryDescription": "当原标题与本地化标题不同时，在媒体库条目中显示原标题",
+    "@showOriginalTitleLibraryDescription": {
+        "description": "Subtitle for the Show Original Title setting on the Libraries settings screen"
+    },
+    "originalTitleModeReplace": "显示原标题",
+    "@originalTitleModeReplace": {
+        "description": "Option label to replace the localized title with the original title"
+    },
+    "originalTitleModeSubtitle": "作为副标题显示",
+    "@originalTitleModeSubtitle": {
+        "description": "Option label to display the original title on a smaller line beneath the localized title"
+    },
+    "originalTitleModeParentheses": "在括号内显示",
+    "@originalTitleModeParentheses": {
+        "description": "Option label to append the original title in parentheses after the localized title"
+    },
+    "readerLayoutSingle": "单页",
+    "@readerLayoutSingle": {
+        "description": "Comic reader layout showing one page at a time"
+    },
+    "readerLayoutTwoPage": "双页",
+    "@readerLayoutTwoPage": {
+        "description": "Comic reader layout showing two pages side by side, like an open book"
+    },
+    "readerRightToLeft": "从右到左（漫画）",
+    "@readerRightToLeft": {
+        "description": "Comic reader reading direction where pages turn right to left, as in manga"
+    },
+    "readerLeftToRight": "从左到右",
+    "@readerLeftToRight": {
+        "description": "Comic reader reading direction where pages turn left to right"
+    },
+    "readerThumbnails": "缩略图",
+    "@readerThumbnails": {
+        "description": "Comic reader button that shows or hides a strip of small page previews"
+    },
+    "readerHighlight": "高亮",
+    "@readerHighlight": {
+        "description": "Action that saves the selected text of a book as a highlight"
+    },
+    "readerHighlightSaved": "已保存高亮",
+    "@readerHighlightSaved": {
+        "description": "Message shown after the selected text of a book was saved as a highlight"
+    },
+    "readerTextSelected": "已选中文本",
+    "@readerTextSelected": {
+        "description": "Message shown while text is selected in a book, next to the Highlight action"
+    },
+    "readerSearchInDocument": "在文档中搜索",
+    "@readerSearchInDocument": {
+        "description": "Hint in the search field of the PDF reader"
+    },
+    "readerHighlights": "高亮",
+    "@readerHighlights": {
+        "description": "Tab in the book reader contents panel listing the saved highlights"
+    },
+    "readerNoHighlights": "暂无高亮",
+    "@readerNoHighlights": {
+        "description": "Shown in the book reader contents panel before any text was highlighted"
+    },
+    "readerSettings": "阅读设置",
+    "@readerSettings": {
+        "description": "Tooltip of the book reader button that opens text size, font and page color settings"
+    },
+    "readerThemePaper": "纸张",
+    "@readerThemePaper": {
+        "description": "Book reader page color, a warm sepia like old paper"
+    },
+    "readerThemeQuiet": "静谧",
+    "@readerThemeQuiet": {
+        "description": "Book reader page color, a soft dark gray"
+    },
+    "readerThemeNight": "夜间",
+    "@readerThemeNight": {
+        "description": "Book reader page color, black with light text"
+    },
+    "readerFontSerif": "衬线",
+    "@readerFontSerif": {
+        "description": "Book reader font choice for a serif typeface"
+    },
+    "readerFontSans": "无衬线",
+    "@readerFontSans": {
+        "description": "Book reader font choice for a sans serif typeface"
+    },
+    "readerJustify": "两端对齐",
+    "@readerJustify": {
+        "description": "Book reader toggle that lines up text on both the left and right edges"
+    },
+    "readerBold": "粗体",
+    "@readerBold": {
+        "description": "Book reader toggle that makes all text heavier"
+    },
+    "readerScroll": "滚动",
+    "@readerScroll": {
+        "description": "Book reader toggle that scrolls through the book instead of turning pages"
+    },
+    "readerInvertColors": "反转颜色",
+    "@readerInvertColors": {
+        "description": "Comic reader button that swaps the page colors, white for black"
+    },
+    "readerMarkRead": "标记为已读",
+    "@readerMarkRead": {
+        "description": "Book reader contents panel action that marks the book as finished"
+    },
+    "readerReload": "重新加载",
+    "@readerReload": {
+        "description": "Book reader contents panel action that downloads and opens the book again"
+    },
+    "readerLinkFailed": "无法打开此链接",
+    "@readerLinkFailed": {
+        "description": "Message shown when a web or mail link in a book can't be opened on this device"
+    },
+    "readerFitPage": "适应页面",
+    "@readerFitPage": {
+        "description": "Comic reader button showing the whole page on screen"
+    },
+    "readerFitWidth": "适应宽度",
+    "@readerFitWidth": {
+        "description": "Comic reader button making the page as wide as the screen, scrolling down through it"
+    },
+    "readerFitHeight": "适应高度",
+    "@readerFitHeight": {
+        "description": "Comic reader button making the page as tall as the screen, scrolling across it"
+    },
+    "readerZoom": "缩放",
+    "@readerZoom": {
+        "description": "Comic reader button on TV that zooms into the page, which the remote then moves around"
+    },
+    "readerReadNextIssue": "阅读下一期",
+    "@readerReadNextIssue": {
+        "description": "Button at the end of a comic that opens the next issue in the series"
+    },
+    "readerPdfWrongPassword": "该密码无法打开此 PDF",
+    "@readerPdfWrongPassword": {
+        "description": "Shown under the password field when the password typed for a locked PDF was wrong"
+    },
+    "shufflePickBadge": "帮我选片",
+    "@shufflePickBadge": {
+        "description": "Help me pick shuffle: label on the pill at the top of the shuffle opened from the nav"
+    },
+    "shufflePickProgress": "第 {current} / {total} 题",
+    "@shufflePickProgress": {
+        "description": "Help me pick shuffle: which question is showing",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickProgressShort": "{current} / {total}",
+    "@shufflePickProgressShort": {
+        "description": "Help me pick shuffle: short question counter on phones",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickYourAnswers": "你的选择",
+    "@shufflePickYourAnswers": {
+        "description": "Help me pick shuffle: heading over the list of questions and answers on TV"
+    },
+    "shufflePickChange": "更改",
+    "@shufflePickChange": {
+        "description": "Help me pick shuffle: button beside an answer that reopens its question"
+    },
+    "shufflePickQuestionCaption": "第 {number} 题",
+    "@shufflePickQuestionCaption": {
+        "description": "Help me pick shuffle: small caption above the question",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "shufflePickTypeTitle": "看电影还是剧集？",
+    "@shufflePickTypeTitle": {
+        "description": "Help me pick shuffle: first question"
+    },
+    "shufflePickTypeSub": "选一个，或者都可以。",
+    "@shufflePickTypeSub": {
+        "description": "Help me pick shuffle: hint under the first question"
+    },
+    "shufflePickMovie": "电影",
+    "@shufflePickMovie": {
+        "description": "Help me pick shuffle: answer and answer chip for a movie"
+    },
+    "shufflePickShow": "剧集",
+    "@shufflePickShow": {
+        "description": "Help me pick shuffle: answer and answer chip for a TV show"
+    },
+    "shufflePickEither": "都可以",
+    "@shufflePickEither": {
+        "description": "Help me pick shuffle: answer that leaves a question open"
+    },
+    "shufflePickAnythingGoes": "都行，不限",
+    "@shufflePickAnythingGoes": {
+        "description": "Help me pick shuffle: hint under Either on the movie or show question"
+    },
+    "shufflePickMovieOrShow": "电影或剧集",
+    "@shufflePickMovieOrShow": {
+        "description": "Help me pick shuffle: answer chip when the user picked Either for movie or show"
+    },
+    "shufflePickMovieCount": "{count, plural, =1{1 部电影} other{{count} 部电影}}",
+    "@shufflePickMovieCount": {
+        "description": "Help me pick shuffle: how many movies a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickShowCount": "{count, plural, =1{1 部剧集} other{{count} 部剧集}}",
+    "@shufflePickShowCount": {
+        "description": "Help me pick shuffle: how many shows a choice holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickTitleCount": "{count, plural, =1{1 部作品} other{{count} 部作品}}",
+    "@shufflePickTitleCount": {
+        "description": "Help me pick shuffle: how many movies and shows a library holds",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickLibraryTitle": "选哪个媒体库？",
+    "@shufflePickLibraryTitle": {
+        "description": "Help me pick shuffle: library question"
+    },
+    "shufflePickLibrarySubMovies": "仅列出包含电影的媒体库。",
+    "@shufflePickLibrarySubMovies": {
+        "description": "Help me pick shuffle: hint under the library question after picking a movie"
+    },
+    "shufflePickLibrarySubShows": "仅列出包含剧集的媒体库。",
+    "@shufflePickLibrarySubShows": {
+        "description": "Help me pick shuffle: hint under the library question after picking a show"
+    },
+    "shufflePickLibrarySubBoth": "仅列出包含电影或剧集的媒体库。",
+    "@shufflePickLibrarySubBoth": {
+        "description": "Help me pick shuffle: hint under the library question after picking Either"
+    },
+    "shufflePickGenreTitle": "想看什么类型？",
+    "@shufflePickGenreTitle": {
+        "description": "Help me pick shuffle: genre question"
+    },
+    "shufflePickGenreSub": "选一个，或者不限。",
+    "@shufflePickGenreSub": {
+        "description": "Help me pick shuffle: hint under the genre question"
+    },
+    "shufflePickAnyGenre": "不限类型",
+    "@shufflePickAnyGenre": {
+        "description": "Help me pick shuffle: answer that allows every genre"
+    },
+    "shufflePickTimeTitle": "你有多少时间？",
+    "@shufflePickTimeTitle": {
+        "description": "Help me pick shuffle: runtime question, asked for movies only"
+    },
+    "shufflePickTimeSub": "仅挑选时长合适的电影。",
+    "@shufflePickTimeSub": {
+        "description": "Help me pick shuffle: hint under the runtime question"
+    },
+    "shufflePickTimeShort": "90 分钟以内",
+    "@shufflePickTimeShort": {
+        "description": "Help me pick shuffle: runtime answer for short movies"
+    },
+    "shufflePickTimeShortHint": "不用花太久",
+    "@shufflePickTimeShortHint": {
+        "description": "Help me pick shuffle: hint under Under 90 minutes"
+    },
+    "shufflePickTimeNormal": "约 2 小时",
+    "@shufflePickTimeNormal": {
+        "description": "Help me pick shuffle: runtime answer for movies between 90 and 140 minutes"
+    },
+    "shufflePickTimeNormalHint": "惬意的电影之夜",
+    "@shufflePickTimeNormalHint": {
+        "description": "Help me pick shuffle: hint under About 2 hours"
+    },
+    "shufflePickTimeLong": "超长大片",
+    "@shufflePickTimeLong": {
+        "description": "Help me pick shuffle: runtime answer for movies over 140 minutes"
+    },
+    "shufflePickTimeLongHint": "长一点也没关系",
+    "@shufflePickTimeLongHint": {
+        "description": "Help me pick shuffle: hint under An epic"
+    },
+    "shufflePickDoesntMatter": "不限",
+    "@shufflePickDoesntMatter": {
+        "description": "Help me pick shuffle: answer or hint that leaves a question open"
+    },
+    "shufflePickAnyLength": "任意时长",
+    "@shufflePickAnyLength": {
+        "description": "Help me pick shuffle: hint and answer chip when runtime doesn't matter"
+    },
+    "shufflePickSeenTitle": "看新内容还是重温？",
+    "@shufflePickSeenTitle": {
+        "description": "Help me pick shuffle: watched question"
+    },
+    "shufflePickSeenSub": "挑没看过的，或重温已看过的。",
+    "@shufflePickSeenSub": {
+        "description": "Help me pick shuffle: hint under the watched question"
+    },
+    "shufflePickSomethingNew": "看点新的",
+    "@shufflePickSomethingNew": {
+        "description": "Help me pick shuffle: answer and chip for titles not watched yet"
+    },
+    "shufflePickSomethingNewHint": "还没看过",
+    "@shufflePickSomethingNewHint": {
+        "description": "Help me pick shuffle: hint under Something new"
+    },
+    "shufflePickRewatch": "重温一下",
+    "@shufflePickRewatch": {
+        "description": "Help me pick shuffle: answer and chip for titles already watched"
+    },
+    "shufflePickRewatchHint": "再看一遍喜欢的",
+    "@shufflePickRewatchHint": {
+        "description": "Help me pick shuffle: hint under A rewatch"
+    },
+    "shufflePickSeenOrNot": "看过或没看过",
+    "@shufflePickSeenOrNot": {
+        "description": "Help me pick shuffle: answer chip when watched doesn't matter"
+    },
+    "shufflePickProgressTitle": "看新剧还是接着看？",
+    "@shufflePickProgressTitle": {
+        "description": "Help me pick shuffle: question for shows about whether they were started"
+    },
+    "shufflePickProgressSub": "开始一部新剧，或继续之前没看完的。",
+    "@shufflePickProgressSub": {
+        "description": "Help me pick shuffle: hint under the show progress question"
+    },
+    "shufflePickStartNew": "开始看新剧",
+    "@shufflePickStartNew": {
+        "description": "Help me pick shuffle: answer for shows not started yet"
+    },
+    "shufflePickStartNewHint": "还没开始看的剧集",
+    "@shufflePickStartNewHint": {
+        "description": "Help me pick shuffle: hint under Start something new"
+    },
+    "shufflePickKeepWatching": "接着看",
+    "@shufflePickKeepWatching": {
+        "description": "Help me pick shuffle: answer and chip for shows already started"
+    },
+    "shufflePickKeepWatchingHint": "从上次看到的地方继续",
+    "@shufflePickKeepWatchingHint": {
+        "description": "Help me pick shuffle: hint under Keep watching"
+    },
+    "shufflePickNewOrStarted": "新剧或在看",
+    "@shufflePickNewOrStarted": {
+        "description": "Help me pick shuffle: answer chip when show progress doesn't matter"
+    },
+    "shufflePickSurprise": "随心选",
+    "@shufflePickSurprise": {
+        "description": "Help me pick shuffle: the nav entry that opens it, in the top bar, sidebar and phone hub"
+    },
+    "shufflePickPicked": "为你推荐",
+    "@shufflePickPicked": {
+        "description": "Help me pick shuffle: caption above the pick"
+    },
+    "shufflePickClosest": "最接近的匹配",
+    "@shufflePickClosest": {
+        "description": "Help me pick shuffle: caption above a pick that ignores some answers"
+    },
+    "shufflePickRelaxed": "{count, plural, =1{未找到符合全部条件的内容，因此本次推荐已忽略你关于 {answers} 的回答。} other{未找到符合全部条件的内容，因此本次推荐已忽略你关于 {answers} 的回答。}}",
+    "@shufflePickRelaxed": {
+        "description": "Help me pick shuffle: note when answers were dropped to find a pick. answers is a list like 'time and genre'",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "answers": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickRelaxSeen": "观看状态",
+    "@shufflePickRelaxSeen": {
+        "description": "Help me pick shuffle: names the watched answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxProgress": "观看进度",
+    "@shufflePickRelaxProgress": {
+        "description": "Help me pick shuffle: names the show progress answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxTime": "时长",
+    "@shufflePickRelaxTime": {
+        "description": "Help me pick shuffle: names the runtime answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxGenre": "类型",
+    "@shufflePickRelaxGenre": {
+        "description": "Help me pick shuffle: names the genre answer inside the note about ignored answers"
+    },
+    "shufflePickRelaxLibrary": "媒体库",
+    "@shufflePickRelaxLibrary": {
+        "description": "Help me pick shuffle: names the library answer inside the note about ignored answers"
+    },
+    "shufflePickAnd": "{first} 和 {second}",
+    "@shufflePickAnd": {
+        "description": "Help me pick shuffle: joins two ignored answers in the note",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "shufflePickMoreInfo": "查看详情",
+    "@shufflePickMoreInfo": {
+        "description": "Help me pick shuffle: opens the pick's details page"
+    },
+    "shufflePickNotThisOne": "换一个",
+    "@shufflePickNotThisOne": {
+        "description": "Help me pick shuffle: shows the next pick"
+    },
+    "shufflePickShuffleAgain": "重新随机",
+    "@shufflePickShuffleAgain": {
+        "description": "Help me pick shuffle: picks again when only one title matched"
+    },
+    "shufflePickStartOver": "重新开始",
+    "@shufflePickStartOver": {
+        "description": "Help me pick shuffle: clears the answers and asks again"
+    },
+    "shufflePickCount": "{total, plural, =1{第 {current} 个推荐（共 1 项匹配）} other{第 {current} 个推荐（共 {total} 项匹配）}}",
+    "@shufflePickCount": {
+        "description": "Help me pick shuffle: which pick is showing out of every match",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "shufflePickAlsoFits": "同样符合",
+    "@shufflePickAlsoFits": {
+        "description": "Help me pick shuffle: heading over other titles that match"
+    },
+    "shufflePickInProgress": "观看中",
+    "@shufflePickInProgress": {
+        "description": "Help me pick shuffle: badge on a pick the user started"
+    },
+    "shufflePickNothing": "没有可推荐的内容",
+    "@shufflePickNothing": {
+        "description": "Help me pick shuffle: shown when no title matches even after ignoring answers"
+    },
+    "shufflePickLoadFailed": "无法从服务器加载。",
+    "@shufflePickLoadFailed": {
+        "description": "Help me pick shuffle: shown when a request fails, above a retry button"
+    },
+    "subtitleSyncTitle": "与音频同步",
+    "@subtitleSyncTitle": {
+        "description": "Silo subtitle sync: track picker row and panel title"
+    },
+    "subtitleSyncAction": "同步",
+    "@subtitleSyncAction": {
+        "description": "Silo subtitle sync: button that starts lining the subtitle up with the audio"
+    },
+    "subtitleSyncReset": "重置时间轴",
+    "@subtitleSyncReset": {
+        "description": "Silo subtitle sync: button that puts back the subtitle's original timing"
+    },
+    "subtitleSyncOriginalTiming": "原始时间轴",
+    "@subtitleSyncOriginalTiming": {
+        "description": "Silo subtitle sync: the subtitle's timing was never moved"
+    },
+    "subtitleSyncHint": "服务器会分析音频并自动调整字幕时间轴以保持同步。较长的视频可能需要几分钟。",
+    "@subtitleSyncHint": {
+        "description": "Silo subtitle sync: explanation under the panel title"
+    },
+    "subtitleSyncQueued": "正在等待服务器",
+    "@subtitleSyncQueued": {
+        "description": "Silo subtitle sync: job is queued"
+    },
+    "subtitleSyncAnalyzing": "正在识别音频",
+    "@subtitleSyncAnalyzing": {
+        "description": "Silo subtitle sync: job is reading the audio"
+    },
+    "subtitleSyncMatching": "正在匹配字幕",
+    "@subtitleSyncMatching": {
+        "description": "Silo subtitle sync: job is aligning the cues"
+    },
+    "subtitleSyncAlreadySynced": "字幕已与音频同步。",
+    "@subtitleSyncAlreadySynced": {
+        "description": "Silo subtitle sync: job found nothing to change"
+    },
+    "subtitleSyncNoMatch": "此字幕与音频不匹配，可能适用于其他版本。",
+    "@subtitleSyncNoMatch": {
+        "description": "Silo subtitle sync: job found no alignment"
+    },
+    "subtitleSyncNoAudio": "服务器无法读取此视频的音频。",
+    "@subtitleSyncNoAudio": {
+        "description": "Silo subtitle sync: job failed, no readable audio"
+    },
+    "subtitleSyncUnavailable": "服务器当前无法同步字幕。请稍后重试。",
+    "@subtitleSyncUnavailable": {
+        "description": "Silo subtitle sync: job failed, no worker could analyze the audio"
+    },
+    "subtitleSyncChanged": "同步期间字幕已更改。请重试。",
+    "@subtitleSyncChanged": {
+        "description": "Silo subtitle sync: job failed because the subtitle changed"
+    },
+    "subtitleSyncFailed": "无法同步字幕。",
+    "@subtitleSyncFailed": {
+        "description": "Silo subtitle sync: job failed for another reason"
+    },
+    "subtitleSyncResetDone": "已恢复原始时间轴。",
+    "@subtitleSyncResetDone": {
+        "description": "Silo subtitle sync: after Reset timing"
+    },
+    "subtitleSyncError": "无法连接到服务器的字幕同步服务。",
+    "@subtitleSyncError": {
+        "description": "Silo subtitle sync: a request failed"
+    },
+    "subtitleSyncForbidden": "此账号无法同步字幕。",
+    "@subtitleSyncForbidden": {
+        "description": "Silo subtitle sync: the server refused (demo account)"
+    },
+    "subtitleSyncSynced": "已同步（{offset}）",
+    "@subtitleSyncSynced": {
+        "description": "Silo subtitle sync: job moved the subtitles; offset like +1200 ms",
+        "placeholders": {
+            "offset": {
+                "type": "String"
+            }
+        }
+    },
+    "subtitleSyncStillRunning": "服务器仍在同步。新的时间轴将在下次加载字幕时生效。",
+    "@subtitleSyncStillRunning": {
+        "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "favoriteMoviesRow": "收藏的电影",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "收藏的剧集",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "收藏的分集",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "收藏的人物",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "收藏的艺人",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "收藏的音乐视频",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "收藏的专辑",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "收藏的歌曲",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "imdbListsTitle": "IMDb 列表",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "调整 IMDb 榜单行的顺序。",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "TMDB 榜单",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "调整 TMDB 榜单行的顺序。",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "tmdbListsNeedsKey": "必须在 Moonbase 设置中配置 TMDB API 密钥才能使用此功能。",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "seerrRowsTitle": "Seerr 行",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "seerrRowsSubtitle": "配置 Seerr 发现行。",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "自定义行",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "customRowsSubtitle": "高级：配置来自多种来源的自定义首页行。",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "mediaTypeBadgesTitle": "媒体类型标签",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "mediaTypeBadgesSubtitle": "在首页外部行卡片上显示“电影 / 剧集”标签",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "refreshCustomRowsTitle": "刷新自定义行",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "refreshCustomRowsSubtitle": "强制完整更新自定义行缓存。",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "正在刷新自定义行",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsProgressBody": "正在刷新自定义行并更新缓存…",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "已刷新自定义行。",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsFailed": "刷新自定义行失败：{detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "displayRewatchRow": "显示“重温”行",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "在首页区块中显示重温行",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "选择已完成项目的排序方式",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchIncludeMovies": "包含电影",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "在重温行中显示已观看的电影",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "包含剧集",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "在重温行中显示已观看的剧集",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "包含合集",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "在重温行中显示已观看的合集",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "合集行",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "来自 {server} 的合集行",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "类型行",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "播放列表行",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "homeRowKindAudio": "音频行",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "stillWatchingPromptDescription": "连续观看 X 集后提示是否继续观看。",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "audioRedetectTitle": "重新检测并应用推荐设置",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "重新运行音频检测并重置为推荐设置。",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }
