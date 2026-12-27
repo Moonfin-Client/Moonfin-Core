@@ -222,6 +222,7 @@ void main() {
     late List<FocusNode> nodes;
     late ScrollController controller;
     late ValueNotifier<bool> built;
+    late FocusNode header;
 
     // Lazily built, so the card a page away doesn't exist yet.
     Future<void> pumpGrid(WidgetTester tester) async {
@@ -231,8 +232,10 @@ void main() {
       nodes = List.generate(200, (i) => FocusNode(debugLabel: 'card$i'));
       controller = ScrollController();
       built = ValueNotifier(true);
+      header = FocusNode(debugLabel: 'header');
       addTearDown(() {
         built.dispose();
+        header.dispose();
         for (final node in nodes) {
           node.dispose();
         }
@@ -240,22 +243,27 @@ void main() {
       });
       await tester.pumpWidget(
         MaterialApp(
-          home: GridView.builder(
-            controller: controller,
-            padding: const EdgeInsets.only(top: 20),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisExtent: 180,
-              mainAxisSpacing: 20,
-            ),
-            itemCount: nodes.length,
-            // Stands in for a TV building cards a few a frame.
-            itemBuilder: (_, i) => ValueListenableBuilder(
-              valueListenable: built,
-              builder: (_, ready, _) => ready || i < 20
-                  ? Focus(focusNode: nodes[i], child: const SizedBox.expand())
-                  : const SizedBox.expand(),
-            ),
+          home: Stack(
+            children: [
+              GridView.builder(
+                controller: controller,
+                padding: const EdgeInsets.only(top: 20),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  mainAxisExtent: 180,
+                  mainAxisSpacing: 20,
+                ),
+                itemCount: nodes.length,
+                // Stands in for a TV building cards a few a frame.
+                itemBuilder: (_, i) => ValueListenableBuilder(
+                  valueListenable: built,
+                  builder: (_, ready, _) => ready || i < 20
+                      ? Focus(focusNode: nodes[i], child: const SizedBox.expand())
+                      : const SizedBox.expand(),
+                ),
+              ),
+              Focus(focusNode: header, child: const SizedBox(height: 1)),
+            ],
           ),
         ),
       );
@@ -374,6 +382,53 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(nodes[18].hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('moving to the header before the page draws drops it', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      page(tester, 1, 1);
+      header.requestFocus();
+      await tester.pump();
+      await tester.pump();
+      expect(header.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('a card that takes too long to build never takes focus', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      built.value = false;
+      page(tester, 1, 1);
+      for (var i = 0; i < 70; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      built.value = true;
+      await tester.pump();
+      await tester.pump();
+      expect(nodes[21].hasFocus, isFalse);
+    });
+
+    testWidgets('a press after the list is replaced starts from its own card', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      var replaced = false;
+      pageGrid(
+        tester.element(find.byType(GridView)),
+        controller: controller,
+        geometry: geometry,
+        fromIndex: 1,
+        direction: 1,
+        itemCount: nodes.length,
+        focusNodeFor: (i) => replaced ? null : nodes[i],
+      );
+      replaced = true;
+      controller.jumpTo(0);
+      page(tester, 1, 1);
+      await tester.pump();
+      expect(nodes[21].hasPrimaryFocus, isTrue);
     });
 
     testWidgets('a page is dropped when its list is gone', (tester) async {

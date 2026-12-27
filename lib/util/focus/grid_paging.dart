@@ -70,7 +70,7 @@ final _pendingPageTargets =
       'pendingPageTarget',
     );
 
-/// Frames to wait for a target card to build before asking it anyway.
+/// Frames to wait for a target card to build before dropping the page.
 const _maxLandingFrames = 60;
 
 FocusNode? _pagedFocus;
@@ -100,9 +100,13 @@ bool pageGrid(
   if (!position.hasPixels || !position.hasContentDimensions) return false;
   _pagedFocus = null;
   final pending = _pendingPageTargets[position];
+  // A page still landing on a list that has since been replaced is no start.
+  final landing = pending != null && pending.focusNodeFor(pending.index) != null
+      ? pending.index
+      : null;
   final page = gridPageTarget(
     geometry,
-    fromIndex: pending?.index ?? fromIndex,
+    fromIndex: landing ?? fromIndex,
     direction: direction,
     itemCount: itemCount,
     scrollOffset: position.pixels,
@@ -121,27 +125,35 @@ bool pageGrid(
   // Asking it for focus sooner would leave the request on a card a later repeat
   // passes over, to steal focus whenever that card is built.
   var framesLeft = _maxLandingFrames;
-  var holder = FocusManager.instance.primaryFocus;
+  final focusManager = FocusManager.instance;
+  var holder = focusManager.primaryFocus;
+  var wentElsewhere = false;
+  // Focus leaves the old card on its own when that scrolls away. Leaving one
+  // that is still there means the viewer went elsewhere, which only shows as it
+  // happens: by the end of the frame the old card can be gone either way.
+  void onFocusMoved() {
+    final focused = focusManager.primaryFocus;
+    if (identical(focused, holder)) return;
+    if (holder?.context?.mounted ?? false) wentElsewhere = true;
+    holder = focused;
+  }
+
+  focusManager.addListener(onFocusMoved);
   void landAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _pendingPageTargets[position];
-      // Focus leaves the old card on its own when that scrolls away. Leaving
-      // one that is still there means the viewer went elsewhere.
-      final focused = FocusManager.instance.primaryFocus;
-      final wentElsewhere =
-          focused != holder && (holder?.context?.mounted ?? false);
-      holder = focused;
+      onFocusMoved();
       final node = target == null || !context.mounted || wentElsewhere
           ? null
           : target.focusNodeFor(target.index);
-      if (node != null &&
-          !(node.context?.mounted ?? false) &&
-          framesLeft-- > 0) {
+      final built = node?.context?.mounted ?? false;
+      if (node != null && !built && framesLeft-- > 0) {
         landAfterFrame();
         return;
       }
+      focusManager.removeListener(onFocusMoved);
       _pendingPageTargets[position] = null;
-      if (node == null) return;
+      if (node == null || !built) return;
       if (!node.hasPrimaryFocus) _pagedFocus = node;
       node.requestFocus();
     });
