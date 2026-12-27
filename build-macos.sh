@@ -169,7 +169,9 @@ archive_app() {
   local linked
   linked="$(otool -L "$contents/MacOS/$APP_NAME" \
     "$contents/Frameworks/moonfin_game_host.framework/moonfin_game_host")"
-  if grep -q '_libretro' <<<"$linked"; then
+  # Only the indented lines are libraries. The others name the file being read,
+  # so they would match a checkout folder with _libretro in its name.
+  if grep -q '^[[:space:]].*_libretro' <<<"$linked"; then
     echo "Error: the app links the emulator cores, see post_install in macos/Podfile." >&2
     exit 1
   fi

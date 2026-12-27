@@ -193,8 +193,14 @@ void main() {
     // so an app that linked them would fail to launch.
     test('macOS embeds the cores without linking them', () {
       final podfile = File('macos/Podfile').readAsStringSync();
+      // The flags only go if the hook edits every xcconfig file and saves it.
       final pattern = RegExp(
-        r"gsub\(/(.+)/, ''\)",
+        r"^post_install do .*glob\('\*\*/\*\.xcconfig'\)\.each do \|path\|\n"
+        r"\s+settings = path\.read\n"
+        r"\s+unlinked = settings\.gsub\(/([^\n]+)/, ''\)\n"
+        r"\s+path\.write\(unlinked\) unless unlinked == settings\n",
+        multiLine: true,
+        dotAll: true,
       ).firstMatch(podfile)?.group(1);
       expect(pattern, isNotNull);
       final unlinked = [
