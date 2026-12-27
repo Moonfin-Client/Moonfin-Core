@@ -10107,7 +10107,7 @@
     "@appIconStarlight": {
         "description": "Name of an app icon with a white logo under a navy night sky with stars"
     },
-    "appIconAndroidCloses": "Moonfin 將會關閉以更換圖示，完成後請點擊新圖示重新開啟",
+    "appIconAndroidCloses": "Moonfin 將會關閉以更換圖示，完成後請點擊新圖示重新開啟。",
     "@appIconAndroidCloses": {
         "description": "Shown on Android before the app icon changes, because Android closes the app to switch its launcher icon"
     },
@@ -10127,7 +10127,7 @@
     "@oledMode": {
         "description": "Label for the setting that deepens blacks and enriches artwork on OLED displays"
     },
-    "oledModeSubtitle": "加深純黑並增強視覺層次，最適合 OLED 顯示器",
+    "oledModeSubtitle": "加深純黑並增強視覺層次，最適合 OLED 顯示器。",
     "@oledModeSubtitle": {
         "description": "Explanation under the OLED Mode setting"
     },
@@ -10139,7 +10139,7 @@
     "@oledModeVivid": {
         "description": "OLED Mode level that uses pure black surfaces and the strongest artwork enrichment"
     },
-    "performanceModeSubtitle": "「自動」會偵測此裝置，並在記憶體較少的裝置上採取保守策略，減少記憶體中保留的圖片，且將預告片維持為靜態圖片，將於下次啟動時完全生效",
+    "performanceModeSubtitle": "「自動」會偵測此裝置，並在記憶體較少的裝置上採取保守策略，減少記憶體中保留的圖片，且將預告片維持為靜態圖片，將於下次啟動時完全生效。",
     "@performanceModeSubtitle": {
         "description": "Explanation under the device performance setting"
     },
@@ -10171,7 +10171,7 @@
     "@rendererModeSkia": {
         "description": "Renderer option: always use the Skia renderer"
     },
-    "keyboardStyleDescription": "「原生」使用電視本身的鍵盤，「經典」為 Moonfin 原始鍵盤，「玻璃」為按鍵較大的磨砂面板，「停駐」會填滿螢幕底部，並在按鍵上方顯示輸入的文字",
+    "keyboardStyleDescription": "「原生」使用電視本身的鍵盤，「經典」為 Moonfin 原始鍵盤，「玻璃」為按鍵較大的磨砂面板，「停駐」會填滿螢幕底部，並在按鍵上方顯示輸入的文字。",
     "@keyboardStyleDescription": {
         "description": "Explanation under the keyboard style setting"
     },
