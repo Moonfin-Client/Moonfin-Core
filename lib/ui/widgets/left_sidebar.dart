@@ -105,6 +105,26 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   // opening or coming back stands the same.
   static ({bool expanded, bool labels, bool libraries, State owner})?
   _sharedRail;
+  // How far that rail was scrolled, which an open rail takes too.
+  static ({double offset, State owner})? _sharedScroll;
+
+  void _onRailScrolled() {
+    if (!_desktopRail || !(_route?.isCurrent ?? true)) return;
+    _sharedScroll = (offset: _scrollController.offset, owner: this);
+  }
+
+  // Scrolls an open rail to [offset], as far as it goes, and holds its place
+  // for the next rail.
+  void _takeScroll(double offset) {
+    if (!mounted || !_scrollController.hasClients) return;
+    if (_isExpanded) {
+      final position = _scrollController.position;
+      _scrollController.jumpTo(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+      );
+    }
+    _sharedScroll = (offset: _scrollController.offset, owner: this);
+  }
 
   ModalRoute<dynamic>? _route;
   bool _railHovered = false;
@@ -180,7 +200,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   late final VoidCallback _focusAvatarCallback;
   VoidCallback? _previousFocusNavbarCallback;
   VoidCallback? _previousFocusAvatarCallback;
-  final _scrollController = ScrollController();
+  late final ScrollController _scrollController;
 
   List<AggregatedLibrary> _libraries = NavigationLayout.lastLibraries();
   bool _isExpanded = false;
@@ -279,10 +299,29 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _route?.secondaryAnimation?.addStatusListener(_onRouteMoved);
     final shared = _sharedRail;
     if (_desktopRail && shared != null) _takeRail(shared);
+    // Holds the rail's place for the next rail after the page this one took
+    // it from is gone, as a go() takes that page away.
+    final scroll = _desktopRail ? _sharedScroll : null;
+    if (scroll != null) _sharedScroll = (offset: scroll.offset, owner: this);
+    final offset = _isExpanded ? scroll?.offset ?? 0.0 : 0.0;
+    _scrollController = ScrollController(initialScrollOffset: offset)
+      ..addListener(_onRailScrolled);
+    // The first layout doesn't keep the offset in range.
+    if (offset > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeScroll(offset));
+    }
   }
 
   @override
   void didPopNext() {
+    final scroll = _sharedScroll;
+    if (_desktopRail && scroll != null) {
+      _takeScroll(scroll.offset);
+      // Again once the rail it takes on the way back is laid out.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _takeScroll(scroll.offset),
+      );
+    }
     // Our route is current again. An out of order route teardown can leave
     // the focus bridge pointing at a torn-down chrome instance, so re-assert
     // that it targets this live one.
@@ -297,6 +336,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _route?.animation?.removeStatusListener(_onRouteMoved);
     _route?.secondaryAnimation?.removeStatusListener(_onRouteMoved);
     if (identical(_sharedRail?.owner, this)) _sharedRail = null;
+    if (identical(_sharedScroll?.owner, this)) _sharedScroll = null;
     if (identical(
       NavigationLayout.focusNavbarNotifier.value,
       _focusNavbarCallback,
@@ -752,6 +792,8 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
         libraries: _librariesExpanded,
         owner: this,
       );
+      // Folding moves the rail without telling its listeners.
+      if (_scrollController.hasClients) _onRailScrolled();
     }
     return RouteListener(
       listener: this,

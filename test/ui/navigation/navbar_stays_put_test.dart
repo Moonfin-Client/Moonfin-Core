@@ -2145,6 +2145,185 @@ void main() {
       }
     });
 
+    // The open rail on Home, in a window short enough that it scrolls.
+    Future<({GoRouter router, TestGesture mouse})> pumpScrollingRail(
+      WidgetTester tester,
+    ) async {
+      await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
+      await _prefs.set(UserPreferences.showLibrariesIndividually, false);
+      _useSlowViews();
+      final router = await _pumpApp(tester, _Layout.desktop);
+      tester.view.physicalSize = const Size(1280, 360);
+      await tester.pump();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(onRail(tester));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Home'), findsOneWidget, reason: 'not opened');
+      return (router: router, mouse: mouse);
+    }
+
+    List<ScrollPosition> rails(WidgetTester tester) => [
+      for (final rail in find.byType(LeftSidebar).evaluate())
+        tester
+            .state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byElementPredicate((e) => e == rail),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position,
+    ];
+
+    // Every rail on screen open and at [offset] on each frame of the move,
+    // stepped frame by frame so the rail in front is hovered.
+    Future<void> expectRailsAt(
+      WidgetTester tester,
+      double offset,
+      String what,
+    ) async {
+      for (var i = 0; i < 300 ~/ 16 + 4; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final all = rails(tester);
+        expect(all.map((p) => p.pixels).toSet(), {offset}, reason: '$what $i');
+        expect(
+          find.text('Home'),
+          findsNWidgets(all.length),
+          reason: '$what $i, folded',
+        );
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(rails(tester).single.pixels, offset, reason: '$what, after');
+      expect(find.text('Home'), findsOneWidget, reason: '$what, folded');
+    }
+
+    const group = ValueKey('sidebar-libraries');
+
+    Future<void> setGroup(
+      WidgetTester tester,
+      TestGesture mouse, {
+      required bool open,
+    }) async {
+      final item = find.byKey(const ObjectKey('movies'));
+      if (item.evaluate().isNotEmpty == open) return;
+      await tester.ensureVisible(find.byKey(group));
+      await tester.pump();
+      await mouse.moveTo(tester.getCenter(find.byKey(group)));
+      await tester.pump();
+      await mouse.down(tester.getCenter(find.byKey(group)));
+      await mouse.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(item, open ? findsOneWidget : findsNothing);
+    }
+
+    _testWidgets('keeps where it was scrolled into the next page and back', (
+      tester,
+    ) async {
+      final (:router, :mouse) = await pumpScrollingRail(tester);
+      await setGroup(tester, mouse, open: true);
+      final content = _contentRect(tester, 'home');
+      final home = rails(tester).single;
+      expect(home.maxScrollExtent, greaterThan(40), reason: "doesn't scroll");
+      home.jumpTo(home.maxScrollExtent);
+      // Off the rows, and with the scrollbar faded.
+      await mouse.moveTo(onRail(tester));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      final far = home.pixels;
+
+      final rest = await _shoot(tester);
+      final worst = await _worstDuring(
+        tester,
+        rest,
+        content,
+        () => router.push('/a'),
+      );
+      expect(worst.navbar, lessThanOrEqualTo(2), reason: 'push');
+      expect(rails(tester).single.pixels, far, reason: 'after push');
+
+      final mid = (far / 2).roundToDouble();
+      rails(tester).single.jumpTo(mid);
+      await tester.pump();
+      router.pop();
+      await expectRailsAt(tester, mid, 'pop');
+    });
+
+    _testWidgets('keeps its place in range on the way back to a page with '
+        'less to scroll', (tester) async {
+      final (:router, :mouse) = await pumpScrollingRail(tester);
+      await setGroup(tester, mouse, open: true);
+      unawaited(router.push('/a'));
+      await expectRailsAt(tester, rails(tester).single.pixels, 'push');
+      final front = rails(tester).single;
+      front.jumpTo(front.maxScrollExtent);
+      await tester.pump();
+      await setGroup(tester, mouse, open: false);
+      final closed = rails(tester).single.pixels;
+      router.pop();
+      await expectRailsAt(tester, closed, 'pop');
+      final back = rails(tester).single;
+      expect(back.pixels, lessThanOrEqualTo(back.maxScrollExtent));
+    });
+
+    _testWidgets('keeps its place on the way back to a page with more to '
+        'scroll', (tester) async {
+      final (:router, :mouse) = await pumpScrollingRail(tester);
+      await setGroup(tester, mouse, open: false);
+      final closed = rails(tester).single.pixels;
+      unawaited(router.push('/a'));
+      await expectRailsAt(tester, closed, 'push');
+      await setGroup(tester, mouse, open: true);
+      final front = rails(tester).single;
+      front.jumpTo(front.maxScrollExtent);
+      await tester.pump();
+      final open = front.pixels;
+      expect(open, greaterThan(closed), reason: 'nothing more to scroll');
+      router.pop();
+      await expectRailsAt(tester, open, 'pop');
+    });
+
+    _testWidgets('gives the next page where it is after it folds and opens '
+        'again', (tester) async {
+      final (:router, :mouse) = await pumpScrollingRail(tester);
+      await setGroup(tester, mouse, open: true);
+      final home = rails(tester).single;
+      home.jumpTo(home.maxScrollExtent);
+      await tester.pump();
+      final far = home.pixels;
+      await mouse.moveTo(const Offset(640, 300));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Home'), findsNothing, reason: 'not folded');
+      await mouse.moveTo(onRail(tester));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Home'), findsOneWidget, reason: 'not opened again');
+      final now = rails(tester).single.pixels;
+      expect(now, lessThan(far), reason: 'folding left it in place');
+      unawaited(router.push('/a'));
+      await expectRailsAt(tester, now, 'push');
+    });
+
+    // go() takes away the page the next rail took its place from.
+    _testWidgets('keeps its place through one go() after another', (
+      tester,
+    ) async {
+      final (:router, :mouse) = await pumpScrollingRail(tester);
+      await setGroup(tester, mouse, open: true);
+      final home = rails(tester).single;
+      home.jumpTo(home.maxScrollExtent);
+      await tester.pump();
+      final far = home.pixels;
+      for (final to in ['/s', '/', '/s']) {
+        router.go(to);
+        await expectRailsAt(tester, far, 'to $to');
+      }
+    });
+
     _testWidgets('shows its labels on the next page opened before they '
         'showed', (tester) async {
       await _prefs.set(UserPreferences.navbarPosition, NavbarPosition.left);
