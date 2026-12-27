@@ -55,6 +55,16 @@ Future<void> showContextMenu(
   );
 }
 
+/// [actions] in the look of a card's menu, for a page's own button.
+Future<void> showActionsMenu(
+  BuildContext context, {
+  required String title,
+  required List<ItemContextAction> actions,
+}) => OverlaySheetController.show<void>(
+  context,
+  builder: (_) => _ActionsMenu(title: title, actions: actions),
+);
+
 class _ContextMenu extends StatefulWidget {
   final BuildContext parentContext;
   final AggregatedItem item;
@@ -156,11 +166,20 @@ class _ContextMenuState extends State<_ContextMenu> {
         onStartSelecting: widget.onStartSelecting,
       );
     }
-    final actions = _actions;
-    if (actions.isEmpty) return const SizedBox.shrink();
+    if (_actions.isEmpty) return const SizedBox.shrink();
+    return _ActionsMenu(title: _item.name, actions: _actions);
+  }
+}
 
+class _ActionsMenu extends StatelessWidget {
+  const _ActionsMenu({required this.title, required this.actions});
+
+  final String title;
+  final List<ItemContextAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = _item.name;
     final maxHeight =
         (MediaQuery.sizeOf(context).height - 32).clamp(160.0, double.infinity);
     return Material(

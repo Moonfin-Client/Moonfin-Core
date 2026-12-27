@@ -59,8 +59,10 @@ extension SelectableCards on LibrarySelection {
     };
   }
 
-  /// The mark for the card's image, null outside selection mode.
-  Widget? cardMark(AggregatedItem item) => active && isSelectableItem(item)
-      ? LibrarySelectionMark(selected: contains(item))
+  /// The mark for the card's image, null outside selection mode. [radius] is
+  /// for a card with corners of its own.
+  Widget? cardMark(AggregatedItem item, {BorderRadius? radius}) =>
+      active && isSelectableItem(item)
+      ? LibrarySelectionMark(selected: contains(item), radius: radius)
       : null;
 }

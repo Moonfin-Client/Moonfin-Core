@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -31,19 +32,31 @@ import 'library_selection.dart';
 /// Narrower than this the buttons drop their names.
 const _kLabelsMinWidth = 1040.0;
 
+/// What Remove from Collection adds to that.
+const _kRemoveLabelWidth = 220.0;
+
 /// Narrower than this, as on a phone held upright, the count is only a number,
 /// so that every button fits beside it.
 const _kCountTextMinWidth = 440.0;
 
 const _kButtonSize = 40.0;
 
+/// Above and below the bar, and around its buttons.
+const _kOuterGap = 4.0;
+const _kInnerGap = 4.0;
+
+const _kProgressHeight = 3.0;
+
 /// The mark on a card while its page is in selection mode. It sits in the
 /// middle, the one spot the watched tick, the favorite heart, the server count
 /// and an admin's poster labels in any corner all leave free.
 class LibrarySelectionMark extends StatelessWidget {
-  const LibrarySelectionMark({super.key, required this.selected});
+  const LibrarySelectionMark({super.key, required this.selected, this.radius});
 
   final bool selected;
+
+  /// The card's corners, where they aren't the theme's.
+  final BorderRadius? radius;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +69,7 @@ class LibrarySelectionMark extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? accent.withValues(alpha: 0.28) : null,
               border: selected ? Border.all(color: accent, width: 3) : null,
-              borderRadius: ThemeRegistry.active.borders.cardRadius,
+              borderRadius: radius ?? ThemeRegistry.active.borders.cardRadius,
             ),
             child: Center(
               child: Container(
@@ -255,6 +268,18 @@ class LibrarySelectionBar extends StatefulWidget {
   /// Runs after an action from a card's own menu changed it.
   final VoidCallback onItemChanged;
 
+  /// How tall the bar is, for a page that lays it over its own top.
+  static double heightFor({required bool compact}) =>
+      2 * _kOuterGap +
+      (2 * _kInnerGap + _kButtonSize) * _scaleFor(compact: compact) +
+      _kProgressHeight;
+
+  static double _scaleFor({required bool compact}) => compact
+      ? 1.0
+      : GetIt.instance<UserPreferences>()
+            .get(UserPreferences.desktopUiScale)
+            .scaleFactor;
+
   @override
   State<LibrarySelectionBar> createState() => LibrarySelectionBarState();
 }
@@ -267,8 +292,13 @@ enum _BarButton {
   unwatched,
   collection,
   playlist,
+  remove,
   menu,
 }
+
+/// A button with its icon, its name, whether it can be pressed and what it
+/// does.
+typedef _BarAction = (_BarButton, IconData, String, bool, VoidCallback);
 
 class LibrarySelectionBarState extends State<LibrarySelectionBar> {
   final _nodes = {
@@ -463,11 +493,60 @@ class LibrarySelectionBarState extends State<LibrarySelectionBar> {
     if (await show(target.ids, target.serverId) == true) _selection.stop();
   }
 
-  void _openMenu() {
-    final item = _selection.items.firstOrNull;
-    if (item == null || _selection.busy) return;
+  Future<void> _remove(List<AggregatedItem> items) async {
+    final removal = _selection.source.removal;
+    if (removal == null) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await _confirm(
+      title: l10n.contextMenuRemoveFromCollection,
+      question: l10n.librarySelectionRemoveConfirm(
+        items.length,
+        removal.collectionName,
+      ),
+      action: l10n.remove,
+      note: null,
+      items: items,
+    );
+    if (!confirmed) return;
+    final failed = await _selection.removeAll();
+    if (failed == null || failed == 0 || !messenger.mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.librarySelectionRemoveFailed(failed))),
+    );
+  }
+
+  /// What the bar has no room for, [folded]. For one item on a phone it's the
+  /// card's own menu, which has those too and which a long press doesn't open.
+  void _openMenu(List<_BarAction> folded) {
+    final items = _selection.items;
+    if (items.isEmpty || _selection.busy) return;
+    final removal = _selection.source.removal;
     unawaited(
-      showContextMenu(context, item, onChanged: widget.onItemChanged),
+      items.length == 1 && PlatformDetection.useMobileUi
+          ? showContextMenu(
+              context,
+              items.single,
+              onChanged: widget.onItemChanged,
+              collectionRemoval: removal == null
+                  ? null
+                  : CollectionRemovalContext(
+                      collectionName: removal.collectionName,
+                      remove: removal.removeOne,
+                    ),
+            )
+          : showActionsMenu(
+              context,
+              title: AppLocalizations.of(context).itemsSelected(items.length),
+              actions: [
+                for (final (_, icon, label, _, onTap) in folded)
+                  ItemContextAction(
+                    icon: icon,
+                    label: label,
+                    onSelect: () async => onTap(),
+                  ),
+              ],
+            ),
     );
   }
 
@@ -510,23 +589,24 @@ class LibrarySelectionBarState extends State<LibrarySelectionBar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _buildBar(context, constraints.maxWidth),
+  );
+
+  Widget _buildBar(BuildContext context, double width) {
     final l10n = AppLocalizations.of(context);
-    final scale = widget.compact
-        ? 1.0
-        : GetIt.instance<UserPreferences>()
-              .get(UserPreferences.desktopUiScale)
-              .scaleFactor;
+    final scale = LibrarySelectionBar._scaleFor(compact: widget.compact);
+    final outer = withSafeSides(
+      context,
+      EdgeInsets.symmetric(horizontal: widget.gutter, vertical: _kOuterGap),
+    );
     final progress = _selection.progress;
     final loading = _selection.loadingAll;
     final usable = _selection.count > 0 && !_selection.busy;
-    final showsMenu =
-        PlatformDetection.useMobileUi &&
-        _selection.count == 1 &&
-        !_selection.busy;
     final servers = _servers();
     final allSelected = _selection.allSelected;
-    final actions = <(_BarButton, IconData, String, bool, VoidCallback)>[
+    final removes = _selection.source.removal != null;
+    final all = <_BarAction>[
       (
         _BarButton.selectAll,
         allSelected ? Icons.deselect : Icons.select_all,
@@ -573,7 +653,31 @@ class LibrarySelectionBarState extends State<LibrarySelectionBar> {
           usable,
           () => _ask(_addToPlaylist),
         ),
+      if (removes)
+        (
+          _BarButton.remove,
+          Icons.playlist_remove,
+          l10n.contextMenuRemoveFromCollection,
+          usable,
+          () => _ask(_remove),
+        ),
     ];
+    // A phone held upright and a narrow panel have no room for one more button,
+    // and a TV none for one more name, so in a collection the two that add move
+    // to the menu.
+    final narrow =
+        width - outer.horizontal < _kCountTextMinWidth * scale;
+    bool folds(_BarAction action) =>
+        removes &&
+        (narrow || PlatformDetection.isTV) &&
+        const {_BarButton.collection, _BarButton.playlist}.contains(action.$1);
+    final folded = all.where(folds).toList();
+    final actions = all.whereNot(folds).toList();
+    final showsMenu =
+        folded.isNotEmpty ||
+        PlatformDetection.useMobileUi &&
+            _selection.count == 1 &&
+            !_selection.busy;
     final order = [
       _BarButton.close,
       for (final action in actions) action.$1,
@@ -586,10 +690,7 @@ class LibrarySelectionBarState extends State<LibrarySelectionBar> {
         : l10n.itemsSelected(_selection.count);
 
     return Padding(
-      padding: withSafeSides(
-        context,
-        EdgeInsets.symmetric(horizontal: widget.gutter, vertical: 4),
-      ),
+      padding: outer,
       child: Focus(
         focusNode: _scope,
         onKeyEvent: (_, event) => _onKey(event, order),
@@ -605,8 +706,10 @@ class LibrarySelectionBarState extends State<LibrarySelectionBar> {
             builder: (context, constraints) {
               final labels =
                   PlatformDetection.isTV && widget.namesOnTv ||
-                  constraints.maxWidth >= _kLabelsMinWidth * scale;
-              final padding = 4 * scale;
+                  constraints.maxWidth >=
+                      (_kLabelsMinWidth + (removes ? _kRemoveLabelWidth : 0)) *
+                          scale;
+              final padding = _kInnerGap * scale;
               final numberOnly =
                   constraints.maxWidth < _kCountTextMinWidth * scale;
               final besideButtons =
@@ -690,14 +793,14 @@ class LibrarySelectionBarState extends State<LibrarySelectionBar> {
                             label: l10n.more,
                             showLabel: false,
                             scale: scale,
-                            onTap: _openMenu,
+                            onTap: usable ? () => _openMenu(folded) : null,
                           ),
                       ],
                     ),
                   ),
                   // Always there, so the grid doesn't move when a run starts.
                   SizedBox(
-                    height: 3,
+                    height: _kProgressHeight,
                     child: _selection.busy
                         ? LinearProgressIndicator(
                             value: progress == null

@@ -33,6 +33,28 @@ bool get selectionModifierPressed =>
 /// and which servers of merged titles refused.
 typedef MarkFailures = ({int count, Set<String> serverIds});
 
+/// Taking titles out of the collection a page shows. They stay on the server.
+class SelectionRemoval {
+  const SelectionRemoval({
+    required this.collectionName,
+    required this.removeOne,
+    required this.removeMany,
+  });
+
+  final String collectionName;
+  final Future<void> Function(AggregatedItem item) removeOne;
+
+  /// Returns how many the server refused, which stay on the page while the
+  /// rest leave it. Sends nothing more once [goesOn] or [sameAccount] is false.
+  final Future<int> Function(
+    List<AggregatedItem> items, {
+    required bool Function() goesOn,
+    required bool Function() sameAccount,
+    required ValueChanged<int> onProgress,
+  })
+  removeMany;
+}
+
 /// The list of cards a [LibrarySelection] works on.
 abstract class SelectionSource {
   /// Every card the page shows or would show once scrolled to, in order. A
@@ -63,6 +85,9 @@ abstract class SelectionSource {
   /// [reload] rather than [syncMarked] once the mode ends.
   bool get reloadsAfterMark => false;
   Future<void> reload() async {}
+
+  /// Null unless the page shows a collection the viewer may change.
+  SelectionRemoval? get removal => null;
 }
 
 /// Which cards of a page are selected, and the watched state changes made to
@@ -121,7 +146,7 @@ class LibrarySelection extends ChangeNotifier {
   bool _loadingAll = false;
   int _loadRun = 0;
 
-  /// How far a run of [markAll] is, or null when there is none.
+  /// How far a run of [markAll] or [removeAll] is, or null when there is none.
   ({int done, int total})? get progress => _progress;
   ({int done, int total})? _progress;
   bool _canceled = false;
@@ -261,16 +286,11 @@ class LibrarySelection extends ChangeNotifier {
   Future<MarkFailures?> markAll({required bool played}) async {
     final targets = items;
     if (busy || targets.isEmpty) return null;
-    final account = accountGeneration();
-    bool sameAccount() => accountGeneration() == account;
-
+    final sameAccount = _startRun(targets.length);
     final changed = <String>{};
     final serverIds = <String>{};
     var failed = 0;
     final modeRun = _modeRun;
-    _canceled = false;
-    _progress = (done: 0, total: targets.length);
-    _notify();
 
     await mapBounded<AggregatedItem, void>(targets, _concurrency, (item) async {
       if (_canceled || !sameAccount()) return;
@@ -308,8 +328,7 @@ class LibrarySelection extends ChangeNotifier {
         unawaited(source.syncMarked());
       }
     }
-    // Everything went through, or the list changed and took the rest with it.
-    if (modeRun == _modeRun && _selected.isEmpty && failed == 0) stop();
+    _stopWhenDone(modeRun, failed);
     // The mode was left while the last requests ran.
     if (!_active && _reloadOnStop) {
       _reloadOnStop = false;
@@ -317,6 +336,51 @@ class LibrarySelection extends ChangeNotifier {
     }
     _notify();
     return (count: failed, serverIds: serverIds);
+  }
+
+  /// Takes everything selected out of the collection the page shows, and
+  /// returns how many that failed for. Those stay selected, and otherwise it
+  /// goes as [markAll] does.
+  Future<int?> removeAll() async {
+    final targets = items;
+    final removal = source.removal;
+    if (busy || targets.isEmpty || removal == null) return null;
+    final sameAccount = _startRun(targets.length);
+    final modeRun = _modeRun;
+    final failed = await removal.removeMany(
+      targets,
+      goesOn: () => !_canceled,
+      sameAccount: sameAccount,
+      onProgress: (done) {
+        _progress = (done: done, total: targets.length);
+        _notify();
+      },
+    );
+    _progress = null;
+    if (!sameAccount()) {
+      _notify();
+      return null;
+    }
+    if (_disposed) return failed;
+    _dropGone();
+    _stopWhenDone(modeRun, failed);
+    _notify();
+    return failed;
+  }
+
+  /// Keeps the bar busy until [_progress] is cleared, and returns whether the
+  /// account that started it is still signed in.
+  bool Function() _startRun(int total) {
+    final account = accountGeneration();
+    _canceled = false;
+    _progress = (done: 0, total: total);
+    _notify();
+    return () => accountGeneration() == account;
+  }
+
+  /// Everything went through, or the list changed and took the rest with it.
+  void _stopWhenDone(int modeRun, int failed) {
+    if (modeRun == _modeRun && _selected.isEmpty && failed == 0) stop();
   }
 
   /// The card's menu doesn't offer Mark as Watched on a watched title either,
@@ -333,17 +397,28 @@ class LibrarySelection extends ChangeNotifier {
 
   /// Call on every change of [source]. A reload or another
   /// [SelectionSource.shownBy] drops the selection, so nothing is done to a
-  /// card no longer shown.
+  /// card no longer shown. A card that left the list on its own goes alone.
   void listChanged() {
     final wasReady = _listReady;
     _listReady = source.ready;
     if (!_active) return;
     final shown = source.shownBy;
-    if (_listReady && wasReady && shown == _shown) return;
+    if (_listReady && wasReady && shown == _shown) {
+      if (_dropGone()) _notify();
+      return;
+    }
     _shown = shown;
     if (!_listReady) _reloadOnStop = false;
     _clear();
     _notify();
+  }
+
+  /// Whether any selected item had left the list.
+  bool _dropGone() {
+    if (_selected.isEmpty) return false;
+    final before = _selected.length;
+    _selected.retainAll({...source.shownCards.map(keyOf)});
+    return _selected.length != before;
   }
 
   void _clear() {

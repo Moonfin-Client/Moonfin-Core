@@ -21191,6 +21191,27 @@
             }
         }
     },
+    "librarySelectionRemoveConfirm": "{count, plural, =1{Remove 1 item from {collection}? It stays in your library.} other{Remove {count} items from {collection}? They stay in your library.}}",
+    "@librarySelectionRemoveConfirm": {
+        "description": "Asks before several selected items are taken out of the collection whose page is open. The items themselves are not deleted from the server.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "collection": {
+                "type": "String"
+            }
+        }
+    },
+    "librarySelectionRemoveFailed": "{count, plural, =1{1 item couldn't be removed} other{{count} items couldn't be removed}}",
+    "@librarySelectionRemoveFailed": {
+        "description": "Message after taking several selected items out of a collection when the server refused some of them",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
     "librarySelectionNoSharedServer": "No server can take all the selected items together, so nothing was added",
     "@librarySelectionNoSharedServer": {
         "description": "Message shown when the items selected in a library that merges several servers can't be added to one collection or playlist, because no single server holds them all"
