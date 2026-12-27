@@ -449,6 +449,40 @@ void main() {
     expect(cards.single.sections.length, 2);
     expect(cards.single.sections[0].title, 'Season 1');
     expect(cards.single.sections[1].title, _l10n.other);
+    expect(
+      [
+        for (final section in cards.single.sections)
+          [
+            for (final e in (section.builder(_FakeContext(), null)
+                    as SpotlightMediaGridSection)
+                .items)
+              e.id,
+          ],
+      ],
+      [
+        ['ep-s1-1'],
+        ['ep-spec-1'],
+      ],
+    );
+  });
+
+  test("an episode's group is open when only the list knows its season", () {
+    when(() => vm.seriesEpisodes).thenReturn([
+      AggregatedItem(
+        id: 'item-1',
+        serverId: 'server-1',
+        rawData: const {
+          'Id': 'item-1',
+          'Type': 'Episode',
+          'Name': 'Thing',
+          'SeasonId': 'lost',
+          'SeasonName': 'Season Unknown',
+        },
+      ),
+    ]);
+    final section = cardsFor(_item('Episode')).single.sections.single;
+    expect(section.title, 'Season Unknown');
+    expect(section.initiallyExpanded, isTrue);
   });
 
   test('a music album gets the track list card', () {

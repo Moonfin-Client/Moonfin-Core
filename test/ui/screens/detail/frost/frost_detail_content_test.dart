@@ -365,6 +365,39 @@ void main() {
     expect(find.text('stray'), findsOneWidget);
   });
 
+  testWidgets('an episode with no season number keeps its place in its season', (
+    tester,
+  ) async {
+    final vm = viewModel('Series');
+    addTearDown(vm.dispose);
+    when(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (final (n, season) in [(2, null), (1, 1)])
+            {
+              'Id': 'ep-$n',
+              'Name': 'ep-$n',
+              'Type': 'Episode',
+              'IndexNumber': n,
+              'ParentIndexNumber': season,
+              'SeasonId': 'season-1',
+              'SeriesId': 'item-1',
+            },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.tap(find.text('Episodes'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('ep-1')).dy,
+      lessThan(tester.getTopLeft(find.text('ep-2')).dy),
+    );
+  });
+
   testWidgets('a show with one season still gets its season picker', (
     tester,
   ) async {

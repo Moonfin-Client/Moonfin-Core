@@ -472,6 +472,16 @@ void main() {
       tester.getTopLeft(find.text('Season 1')).dy,
       lessThan(tester.getTopLeft(find.text('Other')).dy),
     );
+    // Each episode sits under its own group's heading.
+    await tester.tap(find.text('Other'));
+    await tester.pump(const Duration(milliseconds: 500));
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    double card(String id) => top(
+      find.byWidgetPredicate((w) => w is DetailEpisodeCard && w.episode.id == id),
+    );
+    final other = top(find.text('Other'));
+    expect(card('numbered'), inExclusiveRange(top(find.text('Season 1')), other));
+    expect(card('stray'), greaterThan(other));
   });
 
   testWidgets('a Series with no seasons says so once the fetch is done', (tester) async {

@@ -524,7 +524,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     return [
       for (final episode in _allEpisodes)
         if (_vm.seasonOf(episode) == season) episode,
-    ];
+    ]..sort(_vm.compareInSeason);
   }
 
   /// The episode the viewer would carry on with, or this page's own.

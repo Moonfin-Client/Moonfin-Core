@@ -200,6 +200,12 @@ void main() {
       expect(ids(vm.extras), ['trailer']);
     });
 
+    test("isn't the one a page goes by ahead of Specials", () async {
+      sendUnnumbered();
+      await settle();
+      expect(vm.nextUpSeason, 0);
+    });
+
     test('is the one a page goes by when the episode up next is in it',
         () async {
       sendUnnumbered();
@@ -276,6 +282,65 @@ void main() {
       seasons.completeError(Exception('down'));
       await settle();
       expect(ids(vm.seriesEpisodes), ['ep']);
+    });
+
+    test("don't wait for an episode that names no season either", () async {
+      when(
+        () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
+      ).thenAnswer(
+        (_) async => {
+          'Items': [
+            {'Id': 'ep', 'Type': 'Episode'},
+          ],
+        },
+      );
+      await settle();
+      unawaited(vm.loadAllSeriesEpisodes());
+      await settle();
+      expect(ids(vm.seriesEpisodes), ['ep']);
+    });
+
+    test('are the latest asked for, whichever answer lands last', () async {
+      final answers = [
+        Completer<Map<String, dynamic>>(),
+        Completer<Map<String, dynamic>>(),
+      ];
+      Map<String, dynamic> only(String id) => {
+        'Items': [
+          {'Id': id, 'Type': 'Episode', 'ParentIndexNumber': 1},
+        ],
+      };
+      var asked = 0;
+      when(
+        () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
+      ).thenAnswer((_) => answers[asked++].future);
+      await settle();
+      unawaited(vm.loadAllSeriesEpisodes());
+      unawaited(vm.refreshSeriesEpisodes());
+      await settle();
+
+      answers[1].complete(only('new'));
+      await settle();
+      answers[0].complete(only('old'));
+      await settle();
+      expect(ids(vm.seriesEpisodes), ['new']);
+    });
+
+    test('stay loaded when an older request fails late', () async {
+      final older = Completer<Map<String, dynamic>>();
+      var asked = 0;
+      when(
+        () => itemsApi.getEpisodes('show', fields: any(named: 'fields')),
+      ).thenAnswer(
+        (_) => asked++ == 0 ? older.future : Future.value({'Items': []}),
+      );
+      await settle();
+      unawaited(vm.loadAllSeriesEpisodes());
+      await vm.refreshSeriesEpisodes();
+      older.completeError(Exception('down'));
+      await settle();
+      expect(vm.seriesEpisodesFailed, isFalse);
+      expect(vm.seriesEpisodesLoaded, isTrue);
     });
 
     test("don't wait when every one has its number", () async {

@@ -1838,7 +1838,10 @@ class ItemDetailViewModel extends ChangeNotifier {
       if (season != null) next = seasonNumberIn(_seasons, season);
     }
     if (numbers.contains(next)) return next;
-    return numbers.firstWhere((n) => n > 0, orElse: () => numbers.first);
+    return numbers.firstWhere(
+      (n) => n > 0 && n < unknownSeason,
+      orElse: () => numbers.first,
+    );
   }
 
   AggregatedItem? _numberedSeason(int? number) =>
@@ -1940,23 +1943,28 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_seriesEpisodesRequested) return;
     _seriesEpisodesRequested = true;
     _seriesEpisodesFailed = false;
+    final generation = ++_seriesEpisodesGeneration;
     try {
       final data = await _client.itemsApi.getEpisodes(
         seriesId,
         fields: _episodeOverviewFields,
       );
+      if (generation != _seriesEpisodesGeneration) return;
       final items = (data['Items'] as List?) ?? [];
       var episodes = _mapItems(
         items,
         fallbackRating: _item?.officialRating,
       );
-      // Only the seasons say where an episode with no season number goes, and
+      // Only the seasons say which number the season an episode names has, and
       // placing it later would move it under the viewer.
       if (item.type == 'Series' &&
           !_seasonsLoaded &&
-          episodes.any((e) => e.parentIndexNumber == null)) {
+          episodes.any(
+            (e) =>
+                e.parentIndexNumber == null && (e.seasonId ?? '').isNotEmpty,
+          )) {
         await (_seasonsLoad ??= _loadSeasons());
-        if (_isDisposed) return;
+        if (_isDisposed || generation != _seriesEpisodesGeneration) return;
         // Picks up a watched mark made during the wait.
         episodes = userDataSync.applyAll(episodes);
       }
@@ -1964,6 +1972,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seriesEpisodesLoaded = true;
       notifyListeners();
     } catch (_) {
+      if (generation != _seriesEpisodesGeneration) return;
       // Left unloaded and silent on purpose. The Modern layout calls this from
       // build, so the next rebuild gets another go, and notifying here would
       // turn that into a loop against a server that is down.
@@ -1971,6 +1980,9 @@ class ItemDetailViewModel extends ChangeNotifier {
       _seriesEpisodesFailed = true;
     }
   }
+
+  /// Goes up with every request, so an older answer can't replace a newer one.
+  int _seriesEpisodesGeneration = 0;
 
   Future<void> refreshSeriesEpisodes() {
     _seriesEpisodesRequested = false;

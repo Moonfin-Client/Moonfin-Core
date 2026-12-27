@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -843,7 +845,11 @@ class _SpotlightCardsBuilder {
     final episodes = allEpisodes.isNotEmpty ? allEpisodes : vm.episodes;
     if (episodes.isEmpty) return null;
 
-    final currentSeasonNumber = vm.seasonOf(item);
+    // The list can know this episode's season when the page's own item doesn't.
+    final currentSeasonNumber = [
+      item,
+      ...episodes.where((e) => e.id == item.id),
+    ].map(vm.seasonOf).reduce(math.min);
     // Until the whole show is in, these came from one season's list, so one
     // that names no season at all belongs with this episode.
     int seasonOf(AggregatedItem ep) =>
