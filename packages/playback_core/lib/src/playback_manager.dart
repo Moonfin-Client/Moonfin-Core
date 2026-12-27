@@ -296,6 +296,11 @@ class PlaybackManager implements AudioOwnable {
   bool _isManualNexting = false;
   bool suppressAutoNext = false;
   bool autoAdvanceEnabled = true;
+
+  /// Asked when an item has finished and the next one is about to start. True
+  /// means the caller has stopped playback here instead, as a sleep timer set
+  /// for the end of the item does.
+  bool Function()? onBeforeAutoNext;
   bool deinterlaceLiveTvOnServer = false;
   bool _isOfflinePlayback = false;
   bool _forceTranscodeForQueue = false;
@@ -1831,6 +1836,11 @@ class PlaybackManager implements AudioOwnable {
       } else {
         _logCompletion('not-near-end', effectiveDuration: effectiveDuration);
       }
+      return;
+    }
+
+    if (onBeforeAutoNext?.call() ?? false) {
+      _logCompletion('held', effectiveDuration: effectiveDuration);
       return;
     }
 

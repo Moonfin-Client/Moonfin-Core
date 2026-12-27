@@ -36,6 +36,7 @@ void main() {
       OsdButton.castAndCrew.id,
       OsdButton.quality.id,
       OsdButton.zoom.id,
+      OsdButton.sleepTimer.id,
       OsdButton.info.id,
     ]);
   });
@@ -74,6 +75,7 @@ void main() {
         OsdButton.castAndCrew.id,
         OsdButton.quality.id,
         OsdButton.zoom.id,
+        OsdButton.sleepTimer.id,
       ]);
     },
   );

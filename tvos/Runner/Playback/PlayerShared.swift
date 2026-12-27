@@ -22,6 +22,7 @@ struct PromptStrings {
         "skipForward": "Seek Forward",
         "next": "Next",
         "speed": "Playback Speed",
+        "sleepTimer": "Sleep timer",
         "chapters": "Chapters",
         "episodes": "Episodes",
         "queue": "Playback Queue",
@@ -193,7 +194,7 @@ enum PlayerControlId: String {
     case prev, skipBack, playPause, skipForward, next
     case speed, chapters, episodes, queue, subtitles, audio, cast, castDevices, quality, zoom, info
     case channels, favorite, guide, syncplay, goLive, record, orientation, more
-    case volume, fullscreen, floatOnTop
+    case volume, fullscreen, floatOnTop, sleepTimer
 
     /// The id the player button settings know it by. The transport and the
     /// channel controls carry no switch, so they answer to no id.
@@ -203,7 +204,7 @@ enum PlayerControlId: String {
         case .castDevices: return "cast"
         case .syncplay: return "syncPlay"
         case .speed, .chapters, .episodes, .queue, .subtitles, .audio, .quality, .zoom, .info,
-            .favorite, .orientation, .volume, .fullscreen, .floatOnTop:
+            .favorite, .orientation, .volume, .fullscreen, .floatOnTop, .sleepTimer:
             return rawValue
         case .prev, .skipBack, .playPause, .skipForward, .next, .channels, .guide, .goLive,
             .record, .more:
@@ -220,6 +221,7 @@ enum PlayerControlId: String {
         case .skipForward: return "forward.fill"
         case .next: return "forward.end.fill"
         case .speed: return "gauge.with.dots.needle.67percent"
+        case .sleepTimer: return "moon"
         case .chapters: return "list.bullet"
         case .episodes: return "rectangle.stack"
         case .queue: return "text.line.first.and.arrowtriangle.forward"
@@ -267,8 +269,8 @@ enum PlayerControlId: String {
         guard live else {
             let offered = [
                 .favorite, .speed, .chapters, .episodes, .queue, .subtitles, .audio, .cast,
-                .castDevices, .syncplay, .volume, .quality, .zoom, .orientation, .info, .fullscreen,
-                .floatOnTop,
+                .castDevices, .syncplay, .volume, .quality, .zoom, .orientation, .sleepTimer, .info,
+                .fullscreen, .floatOnTop,
             ].filter(has)
             // Walking the arrangement rather than the buttons is what drops the
             // switched-off ones, since those never appear in it.
@@ -277,7 +279,7 @@ enum PlayerControlId: String {
         }
         return [
             .channels, .guide, .record, .subtitles, .audio, .orientation, .volume, .quality,
-            .favorite, .info, .fullscreen, .floatOnTop,
+            .favorite, .sleepTimer, .info, .fullscreen, .floatOnTop,
         ].filter { has($0) && $0.shows(in: order) }
     }
 
@@ -313,6 +315,51 @@ struct PlayerTrackOption: Equatable {
                 subtitle: (entry["subtitle"] as? String) ?? "",
                 selected: (entry["selected"] as? Bool) ?? false)
         }
+    }
+}
+
+/// The sleep timer and its menu as Dart lists them. Dart runs the timer, so a
+/// pick only goes back to it.
+struct SleepTimerMenu {
+    struct Choice {
+        let kind: String
+        let minutes: Int?
+        let label: String
+        let selected: Bool
+        /// The lengths behind Custom, empty for every other row.
+        let choices: [Choice]
+
+        var event: [String: Any] {
+            var event: [String: Any] = ["event": "setSleepTimer", "kind": kind]
+            event["minutes"] = minutes
+            return event
+        }
+
+        static func parse(_ raw: Any?) -> [Choice] {
+            ((raw as? [[String: Any]]) ?? []).compactMap { entry in
+                guard let kind = entry["kind"] as? String else { return nil }
+                return Choice(
+                    kind: kind,
+                    minutes: (entry["minutes"] as? NSNumber)?.intValue,
+                    label: (entry["label"] as? String) ?? "",
+                    selected: (entry["selected"] as? Bool) ?? false,
+                    choices: parse(entry["choices"]))
+            }
+        }
+    }
+
+    let isActive: Bool
+    /// How long is left, worded for the viewer. Nil while no timer runs.
+    let remaining: String?
+    let choices: [Choice]
+
+    var symbol: String { isActive ? "moon.fill" : "moon" }
+
+    init?(_ raw: Any?) {
+        guard let args = raw as? [String: Any] else { return nil }
+        isActive = (args["active"] as? Bool) ?? false
+        remaining = (args["remaining"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        choices = Choice.parse(args["choices"])
     }
 }
 

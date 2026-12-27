@@ -509,3 +509,56 @@ final class ExternalASSRenderingTests: XCTestCase {
         }
     }
 }
+
+/// The sleep timer as the native players read it from Dart.
+final class SleepTimerMenuTests: XCTestCase {
+
+    private let raw: [String: Any] = [
+        "active": true,
+        "remaining": "12m left",
+        "choices": [
+            ["kind": "off", "label": "Off", "selected": false],
+            ["kind": "minutes", "minutes": 30, "label": "30 min", "selected": true],
+            [
+                "kind": "custom", "label": "Custom", "selected": false,
+                "choices": [["kind": "minutes", "minutes": 5, "label": "5 min", "selected": false]],
+            ],
+        ],
+    ]
+
+    func testARunningTimerFillsTheMoon() throws {
+        let menu = try XCTUnwrap(SleepTimerMenu(raw))
+        XCTAssertEqual(menu.symbol, "moon.fill")
+        XCTAssertEqual(menu.remaining, "12m left")
+        XCTAssertEqual(SleepTimerMenu([String: Any]())?.symbol, "moon")
+        XCTAssertNil(SleepTimerMenu(["remaining": ""])?.remaining)
+        XCTAssertNil(SleepTimerMenu(nil))
+    }
+
+    func testAPickNamesTheRowAndItsLength() throws {
+        let choices = try XCTUnwrap(SleepTimerMenu(raw)).choices
+        XCTAssertEqual(choices.map(\.selected), [false, true, false])
+        XCTAssertEqual(choices[0].event as NSDictionary, ["event": "setSleepTimer", "kind": "off"])
+        XCTAssertEqual(
+            choices[2].choices[0].event as NSDictionary,
+            ["event": "setSleepTimer", "kind": "minutes", "minutes": 5])
+    }
+
+    func testTheButtonFollowsThePlayerButtonSettings() {
+        func shown(live: Bool, _ order: [String]) -> Bool {
+            PlayerControlId.secondary(live: live, order: order) { _ in true }.contains(.sleepTimer)
+        }
+        for live in [false, true] {
+            XCTAssertTrue(shown(live: live, ["speed", "sleepTimer"]))
+            XCTAssertFalse(shown(live: live, ["speed"]))
+        }
+    }
+
+    func testTheButtonSitsJustBeforePlaybackInformation() throws {
+        for live in [false, true] {
+            let ids = PlayerControlId.secondary(live: live, order: nil) { _ in true }
+            let info = try XCTUnwrap(ids.firstIndex(of: .info))
+            XCTAssertEqual(ids[info - 1], .sleepTimer)
+        }
+    }
+}

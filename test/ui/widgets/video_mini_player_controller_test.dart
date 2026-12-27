@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/playback/hdr_output_controller.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
+import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:moonfin/ui/navigation/app_router.dart';
 import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -36,6 +37,13 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> pause() async => pauseCalls++;
 }
 
+class _TestManager extends PlaybackManager {
+  int stopCalls = 0;
+
+  @override
+  Future<void> stop({bool userInitiated = true}) async => stopCalls++;
+}
+
 class _NativeWindowBackend extends Fake implements MediaKitPlayerBackend {
   @override
   final HdrOutputController hdrOutput = HdrOutputController();
@@ -52,13 +60,14 @@ void main() {
   final linux = TargetPlatformVariant.only(TargetPlatform.linux);
   final observer = PlayerRouteObserver.instance;
   late _TestBackend backend;
-  late PlaybackManager manager;
+  late _TestManager manager;
 
   setUpAll(() {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
     backend = _TestBackend();
-    manager = PlaybackManager()..setBackend(backend);
+    manager = _TestManager()..setBackend(backend);
     GetIt.instance.registerSingleton<PlaybackManager>(manager);
+    GetIt.instance.registerSingleton(SleepTimerController(manager));
   });
 
   tearDownAll(() {
@@ -68,6 +77,7 @@ void main() {
 
   setUp(() {
     backend.pauseCalls = 0;
+    manager.stopCalls = 0;
     manager.state.setPlaying(true);
     manager.setTransportInterceptor(null);
   });
@@ -124,6 +134,22 @@ void main() {
       expect(controller.visible.value, isTrue);
 
       await reset(tester);
+    },
+    variant: linux,
+  );
+
+  testWidgets(
+    'the sleep timer running out ends the minimized session',
+    (tester) async {
+      final controller = await minimized(tester);
+      GetIt.instance<SleepTimerController>().startDuration(
+        const Duration(seconds: 1),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(controller.isMinimized, isFalse);
+      expect(controller.visible.value, isFalse);
+      expect(manager.stopCalls, 1);
     },
     variant: linux,
   );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:playback_core/playback_core.dart';
 
 /// A backend whose completion and error streams a test drives by hand, so the
@@ -484,6 +485,49 @@ void main() {
         manager.dispose();
       }
     });
+  });
+
+  group('a sleep timer for the end of the video', () {
+    // Skipped credits or a seek can go past the point the timer waits for
+    // without the player reporting a position there while it plays.
+    for (final timerOn in <bool>[true, false]) {
+      test('timer on=$timerOn: reaching the end in one jump', () async {
+        final backend = _TestBackend();
+        final resolver = _TestResolver();
+        final clock = _Clock();
+        final manager = _manager(backend, resolver, _TestService(), clock);
+        final sleep = SleepTimerController(manager);
+        var expiries = 0;
+        final sub = sleep.onExpired.listen((_) => expiries++);
+        try {
+          await manager.playItems(<dynamic>[
+            _movie,
+            <String, dynamic>{..._movie, 'Id': 'movie-2'},
+          ]);
+          if (timerOn) {
+            sleep.startEndOfItem(
+              currentPositionMs: const Duration(minutes: 80).inMilliseconds,
+              totalDurationMs: const Duration(minutes: 90).inMilliseconds,
+            );
+          }
+          backend.reportedDuration = const Duration(minutes: 90);
+          backend.currentPosition = const Duration(minutes: 90);
+          manager.state.setPosition(const Duration(minutes: 90));
+          clock.advance(const Duration(seconds: 30));
+
+          backend.emitCompleted();
+          await _settle();
+
+          expect(expiries, timerOn ? 1 : 0);
+          expect(manager.queueService.currentIndex, timerOn ? 0 : 1);
+          expect(sleep.isActive, isFalse);
+        } finally {
+          await sub.cancel();
+          sleep.dispose();
+          manager.dispose();
+        }
+      });
+    }
   });
 
   group('recovery budget', () {

@@ -24,6 +24,7 @@ import '../../playback/hdr_composition.dart';
 import '../../playback/apple_player_ui.dart';
 import '../../playback/media_kit_player_backend.dart';
 import '../../playback/native_apple_player_backend.dart';
+import '../../playback/sleep_timer_controller.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/auto_hdr_switcher.dart';
@@ -56,6 +57,11 @@ class VideoMiniPlayerController {
     PlayerRouteObserver.instance.isPlayerActive.addListener(_onPlayerRoute);
     GetIt.instance<PlaybackManager>().sessionEndedStream.listen((_) => clear());
     appRouter.routerDelegate.addListener(_onLocationChanged);
+    if (GetIt.instance.isRegistered<SleepTimerController>()) {
+      GetIt.instance<SleepTimerController>().onExpired.listen(
+        (_) => _onSleepTimerExpired(),
+      );
+    }
   }
 
   static final instance = VideoMiniPlayerController._();
@@ -157,6 +163,15 @@ class VideoMiniPlayerController {
       }
     }
     _sync();
+  }
+
+  // The player screen closes itself when the sleep timer runs out. With the
+  // video down here there's no screen to do it, so the bar goes instead.
+  void _onSleepTimerExpired() {
+    if (!_minimized) return;
+    final manager = GetIt.instance<PlaybackManager>();
+    clear();
+    unawaited(manager.stop(userInitiated: !manager.hasTransportInterceptor));
   }
 
   // Signing out or switching user lands on a route where the bar isn't shown,

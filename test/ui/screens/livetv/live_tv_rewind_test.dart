@@ -20,6 +20,8 @@ import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
 import 'package:moonfin/preference/preference_constants.dart';
+import 'package:moonfin/playback/playback_info_sections.dart';
+import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_player_screen.dart';
@@ -30,6 +32,8 @@ import 'package:moonfin/util/platform_detection.dart';
 class _Client extends Mock implements MediaServerClient {}
 
 class _LiveTvApi extends Mock implements LiveTvApi {}
+
+class _SessionApi extends Mock implements SessionApi {}
 
 class _UserLibraryApi extends Mock implements UserLibraryApi {}
 
@@ -158,7 +162,15 @@ class _Manager extends PlaybackManager {
   @override
   Future<void> stop({bool userInitiated = true}) async {
     stops++;
+    await stopping?.future;
   }
+
+  /// Holds a stop open until it's completed.
+  Completer<void>? stopping;
+  StreamResolutionResult? resolution;
+
+  @override
+  StreamResolutionResult? get currentResolution => resolution;
 }
 
 // Issue #1189: a live stream that keeps a window, like an internet channel's
@@ -167,6 +179,7 @@ void main() {
   late _Manager manager;
   late _Backend backend;
   late _UserLibraryApi userLibrary;
+  late _Client client;
   late AppLocalizations l10n;
 
   const twoHours = Duration(hours: 2);
@@ -194,7 +207,7 @@ void main() {
     userLibrary = _UserLibraryApi();
     when(() => userLibrary.markFavorite(any())).thenAnswer((_) async {});
     when(() => userLibrary.unmarkFavorite(any())).thenAnswer((_) async {});
-    final client = _Client();
+    client = _Client();
     when(() => client.userLibraryApi).thenReturn(userLibrary);
     when(() => client.baseUrl).thenReturn('http://server');
     when(() => client.userId).thenReturn('user');
@@ -204,6 +217,7 @@ void main() {
     manager = _Manager(backend);
     GetIt.instance
       ..registerSingleton<PlaybackManager>(manager)
+      ..registerSingleton<SleepTimerController>(SleepTimerController(manager))
       ..registerSingleton<UserPreferences>(UserPreferences(store))
       ..registerSingleton<MediaServerClient>(client)
       ..registerSingleton<ScreensaverController>(_Screensaver())
@@ -421,6 +435,99 @@ void main() {
 
     expect(manager.stops, 1);
     expect(topLocation(router), Destinations.liveTvGuide);
+  });
+
+  testWidgets('sleep timer offers lengths but no end on a channel', (
+    tester,
+  ) async {
+    await pumpPlayer(tester);
+    final sleepButton = find.byTooltip(l10n.audiobookSleepTimer);
+    expect(sleepButton, findsOneWidget);
+    expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+
+    await tester.tap(sleepButton);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(l10n.playerSleepEndOfItem), findsNothing);
+    expect(find.text(l10n.audiobookSleepCustom), findsOneWidget);
+
+    await tester.tap(find.text(l10n.audiobookSleepMinutes(30)));
+    await tester.pump(const Duration(milliseconds: 500));
+    final sleep = GetIt.instance<SleepTimerController>();
+    expect(sleep.mode, SleepTimerMode.duration);
+    expect(sleep.totalRequested, const Duration(minutes: 30));
+    expect(find.byIcon(Icons.bedtime), findsOneWidget);
+    sleep.cancel();
+  });
+
+  testWidgets('a sleep timer running out closes the player', (tester) async {
+    final router = await pumpRoutedPlayer(tester, Destinations.home);
+    GetIt.instance<SleepTimerController>().startDuration(
+      const Duration(seconds: 1),
+    );
+    manager.state.setPlaying(true);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(topLocation(router), Destinations.home);
+  });
+
+  testWidgets('playback information still loading when the timer runs out '
+      'does not keep the player open', (tester) async {
+    // Asks the platform, which only answers in real time, as does the
+    // future kept from it.
+    await tester.runAsync(playbackDeviceLabel);
+    final sessions = Completer<List<Map<String, dynamic>>>();
+    final sessionApi = _SessionApi();
+    when(sessionApi.getSessions).thenAnswer((_) => sessions.future);
+    when(() => client.sessionApi).thenReturn(sessionApi);
+    manager
+      ..stopping = Completer<void>()
+      ..resolution = const StreamResolutionResult(
+        streamUrl: 'http://server/live',
+        mediaSourceId: 'source',
+        playMethod: StreamPlayMethod.transcode,
+      );
+    final router = await pumpRoutedPlayer(tester, Destinations.home);
+    await tester.tap(find.byTooltip(l10n.playbackInformation));
+    await tester.pump();
+
+    GetIt.instance<SleepTimerController>().startDuration(
+      const Duration(seconds: 1),
+    );
+    manager.state.setPlaying(true);
+    await tester.pump(const Duration(seconds: 1));
+    expect(manager.stops, 1);
+    sessions.complete(const []);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 100));
+    manager.stopping!.complete();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(topLocation(router), Destinations.home);
+  });
+
+  testWidgets('every control stays on a narrow phone\'s screen', (
+    tester,
+  ) async {
+    PlatformDetection.setTvMode(false);
+    backend.window = const LiveSeekWindow(start: Duration.zero, edge: twoHours);
+    await pumpPlayer(tester);
+    tester.view.physicalSize = const Size(360, 740);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tester.takeException(), isNull);
+    final screen = Offset.zero & const Size(360, 740);
+    for (final tooltip in [
+      l10n.playerTooltipSeekBack,
+      l10n.guide,
+      l10n.audiobookSleepTimer,
+      l10n.favoriteChannel,
+      l10n.playbackInformation,
+    ]) {
+      final button = tester.getRect(find.byTooltip(tooltip));
+      expect(screen.expandToInclude(button), screen, reason: tooltip);
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('Audio with one track or none says so', (tester) async {

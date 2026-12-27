@@ -3,18 +3,31 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:playback_core/playback_core.dart';
 
+import '../data/models/aggregated_item.dart';
+
 enum SleepTimerMode {
   off,
   duration,
   endOfChapter,
+  endOfItem,
+
+  /// Lets the current video play out and autoplay into the next one, then
+  /// becomes [endOfItem] for that one.
+  endOfNextItem,
 }
 
-/// Coordinates an audiobook sleep timer: countdown, end-of-chapter watch,
+/// Coordinates the sleep timer shared by the audiobook, video and Live TV
+/// players: countdown, end-of-chapter, end-of-item or end-of-next-item watch,
 /// and the final pause.
 ///
 /// Lives as a singleton via GetIt so the same timer survives navigation in and
-/// out of the audiobook player.
+/// out of a player, and keeps counting through next-episode autoplay.
 class SleepTimerController extends ChangeNotifier {
+  /// How far before the end an end-of-item timer pauses. Pausing on the last
+  /// frame races the player's own completion, which autoplays the next
+  /// episode and cancels this timer before it fires.
+  static const endOfItemLeadMs = 2000;
+
   SleepTimerController(this._manager);
 
   final PlaybackManager _manager;
@@ -28,7 +41,10 @@ class SleepTimerController extends ChangeNotifier {
   Timer? _tick;
   StreamSubscription? _positionSub;
   StreamSubscription? _queueSub;
+  StreamSubscription? _sessionEndSub;
+  StreamSubscription? _durationSub;
   int? _chapterTargetMs;
+  int? _previousPositionMs;
 
   SleepTimerMode _lastActiveMode = SleepTimerMode.off;
   Duration _lastActiveDuration = Duration.zero;
@@ -70,14 +86,199 @@ class SleepTimerController extends ChangeNotifier {
       totalDurationMs,
     );
     if (targetMs == null || targetMs <= currentPositionMs) return;
-    _mode = SleepTimerMode.endOfChapter;
-    _chapterTargetMs = targetMs;
-    _remaining = Duration(milliseconds: targetMs - currentPositionMs);
+    _watchUntil(SleepTimerMode.endOfChapter, targetMs, currentPositionMs);
+  }
+
+  /// Stop playback just before the current video ends, so autoplay never
+  /// starts the next one. Does nothing, and leaves a running timer alone,
+  /// when the item is already that close to its end.
+  void startEndOfItem({
+    required int currentPositionMs,
+    required int totalDurationMs,
+  }) {
+    final targetMs = endOfItemTargetMs(currentPositionMs, totalDurationMs);
+    if (targetMs == null) return;
+    cancel();
+    _watchUntil(
+      SleepTimerMode.endOfItem,
+      targetMs,
+      currentPositionMs,
+      spot: _QueueSpot.current(_manager.queueService),
+    );
+  }
+
+  /// Whether playback will move on to a next item for [startEndOfNextItem] to
+  /// wait for. With autoplay off it ends after this one instead.
+  bool get canStopAtEndOfNextItem {
+    if (!_manager.autoAdvanceEnabled) return false;
+    final queue = _manager.queueService;
+    // Repeat-one plays the same item again instead of moving on.
+    if (queue.repeatMode == RepeatMode.repeatOne) return false;
+    // Repeat-all wrapping back to the first item isn't a next video.
+    if (queue.currentIndex < 0 || queue.currentIndex >= queue.length - 1) {
+      return false;
+    }
+    return _queueItemId(queue.peekNext) != null &&
+        _queueItemId(queue.currentItem) != null;
+  }
+
+  /// Let the current video finish and autoplay into the next one, then stop
+  /// just before that one ends. The next one is whatever follows when it's
+  /// reached, so a video added in between counts. Moving anywhere else cancels.
+  void startEndOfNextItem({
+    required int currentPositionMs,
+    required int totalDurationMs,
+  }) {
+    if (!canStopAtEndOfNextItem) return;
+    cancel();
+    final spot = _QueueSpot.current(_manager.queueService)!;
+    var nextMs = _runtimeMs(_manager.queueService.peekNext);
+    _mode = SleepTimerMode.endOfNextItem;
+    _lastActiveMode = SleepTimerMode.endOfNextItem;
+    void estimate(int positionMs) {
+      final left = totalDurationMs - positionMs + (nextMs ?? 0) - endOfItemLeadMs;
+      _remaining = Duration(milliseconds: left < 0 ? 0 : left);
+    }
+
+    var lastPositionMs = currentPositionMs;
+    estimate(currentPositionMs);
     _totalRequested = _remaining;
-    _lastActiveMode = SleepTimerMode.endOfChapter;
+    _lastActiveDuration = _remaining;
+    _positionSub = _manager.state.positionStream.listen((pos) {
+      if (_mode != SleepTimerMode.endOfNextItem) return;
+      lastPositionMs = pos.inMilliseconds;
+      estimate(lastPositionMs);
+      notifyListeners();
+    });
+    _queueSub = _manager.queueService.queueChangedStream.listen((_) {
+      final queue = _manager.queueService;
+      if (spot.stillCurrent(queue)) {
+        if (!canStopAtEndOfNextItem) {
+          cancel();
+          return;
+        }
+        nextMs = _runtimeMs(queue.peekNext);
+        return;
+      }
+      if (!spot.isJustBeforeCurrent(queue)) {
+        cancel();
+        return;
+      }
+      _watchNextItem(_runtimeMs(queue.currentItem), lastPositionMs);
+    });
+    _cancelWhenSessionEnds();
+    notifyListeners();
+  }
+
+  /// The next item is playing: stop at its end, from its runtime when the
+  /// queue knows it, otherwise from the length the player reports.
+  /// [previousPositionMs] is where the item before it was last seen.
+  void _watchNextItem(int? runtimeMs, int previousPositionMs) {
+    _positionSub?.cancel();
+    _queueSub?.cancel();
+    _sessionEndSub?.cancel();
+    final knownMs = runtimeMs != null && runtimeMs > endOfItemLeadMs
+        ? runtimeMs - endOfItemLeadMs
+        : null;
+    _watchUntil(
+      SleepTimerMode.endOfItem,
+      knownMs,
+      0,
+      spot: _QueueSpot.current(_manager.queueService),
+      previousPositionMs: previousPositionMs,
+    );
+  }
+
+  /// Playback that ends without moving on (autoplay off, or nothing left to
+  /// play) leaves no position for an item timer to wait for.
+  void _cancelWhenSessionEnds() {
+    _sessionEndSub = _manager.sessionEndedStream.listen((_) => cancel());
+  }
+
+  /// Queue items are [AggregatedItem]s in the app and raw server maps in
+  /// some callers, so both are read.
+  static String? _queueItemId(dynamic item) {
+    final id = switch (item) {
+      AggregatedItem() => item.id,
+      Map() => (item['Id'] ?? item['id'])?.toString(),
+      _ => null,
+    };
+    return id == null || id.isEmpty ? null : id;
+  }
+
+  static int? _runtimeMs(dynamic item) {
+    final ticks = switch (item) {
+      AggregatedItem() => item.runTimeTicks,
+      Map() => item['RunTimeTicks'],
+      _ => null,
+    };
+    return ticks is num && ticks > 0 ? ticks ~/ 10000 : null;
+  }
+
+  /// Where an end-of-item timer pauses, or null when there's no room left
+  /// before the end to set one.
+  static int? endOfItemTargetMs(int currentPositionMs, int totalDurationMs) {
+    final targetMs = totalDurationMs - endOfItemLeadMs;
+    return targetMs > currentPositionMs ? targetMs : null;
+  }
+
+  /// Where the timer stops now, or null while that isn't known. Without a
+  /// fixed target it's read from the player each time, since the length still
+  /// held right after a queue change can be the previous item's.
+  int? get _targetMs {
+    final fixed = _chapterTargetMs;
+    if (fixed != null) return fixed;
+    final durationMs = _manager.state.duration.inMilliseconds;
+    return durationMs > endOfItemLeadMs ? durationMs - endOfItemLeadMs : null;
+  }
+
+  /// Follows the playback position until it reaches [targetMs], or the end of
+  /// the length the player reports when that's null. A queue change means the
+  /// viewer moved on to something else, so it cancels, unless [spot] is given
+  /// and is still the entry playing (a queue edit such as more episodes being
+  /// added). [previousPositionMs] is where the item before this one was left,
+  /// when it has only just been replaced.
+  void _watchUntil(
+    SleepTimerMode mode,
+    int? targetMs,
+    int currentPositionMs, {
+    _QueueSpot? spot,
+    int? previousPositionMs,
+  }) {
+    _mode = mode;
+    _chapterTargetMs = targetMs;
+    _previousPositionMs = previousPositionMs;
+    final leftMs = (_targetMs ?? 0) - currentPositionMs;
+    _remaining = Duration(milliseconds: leftMs < 0 ? 0 : leftMs);
+    _totalRequested = _remaining;
+    _lastActiveMode = mode;
     _lastActiveDuration = _remaining;
     _positionSub = _manager.state.positionStream.listen(_onPositionTick);
-    _queueSub = _manager.queueService.queueChangedStream.listen((_) => cancel());
+    _queueSub = _manager.queueService.queueChangedStream.listen((_) {
+      if (spot != null && spot.stillCurrent(_manager.queueService)) return;
+      cancel();
+    });
+    if (mode == SleepTimerMode.endOfItem) {
+      // Skipped credits or a seek can reach the end without a position past
+      // the target being seen while playing, so the end itself counts too.
+      _manager.onBeforeAutoNext = () {
+        _completeAndStop();
+        return true;
+      };
+    }
+    if (spot != null) {
+      _cancelWhenSessionEnds();
+      // The library's runtime can be longer than the file, which would put the
+      // stop past its end, so the length the player reports replaces it. The
+      // manager can put the library's back afterwards, which is no news.
+      final runtimeMs = _runtimeMs(spot.item);
+      _durationSub = _manager.state.durationStream.listen((duration) {
+        final durationMs = duration.inMilliseconds;
+        if (durationMs > endOfItemLeadMs && durationMs != runtimeMs) {
+          _chapterTargetMs = durationMs - endOfItemLeadMs;
+        }
+      });
+    }
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_isPaused || !_manager.state.isPlaying) return;
       final next = _remaining - const Duration(seconds: 1);
@@ -88,13 +289,19 @@ class SleepTimerController extends ChangeNotifier {
   }
 
   void cancel() {
+    if (_mode == SleepTimerMode.endOfItem) _manager.onBeforeAutoNext = null;
     _tick?.cancel();
     _tick = null;
     _positionSub?.cancel();
     _positionSub = null;
     _queueSub?.cancel();
     _queueSub = null;
+    _sessionEndSub?.cancel();
+    _sessionEndSub = null;
+    _durationSub?.cancel();
+    _durationSub = null;
     _chapterTargetMs = null;
+    _previousPositionMs = null;
     _mode = SleepTimerMode.off;
     _remaining = Duration.zero;
     _totalRequested = Duration.zero;
@@ -143,9 +350,21 @@ class SleepTimerController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [positionMs] was reported by the item before this one, whose
+  /// last ticks can arrive after the queue has moved. They carry on from where
+  /// it was left, so the first position anywhere else is this item's.
+  bool _isPreviousItemPosition(int positionMs) {
+    final previous = _previousPositionMs;
+    if (previous == null) return false;
+    if (positionMs >= previous && positionMs < previous + 5000) return true;
+    _previousPositionMs = null;
+    return false;
+  }
+
   void _onPositionTick(Duration pos) {
     if (_isPaused || !_manager.state.isPlaying) return;
-    final target = _chapterTargetMs;
+    if (_isPreviousItemPosition(pos.inMilliseconds)) return;
+    final target = _targetMs;
     if (target == null) return;
     final remainingMs = target - pos.inMilliseconds;
     _remaining = Duration(milliseconds: remainingMs < 0 ? 0 : remainingMs);
@@ -169,4 +388,51 @@ class SleepTimerController extends ChangeNotifier {
     _expiryController.close();
     super.dispose();
   }
+}
+
+/// One entry in the queue. The same video can be queued twice, so its id
+/// alone doesn't say which of the two is playing.
+class _QueueSpot {
+  _QueueSpot(this.item, this.id, this.index, this.length);
+
+  static _QueueSpot? current(QueueService queue) {
+    final item = queue.currentItem;
+    final id = SleepTimerController._queueItemId(item);
+    return id == null
+        ? null
+        : _QueueSpot(item, id, queue.currentIndex, queue.length);
+  }
+
+  final Object? item;
+  final String id;
+  int index;
+  int length;
+
+  /// Whether this entry is still the one playing, following it when the queue
+  /// around it is edited. Moving to its double leaves the queue's length and
+  /// this entry's place as they were, which an edit doesn't.
+  bool stillCurrent(QueueService queue) {
+    if (SleepTimerController._queueItemId(queue.currentItem) != id) {
+      return false;
+    }
+    // A reorder can put the double where this entry was, and only the item
+    // itself then tells the two apart.
+    final isSameItem =
+        identical(queue.currentItem, item) &&
+        queue.items.where((other) => identical(other, item)).length == 1;
+    final movedToDouble =
+        !isSameItem &&
+        queue.currentIndex != index &&
+        queue.length == length &&
+        SleepTimerController._queueItemId(queue.items[index]) == id;
+    if (movedToDouble) return false;
+    index = queue.currentIndex;
+    length = queue.length;
+    return true;
+  }
+
+  /// Whether playback has moved from this entry to the one after it.
+  bool isJustBeforeCurrent(QueueService queue) =>
+      queue.currentIndex == index + 1 &&
+      SleepTimerController._queueItemId(queue.items[index]) == id;
 }

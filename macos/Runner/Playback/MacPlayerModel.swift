@@ -26,6 +26,7 @@ struct MacPlayerMetadata {
     var buttonOrder: [String]?
     var transportDocked = true
     var syncPlay: SyncPlayGroup?
+    var sleepTimer: SleepTimerMenu?
     var people: [PlayerPerson] = []
     var chapters: [PlayerChapter] = []
     var showsChapterMarks = false
@@ -78,6 +79,7 @@ struct MacPlayerMetadata {
         buttonOrder = (args["osdButtons"] as? [String]) ?? previous.buttonOrder
         transportDocked = (args["transportDocked"] as? Bool) ?? previous.transportDocked
         syncPlay = SyncPlayGroup(args["syncPlay"])
+        sleepTimer = SleepTimerMenu(args["sleepTimer"])
         people = PlayerPerson.parse(args["castPeople"])
         chapters = PlayerChapter.parse(args["chapters"])
         showsChapterMarks = flag("showChapterMarkers")
@@ -575,6 +577,7 @@ final class MacPlayerModel {
     private func offers(_ id: PlayerControlId) -> Bool {
         switch id {
         case .favorite: return meta.canFavorite
+        case .sleepTimer: return meta.sleepTimer != nil
         case .chapters: return meta.chapters.count > 1
         case .episodes: return meta.canBrowseEpisodes
         case .queue: return meta.canBrowseQueue
@@ -599,6 +602,7 @@ final class MacPlayerModel {
         // The usual arrows are the full screen button's here.
         case .zoom: return zoom == .fit ? "aspectratio" : "aspectratio.fill"
         case .favorite: return meta.isFavorite ? "heart.fill" : "heart"
+        case .sleepTimer: return meta.sleepTimer?.symbol ?? id.symbol
         case .record: return meta.record?.series == true ? "smallcircle.filled.circle" : "circle.fill"
         case .volume:
             return volume == 0
@@ -627,6 +631,7 @@ final class MacPlayerModel {
         switch id {
         case .subtitles: return togglesSubtitles ? nil : subtitlesMenu()
         case .audio: return audioMenu()
+        case .sleepTimer: return meta.sleepTimer.map(sleepTimerMenu)
         case .speed:
             return choices(playerSpeeds, current: { abs($0 - self.rate) < 0.01 }) {
                 String(format: "%gx", $0)
@@ -668,7 +673,7 @@ final class MacPlayerModel {
         case .fullscreen: controller?.toggleFullScreen()
         case .floatOnTop: controller?.toggleOnTop()
         case .subtitles: if togglesSubtitles { send(["event": "toggleSubtitles"]) }
-        case .speed, .quality, .audio, .more, .orientation: break
+        case .speed, .sleepTimer, .quality, .audio, .more, .orientation: break
         }
         tick()
     }
@@ -791,6 +796,25 @@ final class MacPlayerModel {
         let menu = NSMenu()
         for value in values {
             menu.addItem(PlayerMenuItem(title(value), on: current(value)) { pick(value) })
+        }
+        return menu
+    }
+
+    private func sleepTimerMenu(_ timer: SleepTimerMenu) -> NSMenu {
+        let menu = sleepTimerMenu(timer.choices)
+        if let remaining = timer.remaining {
+            menu.insertItem(.separator(), at: 0)
+            menu.insertItem(NSMenuItem(title: remaining, action: nil, keyEquivalent: ""), at: 0)
+        }
+        return menu
+    }
+
+    private func sleepTimerMenu(_ choices: [SleepTimerMenu.Choice]) -> NSMenu {
+        let menu = NSMenu()
+        for choice in choices {
+            let item = PlayerMenuItem(choice.label, on: choice.selected) { self.send(choice.event) }
+            if !choice.choices.isEmpty { item.submenu = sleepTimerMenu(choice.choices) }
+            menu.addItem(item)
         }
         return menu
     }

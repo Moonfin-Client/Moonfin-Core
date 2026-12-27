@@ -252,6 +252,7 @@ class NativeApplePlayerBackend
       case 'loadSubtitleCues':
       case 'configureSecondarySubtitleStyle':
       case 'setSpeed':
+      case 'setSleepTimer':
       case 'setBitrate':
       case 'selectChannel':
       case 'openGuide':
@@ -752,6 +753,8 @@ class NativeApplePlayerBackend
     bool? transportDocked,
     bool canCast = false,
     bool canMinimize = false,
+    // Left out where there's no timer to offer.
+    Map<String, dynamic>? sleepTimer,
     double controlsDimming = 0,
     // Left out where the live playback stats aren't offered.
     Map<String, dynamic>? playbackStats,
@@ -803,6 +806,7 @@ class NativeApplePlayerBackend
       'transportDocked': ?transportDocked,
       'canCast': canCast,
       'canMinimize': canMinimize,
+      'sleepTimer': ?sleepTimer,
       'controlsDimming': controlsDimming,
       'playbackStats': ?playbackStats,
       'shortcuts': shortcuts,
