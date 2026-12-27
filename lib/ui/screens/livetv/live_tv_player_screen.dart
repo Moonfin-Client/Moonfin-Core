@@ -1999,6 +1999,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Future<void> _exitPlayback({String? destination}) async {
     if (_isStopping) return;
     final state = _manager.bringupState;
+    final request = _manager.playbackRequestRevision;
     // Recovery can retire the session while the confirmed request stays active.
     final confirmedPlayback =
         _channelIsUp &&
@@ -2025,7 +2026,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       final below = matches != null && matches.length >= 2
           ? matches[matches.length - 2].matchedLocation
           : null;
-      Navigator.of(context).pop<GuidePlaybackResult>(confirmedPlayback);
+      Navigator.of(context).pop<GuidePlaybackResult>(
+        request == _manager.playbackRequestRevision ? confirmedPlayback : null,
+      );
       if (router != null && destination != null && below != destination) {
         unawaited(router.push(destination));
       }

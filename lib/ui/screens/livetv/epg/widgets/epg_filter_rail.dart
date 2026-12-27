@@ -18,6 +18,7 @@ class EpgFilterRail extends StatefulWidget {
   final bool apple;
   final bool tallerChips;
   final FocusNode Function(int index) focusNodeFor;
+  final VoidCallback? onNavigate;
   final VoidCallback? onNavigateDown;
   final VoidCallback? onNavigateEnd;
 
@@ -28,6 +29,7 @@ class EpgFilterRail extends StatefulWidget {
     required this.onSelect,
     required this.apple,
     required this.focusNodeFor,
+    this.onNavigate,
     this.onNavigateDown,
     this.onNavigateEnd,
     this.tallerChips = false,
@@ -150,7 +152,10 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
     VoidCallback? focusChip(int index) {
       if (index < 0) return null;
       if (index >= widget.labels.length) return widget.onNavigateEnd;
-      return () => widget.focusNodeFor(index).requestFocus();
+      return () {
+        widget.onNavigate?.call();
+        widget.focusNodeFor(index).requestFocus();
+      };
     }
     final row = Row(
       mainAxisSize: MainAxisSize.min,
@@ -167,7 +172,10 @@ class _EpgFilterRailState extends State<EpgFilterRail> {
               onSelect: () => widget.onSelect(i),
               onNavigateLeft: focusChip(i - rightStep),
               onNavigateRight: focusChip(i + rightStep),
-              onNavigateDown: widget.onNavigateDown,
+              onNavigateDown: widget.onNavigateDown == null ? null : () {
+                widget.onNavigate?.call();
+                widget.onNavigateDown!();
+              },
               child: Builder(builder: (context) => _chip(context, i)),
             ),
           ),

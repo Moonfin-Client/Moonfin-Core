@@ -11,6 +11,7 @@ import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel_card.dart';
 import 'package:moonfin/ui/widgets/live_tv/channel_carousel_overlay.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/util/tv_ui_scale.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
@@ -147,7 +148,11 @@ List<ChannelCarouselEntry> _lineup(int count) => List.generate(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
+  setUp(() {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
+  });
+  tearDown(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic));
 
   test('the overlay stays up for two minutes unless dismissed', () {
     // Owner requirement: the changer is for browsing, so it must not vanish
