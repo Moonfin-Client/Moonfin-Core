@@ -535,6 +535,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _visibleChannelIds = channelIds;
     setState(() {});
     unawaited(_initializeMiniPlayerMode());
+    if (_vm.hasFailedWindow && PlatformDetection.isTV && _gridHasFocus) {
+      _focusWindowRetry(_navigationRevision);
+    }
     if (lineupChanged) {
       final programSelection = _selection;
       final restoreProgram =
@@ -572,7 +575,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final restorePlaybackFocus = _pendingPlaybackFocusRestore;
     if (restorePlaybackFocus != null && _vm.state != GuideState.loading) {
       _pendingPlaybackFocusRestore = null;
-      if (_vm.state == GuideState.ready) unawaited(restorePlaybackFocus());
+      if (_hasUsableLineup) unawaited(restorePlaybackFocus());
     }
     _scheduleApplyPendingVerticalMove();
   }
@@ -888,10 +891,12 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     if (_gridHasFocus) _focusSelectedCell(rebound, cells);
   }
 
+  bool get _hasUsableLineup => _vm.state == GuideState.ready || _vm.hasFailedPage;
+
   Future<void> _initializeMiniPlayerMode() async {
     if (!widget.miniPlayerMode ||
         _didInitializeMiniPlayerMode ||
-        _vm.state != GuideState.ready) {
+        !_hasUsableLineup) {
       return;
     }
 
@@ -918,7 +923,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           _pendingGuideWindow != null) {
         _didInitializeMiniPlayerMode = false;
       }
-      return ownsFocus && _vm.state == GuideState.ready;
+      return ownsFocus && _hasUsableLineup;
     }
 
     if (currentChannelId != null &&
@@ -948,8 +953,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     if (widget.miniPlayerMode ||
         _didRestoreInitialChannelFocus ||
         _usedChannelSearch ||
-        _searchOrBrowseFocused ||
-        _vm.state != GuideState.ready ||
+        !_hasUsableLineup ||
         _vm.filteredChannels.isEmpty) {
       return;
     }
@@ -970,7 +974,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               _pendingGuideWindow != null) {
             _didRestoreInitialChannelFocus = false;
           }
-          return canRestore && _vm.state == GuideState.ready;
+          return canRestore && _hasUsableLineup;
         },
         fallbackRow: 0,
       ),
@@ -1402,12 +1406,17 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   // Called from row itemBuilders: as the guide scrolls toward the lazily-loaded
   // edge, request the next batch of programs (the VM guards against re-entry).
-  void _resumePickerRestorePrefetch() {
+  void _resumePickerRestorePrefetch({bool scrolling = false}) {
+    if (scrolling && _vm.hasFailedPage) {
+      _suppressPickerRestorePrefetch = false;
+      unawaited(_vm.retry());
+      return;
+    }
     if (!_suppressPickerRestorePrefetch) return;
     _suppressPickerRestorePrefetch = false;
     // A real scroll can ask for the next page even if the restored channel
     // is currently the final visible row.
-    if (_vm.state == GuideState.ready && _vm.hasMorePrograms) {
+    if (_hasUsableLineup && _vm.hasMorePrograms) {
       unawaited(_loadMoreAfterPickerRestore());
     }
   }
@@ -1418,6 +1427,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final search = _channelSearch.text;
     try {
       await _vm.loadMorePrograms();
+      if (mounted && _vm.hasFailedPage) {
+        _suppressPickerRestorePrefetch = true;
+      }
     } catch (error) {
       if (mounted &&
           !_pickerOpen &&
@@ -1433,7 +1445,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   }
 
   void _maybeLoadMore(int index) {
-    if (_suppressPickerRestorePrefetch) return;
+    if (_suppressPickerRestorePrefetch || _vm.hasFailedPage) return;
     if (index + _kProgramPrefetchRows >= _vm.programsHighWater) {
       unawaited(_vm.loadMorePrograms());
     }
@@ -1459,12 +1471,18 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       },
       child: NotificationListener<ScrollStartNotification>(
         onNotification: (notification) {
-          if (notification.dragDetails != null) _resumePickerRestorePrefetch();
+          if (notification.dragDetails != null) {
+            _navigationRevision++;
+            _resumePickerRestorePrefetch(scrolling: notification.metrics.axis == Axis.vertical);
+          }
           return false;
         },
         child: Listener(
           onPointerSignal: (event) {
-            if (event is PointerScrollEvent) _resumePickerRestorePrefetch();
+            if (event is PointerScrollEvent) {
+              _navigationRevision++;
+              _resumePickerRestorePrefetch(scrolling: event.scrollDelta.dy > 0);
+            }
           },
           child: RequestInitialFocus(child: _buildContent(context)),
         ),
@@ -2566,6 +2584,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       canRequestFocus: false,
       onKeyEvent: (_, event) {
         if (event.isActionable && event.logicalKey.isUpKey) {
+          _onNavigationKey();
           _focusAboveGrid();
           return KeyEventResult.handled;
         }
@@ -2595,9 +2614,31 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     );
   }
 
-  Future<void> _retryGuideLoad() => _vm.retry(
-    windowStart: _vm.atLivePosition ? guideLeftEdge(widget.now()) : null,
-  );
+  void _focusWindowRetry(int navigation) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_canRestoreFocus(navigation) && _vm.hasFailedWindow) {
+        _guideErrorRetryFocus.requestFocus();
+      }
+    });
+  }
+
+  Future<void> _retryGuideLoad() async {
+    final restoreRow = _vm.hasFailedWindow && _guideErrorRetryFocus.hasFocus;
+    final navigation = _navigationRevision;
+    await _vm.retry(
+      windowStart: _vm.atLivePosition && !_vm.hasFailedWindow
+          ? guideLeftEdge(widget.now())
+          : null,
+    );
+    if (!restoreRow || !_canRestoreFocus(navigation) || _vm.state != GuideState.ready) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_canRestoreFocus(navigation) && _vm.state == GuideState.ready) {
+        _focusLastChannelRow();
+      }
+    });
+  }
 
   Widget _buildEmptyGuide() => Center(
     child: Text(
@@ -2697,11 +2738,27 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   }
 
   KeyEventResult _selectPendingChannel(FocusNode _, KeyEvent event) {
+    final channelId = _pendingChannelRebindId;
+    final row = channelId == null
+        ? _focusedChannelRow ?? -1
+        : _visibleChannelIds.indexOf(channelId);
+    if (_retryPageOnDown(event, row)) return KeyEventResult.handled;
     final key = event.logicalKey;
     if (event.isActionable && (key.isUpKey || key.isDownKey)) {
+      _resumePrefetchOnKey(event);
+      if (channelId != null && row >= 0) {
+        final next = row + (key.isUpKey ? -1 : 1);
+        if (next >= _visibleChannelIds.length) return KeyEventResult.handled;
+        _onNavigationKey();
+        if (next < 0) {
+          _focusAboveGrid();
+        } else {
+          unawaited(_rebindChannelFocus(_visibleChannelIds[next]));
+        }
+        return KeyEventResult.handled;
+      }
       _onNavigationKey();
     }
-    final channelId = _pendingChannelRebindId;
     if (channelId == null || !key.isSelectKey) {
       return KeyEventResult.ignored;
     }
@@ -3153,7 +3210,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final channels = _vm.filteredChannels;
     final placeholder = switch (_vm.state) {
       GuideState.loading => const Center(child: CircularProgressIndicator()),
-      GuideState.error => _buildGuideError(),
+      GuideState.error when !_vm.hasFailedPage => _buildGuideError(),
+      GuideState.error => null,
       GuideState.ready when channels.isEmpty => _buildEmptyGuide(),
       GuideState.ready => null,
     };
@@ -3308,18 +3366,25 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           }
         }
         if (!event.isActionable) return KeyEventResult.ignored;
-        final pageDirection = _pageDirectionFor(event);
-        if (pageDirection == null) return KeyEventResult.handled;
         final channels = _vm.filteredChannels;
         final reboundIndex = pendingChannelId == null
             ? -1
             : channels.indexWhere((channel) => channel.id == pendingChannelId);
         final focusedIndex = reboundIndex >= 0 ? reboundIndex : index;
+        void moveTo(int target) {
+          if (pendingChannelId != null) {
+            unawaited(_rebindChannelFocus(channels[target].id));
+          } else {
+            _focusChannelRow(target);
+          }
+        }
+
+        final pageDirection = _pageDirectionFor(event, focusedIndex);
+        if (pageDirection == null) return KeyEventResult.handled;
         if (pageDirection != 0) {
           _onNavigationKey();
           if (channels.isEmpty) return KeyEventResult.handled;
-          _resumePickerRestorePrefetch();
-          _focusChannelRow(
+          moveTo(
             (focusedIndex + pageDirection * _rowsPerViewport()).clamp(
               0,
               channels.length - 1,
@@ -3330,20 +3395,18 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         final key = event.logicalKey;
         if (key.isUpKey) {
           _onNavigationKey();
-          _resumePickerRestorePrefetch();
           if (focusedIndex == 0) {
             _focusAboveGrid();
           } else {
-            _focusChannelRow(focusedIndex - 1);
+            moveTo(focusedIndex - 1);
           }
           return KeyEventResult.handled;
         }
         if (key.isDownKey) {
           final canMoveDown = focusedIndex < channels.length - 1;
           if (canMoveDown || reboundIndex < 0) _onNavigationKey();
-          _resumePickerRestorePrefetch();
           if (canMoveDown) {
-            _focusChannelRow(focusedIndex + 1);
+            moveTo(focusedIndex + 1);
           }
           return KeyEventResult.handled;
         }
@@ -3513,20 +3576,52 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     });
   }
 
+  bool _isFreshPress(KeyEvent event) =>
+      event is KeyDownEvent && !SiriRemoteGlide.instance.isContinuingSwipe;
+
+  void _resumePrefetchOnKey(KeyEvent event) {
+    if (_vm.hasFailedPage && !_isFreshPress(event)) return;
+    _resumePickerRestorePrefetch();
+  }
+
+  bool _retryPageOnDown(KeyEvent event, int row) {
+    if (!event.logicalKey.isDownKey ||
+        !_vm.hasFailedPage ||
+        row < _vm.programsHighWater - 1) {
+      return false;
+    }
+    // A held Down or a continuous swipe should retry only once.
+    if (_isFreshPress(event)) {
+      _startVerticalHold();
+      final channelId = _pendingChannelRebindId;
+      _onNavigationKey();
+      // Retry stays on the same station, even if its row just moved.
+      if (channelId != null) unawaited(_rebindChannelFocus(channelId));
+      _suppressPickerRestorePrefetch = false;
+      unawaited(_vm.retry());
+    }
+    return true;
+  }
+
+  void _startVerticalHold() {
+    _verticalHold?.cancel();
+    _verticalHoldPages = false;
+    _verticalHold = Timer(_kHoldBeforePaging, () => _verticalHoldPages = true);
+  }
+
   /// Which way [event] pages: a page key's own way, or a held up or down's
   /// once it has built up. 0 moves a single row, and null lets a repeat pass
   /// while the last page settles.
-  int? _pageDirectionFor(KeyEvent event) {
+  int? _pageDirectionFor(KeyEvent event, int row) {
     final key = event.logicalKey;
+    if (_retryPageOnDown(event, row)) return null;
+    if (key.pageDirection != 0 || key.isUpKey || key.isDownKey) {
+      _resumePrefetchOnKey(event);
+    }
     if (key.pageDirection != 0) return key.pageDirection;
     if (!key.isUpKey && !key.isDownKey) return 0;
     if (event is! KeyRepeatEvent) {
-      _verticalHold?.cancel();
-      _verticalHoldPages = false;
-      _verticalHold = Timer(
-        _kHoldBeforePaging,
-        () => _verticalHoldPages = true,
-      );
+      _startVerticalHold();
       return 0;
     }
     if (!_verticalHoldPages) return 0;
@@ -3581,7 +3676,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       if (mounted) _vm.scheduleBoundaryRefresh();
       return;
     }
-    if (!mounted) return;
+    if (!mounted || _vm.hasFailedWindow) return;
     await _vm.refreshAtQuarterHour();
     if (!mounted) return;
     final selection = _selection;
@@ -3665,6 +3760,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     }
     // The viewer may have moved on while the listings loaded.
     if (!mounted || navigation != _navigationRevision) return;
+    if (_vm.hasFailedWindow) {
+      if (PlatformDetection.isTV && !focusGrid) _focusWindowRetry(navigation);
+      return;
+    }
     final selection = _selection;
     if (selection == null) return;
     final cells = _cellsForChannel(selection.channelId);
@@ -3738,9 +3837,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _onNavigationKey();
     final navigation = _navigationRevision;
     final filter = _vm.filterChoice;
-    final hasGroupOrSearch = filter.$2 != null || _channelSearch.text.trim().isNotEmpty;
     await _vm.goToNow(windowStart: guideLeftEdge(widget.now()));
-    if (!mounted || (hasGroupOrSearch && !_canRestoreFocus(navigation, filter))) return;
+    if (!_canRestoreFocus(navigation, filter)) return;
     _anchorInWindow(focusGrid: !_channelSearchFocus.hasFocus);
   }
 
@@ -3806,7 +3904,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       // Fall back to the full reload, which shows its own error state.
       if (mounted) await _vm.goToNow(windowStart: live);
     }
-    if (!canRestore()) {
+    if (!canRestore() || _vm.hasFailedWindow) {
       _resettingToEntryState = false;
       return;
     }
@@ -3922,22 +4020,35 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   }
 
   Widget _buildProgramRow(String channelId, int rowIndex) {
+    // A category page can move the station before Flutter redraws its row.
+    int currentRow() => _visibleChannelIds.elementAtOrNull(rowIndex) == channelId
+        ? rowIndex
+        : _visibleChannelIds.indexOf(channelId);
+
     return _GuideProgramRow(
+      channelId: channelId,
       now: widget.now,
       timelineDirection: _timelineDirection,
       cells: _cellsForChannel(channelId),
       rowIndex: rowIndex,
       rowStates: _rowStates,
       selection: _selection,
-      onVerticalMove: (row, delta) {
-        _resumePickerRestorePrefetch();
-        _moveSelectionVertically(row, delta);
+      onVerticalMove: (delta) {
+        final row = currentRow();
+        if (row == 0 && delta < 0) {
+          _focusAboveGrid();
+        } else if (row >= 0) {
+          _moveSelectionVertically(row, delta);
+        }
       },
-      onPageRows: (row, direction) {
-        _resumePickerRestorePrefetch();
-        _pageChannelRows(row, direction);
+      onPageRows: (direction) {
+        final row = currentRow();
+        if (row >= 0) _pageChannelRows(row, direction);
       },
-      pageDirectionFor: _pageDirectionFor,
+      pageDirectionFor: (event) {
+        final row = currentRow();
+        return row < 0 ? null : _pageDirectionFor(event, row);
+      },
       onNavigationKey: _onNavigationKey,
       onRowMounted: _scheduleApplyPendingVerticalMove,
       windowStart: _vm.windowStart,
@@ -3946,7 +4057,10 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       rowHeight: _layoutProfile.rowHeight,
       horizontalController: _guideHorizontalScrollController,
       apple: _apple,
-      onLeftEdge: () => _onProgramLeftEdge(rowIndex),
+      onLeftEdge: () {
+        final row = currentRow();
+        if (row >= 0) _onProgramLeftEdge(row);
+      },
       onRightEdge: () =>
           unawaited(_shiftGuideWindow(const Duration(minutes: 30))),
       noProgramDataLabel:
@@ -3966,10 +4080,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           case GuideCellKind.loading:
             break;
           case GuideCellKind.failed:
-            break;
+            unawaited(_retryGuideLoad());
         }
       },
-      onTopEdge: rowIndex == 0 ? _focusAboveGrid : null,
       onProgramFocused: (cell, _, _) {
         _channelRailFocused.value = false;
         _focusedProgram.value = cell.program;
@@ -4829,6 +4942,7 @@ class _GuideFocusableSurfaceState extends State<_GuideFocusableSurface> {
 }
 
 class _GuideProgramRow extends StatefulWidget {
+  final String channelId;
   final TextDirection timelineDirection;
   final DateTime Function() now;
   final List<GuideCell> cells;
@@ -4839,10 +4953,10 @@ class _GuideProgramRow extends StatefulWidget {
 
   /// Null until the first cell takes focus.
   final GuideSelection? selection;
-  final void Function(int fromRowIndex, int delta) onVerticalMove;
+  final ValueChanged<int> onVerticalMove;
 
   /// Pages whole channel rows. Like any vertical move it preserves the anchor.
-  final void Function(int fromRowIndex, int direction) onPageRows;
+  final ValueChanged<int> onPageRows;
 
   /// Asked of the screen, since a held key carries across rows as focus moves.
   final int? Function(KeyEvent event) pageDirectionFor;
@@ -4862,7 +4976,6 @@ class _GuideProgramRow extends StatefulWidget {
   final bool apple;
   final VoidCallback? onLeftEdge;
   final VoidCallback? onRightEdge;
-  final VoidCallback? onTopEdge;
   final ValueChanged<GuideCell> onProgramSelected;
   final void Function(GuideCell cell, double left, double width)
   onProgramFocused;
@@ -4873,6 +4986,7 @@ class _GuideProgramRow extends StatefulWidget {
   final String? noProgramDataLabel;
 
   const _GuideProgramRow({
+    required this.channelId,
     required this.now,
     required this.timelineDirection,
     required this.cells,
@@ -4892,7 +5006,6 @@ class _GuideProgramRow extends StatefulWidget {
     required this.apple,
     this.onLeftEdge,
     this.onRightEdge,
-    this.onTopEdge,
     required this.onProgramSelected,
     required this.onProgramFocused,
     this.onHorizontalMove,
@@ -5011,7 +5124,7 @@ class _GuideProgramRowState extends State<_GuideProgramRow> {
     final key = event.logicalKey;
     if (pageDirection != 0) {
       widget.onNavigationKey();
-      widget.onPageRows(widget.rowIndex, pageDirection);
+      widget.onPageRows(pageDirection);
       return KeyEventResult.handled;
     }
     if (key.isLeftKey || key.isRightKey || key.isUpKey || key.isDownKey) {
@@ -5042,18 +5155,13 @@ class _GuideProgramRowState extends State<_GuideProgramRow> {
       return KeyEventResult.ignored;
     }
     if (key.isUpKey) {
-      // The row-0 exit takes precedence over the vertical move.
-      if (widget.onTopEdge != null) {
-        widget.onTopEdge!();
-        return KeyEventResult.handled;
-      }
-      widget.onVerticalMove(widget.rowIndex, -1);
+      widget.onVerticalMove(-1);
       return KeyEventResult.handled;
     }
     if (key.isDownKey) {
       // Consumed even when refused, so directional traversal can't pick a
       // cell by geometry and drift the selection in time.
-      widget.onVerticalMove(widget.rowIndex, 1);
+      widget.onVerticalMove(1);
       return KeyEventResult.handled;
     }
 

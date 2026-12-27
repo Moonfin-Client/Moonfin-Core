@@ -347,13 +347,13 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       ? _categoryPrograms.length
       : _programsHighWater;
 
-  /// The fetch state for a single channel's programs. Programs are fetched in
-  /// batches whose failure surfaces as the guide-wide [GuideState.error], so
-  /// this never reports [GuideChannelLoadState.failed] today.
-  GuideChannelLoadState loadStateFor(String channelId) =>
-      hasProgramsFor(channelId)
-      ? GuideChannelLoadState.loaded
-      : GuideChannelLoadState.loading;
+  /// Loaded rows stay usable while a failed page waits for Retry.
+  GuideChannelLoadState loadStateFor(String channelId) {
+    if (hasProgramsFor(channelId)) return GuideChannelLoadState.loaded;
+    return hasFailedPage
+        ? GuideChannelLoadState.failed
+        : GuideChannelLoadState.loading;
+  }
 
   bool hasProgramsFor(String channelId) => _filter.isProgrammeCategory
       ? _categoryPrograms.containsKey(channelId)
@@ -474,6 +474,20 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   Object? _error;
   Object? _listingLoadError;
+  List<String>? _failedWindowIds;
+
+  bool get _canRetryPage =>
+      (_filter != GuideFilter.favorites || _searchingFavorites) && programsHighWater > 0;
+
+  bool get hasFailedWindow =>
+      _state == GuideState.ready && _failedWindowIds != null;
+
+  bool get hasFailedPage =>
+      _state == GuideState.ready &&
+      _listingLoadError != null &&
+      _failedWindowIds == null &&
+      _canRetryPage;
+
   Object? get error => _state == GuideState.ready ? _listingLoadError : _error;
 
   List<GuideChannel> _channels = const [];
@@ -556,9 +570,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       _filter == GuideFilter.favorites && _channelQuery.isNotEmpty;
 
   bool get _favoriteChangeReordersListings =>
-      _searchingFavorites || (_sortReadsFavorite && _hasListingFilter);
+      _filter == GuideFilter.favorites || (_sortReadsFavorite && _hasListingFilter);
 
   void _clearSelectionError() {
+    _failedWindowIds = null;
     _listingLoadError = null;
     if (_state != GuideState.error ||
         !_hasListingFilter ||
@@ -630,7 +645,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       if (_favoritesRestoreScope == scope) {
         _favoritesRestoreScope = null;
         // Refreshes can retire a batch without replacing the Favorites selection.
-        if (sameSelection() && scope.$1 != _programGeneration) {
+        if (sameSelection() && scope.$1 != _programGeneration && _failedWindowIds == null) {
           unawaited(_restoreFavoriteListings(reportError: reportError));
         }
       }
@@ -767,9 +782,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     } else if (_sortReadsFavorite) {
       _programsHighWater = 0;
     }
+    final recoveringWindow = _recoverFailedFavoritesWindow();
     _notifyListeners();
     if (_filter == GuideFilter.favorites && !_searchingFavorites) {
-      unawaited(_restoreFavoriteListings(reportError: false));
+      unawaited(_restoreFavoriteListings(reportError: recoveringWindow));
     }
     if ((_sortReadsFavorite || _searchingFavorites) &&
         _state == GuideState.ready) {
@@ -831,10 +847,21 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       // Already-fetched channels are skipped in _loadNextBatch.
       _programsHighWater = 0;
     }
+    final recoveringWindow = _recoverFailedFavoritesWindow();
     _notifyListeners();
+    if (recoveringWindow && !_searchingFavorites) {
+      unawaited(_restoreFavoriteListings());
+      return;
+    }
     if (resort || (_searchingFavorites && _state == GuideState.ready)) {
       unawaited(loadMorePrograms());
     }
+  }
+
+  bool _recoverFailedFavoritesWindow() {
+    if (_filter != GuideFilter.favorites || _failedWindowIds == null) return false;
+    _clearSelectionError();
+    return true;
   }
 
   /// Records the program, or cancels its recording. Returns false, having
@@ -976,9 +1003,14 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     if (_disposed || _state == GuideState.loading) return;
     final start = windowStart ?? _windowStart;
     final sameWindow = _state == GuideState.ready && start == _windowStart;
-    final retrySearch = sameWindow && _channelQuery.isNotEmpty;
     final sameSession = _lineupSession == userDataSync.session;
-    if ((_selectedGroup == null && !retrySearch) ||
+    if (sameSession && _failedWindowIds != null) {
+      await setWindowStart(start, livePosition: _atLivePosition);
+      return;
+    }
+    final retryPage =
+        sameWindow && (_channelQuery.isNotEmpty || hasFailedPage);
+    if ((_selectedGroup == null && !retryPage) ||
         !sameSession ||
         state != GuideState.error) {
       await load(windowStart: start, livePosition: _atLivePosition);
@@ -1315,7 +1347,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     bool livePosition = false,
   }) async {
     if (_disposed) return;
-    if (start == _windowStart) {
+    final retryingFailedWindow = start == _windowStart && _failedWindowIds != null;
+    if (start == _windowStart && !retryingFailedWindow) {
       _atLivePosition = livePosition;
       return;
     }
@@ -1333,7 +1366,10 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     // A lookup may have checked stations beyond the current page in the old window.
     _categoryReadsByChannel.clear();
     _categoryStale = true;
-    final ids = _programsLoadedWindows.keys.toList();
+    final ids = retryingFailedWindow
+        ? _failedWindowIds!
+        : {...?_failedWindowIds, ..._programsLoadedWindows.keys}.toList();
+    final selection = (_listingRevision, _categoryRequest);
     final end = _windowEnd;
     final restoreFavorites = _hasCurrentFavoritesRestore;
     final generation = ++_programGeneration;
@@ -1356,25 +1392,65 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     if (_disposed || generation != _programGeneration) return;
     if (ids.isEmpty) return;
 
-    final replacements = <String, List<GuideProgram>>{};
-    for (var i = 0; i < ids.length; i += _programBatchSize) {
-      final chunk = ids.sublist(i, min(i + _programBatchSize, ids.length));
-      final response = await _fetchGuide(
-        channelIds: chunk,
+    final Map<String, List<GuideProgram>>? replacements;
+    try {
+      replacements = await _fetchProgramReplacements(
+        ids,
         from: start,
         to: end,
+        generation: generation,
+        retryWindowFailure: !_filter.isProgrammeCategory && !retryingFailedWindow,
       );
+    } catch (error) {
       if (_disposed || generation != _programGeneration) return;
-      final parsed = _parsePrograms(response);
-      for (final id in chunk) {
-        replacements[id] = parsed[id] ?? <GuideProgram>[];
+      if (selection != (_listingRevision, _categoryRequest)) {
+        // Only discard old rows. A new search may already have loaded others.
+        for (final id in ids) {
+          if (_programsLoadedWindows[id] == (start, end)) continue;
+          _programsByChannel.remove(id);
+          _programsLoadedWindows.remove(id);
+        }
+        if (_state != GuideState.ready || _filter.isProgrammeCategory) return;
+        _resetListingCursor();
+        if (_filter == GuideFilter.favorites && !_searchingFavorites) {
+          await _restoreFavoriteListings();
+        } else {
+          await loadMorePrograms(reportListingError: true);
+        }
+        return;
       }
+      if (_filter.isProgrammeCategory) rethrow;
+      // Retire any page still in flight before exposing Retry for this window.
+      _programGeneration++;
+      // A concurrent Favorites restore may have already loaded the new window.
+      _programsLoadedWindows.removeWhere((_, window) => window != (start, end));
+      _programsByChannel.removeWhere((id, _) => !_programsLoadedWindows.containsKey(id));
+      _programsHighWater = 0;
+      final requiredIds = {
+        ...ids,
+        if (_filter == GuideFilter.favorites && !_searchingFavorites)
+          for (final channel in filteredChannels) channel.id,
+      };
+      final missing = requiredIds.where((id) => !_programsLoadedWindows.containsKey(id)).toList();
+      _failedWindowIds = missing.isEmpty ? null : missing;
+      _listingLoadError = missing.isEmpty ? null : error;
+      _notifyListeners();
+      return;
     }
-
-    if (_disposed || generation != _programGeneration) return;
-    _programsByChannel.addAll(replacements);
-    for (final id in replacements.keys) {
-      _programsLoadedWindows[id] = (start, end);
+    if (replacements == null) return;
+    if (_failedWindowIds != null) {
+      _failedWindowIds = null;
+      _listingLoadError = null;
+    }
+    for (final entry in replacements.entries) {
+      // A failed window cleared the cache. Only a newer load can have filled
+      // these rows during Retry. A normal return to a window must refresh it.
+      if (retryingFailedWindow &&
+          _programsLoadedWindows[entry.key] == (start, end)) {
+        continue;
+      }
+      _programsByChannel[entry.key] = entry.value;
+      _programsLoadedWindows[entry.key] = (start, end);
     }
     _processedBoundaries.clear();
     _notifyListeners();
@@ -1580,6 +1656,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   void _resetPrograms() {
+    _failedWindowIds = null;
     _listingLoadError = null;
     _programGeneration++;
     _programsByChannel.clear();
@@ -1615,15 +1692,20 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       if (reportListingError) _queuedListingErrorScope = _listingScope;
       return;
     }
-    if (!hasMorePrograms) return;
+    if (!hasMorePrograms || _failedWindowIds != null) return;
     final revision = _listingScope;
     final categoryRequest = _categoryRequest;
     final reportError = reportListingError ||
-        (!_filter.isProgrammeCategory && _hasListingFilter);
+        _filter == GuideFilter.all ||
+        _searchingFavorites ||
+        _canRetryPage;
     _loadingMore = true;
     try {
       if (_filter.isProgrammeCategory) {
         await _walkCategory();
+        if (categoryRequest == _categoryRequest && revision == _listingScope) {
+          _listingLoadError = null;
+        }
       } else {
         await _loadNextBatch();
       }
@@ -2061,11 +2143,21 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     required DateTime from,
     required DateTime to,
     required int generation,
+    bool retryWindowFailure = false,
   }) async {
     final replacements = <String, List<GuideProgram>>{};
+    var canRetry = retryWindowFailure;
     for (var i = 0; i < ids.length; i += _programBatchSize) {
       final chunk = ids.sublist(i, min(i + _programBatchSize, ids.length));
-      final response = await _fetchGuide(channelIds: chunk, from: from, to: to);
+      Map<String, dynamic> response;
+      try {
+        response = await _fetchGuide(channelIds: chunk, from: from, to: to);
+      } catch (_) {
+        if (_disposed || generation != _programGeneration) return null;
+        if (!canRetry || _filter.isProgrammeCategory) rethrow;
+        canRetry = false;
+        response = await _fetchGuide(channelIds: chunk, from: from, to: to);
+      }
       if (_disposed || generation != _programGeneration) return null;
       final parsed = _parsePrograms(response);
       for (final id in chunk) {

@@ -107,7 +107,15 @@ class EpgNowNextCard extends StatelessWidget {
                     ),
                   ],
                 )
-              else if (showNoProgramData &&
+              else if (loadState == GuideChannelLoadState.failed)
+                Text(
+                  AppLocalizations.of(context).failedToLoad,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColorScheme.statusError,
+                  ),
+                )
+              else if (loadState == GuideChannelLoadState.loaded &&
+                  showNoProgramData &&
                   nowTitle == null &&
                   nextLabel == null)
                 Text(
