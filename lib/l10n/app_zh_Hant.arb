@@ -12713,5 +12713,17 @@
     "notificationsNewEpisodes": "新集數",
     "@notificationsNewEpisodes": {
         "description": "Title of the choice between notifying about every show or only shows the user watches"
+    },
+    "notificationsNewEpisodesDescription": "電影一律通知，影集僅限已收藏或已開始觀看的項目。",
+    "@notificationsNewEpisodesDescription": {
+        "description": "Description of the new episodes choice"
+    },
+    "notificationsNewEpisodesAll": "所有影集",
+    "@notificationsNewEpisodesAll": {
+        "description": "Option that notifies about new episodes of every show"
+    },
+    "notificationsNewEpisodesWatching": "僅限我觀看的影集",
+    "@notificationsNewEpisodesWatching": {
+        "description": "Option that notifies only about new episodes of shows the user favorited or started"
     }
 }
