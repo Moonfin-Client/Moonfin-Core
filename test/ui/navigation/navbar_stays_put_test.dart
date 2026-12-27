@@ -2253,6 +2253,45 @@ void main() {
       await expectRailsAt(tester, mid, 'pop');
     });
 
+    _testWidgets('folded, keeps where it was scrolled into the next page and '
+        'back', (tester) async {
+      final (:router, :mouse) = await pumpScrollingRail(tester);
+      // Short enough that the icons alone scroll too.
+      tester.view.physicalSize = const Size(1280, 240);
+      await mouse.moveTo(const Offset(900, 120));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Home'), findsNothing, reason: 'still open');
+      final home = rails(tester).single;
+      expect(home.maxScrollExtent, greaterThan(40), reason: "doesn't scroll");
+
+      Future<void> expectFoldedAt(double offset, String what) async {
+        for (var i = 0; i < 300 ~/ 16 + 4; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(
+            rails(tester).map((rail) => rail.pixels).toSet(),
+            {offset},
+            reason: '$what $i',
+          );
+        }
+        await tester.pump(const Duration(seconds: 1));
+        expect(rails(tester).single.pixels, offset, reason: '$what, after');
+        expect(find.text('Home'), findsNothing, reason: '$what, opened');
+      }
+
+      home.jumpTo(home.maxScrollExtent);
+      await tester.pump();
+      final far = home.pixels;
+      unawaited(router.push('/a'));
+      await expectFoldedAt(far, 'push');
+
+      final mid = (far / 2).roundToDouble();
+      rails(tester).single.jumpTo(mid);
+      await tester.pump();
+      router.pop();
+      await expectFoldedAt(mid, 'pop');
+    });
+
     _testWidgets('keeps its place in range on the way back to a page with '
         'less to scroll', (tester) async {
       final (:router, :mouse) = await pumpScrollingRail(tester);

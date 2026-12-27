@@ -105,7 +105,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
   // opening or coming back stands the same.
   static ({bool expanded, bool labels, bool libraries, State owner})?
   _sharedRail;
-  // How far that rail was scrolled, which an open rail takes too.
+  // How far that rail was scrolled, open or folded.
   static ({double offset, State owner})? _sharedScroll;
 
   void _onRailScrolled() {
@@ -113,16 +113,14 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     _sharedScroll = (offset: _scrollController.offset, owner: this);
   }
 
-  // Scrolls an open rail to [offset], as far as it goes, and holds its place
-  // for the next rail.
+  // Scrolls the rail to [offset], as far as it goes, and holds its place for
+  // the next rail.
   void _takeScroll(double offset) {
     if (!mounted || !_scrollController.hasClients) return;
-    if (_isExpanded) {
-      final position = _scrollController.position;
-      _scrollController.jumpTo(
-        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
-      );
-    }
+    final position = _scrollController.position;
+    _scrollController.jumpTo(
+      offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
     _sharedScroll = (offset: _scrollController.offset, owner: this);
   }
 
@@ -303,7 +301,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
     // it from is gone, as a go() takes that page away.
     final scroll = _desktopRail ? _sharedScroll : null;
     if (scroll != null) _sharedScroll = (offset: scroll.offset, owner: this);
-    final offset = _isExpanded ? scroll?.offset ?? 0.0 : 0.0;
+    final offset = scroll?.offset ?? 0.0;
     _scrollController = ScrollController(initialScrollOffset: offset)
       ..addListener(_onRailScrolled);
     // The first layout doesn't keep the offset in range.
