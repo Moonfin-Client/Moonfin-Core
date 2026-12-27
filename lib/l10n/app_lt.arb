@@ -14958,5 +14958,9 @@
     "achievementsStatsVariety": "Įvairovė",
     "@achievementsStatsVariety": {
         "description": "Section of counters for how widely a user watches"
+    },
+    "oledMode": "OLED režimas",
+    "@oledMode": {
+        "description": "Label for the setting that deepens blacks and enriches artwork on OLED displays"
     }
 }
