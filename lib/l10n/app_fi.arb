@@ -10480,7 +10480,7 @@
             }
         }
     },
-    "downloadBytesOfTotal": "{received} of {total}",
+    "downloadBytesOfTotal": "{received} / {total}",
     "@downloadBytesOfTotal": {
         "description": "Transfer status of a running download, e.g. '1.2 GB of 4.6 GB'",
         "placeholders": {
