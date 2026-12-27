@@ -119,6 +119,7 @@ class SyncPlayManager extends ChangeNotifier {
   int? _groupRequestSession;
   int _membership = 0;
   int _groupUpdates = 0;
+  int _groupReads = 0;
   String? _lastCommandKey;
   int _lastSyncPositionMs = 0;
   int _lastSyncTimeMs = 0;
@@ -594,9 +595,11 @@ class SyncPlayManager extends ChangeNotifier {
     if (groupId == null || groupId.isEmpty || api == null) return;
     final membership = _membership;
     final updates = _groupUpdates;
+    final read = ++_groupReads;
     bool superseded() =>
         membership != _membership ||
         updates != _groupUpdates ||
+        read != _groupReads ||
         _state.groupId != groupId;
     try {
       final group = await api.getGroup(groupId);

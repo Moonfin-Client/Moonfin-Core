@@ -66,12 +66,15 @@ class _FakeSyncPlayApi extends Fake implements SyncPlayApi {
   @override
   Future<void> setIgnoreWait(bool ignore) async => ignoreWaitGate?.future;
 
-  /// Answers group reads when completed.
-  Completer<SyncPlayGroupInfo>? groupGate;
+  /// Answers group reads when completed, oldest first.
+  final List<Completer<SyncPlayGroupInfo>> groupReads = [];
 
   @override
-  Future<SyncPlayGroupInfo> getGroup(String groupId) =>
-      (groupGate ?? Completer<SyncPlayGroupInfo>()).future;
+  Future<SyncPlayGroupInfo> getGroup(String groupId) {
+    final read = Completer<SyncPlayGroupInfo>();
+    groupReads.add(read);
+    return read.future;
+  }
 }
 
 class _MockMediaServerClient extends Mock implements MediaServerClient {}
@@ -382,7 +385,6 @@ void main() {
         ),
       ),
     );
-    api.groupGate = Completer<SyncPlayGroupInfo>();
     manager.handleRealtimeConnected();
     await settle();
 
@@ -395,7 +397,7 @@ void main() {
         ),
       ),
     );
-    api.groupGate!.complete(
+    api.groupReads.single.complete(
       const SyncPlayGroupInfo(
         groupId: 'g1',
         groupName: 'Group',
@@ -446,4 +448,44 @@ void main() {
       expect(manager.state.enabled, isFalse);
     },
   );
+
+  test('only the newest of two overlapping group reads is applied', () async {
+    await join();
+    manager.handleGroupUpdate(
+      const SyncPlayGroupUpdate(
+        groupId: 'g1',
+        type: SyncPlayGroupUpdateType.groupJoined,
+        payload: SyncPlayGroupJoinedPayload(
+          SyncPlayGroupInfo(
+            groupId: 'g1',
+            groupName: 'Group',
+            state: SyncPlayGroupState.idle,
+          ),
+        ),
+      ),
+    );
+    manager.handleRealtimeConnected();
+    manager.handleRealtimeConnected();
+    await settle();
+    expect(api.groupReads, hasLength(2));
+
+    api.groupReads[1].complete(
+      const SyncPlayGroupInfo(
+        groupId: 'g1',
+        groupName: 'Group',
+        state: SyncPlayGroupState.paused,
+      ),
+    );
+    await settle();
+    api.groupReads[0].complete(
+      const SyncPlayGroupInfo(
+        groupId: 'g1',
+        groupName: 'Group',
+        state: SyncPlayGroupState.playing,
+      ),
+    );
+    await settle();
+
+    expect(manager.state.groupState, SyncPlayGroupState.paused);
+  });
 }
