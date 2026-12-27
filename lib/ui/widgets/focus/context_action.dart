@@ -178,6 +178,7 @@ bool canManageCollectionsOn(String serverId) {
 bool canAddToPlaylistOn(String serverId) =>
     itemServerSupports(serverId, (f) => f.supportsPlaylists);
 
+/// [onStartSelecting] adds Select, for a page that can select several items.
 List<ItemContextAction> contextActionsFor(
   BuildContext context,
   AggregatedItem item, {
@@ -186,6 +187,7 @@ List<ItemContextAction> contextActionsFor(
   bool isContinueWatchingOrNextUp = false,
   List<ItemPlaylistMembership>? playlistMemberships,
   List<ItemCollectionMembership>? collectionMemberships,
+  VoidCallback? onStartSelecting,
 }) {
   final l10n = AppLocalizations.of(context);
   final mutations = GetIt.instance<ItemMutationRepository>();
@@ -269,6 +271,14 @@ List<ItemContextAction> contextActionsFor(
             Destinations.item(item.id, serverId: item.serverId, autoPlay: true),
           );
         },
+      ));
+    }
+
+    if (onStartSelecting != null) {
+      actions.add(ItemContextAction(
+        icon: Icons.checklist,
+        label: l10n.select,
+        onSelect: () async => onStartSelecting(),
       ));
     }
 

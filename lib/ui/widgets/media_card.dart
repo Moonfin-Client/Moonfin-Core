@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tvos/flutter_tvos.dart'
@@ -130,6 +131,10 @@ class MediaCard extends StatefulWidget {
   final VoidCallback? onHoverStart;
   final VoidCallback? onHoverEnd;
   final VoidCallback? onLongPress;
+
+  /// Takes a finger's long press in place of [onLongPress], which keeps the
+  /// secondary click and the held or menu key.
+  final VoidCallback? onTouchLongPress;
   final bool isFavorite;
   final bool isPlayed;
   final int? unplayedCount;
@@ -217,6 +222,7 @@ class MediaCard extends StatefulWidget {
     this.onHoverStart,
     this.onHoverEnd,
     this.onLongPress,
+    this.onTouchLongPress,
     this.isFavorite = false,
     this.isPlayed = false,
     this.unplayedCount,
@@ -333,6 +339,7 @@ class MediaCard extends StatefulWidget {
 
 class _MediaCardState extends State<MediaCard> with FocusStateMixin {
   final _selectKeyHandler = LongPressSelectKeyHandler();
+  PointerDeviceKind? _longPressKind;
 
   @override
   void initState() {
@@ -473,9 +480,14 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
       onTapUp: (_) => widget.onPressEnd?.call(),
       onTapCancel: widget.onPressEnd,
       onTap: widget.onTap,
+      onLongPressDown: (details) => _longPressKind = details.kind,
       onLongPressStart: (_) {
         widget.onPressEnd?.call();
-        widget.onLongPress?.call();
+        // A screen reader's long press has no kind and counts as a finger's.
+        final onTouch = _longPressKind == PointerDeviceKind.mouse
+            ? null
+            : widget.onTouchLongPress;
+        (onTouch ?? widget.onLongPress)?.call();
       },
       onSecondaryTap: widget.onLongPress == null
           ? null

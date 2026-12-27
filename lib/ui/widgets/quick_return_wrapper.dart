@@ -33,6 +33,7 @@ class QuickReturnWrapper extends StatefulWidget {
     this.isAtStart,
     this.onReturn,
     this.hideNavbar = false,
+    this.takesBack = true,
     this.onToggleNavbar,
   }) : assert(
          scrollController != null || isAtStart != null,
@@ -43,6 +44,10 @@ class QuickReturnWrapper extends StatefulWidget {
   final ScrollController? scrollController;
   final Axis scrollDirection;
   final bool hideNavbar;
+
+  /// Off leaves the remote's Back alone while the screen has something of its
+  /// own to close first.
+  final bool takesBack;
 
   /// Focused after the scroll finishes, so a remote carries on from the first
   /// card rather than from wherever the old focus scrolled away to.
@@ -104,6 +109,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
       widget.scrollController?.addListener(_updateScrollState);
       _updateScrollState();
     }
+    if (oldWidget.takesBack != widget.takesBack) _syncInterceptor();
     if (oldWidget.isAtStart != widget.isAtStart) {
       oldWidget.isAtStart?.removeListener(_updateScrollState);
       widget.isAtStart?.addListener(_updateScrollState);
@@ -137,7 +143,11 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
   }
 
   void _syncInterceptor() {
-    final wanted = PlatformDetection.isTV && _isScrolledAway && _routeIsOnTop;
+    final wanted =
+        PlatformDetection.isTV &&
+        _isScrolledAway &&
+        _routeIsOnTop &&
+        widget.takesBack;
     if (wanted && !_interceptorRegistered) {
       InlineBackInterceptor.push(
         _returnFromBack,

@@ -182,6 +182,9 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   int _totalCount = 0;
   int get totalCount => _totalCount;
 
+  /// How many items are loaded, whatever the search shows of them.
+  int get loadedCount => _items.length;
+
   int _filteredOutCount = 0;
   int _directoryCount = 0;
 
