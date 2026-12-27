@@ -1212,7 +1212,7 @@
             }
         }
     },
-    "deleteConfirmMessage": "Ar tikrai norite ištrinti „{name}“ iš serverio? Šio veiksmo anuliuoti nepavyks.",
+    "deleteConfirmMessage": "Ar tikrai norite ištrinti „{name}“ iš serverio? Šio veiksmo atšaukti nepavyks.",
     "@deleteConfirmMessage": {
         "description": "Confirmation message for permanently deleting an item",
         "placeholders": {
@@ -2494,7 +2494,7 @@
     "@deleteAllDownloads": {
         "description": "Button and dialog title for deleting all downloads"
     },
-    "deleteAllDownloadsWarning": "Tai pašalins visus atsisiųstus medijos failus ir veiksmo anuliuoti nebus galima.",
+    "deleteAllDownloadsWarning": "Tai pašalins visus atsisiųstus medijos failus ir veiksmo atšaukti nebus galima.",
     "@deleteAllDownloadsWarning": {
         "description": "Warning message when deleting all downloads"
     },
@@ -3351,7 +3351,7 @@
     "@enable": {
         "description": "Button to enable a feature"
     },
-    "clearAllDownloadsWarning": "Taip bus ištrinta visa atsisiųsta medija ir veiksmo anuliuoti negalima.",
+    "clearAllDownloadsWarning": "Taip bus ištrinta visa atsisiųsta medija ir veiksmo atšaukti negalima.",
     "@clearAllDownloadsWarning": {
         "description": "Warning when clearing all downloads"
     },
