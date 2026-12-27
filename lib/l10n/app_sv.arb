@@ -17,7 +17,7 @@
             }
         }
     },
-    "quickConnect": "Quick Connect",
+    "quickConnect": "Snabbanslutning",
     "@quickConnect": {
         "description": "Quick Connect toggle button label"
     },
@@ -33,7 +33,7 @@
     "@quickConnectInstruction": {
         "description": "Instruction text for Quick Connect code entry"
     },
-    "waitingForAuthorization": "Väntar på godkännande…",
+    "waitingForAuthorization": "Väntar på behörighet...",
     "@waitingForAuthorization": {
         "description": "Quick Connect polling status text"
     },
@@ -809,7 +809,7 @@
     "@librivoxPage": {
         "description": "Button label for LibriVox external link"
     },
-    "internetArchive": "Internet Archive",
+    "internetArchive": "Internetarkivet",
     "@internetArchive": {
         "description": "Button label for Internet Archive external link"
     },
@@ -6238,7 +6238,7 @@
     "@dtsPassthrough": {
         "description": "Setting for DTS passthrough"
     },
-    "enableDtsPassthrough": "Skicka DTS-ljudet oförändrat till hemmabioreceivern. Det kräver ett DTS-ljudspår och en receiver som stöder DTS.",
+    "enableDtsPassthrough": "Bitstream DTS-ljud endast till AVR; kräver stöd från mottagaren och DTS-källspår",
     "@enableDtsPassthrough": {
         "description": "Description for DTS passthrough"
     },
@@ -9589,7 +9589,7 @@
     "@timesUpMessage": {
         "description": "Explanation on the Time's up screen"
     },
-    "timesUpResumesToday": "Kontot blir tillgängligt igen i dag kl. {time}.",
+    "timesUpResumesToday": "Du kan använda den igen i dag kl. {time}.",
     "@timesUpResumesToday": {
         "description": "When access returns, on the Time's up screen, for a time later today",
         "placeholders": {
@@ -9598,7 +9598,7 @@
             }
         }
     },
-    "timesUpResumesTomorrow": "Kontot blir tillgängligt igen i morgon kl. {time}.",
+    "timesUpResumesTomorrow": "Du kan använda den igen imorgon kl. {time}.",
     "@timesUpResumesTomorrow": {
         "description": "When access returns, on the Time's up screen, for a time tomorrow",
         "placeholders": {
@@ -9607,7 +9607,7 @@
             }
         }
     },
-    "timesUpResumesOn": "Kontot blir tillgängligt igen {day} kl. {time}.",
+    "timesUpResumesOn": "Du kan använda den igen den {day} kl. {time}.",
     "@timesUpResumesOn": {
         "description": "When access returns, on the Time's up screen, for a time on a later day",
         "placeholders": {
@@ -9665,7 +9665,7 @@
             }
         }
     },
-    "detailScreenStyleSpotlight": "Spotlight",
+    "detailScreenStyleSpotlight": "Strålkastare",
     "@detailScreenStyleSpotlight": {
         "description": "Detail screen style option: the hero-first layout with summary cards that open grid modals"
     },
@@ -11077,7 +11077,7 @@
     "@trickplayFollowScrubPosition": {
         "description": "Setting for whether the trickplay preview horizontally tracks the scrub handle"
     },
-    "trickplayFollowScrubPositionSubtitle": "Förhandsvisningen följer reglaget när du drar det längs tidslinjen.",
+    "trickplayFollowScrubPositionSubtitle": "Förhandsgranska bilder längs tidslinjen när du drar, i stället för att förbli centrerad",
     "@trickplayFollowScrubPositionSubtitle": {
         "description": "Description for the trickplay follow-scrub-position setting"
     },
@@ -11549,7 +11549,7 @@
     "@preferredSecondarySubtitleLanguage": {
         "description": "Preferred language used to sort secondary subtitle tracks in the picker. It doesn't turn subtitles on."
     },
-    "secondarySubtitlesEnabledSubtitle": "Visa två undertextspår samtidigt. I undertextmenyn får du då först välja om du vill ändra det primära eller det sekundära spåret.",
+    "secondarySubtitlesEnabledSubtitle": "Visa ett andra undertextspår samtidigt. Undertextmenyn frågar då efter det primära eller sekundära spåret först",
     "@secondarySubtitlesEnabledSubtitle": {
         "description": "Subtitle of the setting that turns secondary subtitles on, explaining the extra step it adds to the subtitle menu"
     },
@@ -12644,7 +12644,7 @@
     "@carRecentlyPlayed": {
         "description": "Car shelf and tile listing the music played most recently"
     },
-    "carInstantMix": "Instant Mix",
+    "carInstantMix": "Direktmix",
     "@carInstantMix": {
         "description": "Car tile that plays a mix of similar songs, seeded from the last song played"
     },
@@ -14532,11 +14532,11 @@
     "@achievementsRerollOffer": {
         "description": "Subtitle on the reroll row while a reroll is still available"
     },
-    "achievementsRerollSpentDaily": "Dagens byte är förbrukat. Du får ett nytt vid midnatt UTC.",
+    "achievementsRerollSpentDaily": "Använd idag, återställs vid midnatt UTC",
     "@achievementsRerollSpentDaily": {
         "description": "Subtitle on the reroll row once the daily reroll is spent"
     },
-    "achievementsRerollSpentWeekly": "Veckans byte är förbrukat. Du får ett nytt på måndag UTC.",
+    "achievementsRerollSpentWeekly": "Används i veckan, kommer tillbaka måndag UTC",
     "@achievementsRerollSpentWeekly": {
         "description": "Subtitle on the reroll row once the weekly reroll is spent"
     },
@@ -19780,7 +19780,7 @@
     "@readerFontMono": {
         "description": "Book reader font choice for a monospaced typeface"
     },
-    "timesUpMessageNamed": "Kontot för {name} är tillfälligt otillgängligt.",
+    "timesUpMessageNamed": "{name}s konto är inte tillgängligt just nu.",
     "@timesUpMessageNamed": {
         "description": "Explanation on the Time's up screen, naming the user whose access schedule doesn't allow the current time",
         "placeholders": {
@@ -20190,11 +20190,11 @@
     "@homeRowTypeModernDescription": {
         "description": "Row type choice: what the Modern type looks like"
     },
-    "homeRowTypeClassicDescription": "Välj bildtyp. Informationen visas högst upp på startsidan.",
+    "homeRowTypeClassicDescription": "Välj en bildtyp, detaljer högst upp på Hem",
     "@homeRowTypeClassicDescription": {
         "description": "Row type choice: what the Classic type looks like"
     },
-    "homeRowTypeClassicPlainDescription": "Korten behåller sin form. Ingen information visas.",
+    "homeRowTypeClassicPlainDescription": "Korten behåller sin form, inga detaljer",
     "@homeRowTypeClassicPlainDescription": {
         "description": "Row type choice: what Classic looks like for music and My Media rows, which have no details or image type"
     },
@@ -21510,5 +21510,183 @@
     "subtitleSyncStillRunning": "Servern synkroniserar fortfarande. Den nya tidsinställningen visar nästa gång undertexterna laddas in.",
     "@subtitleSyncStillRunning": {
         "description": "Silo subtitle sync: Moonfin stopped following a job that was still running"
+    },
+    "downloadAllItems": "Alla objekt",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "Alla olästa objekt",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "playerLoadingStream": "Läser in strömmen…",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "imdbListsTitle": "IMDb-listor",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "Sortera raderna med topplistor från IMDb.",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "TMDB-listor",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "Sortera raderna med topplistor från TMDB.",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "seerrRowsSubtitle": "Anpassa upptäcktsraderna från Seerr.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Egna rader",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "mediaTypeBadgesTitle": "Mediatypbrickor",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "mediaTypeBadgesSubtitle": "Visa FLM / SERIE-etiketter på externa startskärmskortn korteilla",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "rewatchRowTitle": "Se om",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Visa raden Se igen",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Visa raden Se igen på startsidan",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Välj hur färdigsedda titlar ska sorteras",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Senast visade",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Slumpmässigt",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Ta med filmer",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Visa sedda filmer i raden Se igen",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Ta med serier",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Visa sedda tv-serier i raden Se igen",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Ta med samlingar",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Visa sedda samlingar i raden Se igen",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "Samlingsrad",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "Samlingsrad från {server}",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "Genrerad",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "Spellisterad",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "stillWatchingPromptDescription": "Fråga om du vill fortsätta titta efter X avsnitt i följd.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "playerStoppingPrevious": "Stoppar tidigare uppspelning...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "Återställer position...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "tmdbListsNeedsKey": "TMDB-API-nyckeln måste konfigureras i Moonbase-inställningarna för att använda den här funktionen.",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "seerrRowsTitle": "Seerr rader",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "customRowsSubtitle": "AVANCERAT: Konfigurera anpassade hemmappar från en mängd olika källor.",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "refreshCustomRowsTitle": "Uppdatera Anpassade Rader",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "refreshCustomRowsSubtitle": "Tvinga fram en fullständig uppdatering av cacheminnena för de anpassade raderna.",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "Uppdaterar Anpassade Rader",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsProgressBody": "Uppdaterar dina anpassade rader och uppdaterar deras cacher...",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "Dina anpassade rader har uppdaterats.",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsFailed": "Det gick inte att uppdatera anpassade rader: {detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindAudio": "Ljudrad",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "audioRedetectTitle": "Identifiera på nytt & tillämpa rekommenderade",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "Kör ljudidentifiering igen och återställ till rekommenderade inställningar.",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }

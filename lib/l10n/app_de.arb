@@ -2667,7 +2667,7 @@
     "@seriesThumbnails": {
         "description": "Setting for series thumbnails"
     },
-    "seriesThumbnailsDescription": "Nur Episoden: Serienbilder verwenden, die zum Bildtyp jeder Reihe passen.",
+    "seriesThumbnailsDescription": "Bei Serien das Hauptbild der Serie anstelle des Episoden-Vorschaubilds verwenden.",
     "@seriesThumbnailsDescription": {
         "description": "Description for series thumbnails setting"
     },
@@ -3606,7 +3606,7 @@
     "@perRowImageTypeSelection": {
         "description": "Setting for per-row image type selection"
     },
-    "configureImageTypeForEachRow": "Bildtyp für jede aktivierte Startseitenreihe konfigurieren",
+    "configureImageTypeForEachRow": "Bildtyp für jede aktivierte Startseitenzeile konfigurieren",
     "@configureImageTypeForEachRow": {
         "description": "Description for per-row image type selection"
     },
@@ -3614,7 +3614,7 @@
     "@mergeContinueWatchingAndNextUp": {
         "description": "Setting for merging continue watching and next up"
     },
-    "combineBothRows": "Beide Reihen in einen Startseitenbereich zusammenführen.",
+    "combineBothRows": "Beide Zeilen in einen Startseitenbereich zusammenführen",
     "@combineBothRows": {
         "description": "Description for merge continue watching and next up"
     },
@@ -3622,7 +3622,7 @@
     "@perRowImageType": {
         "description": "Title for per-row image type screen"
     },
-    "perRowSettings": "Einstellungen pro Reihe",
+    "perRowSettings": "Einstellungen pro Zeile",
     "@perRowSettings": {
         "description": "Section title for per-row settings"
     },
@@ -3952,7 +3952,7 @@
     "@networks": {
         "description": "Seerr row: networks"
     },
-    "resetRowsToDefaults": "Reihen auf Standard zurücksetzen",
+    "resetRowsToDefaults": "Zeilen auf Standard zurücksetzen",
     "@resetRowsToDefaults": {
         "description": "Tooltip for reset rows to defaults"
     },
@@ -3989,11 +3989,11 @@
     "@discoverRows": {
         "description": "Section title for discover rows"
     },
-    "discoverRowsDescriptionPlugin": "Aktiviere die Reihen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.",
+    "discoverRowsDescriptionPlugin": "Aktiviere die Zeilen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.",
     "@discoverRowsDescriptionPlugin": {
         "description": "Description for discover rows with plugin"
     },
-    "discoverRowsDescription": "Aktiviere die Reihen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.",
+    "discoverRowsDescription": "Aktiviere die Zeilen, die auf der Seerr-Hauptseite erscheinen sollen. Zum Neuordnen ziehen. Die eigene Reihenfolge wird mit Moonbase synchronisiert.",
     "@discoverRowsDescription": {
         "description": "Description for discover rows without plugin"
     },
@@ -7013,7 +7013,7 @@
     "bottomBar": "Untere Leiste",
     "homeRowsStyleClassic": "Klassiker",
     "homeRowsStyleModern": "Modern",
-    "homeRowsSection": "Home-Reihen",
+    "homeRowsSection": "Startseitenzeilen",
     "rowsType": "Zeilentyp",
     "rowsTypeDescription": "„Classic“ behält den Bildtyp und die Info-Überlagerung pro Zeile bei. „Modern“ verwendet Zeilen, die vom Hochformat zum Hintergrundbild wechseln. „Karussell“ ergänzt unter jeder Zeile einen Detailbereich.",
     "displayFavoritesRows": "Favoritenzeilen anzeigen",
@@ -11096,7 +11096,7 @@
     "@screensaverAdditionalComponent": {
         "description": "Setting for screensaver additional component"
     },
-    "adminTranscodingHwaAdvanced": "Fortschrittlich",
+    "adminTranscodingHwaAdvanced": "Erweitert",
     "adminExternalIdTypePerson": "Person",
     "adminMetadataFieldArtists": "Künstler",
     "adminMetadataFieldAlbum": "Album",
@@ -11525,7 +11525,7 @@
     "@achievementsDailyQuests": {
         "description": "Daily quests section"
     },
-    "settingsAdvancedSection": "Fortschrittlich",
+    "settingsAdvancedSection": "Erweitert",
     "@settingsAdvancedSection": {
         "description": "Section header on the Playback settings screen"
     },
@@ -21575,5 +21575,183 @@
     "advancedPlaybackOpenInExternalPlayer": "In externem Player öffnen",
     "@advancedPlaybackOpenInExternalPlayer": {
         "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "playerLoadingStream": "Stream wird geladen...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "imdbListsTitle": "IMDb-Listen",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "Die IMDb-Chartzeilen sortieren.",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "TMDB-Listen",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "Die TMDB-Chartzeilen sortieren.",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "seerrRowsSubtitle": "Seerr-Zeilen zum Entdecken konfigurieren.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Eigene Zeilen",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "mediaTypeBadgesTitle": "Medientyp-Abzeichen",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "mediaTypeBadgesSubtitle": "FILM-/SERIE-Labels auf externen Startseiten-Karten anzeigen",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "rewatchRowTitle": "Noch einmal ansehen",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Zeile „Noch einmal ansehen“ anzeigen",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Zeile „Noch einmal ansehen“ in den Startseitenbereichen anzeigen",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Sortiermethode für abgeschlossene Elemente wählen",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Zuletzt angesehen",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Zufällig",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Filme einbeziehen",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Gesehene Filme in der Zeile „Noch einmal ansehen“ anzeigen",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Serien einbeziehen",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Gesehene Serien in der Zeile „Noch einmal ansehen“ anzeigen",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Sammlungen einbeziehen",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Gesehene Sammlungen in der Zeile „Noch einmal ansehen“ anzeigen",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "Sammlungszeile",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "Sammlungszeile von {server}",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "Genrezeile",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "Wiedergabelisten-Zeile",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "stillWatchingPromptDescription": "Nach X Episoden am Stück fragen, ob weitergeschaut werden soll.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "tmdbListsNeedsKey": "Um diese Funktion zu nutzen, muss in den Moonbase-Einstellungen ein TMDB-API-Schlüssel hinterlegt sein.",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "downloadAllItems": "Alle Elemente",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "customRowsSubtitle": "ERWEITERT: Eigene Startseitenzeilen aus verschiedenen Quellen konfigurieren.",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "playerStoppingPrevious": "Vorherige Wiedergabe wird beendet...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "refreshCustomRowsTitle": "Eigene Zeilen aktualisieren",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "downloadUnwatchedItems": "Alle ungesehenen Elemente",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "seerrRowsTitle": "Seerr-Zeilen",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "playerRestoringPosition": "Position wird wiederhergestellt...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "refreshCustomRowsProgressBody": "Deine eigenen Zeilen und ihre Caches werden aktualisiert...",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "Deine eigenen Zeilen wurden aktualisiert.",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsSubtitle": "Vollständige Aktualisierung der Caches für eigene Zeilen erzwingen.",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "Eigene Zeilen werden aktualisiert",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "audioRedetectTitle": "Neu erkennen & Empfehlungen anwenden",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "refreshCustomRowsFailed": "Eigene Zeilen konnten nicht aktualisiert werden: {detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindAudio": "Audiozeile",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "audioRedetectSubtitle": "Audioerkennung erneut ausführen und auf die empfohlenen Einstellungen zurücksetzen.",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }

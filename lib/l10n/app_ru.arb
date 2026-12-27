@@ -19839,5 +19839,17 @@
     "avatarPickerNow": "Сейчас",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "rewatchRowTitle": "Повторный просмотр",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "rewatchSortRecentlyWatched": "Недавно просмотренное",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Случайно",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
     }
 }

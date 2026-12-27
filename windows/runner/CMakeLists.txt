@@ -12,6 +12,7 @@ add_executable(${BINARY_NAME} WIN32
   "hdr_video_window.cpp"
   "hdr_window_support.cpp"
   "main.cpp"
+  "media_controls.cpp"
   "method_call_args.cpp"
   "native_game.cpp"
   "utils.cpp"
@@ -38,7 +39,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app flutter_wrapper_plugin)
-target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib" "runtimeobject.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE libretro_host lh_audio)
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 

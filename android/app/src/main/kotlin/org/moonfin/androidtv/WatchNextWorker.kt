@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.it_nomads.fluttersecurestorage.FlutterSecureStoragePlugin
 import dev.fluttercommunity.plus.device_info.DeviceInfoPlusPlugin
 import dev.fluttercommunity.plus.packageinfo.PackageInfoPlugin
 import io.flutter.FlutterInjector
@@ -72,6 +73,8 @@ class WatchNextWorker(
                 flutterEngine.plugins.add(SharedPreferencesPlugin())
                 flutterEngine.plugins.add(PackageInfoPlugin())
                 flutterEngine.plugins.add(DeviceInfoPlusPlugin())
+                // The saved sign-in's tokens.
+                flutterEngine.plugins.add(FlutterSecureStoragePlugin())
 
                 MethodChannel(
                     flutterEngine.dartExecutor.binaryMessenger,

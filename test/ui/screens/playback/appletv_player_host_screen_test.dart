@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/ui/screens/playback/appletv_player_host_screen.dart';
 import 'package:moonfin/ui/widgets/playback/player_loading_overlay.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -75,6 +76,13 @@ class _InParty extends SiloWatchPartyManager {
 
 const _control = MethodChannel('moonfin/native_apple_player_control');
 const _events = MethodChannel('moonfin/native_apple_player_events');
+
+class _Lifecycle extends Fake implements PlaybackLifecycleHandler {
+  final staleReturns = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get staleReturnStream => staleReturns.stream;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -435,7 +443,13 @@ void main() {
     tester,
   ) async {
     await registerPrefs();
-    await tester.pumpWidget(const MaterialApp(home: AppleTvPlayerHostScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppleTvPlayerHostScreen(),
+      ),
+    );
 
     expect(find.byType(PlayerLoadingOverlay), findsOneWidget);
     expect(find.byType(CupertinoActivityIndicator), findsNothing);
@@ -449,7 +463,13 @@ void main() {
 
   testWidgets('removes launch feedback after startup failure', (tester) async {
     await registerPrefs();
-    await tester.pumpWidget(const MaterialApp(home: AppleTvPlayerHostScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppleTvPlayerHostScreen(),
+      ),
+    );
 
     bringupController.add(
       const PlaybackBringupState(phase: PlaybackBringupPhase.failed),
@@ -460,9 +480,7 @@ void main() {
     expect(find.byType(PlayerLoadingOverlay), findsNothing);
   });
 
-  testWidgets('closes a paused player left in the background on iOS', (
-    tester,
-  ) async {
+  Future<void> openPlayer(WidgetTester tester) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -484,10 +502,22 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
     router.push('/play');
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('closes a paused player left in the background on iOS', (
+    tester,
+  ) async {
+    await openPlayer(tester);
 
     for (final state in [
       AppLifecycleState.inactive,
@@ -509,5 +539,20 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(AppleTvPlayerHostScreen), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('closes when the viewer comes back after too long', (
+    tester,
+  ) async {
+    final lifecycle = _Lifecycle();
+    GetIt.instance.registerSingleton<PlaybackLifecycleHandler>(lifecycle);
+    await openPlayer(tester);
+    expect(find.byType(AppleTvPlayerHostScreen), findsOneWidget);
+
+    lifecycle.staleReturns.add(null);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AppleTvPlayerHostScreen), findsNothing);
+    verify(() => manager.stop(userInitiated: true)).called(1);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

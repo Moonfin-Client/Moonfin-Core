@@ -13,7 +13,11 @@ class CredentialStoreImpl implements CredentialStore {
   // so the token lives only as long as the session that signed in and the next
   // launch comes up with nothing to reach the server with. The file based
   // keychain carries no such requirement.
+  //
+  // On iOS a background refresh runs while the phone is locked, and the
+  // keychain's default only answers while it's unlocked.
   final FlutterSecureStorage _storage = const FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
     mOptions: MacOsOptions(usesDataProtectionKeychain: false),
   );
   bool _unavailable = false;

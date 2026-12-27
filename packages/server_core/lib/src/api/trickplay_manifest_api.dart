@@ -1,12 +1,12 @@
-/// Optional extra for an `ItemsApi` whose server reads seek previews per
-/// file when a player wants them, rather than sending them on the item
-/// (Silo's `/watch/{id}/trickplay`).
+/// Optional extra for an `ItemsApi` whose server can be asked for one item's
+/// seek previews when a player wants them (Silo's `/watch/{id}/trickplay`,
+/// Jellyfin's `Trickplay` field).
 ///
-/// Jellyfin sends an item's previews as its `Trickplay` field, which the
-/// player reads (`TrickplayInfo.fromItemData`). With this interface
+/// A queued item often comes without its `Trickplay` field: Silo never sends
+/// it, and Jellyfin's list queries leave it out. With this interface
 /// (`itemsApi is TrickplayManifestApi`) the player asks for that field for
-/// the file it plays and merges the answer into the item, then reads it the
-/// same way.
+/// the file it plays and merges the answer into the item, then reads it with
+/// `TrickplayInfo.fromItemData`.
 abstract interface class TrickplayManifestApi {
   /// The `Trickplay` field for file [mediaSourceId] of [itemId], in
   /// Jellyfin's shape (`{<file id>: {"<width>": {Width, Height, TileWidth,

@@ -373,7 +373,7 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
             SettingsPreviewScenes(
               controller: controller,
               focusNode: widget.sceneFocus,
-              onExitLeft: widget.onLeaveScenes,
+              onExitStart: widget.onLeaveScenes,
               onVerticalNavigation: widget.onScenesVertical,
             ),
             const SizedBox(height: 10),
@@ -457,8 +457,9 @@ class SettingsPreviewScenes extends StatelessWidget {
   /// focus and the preview just follows the focused setting.
   final FocusNode? focusNode;
 
-  /// Left off the first scene.
-  final VoidCallback? onExitLeft;
+  /// Off the first scene, which is Left reading left to right and Right
+  /// reading right to left.
+  final VoidCallback? onExitStart;
 
   /// Up or Down off the scenes, true when it was used.
   final bool Function(bool isUp)? onVerticalNavigation;
@@ -474,7 +475,7 @@ class SettingsPreviewScenes extends StatelessWidget {
     super.key,
     required this.controller,
     this.focusNode,
-    this.onExitLeft,
+    this.onExitStart,
     this.onVerticalNavigation,
     this.leading,
     this.onSceneTap,
@@ -484,6 +485,7 @@ class SettingsPreviewScenes extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scenes = settingsPreviewScenes;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     // The strip keeps a fixed height and measures its labels once, so the
     // scale is capped the way the category strip's is and a new one gets a
     // fresh strip.
@@ -501,7 +503,8 @@ class SettingsPreviewScenes extends StatelessWidget {
         },
         focusNode: focusNode,
         overFlatColor: true,
-        onExitLeft: onExitLeft,
+        onExitLeft: rtl ? null : onExitStart,
+        onExitRight: rtl ? onExitStart : null,
         onVerticalNavigation: onVerticalNavigation,
         alignment: leading == null
             ? Alignment.centerRight
@@ -1823,7 +1826,7 @@ class _PlayerLoadingPreview extends StatelessWidget {
       UserPreferences.showLoadingAnimationText,
     );
     Widget overlay({bool? movingLeft}) => PlayerLoadingOverlay(
-      label: streamLoadingLabel,
+      label: AppLocalizations.of(context).playerLoadingStream,
       customImage: image,
       customSize: size,
       customPosition: position,

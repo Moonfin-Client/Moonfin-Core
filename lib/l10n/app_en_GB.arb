@@ -13031,5 +13031,9 @@
     "quickConnectTapOrScanHint": "Tap to approve in your browser, or scan this with another device",
     "@quickConnectTapOrScanHint": {
         "description": "Caption under the Quick Connect QR code on a phone or tablet, where tapping the code opens the server's web page with the code filled in"
+    },
+    "rewatchSortRandom": "Random",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
     }
 }

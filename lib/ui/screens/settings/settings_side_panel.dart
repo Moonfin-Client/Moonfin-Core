@@ -53,6 +53,7 @@ import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../widgets/pin_entry_dialog.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/kids_ask_dialog.dart';
 import '../../widgets/app_update_dialog.dart';
 
@@ -502,29 +503,37 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (event.logicalKey.isDownKey) {
+    final key = event.logicalKey;
+    if (key.isDownKey) {
       _enterList();
       return KeyEventResult.handled;
     }
-    if (event.logicalKey.isLeftKey) {
+    if (_rtl ? key.isRightKey : key.isLeftKey) {
       _pillFocus.requestFocus();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }
 
-  /// Up past the top of a settings page climbs to the pill, and Right past a
-  /// setting's own controls crosses to the preview's scenes. Pickers
-  /// open over the list keep their own keys.
+  /// The panes mirror right to left, which puts Search and the preview on the
+  /// left of the screen.
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// Up past the top of a settings page climbs to the pill, and the key
+  /// pointing at the preview crosses to its scenes once past a setting's own
+  /// controls. Pickers open over the list keep their own keys.
   KeyEventResult _onListKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    final up = event.logicalKey.isUpKey;
-    // Only a fresh press crosses, so holding Right along a row stops at its
+    final key = event.logicalKey;
+    final up = key.isUpKey;
+    final rtl = _rtl;
+    // Only a fresh press crosses, so holding the key along a row stops at its
     // end instead of running on into the scenes.
-    final right = event.logicalKey.isRightKey && event is KeyDownEvent;
-    if (!up && !right) return KeyEventResult.ignored;
+    final across =
+        (rtl ? key.isLeftKey : key.isRightKey) && event is KeyDownEvent;
+    if (!up && !across) return KeyEventResult.ignored;
     final primary = FocusManager.instance.primaryFocus;
     final primaryContext = primary?.context;
     if (primary == null || primaryContext == null) {
@@ -534,7 +543,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       return KeyEventResult.ignored;
     }
     if (primary.focusInDirection(
-      up ? TraversalDirection.up : TraversalDirection.right,
+      up
+          ? TraversalDirection.up
+          : rtl
+          ? TraversalDirection.left
+          : TraversalDirection.right,
     )) {
       return KeyEventResult.handled;
     }
@@ -786,7 +799,8 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           _enterList();
           return true;
         },
-        onExitRight: () => _searchFieldFocus.requestFocus(),
+        onExitLeft: _rtl ? _searchFieldFocus.requestFocus : null,
+        onExitRight: _rtl ? null : _searchFieldFocus.requestFocus,
       ),
     );
     final search = _SettingsSearchField(
@@ -1021,6 +1035,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     final twoPane =
         PlatformDetection.hasTabletSizedScreen(size) &&
         size.width > size.height;
+    // Where a side inset sits beside the list, the list's own margin joins
+    // the scroll gutter so a drag there reaches the list.
+    final listOnLeft = Directionality.of(context) == TextDirection.ltr;
+    final safe = MediaQuery.paddingOf(context);
+    final listGutter = (listOnLeft ? safe.left : safe.right) > 0 ? 16.0 : 0.0;
     final head = [
       Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: search),
       if (_categories.length > 1)
@@ -1040,7 +1059,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       ),
       // An opened folding phone keeps the clock in a screen corner, over the
       // end of the search field.
-      body: SafeArea(
+      body: ScrollGutterSafeArea(
         top: false,
         bottom: false,
         // Half open like a laptop, the preview stands on the upper half and
@@ -1068,11 +1087,22 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                   if (twoPane)
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          16 - listGutter,
+                          12,
+                          16,
+                          16,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(child: list),
+                            Expanded(
+                              child: ScrollGutter(
+                                left: listOnLeft ? listGutter : 0,
+                                right: listOnLeft ? 0 : listGutter,
+                                child: list,
+                              ),
+                            ),
                             const SizedBox(width: 16),
                             Expanded(child: _buildPreviewPane(context)),
                           ],

@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../data/models/aggregated_item.dart';
+import '../ui/navigation/destinations.dart';
 import '../util/platform_detection.dart';
 import 'media3_player_backend.dart';
 
@@ -12,13 +14,14 @@ class _StaleVideoClaim {
     required this.item,
     required this.position,
     required this.wasPlaying,
-    required this.cleanup,
+    required this.stoppedAt,
   });
 
-  final AggregatedItem item;
-  final Duration position;
-  final bool wasPlaying;
-  final Future<bool> cleanup;
+  AggregatedItem item;
+  Duration position;
+  bool wasPlaying;
+  final DateTime stoppedAt;
+  late final Future<bool> cleanup;
 }
 
 class PlaybackLifecycleHandler with WidgetsBindingObserver {
@@ -28,31 +31,51 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   static const int _maxBgCorrectionTicks = 40;
   static const Duration _videoBackgroundGracePeriod = Duration(seconds: 3);
 
+  /// How long away counts as having moved on rather than stepped out.
+  static const Duration staleAfter = Duration(minutes: 30);
+  static const int _maxStopRetries = 20;
+  static const Duration _stopRetryDelay = Duration(milliseconds: 100);
+
   final PlaybackManager _manager;
+  final bool isAppleTv;
   Duration? _savedPosition;
   bool? _wasPlaying;
   Timer? _bgCorrectionTimer;
   int _bgCorrectionTicks = 0;
   bool _bgSeekInFlight = false;
   bool _screenLocked = false;
+  bool _inBackground = false;
   Timer? _videoStopTimer;
   AggregatedItem? _videoStopItem;
   dynamic _savedStateItem;
   _StaleVideoClaim? _staleVideoClaim;
   _StaleVideoClaim? _staleRestoreClaim;
 
+  final _staleReturnController = StreamController<void>.broadcast();
+
+  /// The viewer came back to an Apple TV player after [staleAfter] or more.
+  /// Its video stays stopped, so the player closes. Live TV always starts
+  /// again.
+  Stream<void> get staleReturnStream => _staleReturnController.stream;
+
   void setScreenLocked(bool locked) {
     _screenLocked = locked;
   }
 
-  PlaybackLifecycleHandler(this._manager) {
+  PlaybackLifecycleHandler(
+    this._manager, {
+    @visibleForTesting this.isAppleTv = PlatformDetection.isAppleTV,
+  }) {
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _inBackground = false;
       _cancelVideoStop();
+    } else if (state == AppLifecycleState.paused) {
+      _inBackground = true;
     }
 
     final currentItem = _manager.queueService.currentItem;
@@ -69,6 +92,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       }
     }
     if (isAudio) {
+      // Music took over from the video while away, so nothing reopens.
+      if (state == AppLifecycleState.resumed) {
+        _staleVideoClaim = null;
+        _clearSavedState();
+      }
       return;
     }
     switch (state) {
@@ -99,14 +127,17 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   }
 
   void _scheduleVideoStop(dynamic currentItem) {
+    final isAndroidTv = PlatformDetection.isAndroid && PlatformDetection.isTV;
     // An external player in front is what took Moonfin away, and stopping
     // here would close a live channel it is still playing.
-    if (!PlatformDetection.isAndroid ||
-        !PlatformDetection.isTV ||
+    if (!(isAndroidTv || isAppleTv) ||
         currentItem is! AggregatedItem ||
         _manager.playbackDeferredToExternalPlayer) {
       return;
     }
+
+    // A SyncPlay group or a Watch Party goes on without this Apple TV.
+    if (isAppleTv && _manager.hasTransportInterceptor) return;
 
     if (identical(_videoStopItem, currentItem) ||
         identical(_staleVideoClaim?.item, currentItem)) {
@@ -115,7 +146,9 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
     _videoStopTimer?.cancel();
     _videoStopItem = currentItem;
-    _videoStopTimer = Timer(_videoBackgroundGracePeriod, () {
+    // tvOS suspends the app within seconds, so there is no time to wait.
+    final grace = isAppleTv ? Duration.zero : _videoBackgroundGracePeriod;
+    _videoStopTimer = Timer(grace, () {
       _videoStopTimer = null;
       if (!identical(_videoStopItem, currentItem) ||
           !identical(_manager.queueService.currentItem, currentItem)) {
@@ -127,23 +160,68 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
             ? Duration.zero
             : (_savedPosition ?? Duration.zero),
         wasPlaying: _wasPlaying ?? false,
-        cleanup: _cleanupVideoSession(currentItem),
+        stoppedAt: clock.now(),
       );
+      if (isAppleTv) _correctForStart(claim);
+      claim.cleanup = _cleanupVideoSession(claim);
       _staleVideoClaim = claim;
+      // Nothing is left to seek back.
+      _stopBgCorrection();
       unawaited(claim.cleanup);
     });
   }
 
-  Future<bool> _cleanupVideoSession(AggregatedItem item) async {
+  /// The player's own state says nothing yet about a video still starting.
+  void _correctForStart(_StaleVideoClaim claim) {
+    final reopening = _staleRestoreClaim;
+    if (reopening != null && identical(reopening.item, claim.item)) {
+      claim
+        ..position = reopening.position
+        ..wasPlaying = reopening.wasPlaying;
+    } else if (_manager.isStarting && !_isLiveTv(claim.item)) {
+      claim.position = _manager.lastStartPosition;
+    }
+  }
+
+  Future<bool> _cleanupVideoSession(_StaleVideoClaim claim) async {
     try {
-      return await _manager.stopForBackground(item);
+      for (var i = 0; i <= _maxStopRetries; i++) {
+        final stopped = await _manager.stopForBackground(claim.item);
+        if (!isAppleTv) return stopped;
+        // Next, Previous or a queue pick starts its item once a stop is over,
+        // so that item has to be stopped too.
+        await Future<void>.delayed(_stopRetryDelay);
+        // Music took over, so this claim was dropped.
+        if (!identical(_staleVideoClaim, claim) &&
+            !identical(_staleRestoreClaim, claim)) {
+          return false;
+        }
+        final item = _manager.queueService.currentItem;
+        if (item is! AggregatedItem ||
+            item.isAudioLike ||
+            _manager.playbackDeferredToExternalPlayer) {
+          return false;
+        }
+        if (!identical(item, claim.item)) {
+          claim
+            ..item = item
+            ..position = _isLiveTv(item)
+                ? Duration.zero
+                : _manager.lastStartPosition
+            ..wasPlaying = true;
+        } else if (stopped) {
+          return true;
+        }
+      }
+      return false;
     } catch (_) {
       return false;
     }
   }
 
   bool _isLiveTv(AggregatedItem item) =>
-      item.type == 'TvChannel' || item.type == 'LiveTvChannel';
+      Destinations.isLiveTvChannelType(item.type) ||
+      (Destinations.isLiveTvProgramType(item.type) && item.channelId != null);
 
   void _cancelVideoStop() {
     _videoStopTimer?.cancel();
@@ -151,12 +229,19 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     _videoStopItem = null;
   }
 
+  /// Apple's player doesn't report playing while it starts or buffers.
+  bool get _isPlayingOrAboutTo {
+    final state = _manager.state;
+    if (state.isPlaying) return true;
+    if (!isAppleTv || _manager.viewerPaused) return false;
+    return _manager.isStarting ? _manager.lastStartAutoPlay : state.isBuffering;
+  }
+
   void _saveState() {
     final currentItem = _manager.queueService.currentItem;
     if (currentItem == null) return;
     if (!identical(_savedStateItem, currentItem)) {
-      _savedPosition = null;
-      _wasPlaying = null;
+      _clearSavedState();
       _savedStateItem = currentItem;
     }
 
@@ -166,7 +251,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     }
 
     _savedPosition = newPos;
-    _wasPlaying = _manager.state.isPlaying || (_wasPlaying == true);
+    _wasPlaying = _isPlayingOrAboutTo || (_wasPlaying == true);
 
     if (_wasPlaying != true) {
       _bgCorrectionTimer?.cancel();
@@ -186,6 +271,12 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     unawaited(_bgCorrect());
   }
 
+  void _clearSavedState() {
+    _savedPosition = null;
+    _wasPlaying = null;
+    _savedStateItem = null;
+  }
+
   void _stopBgCorrection() {
     _bgCorrectionTimer?.cancel();
     _bgCorrectionTimer = null;
@@ -194,7 +285,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   Future<void> _bgCorrect() async {
     final saved = _savedPosition;
     if (saved == null) return;
-    if (_manager.queueService.currentItem == null) {
+    if (!identical(_manager.queueService.currentItem, _savedStateItem)) {
       _stopBgCorrection();
       return;
     }
@@ -231,23 +322,38 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
     if (_staleRestoreClaim != null) return;
 
+    final savedPos = _savedPosition;
+    final wasPlaying = _wasPlaying;
+    final savedItem = _savedStateItem;
+    _clearSavedState();
+
     final staleClaim = _staleVideoClaim;
     if (staleClaim != null) {
       _staleVideoClaim = null;
       _staleRestoreClaim = staleClaim;
-      _savedPosition = null;
-      _wasPlaying = null;
-      _savedStateItem = null;
 
       try {
         final cleanupSucceeded = await staleClaim.cleanup;
-        if (!cleanupSucceeded ||
-            !identical(_manager.queueService.currentItem, staleClaim.item)) {
+        if (isAppleTv && _inBackground) {
+          // Gone again. The next return starts it.
+          _staleVideoClaim ??= staleClaim;
           return;
         }
+        final current = _manager.queueService.currentItem;
+        final sameItem = identical(current, staleClaim.item);
+        if (isAppleTv &&
+            (sameItem || current == null) &&
+            !_isLiveTv(staleClaim.item) &&
+            clock.now().difference(staleClaim.stoppedAt) >= staleAfter) {
+          _staleReturnController.add(null);
+          return;
+        }
+        if (!cleanupSucceeded || !sameItem) return;
         await _manager.startQueuedPlayback(
           startPosition: staleClaim.position,
           freshResolution: true,
+          // Apple's player reports playing too late for the pause below.
+          autoPlay: !isAppleTv || staleClaim.wasPlaying,
         );
         // Next Up can have moved on while this one was reopening.
         if (!staleClaim.wasPlaying &&
@@ -259,19 +365,18 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
       } finally {
         if (identical(_staleRestoreClaim, staleClaim)) {
           _staleRestoreClaim = null;
+          // Away and back again while this one was reopening.
+          if (_staleVideoClaim != null && !_inBackground) {
+            unawaited(_restoreState());
+          }
         }
       }
       return;
     }
 
-    final savedPos = _savedPosition;
-    final wasPlaying = _wasPlaying;
-    _savedPosition = null;
-    _wasPlaying = null;
-    _savedStateItem = null;
-
     if (savedPos == null || wasPlaying == null) return;
-    if (_manager.queueService.currentItem == null) return;
+    // Another item can have started while away.
+    if (!identical(_manager.queueService.currentItem, savedItem)) return;
     // The group may well have unpaused or seeked while we were hidden;
     // restoring what we saved would pause or seek every member back.
     if (_manager.hasTransportInterceptor) return;
