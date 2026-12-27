@@ -7331,11 +7331,11 @@
     "@recommendationSystemTmdb": {
         "description": "Recommendation system option: TMDb Similarity"
     },
-    "recommendationsApplyParentalRatingCap": "Rajoita suositusten ikärajaa",
+    "recommendationsApplyParentalRatingCap": "Käytä Ikärajoitusta Suosituksissa",
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Recommends suosituksia kohdemedian ikärajoituksen mukaan",
+    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Suosittelee suosituksia kohdemedian ikärajan mukaan",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7343,7 +7343,7 @@
     "@interfaceStyle": {
         "description": "Label for the Automatic/Apple/Material interface style setting"
     },
-    "interfaceStyleSubtitle": "Automaattinen vastaa laitettasi. Pakota tietty ulkoasu valitsemalla Apple tai Material.",
+    "interfaceStyleSubtitle": "Automaattinen sopii laitteellesi. Valitse Apple tai Material pakottaaksesi tietyn ulkoasun.",
     "@interfaceStyleSubtitle": {
         "description": "Explanation under the interface style setting"
     },
@@ -13769,7 +13769,7 @@
     "@rendererMode": {
         "description": "Label for the TV graphics renderer setting"
     },
-    "rendererModeSubtitle": "Sovellus käyttää Impelleriä laatikoissa, joiden grafiikka pyörii sillä sulavasti, ja Skiaa kaikkialla muualla. Valitse Skia, jos animaatiot tai videot näyttävät virheellisiltä. Tulee voimaan seuraavalla käynnistyksellä.",
+    "rendererModeSubtitle": "Auto käyttää Impelleriä laatikoissa, joiden grafiikka pyörii sillä sujuvasti, ja Skiaa kaikkialla muualla. Valitse Skia, jos animaatiot tai videot näyttävät virheellisiltä. Astuu voimaan seuraavalla käynnistyksellä.",
     "@rendererModeSubtitle": {
         "description": "Explanation under the TV graphics renderer setting"
     },
@@ -16568,11 +16568,11 @@
     "@quickLookOpenFullPage": {
         "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
     },
-    "quickLookBackToClose": "Takaisin sulkeaksesi",
+    "quickLookBackToClose": "Takaisin sulkemaan",
     "@quickLookBackToClose": {
         "description": "Hint on the Quick Look drawer telling a TV viewer that the Back button closes it"
     },
-    "quickLookSeasonPlayed": "{played} of {total}",
+    "quickLookSeasonPlayed": "{played} / {total}",
     "@quickLookSeasonPlayed": {
         "description": "How many of a season's episodes have been watched, on a season card in the Quick Look drawer",
         "placeholders": {
