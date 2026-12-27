@@ -11009,7 +11009,7 @@
     "@activeDownloads": {
         "description": "Tab title for downloads that are transferring or queued"
     },
-    "savedMediaCount": "{count, plural, =1{一個項目} other{{count} 個項目}}",
+    "savedMediaCount": "{count, plural, =1{1 個項目} other{{count} 個項目}}",
     "@savedMediaCount": {
         "description": "How many downloads the saved media list holds, shown beside the total size",
         "placeholders": {
