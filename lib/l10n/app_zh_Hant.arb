@@ -12097,5 +12097,382 @@
     "recentlyAddedAndReleased": "最近新增與發行",
     "@recentlyAddedAndReleased": {
         "description": "Section title for Recently Added and Recently Released home row settings"
+    },
+    "hideWatchedInRecentRows": "隱藏已觀看",
+    "@hideWatchedInRecentRows": {
+        "description": "Setting to hide watched items from Recently Added and Recently Released home rows"
+    },
+    "hideWatchedInRecentRowsDescription": "在首頁的「最近新增」與「最近發行」列中隱藏已看過的內容。",
+    "@hideWatchedInRecentRowsDescription": {
+        "description": "Description for hiding watched items from Recently Added and Recently Released home rows"
+    },
+    "mergeRecentRowsByType": "依類型合併近期項目列",
+    "@mergeRecentRowsByType": {
+        "description": "Setting for merging recently added and recently released libraries by media type"
+    },
+    "libraryView": "媒體庫檢視",
+    "@libraryView": {
+        "description": "Section title for library view settings"
+    },
+    "libraryStyle": "影片媒體庫樣式",
+    "@libraryStyle": {
+        "description": "Label for the setting that picks the library page header layout"
+    },
+    "libraryStyleDescription": "「經典」採用原本附有圖示按鈕的頁首，「現代」將搜尋列與附文字標籤的排序、分組及篩選按鈕整合於同一列，「停駐」則將控制項與字母索引移至側邊面板。",
+    "@libraryStyleDescription": {
+        "description": "Explanation under the library style setting on TV and desktop"
+    },
+    "libraryStyleDescriptionPhone": "「經典」採用原本附有圖示按鈕的頁首，「現代」在搜尋列下方加入附文字標籤的排序、分組及篩選標籤，「停駐」則將控制項保留於螢幕底部的操作列。",
+    "@libraryStyleDescriptionPhone": {
+        "description": "Explanation under the library style setting on phones"
+    },
+    "libraryStyleDocked": "停駐",
+    "@libraryStyleDocked": {
+        "description": "Library style option: a side panel on TV and desktop, a bottom bar on phones"
+    },
+    "bookLibraryStyle": "書籍媒體庫樣式",
+    "@bookLibraryStyle": {
+        "description": "Label for the setting that picks the book and audiobook library layout"
+    },
+    "bookLibraryStyleDescription": "「經典」是在主打作品下方顯示原本的書架，「閱覽室」以大型卡片呈現正在閱讀的內容，「書店」則以格狀檢視瀏覽整個媒體庫。",
+    "@bookLibraryStyleDescription": {
+        "description": "Explanation under the book library style setting"
+    },
+    "bookLibraryStyleReadingRoom": "閱覽室",
+    "@bookLibraryStyleReadingRoom": {
+        "description": "Book library style option: large Continue cards over a few shelves"
+    },
+    "bookLibraryStyleBookstore": "書店",
+    "@bookLibraryStyleBookstore": {
+        "description": "Book library style option: browse entries over a title grid"
+    },
+    "musicLibraryStyle": "音樂媒體庫樣式",
+    "@musicLibraryStyle": {
+        "description": "Label for the setting that picks the music library layout"
+    },
+    "musicLibraryStyleDescription": "「經典」是在「繼續聆聽」卡片下方顯示原本的列表，「快速存取」以近期專輯與播放清單的格狀檢視開始，「沉浸式」則以目前聆聽的專輯為主。",
+    "@musicLibraryStyleDescription": {
+        "description": "Explanation under the music library style setting"
+    },
+    "musicLibraryStyleQuickAccess": "快速存取",
+    "@musicLibraryStyleQuickAccess": {
+        "description": "Music library style option: a grid of recent albums and playlists over the rows"
+    },
+    "musicLibraryStyleImmersive": "沉浸式",
+    "@musicLibraryStyleImmersive": {
+        "description": "Music library style option: a full-width album hero over the rows"
+    },
+    "jumpBackIn": "繼續聆聽",
+    "@jumpBackIn": {
+        "description": "Heading over the albums and playlists the user played recently in a music library"
+    },
+    "yourPlaylists": "你的播放清單",
+    "@yourPlaylists": {
+        "description": "Heading over the user's playlists in a music library"
+    },
+    "fromThisAlbum": "出自此專輯",
+    "@fromThisAlbum": {
+        "description": "Heading over the track list of the album shown in the music library hero"
+    },
+    "searchMusic": "搜尋音樂",
+    "@searchMusic": {
+        "description": "Placeholder and label for the search control in a music library"
+    },
+    "bookSeriesCount": "{count, plural, =1{一個系列} other{{count} 個系列}}",
+    "@bookSeriesCount": {
+        "description": "How many series a book library holds",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "bookInProgressCount": "{count} 本閱讀中",
+    "@bookInProgressCount": {
+        "description": "How many books or audiobooks are started but not finished",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "bookBrowseAllTitles": "{count, plural, =1{瀏覽一本作品} other{瀏覽全部{count} 本作品}}",
+    "@bookBrowseAllTitles": {
+        "description": "Link from the book library to the full title grid",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "searchBooks": "搜尋書籍",
+    "@searchBooks": {
+        "description": "Button in the book library that opens search within it"
+    },
+    "libraryShowLabel": "顯示",
+    "@libraryShowLabel": {
+        "description": "Library button that opens the played status filter, followed by its current value such as All or Unwatched"
+    },
+    "libraryAToZ": "A 至 Z",
+    "@libraryAToZ": {
+        "description": "Library bottom bar button that turns the alphabet on and off"
+    },
+    "libraryJumpToLetter": "跳至字母",
+    "@libraryJumpToLetter": {
+        "description": "Label of the alphabet in a library, which scrolls to the first item starting with the chosen letter"
+    },
+    "libraryOrder": "媒體庫排序",
+    "@libraryOrder": {
+        "description": "Title of the settings screen that reorders the user's libraries"
+    },
+    "libraryOrderSubtitle": "設定媒體庫的顯示順序",
+    "@libraryOrderSubtitle": {
+        "description": "Subtitle of the Library Order entry in the libraries settings"
+    },
+    "libraryOrderDescription": "你的媒體庫會依此順序顯示於「我的媒體」、最近新增列及導覽列中。此順序會儲存至你的伺服器帳號，登入其他應用程式時也會套用相同順序。",
+    "@libraryOrderDescription": {
+        "description": "Explanation shown at the top of the Library Order settings screen"
+    },
+    "libraryOrderTvHint": "按左鍵或右鍵可移動目前選取的媒體庫。",
+    "@libraryOrderTvHint": {
+        "description": "Remote control hint on the Library Order settings screen"
+    },
+    "libraryOrderSaveFailed": "無法儲存媒體庫排序",
+    "@libraryOrderSaveFailed": {
+        "description": "Error shown when saving the library order to the server fails"
+    },
+    "peekHomeRows": "預覽首頁列表",
+    "@peekHomeRows": {
+        "description": "Title of the media bar setting that lets the first home row show over the bottom of the media bar"
+    },
+    "peekHomeRowsDescription": "在媒體列底部露出第一列內容的上半部",
+    "@peekHomeRowsDescription": {
+        "description": "Description of the Peek Home Rows media bar setting"
+    },
+    "mediaBarModeBookshelf": "書架",
+    "@mediaBarModeBookshelf": {
+        "description": "Media bar style option: Bookshelf"
+    },
+    "mediaBarModeGallery": "畫廊",
+    "@mediaBarModeGallery": {
+        "description": "Media bar style option: Gallery"
+    },
+    "mediaBarModeAya": "Aya.",
+    "@mediaBarModeAya": {
+        "description": "Media bar style option: Aya"
+    },
+    "mediaBarSourceType": "來源",
+    "@mediaBarSourceType": {
+        "description": "Setting for which titles the media bar draws from"
+    },
+    "mediaBarSourceRandom": "隨機",
+    "@mediaBarSourceRandom": {
+        "description": "Media bar source: any eligible title"
+    },
+    "mediaBarSortOrder": "排序方式",
+    "@mediaBarSortOrder": {
+        "description": "Setting for how selected media bar slides are ordered"
+    },
+    "mediaBarSortOrderDescription": "所選媒體列項目的顯示順序",
+    "@mediaBarSortOrderDescription": {
+        "description": "Description for the media bar sort order setting"
+    },
+    "mediaBarSortDefault": "依來源預設",
+    "@mediaBarSortDefault": {
+        "description": "Media bar sort order option: keep the order chosen by the selected source"
+    },
+    "mediaBarSortRandom": "隨機",
+    "@mediaBarSortRandom": {
+        "description": "Media bar sort order option: display selected slides in random order"
+    },
+    "mediaBarSortReleaseDateNewest": "發行日期（由新到舊）",
+    "@mediaBarSortReleaseDateNewest": {
+        "description": "Media bar sort order option: newest release or air date first"
+    },
+    "mediaBarSortReleaseDateOldest": "發行日期（由舊到新）",
+    "@mediaBarSortReleaseDateOldest": {
+        "description": "Media bar sort order option: oldest release or air date first"
+    },
+    "mediaBarNewReleaseBanner": "新發行橫幅",
+    "@mediaBarNewReleaseBanner": {
+        "description": "Setting that flags new series, seasons, episodes and movies in the media bar"
+    },
+    "mediaBarNewReleaseDaysDescription": "設定單集播出後多久內仍視為新集數。",
+    "mediaBarNewSeries": "新影集",
+    "@mediaBarNewSeries": {
+        "description": "Media bar label on a series whose first season was released recently"
+    },
+    "mediaBarNewSeason": "新一季",
+    "@mediaBarNewSeason": {
+        "description": "Media bar label on a series whose latest season was released all at once recently"
+    },
+    "mediaBarNewEpisode": "新集數",
+    "@mediaBarNewEpisode": {
+        "description": "Media bar label on a series with a single episode that aired recently"
+    },
+    "mediaBarNewEpisodes": "多集新內容",
+    "@mediaBarNewEpisodes": {
+        "description": "Media bar label on a series with multiple episodes that aired recently"
+    },
+    "mediaBarNewMovie": "新電影",
+    "@mediaBarNewMovie": {
+        "description": "Media bar label on a movie that came out recently"
+    },
+    "mediaBarNewReleasesSection": "最新發行",
+    "@mediaBarNewReleasesSection": {
+        "description": "Media bar settings section with the new release label settings"
+    },
+    "mediaBarSourceNewReleasesAll": "最新發行",
+    "@mediaBarSourceNewReleasesAll": {
+        "description": "Media bar source showing what came out recently: new series, seasons, episodes and movies"
+    },
+    "mediaBarNewReleaseBannerAllDescription": "標示新影集、新一季、新集數與新電影。",
+    "@mediaBarNewReleaseBannerAllDescription": {
+        "description": "Description of the media bar new release label setting"
+    },
+    "mediaBarNewReleaseKinds": "標示",
+    "@mediaBarNewReleaseKinds": {
+        "description": "Setting that picks which titles get a new release label in the media bar"
+    },
+    "mediaBarNewEpisodeDays": "新集數顯示期間",
+    "@mediaBarNewEpisodeDays": {
+        "description": "Setting for how many days an episode counts as new in the media bar"
+    },
+    "mediaBarNewMovieDays": "新電影顯示期間",
+    "@mediaBarNewMovieDays": {
+        "description": "Setting for how many days after its release a movie counts as new in the media bar"
+    },
+    "mediaBarNewMovieDaysDescription": "設定電影上映後多久內仍視為新電影。院線電影通常在上映一段時間後才會收錄至伺服器，建議設定比影集更長的時間。",
+    "@mediaBarNewMovieDaysDescription": {
+        "description": "Description of the new movie window setting"
+    },
+    "mediaBarNewMovieDetail": "顯示宣傳標語",
+    "@mediaBarNewMovieDetail": {
+        "description": "Setting for whether the New Movie label has a second line"
+    },
+    "mediaBarNewMovieDetailDescription": "在「新電影」下方顯示該電影的宣傳標語，若無標語，則僅顯示標示。",
+    "@mediaBarNewMovieDetailDescription": {
+        "description": "Description of the New Movie second line setting"
+    },
+    "mediaBarFollowedFirst": "優先顯示已追蹤的影集",
+    "@mediaBarFollowedFirst": {
+        "description": "Setting that puts series the user has started at the front of the media bar"
+    },
+    "mediaBarFollowedFirstDescription": "優先顯示已開始觀看或已加入最愛的影集。",
+    "@mediaBarFollowedFirstDescription": {
+        "description": "Description of the followed series first setting"
+    },
+    "trailerVolume": "預告片音量",
+    "@trailerVolume": {
+        "description": "Setting for how loud media bar trailers play"
+    },
+    "trailerVolumeDescription": "設定媒體列預告片的播放音量",
+    "@trailerVolumeDescription": {
+        "description": "Description for the trailer volume slider"
+    },
+    "trailerCaptions": "預告片字幕",
+    "@trailerCaptions": {
+        "description": "Setting for YouTube trailer captions"
+    },
+    "trailerCaptionsDescription": "在 YouTube 預告片中顯示字幕",
+    "@trailerCaptionsDescription": {
+        "description": "Description for YouTube trailer captions"
+    },
+    "previewVolume": "預覽音量",
+    "@previewVolume": {
+        "description": "Setting for how loud media previews on cards play"
+    },
+    "previewVolumeDescription": "設定媒體列預告片的播放音量",
+    "@previewVolumeDescription": {
+        "description": "Description for the preview volume slider"
+    },
+    "recentlyReleasedSeriesType": "最近發行影集排序方式",
+    "@recentlyReleasedSeriesType": {
+        "description": "Setting for sorting series in recently released series row"
+    },
+    "recentlyReleasedSeriesTypeDescription": "依影集、最新一季或最新一集的播出日期，排序首頁的「最近發行影集」列",
+    "@recentlyReleasedSeriesTypeDescription": {
+        "description": "Description for recently released series type setting"
+    },
+    "favoriteChannels": "最愛頻道",
+    "@favoriteChannels": {
+        "description": "Home row: favourited live TV channels"
+    },
+    "continueWatchingDefaultAction": "預設動作",
+    "@continueWatchingDefaultAction": {
+        "description": "Setting for default click action on Continue Watching and Next Up items"
+    },
+    "continueWatchingDefaultActionDescription": "設定選取「繼續觀看」或「接下來觀看」項目時執行的動作",
+    "@continueWatchingDefaultActionDescription": {
+        "description": "Description for Continue Watching and Next Up default click action setting"
+    },
+    "goToDetailsScreen": "前往詳細資訊",
+    "@goToDetailsScreen": {
+        "description": "Option to navigate to the details screen for an item"
+    },
+    "playImmediately": "立即播放",
+    "@playImmediately": {
+        "description": "Option to play an item immediately"
+    },
+    "daysValue": "{days} 天",
+    "@daysValue": {
+        "description": "A number of days",
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "homeRowsPaddingClassic": "經典列間距",
+    "@homeRowsPaddingClassic": {
+        "description": "Title for a second padding slider, shown when All rows is Modern or Carousel and some rows are set to Classic. It sets the padding under those Classic rows"
+    },
+    "homeRowsPaddingModern": "現代列間距",
+    "@homeRowsPaddingModern": {
+        "description": "Title for a second padding slider, shown when All rows is Classic and some rows are set to Modern or Carousel. It sets the padding under those rows"
+    },
+    "homeRowsGenresAndStudios": "類型與片商",
+    "@homeRowsGenresAndStudios": {
+        "description": "Home Rows editor: heading of the group of disabled genre and studio rows"
+    },
+    "homeRowsStreamingServices": "串流服務",
+    "@homeRowsStreamingServices": {
+        "description": "Home Rows editor: heading of the group of disabled rows showing what's popular on Netflix, Prime Video, Disney+ and other streaming services"
+    },
+    "pinSynced": "已同步 PIN 碼",
+    "@pinSynced": {
+        "description": "Shown under the PIN switch when the PIN is kept on the server, so it applies on every device"
+    },
+    "pinResetFailed": "無法清除伺服器上的 PIN 碼。若仍已設定，請洽詢伺服器管理員移除。",
+    "@pinResetFailed": {
+        "description": "Shown on sign in when Forgot PIN could not clear a PIN kept on the server"
+    },
+    "screensaverDuringAudio": "在音樂與有聲書播放時顯示",
+    "@screensaverDuringAudio": {
+        "description": "Screensaver setting that lets the screensaver start while music or an audiobook plays"
+    },
+    "screensaverDuringAudioDescription": "播放音訊時允許啟動螢幕保護程式，避免封面長時間停留在畫面上。",
+    "@screensaverDuringAudioDescription": {
+        "description": "Description under the Show During Music and Audiobooks screensaver setting"
+    },
+    "sleepAfterIdle": "閒置後讓電視休眠",
+    "@sleepAfterIdle": {
+        "description": "TV setting for how long without a button press before the TV's own screensaver and sleep timer take over"
+    },
+    "sleepAfterIdleDescriptionAndroid": "逾時未按鍵便關閉 Moonfin，交由電視本身的螢幕保護程式與睡眠計時器接管。已暫停的項目會先停止，以保留續播進度。",
+    "@sleepAfterIdleDescriptionAndroid": {
+        "description": "Description under the Let TV Sleep After setting on Android TV, where the app closes"
+    },
+    "sleepAfterIdleDescriptionAppleTv": "逾時未按鍵便將畫面交還給 Apple TV 的螢幕保護程式與休眠設定。Moonfin 會保持開啟，方便隨時接續播放。",
+    "@sleepAfterIdleDescriptionAppleTv": {
+        "description": "Description under the Let TV Sleep After setting on Apple TV, where the app stays open"
+    },
+    "screensaverVisualComponents": "視覺元素",
+    "@screensaverVisualComponents": {
+        "description": "Section header for screensaver visual components"
+    },
+    "screensaverLibraryContent": "媒體庫內容",
+    "@screensaverLibraryContent": {
+        "description": "Section header for screensaver library content"
     }
 }
