@@ -108,6 +108,63 @@ void main() {
     });
   });
 
+  group('audio language left to the server', () {
+    // Japanese and English, flagged the way dubbed releases often are.
+    final audio = <Map<String, dynamic>>[
+      {'Type': 'Audio', 'Index': 1, 'Language': 'eng', 'IsDefault': true},
+      {'Type': 'Audio', 'Index': 2, 'Language': 'jpn'},
+    ];
+    final subtitles = <Map<String, dynamic>>[
+      {'Type': 'Subtitle', 'Index': 3, 'Language': 'eng', 'Codec': 'subrip'},
+    ];
+
+    setUp(() async {
+      await prefs.set(UserPreferences.defaultAudioLanguage, 'auto');
+      await prefs.set(UserPreferences.defaultSubtitleLanguage, 'eng');
+    });
+
+    int? audioFor(int? server) => selectPlaybackAudioIndex(
+      audioStreams: audio,
+      prefs: prefs,
+      seriesId: _series,
+      serverAudioIndex: server,
+    );
+    // Playback settles the audio first and hands it to the subtitles.
+    int? subtitlesFor(int? server) => selectPlaybackSubtitleIndex(
+      subtitleStreams: subtitles,
+      audioStreams: audio,
+      prefs: prefs,
+      seriesId: _series,
+      session: SessionTrackChoices(explicitAudioIndex: audioFor(server)),
+    );
+
+    test('starts on the server\'s track', () {
+      expect(audioFor(2), 2);
+      expect(audioFor(1), 1);
+    });
+
+    test('foreign only subtitles follow the track that plays', () {
+      expect(subtitlesFor(1), -1);
+      expect(subtitlesFor(2), 3);
+    });
+
+    test('the series\' remembered audio still wins', () async {
+      await prefs.setSeriesAudioPreference(
+        _series,
+        const SeriesTrackPreference(language: 'eng'),
+      );
+      expect(audioFor(2), 1);
+    });
+
+    test('a chosen language ignores the server', () async {
+      await prefs.set(UserPreferences.defaultAudioLanguage, 'eng');
+      expect(audioFor(2), 1);
+      // Missing from the file, so English rather than the server's pick.
+      await prefs.set(UserPreferences.defaultAudioLanguage, 'kor');
+      expect(audioFor(2), 1);
+    });
+  });
+
   group('Kids Mode words', () {
     final subtitles = <Map<String, dynamic>>[
       {'Type': 'Subtitle', 'Index': 3, 'Language': 'jpn'},

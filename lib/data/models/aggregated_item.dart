@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:server_core/server_core.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../database/offline_database.dart';
 
 class AggregatedItem {
@@ -70,11 +72,18 @@ class AggregatedItem {
     return end == null ? '$start' : '$start-$end';
   }
 
-  /// "S2:E5", or "S2:E5-6" for a multi-episode file; null without both numbers.
-  String? get seasonEpisodeCode {
+  /// "S2:E5", or "S2:E5-6" for one file holding several episodes, for titles
+  /// built without a widget context.
+  String? get seasonEpisodeCode => seasonEpisodeLabel(currentAppLocalizations());
+
+  String? seasonEpisodeLabel(AppLocalizations l10n) {
     final season = parentIndexNumber;
-    final episode = episodeNumberText;
-    return season != null && episode != null ? 'S$season:E$episode' : null;
+    final first = indexNumber;
+    if (season == null || first == null) return null;
+    final last = indexNumberEnd;
+    return last == null
+        ? l10n.seasonEpisodeLabel(season, first)
+        : l10n.seasonEpisodeRangeLabel(season, first, last);
   }
 
   static int? _toInt(dynamic value) {
@@ -246,6 +255,15 @@ class AggregatedItem {
 
   String? get albumArtist => rawData['AlbumArtist'] as String?;
   String? get album => rawData['Album'] as String?;
+
+  /// The book an audiobook file is one part of, null when the file carries
+  /// the book's own name.
+  String? get partOfBook {
+    final book = album?.trim();
+    if (type != 'AudioBook' || book == null || book.isEmpty) return null;
+    return book == name.trim() ? null : book;
+  }
+
   String? get albumId => rawData['AlbumId']?.toString();
   String? get albumPrimaryImageTag =>
       rawData['AlbumPrimaryImageTag'] as String?;
@@ -337,7 +355,18 @@ class AggregatedItem {
   /// How many files a video is split across, like DVD1 and DVD2.
   int get partCount => _toInt(rawData['PartCount']) ?? 1;
 
-  List<Map<String, dynamic>> get chapters => _toListOfMaps(rawData['Chapters']);
+  List<Map<String, dynamic>> get chapters => chaptersFrom(rawData['Chapters']);
+
+  /// A raw `Chapters` list as maps of its own. Some files put their first
+  /// chapter before the start, and that one is moved to zero.
+  static List<Map<String, dynamic>> chaptersFrom(dynamic raw) {
+    final chapters = _toListOfMaps(raw);
+    for (final chapter in chapters) {
+      final ticks = chapter['StartPositionTicks'];
+      if (ticks is num && ticks < 0) chapter['StartPositionTicks'] = 0;
+    }
+    return chapters;
+  }
 
   static const _comicExtensions = {'cbz', 'cbr', 'cb7', 'cbt'};
 

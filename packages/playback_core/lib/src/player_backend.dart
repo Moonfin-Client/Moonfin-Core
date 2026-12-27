@@ -26,6 +26,7 @@ class EmbeddedCaptionTrack {
     required this.id,
     required this.label,
     this.language,
+    this.isDefault = false,
   });
 
   /// Identifies the track to the backend it came from. Only meaningful to that
@@ -37,10 +38,13 @@ class EmbeddedCaptionTrack {
 
   final String? language;
 
+  /// Whether the device asks for this caption until the user picks something.
+  final bool isDefault;
+
   /// Reads the caption tracks a platform player reports finding inside the
-  /// video, as a list of `{id, label, language}` maps. An entry without a
-  /// usable id is dropped rather than offered as a menu row that can't be
-  /// selected.
+  /// video, as a list of `{id, label, language, isDefault}` maps. An entry
+  /// without a usable id is dropped rather than offered as a menu row that
+  /// can't be selected.
   static List<EmbeddedCaptionTrack> listFromWire(dynamic value) {
     if (value is! List) return const [];
     final tracks = <EmbeddedCaptionTrack>[];
@@ -55,6 +59,7 @@ class EmbeddedCaptionTrack {
           id: id,
           label: label.isEmpty ? 'CC$id' : label,
           language: language.isEmpty ? null : language,
+          isDefault: entry['isDefault'] == true,
         ),
       );
     }

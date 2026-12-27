@@ -49,6 +49,33 @@ void main() {
     expect(activations, 4);
   });
 
+  testWidgets('a part-watched item fills the bar under its label', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _TestApp(
+        child: NouveauActionButtons(
+          primaryAction: NouveauAction(
+            label: 'Resume from 7m',
+            trailingLabel: '18m remaining',
+            progress: 0.25,
+            onPressed: () {},
+          ),
+          secondaryActions: const [],
+        ),
+      ),
+    );
+
+    final bar = find.descendant(
+      of: find.byType(ClipRRect),
+      matching: find.byType(ColoredBox),
+    );
+    final track = tester.getSize(bar.first);
+    final fill = tester.getSize(bar.last);
+    expect(fill.height, track.height);
+    expect(fill.width, moreOrLessEquals(track.width * 0.25));
+  });
+
   testWidgets('secondary action responds to select, enter and space', (
     tester,
   ) async {

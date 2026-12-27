@@ -11,7 +11,9 @@ import 'package:path/path.dart' as path;
 import 'package:server_core/server_core.dart';
 
 import '../../auth/repositories/session_repository.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/episode_labels.dart';
 import '../../util/platform_detection.dart';
 import '../../util/server_url.dart';
 import '../models/aggregated_item.dart';
@@ -207,7 +209,6 @@ class IosWidgetService {
         final row = await source.loadFavorites(
           url,
           rowId: 'favorites',
-          title: 'Favorites',
           includeItemTypes: _moviesAndShows,
         );
         return row.items;
@@ -344,14 +345,10 @@ class IosWidgetService {
       return null;
     }
     final show = episode ? item.seriesName?.trim() : null;
-    final season = item.parentIndexNumber;
-    final number = item.indexNumber;
     final year = item.productionYear;
-    final detail = episode && number != null
-        ? season == null
-              ? 'E$number'
-              : 'S$season E$number'
-        : year?.toString();
+    final detail =
+        (episode ? item.seasonEpisodeText(currentAppLocalizations()) : null) ??
+        year?.toString();
     return {
       'id': itemId,
       'title': show != null && show.isNotEmpty ? show : item.name,

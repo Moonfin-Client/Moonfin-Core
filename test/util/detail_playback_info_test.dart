@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/util/detail_playback_info.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
@@ -75,6 +76,16 @@ void main() {
     api = _ChannelPlaybackApi(probes: probes);
     GetIt.instance.registerSingleton<MediaServerClient>(_FakeClient(api));
     GetIt.instance.registerSingleton<PlaybackManager>(_FakePlaybackManager());
+    GetIt.instance.registerSingleton<MediaServerClientFactory>(
+      MediaServerClientFactory(
+        deviceInfo: const DeviceInfo(
+          id: 'device',
+          name: 'Device',
+          appName: 'Moonfin',
+          appVersion: '1.0.0',
+        ),
+      ),
+    );
   }
 
   setUp(() => GetIt.instance.reset());
@@ -83,9 +94,11 @@ void main() {
   Future<PlaybackInfoResult> fetch(
     String? mediaSourceId, {
     bool hasOtherVersions = false,
+    String serverId = '',
   }) =>
       fetchDetailPlaybackInfo(
         itemId: '620157',
+        serverId: serverId,
         mediaSourceId: mediaSourceId,
         audioStreamIndex: null,
         subtitleStreamIndex: null,
@@ -136,5 +149,31 @@ void main() {
 
     expect(api.requestedSourceIds, [null]);
     expect(result.mediaSources.map((s) => s.id), [_probedId, _placeholderId]);
+  });
+
+  test('asks the item\'s own server when one is named', () async {
+    register();
+    final other = _ChannelPlaybackApi();
+    GetIt.instance<MediaServerClientFactory>().putClient(
+      's2',
+      _FakeClient(other),
+    );
+
+    await fetch(null, serverId: 's2');
+
+    expect(other.requestedSourceIds, isNotEmpty);
+    expect(api.requestedSourceIds, isEmpty);
+  });
+
+  test('falls back to the active client for an empty server id', () async {
+    register();
+    GetIt.instance<MediaServerClientFactory>().putClient(
+      's2',
+      _FakeClient(_ChannelPlaybackApi()),
+    );
+
+    await fetch(null, serverId: '');
+
+    expect(api.requestedSourceIds, isNotEmpty);
   });
 }

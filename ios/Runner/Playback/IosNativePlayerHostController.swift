@@ -20,15 +20,12 @@ final class IosNativePlayerHostController: UIViewController {
     }
 
     private let content: UIViewController
-    private let opaque: Bool
     private let closesOnOutsideTap: Bool
 
-    /// A panel shows the player through it, so it isn't opaque, and it closes
-    /// with a tap outside it because a touch screen has no Menu button. A panel
-    /// that handles that tap itself, to run its own way out, turns it off.
-    init(content: UIViewController, opaque: Bool = true, closesOnOutsideTap: Bool = true) {
+    /// A panel closes with a tap outside it, because a touch screen has no Menu
+    /// button. One that handles that tap itself leaves this off.
+    init(content: UIViewController, closesOnOutsideTap: Bool = false) {
         self.content = content
-        self.opaque = opaque
         self.closesOnOutsideTap = closesOnOutsideTap
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .overFullScreen
@@ -41,11 +38,11 @@ final class IosNativePlayerHostController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = opaque ? .black : .clear
+        view.backgroundColor = .clear
         addChild(content)
         view.addSubview(content.view)
         content.didMove(toParent: self)
-        if !opaque && closesOnOutsideTap {
+        if closesOnOutsideTap {
             let outside = UITapGestureRecognizer(
                 target: self, action: #selector(handleOutsideTap(_:)))
             outside.cancelsTouchesInView = false
@@ -64,6 +61,11 @@ final class IosNativePlayerHostController: UIViewController {
             x: 0, y: 0, width: Self.canvasWidth, height: bounds.height / scale)
         content.view.center = CGPoint(x: bounds.midX, y: bounds.midY)
         content.view.transform = CGAffineTransform(scaleX: scale, y: scale)
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        content.view.setNeedsLayout()
     }
 
     override func viewWillAppear(_ animated: Bool) {

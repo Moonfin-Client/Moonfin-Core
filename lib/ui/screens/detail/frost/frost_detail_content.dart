@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../data/models/aggregated_item.dart';
@@ -24,8 +24,10 @@ import '../../../../util/playback_time_label.dart';
 import '../../../../util/wheel_scroll_controller.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bounded_network_image.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
+import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/navigation_layout.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/rating_display.dart';
@@ -40,6 +42,8 @@ import '../../../widgets/seerr_icons.dart';
 import '../../../widgets/top_toolbar.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
+import '../minimalist/widgets/minimalist_episodes_section.dart'
+    show minimalistEpisodeImageUrl;
 import '../item_detail_screen.dart';
 import '../open_season_page.dart';
 import '../play_item_on_screen.dart';
@@ -340,6 +344,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     if (!navbarIsTop) NavigationLayout.focusNavbarNotifier.value?.call();
   }
 
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// The sidebar stays on the left of the screen, which is where a row starts
+  /// reading left to right and where it ends reading right to left.
+  void _offRowStart() {
+    if (!_rtl) _toSidebar();
+  }
+
+  void _offRowEnd() {
+    if (_rtl) _toSidebar();
+  }
+
   /// Moves the Details cards a step, and says whether there was room to.
   bool _scrollDetails(double by) {
     if (!_detailsScroll.hasClients) return false;
@@ -416,7 +432,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ),
         _Tab.episodes => l10n.episodes,
         _Tab.seasons => l10n.seasons,
-        _Tab.cast => short ? l10n.cast : l10n.castAndCrew,
+        _Tab.cast => short ? l10n.castMembers : l10n.castAndCrew,
         _Tab.extras => l10n.extras,
         _Tab.chapters => l10n.chapters,
         _Tab.related => short ? l10n.similar : l10n.moreLikeThis,
@@ -477,6 +493,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           .toSet()
           .toList()
         ..sort();
+
+  /// OK on a show's season opens its page, so even one season gets a picker,
+  /// but a season page's own season would only lead back to itself.
+  bool get _showSeasonPicker =>
+      _seasonNumbers.length > (_vm.item?.type == 'Season' ? 1 : 0);
 
   /// The season picked, else the one the viewer is in, else the first that
   /// isn't Specials. The show's seasons stand in until the Episodes tab loads
@@ -640,7 +661,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         ? _names(_vm.directors)
         : null;
     return [
-      if (starring != null) (l10n.cast, starring),
+      if (starring != null) (l10n.castMembers, starring),
       if (directors != null) (l10n.adminMetadataPersonKindDirector, directors),
     ];
   }
@@ -1019,7 +1040,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      BidiText(
                         detailHeading(widget.prefs, item).toUpperCase(),
                         style: TextStyle(
                           color: _muted,
@@ -1135,10 +1156,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       onSelect: selected ? _enterContent : _tabNode(tab).requestFocus,
       onLeft: index > 0
           ? () => _tabNode(tabs[index - 1]).requestFocus()
-          : _toSidebar,
-      onRight: () {
-        if (index + 1 < tabs.length) _tabNode(tabs[index + 1]).requestFocus();
-      },
+          : _offRowStart,
+      onRight: index + 1 < tabs.length
+          ? () => _tabNode(tabs[index + 1]).requestFocus()
+          : _offRowEnd,
       onUp: _toActions,
       onDown: () {},
       builder: (context, focused) => AnimatedScale(
@@ -1191,7 +1212,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
     final Widget? picker;
     final VoidCallback? upFromTop;
-    if (_tab == _Tab.episodes && _seasonNumbers.length > 1) {
+    if (_tab == _Tab.episodes && _showSeasonPicker) {
       picker = _seasonPicker(phone: false);
       upFromTop = () => _node(
         _Tab.episodes,
@@ -1460,7 +1481,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     );
   }
 
-  Widget _taglineText(String tagline, {required double fontSize}) => Text(
+  Widget _taglineText(String tagline, {required double fontSize}) => BidiText(
     tagline,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
@@ -1471,6 +1492,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       height: 1.35,
     ),
   );
+
+  /// The show a season or an episode belongs to, above its own title, with
+  /// the episode's number.
+  String? _showLine(AggregatedItem item, AppLocalizations l10n) {
+    if (item.type != 'Season' && item.type != 'Episode') return null;
+    final show = item.seriesName?.trim();
+    final parts = [
+      if (show != null && show.isNotEmpty) show,
+      if (item.type == 'Episode') ?item.seasonEpisodeLabel(l10n),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   Widget _tvOverview(
     AggregatedItem item,
@@ -1510,10 +1543,12 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             onFocusChange: (focused) =>
                 _remember(_Tab.overview, textNode, focused),
             onSelect: () => _readMore(item, overview),
-            onLeft: _toSidebar,
+            onLeft: _offRowStart,
             onRight: () {
               if (choices.isNotEmpty) {
                 _node(_Tab.overview, 'track-0').requestFocus();
+              } else {
+                _offRowEnd();
               }
             },
             onUp: _toNavbar,
@@ -1528,7 +1563,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                 color: focused ? _platter : Colors.transparent,
                 borderRadius: AppRadius.circular(20),
               ),
-              child: Text(
+              child: BidiText(
                 overview,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -1554,7 +1589,20 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text(
+          if (_showLine(item, l10n) case final show?) ...[
+            Text(
+              show,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: _muted,
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+          BidiText(
             detailHeading(widget.prefs, item),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1586,6 +1634,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
             upcomingEpisode: _vm.upcomingEpisode,
             seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
           ),
+          IncompleteRecordingDetailLine(itemId: item.id),
           if (status != null) ...[const SizedBox(height: 14), status],
           if (ratings != null) ...[
             const SizedBox(height: 14),
@@ -1703,10 +1752,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         if (hasText) {
           _node(_Tab.overview, 'text').requestFocus();
         } else {
-          _toSidebar();
+          _offRowStart();
         }
       },
-      onRight: () {},
+      onRight: _offRowEnd,
       onUp: () {
         if (index > 0) {
           _node(_Tab.overview, 'track-${index - 1}').requestFocus();
@@ -1773,8 +1822,10 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     VoidCallback? down,
   })
   _gridKeys(int index, int count, int columns, {VoidCallback? upFromTop}) => (
-    left: index % columns == 0 ? _toSidebar : null,
-    right: index % columns == columns - 1 || index == count - 1 ? () {} : null,
+    left: index % columns == 0 ? _offRowStart : null,
+    right: index % columns == columns - 1 || index == count - 1
+        ? _offRowEnd
+        : null,
     up: index < columns ? (upFromTop ?? _toNavbar) : null,
     down: index ~/ columns == (count - 1) ~/ columns ? _toActions : null,
   );
@@ -1793,8 +1844,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         _FrostFocus(
           focusNode: _node(tab, 'seg-$index'),
           onSelect: () => onPick(index),
-          onLeft: index == 0 ? _toSidebar : null,
-          onRight: index == labels.length - 1 ? () {} : null,
+          onLeft: index == 0 ? _offRowStart : null,
+          onRight: index == labels.length - 1 ? _offRowEnd : null,
           onUp: _toNavbar,
           onDown: onDown,
           autoScroll: true,
@@ -1865,7 +1916,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 
   Widget _seasonPicker({required bool phone}) {
     final numbers = _seasonNumbers;
-    if (numbers.length < 2) return const SizedBox.shrink();
+    if (!_showSeasonPicker) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return _segmentPicker(
       tab: _Tab.episodes,
@@ -1916,13 +1967,13 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final l10n = AppLocalizations.of(context);
     final node = _node(_Tab.episodes, index);
     final keys = _gridKeys(index, count, 1, upFromTop: upFromTop);
-    final still = episode.primaryImageTag == null
-        ? null
-        : _vm.imageApi.getPrimaryImageUrl(
-            episode.id,
-            maxWidth: 400,
-            tag: episode.primaryImageTag,
-          );
+    final still = minimalistEpisodeImageUrl(
+      episode,
+      _vm,
+      prefs: widget.prefs,
+      cardWidth: phone ? 132 : 192,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
     final runtime = episode.runtime;
     final resume = resumeLine(episode, l10n);
     final number = episode.episodeLabel(l10n);
@@ -2385,8 +2436,9 @@ class _FrostDetailContentState extends State<FrostDetailContent>
         final VoidCallback? move = switch (event.logicalKey) {
           LogicalKeyboardKey.arrowUp => _toNavbar,
           LogicalKeyboardKey.arrowDown => _toActions,
-          LogicalKeyboardKey.arrowLeft when index == 0 => _toSidebar,
-          LogicalKeyboardKey.arrowRight when index == last => () {},
+          LogicalKeyboardKey.arrowLeft when index == (_rtl ? last : 0) =>
+            _toSidebar,
+          LogicalKeyboardKey.arrowRight when index == (_rtl ? 0 : last) => () {},
           _ => null,
         };
         if (move == null) return KeyEventResult.ignored;
@@ -2625,7 +2677,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: Text(
+                        child: BidiText(
                           row.value,
                           textAlign: TextAlign.right,
                           maxLines: phone ? 3 : 2,
@@ -2654,8 +2706,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final split = groups.length > 1 ? 1 : groups.length;
     return _FrostFocus(
       focusNode: _node(_tab, 0),
-      onLeft: _toSidebar,
-      onRight: () {},
+      onLeft: _offRowStart,
+      onRight: _offRowEnd,
       onUp: () {
         if (!_scrollDetails(-160)) (upFromTop ?? _toNavbar)();
       },
@@ -2736,6 +2788,15 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               ),
             ),
             const SizedBox(height: 4),
+            if (_showLine(item, l10n) case final show?)
+              Text(
+                show,
+                style: TextStyle(
+                  color: _muted,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             Text(
               detailHeading(widget.prefs, item),
               style: TextStyle(
@@ -2766,6 +2827,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
               upcomingEpisode: _vm.upcomingEpisode,
               seerrStatus: _vm.isSeerrOnly ? null : seerrItemStatus(_vm),
             ),
+            IncompleteRecordingDetailLine(itemId: item.id),
             const SizedBox(height: 14),
             _phoneTabs(tabs, l10n),
             const SizedBox(height: 16),
@@ -2995,7 +3057,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
           SizedBox(height: tagline != null ? 6 : 14),
           GestureDetector(
             onTap: () => setState(() => _overviewOpen = !_overviewOpen),
-            child: Text(
+            child: BidiText(
               overview,
               maxLines: _overviewOpen ? null : 3,
               overflow: _overviewOpen ? null : TextOverflow.ellipsis,
@@ -3106,7 +3168,8 @@ class _FrostDetailContentState extends State<FrostDetailContent>
 /// A focus stop that draws its own focus through [builder], since Frost
 /// shows focus as a lighter platter rather than a ring. Each arrow callback
 /// takes the press when it's set, and a press with none set moves focus the
-/// usual way.
+/// usual way. [onLeft] and [onRight] are named for reading left to right,
+/// and trade keys right to left so they still lead to a row's start and end.
 class _FrostFocus extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onSelect;
@@ -3161,9 +3224,10 @@ class _FrostFocusState extends State<_FrostFocus> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final action = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowLeft => widget.onLeft,
-      LogicalKeyboardKey.arrowRight => widget.onRight,
+      LogicalKeyboardKey.arrowLeft => rtl ? widget.onRight : widget.onLeft,
+      LogicalKeyboardKey.arrowRight => rtl ? widget.onLeft : widget.onRight,
       LogicalKeyboardKey.arrowUp => widget.onUp,
       LogicalKeyboardKey.arrowDown => widget.onDown,
       _ => null,

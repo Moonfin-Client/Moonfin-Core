@@ -124,7 +124,7 @@ void main() {
         l10n,
         next: _item({'ParentIndexNumber': 2, 'IndexNumber': 3}),
       ),
-      'S2 · E3',
+      'S2:E3',
     );
     expect(marqueeStub(_item({'Type': 'Series'}), l10n), isNull);
     expect(
@@ -156,7 +156,7 @@ void main() {
         _item({'Type': 'Episode', 'ParentIndexNumber': 2, 'IndexNumber': 3}),
         l10n,
       ),
-      'S2 · E3',
+      'S2:E3',
     );
   });
 
@@ -661,7 +661,7 @@ void main() {
           }),
           l10n,
         ),
-        'Breaking Bad · S2 · E3',
+        'Breaking Bad · S2:E3',
       );
       expect(
         marqueeEntryLine(

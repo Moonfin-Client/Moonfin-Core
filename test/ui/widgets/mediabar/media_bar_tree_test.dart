@@ -12,12 +12,12 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/media_bar_style.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
-import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/media_bar.dart';
 import 'package:moonfin/ui/widgets/mediabar/aya_media_bar.dart';
 import 'package:moonfin/ui/widgets/mediabar/makd_classic.dart';
 import 'package:moonfin/ui/widgets/mediabar/media_bar_layout.dart';
 import 'package:moonfin/ui/widgets/mediabar/media_bar_nav_arrow.dart';
+import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -290,7 +290,7 @@ void main() {
     );
     expect(mediaBarArtImage(prefs), 'thumb');
     final art = tester
-        .widgetList<BoundedNetworkImage>(find.byType(BoundedNetworkImage))
+        .widgetList<OfflineAwareImage>(find.byType(OfflineAwareImage))
         .where((image) => image.imageUrl.contains('server/'));
     expect(art.single.imageUrl, 'http://server/thumb');
     expect(art.single.alignment, Alignment.topCenter);

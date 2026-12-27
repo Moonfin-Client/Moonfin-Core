@@ -3436,6 +3436,18 @@ abstract class AppLocalizations {
   /// **'All unwatched movies'**
   String get downloadUnwatchedMovies;
 
+  /// Download scope option: everything in a collection that mixes movies, episodes or other kinds
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get downloadAllItems;
+
+  /// Download scope option: only the items of a mixed collection not yet marked as watched
+  ///
+  /// In en, this message translates to:
+  /// **'All unwatched items'**
+  String get downloadUnwatchedItems;
+
   /// Subtitle shown in the download scope sheet while the item list is being fetched
   ///
   /// In en, this message translates to:
@@ -4011,6 +4023,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get unknown;
+
+  /// File size on a details page's file information when the server reported none
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Size'**
+  String get unknownSize;
+
+  /// Video codec on a details page's file information when the server reported none
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Codec'**
+  String get unknownCodec;
 
   /// Title for stream info sheet
   ///
@@ -5152,6 +5176,24 @@ abstract class AppLocalizations {
   /// **'Matching display to {fps} fps…'**
   String playerMatchingDisplayRate(String fps);
 
+  /// Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Loading Stream...'**
+  String get playerLoadingStream;
+
+  /// Under the loading animation while the last video is still stopping
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping previous playback...'**
+  String get playerStoppingPrevious;
+
+  /// Under the loading animation while a video seeks to where it was left off
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring position...'**
+  String get playerRestoringPosition;
+
   /// Error when recordings fail to load
   ///
   /// In en, this message translates to:
@@ -5428,16 +5470,16 @@ abstract class AppLocalizations {
   /// **'{minutes} min'**
   String durationMinutes(int minutes);
 
-  /// Season and episode label like S1 E2
+  /// Season and episode label like S1:E2
   ///
   /// In en, this message translates to:
-  /// **'S{season} E{episode}'**
+  /// **'S{season}:E{episode}'**
   String seasonEpisodeLabel(int season, int episode);
 
-  /// Season and episode label for one file holding several episodes, like S1 E1-2
+  /// Season and episode label for one file holding several episodes, like S1:E1-2
   ///
   /// In en, this message translates to:
-  /// **'S{season} E{first}-{last}'**
+  /// **'S{season}:E{first}-{last}'**
   String seasonEpisodeRangeLabel(int season, int first, int last);
 
   /// Episode label with number
@@ -8863,8 +8905,8 @@ abstract class AppLocalizations {
   /// Setting for showing libraries in toolbar
   ///
   /// In en, this message translates to:
-  /// **'Show Libraries in Toolbar'**
-  String get showLibrariesInToolbar;
+  /// **'Show Libraries Button'**
+  String get showLibrariesInButton;
 
   /// Setting that puts each library in the navigation bar as its own button instead of grouping them under the Libraries menu
   ///
@@ -22783,7 +22825,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncplayButton.
   ///
   /// In en, this message translates to:
-  /// **'Watch Parties button'**
+  /// **'Show Watch Parties button'**
   String get settingsSyncplayButton;
 
   /// No description provided for @settingsSyncplayButtonSubtitle.
@@ -28072,6 +28114,18 @@ abstract class AppLocalizations {
   /// **'Playlist Sort Options'**
   String get playlistSortOptions;
 
+  /// Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {sort}'**
+  String playlistSortPill(String sort);
+
+  /// Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed
+  ///
+  /// In en, this message translates to:
+  /// **'Filter: {filter}'**
+  String playlistFilterPill(String filter);
+
   /// No description provided for @resetSort.
   ///
   /// In en, this message translates to:
@@ -29194,18 +29248,6 @@ abstract class AppLocalizations {
   /// **'Part of'**
   String get marqueePartOf;
 
-  /// Short season and episode number on the Marquee details page, on the Play ticket and under the logo, like S2 · E3
-  ///
-  /// In en, this message translates to:
-  /// **'S{season} · E{episode}'**
-  String marqueeSeasonEpisode(int season, int episode);
-
-  /// Short season and episode number for one file holding several episodes, on the Marquee details page, like S2 · E3-4
-  ///
-  /// In en, this message translates to:
-  /// **'S{season} · E{first}-{last}'**
-  String marqueeSeasonEpisodeRange(int season, int first, int last);
-
   /// Short episode number before an episode's name in the Marquee phone episode list, like E4
   ///
   /// In en, this message translates to:
@@ -29932,7 +29974,7 @@ abstract class AppLocalizations {
   /// **'Downloading ({done}/{total})'**
   String downloadNotificationRunningBatch(int done, int total);
 
-  /// System notification body with the item label (for example Series S1E1) and its percentage
+  /// System notification body with the item label (for example Series S1:E1) and its percentage
   ///
   /// In en, this message translates to:
   /// **'{name} — {percent}%'**
@@ -29960,7 +30002,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Download complete} other{Downloads complete}}'**
   String downloadNotificationCompleteTitle(int count);
 
-  /// System notification body for one finished download; name is the item label (for example Series S1E1)
+  /// System notification body for one finished download; name is the item label (for example Series S1:E1)
   ///
   /// In en, this message translates to:
   /// **'{name} saved for offline'**
@@ -30020,7 +30062,7 @@ abstract class AppLocalizations {
   /// **'Not enough storage for new episodes'**
   String get autoDownloadStorageFullTitle;
 
-  /// System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1E1) and size its formatted size
+  /// System notification body when the automatic check has to hold new episodes back; name is the label of the first one (for example Series S1:E1) and size its formatted size
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{{name} needs {size}.} other{{count} episodes are waiting for space.}} Free up space or raise the download limit.'**
@@ -30385,6 +30427,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Player routing, external players, and mpv'**
   String get advancedPlaybackSubtitle;
+
+  /// Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app
+  ///
+  /// In en, this message translates to:
+  /// **'Open in External Player'**
+  String get advancedPlaybackOpenInExternalPlayer;
+
+  /// Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode Stream: High Quality (1080p)'**
+  String get advancedPlaybackTranscodeHigh;
+
+  /// Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode Stream: Medium Quality (720p)'**
+  String get advancedPlaybackTranscodeMedium;
+
+  /// Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode
+  ///
+  /// In en, this message translates to:
+  /// **'Transcode Stream: Low Quality (480p)'**
+  String get advancedPlaybackTranscodeLow;
 
   /// Subtitle for the Account settings root entry
   ///
@@ -31296,25 +31362,19 @@ abstract class AppLocalizations {
   /// **'Play from Server'**
   String get playFromServer;
 
-  /// Settings label on iPhone, iPad and Apple TV for choosing which player plays video
+  /// Settings label on iPhone, iPad, Apple TV and Mac for choosing which player plays video
   ///
   /// In en, this message translates to:
   /// **'Video player'**
   String get settingsApplePlayerUi;
 
-  /// Settings description for the video player choice, listing what the native Apple style player lacks
-  ///
-  /// In en, this message translates to:
-  /// **'The native Apple style player has no casting or PiP button, and its rotation lock is only in Live TV'**
-  String get settingsApplePlayerUiDescription;
-
-  /// Option for the regular Moonfin video player on iPhone and iPad
+  /// Option for the regular Moonfin video player that every platform has
   ///
   /// In en, this message translates to:
   /// **'Standard'**
   String get settingsApplePlayerUiStandard;
 
-  /// Option for the native video player that the Apple TV app uses, offered on iPhone and iPad
+  /// Option for the native Apple style video player on iPhone, iPad, Apple TV and Mac
   ///
   /// In en, this message translates to:
   /// **'Native Apple style'**
@@ -31449,7 +31509,7 @@ abstract class AppLocalizations {
   /// Note under the future showing when its season and episode match the program airing now
   ///
   /// In en, this message translates to:
-  /// **'Same episode (S{season}E{episode})'**
+  /// **'Same episode (S{season}:E{episode})'**
   String recordPromptSameEpisode(int season, int episode);
 
   /// Note in the future showing's card when a recording is already scheduled for it, by anyone
@@ -34825,6 +34885,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server is still syncing. The new timing shows the next time the subtitles load.'**
   String get subtitleSyncStillRunning;
+
+  /// Title of the home screen row with favorite movies
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Movies'**
+  String get favoriteMoviesRow;
+
+  /// Title of the home screen row with favorite series
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Series'**
+  String get favoriteSeriesRow;
+
+  /// Title of the home screen row with favorite episodes
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Episodes'**
+  String get favoriteEpisodesRow;
+
+  /// Title of the home screen row with favorite people
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite People'**
+  String get favoritePeopleRow;
+
+  /// Title of the home screen row with favorite artists
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Artists'**
+  String get favoriteArtistsRow;
+
+  /// Title of the home screen row with favorite music videos
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Music Videos'**
+  String get favoriteMusicVideosRow;
+
+  /// Title of the home screen row with favorite albums
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Albums'**
+  String get favoriteAlbumsRow;
+
+  /// Title of the home screen row with favorite songs
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Songs'**
+  String get favoriteSongsRow;
+
+  /// Settings: page and tile for sorting the IMDb chart rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'IMDb Lists'**
+  String get imdbListsTitle;
+
+  /// Settings: subtitle of the IMDb Lists tile
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the IMDb chart rows.'**
+  String get imdbListsSubtitle;
+
+  /// Settings: page and tile for sorting the TMDB chart rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'TMDB Lists'**
+  String get tmdbListsTitle;
+
+  /// Settings: subtitle of the TMDB Lists tile
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the TMDB chart rows.'**
+  String get tmdbListsSubtitle;
+
+  /// Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin
+  ///
+  /// In en, this message translates to:
+  /// **'TMDB API key must be configured in Moonbase settings to use this feature.'**
+  String get tmdbListsNeedsKey;
+
+  /// Settings: page and tile for the Seerr rows on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Seerr Rows'**
+  String get seerrRowsTitle;
+
+  /// Settings: subtitle of the Seerr Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Seerr Discovery Rows.'**
+  String get seerrRowsSubtitle;
+
+  /// Settings: page and tile for home rows built from external lists
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Rows'**
+  String get customRowsTitle;
+
+  /// Settings: subtitle of the Custom Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'ADVANCED: Configure customized home rows from a variety of sources.'**
+  String get customRowsSubtitle;
+
+  /// Settings: when external home row cards show a MOVIE or SERIES label
+  ///
+  /// In en, this message translates to:
+  /// **'Media type badges'**
+  String get mediaTypeBadgesTitle;
+
+  /// Settings: description of the Media type badges setting
+  ///
+  /// In en, this message translates to:
+  /// **'Show MOVIE / SERIES labels on external home-row cards'**
+  String get mediaTypeBadgesSubtitle;
+
+  /// Settings: tile that reloads the custom home rows
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Custom Rows'**
+  String get refreshCustomRowsTitle;
+
+  /// Settings: subtitle of the Refresh Custom Rows tile
+  ///
+  /// In en, this message translates to:
+  /// **'Force a full update of the custom row caches.'**
+  String get refreshCustomRowsSubtitle;
+
+  /// Title of the dialog shown while custom rows reload
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing Custom Rows'**
+  String get refreshCustomRowsProgressTitle;
+
+  /// Text of the dialog shown while custom rows reload
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing your custom rows and updating their caches...'**
+  String get refreshCustomRowsProgressBody;
+
+  /// Snackbar after the custom rows reloaded
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshed your custom rows.'**
+  String get refreshCustomRowsDone;
+
+  /// Snackbar when reloading the custom rows failed; detail is the error
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh custom rows: {detail}'**
+  String refreshCustomRowsFailed(String detail);
+
+  /// Title of the home screen row with finished titles to watch again
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch'**
+  String get rewatchRowTitle;
+
+  /// Settings: switch for the Rewatch home row
+  ///
+  /// In en, this message translates to:
+  /// **'Display Rewatch Row'**
+  String get displayRewatchRow;
+
+  /// Settings: subtitle of the Display Rewatch Row switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show Rewatch row in Home Sections'**
+  String get displayRewatchRowSubtitle;
+
+  /// Settings: description of how the Rewatch row is sorted
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sorting method for completed items'**
+  String get rewatchSortDescription;
+
+  /// Settings: Rewatch row sort option, last watched first
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Watched'**
+  String get rewatchSortRecentlyWatched;
+
+  /// Settings: Rewatch row sort option, random order
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get rewatchSortRandom;
+
+  /// Settings: switch for movies in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Movies'**
+  String get rewatchIncludeMovies;
+
+  /// Settings: subtitle of the Include Movies switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched movies in the rewatch row'**
+  String get rewatchIncludeMoviesSubtitle;
+
+  /// Settings: switch for TV shows in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Shows'**
+  String get rewatchIncludeShows;
+
+  /// Settings: subtitle of the Include Shows switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched TV shows in the rewatch row'**
+  String get rewatchIncludeShowsSubtitle;
+
+  /// Settings: switch for collections in the Rewatch row
+  ///
+  /// In en, this message translates to:
+  /// **'Include Collections'**
+  String get rewatchIncludeCollections;
+
+  /// Settings: subtitle of the Include Collections switch
+  ///
+  /// In en, this message translates to:
+  /// **'Show watched collections in the rewatch row'**
+  String get rewatchIncludeCollectionsSubtitle;
+
+  /// Rows settings: under a home row that shows a collection
+  ///
+  /// In en, this message translates to:
+  /// **'Collections row'**
+  String get homeRowKindCollections;
+
+  /// Rows settings: under a home row that shows a collection of another server
+  ///
+  /// In en, this message translates to:
+  /// **'Collections row from {server}'**
+  String homeRowKindCollectionsFrom(String server);
+
+  /// Rows settings: under a home row that shows a genre
+  ///
+  /// In en, this message translates to:
+  /// **'Genres row'**
+  String get homeRowKindGenres;
+
+  /// Rows settings: under a home row that shows a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists row'**
+  String get homeRowKindPlaylists;
+
+  /// Rows settings: under a home row that shows music or audiobooks
+  ///
+  /// In en, this message translates to:
+  /// **'Audio row'**
+  String get homeRowKindAudio;
+
+  /// Settings: description of the Still Watching Prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt to Continue Watching after X consecutive episodes.'**
+  String get stillWatchingPromptDescription;
+
+  /// Audio settings: tile that detects the audio setup again and resets the audio settings
+  ///
+  /// In en, this message translates to:
+  /// **'Re-detect & apply recommended'**
+  String get audioRedetectTitle;
+
+  /// Audio settings: subtitle of the re-detect tile
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run audio detection and reset to the recommended settings.'**
+  String get audioRedetectSubtitle;
 }
 
 class _AppLocalizationsDelegate

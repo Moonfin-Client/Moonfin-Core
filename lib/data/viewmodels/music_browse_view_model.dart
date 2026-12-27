@@ -26,8 +26,8 @@ class MusicBrowseViewModel extends ChangeNotifier {
   String _libraryName = '';
   String get libraryName => _libraryName;
 
-  AggregatedItem? _focusedItem;
-  AggregatedItem? get focusedItem => _focusedItem;
+  /// Its own notifier, so moving between cards leaves the rows alone.
+  final focusedItem = ValueNotifier<AggregatedItem?>(null);
 
   AggregatedItem? get featuredItem {
     for (final row in _rows) {
@@ -72,6 +72,7 @@ class MusicBrowseViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    focusedItem.dispose();
     super.dispose();
   }
 
@@ -79,11 +80,6 @@ class MusicBrowseViewModel extends ChangeNotifier {
   @override
   void notifyListeners() {
     if (!_disposed) super.notifyListeners();
-  }
-
-  void setFocusedItem(AggregatedItem? item) {
-    _focusedItem = item;
-    notifyListeners();
   }
 
   Future<void> load() async {

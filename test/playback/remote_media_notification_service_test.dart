@@ -282,7 +282,7 @@ void main() {
     expect(active!.sessionId, 'sess-tv');
     expect(active.jellyfinSessionId, 'sess-tv');
     expect(active.title, 'The Beast in the Jungle');
-    expect(active.subtitle, 'The Haunting of Bly Manor • S1E9');
+    expect(active.subtitle, 'The Haunting of Bly Manor • S1:E9');
     expect(active.activityLabel, 'Watching on Moonfin');
     expect(active.isPlaying, isTrue);
     expect(active.position, const Duration(seconds: 120));

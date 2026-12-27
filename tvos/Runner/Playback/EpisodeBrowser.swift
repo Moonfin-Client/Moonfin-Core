@@ -1,57 +1,5 @@
 import UIKit
 
-struct EpisodeBrowserContent {
-    struct Season {
-        let id: String
-        let name: String
-        let selected: Bool
-    }
-
-    struct Episode {
-        let id: String
-        let line: String
-        let title: String
-        let overview: String
-        let imageUrl: String
-        let progress: CGFloat
-        let played: Bool
-        let playing: Bool
-    }
-
-    let title: String
-    let logoUrl: String
-    let seasons: [Season]
-    let episodes: [Episode]
-    let loading: Bool
-    let message: String
-
-    init(_ args: [String: Any]) {
-        title = (args["title"] as? String) ?? ""
-        logoUrl = (args["logoUrl"] as? String) ?? ""
-        seasons = ((args["seasons"] as? [[String: Any]]) ?? []).compactMap { entry in
-            guard let id = entry["id"] as? String, !id.isEmpty else { return nil }
-            return Season(
-                id: id,
-                name: (entry["name"] as? String) ?? "",
-                selected: (entry["selected"] as? Bool) ?? false)
-        }
-        episodes = ((args["episodes"] as? [[String: Any]]) ?? []).compactMap { entry in
-            guard let id = entry["id"] as? String, !id.isEmpty else { return nil }
-            return Episode(
-                id: id,
-                line: (entry["line"] as? String) ?? "",
-                title: (entry["title"] as? String) ?? "",
-                overview: (entry["overview"] as? String) ?? "",
-                imageUrl: (entry["imageUrl"] as? String) ?? "",
-                progress: CGFloat((entry["progress"] as? NSNumber)?.doubleValue ?? 0),
-                played: (entry["played"] as? Bool) ?? false,
-                playing: (entry["playing"] as? Bool) ?? false)
-        }
-        loading = (args["loading"] as? Bool) ?? false
-        message = (args["message"] as? String) ?? ""
-    }
-}
-
 private let panelWidth: CGFloat = 1040
 private let panelPadding: CGFloat = 40
 private let rowHeight: CGFloat = 208

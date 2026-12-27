@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
 
-class JellyfinItemsApi implements ItemsApi {
+class JellyfinItemsApi
+    implements ItemsApi, ItemCollectionsApi, TrickplayManifestApi {
   final Dio _dio;
   final String Function() _getUserId;
 
@@ -117,18 +118,9 @@ class JellyfinItemsApi implements ItemsApi {
       'MaxOfficialRating': ?maxOfficialRating,
       'HasParentalRating': ?hasParentalRating,
       'AnyProviderIdEquals': ?anyProviderIdEquals,
+      if (serverWide != true) 'UserId': _getUserId(),
     };
-    final String path;
-    if (serverWide == true) {
-      path = '/Items';
-    } else {
-      final userId = _getUserId();
-      path = '/Users/$userId/Items';
-    }
-    final response = await _dio.get(
-      path,
-      queryParameters: queryParams,
-    );
+    final response = await _dio.get('/Items', queryParameters: queryParams);
     return response.data as Map<String, dynamic>;
   }
 
@@ -169,15 +161,40 @@ class JellyfinItemsApi implements ItemsApi {
     String? mediaSourceId,
     String? fields,
   }) async {
-    final userId = _getUserId();
     final response = await _dio.get(
-      '/Users/$userId/Items/$itemId',
+      '/Items/$itemId',
       queryParameters: {
+        'UserId': _getUserId(),
         'Fields': fields ?? kDetailItemFields,
         if (mediaSourceId != null) 'mediaSourceId': mediaSourceId,
       },
     );
     return response.data as Map<String, dynamic>;
+  }
+
+  /// Items in a playlist, season or shuffle queue come from list queries that
+  /// leave `Trickplay` out, so the player asks for the one it plays.
+  @override
+  Future<Map<String, dynamic>?> getTrickplayManifest(
+    String itemId, {
+    required String mediaSourceId,
+  }) async {
+    final response = await _dio.get(
+      '/Items',
+      queryParameters: {
+        'UserId': _getUserId(),
+        'Ids': itemId,
+        'Fields': 'Trickplay',
+        'EnableImages': false,
+        'EnableUserData': false,
+      },
+    );
+    final items = (response.data as Map<String, dynamic>)['Items'] as List?;
+    final item = items?.firstOrNull as Map<String, dynamic>?;
+    // Jellyfin lists every version's previews. Another version's sheets don't
+    // exist for this file, so only its own entry counts.
+    final previews = (item?['Trickplay'] as Map?)?[mediaSourceId];
+    return previews == null ? null : {mediaSourceId: previews};
   }
 
   @override
@@ -187,6 +204,29 @@ class JellyfinItemsApi implements ItemsApi {
         .whereType<Map>()
         .map((e) => e.cast<String, dynamic>())
         .toList(growable: false);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>?> getItemCollections(
+    String itemId, {
+    String? fields,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/Items/$itemId/Collections',
+        queryParameters: {'UserId': _getUserId(), 'Fields': ?fields},
+      );
+      final data = response.data;
+      final items = data is Map ? data['Items'] : null;
+      if (items is! List) return null;
+      return items
+          .whereType<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .toList(growable: false);
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 404) return null;
+      rethrow;
+    }
   }
 
   @override
@@ -276,12 +316,10 @@ class JellyfinItemsApi implements ItemsApi {
     int? imageTypeLimit,
   }) async {
     final userId = _getUserId();
-    final path = userId.isNotEmpty
-        ? '/Users/$userId/Items/Latest'
-        : '/Items/Latest';
     final response = await _dio.get(
-      path,
+      '/Items/Latest',
       queryParameters: {
+        if (userId.isNotEmpty) 'UserId': userId,
         'ParentId': ?parentId,
         if (includeItemTypes != null)
           'IncludeItemTypes': includeItemTypes.join(','),
@@ -307,10 +345,10 @@ class JellyfinItemsApi implements ItemsApi {
     bool recursive = false,
     bool? hideWatched,
   }) async {
-    final userId = _getUserId();
     final response = await _dio.get(
-      '/Users/$userId/Items',
+      '/Items',
       queryParameters: {
+        'UserId': _getUserId(),
         'ParentId': ?parentId,
         if (recursive) 'Recursive': true,
         if (includeItemTypes != null)
@@ -372,10 +410,10 @@ class JellyfinItemsApi implements ItemsApi {
 
   @override
   Future<Map<String, dynamic>> getPlaylists() async {
-    final userId = _getUserId();
     final response = await _dio.get(
-      '/Users/$userId/Items',
+      '/Items',
       queryParameters: {
+        'UserId': _getUserId(),
         'IncludeItemTypes': 'Playlist',
         'Recursive': true,
         'SortBy': 'SortName',
@@ -707,17 +745,19 @@ class JellyfinItemsApi implements ItemsApi {
 
   @override
   Future<List<Map<String, dynamic>>> getLocalTrailers(String itemId) async {
-    final userId = _getUserId();
     final response = await _dio.get(
-      '/Users/$userId/Items/$itemId/LocalTrailers',
+      '/Items/$itemId/LocalTrailers',
+      queryParameters: {'UserId': _getUserId()},
     );
     return _parseItemListResponse(response.data);
   }
 
   @override
   Future<List<Map<String, dynamic>>> getIntros(String itemId) async {
-    final userId = _getUserId();
-    final response = await _dio.get('/Users/$userId/Items/$itemId/Intros');
+    final response = await _dio.get(
+      '/Items/$itemId/Intros',
+      queryParameters: {'UserId': _getUserId()},
+    );
     return _parseItemListResponse(response.data);
   }
 

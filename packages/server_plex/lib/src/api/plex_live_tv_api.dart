@@ -417,6 +417,7 @@ class PlexLiveTvApi implements LiveTvApi {
     String? fields,
     bool? enableTotalRecordCount,
     String? userId,
+    bool? addCurrentProgram,
   }) async {
     final channels = await _allChannels();
     final start = (startIndex ?? 0).clamp(0, channels.length);

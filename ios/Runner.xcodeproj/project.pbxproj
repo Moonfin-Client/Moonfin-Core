@@ -24,6 +24,10 @@
 		34E1CA85AD6A2AA59E446094 /* MoonfinWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B86A26279E87412069D8F6E4 /* MoonfinWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		37206C100E6D00CCDFC3D5BF /* ChannelCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 404F43B1C55A457B8CDF7516 /* ChannelCarousel.swift */; };
 		38309433A5B9EC8501A2A40F /* EpisodeBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE2668020730B6FAE7A05244 /* EpisodeBrowser.swift */; };
+		D05E1A0700000000000000B1 /* PlayerPanelModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05E1A0800000000000000B2 /* PlayerPanelModels.swift */; };
+		D05E1A0900000000000000B1 /* NextUpCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05E1A0A00000000000000B2 /* NextUpCard.swift */; };
+		D05E1A0500000000000000B1 /* PlaybackStatsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05E1A0600000000000000B2 /* PlaybackStatsOverlay.swift */; };
+		D05E1A0300000000000000B1 /* PlayerShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05E1A0400000000000000B2 /* PlayerShared.swift */; };
 		57A7C9A300000000000000C3 /* WatchPartyOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A7C9A400000000000000C4 /* WatchPartyOverlay.swift */; };
 		38F3A10FD19E5334AB53BDE4 /* AppleTvThemeMusicChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4556C2E3BDD198B9966DFC2C /* AppleTvThemeMusicChannel.swift */; };
 		A7C5D1000000000000000002 /* AppleArcadeSoundChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C5D1000000000000000001 /* AppleArcadeSoundChannel.swift */; };
@@ -153,6 +157,10 @@
 		BA90E277C62118D7E411055C /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		BCB753B7DD0364A8A40B5A9D /* ContinueWatchingWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContinueWatchingWidget.swift; sourceTree = "<group>"; };
 		BE2668020730B6FAE7A05244 /* EpisodeBrowser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EpisodeBrowser.swift; path = ../../../tvos/Runner/Playback/EpisodeBrowser.swift; sourceTree = "<group>"; };
+		D05E1A0800000000000000B2 /* PlayerPanelModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlayerPanelModels.swift; path = ../../../tvos/Runner/Playback/PlayerPanelModels.swift; sourceTree = "<group>"; };
+		D05E1A0A00000000000000B2 /* NextUpCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NextUpCard.swift; path = ../../../tvos/Runner/Playback/NextUpCard.swift; sourceTree = "<group>"; };
+		D05E1A0600000000000000B2 /* PlaybackStatsOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlaybackStatsOverlay.swift; path = ../../../tvos/Runner/Playback/PlaybackStatsOverlay.swift; sourceTree = "<group>"; };
+		D05E1A0400000000000000B2 /* PlayerShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlayerShared.swift; path = ../../../tvos/Runner/Playback/PlayerShared.swift; sourceTree = "<group>"; };
 		57A7C9A400000000000000C4 /* WatchPartyOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WatchPartyOverlay.swift; path = ../../../tvos/Runner/Playback/WatchPartyOverlay.swift; sourceTree = "<group>"; };
 		DB9113DAFEDA0B5665CF4345 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		DF0D8653B27B2686B96A913C /* EngineTrustPolicy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EngineTrustPolicy.swift; path = ../../../tvos/Runner/Playback/Aether/EngineTrustPolicy.swift; sourceTree = "<group>"; };
@@ -237,6 +245,10 @@
 				404F43B1C55A457B8CDF7516 /* ChannelCarousel.swift */,
 				4D1300D33EC1330BEEB8B382 /* ChannelCarouselOverlay.swift */,
 				BE2668020730B6FAE7A05244 /* EpisodeBrowser.swift */,
+				D05E1A0800000000000000B2 /* PlayerPanelModels.swift */,
+				D05E1A0A00000000000000B2 /* NextUpCard.swift */,
+				D05E1A0600000000000000B2 /* PlaybackStatsOverlay.swift */,
+				D05E1A0400000000000000B2 /* PlayerShared.swift */,
 				57A7C9A400000000000000C4 /* WatchPartyOverlay.swift */,
 				B43803CCF1D9787347AF7A13 /* MoonfinTvosStubs.swift */,
 			);
@@ -631,6 +643,10 @@
 				37206C100E6D00CCDFC3D5BF /* ChannelCarousel.swift in Sources */,
 				EF61741809D3CB902A964B0B /* ChannelCarouselOverlay.swift in Sources */,
 				38309433A5B9EC8501A2A40F /* EpisodeBrowser.swift in Sources */,
+				D05E1A0700000000000000B1 /* PlayerPanelModels.swift in Sources */,
+				D05E1A0900000000000000B1 /* NextUpCard.swift in Sources */,
+				D05E1A0500000000000000B1 /* PlaybackStatsOverlay.swift in Sources */,
+				D05E1A0300000000000000B1 /* PlayerShared.swift in Sources */,
 				57A7C9A300000000000000C3 /* WatchPartyOverlay.swift in Sources */,
 				C4B055F383D161397353F3F9 /* MoonfinTvosStubs.swift in Sources */,
 				22F0F86C3207BE1934C93A95 /* ContinueWatchingSnapshot.swift in Sources */,

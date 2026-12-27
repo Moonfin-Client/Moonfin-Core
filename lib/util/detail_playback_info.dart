@@ -2,18 +2,25 @@ import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
+import '../data/services/media_server_client_factory.dart';
+
 /// Asks the server how it would play [itemId] with the tracks the detail
 /// screen currently has selected, which is what the direct play indicator
 /// reads. Deciding when to call this, and what to do when it throws, is left
 /// to the screen, because each one caches the answer differently.
+///
+/// [serverId] is the item's own server, so an item from a second server is
+/// asked of that server. An empty id uses the active one.
 Future<PlaybackInfoResult> fetchDetailPlaybackInfo({
   required String itemId,
+  required String serverId,
   required String? mediaSourceId,
   required int? audioStreamIndex,
   required int? subtitleStreamIndex,
   bool hasOtherVersions = false,
 }) async {
-  final client = GetIt.instance<MediaServerClient>();
+  final client = GetIt.instance<MediaServerClientFactory>()
+      .clientForServerOrActive(serverId);
   final profile =
       GetIt.instance<PlaybackManager>().backend?.getDeviceProfile() ??
       <String, dynamic>{};

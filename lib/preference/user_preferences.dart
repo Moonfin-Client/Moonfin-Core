@@ -172,7 +172,6 @@ class UserPreferences extends ChangeNotifier {
     _repairMediaBarContentType();
     _repairMediaBarSourceType();
     _migrateDefaultAudioLanguagePreference();
-    _migrateSeerrPreferenceKeys();
     _migrateThemeMediaBarLayout();
     _migrateSeerrRowsVisibility();
     _enforceMediaQueuingAlwaysOn();
@@ -249,17 +248,6 @@ class UserPreferences extends ChangeNotifier {
       await _store.remove(_legacyTvOfflineDownloadsKey);
     }
     return write;
-  }
-
-  // Carry over the pre-rename jellyseerr* preference keys to their seerr* names.
-  void _migrateSeerrPreferenceKeys() {
-    const legacyBlockNsfw = 'jellyseerrBlockNsfw';
-    if (_store.containsKey(legacyBlockNsfw)) {
-      final value = _store.get(
-        Preference(key: legacyBlockNsfw, defaultValue: false),
-      );
-      _setIfMissing(seerrBlockNsfw, value);
-    }
   }
 
   // The media bar's tree used to share the screens layout switch. Its value
@@ -718,6 +706,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_detail_screen_style',
     'pref_detail_original_title_mode',
     'pref_library_original_title_mode',
+    'pref_playlists_group_by_type',
     'pref_library_style',
     'pref_book_library_style',
     'pref_music_library_style',
@@ -946,7 +935,6 @@ class UserPreferences extends ChangeNotifier {
     'pref_personal_rating_style',
     'pref_personal_rating_intervals',
     'tmdbApiKey',
-    'seerrBlockNsfw',
     'seerrShowMissingCollectionItems',
     'enabledRatings',
     'homeRowsEnableAdditionalRatings',
@@ -1038,12 +1026,26 @@ class UserPreferences extends ChangeNotifier {
     return pref;
   }
 
+  /// The active account's key for each setting. A row of cards reads settings
+  /// hundreds of times while it builds, and putting the key together is most
+  /// of what a read costs.
+  final _scopedKeys = <String, String>{};
+  String? _scopeSuffix;
+  String _scopedServerId = '';
+  String _scopedUserId = '';
+
   Preference<T>? _scopedPreference<T>(Preference<T> pref) {
-    final scopeSuffix = _activeProfileScopeSuffix();
-    if (scopeSuffix == null) {
-      return null;
+    final serverId = _store.getString(_lastServerIdPreferenceKey) ?? '';
+    final userId = _store.getString(_lastUserIdPreferenceKey) ?? '';
+    if (serverId != _scopedServerId || userId != _scopedUserId) {
+      _scopedServerId = serverId;
+      _scopedUserId = userId;
+      _scopeSuffix = _profileScopeSuffix(serverId, userId);
+      _scopedKeys.clear();
     }
-    return pref.withKey('${pref.key}_$scopeSuffix');
+    final suffix = _scopeSuffix;
+    if (suffix == null) return null;
+    return pref.withKey(_scopedKeys[pref.key] ??= '${pref.key}_$suffix');
   }
 
   /// [get] for an account that may not be the last-used one, with the same
@@ -1060,6 +1062,13 @@ class UserPreferences extends ChangeNotifier {
   T get<T>(Preference<T> pref) {
     if (_isScopedPreference(pref)) {
       final scoped = _scopedPreference(pref);
+      if (scoped != null &&
+          pref.key == themeMediaBarLayout.key &&
+          !_store.containsKey(scoped.key)) {
+        // Launch only migrates the account active then. One that becomes
+        // active later copies its own screens value the first time it's read.
+        _migrateThemeMediaBarLayout();
+      }
       if (scoped != null && _store.containsKey(scoped.key)) {
         return _store.get(scoped);
       }
@@ -2157,7 +2166,8 @@ class UserPreferences extends ChangeNotifier {
   ///
   /// On by default on Apple TV. Off there routes controller input to the
   /// GameController profiles instead of the responder chain, which takes the
-  /// arrow presses third party remotes send along with it.
+  /// arrow presses third party remotes send along with it. Screens where Back
+  /// leaves the app turn it back on so Menu reaches the Home screen.
   static final gamepadNavigationEnabled = Preference(
     key: 'pref_gamepad_navigation_enabled',
     defaultValue: PlatformDetection.isAppleTV,
@@ -2957,7 +2967,7 @@ class UserPreferences extends ChangeNotifier {
   /// never.
   static final sleepAfterIdle = Preference(
     key: 'pref_sleep_after_idle',
-    defaultValue: 0,
+    defaultValue: 60,
   );
 
   static final screensaverDimming = Preference(
@@ -3355,14 +3365,11 @@ class UserPreferences extends ChangeNotifier {
     values: PlaybackEnginePreference.values,
   );
 
-  /// Which player video plays through on iOS and Apple TV. Belongs to the
-  /// device rather than the account, so it isn't synced. Apple TV keeps the
-  /// native player it always had unless the viewer switches.
+  /// Which player video plays through on iOS, Apple TV and macOS. Belongs to
+  /// the device rather than the account, so it isn't synced.
   static final applePlayerUi = EnumPreference(
     key: 'pref_apple_player_ui',
-    defaultValue: PlatformDetection.isAppleTV
-        ? ApplePlayerUi.native
-        : ApplePlayerUi.flutter,
+    defaultValue: ApplePlayerUi.native,
     values: ApplePlayerUi.values,
   );
 
@@ -4689,10 +4696,15 @@ class UserPreferences extends ChangeNotifier {
   /// already answered stays answered.
   static const setupWizardVersion = 1;
 
+  /// Synced across TV builds; Apple TV ignores it, see [shouldConfirmExit].
   static final confirmExit = Preference(
     key: 'confirm_exit',
     defaultValue: true,
   );
+
+  /// Whether leaving the app should ask first. Never on Apple TV.
+  bool get shouldConfirmExit =>
+      !PlatformDetection.isAppleTV && get(UserPreferences.confirmExit);
 
   static final remoteMediaNotification = Preference(
     key: 'remote_media_notification',
@@ -4964,11 +4976,6 @@ class UserPreferences extends ChangeNotifier {
 
   static final seerrEnabled = Preference(
     key: 'seerr_enabled',
-    defaultValue: false,
-  );
-
-  static final seerrBlockNsfw = Preference(
-    key: 'seerrBlockNsfw',
     defaultValue: false,
   );
 

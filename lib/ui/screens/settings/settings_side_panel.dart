@@ -53,6 +53,7 @@ import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../widgets/pin_entry_dialog.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/kids_ask_dialog.dart';
 import '../../widgets/app_update_dialog.dart';
 
@@ -93,7 +94,9 @@ import '../../widgets/settings/button_layout_list.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
+import '../../widgets/shuffle_options_dialog.dart';
 import '../../widgets/sliding_pill_tabs.dart';
+import '../../widgets/staggered_build.dart';
 import 'live_preview/settings_live_preview.dart';
 import '../../widgets/settings/settings_section_header.dart';
 import '../../widgets/bottom_nav/bottom_nav_destinations.dart';
@@ -243,6 +246,8 @@ final _pillMaxTextScale = DesktopUiScale.large.scaleFactor;
 const _inspectorTextHeight = 90.0;
 const _inspectorFixedHeight = 90.0;
 
+const _pageRest = Duration(milliseconds: 150);
+
 /// One pill segment of Settings and the page it opens in the list column.
 class _SettingsCategory {
   final String title;
@@ -311,6 +316,12 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   /// return to.
   FocusNode? _scenesReturnFocus;
   String _query = '';
+
+  /// Kept while the panel rebuilds for a category, the search or where focus
+  /// is, none of which the preview shows.
+  Widget? _previewPane;
+
+  Timer? _pageTimer;
   List<_SettingsCategory> _categories = const [];
   int _categoryIndex = 0;
   String? _shownCategory;
@@ -421,8 +432,15 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _previewPane = null;
+  }
+
+  @override
   void dispose() {
     SettingsPanel.backHandlers.remove(_handleBack);
+    _pageTimer?.cancel();
     _preview.dispose();
     _listScope.dispose();
     _pillFocus.dispose();
@@ -485,29 +503,37 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (event.logicalKey.isDownKey) {
+    final key = event.logicalKey;
+    if (key.isDownKey) {
       _enterList();
       return KeyEventResult.handled;
     }
-    if (event.logicalKey.isLeftKey) {
+    if (_rtl ? key.isRightKey : key.isLeftKey) {
       _pillFocus.requestFocus();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }
 
-  /// Up past the top of a settings page climbs to the pill, and Right past a
-  /// setting's own controls crosses to the preview's scenes. Pickers
-  /// open over the list keep their own keys.
+  /// The panes mirror right to left, which puts Search and the preview on the
+  /// left of the screen.
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// Up past the top of a settings page climbs to the pill, and the key
+  /// pointing at the preview crosses to its scenes once past a setting's own
+  /// controls. Pickers open over the list keep their own keys.
   KeyEventResult _onListKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    final up = event.logicalKey.isUpKey;
-    // Only a fresh press crosses, so holding Right along a row stops at its
+    final key = event.logicalKey;
+    final up = key.isUpKey;
+    final rtl = _rtl;
+    // Only a fresh press crosses, so holding the key along a row stops at its
     // end instead of running on into the scenes.
-    final right = event.logicalKey.isRightKey && event is KeyDownEvent;
-    if (!up && !right) return KeyEventResult.ignored;
+    final across =
+        (rtl ? key.isLeftKey : key.isRightKey) && event is KeyDownEvent;
+    if (!up && !across) return KeyEventResult.ignored;
     final primary = FocusManager.instance.primaryFocus;
     final primaryContext = primary?.context;
     if (primary == null || primaryContext == null) {
@@ -517,7 +543,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       return KeyEventResult.ignored;
     }
     if (primary.focusInDirection(
-      up ? TraversalDirection.up : TraversalDirection.right,
+      up
+          ? TraversalDirection.up
+          : rtl
+          ? TraversalDirection.left
+          : TraversalDirection.right,
     )) {
       return KeyEventResult.handled;
     }
@@ -548,6 +578,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   }
 
   void _enterList() {
+    if (_pageTimer?.isActive ?? false) _showCategory();
     if (_tv && _topBarFocused) setState(() => _topBarFocused = false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -566,23 +597,26 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
 
   void _selectCategory(int index) {
     if (index < 0 || index >= _categories.length) return;
-    if (index == _categoryIndex && _shownCategory == _categories[index].title) {
-      return;
-    }
-    final keepPill = _pillFocus.hasFocus;
+    final category = _categories[index];
+    if (index == _categoryIndex && _shownCategory == category.title) return;
     setState(() => _categoryIndex = index);
-    _showCategory(_categories[index]);
-    if (keepPill) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _pillFocus.requestFocus();
-      });
+    _shownCategory = category.title;
+    _describeCategory(category);
+    _pageTimer?.cancel();
+    // A page takes a TV several frames to build, so stepping along the pill
+    // skips the ones in between.
+    if (_tv && _pillFocus.hasFocus) {
+      _pageTimer = Timer(_pageRest, _showCategory);
+    } else {
+      _showCategory();
     }
   }
 
-  void _showCategory(_SettingsCategory category) {
+  void _showCategory() {
+    _pageTimer?.cancel();
     traceNextFrame('mf.settings.open');
-    _describeCategory(category);
-    _shownCategory = category.title;
+    final keepPill = _pillFocus.hasFocus;
+    final category = _categories[_categoryIndex];
     final screen = category.screen();
     _listNavKey.currentState?.pushAndRemoveUntil(
       PageRouteBuilder<void>(
@@ -595,6 +629,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       ),
       (_) => false,
     );
+    if (keepPill) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pillFocus.requestFocus();
+      });
+    }
   }
 
   /// The inspector speaks for the category until a setting takes focus.
@@ -734,9 +773,8 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     } else {
       _categoryIndex = _categoryIndex.clamp(0, _categories.length - 1);
       if (previous != null) {
-        final category = _categories[_categoryIndex];
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _showCategory(category);
+          if (mounted) _selectCategory(_categoryIndex);
         });
       }
     }
@@ -754,13 +792,15 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
         selectedIndex: _categoryIndex,
         onChanged: _selectCategory,
         focusNode: _pillFocus,
+        overFlatColor: true,
         alignment: _phone ? Alignment.centerLeft : Alignment.center,
         onVerticalNavigation: (isUp) {
           if (isUp || _phone) return false;
           _enterList();
           return true;
         },
-        onExitRight: () => _searchFieldFocus.requestFocus(),
+        onExitLeft: _rtl ? _searchFieldFocus.requestFocus : null,
+        onExitRight: _rtl ? null : _searchFieldFocus.requestFocus,
       ),
     );
     final search = _SettingsSearchField(
@@ -883,7 +923,8 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     );
 
     return Material(
-      color: AppColorScheme.background.withValues(alpha: 0.96),
+      // Solid, so the GPU can skip everything behind it.
+      color: AppColorScheme.background.withValues(alpha: 1),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(32, 20, 32, 24),
@@ -907,7 +948,13 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                       ),
                     ),
                     const SizedBox(width: 24),
-                    Expanded(child: _buildPreviewPane(context)),
+                    Expanded(
+                      // A frame after the list, so opening Settings doesn't
+                      // wait on both.
+                      child: _previewPane ??= StaggeredBuild(
+                        builder: _buildPreviewPane,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -988,6 +1035,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     final twoPane =
         PlatformDetection.hasTabletSizedScreen(size) &&
         size.width > size.height;
+    // Where a side inset sits beside the list, the list's own margin joins
+    // the scroll gutter so a drag there reaches the list.
+    final listOnLeft = Directionality.of(context) == TextDirection.ltr;
+    final safe = MediaQuery.paddingOf(context);
+    final listGutter = (listOnLeft ? safe.left : safe.right) > 0 ? 16.0 : 0.0;
     final head = [
       Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: search),
       if (_categories.length > 1)
@@ -1007,7 +1059,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       ),
       // An opened folding phone keeps the clock in a screen corner, over the
       // end of the search field.
-      body: SafeArea(
+      body: ScrollGutterSafeArea(
         top: false,
         bottom: false,
         // Half open like a laptop, the preview stands on the upper half and
@@ -1035,11 +1087,22 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                   if (twoPane)
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          16 - listGutter,
+                          12,
+                          16,
+                          16,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(child: list),
+                            Expanded(
+                              child: ScrollGutter(
+                                left: listOnLeft ? listGutter : 0,
+                                right: listOnLeft ? 0 : listGutter,
+                                child: list,
+                              ),
+                            ),
                             const SizedBox(width: 16),
                             Expanded(child: _buildPreviewPane(context)),
                           ],

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 
-import '../../widgets/offline_aware_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -15,7 +13,6 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../data/utils/alphabet_bucket.dart';
 import '../../../data/repositories/mdblist_repository.dart';
 import '../../../data/repositories/multi_server_repository.dart';
-import '../../../data/services/background_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/utils/merged_copies.dart';
 import '../../../data/viewmodels/library_browse_view_model.dart';
@@ -25,17 +22,18 @@ import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/accent_folding.dart';
 import '../../../util/original_title.dart';
 import '../../../util/artwork_request_size.dart';
+import '../home/home_backdrop.dart';
 import '../home/home_row_prefetch.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
 import '../../../util/focus/grid_section_target.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import '../../navigation/destinations.dart';
 import '../../navigation/route_lifecycle_observer.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
-import '../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -44,8 +42,10 @@ import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
 import '../../widgets/rating_display.dart';
+import '../../widgets/staggered_build.dart';
 import '../detail/item_detail_screen.dart';
 import '../detail/playlist_sort_filter_bar.dart';
+import 'browse_backdrop.dart';
 import 'library_header_styles.dart';
 import '../../widgets/local_search_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
@@ -159,6 +159,14 @@ class LibraryBrowseScreen extends StatefulWidget {
   /// with its first card held in focus and leaves the app's backdrop alone.
   final LibraryStyle? previewStyle;
 
+  /// Set while the live preview shows the Original Title setting. The first
+  /// card stands in with one when its own title has no other.
+  final OriginalTitleDisplay? previewOriginalTitle;
+
+  /// Set while the live preview shows the Unwatched Count setting. The first
+  /// unwatched card stands in with a count when it has none, as films do.
+  final bool previewUnwatchedCount;
+
   const LibraryBrowseScreen({
     super.key,
     required this.libraryId,
@@ -169,6 +177,8 @@ class LibraryBrowseScreen extends StatefulWidget {
     this.includeItemTypes,
     this.favoritesOnly = false,
     this.previewStyle,
+    this.previewOriginalTitle,
+    this.previewUnwatchedCount = false,
   });
 
   @override
@@ -184,12 +194,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   final _homeButtonFocusNode = FocusNode(debugLabel: 'library_home_button');
   final _sortFocusNode = FocusNode(debugLabel: 'library_sort_button');
   final _dockedPanelScope = FocusScopeNode(debugLabel: 'library_docked_panel');
-  Timer? _backdropDebounce;
+  final _groupChipFocusNodes = <String, FocusNode>{};
   bool? _hasSubtitlesCache;
   final _prefs = GetIt.instance<UserPreferences>();
-  final _backgroundService = GetIt.instance<BackgroundService>();
-  StreamSubscription<String?>? _backgroundSub;
-  String? _backdropUrl;
+  final _backdrop = BrowseBackdropController();
   final Set<String> _localProgressItemIds = const {};
 
   @override
@@ -217,17 +225,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     _vm.addListener(_onChanged);
     _vm.load();
     _scrollController.addListener(_onScroll);
-    if (widget.previewStyle == null) {
-      _backgroundSub = _backgroundService.backgroundStream.listen((url) {
-        if (mounted) setState(() => _backdropUrl = url);
-      });
-      _backdropUrl = _backgroundService.currentUrl;
-    }
+    if (widget.previewStyle == null) _backdrop.share();
     _prefs.addListener(_onChanged);
     InlineBackInterceptor.push(_backToAlphabet);
   }
-
-  ModalRoute<dynamic>? _observedRoute;
 
   final _allLetterFocusNode = FocusNode(debugLabel: 'alpha_all_letter');
   final _gridAreaFocusNode = FocusNode(
@@ -236,10 +237,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     skipTraversal: true,
   );
 
-  /// The node keeps its context after the bar goes away, for instance when a
-  /// sort without letters replaces the one it opened with, so only a mounted
+  /// A node keeps its context after its widget goes away, so only a mounted
   /// one is on screen.
-  bool get _alphabetBarShown => _allLetterFocusNode.context?.mounted ?? false;
+  static bool _isShown(FocusNode? node) => node?.context?.mounted ?? false;
+
+  /// The bar goes away when a sort without letters replaces the one it opened
+  /// with.
+  bool get _alphabetBarShown => _isShown(_allLetterFocusNode);
 
   /// On TV, Back from the grid moves up to the alphabet bar when it's shown,
   /// and the next Back leaves the library. It has to run before the route
@@ -262,20 +266,18 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   @override
   void dispose() {
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-      _observedRoute = null;
-    }
     _searchController.dispose();
     _searchFocusNode.dispose();
     _homeButtonFocusNode.dispose();
     _sortFocusNode.dispose();
     _dockedPanelScope.dispose();
+    for (final node in _groupChipFocusNodes.values) {
+      node.dispose();
+    }
     InlineBackInterceptor.remove(_backToAlphabet);
     _allLetterFocusNode.dispose();
     _gridAreaFocusNode.dispose();
-    _backdropDebounce?.cancel();
-    _backgroundSub?.cancel();
+    _backdrop.dispose();
     _scrollController.dispose();
     _vm.removeListener(_onChanged);
     _prefs.removeListener(_onChanged);
@@ -320,22 +322,46 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     _lastState = _vm.state;
     _hasSubtitlesCache = null;
     if (widget.previewStyle != null &&
-        _vm.focusedItem == null &&
+        _vm.focused.value.item == null &&
         _vm.currentCategoryItems.isNotEmpty) {
-      final first = _vm.currentCategoryItems.first;
-      _backdropUrl = _backgroundService.backdropUrlsFor(first).firstOrNull;
-      _vm.setFocusedItem(first);
+      _onItemFocused(_vm.currentCategoryItems.first);
     }
     if (mounted) setState(() {});
     _maybeBumpGridVersion();
   }
 
   // Scanning every loaded item is O(N) and the grid's LayoutBuilder re-runs on
-  // every focus move, so hold the answer until the items, the preferences or
+  // every change, so hold the answer until the items, the preferences or
   // the locale actually change.
   bool get _hasSubtitles => _hasSubtitlesCache ??= _vm.items.any(
         (item) => (_cardSubtitle(item)?.isNotEmpty ?? false),
       );
+
+  int? _unwatchedCount(AggregatedItem item) {
+    if (_hideUnwatchedCount) return null;
+    // A watched card draws its check mark instead.
+    if (widget.previewUnwatchedCount &&
+        (item.unplayedItemCount ?? 0) == 0 &&
+        item.id ==
+            _vm.currentCategoryItems.where((i) => !i.isPlayed).firstOrNull?.id) {
+      return 3;
+    }
+    return item.unplayedItemCount;
+  }
+
+  String _title(AggregatedItem item) {
+    final trying = widget.previewOriginalTitle;
+    var original = item.originalTitle;
+    if (trying != null && item.id == _vm.currentCategoryItems.firstOrNull?.id) {
+      original = distinctOriginalTitle(item.name, original) ??
+          AppLocalizations.of(context).original;
+    }
+    return formatInlineTitle(
+      item.name,
+      original,
+      trying ?? _prefs.get(UserPreferences.libraryOriginalTitleMode),
+    );
+  }
 
   bool get _showCardTitles => _prefs.get(UserPreferences.libraryCardTitles);
   bool get _hideWatchProgress =>
@@ -343,17 +369,32 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   bool get _hideUnwatchedCount =>
       _prefs.get(UserPreferences.hideLibraryUnwatchedCount);
 
+  /// The grid as last built. Opening or closing a screen on top still builds
+  /// this page again through the router, which is no reason to build the cards.
+  Widget? _builtBody;
+  ThemeSpec? _builtBodyTheme;
+
+  @override
+  void setState(VoidCallback fn) {
+    _builtBody = null;
+    super.setState(fn);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _hasSubtitlesCache = null;
-    final route = ModalRoute.of(context);
-    if (route == null || route == _observedRoute) return;
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
+    _builtBody = null;
+  }
+
+  @override
+  void didUpdateWidget(LibraryBrowseScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.previewStyle != widget.previewStyle ||
+        oldWidget.previewOriginalTitle != widget.previewOriginalTitle ||
+        oldWidget.previewUnwatchedCount != widget.previewUnwatchedCount) {
+      _builtBody = null;
     }
-    _observedRoute = route;
-    routeLifecycleObserver.subscribe(this, route);
   }
 
   /// Whether the scroll view has settled metrics and is within
@@ -404,6 +445,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// both land on the line the grid really drew instead of one worked out from
   /// a second copy of the sums.
   GridGeometry? _gridGeometry;
+
+  /// The cards a library opens with replace its skeleton all at once. Only
+  /// the ones scrolled to later are staggered.
+  bool _gridShown = false;
 
   void _scrollToGridRow(int index) {
     if (!mounted || !_scrollController.hasClients) return;
@@ -552,15 +597,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }
 
   void _onItemFocused(AggregatedItem item) {
-    _vm.setFocusedItem(item);
-    // Debounced because holding the D-pad walks the grid a cell at a time and
-    // each backdrop is a fullscreen fetch, decode and blur. Only the item the
-    // user settles on is worth loading one for.
-    _backdropDebounce?.cancel();
-    _backdropDebounce = Timer(const Duration(milliseconds: 250), () {
-      if (!mounted) return;
-      _backgroundService.setBackground(item, context: BlurContext.browsing);
-    });
+    _vm.focused.show(item);
+    _backdrop.show(item);
   }
 
   void _onItemTap(AggregatedItem item) {
@@ -969,9 +1007,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         child: screen,
       );
     }
-    return RequestInitialFocus(
-      targetNode: _homeButtonFocusNode,
-      child: screen,
+    return RouteListener(
+      listener: this,
+      child: RequestInitialFocus(
+        targetNode: _homeButtonFocusNode,
+        child: screen,
+      ),
     );
   }
 
@@ -1036,9 +1077,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   LibraryHeaderModel _headerModel(BuildContext context, bool isMobile) {
     final l10n = AppLocalizations.of(context);
-    final showMediaDetails = _prefs.get(
-      UserPreferences.showMediaDetailsOnLibraryPage,
-    );
     return LibraryHeaderModel(
       title: _libraryTitle(context),
       itemCount: _vm.totalCount,
@@ -1077,18 +1115,33 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         !_prefs.get(UserPreferences.showAlphabeticalFilters),
       ),
       onLetter: _jumpToLetter,
-      hud: showMediaDetails && !isMobile
-          ? _FocusedItemHud(
-              item: _vm.focusedItem,
-              ratings: _vm.focusedRatings,
-              enableAdditionalRatings: _prefs.get(
-                UserPreferences.enableAdditionalRatings,
-              ),
-              enabledRatings: _prefs.get(UserPreferences.enabledRatings),
-              showLabels: _prefs.get(UserPreferences.showRatingLabels),
-              showBadges: _prefs.get(UserPreferences.showRatingBadges),
-            )
-          : null,
+      hud: _focusedItemHud(isMobile),
+    );
+  }
+
+  /// The focused item's details over the grid, null on phones and with them
+  /// turned off.
+  Widget? _focusedItemHud(bool isMobile) {
+    if (isMobile ||
+        !_prefs.get(UserPreferences.showMediaDetailsOnLibraryPage)) {
+      return null;
+    }
+    return ValueListenableBuilder(
+      valueListenable: _vm.focused,
+      builder: (context, focused, _) => _FocusedItemHud(
+        item: focused.item,
+        title: switch (focused.item) {
+          final item? => _title(item),
+          null => '',
+        },
+        ratings: focused.ratings,
+        enableAdditionalRatings: _prefs.get(
+          UserPreferences.enableAdditionalRatings,
+        ),
+        enabledRatings: _prefs.get(UserPreferences.enabledRatings),
+        showLabels: _prefs.get(UserPreferences.showRatingLabels),
+        showBadges: _prefs.get(UserPreferences.showRatingBadges),
+      ),
     );
   }
 
@@ -1102,16 +1155,45 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
   }
 
-  /// Right out of the panel goes back to the card focused last, or the first.
-  void _focusDockedGrid() {
+  /// Right out of the panel and Down from a group chip go back to the card
+  /// focused last, or the first.
+  void _focusGrid() {
     final last = lastFocusedGridIndex;
     final remembered = last == null ? null : gridItemFocusNodes[last];
-    final target = remembered?.context != null
+    final target = _isShown(remembered)
         ? remembered!
         : _vm.items.isNotEmpty
         ? getGridItemFocusNode(0)
         : null;
-    if (target?.context != null) target!.requestFocus();
+    if (_isShown(target)) target!.requestFocus();
+  }
+
+  /// The selected chip, or any chip still built once the row has scrolled the
+  /// selected one away.
+  bool _focusGroupChips() {
+    final selected =
+        _groupChipFocusNodes[_vm.selectedCategoryTab ??
+            _vm.groupedCategories.keys.firstOrNull];
+    final target = _isShown(selected)
+        ? selected
+        : _groupChipFocusNodes.values.where(_isShown).firstOrNull;
+    target?.requestFocus();
+    return target != null;
+  }
+
+  KeyEventResult _onGroupChipKey(KeyEvent event, int index) {
+    if (!event.isActionable) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key.isLeftKey && index == 0 && _usesDockedPanel) {
+      _focusDockedPanel();
+    } else if (PlatformDetection.isTV && key.isUpKey) {
+      _focusAboveGroupChips();
+    } else if (PlatformDetection.isTV && key.isDownKey) {
+      _focusGrid();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
   }
 
   Widget _buildGridArea(BuildContext context) {
@@ -1136,9 +1218,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       children: [
         Positioned.fill(
           right: railGap,
-          child: Focus(
-            focusNode: _gridAreaFocusNode,
-            child: _buildBody(),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeRight: showRail,
+            child: Focus(
+              focusNode: _gridAreaFocusNode,
+              child: _body(),
+            ),
           ),
         ),
         if (showRail)
@@ -1158,7 +1244,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
-    final hasBackdrop = !isMobile && !hideBackdrops && _backdropUrl != null;
     final blurAmount = _prefs
       .get(UserPreferences.browsingBackgroundBlurAmount)
       .toDouble();
@@ -1173,17 +1258,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           _LibraryHeader(
             libraryName: _libraryTitle(context),
             totalCount: _vm.totalCount,
-            focusedItem: _vm.focusedItem,
-            focusedRatings: _vm.focusedRatings,
-            enableAdditionalRatings: _prefs.get(
-              UserPreferences.enableAdditionalRatings,
-            ),
-            enabledRatings: _prefs.get(UserPreferences.enabledRatings),
-            showLabels: _prefs.get(UserPreferences.showRatingLabels),
-            showBadges: _prefs.get(UserPreferences.showRatingBadges),
-            showMediaDetails: _prefs.get(
-              UserPreferences.showMediaDetailsOnLibraryPage,
-            ),
+            hud: _focusedItemHud(isMobile),
             alphabetApplies: _alphabetApplies,
             letterFilter: _vm.letterFilter,
             allLetterFocusNode: _allLetterFocusNode,
@@ -1212,7 +1287,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           DockedLibraryPanel(
             model: model,
             scopeNode: _dockedPanelScope,
-            onExitRight: _focusDockedGrid,
+            onExitRight: _focusGrid,
           ),
           Expanded(
             child: Column(
@@ -1254,19 +1329,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       backgroundColor: _navyBackground,
       body: Stack(
         children: [
-          if (hasBackdrop)
-            Positioned.fill(
-              child: FullscreenBackdropSwitcher(
-                imageUrl: _backdropUrl!,
-                duration: BackgroundService.transitionDuration,
-                imageBuilder: (imageUrl) => _blurredImage(imageUrl, blurAmount),
-              ),
-            ),
           Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: _navyBackground.withAlpha(hasBackdrop ? 115 : 191),
-              ),
+            child: BrowseBackdrop(
+              url: _backdrop,
+              enabled: !isMobile && !hideBackdrops,
+              imageBuilder: (url) =>
+                  HomeBackdrop(url: url, blurAmount: blurAmount),
             ),
           ),
           if (_isJumpingToLetter)
@@ -1287,32 +1355,6 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
               child: DockedLibraryBar(model: model),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _blurredImage(String imageUrl, double blur) {
-    final blurred = blur > 0;
-    final image = OfflineAwareImage(
-      imageUrl: imageUrl,
-      fit: BoxFit.cover,
-      fadeInDuration: Duration.zero,
-      memCacheWidth: blurred
-          ? BackgroundService.backdropBlurredDecodeWidth
-          : BackgroundService.backdropMaxWidth,
-      priority: ImageFetchPriority.high,
-      errorWidget: (_, _, _) => const SizedBox.shrink(),
-    );
-    if (!blurred) return image;
-    final sigma = GlassSettings.decorativeSigma(blur);
-    return RepaintBoundary(
-      child: ImageFiltered(
-        imageFilter: ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
-          tileMode: TileMode.decal,
-        ),
-        child: image,
       ),
     );
   }
@@ -1402,6 +1444,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
+  }
+
+  Widget _body() {
+    final theme = ThemeRegistry.active;
+    if (!identical(theme, _builtBodyTheme)) _builtBody = null;
+    _builtBodyTheme = theme;
+    return _builtBody ??= _buildBody();
   }
 
   Widget _buildBody() {
@@ -1499,7 +1548,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       controller: _scrollController,
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(hPad, 8, hPad, _gridBottomPadding(32)),
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(hPad, 8, hPad, _gridBottomPadding(32)),
+          ),
           sliver: SliverFixedExtentList.builder(
             itemExtent: _kSongRowHeight,
             itemCount: items.length,
@@ -1547,9 +1599,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     return LayoutBuilder(
       builder: (context, constraints) {
         _scheduleViewportFillCheck();
+        if (!_gridShown) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _gridShown = true);
+        }
         final l10n = AppLocalizations.of(context);
         final isMobile = _isCompact(context);
         final gridPadding = isMobile ? 16.0 : _horizontalPadding;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gridPadding),
+        );
         final spacing = cardFocusExpansion && !isMobile
             ? MediaCard.focusGap(cardWidth)
             : 12.0;
@@ -1557,14 +1616,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             ? (constraints.maxWidth < 600 ? 1 : 2)
             : 2;
         final crossAxisCount =
-            ((constraints.maxWidth - gridPadding * 2 + spacing) /
+            ((constraints.maxWidth - sides.horizontal + spacing) /
                     (cardWidth + spacing))
                 .floor()
                 .clamp(minClamp, 20);
 
         final cellWidth =
             (constraints.maxWidth -
-                gridPadding * 2 -
+                sides.horizontal -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
         final ar = _gridBaseAspectRatio();
@@ -1623,7 +1682,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
             slivers.add(
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(gridPadding, 16, gridPadding, 8),
+                padding: EdgeInsets.fromLTRB(sides.left, 16, sides.right, 8),
                 sliver: SliverToBoxAdapter(
                   child: Text(
                     categoryTitle,
@@ -1639,7 +1698,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
             slivers.add(
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(gridPadding, topPadding, gridPadding, 16),
+                padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
@@ -1738,9 +1797,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           slivers: [
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
-                gridPadding,
+                sides.left,
                 topPadding,
-                gridPadding,
+                sides.right,
                 _gridBottomPadding(math.max(16.0, upwardGrowth)),
               ),
               sliver: SliverGrid(
@@ -1752,18 +1811,36 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                 ),
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final item = itemsToDisplay[index];
-                  final itemAspectRatio = _itemAspectRatio(item);
-                  return _buildGridCard(
-                    item: item,
-                    index: indexInItems[item.id] ?? index,
-                    positionInSection: index,
-                    sectionCount: itemsToDisplay.length,
-                    crossAxisCount: crossAxisCount,
-                    cellWidth: cellWidth,
-                    itemAspectRatio: itemAspectRatio,
-                    focusColor: focusColor,
-                    watchedBehavior: watchedBehavior,
-                    isMobile: isMobile,
+                  // A card still waiting to build takes the focus once it's
+                  // there, where a search for the nearest card would settle
+                  // for one in another column.
+                  VoidCallback? focusCard(int position) =>
+                      position < 0 || position >= itemsToDisplay.length
+                      ? null
+                      : () => getGridItemFocusNode(
+                          indexInItems[itemsToDisplay[position].id] ?? position,
+                        ).requestFocus();
+                  return StaggeredBuild(
+                    stagger: _gridShown,
+                    builder: (_) => _buildGridCard(
+                      item: item,
+                      index: indexInItems[item.id] ?? index,
+                      positionInSection: index,
+                      sectionCount: itemsToDisplay.length,
+                      crossAxisCount: crossAxisCount,
+                      cellWidth: cellWidth,
+                      itemAspectRatio: _itemAspectRatio(item),
+                      focusColor: focusColor,
+                      watchedBehavior: watchedBehavior,
+                      isMobile: isMobile,
+                      onTvUp: focusCard(index - crossAxisCount),
+                      // Waits on the last row for the next page. Moving to
+                      // the nearest card would change column, as that row is
+                      // rarely full.
+                      onTvDown:
+                          focusCard(index + crossAxisCount) ??
+                          (_vm.hasMore ? _vm.loadMore : null),
+                    ),
                   );
                 }, childCount: itemsToDisplay.length),
               ),
@@ -1787,6 +1864,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                 groupedCategories: _vm.groupedCategories,
                 selectedTab: _vm.selectedCategoryTab,
                 onSelectTab: (cat) => _vm.setSelectedCategoryTab(cat),
+                focusNodeFor: (cat) => _groupChipFocusNodes.putIfAbsent(
+                  cat,
+                  () => FocusNode(debugLabel: 'library_group_chip:$cat'),
+                ),
+                onChipKey: _onGroupChipKey,
               ),
               Expanded(child: verticalScrollView),
             ],
@@ -1798,10 +1880,15 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     );
   }
 
+  /// The group chips sit directly above the grid when they show.
+  void _focusAboveGrid() {
+    if (!_focusGroupChips()) _focusAboveGroupChips();
+  }
+
   /// The alphabet bar sits directly above the grid, so it takes focus from the
   /// top row, and the header button covers a page that shows no bar. Nothing
   /// sits above the grid in Docked, so the panel takes it there.
-  void _focusAboveGrid() {
+  void _focusAboveGroupChips() {
     if (_usesDockedPanel) {
       _focusDockedPanel();
     } else if (_alphabetBarShown) {
@@ -1847,11 +1934,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         posterBadgeItemId: item.id,
         recordingItemId: item.id,
         imageOverlays: mergedServerCountOverlays(context, item),
-        title: formatInlineTitle(
-          item.name,
-          item.originalTitle,
-          _prefs.get(UserPreferences.libraryOriginalTitleMode),
-        ),
+        title: _title(item),
         subtitle: _cardSubtitle(item),
         showLabel: _showCardTitles,
         imageUrl: _imageUrl(item, cellWidth: cellWidth),
@@ -1863,7 +1946,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         cardFocusExpansion: _prefs.get(UserPreferences.cardFocusExpansion),
         isPlayed: item.isPlayed,
         isFavorite: item.isFavorite,
-        unplayedCount: _hideUnwatchedCount ? null : item.unplayedItemCount,
+        unplayedCount: _unwatchedCount(item),
         playedPercentage:
             _hideWatchProgress ? null : _displayPlayedPercentage(item),
         watchedBehavior: watchedBehavior,
@@ -1888,7 +1971,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                 }
               },
         onHoverStart: isMobile ? null : () => _onItemFocused(item),
-        onHoverEnd: isMobile ? null : () => _vm.setFocusedItem(null),
+        onHoverEnd: isMobile ? null : () => _vm.focused.show(null),
         onKeyEvent: (_, event) {
           if (event.isActionable &&
               event.logicalKey.isLeftKey &&
@@ -2073,11 +2156,19 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         }
         final actualCellWidth = actualImageHeight * ar;
         final childAspectRatio = actualCellHeight / actualCellWidth;
+        final gridPadding = withSafeSides(
+          context,
+          EdgeInsets.fromLTRB(
+            horizPadding, vertPadding, horizPadding, bottomPadding,
+          ),
+        );
         _gridGeometry = (
           perLine: rowCount,
           lineExtent: actualCellWidth,
           lineSpacing: spacing,
-          leadingPad: horizPadding,
+          leadingPad: Directionality.of(context) == TextDirection.rtl
+              ? gridPadding.right
+              : gridPadding.left,
         );
 
         return Listener(
@@ -2100,9 +2191,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             ),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  horizPadding, vertPadding, horizPadding, bottomPadding,
-                ),
+                padding: gridPadding,
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: rowCount,
@@ -2120,11 +2209,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         posterBadgeItemId: item.id,
                         recordingItemId: item.id,
                         imageOverlays: mergedServerCountOverlays(context, item),
-                        title: formatInlineTitle(
-                          item.name,
-                          item.originalTitle,
-                          _prefs.get(UserPreferences.libraryOriginalTitleMode),
-                        ),
+                        title: _title(item),
                         subtitle: _cardSubtitle(item),
                         showLabel: _showCardTitles,
                         imageUrl: _imageUrl(item, cellWidth: actualCellWidth),
@@ -2135,9 +2220,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         cardFocusExpansion: cardFocusExpansion,
                         isPlayed: item.isPlayed,
                         isFavorite: item.isFavorite,
-                        unplayedCount: _hideUnwatchedCount
-                            ? null
-                            : item.unplayedItemCount,
+                        unplayedCount: _unwatchedCount(item),
                         playedPercentage: _hideWatchProgress
                             ? null
                             : _displayPlayedPercentage(item),
@@ -2145,7 +2228,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         itemType: item.type,
                         onFocus: () => _onItemFocused(item),
                         onHoverStart: () => _onItemFocused(item),
-                        onHoverEnd: () => _vm.setFocusedItem(null),
+                        onHoverEnd: () => _vm.focused.show(null),
                         onKeyEvent: (_, event) {
                           if (event.isActionable &&
                               event.logicalKey.isLeftKey &&
@@ -2249,7 +2332,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (item.productionYear != null) parts.add('${item.productionYear}');
     if (item.officialRating != null) parts.add(item.officialRating!);
     final rt = item.runtime;
-    if (rt != null) {
+    // Servers often send a series with a runtime of 0.
+    if (rt != null && rt > Duration.zero) {
       final h = rt.inHours;
       final m = rt.inMinutes % 60;
       if (h > 0) {
@@ -2296,13 +2380,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 class _LibraryHeader extends StatelessWidget {
   final String libraryName;
   final int totalCount;
-  final AggregatedItem? focusedItem;
-  final Map<String, double> focusedRatings;
-  final bool enableAdditionalRatings;
-  final String enabledRatings;
-  final bool showLabels;
-  final bool showBadges;
-  final bool showMediaDetails;
+  final Widget? hud;
   final bool alphabetApplies;
   final String letterFilter;
   final FocusNode? allLetterFocusNode;
@@ -2323,13 +2401,7 @@ class _LibraryHeader extends StatelessWidget {
   const _LibraryHeader({
     required this.libraryName,
     required this.totalCount,
-    this.focusedItem,
-    this.focusedRatings = const {},
-    this.enableAdditionalRatings = false,
-    this.enabledRatings = 'tomatoes,stars',
-    this.showLabels = true,
-    this.showBadges = true,
-    required this.showMediaDetails,
+    this.hud,
     required this.alphabetApplies,
     required this.letterFilter,
     this.allLetterFocusNode,
@@ -2361,23 +2433,16 @@ class _LibraryHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding * desktopScale;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildTitleAndSearch(context, isMobile: isMobile, desktopScale: desktopScale),
-          if (showMediaDetails && !isMobile) ...[
-            const SizedBox(height: 2),
-            _FocusedItemHud(
-              item: focusedItem,
-              ratings: focusedRatings,
-              enableAdditionalRatings: enableAdditionalRatings,
-              enabledRatings: enabledRatings,
-              showLabels: showLabels,
-              showBadges: showBadges,
-            ),
-          ],
+          if (hud case final hud?) ...[const SizedBox(height: 2), hud],
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: isMobile
@@ -2550,6 +2615,7 @@ class _LibraryHeader extends StatelessWidget {
 
 class _FocusedItemHud extends StatelessWidget {
   final AggregatedItem? item;
+  final String title;
   final Map<String, double> ratings;
   final bool enableAdditionalRatings;
   final String enabledRatings;
@@ -2558,6 +2624,7 @@ class _FocusedItemHud extends StatelessWidget {
 
   const _FocusedItemHud({
     this.item,
+    required this.title,
     this.ratings = const {},
     this.enableAdditionalRatings = false,
     this.enabledRatings = 'tomatoes,stars',
@@ -2582,13 +2649,7 @@ class _FocusedItemHud extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   MarqueeText(
-                    text: formatInlineTitle(
-                      item!.name,
-                      item!.originalTitle,
-                      GetIt.instance<UserPreferences>().get(
-                        UserPreferences.libraryOriginalTitleMode,
-                      ),
-                    ),
+                    text: title,
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
@@ -2641,7 +2702,7 @@ class _MetadataRow extends StatelessWidget {
 
     if (item.type != 'Series') {
       final rt = item.runtime;
-      if (rt != null) {
+      if (rt != null && rt > Duration.zero) {
         final h = rt.inHours;
         final m = rt.inMinutes % 60;
         final timeStr = h > 0 ? '${h}h ${m}m' : '${m}m';
@@ -3164,33 +3225,36 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
               selected: vm.yearFilters,
               onToggle: vm.toggleYearFilter,
             ),
-            ...facetSection(
-              key: 'audio',
-              group: LibraryFilterGroup.audioLanguages,
-              title: l10n.audioLanguage,
-              values: vm.facetValues.audioLanguages
-                  .map((e) => e.value)
-                  .toList(),
-              labels: {
-                for (final e in vm.facetValues.audioLanguages) e.value: e.name,
-              },
-              selected: vm.audioLanguageFilters,
-              onToggle: vm.toggleAudioLanguageFilter,
-            ),
-            ...facetSection(
-              key: 'subtitles',
-              group: LibraryFilterGroup.subtitleLanguages,
-              title: l10n.subtitleLanguage,
-              values: vm.facetValues.subtitleLanguages
-                  .map((e) => e.value)
-                  .toList(),
-              labels: {
-                for (final e in vm.facetValues.subtitleLanguages)
-                  e.value: e.name,
-              },
-              selected: vm.subtitleLanguageFilters,
-              onToggle: vm.toggleSubtitleLanguageFilter,
-            ),
+            if (vm.supportsLanguageFilters) ...[
+              ...facetSection(
+                key: 'audio',
+                group: LibraryFilterGroup.audioLanguages,
+                title: l10n.audioLanguage,
+                values: vm.facetValues.audioLanguages
+                    .map((e) => e.value)
+                    .toList(),
+                labels: {
+                  for (final e in vm.facetValues.audioLanguages)
+                    e.value: e.name,
+                },
+                selected: vm.audioLanguageFilters,
+                onToggle: vm.toggleAudioLanguageFilter,
+              ),
+              ...facetSection(
+                key: 'subtitles',
+                group: LibraryFilterGroup.subtitleLanguages,
+                title: l10n.subtitleLanguage,
+                values: vm.facetValues.subtitleLanguages
+                    .map((e) => e.value)
+                    .toList(),
+                labels: {
+                  for (final e in vm.facetValues.subtitleLanguages)
+                    e.value: e.name,
+                },
+                selected: vm.subtitleLanguageFilters,
+                onToggle: vm.toggleSubtitleLanguageFilter,
+              ),
+            ],
             if (vm.hasActiveFilters) ...[
               Divider(color: dividerColor),
               // Closing hands focus back to the grid. Leaving the dialog open
@@ -3978,7 +4042,10 @@ class _GroupedCategoryRowState extends State<_GroupedCategoryRow> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(widget.gridPadding, 12, widget.gridPadding, 8),
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(widget.gridPadding, 12, widget.gridPadding, 8),
+          ),
           child: Row(
             children: [
               Text(
@@ -4005,7 +4072,10 @@ class _GroupedCategoryRowState extends State<_GroupedCategoryRow> {
           child: ListView.builder(
             controller: _horizontalController,
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: widget.gridPadding, vertical: 12),
+            padding: withSafeSides(
+              context,
+              EdgeInsets.symmetric(horizontal: widget.gridPadding, vertical: 12),
+            ),
             itemCount: widget.items.length,
             // The row's own context is what ensureVisible below needs, so the
             // builder's is left unnamed rather than shadowing it.
@@ -4055,11 +4125,15 @@ class _CategoryTabBar extends StatelessWidget {
   final Map<String, List<AggregatedItem>> groupedCategories;
   final String? selectedTab;
   final ValueChanged<String> onSelectTab;
+  final FocusNode Function(String category) focusNodeFor;
+  final KeyEventResult Function(KeyEvent event, int index) onChipKey;
 
   const _CategoryTabBar({
     required this.groupedCategories,
     required this.selectedTab,
     required this.onSelectTab,
+    required this.focusNodeFor,
+    required this.onChipKey,
   });
 
   @override
@@ -4091,6 +4165,8 @@ class _CategoryTabBar extends StatelessWidget {
                 label: '$key ($count)',
                 isSelected: isSelected,
                 onTap: () => onSelectTab(key),
+                focusNode: focusNodeFor(key),
+                onKey: (event) => onChipKey(event, index),
               ),
             );
           },
@@ -4104,11 +4180,15 @@ class _CategoryChip extends StatefulWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final FocusNode focusNode;
+  final KeyEventResult Function(KeyEvent event) onKey;
 
   const _CategoryChip({
     required this.label,
     required this.isSelected,
     required this.onTap,
+    required this.focusNode,
+    required this.onKey,
   });
 
   @override
@@ -4139,13 +4219,14 @@ class _CategoryChipState extends State<_CategoryChip> with FocusStateMixin {
       onEnter: (_) => setHovered(true),
       onExit: (_) => setHovered(false),
       child: Focus(
+        focusNode: widget.focusNode,
         onFocusChange: _onFocusChange,
         onKeyEvent: (_, event) {
           if (isActivateKey(event)) {
             widget.onTap();
             return KeyEventResult.handled;
           }
-          return KeyEventResult.ignored;
+          return widget.onKey(event);
         },
         child: GestureDetector(
           onTap: widget.onTap,

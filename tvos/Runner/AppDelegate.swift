@@ -13,7 +13,8 @@ import UIKit
 /// gamepad: the Siri Remote is a microGamepad, a paired keyboard is a
 /// GCKeyboard, and a third party remote reaches tvOS as one or the other. It
 /// therefore starts on, matching the Apple TV preference default, until Dart
-/// sends the stored value.
+/// sends the stored value. Where Back would leave the app it is on regardless,
+/// since tvOS only takes Menu to the Home screen while it is on.
 final class GamepadNavigationHostViewController: GCEventViewController {
     let flutterViewController: FlutterViewController
 
@@ -177,6 +178,21 @@ class SceneDelegate: FlutterSceneDelegate {
     override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         _ = appDelegate?.application(
             UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+    }
+
+    /// Gives playback a few seconds to stop and tell the server before tvOS
+    /// suspends the app.
+    override func sceneDidEnterBackground(_ scene: UIScene) {
+        let app = UIApplication.shared
+        var task = UIBackgroundTaskIdentifier.invalid
+        func end() {
+            guard task != .invalid else { return }
+            app.endBackgroundTask(task)
+            task = .invalid
+        }
+        task = app.beginBackgroundTask(withName: "playback stop") { end() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { end() }
+        super.sceneDidEnterBackground(scene)
     }
 }
 

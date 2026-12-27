@@ -5,6 +5,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../util/focus/dpad_keys.dart';
 import '../../util/idiom/glass_capability.dart';
+import '../../util/platform_detection.dart';
 import '../theme/focus_foreground.dart';
 import 'focus/glass_focus_halo.dart';
 import 'scroll_edge_arrows.dart';
@@ -66,6 +67,11 @@ class SlidingPillTabs extends StatefulWidget {
   /// under the field on the left, a panel centres it over its list.
   final Alignment alignment;
 
+  /// Whether only a flat color sits behind the strip. Glass has nothing to
+  /// blur there, so a TV draws its veil alone, which looks the same and saves a
+  /// blur on every frame. Apple TV is fast enough to keep the real glass.
+  final bool overFlatColor;
+
   const SlidingPillTabs({
     super.key,
     required this.labels,
@@ -77,6 +83,7 @@ class SlidingPillTabs extends StatefulWidget {
     this.onExitRight,
     this.onSelectCurrent,
     this.alignment = Alignment.centerLeft,
+    this.overFlatColor = false,
   });
 
   @override
@@ -196,19 +203,24 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
 
   double get _trackWidth => _widths.fold<double>(0, (sum, w) => sum + w);
 
+  bool get _isRtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// The segments are laid out from the reading direction's start, so right
+  /// to left the first one is at the right end of the track.
   double _leftOf(int index) {
-    var left = 0.0;
-    for (var i = 0; i < index && i < _widths.length; i++) {
-      left += _widths[i];
+    var before = 0.0;
+    for (var i = 0; i < index; i++) {
+      before += _widths[i];
     }
-    return left;
+    return _isRtl ? _trackWidth - before - _widths[index] : before;
   }
 
   int _indexAt(double x) {
-    var right = 0.0;
+    final fromStart = _isRtl ? _trackWidth - x : x;
+    var end = 0.0;
     for (var i = 0; i < _widths.length; i++) {
-      right += _widths[i];
-      if (x < right) return i;
+      end += _widths[i];
+      if (fromStart < end) return i;
     }
     return _widths.length - 1;
   }
@@ -237,9 +249,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       target = _indexAt(projected);
       // A flick always moves at least one segment in its direction.
       final last = _widths.length - 1;
-      if (velocity > 0 && target <= current) {
+      final towardsNext = (velocity > 0) != _isRtl;
+      if (towardsNext && target <= current) {
         target = (current + 1).clamp(0, last);
-      } else if (velocity < 0 && target >= current) {
+      } else if (!towardsNext && target >= current) {
         target = (current - 1).clamp(0, last);
       }
     }
@@ -273,7 +286,7 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       return KeyEventResult.handled;
     }
     if (key.isLeftKey || key.isRightKey) {
-      final isRtl = Directionality.of(context) == TextDirection.rtl;
+      final isRtl = _isRtl;
       final movesToNextIndex = key.isRightKey != isRtl;
       if (movesToNextIndex) {
         if (index < widget.labels.length - 1) {
@@ -358,7 +371,13 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
   @override
   Widget build(BuildContext context) {
     final glass = GlassCapability.glassLookActive;
-    final jelly = glass && GlassSettings.usePackageRenderer;
+    final veilOnly =
+        glass &&
+        widget.overFlatColor &&
+        GlassSettings.blursBackdrop &&
+        PlatformDetection.isTV &&
+        !PlatformDetection.isAppleTV;
+    final jelly = glass && GlassSettings.usePackageRenderer && !veilOnly;
     final onSurface = AppColorScheme.onSurface;
     final selectedIndex = widget.selectedIndex;
 
@@ -492,8 +511,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
           }
 
           final pane = glassPane(
-            tier: glass ? GlassSettings.tier : GlassTier.solid,
-            fallbackColor: onSurface.withValues(alpha: 0.08),
+            tier: glass && !veilOnly ? GlassSettings.tier : GlassTier.solid,
+            fallbackColor: veilOnly
+                ? GlassRecipe.veil
+                : onSurface.withValues(alpha: 0.08),
             cornerRadius: 999,
             sigma: 12,
             context: context,

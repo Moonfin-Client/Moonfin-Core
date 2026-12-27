@@ -138,13 +138,13 @@ private enum MoonfinWidgetSamples {
     static func items(for section: MoonfinWidgetSection) -> [MoonfinWidgetItem] {
         switch section {
         case .continueWatching, .lockScreen: [
-            item("severance", "Severance", "S1 E9", "The We We Are", 0.61, 18),
+            item("severance", "Severance", "S1:E9", "The We We Are", 0.61, 18),
             item("dune", "Dune: Part Two", "2024", nil, 0.75, 42),
-            item("bear", "The Bear", "S2 E6", "Fishes", 0.53, 31),
+            item("bear", "The Bear", "S2:E6", "Fishes", 0.53, 31),
         ]
         case .nextUp: [
-            item("bear", "The Bear", "S2 E6", "Fishes"),
-            item("severance", "Severance", "S1 E9", "The We We Are"),
+            item("bear", "The Bear", "S2:E6", "Fishes"),
+            item("severance", "Severance", "S1:E9", "The We We Are"),
         ]
         case .recentlyAdded: [
             item("hail-mary", "Project Hail Mary", "2026"),

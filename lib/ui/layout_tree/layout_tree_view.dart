@@ -23,7 +23,7 @@ class LayoutTreeView extends StatelessWidget {
     this.rootInsets = EdgeInsets.zero,
     this.bleed = const {},
     this.card = layoutCard,
-    this.reportBounds = false,
+    this.previewScreen,
     this.spacing,
     this.place,
   });
@@ -41,9 +41,10 @@ class LayoutTreeView extends StatelessWidget {
   /// Draws a container's `card` surface behind its children.
   final Widget Function(Widget child) card;
 
-  /// Whether the theme editor's preview is told where each block lands. A
-  /// settings preview that draws a tree leaves it off.
-  final bool reportBounds;
+  /// The theme screen this tree lays out, such as `details`, when the theme
+  /// editor's preview is told where each block lands. A settings preview
+  /// that draws a tree leaves it null.
+  final String? previewScreen;
 
   /// The space between two neighbors in a column or row, in place of the
   /// container's gap, for a look that spaces its pieces its own way.
@@ -60,8 +61,12 @@ class LayoutTreeView extends StatelessWidget {
 
   Widget _node(BuildContext context, LayoutNode node) => switch (node) {
     LayoutBlock(:final id) =>
-      reportBounds && PreviewMode.active
-          ? PreviewBlockBounds(id: id, child: blocks[id]!)
+      previewScreen != null && PreviewMode.active
+          ? PreviewBlockBounds(
+              screen: previewScreen!,
+              id: id,
+              child: blocks[id]!,
+            )
           : blocks[id]!,
     LayoutContainer() when place != null && node.path == root.path => Stack(
       fit: StackFit.expand,
@@ -342,42 +347,80 @@ class _RailState extends State<_Rail> {
     );
   }
 
+  /// A row of cards in a cell takes a touch drag for itself, so the rest of a
+  /// drag past that row's end moves the rail instead of stopping dead.
+  bool _handOn(ScrollNotification note) {
+    final row = note.metrics;
+    if (note.depth == 0 || row.axis != Axis.horizontal || !_scroll.hasClients) {
+      return false;
+    }
+    final double excess;
+    if (note is OverscrollNotification && note.dragDetails != null) {
+      excess = note.overscroll;
+    } else if (note is ScrollUpdateNotification &&
+        note.dragDetails != null &&
+        row.outOfRange) {
+      // Bouncing physics reports updates beyond the edge, not overscroll.
+      // Pass only the outward part of this drag, never the spring back.
+      final delta = note.scrollDelta ?? 0.0;
+      final overflow = row.pixels -
+          row.pixels.clamp(row.minScrollExtent, row.maxScrollExtent);
+      if (delta * overflow <= 0) return false;
+      // Once past the edge the row resists the finger. The rail shouldn't.
+      excess = delta.abs() < overflow.abs()
+          ? delta.sign * (note.dragDetails!.primaryDelta?.abs() ?? delta.abs())
+          : overflow;
+    } else {
+      return false;
+    }
+    final position = _scroll.position;
+    final forward = row.axisDirection == position.axisDirection;
+    final target = (position.pixels + (forward ? excess : -excess))
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if (target != position.pixels) position.jumpTo(target);
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth * widget.itemWidth;
       return ScrollEdgeArrows(
         controller: _scroll,
-        child: SingleChildScrollView(
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < widget.children.length; i++) ...[
-                if (i > 0) SizedBox(width: widget.gap),
-                SizedBox(
-                  width: width,
-                  child: Builder(
-                    builder: (item) => Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
-                      onFocusChange: (has) {
-                        if (has) _reveal(item);
-                      },
-                      child: _cell(
-                        context,
-                        i,
-                        widget.children.length,
-                        widget.gap,
-                        widget.children[i],
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _handOn,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < widget.children.length; i++) ...[
+                  if (i > 0) SizedBox(width: widget.gap),
+                  SizedBox(
+                    width: width,
+                    child: Builder(
+                      builder: (item) => Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        onFocusChange: (has) {
+                          if (has) _reveal(item);
+                        },
+                        child: _cell(
+                          context,
+                          i,
+                          widget.children.length,
+                          widget.gap,
+                          widget.children[i],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       );

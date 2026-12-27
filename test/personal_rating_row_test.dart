@@ -60,4 +60,34 @@ void main() {
     );
     expect(find.text('9'), findsOneWidget);
   });
+
+  testWidgets('with the extra ratings off an unchecked server rating is hidden',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const RatingsRow(
+          ratings: {},
+          communityRating: 7.8,
+          criticRating: 87,
+          personalRating: 9.0,
+          enabledRatings: 'tomatoes',
+        ),
+      ),
+    );
+
+    expect(find.text('7.8'), findsNothing);
+    expect(find.text('87%'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
+  });
+
+  test('a row with nothing left to draw gives its caller nothing', () {
+    const checked = RatingsRow(ratings: {}, communityRating: 7.8);
+    const unchecked = RatingsRow(
+      ratings: {},
+      communityRating: 7.8,
+      enabledRatings: '',
+    );
+    expect(checked.orNull, isNotNull);
+    expect(unchecked.orNull, isNull);
+  });
 }

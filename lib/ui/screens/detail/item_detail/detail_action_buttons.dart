@@ -1191,8 +1191,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  /// Whether a Series or Season row puts its everyday buttons inline and only
-  /// the management ones behind More. The Modern mobile layout, the
+  /// Whether a Series or Season row puts its everyday buttons inline and the
+  /// management ones behind More, along with any everyday ones the line has no
+  /// room for. The Modern mobile layout, the
   /// menu-overflow (Spotlight) mode, a button count the user picked and an
   /// order the user arranged all use the count split instead, the same as
   /// every other type. The management split ignores the order, so a button
@@ -2100,7 +2101,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           isActive: item.isPlayed,
           activeColor: AppColorScheme.accent,
         ),
-      if (shows(DetailButton.favorite))
+      if (shows(DetailButton.favorite) &&
+          itemServerSupports(
+            item.serverId,
+            (f) => f.supportsFavoriteFor(item.type),
+          ))
         DetailButton.favorite: _DetailActionButton(
           label: item.isFavorite ? l10n.favorited : l10n.favorite,
           icon: Icons.favorite,
@@ -2123,7 +2128,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             PersonalRatingStyle.stars => Icons.star_outline,
             PersonalRatingStyle.numeric => Icons.numbers,
           },
-          iconBuilder: (size, color) => _PersonalRatingActionIcon(
+          iconBuilder: (size, color) => PersonalRatingActionIcon(
             style: _personalRatingStyle(),
             intervals: _personalRatingIntervals(),
             rating: item.personalRating,
@@ -2149,7 +2154,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             serverId: item.serverId,
           ),
         ),
-      if (canShowDownloadActions && shows(DetailButton.download))
+      if (canShowDownloadActions &&
+          itemIsOnActiveServer(item.serverId) &&
+          shows(DetailButton.download))
         DetailButton.download: _DownloadButton(
           // Led by the picked version so the size estimate and the download
           // follow it.
@@ -2654,8 +2661,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           prim.add(btn);
         }
       }
-      primaryButtons = prim;
-      extraButtons = ext;
+      // A row the host measured never wraps, so a button past what the line
+      // holds would squeeze Play.
+      primaryButtons = rowFit == null
+          ? prim
+          : prim.take(maxVisible - 1).toList();
+      extraButtons = [...prim.skip(primaryButtons.length), ...ext];
       needsOverflow = extraButtons.isNotEmpty;
     } else {
       // On mobile the full-width primary sits on its own row, so it doesn't
@@ -3482,31 +3493,21 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return manager.subtitleStreamIndex;
   }
 
-  int? _effectiveAudioStreamIndex(List<Map<String, dynamic>> audioStreams) {
-    if (_selectedAudioIndex != null) {
-      return _selectedAudioIndex;
-    }
-    final active = _activePlaybackAudioIndex();
-    if (active != null) {
-      return active;
-    }
-
-    final prefs = GetIt.instance<UserPreferences>();
-    final manager = GetIt.instance<PlaybackManager>();
-    return computeEffectiveAudioIndex(
-      audioStreams: audioStreams,
-      preferredAudioLanguage:
-          manager.lastExplicitAudioLanguage ??
-          prefs.get(UserPreferences.defaultAudioLanguage),
-      fallbackAudioLanguage: prefs.get(UserPreferences.fallbackAudioLanguage),
-      preferDefaultAudioTrack: prefs.get(
-        UserPreferences.preferDefaultAudioTrack,
-      ),
-      preferAudioDescription: prefs.get(UserPreferences.preferAudioDescription),
+  int? _effectiveAudioStreamIndex(
+    List<Map<String, dynamic>> streams, {
+    AggregatedItem? item,
+  }) {
+    final targetItem = item ?? widget.viewModel.item;
+    final source = targetItem == null
+        ? null
+        : selectedMediaSourceForItem(targetItem, widget.selectedMediaSourceId);
+    return highlightedAudioIndex(
+      audioStreams: streams.where((s) => s['Type'] == 'Audio').toList(),
+      seriesId: targetItem?.seriesId,
       originalLanguage: widget.viewModel.item?.originalLanguage,
-      explicitAudioIndex: null,
-      lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
-      lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
+      serverAudioIndex: source?['DefaultAudioStreamIndex'],
+      selectedIndex: _selectedAudioIndex,
+      activePlaybackIndex: _activePlaybackAudioIndex(),
     );
   }
 
@@ -3516,7 +3517,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     AggregatedItem? item,
   }) {
     final prefs = GetIt.instance<UserPreferences>();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
+    final audioStreamIndex = _effectiveAudioStreamIndex(
+      audioStreams,
+      item: item,
+    );
     String? activeAudioLanguage;
     if (audioStreamIndex != null) {
       final activeAudioStream = audioStreams.firstWhere(
@@ -3737,7 +3741,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
               .trim()
               .isNotEmpty)
         _AdvancedPlaybackOption(
-          label: 'Open in External Player',
+          label: l10n.advancedPlaybackOpenInExternalPlayer,
           icon: Icons.open_in_new,
           onTap: () {
             _play(context, item, resume: resume, openInExternalPlayer: true);
@@ -3753,7 +3757,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           },
         ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: High Quality (1080p)',
+        label: l10n.advancedPlaybackTranscodeHigh,
         icon: Icons.high_quality,
         onTap: () {
           _play(
@@ -3766,7 +3770,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         },
       ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: Medium Quality (720p)',
+        label: l10n.advancedPlaybackTranscodeMedium,
         icon: Icons.video_settings,
         onTap: () {
           _play(
@@ -3779,7 +3783,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         },
       ),
       _AdvancedPlaybackOption(
-        label: 'Transcode Stream: Low Quality (480p)',
+        label: l10n.advancedPlaybackTranscodeLow,
         icon: Icons.sd,
         onTap: () {
           _play(
@@ -3798,7 +3802,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       context: context,
       useRootNavigator: false,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Advanced Playback'),
+        title: Text(l10n.advancedPlayback),
         // Lines the row icons up under the title.
         contentPadding: const EdgeInsets.fromLTRB(4, 12, 4, 16),
         children: options.asMap().entries.map((entry) {
@@ -3925,13 +3929,20 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
   }
 
-  MediaServerClient _clientForItem(AggregatedItem item) {
-    final clientFactory = GetIt.instance<MediaServerClientFactory>();
-    final defaultClient = GetIt.instance<MediaServerClient>();
-    if (item.serverId.isEmpty) {
-      return defaultClient;
-    }
-    return clientFactory.getClientIfExists(item.serverId) ?? defaultClient;
+  MediaServerClient _clientForItem(AggregatedItem item) =>
+      GetIt.instance<MediaServerClientFactory>()
+          .clientForServerOrActive(item.serverId);
+
+  /// An artist's songs, or an author's audiobooks.
+  Future<List<AggregatedItem>> _loadArtistTracks(AggregatedItem artist) async {
+    final data = await _clientForItem(artist).itemsApi.getItems(
+      artistIds: [artist.id],
+      includeItemTypes: const ['Audio', 'AudioBook'],
+      sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
+      recursive: true,
+      fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
+    );
+    return _mapRawItemsForServer(data['Items'], artist.serverId);
   }
 
   Future<AggregatedItem> _ensureHydrated(AggregatedItem target) async {
@@ -4160,15 +4171,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         if (viewModel.tracks.isNotEmpty) {
           return viewModel.tracks;
         }
-        final client = _clientForItem(item);
-        final data = await client.itemsApi.getItems(
-          artistIds: [item.id],
-          includeItemTypes: const ['Audio'],
-          sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
-          recursive: true,
-          fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
-        );
-        return _mapRawItemsForServer(data['Items'], item.serverId);
+        return _loadArtistTracks(item);
       case 'MusicAlbum':
         if (viewModel.tracks.isNotEmpty) {
           return viewModel.tracks;
@@ -4401,7 +4404,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     _indexPrefetchKey = _itemKey(item);
     _indexPrefetchTimer?.cancel();
     _indexPrefetchTimer = Timer(_indexPrefetchDelay, () {
-      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      if (!mounted || RouteListener.routeOf(context)?.isCurrent == false) {
+        return;
+      }
       _prefetchStartupBytes(item, indexOnly: true);
     });
   }
@@ -4618,7 +4623,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final subtitleStreams = mediaStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
+    final audioStreamIndex = _effectiveAudioStreamIndex(
+      audioStreams,
+      item: item,
+    );
     final subtitleStreamIndex = _effectiveSubtitleStreamIndex(
       subtitleStreams,
       audioStreams,
@@ -4846,6 +4854,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 .toList();
             final epAudioStreamIndex = _effectiveAudioStreamIndex(
               epAudioStreams,
+              item: selectedEpisode,
             );
             final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
               epSubtitleStreams,
@@ -4910,6 +4919,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 .toList();
             final epAudioStreamIndex = _effectiveAudioStreamIndex(
               epAudioStreams,
+              item: selectedEpisode,
             );
             final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
               epSubtitleStreams,
@@ -5063,6 +5073,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                       .toList();
                   final epAudioStreamIndex = _effectiveAudioStreamIndex(
                     epAudioStreams,
+                    item: targetItem,
                   );
                   final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
                     epSubtitleStreams,
@@ -5140,6 +5151,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 .toList();
             final epAudioStreamIndex = _effectiveAudioStreamIndex(
               epAudioStreams,
+              item: targetItem,
             );
             final epSubtitleStreamIndex = _effectiveSubtitleStreamIndex(
               epSubtitleStreams,
@@ -5164,15 +5176,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             break;
 
           case 'MusicArtist':
-            final client = _clientForItem(item);
-            final data = await client.itemsApi.getItems(
-              artistIds: [item.id],
-              includeItemTypes: const ['Audio'],
-              sortBy: 'Album,ParentIndexNumber,IndexNumber,SortName',
-              recursive: true,
-              fields: 'PrimaryImageAspectRatio,BasicSyncInfo',
-            );
-            final tracks = _mapRawItemsForServer(data['Items'], item.serverId);
+            final tracks = await _loadArtistTracks(item);
             if (tracks.isEmpty) {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -5528,17 +5532,50 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
         );
         return;
       }
-      final resumeTicks = nextUp.playbackPosition == null
-          ? null
-          : nextUp.playbackPosition!.inMicroseconds * 10;
+      // Next Up comes without its streams, so they're loaded first, as Play
+      // does. Without them the tracks are unknown, which isn't the same as
+      // subtitles off.
+      final episode = await _ensureHydrated(nextUp);
+      if (!context.mounted) return;
       await showRemotePlayToSessionDialog(
         context,
-        item: nextUp,
-        startPositionTicks: resumeTicks,
+        episode.mediaSources.isEmpty
+            ? PlaybackSelection.serverDefaults(
+                item: episode,
+                startPositionTicks: episode.playbackPositionTicks,
+              )
+            : _castSelection(
+                episode,
+                mediaSourceId: null,
+                pinMediaSource: false,
+                omitDefaultAudio: true,
+              ),
       );
       return;
     }
 
+    await showRemotePlayToSessionDialog(
+      context,
+      _castSelection(
+        item,
+        mediaSourceId: widget.selectedMediaSourceId,
+        pinMediaSource: _isPickedVersion(
+          widget.viewModel,
+          widget.selectedMediaSourceId,
+        ),
+      ),
+    );
+  }
+
+  /// [item] from its resume point, with the tracks Play would pick.
+  /// [omitDefaultAudio] leaves out the audio the file plays anyway, since
+  /// sending it as a pick makes some receivers transcode.
+  PlaybackSelection _castSelection(
+    AggregatedItem item, {
+    required String? mediaSourceId,
+    required bool pinMediaSource,
+    bool omitDefaultAudio = false,
+  }) {
     final mediaStreams = _mediaStreamsForCurrentSelection(item);
     final audioStreams = mediaStreams
         .where((s) => s['Type'] == 'Audio')
@@ -5546,26 +5583,25 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final subtitleStreams = mediaStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
-    final audioStreamIndex = _effectiveAudioStreamIndex(audioStreams);
-    final subtitleStreamIndex = _effectiveSubtitleStreamIndex(
-      subtitleStreams,
+    var audioStreamIndex = _effectiveAudioStreamIndex(
       audioStreams,
       item: item,
     );
-    final positionTicks = item.playbackPosition == null
-        ? null
-        : item.playbackPosition!.inMicroseconds * 10;
-    await showRemotePlayToSessionDialog(
-      context,
+    if (omitDefaultAudio &&
+        audioStreamIndex == fileDefaultAudioIndex(audioStreams)) {
+      audioStreamIndex = null;
+    }
+    return PlaybackSelection(
       item: item,
-      startPositionTicks: positionTicks,
-      mediaSourceId: widget.selectedMediaSourceId,
-      pinMediaSource: _isPickedVersion(
-        widget.viewModel,
-        widget.selectedMediaSourceId,
-      ),
+      startPositionTicks: item.playbackPositionTicks,
+      mediaSourceId: mediaSourceId,
+      pinMediaSource: pinMediaSource,
       audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
+      subtitleStreamIndex: _effectiveSubtitleStreamIndex(
+        subtitleStreams,
+        audioStreams,
+        item: item,
+      ),
     );
   }
 
@@ -5665,7 +5701,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   Future<List<AggregatedItem>> _loadLocalTrailersOnDemand(
     AggregatedItem item,
   ) async {
-    final client = GetIt.instance<MediaServerClient>();
+    final client = _clientForItem(item);
     final candidates = <AggregatedItem>[];
     try {
       final trailers = await client.itemsApi.getLocalTrailers(item.id);
@@ -5881,7 +5917,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     List<Map<String, dynamic>> audioStreams,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final client = GetIt.instance<MediaServerClient>();
+    final client = _clientForItem(item);
     final languages = remoteSubtitleLanguages(subtitleStreams, audioStreams);
 
     List<Map<String, dynamic>> results;

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/calendar_entry.dart';
+import '../../../data/repositories/calendar_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
@@ -23,7 +24,10 @@ import 'calendar_controller.dart';
 /// entries under it on phones and beside it on TV and desktop. An opened
 /// folding phone and a tablet get the full grid too, with touch controls.
 class CalendarMonthScreen extends StatefulWidget {
-  const CalendarMonthScreen({super.key});
+  /// Stands in for the app's own in the settings preview.
+  final CalendarRepository? repository;
+
+  const CalendarMonthScreen({super.key, this.repository});
 
   @override
   State<CalendarMonthScreen> createState() => _CalendarMonthScreenState();
@@ -34,7 +38,7 @@ class _CalendarMonthScreenState extends State<CalendarMonthScreen> {
   /// beside the grid, since desktop's fixed 400 would squeeze the grid there.
   static const _touchPanelWidthFactor = 0.36;
 
-  final _c = CalendarController();
+  late final _c = CalendarController(repository: widget.repository);
   late DateTime _selected;
   late DateTime _month;
   // One node per grid slot, so picking a day never moves a node from one

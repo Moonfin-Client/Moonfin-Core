@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Прикажи библиотеке на траци са алаткама",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Прикажи библиотеке на траци са алаткама",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Непрозирност навигационе траке",
@@ -13925,5 +13925,13 @@
     "avatarPickerNow": "Сада",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "rewatchSortDescription": "Изаберите начин сортирања за завршене ставке",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRandom": "Насумично",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
     }
 }

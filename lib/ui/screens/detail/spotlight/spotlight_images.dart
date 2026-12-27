@@ -153,6 +153,15 @@ List<PersonBackdropCandidate> collectPersonLocalBackdrops(
   return results;
 }
 
+/// One of the backdrops a person's library titles offer, picked at random, or
+/// null while none of them has one.
+String? randomPersonLocalBackdrop(ItemDetailViewModel vm, {math.Random? random}) {
+  final candidates = collectPersonLocalBackdrops(vm);
+  if (candidates.isEmpty) return null;
+  return candidates[(random ?? math.Random()).nextInt(candidates.length)]
+      .fullUrl;
+}
+
 /// The backdrops a person's Seerr credits can offer.
 List<PersonBackdropCandidate> collectPersonSeerrBackdrops(
   List<SeerrDiscoverItem> items,

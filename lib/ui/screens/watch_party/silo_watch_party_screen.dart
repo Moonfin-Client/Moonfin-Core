@@ -995,7 +995,9 @@ class _ItemHeroState extends State<_ItemHero> {
               if (item?['ParentIndexNumber'] case final int season
                   when hasSeries)
                 if (item?['IndexNumber'] case final int episode)
-                  'S$season:E$episode',
+                  AppLocalizations.of(
+                    context,
+                  ).seasonEpisodeLabel(season, episode),
               if (item?['ProductionYear'] case final int year) '$year',
             ].join(' · ');
             final actions = <Widget>[

@@ -83,7 +83,7 @@ function onPreviewMessage(e){
     const okRect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite);
     PV.blocks={scene:typeof m.scene==='string'?m.scene:'',
       size:Array.isArray(m.size)&&m.size.length===2&&m.size.every(Number.isFinite)?m.size:null,
-      blocks:m.blocks.filter(b=>b&&typeof b.id==='string'&&okRect(b.rect))};
+      blocks:m.blocks.filter(b=>b&&typeof b.id==='string'&&okRect(b.rect)&&(b.screen===undefined||typeof b.screen==='string'))};
     renderOutlines();
   }
 }
@@ -155,23 +155,31 @@ function arrangeLiveChanged(){
 
 function arrangeLive(){ return mode==='arrange'&&AR.view==='live'&&!!PV.ready; }
 
+// The blocks on screen that belong to the screen on the board, in the scene the editor opened.
+// A page opened from inside the app can be another screen's, and only the app knows which.
+function outlineBlocks(){
+  if(!PV.blocks||PV.blocks.scene!==PV.scene) return null;
+  return PV.blocks.blocks.filter(b=>b.screen===undefined||b.screen===AR.screen);
+}
+
 // The outlines sit over the scaled app, from where the app says each block landed.
 function renderOutlines(){
   const host=document.getElementById('pvOutlines');
   if(!host) return;
-  const on=arrangeLive()&&PV.blocks&&PV.blocks.scene===PV.scene;
-  host.hidden=!on;
-  if(!on){ host.innerHTML=''; return; }
+  const list=arrangeLive()?outlineBlocks():null;
+  host.hidden=!list;
+  if(!list){ host.innerHTML=''; return; }
   const s=PV.scale, selId=(arSelected()||{}).id;
-  const note=outlineNote();
-  host.innerHTML=PV.blocks.blocks.map(b=>{
+  const note=outlineNote(list);
+  host.innerHTML=list.map(b=>{
     const [x,y,w,h]=b.rect;
     const cls=b.id===selId?' sel':b.id===PV.hover?' hov':'';
     return `<div class="ol${cls}" data-id="${esc(b.id)}" style="left:${x*s}px;top:${y*s}px;width:${w*s}px;height:${h*s}px"><span>${esc(arName(b.id))}</span></div>`;
   }).join('')+(note?`<p class="ol-none">${esc(note)}</p>`:'');
 }
-function outlineNote(){
-  const list=PV.blocks.blocks, h=PV.blocks.size?PV.blocks.size[1]:Infinity;
+function outlineNote(list){
+  const h=PV.blocks.size?PV.blocks.size[1]:Infinity;
+  if(!list.length&&PV.blocks.blocks.length) return "The app is showing another screen now, so there's nothing of this layout to outline. Go back in the app to see it again.";
   if(!list.length){
     if(AR.screen==='mediaBar'&&arBarOff()) return "The media bar is off, so there's nothing to outline.";
     if(arTree()===undefined) return 'This screen has no layout yet, so the app draws its normal style.';
@@ -184,9 +192,8 @@ function outlineNote(){
 
 // The block under a point in the app, preferring the smallest one, so the backdrop only wins on its own.
 function blockAt(x,y){
-  if(!PV.blocks||PV.blocks.scene!==PV.scene) return null;
   let best=null;
-  PV.blocks.blocks.forEach(b=>{
+  (outlineBlocks()||[]).forEach(b=>{
     const [bx,by,bw,bh]=b.rect;
     if(x<bx||y<by||x>bx+bw||y>by+bh) return;
     if(!best||bw*bh<best.rect[2]*best.rect[3]) best=b;
@@ -316,7 +323,7 @@ function fitPreview(){
   renderOutlines();
 }
 
-const OPEN_ELSEWHERE='Open it from your Moonfin server at /Moonfin/Web/theme/ or at moonfin.io/web/theme/. You can still edit and export here.';
+const OPEN_ELSEWHERE='Open it from your Moonfin server at /Moonfin/Web/theme/ or at moonfin.io/theme/. You can still edit and export here.';
 const STAGE_MESSAGES={
   loading:['Loading Moonfin Web','The real app is starting up in preview mode.'],
   file:['The live preview needs Moonfin Web',`The editor was opened from a file, so there's no app next to it. ${OPEN_ELSEWHERE}`],

@@ -844,11 +844,8 @@ class _ChannelCarouselOverlayState extends State<ChannelCarouselOverlay>
     final channel = _headerChannel;
     final program = _headerProgram;
     if (channel == null) return const SizedBox.shrink();
-    final season = program?.rawData['ParentIndexNumber'];
-    final episode = program?.rawData['IndexNumber'];
-    final suffix = season != null && episode != null
-        ? ' (S$season:E$episode)'
-        : '';
+    final number = program?.seasonEpisodeLabel;
+    final suffix = number == null ? '' : ' ($number)';
     // Some sources repeat the program name as the episode title. Showing it
     // twice reads as a glitch.
     final episodeTitle = program?.episodeTitle;

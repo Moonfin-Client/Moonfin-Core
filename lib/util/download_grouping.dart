@@ -1,4 +1,6 @@
 import '../data/database/offline_database.dart';
+import '../l10n/app_localizations.dart';
+import 'episode_labels.dart';
 
 /// One row in the saved media list. A movie or a track stands on its own, and
 /// every episode saved from the same series is collected under one entry so the
@@ -88,21 +90,19 @@ int _byEpisodeOrder(DownloadedItem a, DownloadedItem b) {
   return a.name.compareTo(b.name);
 }
 
-/// The short "S2 E5" style label for a saved episode, or null when the file
+/// The short "S2:E5" style label for a saved episode, or null when the file
 /// carries no numbering to show.
-String? episodeNumberLabel(DownloadedItem item) {
+String? episodeNumberLabel(AppLocalizations l10n, DownloadedItem item) {
   final season = item.parentIndexNumber;
-  final episode = item.indexNumber;
-  if (season == null && episode == null) return null;
-  if (season == null) return 'E$episode';
-  if (episode == null) return 'S$season';
-  return 'S$season E$episode';
+  return seasonEpisodeText(l10n, season: season, episode: item.indexNumber) ??
+      (season == null ? null : l10n.seasonNumber(season));
 }
 
-/// What a system notification calls a download: "Series S1E1" for a
+/// What a system notification calls a download: "Series S1:E1" for a
 /// numbered episode, otherwise the item's own [name]. An episode title on
 /// its own says nothing about which show just finished.
-String downloadNotificationLabel({
+String downloadNotificationLabel(
+  AppLocalizations l10n, {
   required String name,
   String? seriesName,
   int? season,
@@ -112,5 +112,5 @@ String downloadNotificationLabel({
   if (series == null || series.isEmpty || season == null || episode == null) {
     return name;
   }
-  return '$series S${season}E$episode';
+  return '$series ${l10n.seasonEpisodeLabel(season, episode)}';
 }

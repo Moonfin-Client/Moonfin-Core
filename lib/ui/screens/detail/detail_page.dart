@@ -611,7 +611,8 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     );
   }
 
-  String? episodeNumber(AggregatedItem item) => item.seasonEpisodeCode;
+  String? episodeNumber(AggregatedItem item) =>
+      item.seasonEpisodeLabel(AppLocalizations.of(context));
 
   /// The season tabs over the episode rail.
   Widget episodesRail(

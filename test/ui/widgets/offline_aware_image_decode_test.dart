@@ -148,6 +148,28 @@ void main() {
     });
   });
 
+  testWidgets('a damaged local file shows the error widget while zooming', (
+    tester,
+  ) async {
+    png.writeAsStringSync('not an image');
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        host(
+          OfflineAwareImage(
+            imageUrl: png.path,
+            zoom: const AlwaysStoppedAnimation(1.1),
+            errorWidget: (_, _, _) => const Text('broken'),
+          ),
+        ),
+      );
+      for (var i = 0; i < 20 && !tester.any(find.text('broken')); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    expect(find.text('broken'), findsOneWidget);
+  });
+
   testWidgets('an explicit width keeps IntrinsicHeight rows working', (
     tester,
   ) async {

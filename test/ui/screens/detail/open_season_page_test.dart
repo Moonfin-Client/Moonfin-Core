@@ -150,5 +150,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('page season-1'), findsOneWidget);
     });
+
+    testWidgets('a show with one season keeps its tab, which Up from the rail '
+        'reaches and Select opens', (tester) async {
+      when(() => vm.seriesEpisodes)
+          .thenReturn([for (var i = 1; i <= 4; i++) _episode(1, i)]);
+      when(() => vm.seasons).thenReturn([_season(1)]);
+      await pumpSection(tester);
+      expect(find.text('Season 1'), findsOneWidget);
+
+      node.requestFocus();
+      await tester.pump();
+      expect(node.hasFocus, isTrue, reason: 'the rail is still the way in');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(node.hasFocus, isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.text('page season-1'), findsOneWidget);
+    });
+
+    testWidgets("a season's own page has no tab to lead back to it", (
+      tester,
+    ) async {
+      when(() => vm.item).thenReturn(_season(1));
+      when(() => vm.episodes)
+          .thenReturn([for (var i = 1; i <= 4; i++) _episode(1, i)]);
+      await pumpSection(tester);
+      expect(find.text('Season 1'), findsNothing);
+      expect(find.text('Episode 1.1'), findsOneWidget);
+    });
   });
 }

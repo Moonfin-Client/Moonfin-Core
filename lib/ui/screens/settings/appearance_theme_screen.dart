@@ -47,7 +47,7 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
           Text(l10n.settingsAppearanceTheme),
         ),
         body: ListenableBuilder(
-          listenable: prefs,
+          listenable: Listenable.merge([prefs, ThemeRegistry.changes]),
           builder: (context, _) {
             // The drawn theme, which differs from the stored id while a
             // picked theme is missing on this device, and not a preview.
@@ -103,7 +103,9 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
                               themes[i].colors.background,
                               themes[i].colors.surface,
                               themes[i].colors.accent,
-                              themes[i].colors.rangeProgress,
+                              // Matches the Store swatch, so a theme looks the
+                              // same before and after saving.
+                              themes[i].borders.focusBorder.color,
                             ],
                           ),
                         ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
-import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -14,7 +13,6 @@ import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/multi_select_dialog.dart';
 import '../../widgets/settings/preference_tiles.dart';
-import '../../widgets/settings/settings_preview_scope.dart';
 import '../../widgets/settings/settings_section_header.dart';
 import 'settings_app_bar.dart';
 
@@ -373,7 +371,7 @@ class _ScreensaverSettingsScreenState extends State<ScreensaverSettingsScreen> {
                       'tvshows': l10n.tvShowsOnly,
                     },
                   ),
-                  _ScreensaverActionTile(
+                  ActionPreferenceTile(
                     preference: UserPreferences.screensaverLibraryIds,
                     icon: const ImageIcon(
                       AssetImage('assets/icons/clapperboard.png'),
@@ -386,7 +384,7 @@ class _ScreensaverSettingsScreenState extends State<ScreensaverSettingsScreen> {
                     ),
                     onTap: _showLibrarySelector,
                   ),
-                  _ScreensaverActionTile(
+                  ActionPreferenceTile(
                     preference: UserPreferences.screensaverCollectionIds,
                     icon: const Icon(Icons.collections_bookmark),
                     title: l10n.sourceCollections,
@@ -397,7 +395,7 @@ class _ScreensaverSettingsScreenState extends State<ScreensaverSettingsScreen> {
                     ),
                     onTap: _showCollectionSelector,
                   ),
-                  _ScreensaverActionTile(
+                  ActionPreferenceTile(
                     preference: UserPreferences.screensaverExcludedGenres,
                     icon: const Icon(Icons.label_off),
                     title: l10n.excludedGenres,
@@ -432,54 +430,6 @@ class _ScreensaverSettingsScreenState extends State<ScreensaverSettingsScreen> {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ScreensaverActionTile extends StatelessWidget {
-  final Preference<String> preference;
-  final Widget icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-
-  const _ScreensaverActionTile({
-    required this.preference,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SettingsPreviewReporter(
-      describe: () => SettingsPreviewEntry(
-        prefKey: preference.key,
-        title: title,
-        description: subtitle,
-      ),
-      child: _buildTile(context),
-    );
-  }
-
-  Widget _buildTile(BuildContext context) {
-    return TvFocusHighlight(
-      builder: (ctx, focused) => ListTile(
-        focusColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        leading: buildSettingsLeadingIconShell(
-          context,
-          icon: icon,
-          focused: focused,
-          iconColor: focused && settingsTileInvertsOnFocus
-              ? AppColors.black.withValues(alpha: 0.54)
-              : AppColorScheme.onSurface.withValues(alpha: 0.78),
-        ),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        onTap: onTap,
       ),
     );
   }

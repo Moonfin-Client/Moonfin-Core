@@ -10,7 +10,7 @@ import '../../../data/services/background_service.dart';
 /// behind its rows. The short waits keep a held D-pad from loading every card
 /// it passes.
 class HomeRowSelection {
-  HomeRowSelection({this.onSelected}) {
+  HomeRowSelection({required this.isOnTop, this.onSelected}) {
     backdropUrl.value = _backgrounds.currentUrl;
     _backdropSub = _backgrounds.backgroundStream.listen(
       (url) => backdropUrl.value = url,
@@ -19,6 +19,10 @@ class HomeRowSelection {
 
   static const _selectionDelay = Duration(milliseconds: 150);
   static const _backdropDelay = Duration(milliseconds: 200);
+
+  /// Whether the rows' page is the one showing. A page opened over it before
+  /// the waits run out has set the shared backdrop to its own.
+  final bool Function() isOnTop;
 
   /// Runs with each card once it settles, before its backdrop loads.
   final ValueChanged<AggregatedItem?>? onSelected;
@@ -42,10 +46,10 @@ class HomeRowSelection {
       onSelected?.call(card);
       _backdropTimer?.cancel();
       if (preserveBackground) return;
-      _backdropTimer = Timer(
-        _backdropDelay,
-        () => _backgrounds.setBackground(card, context: BlurContext.browsing),
-      );
+      _backdropTimer = Timer(_backdropDelay, () {
+        if (!isOnTop()) return;
+        _backgrounds.setBackground(card, context: BlurContext.browsing);
+      });
     });
   }
 

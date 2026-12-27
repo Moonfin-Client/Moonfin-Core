@@ -412,9 +412,10 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     _completedSeries.clear();
   }
 
-  /// "Series S1E1" or the item's name, for the system notifications.
+  /// "Series S1:E1" or the item's name, for the system notifications.
   static String _notificationLabel(AggregatedItem item) =>
       downloadNotificationLabel(
+        currentAppLocalizations(),
         name: item.name,
         seriesName: item.seriesName,
         season: item.parentIndexNumber,
@@ -2555,9 +2556,12 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     if (preparationCancelled()) return;
 
     try {
+      final loadedItem = await _ensureFullItem(item);
+      // With no version picked the first one is downloaded, so what's saved
+      // has to describe that one too.
       final fullItem = withPreferredMediaSource(
-        await _ensureFullItem(item),
-        mediaSourceId,
+        loadedItem,
+        mediaSourceId ?? _primaryMediaSourceId(loadedItem),
       );
       if (preparationCancelled()) return;
       final estimatedSize = estimateDownloadSizeBytes(fullItem, quality);
@@ -4306,6 +4310,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     final ctx = _MediaDownloadContext(
       itemId: itemId,
       displayName: downloadNotificationLabel(
+        currentAppLocalizations(),
         name: row.name,
         seriesName: row.seriesName,
         season: row.parentIndexNumber,

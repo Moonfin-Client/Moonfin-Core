@@ -7,11 +7,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
+import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/widgets/logo_view.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
@@ -33,7 +35,11 @@ class MockItemDetailViewModel extends Mock implements ItemDetailViewModel {}
 class MockPluginSyncService extends Mock implements PluginSyncService {}
 class MockSeerrPreferences extends Mock implements SeerrPreferences {}
 class MockMediaServerClient extends Mock implements MediaServerClient {}
+class MockMediaServerClientFactory extends Mock
+    implements MediaServerClientFactory {}
+class MockPlaybackApi extends Mock implements PlaybackApi {}
 class MockImageApi extends Mock implements ImageApi {}
+class MockItemsApi extends Mock implements ItemsApi {}
 class MockUserRepository extends Mock implements UserRepository {}
 class MockOfflineRepository extends Mock implements OfflineRepository {}
 class MockPlaybackManager extends Mock implements PlaybackManager {}
@@ -152,6 +158,8 @@ void main() {
     when(() => vm.playlistLoadingMore).thenReturn(false);
     when(() => vm.filmographyMovies).thenReturn([]);
     when(() => vm.filmographySeries).thenReturn([]);
+    when(() => vm.filmographyGuestEpisodes).thenReturn([]);
+    when(() => vm.filmographyMusicVideos).thenReturn([]);
     when(() => vm.supportsNumericUserRatings).thenReturn(false);
     when(() => vm.supportsPersonalRating).thenReturn(true);
     when(() => vm.actionsSettled).thenReturn(true);
@@ -332,6 +340,51 @@ void main() {
 
     expect(find.text('Cast'), findsOneWidget);
     expect(selectedTabLabel(tester), 'Similar');
+  });
+
+  testWidgets('Details asks how an item would play only when it has a media source', (tester) async {
+    final factory = MockMediaServerClientFactory();
+    when(() => factory.clientForServerOrActive(any())).thenReturn(mediaClient);
+    GetIt.instance.registerSingleton<MediaServerClientFactory>(factory);
+    final playbackApi = MockPlaybackApi();
+    when(() => mediaClient.playbackApi).thenReturn(playbackApi);
+    when(() => mediaClient.userId).thenReturn('user-1');
+    Future<Map<String, dynamic>> playbackInfo() => playbackApi.getPlaybackInfo(
+          any(),
+          requestBody: any(named: 'requestBody'),
+          userId: 'user-1',
+        );
+    when(playbackInfo).thenAnswer(
+      (_) async => {
+        'MediaSources': [
+          {'Id': 'source-1', 'SupportsDirectPlay': true},
+        ],
+      },
+    );
+    AggregatedItem item(String type, [Map<String, dynamic>? source]) => AggregatedItem(
+          id: 'item-1',
+          serverId: 'server-1',
+          rawData: {
+            'Id': 'item-1',
+            'Name': 'Favorites',
+            'Type': type,
+            if (source != null) 'MediaSources': [source],
+          },
+        );
+
+    // A playlist or an album draws its first tab, which is Details until its
+    // tracks load.
+    for (final type in const ['Playlist', 'MusicAlbum', 'Movie']) {
+      when(() => vm.item).thenReturn(item(type));
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    verifyNever(playbackInfo);
+
+    when(() => vm.item).thenReturn(item('Movie', {'Id': 'source-1'}));
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    verify(playbackInfo).called(1);
   });
 
   testWidgets('a collection opens on Movies when its studios load before its movies', (tester) async {
@@ -576,6 +629,51 @@ void main() {
     expect(find.text('Episodes'), findsOneWidget);
   });
 
+  testWidgets('a guest star gets Guest Appearances and Music Videos tabs that '
+      'their switches take away', (tester) async {
+    final episode = AggregatedItem(
+      id: 'episode-9',
+      serverId: 'server-1',
+      rawData: const {
+        'Id': 'episode-9',
+        'Name': 'The Visit',
+        'Type': 'Episode',
+        'SeriesId': 'other-show',
+        'SeriesName': 'Other Show',
+      },
+    );
+    final video = AggregatedItem(
+      id: 'video-1',
+      serverId: 'server-1',
+      rawData: const {'Id': 'video-1', 'Name': 'Single', 'Type': 'MusicVideo'},
+    );
+    when(() => vm.item).thenReturn(
+      AggregatedItem(
+        id: 'person-1',
+        serverId: 'server-1',
+        rawData: const {'Id': 'person-1', 'Name': 'Ada', 'Type': 'Person'},
+      ),
+    );
+    when(() => vm.supportsPersonFavorites).thenReturn(true);
+    when(() => vm.seerrCredits).thenReturn(null);
+    when(() => vm.filmography).thenReturn([episode, video]);
+    when(() => vm.filmographyGuestEpisodes).thenReturn([episode]);
+    when(() => vm.filmographyMusicVideos).thenReturn([video]);
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Guest Appearances'), findsOneWidget);
+    expect(find.text('Music Videos'), findsOneWidget);
+    expect(find.text('Appearances'), findsNothing);
+
+    await hideSections('guestAppearances,musicVideos');
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Guest Appearances'), findsNothing);
+    expect(find.text('Music Videos'), findsNothing);
+    // The catch-all tab can't bring them back either.
+    expect(find.text('Appearances'), findsNothing);
+  });
+
   testWidgets('with every tab hidden there is no tab bar and Down from Play stays off the navbar', (tester) async {
     var navbarFocused = 0;
     NavigationLayout.focusNavbarNotifier.value = () => navbarFocused++;
@@ -724,5 +822,64 @@ void main() {
       expect(find.byType(DetailEpisodeCard), findsWidgets);
       expect(onScreen(tester, find.text('Episodes')), isTrue);
     });
+  });
+
+  for (final type in ['Episode', 'Season']) {
+    testWidgets('${type}s show the series logo from their own item without fetching the series', (tester) async {
+      final itemsApi = MockItemsApi();
+      when(() => mediaClient.itemsApi).thenReturn(itemsApi);
+      when(
+        () => imageApi.getLogoImageUrl(
+          any(),
+          maxWidth: any(named: 'maxWidth'),
+          tag: any(named: 'tag'),
+        ),
+      ).thenAnswer(
+        (invocation) =>
+            'http://server/logo/${invocation.positionalArguments.first}?tag=${invocation.namedArguments[#tag]}',
+      );
+      when(() => vm.item).thenReturn(AggregatedItem(
+        id: 'child-1',
+        serverId: 'server-1',
+        rawData: {
+          'Id': 'child-1',
+          'Name': 'Pilot',
+          'Type': type,
+          'SeriesId': 'series-1',
+          'SeriesName': 'Arcane',
+          'ParentLogoItemId': 'logo-owner-1',
+          'ParentLogoImageTag': 'logo-tag',
+        },
+      ));
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final logos = tester.widgetList<LogoView>(find.byType(LogoView));
+      expect(logos.map((l) => l.imageUrl), contains('http://server/logo/logo-owner-1?tag=logo-tag'));
+      verifyNever(() => itemsApi.getItem(any()));
+    });
+  }
+
+  testWidgets('an episode of a series without a logo shows the series name and fetches nothing', (tester) async {
+    final itemsApi = MockItemsApi();
+    when(() => mediaClient.itemsApi).thenReturn(itemsApi);
+    when(() => vm.item).thenReturn(AggregatedItem(
+      id: 'episode-1',
+      serverId: 'server-1',
+      rawData: const {
+        'Id': 'episode-1',
+        'Name': 'Pilot',
+        'Type': 'Episode',
+        'SeriesId': 'series-1',
+        'SeriesName': 'Arcane',
+      },
+    ));
+
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Arcane'), findsWidgets);
+    verifyNever(() => itemsApi.getItem(any()));
   });
 }

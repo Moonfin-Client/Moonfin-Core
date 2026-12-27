@@ -23,7 +23,7 @@ String savedMediaSubtitle(
   DownloadedItem item, {
   bool insideShow = false,
 }) {
-  final numberLabel = episodeNumberLabel(item);
+  final numberLabel = episodeNumberLabel(l10n, item);
   if (item.type == 'Episode') {
     if (insideShow) {
       final quality = DownloadQuality.fromName(item.qualityPreset);

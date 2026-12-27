@@ -6,8 +6,10 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../util/download_utils.dart';
 import '../../util/server_url.dart';
 import '../database/offline_database.dart';
+import '../models/aggregated_item.dart';
 import '../offline/offline_media_segments.dart';
 import '../repositories/offline_repository.dart';
 import 'pending_rating_store.dart';
@@ -128,7 +130,6 @@ class SyncService extends ChangeNotifier {
         if (userData != null) {
           final serverPlayed = userData['Played'] as bool? ?? false;
           final serverTicks = userData['PlaybackPositionTicks'] as int? ?? 0;
-          final localPlayed = item.playbackPositionTicks == 0;
 
           if (serverPlayed) {
             // A played item is the furthest possible progress, so a server
@@ -143,9 +144,8 @@ class SyncService extends ChangeNotifier {
             continue;
           }
 
-          // Otherwise furthest progress wins, but a local completion outranks
-          // any partial server position, so leave it to be pushed below.
-          if (!localPlayed && serverTicks > item.playbackPositionTicks) {
+          // Otherwise furthest progress wins.
+          if (serverTicks > item.playbackPositionTicks) {
             await _offlineRepo.setSyncedPlaybackPosition(
               item.itemId,
               serverTicks,
@@ -156,22 +156,24 @@ class SyncService extends ChangeNotifier {
           }
         }
 
-        final entry = bulk == null ? null : _offlineProgressEntry(item);
-        if (entry != null) {
-          bulkPushes.add((item, entry));
+        // An item still at 0 never started, so there is nothing to push.
+        if (item.playbackPositionTicks == 0) {
+          await _offlineRepo.markProgressSynced(item.itemId);
+          synced++;
           continue;
         }
-        if (item.playbackPositionTicks == 0) {
-          await client.userLibraryApi.markPlayed(item.itemId);
-        } else {
-          final report = PlaybackStopReport(
-            itemId: item.itemId,
-            mediaSourceId: item.itemId,
-            positionTicks: item.playbackPositionTicks,
-            runTimeTicks: _runTimeTicks(item.metadataJson),
-          );
-          await client.playbackApi.reportPlaybackStopped(report.toJson());
+
+        if (bulk != null) {
+          bulkPushes.add((item, _offlineProgressEntry(item)));
+          continue;
         }
+        final report = PlaybackStopReport(
+          itemId: item.itemId,
+          mediaSourceId: item.itemId,
+          positionTicks: item.playbackPositionTicks,
+          runTimeTicks: _runTimeTicks(item.metadataJson),
+        );
+        await client.playbackApi.reportPlaybackStopped(report.toJson());
         await _offlineRepo.markProgressSynced(item.itemId);
         synced++;
       } catch (e) {
@@ -220,25 +222,21 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  /// [item]'s offline progress for a bulk sync, or null when it can't be
-  /// expressed there: a played item needs its runtime (it is sent as having
-  /// reached the end), so one without falls back to marking it played.
+  /// [item]'s offline progress for a bulk sync.
   ///
   /// The store keeps no time for offline progress, so it is stamped now. The
   /// server's own newer progress was already preferred above.
-  OfflineProgressEntry? _offlineProgressEntry(DownloadedItem item) {
+  OfflineProgressEntry _offlineProgressEntry(DownloadedItem item) {
     var runtimeTicks = 0;
     try {
       final metadata = jsonDecode(item.metadataJson) as Map<String, dynamic>;
       runtimeTicks = (metadata['RunTimeTicks'] as num?)?.toInt() ?? 0;
     } catch (_) {}
-    final played = item.playbackPositionTicks == 0;
-    if (played && runtimeTicks <= 0) return null;
     return OfflineProgressEntry(
       itemId: item.itemId,
       position: Duration(microseconds: item.playbackPositionTicks ~/ 10),
       runtime: Duration(microseconds: runtimeTicks ~/ 10),
-      played: played,
+      played: false,
       recordedAt: DateTime.now(),
     );
   }
@@ -300,13 +298,13 @@ class SyncService extends ChangeNotifier {
     final items = await _offlineRepo.getItems(onlyCompleted: true);
     for (final item in items.where((i) => _isFromServer(i, client, serverId))) {
       try {
-        final serverData = await withMediaSegments(
+        final fresh = await withMediaSegments(
           client.itemsApi,
           item.itemId,
           await client.itemsApi.getItem(item.itemId),
           fallback: () => storedMediaSegmentsJson(item.metadataJson),
         );
-        final userData = serverData['UserData'] as Map<String, dynamic>?;
+        final userData = fresh['UserData'] as Map<String, dynamic>?;
         int? serverTicks;
         if (userData != null) {
           final serverPlayed = userData['Played'] as bool? ?? false;
@@ -315,6 +313,18 @@ class SyncService extends ChangeNotifier {
 
         final localItem = await _offlineRepo.getItem(item.itemId);
         if (localItem == null) continue;
+        // The version that was downloaded is saved first, wherever the server
+        // lists it.
+        AggregatedItem withData(Map<String, dynamic> data) => AggregatedItem(
+          id: localItem.itemId,
+          serverId: localItem.serverId,
+          rawData: data,
+        );
+        final saved = withData(localItem.parsedMetadata).mediaSources.firstOrNull;
+        final serverData = withPreferredMediaSource(
+          withData(fresh),
+          saved?['Id']?.toString(),
+        ).rawData;
         final shouldUpdateTicks = localItem.progressSynced && serverTicks != null;
 
         await _offlineRepo.upsertItem(

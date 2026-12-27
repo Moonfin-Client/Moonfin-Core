@@ -17,6 +17,7 @@ import 'package:window_manager/window_manager.dart';
 import '../../../data/services/log_service.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
+import '../../../playback/live_captions.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../playback/subtitle_view_config.dart';
 import '../../../playback/system_volume.dart';
@@ -199,12 +200,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   StreamSubscription<bool>? _pipPlayingSub;
   bool _wasPlayingBeforeScreenLock = false;
 
-  // Captions the player found inside the video, which the server never lists
-  // as subtitle streams. Held here rather than in the manager because they have
-  // no stream index to hang off, and the id only means anything to the backend
-  // that reported it.
-  int? _captionTrackId;
-  bool _captionTrackApplied = false;
+  late final _captions = LiveCaptions(_manager);
   StreamSubscription<void>? _tracksChangedSub;
 
   final _overlayFocus = FocusNode();
@@ -347,6 +343,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _prefs.removeListener(_applySubtitleStyle);
     FocusManager.instance.removeListener(_onGlobalFocusChanged);
     _tracksChangedSub?.cancel();
+    _captions.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _volumeOverlayTimer?.cancel();
     _brightnessOverlayTimer?.cancel();
@@ -876,9 +873,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   Future<bool> _playCurrentChannel() async {
-    // A channel change starts a new stream, so whatever caption choice is
-    // remembered has to be put back once this one reports its own captions.
-    _captionTrackApplied = false;
+    _captions.onNewStream();
     // The old channel is no longer up, and until the new one is, a failure
     // belongs to the tune below and nothing else. Left set, the persistent
     // listener claims the same failure first and the viewer gets told twice.
@@ -900,6 +895,8 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       timeout: channelTuneTimeout,
       start: () => _manager.playItems(
         [item],
+        subtitleStreamIndex: _captions.picked ? -1 : null,
+        subtitleSelectionExplicit: _captions.picked,
         enableDirectPlay: allowDirect,
         // Never withdrawn with direct play. A viewer who turns direct play off
         // wants the server to serve the channel, not to re-encode it: the
@@ -1620,10 +1617,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   bool get _hasSubtitleChoices =>
-      _streamsOfType('Subtitle').isNotEmpty || _captionTracks.isNotEmpty;
-
-  List<EmbeddedCaptionTrack> get _captionTracks =>
-      _manager.backend?.embeddedCaptionTracks ?? const [];
+      _streamsOfType('Subtitle').isNotEmpty || _captions.tracks.isNotEmpty;
 
   void _listenForPlayerTrackChanges() {
     _tracksChangedSub?.cancel();
@@ -1632,20 +1626,9 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     );
   }
 
-  /// Rebuilds the controls once the player reports what it found, and puts a
-  /// caption choice back after a channel change, which starts a new stream and
-  /// drops every track selection with it.
   void _onPlayerTracksChanged() {
     if (!mounted) return;
-    final tracks = _captionTracks;
-    if (tracks.isEmpty) {
-      _captionTrackApplied = false;
-    } else if (!_captionTrackApplied &&
-        tracks.any((track) => track.id == _captionTrackId)) {
-      _captionTrackApplied = true;
-      unawaited(_manager.backend?.setEmbeddedCaptionTrack(_captionTrackId!));
-    }
-    setState(() {});
+    setState(_captions.onTracksChanged);
   }
 
   List<Map<String, dynamic>> _streamsOfType(String type) =>
@@ -1711,14 +1694,14 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   void _showSubtitleSelector() {
     final l10n = AppLocalizations.of(context);
     final streams = _streamsOfType('Subtitle');
-    final captions = _captionTracks;
+    final captions = _captions.tracks;
 
     final current = _manager.subtitleStreamIndex;
     final selectedStream = current == null || current < 0
         ? -1
         : streams.indexWhere((s) => s['Index'] == current);
     final selectedCaption = captions.indexWhere(
-      (track) => track.id == _captionTrackId,
+      (track) => track.id == _captions.activeId,
     );
 
     final options = <TrackOption>[TrackOption(label: l10n.off)];
@@ -1760,25 +1743,22 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         streamCount: streams.length,
         captionCount: captions.length,
       );
-      _captionTrackId = null;
-      _captionTrackApplied = false;
-
       final captionPosition = target.captionPosition;
       if (captionPosition != null) {
-        final track = captions[captionPosition];
-        _captionTrackId = track.id;
-        _captionTrackApplied = true;
-        unawaited(_manager.backend?.setEmbeddedCaptionTrack(track.id));
+        unawaited(_captions.pick(captions[captionPosition].id));
         return;
       }
 
       final streamPosition = target.streamPosition;
       if (streamPosition == null) {
+        unawaited(_captions.pick(null));
         unawaited(_manager.disableSubtitles());
         return;
       }
       final index = streams[streamPosition]['Index'] as int?;
-      if (index != null) unawaited(_manager.changeSubtitleTrack(index));
+      if (index == null) return;
+      _captions.release();
+      unawaited(_manager.changeSubtitleTrack(index));
     }());
     _showInfo();
   }
@@ -1823,7 +1803,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       mediaStreams: resolution?.mediaStreams ?? const <Map<String, dynamic>>[],
       audioStreamIndex: _manager.audioStreamIndex,
       // A caption track isn't a server stream, so it gets no Subtitles section.
-      subtitleStreamIndex: _captionTrackId == null
+      subtitleStreamIndex: _captions.activeId == null
           ? _manager.subtitleStreamIndex
           : -1,
       transcodingInfo: transcodingInfo,

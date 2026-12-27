@@ -626,10 +626,16 @@ class _SpotlightCardsBuilder {
     );
   }
 
-  String get _seerrFactsSubtitle => [
-    if (_seerrFactCount > 0) l10n.spotlightFactsCount(_seerrFactCount),
-    if (_seerrTagCount > 0) l10n.spotlightTagsCount(_seerrTagCount),
-  ].join(' · ');
+  String get _seerrFactsSubtitle {
+    final counted = [
+      if (_seerrFactCount > 0) l10n.spotlightFactsCount(_seerrFactCount),
+      if (_seerrTagCount > 0) l10n.spotlightTagsCount(_seerrTagCount),
+    ];
+    if (counted.isNotEmpty) return counted.join(' · ');
+    // The card can show for its streaming services alone.
+    if (_seerrPieces.streaming) return l10n.streaming;
+    return '';
+  }
 
   /// What Seerr files a title under. A tap closes the card before Seerr's
   /// browse opens.
@@ -993,14 +999,15 @@ class _SpotlightCardsBuilder {
   SpotlightCardSpec? _albumsCard() {
     final albums = vm.albums;
     if (albums.isEmpty) return null;
+    final title = artistAlbumsTitle(l10n, albums);
     return SpotlightCardSpec(
       id: 'albums',
-      title: l10n.albums,
-      subtitle: l10n.spotlightAlbumsCount(albums.length),
+      title: title,
+      subtitle: artistAlbumsCount(l10n, albums),
       imageUrl:
           spotlightItemImageUrl(_imageApi, albums.first) ?? fallbackImageUrl,
       icon: Icons.album_outlined,
-      sections: [_mediaSection(l10n.albums, albums, aspectRatio: 1.0)],
+      sections: [_mediaSection(title, albums, aspectRatio: 1.0)],
     );
   }
 

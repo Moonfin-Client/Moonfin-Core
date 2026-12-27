@@ -40,11 +40,13 @@ final class DirectTouchRecognizer: NSGestureRecognizer {
   /// layout: this recognizer's view holds the Flutter view and the text input
   /// view, and the Flutter view holds one wrapper per platform view. A hit on
   /// the wrapper itself means the platform view passed on the touch, as the
-  /// video surface does, so only views inside a wrapper count.
+  /// video surface does, so only views inside a wrapper count. The native
+  /// player lies over all of it and takes its own touches.
   static func isPlatformView(_ candidate: NSView, in root: NSView) -> Bool {
     var depth = 0
     var view: NSView? = candidate
     while let current = view, current !== root {
+      if current is MacPlayerSurface { return true }
       depth += 1
       view = current.superview
     }
@@ -190,6 +192,7 @@ class MainFlutterWindow: NSWindow {
   private var downloadDirChannel: FlutterMethodChannel?
   private var gameChannel: NativeGameChannel?
   private var aetherVideoChannel: AetherVideoChannel?
+  private var nativePlayerChannel: NativeApplePlayerChannel?
   private var themeMusicChannel: AppleTvThemeMusicChannel?
   private var arcadeSoundChannel: AppleArcadeSoundChannel?
   private var previewChannel: AppleTvPreviewChannel?
@@ -377,6 +380,11 @@ class MainFlutterWindow: NSWindow {
         }),
       withId: MacosAetherVideoViewFactory.viewType)
 
+    // The player that draws its own controls over the Flutter view.
+    self.nativePlayerChannel = NativeApplePlayerChannel(
+      messenger: messenger, textures: aetherRegistrar.textures,
+      rootProvider: { [weak flutterViewController] in flutterViewController })
+
     // Trailers, row previews and theme music, on the same channels the other
     // Apple platforms use.
     self.themeMusicChannel = AppleTvThemeMusicChannel(messenger: messenger)
@@ -386,5 +394,26 @@ class MainFlutterWindow: NSWindow {
       messenger: messenger, textures: previewRegistrar.textures)
 
     super.awakeFromNib()
+  }
+
+  /// The native player while it covers Flutter's view.
+  private var playerSurface: MacPlayerSurface? {
+    contentView?.subviews.last as? MacPlayerSurface
+  }
+
+  // Flutter asks for the keyboard again whenever the window goes in or out of
+  // full screen, and would take it from the player above it.
+  override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+    guard let player = playerSurface else { return super.makeFirstResponder(responder) }
+    let isPlayers = (responder as? NSView)?.isDescendant(of: player) == true
+    return super.makeFirstResponder(isPlayers ? responder : player)
+  }
+
+  // The content view answers with Flutter's own tree alone, which would hide
+  // the native player from VoiceOver.
+  override func accessibilityChildren() -> [Any]? {
+    let children = super.accessibilityChildren() ?? []
+    guard let player = playerSurface else { return children }
+    return NSAccessibility.unignoredChildren(from: [player]) + children
   }
 }

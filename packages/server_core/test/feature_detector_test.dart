@@ -54,6 +54,36 @@ void main() {
     );
   });
 
+  group('supportsItemCollections', () {
+    test('is on from Jellyfin 12.0', () {
+      expect(_detector(ServerType.jellyfin, '12.0.0').supportsItemCollections, isTrue);
+      expect(_detector(ServerType.jellyfin, '12.4.0').supportsItemCollections, isTrue);
+    });
+
+    test('is off before 12.0', () {
+      expect(_detector(ServerType.jellyfin, '10.11.11').supportsItemCollections, isFalse);
+    });
+
+    test('is off for Emby', () {
+      expect(_detector(ServerType.emby, '4.10.2.0').supportsItemCollections, isFalse);
+    });
+  });
+
+  test('only Jellyfin 12 and later keep progress per version', () {
+    bool keeps(ServerType type, String version) =>
+        _detector(type, version).keepsProgressPerVersion;
+
+    for (final version in ['12.0.0', '12.4.0', '13.0.0']) {
+      expect(keeps(ServerType.jellyfin, version), isTrue, reason: version);
+    }
+    for (final version in ['10.11.11', 'unknown', '']) {
+      expect(keeps(ServerType.jellyfin, version), isFalse, reason: version);
+    }
+    for (final type in [ServerType.emby, ServerType.plex, ServerType.silo]) {
+      expect(keeps(type, '12.4.0'), isFalse, reason: '$type');
+    }
+  });
+
   test('Jellyfin keeps its existing flags', () {
     final f = _for(ServerType.jellyfin);
     expect(f.supportsSyncPlay, isTrue);
@@ -227,5 +257,47 @@ void main() {
         expect([for (final type in types) flag(_for(type))], expected);
       });
     }
+  });
+
+  test('Silo keeps favorites and ratings on fewer kinds of item', () {
+    final silo = _for(ServerType.silo);
+    for (final type in ['Movie', 'Series', 'Episode']) {
+      expect(silo.supportsFavoriteFor(type), isTrue, reason: type);
+    }
+    for (final type in ['Season', 'BoxSet', 'Person']) {
+      expect(silo.supportsFavoriteFor(type), isFalse, reason: type);
+    }
+    for (final type in ['Movie', 'Series']) {
+      expect(silo.supportsPersonalRatingFor(type), isTrue, reason: type);
+    }
+    for (final type in ['Season', 'Episode', 'BoxSet']) {
+      expect(silo.supportsPersonalRatingFor(type), isFalse, reason: type);
+    }
+
+    final jellyfin = _for(ServerType.jellyfin);
+    expect(jellyfin.supportsFavoriteFor('Season'), isTrue);
+    expect(jellyfin.supportsPersonalRatingFor('Episode'), isTrue);
+    expect(_for(ServerType.plex).supportsFavoriteFor('Person'), isFalse);
+    expect(
+      _for(ServerType.plex).supportsPersonalRatingFor('Movie'),
+      isFalse,
+    );
+  });
+
+  group('supportsLanguageFilters', () {
+    test('is on from Jellyfin 12.0', () {
+      expect(_detector(ServerType.jellyfin, '12.0.0').supportsLanguageFilters, isTrue);
+      expect(_detector(ServerType.jellyfin, '12.4.0').supportsLanguageFilters, isTrue);
+    });
+
+    test('is off before 12.0', () {
+      expect(_detector(ServerType.jellyfin, '10.11.11').supportsLanguageFilters, isFalse);
+    });
+
+    test('stays on for servers that are not Jellyfin', () {
+      expect(_detector(ServerType.emby, '4.8.0.0').supportsLanguageFilters, isTrue);
+      expect(_for(ServerType.plex).supportsLanguageFilters, isTrue);
+      expect(_for(ServerType.silo).supportsLanguageFilters, isTrue);
+    });
   });
 }

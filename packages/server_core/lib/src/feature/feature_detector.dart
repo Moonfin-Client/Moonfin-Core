@@ -21,8 +21,8 @@ class FeatureDetector {
   bool get _isPlex => serverType == ServerType.plex;
 
   bool get supportsSyncPlay => _isJellyfin;
-  /// Sprite-sheet seek previews (Jellyfin's `Trickplay`). Silo's are read
-  /// per file (`TrickplayManifestApi`).
+  /// Sprite-sheet seek previews (Jellyfin's `Trickplay`), asked for through
+  /// `TrickplayManifestApi` when an item comes without them.
   bool get supportsTrickplay => _isJellyfin || _isSilo;
   bool get supportsLyrics => _isJellyfin;
 
@@ -44,6 +44,9 @@ class FeatureDetector {
   bool get supportsQuickConnectWebLink => _isJellyfin && _versionAtLeast(10, 9);
 
   bool get supportsClientLog => _isJellyfin;
+
+  /// Jellyfin's `/Items/{id}/Collections`, which arrived in 12.0.
+  bool get supportsItemCollections => _isJellyfin && _versionAtLeast(12, 0);
 
   bool get supportsBifTrickplay => _isEmby;
 
@@ -118,6 +121,19 @@ class FeatureDetector {
   /// person favorites.
   bool get supportsPersonFavorites => !_isPlex && !_isSilo;
 
+  /// Favoriting an item of [itemType]. Silo keeps favorites on films, shows
+  /// and episodes, so a season or a collection has none there.
+  bool supportsFavoriteFor(String? itemType) => switch (itemType) {
+    'Person' => supportsPersonFavorites,
+    'Season' || 'BoxSet' => !_isSilo,
+    _ => true,
+  };
+
+  /// Rating an item of [itemType]. Silo rates films and shows only.
+  bool supportsPersonalRatingFor(String? itemType) =>
+      supportsPersonalRatings &&
+      !(_isSilo && const {'Season', 'Episode', 'BoxSet'}.contains(itemType));
+
   /// Trailer links on items. Plex keeps none, so a trailer is searched for on
   /// YouTube instead.
   bool get supportsRemoteTrailers => !_isPlex;
@@ -133,6 +149,13 @@ class FeatureDetector {
   bool get skipsDisabledAv1Encoding =>
       _isJellyfin && _versionAtLeast(10, 9, ifUnknown: false);
 
+  /// Whether each version of a film keeps its own resume position, on an item
+  /// whose id is its media source id. Jellyfin does from 12.0. Older ones and
+  /// the other servers keep it on the item that was opened. An unknown version
+  /// counts as older, since guessing wrong hides Resume.
+  bool get keepsProgressPerVersion =>
+      _isJellyfin && _versionAtLeast(12, 0, ifUnknown: false);
+
   /// The 4K filter in the library picker. Emby's items query takes no 4K
   /// flag. Silo filters 4K by resolution.
   bool get supportsUhdFilter => !_isEmby;
@@ -144,6 +167,10 @@ class FeatureDetector {
   /// The unreleased series filter in the library picker. Emby's series
   /// status holds only continuing and ended.
   bool get supportsUnreleasedSeriesFilter => _isJellyfin;
+
+  /// The audio and subtitle language filters in the library picker. Jellyfin
+  /// filters on them from 12.0.
+  bool get supportsLanguageFilters => !_isJellyfin || _versionAtLeast(12, 0);
 
   /// The guide's sports, news and kids filters. Plex programs never carry
   /// those flags, so the filters would always come up empty there.

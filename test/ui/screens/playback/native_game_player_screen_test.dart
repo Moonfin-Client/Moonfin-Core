@@ -20,6 +20,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_game_player.dart';
 import 'package:moonfin/ui/screens/playback/native_controller_mapping_screen.dart';
 import 'package:moonfin/ui/screens/playback/native_game_player_screen.dart';
+import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/util/core_input_descriptors.dart';
 import 'package:moonfin/util/game_cores.dart';
 import 'package:moonfin/util/native_controller_mapping.dart';
@@ -32,6 +33,13 @@ import 'package:server_core/server_core.dart';
 import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interface.dart';
 
 class _MockMediaServerClient extends Mock implements MediaServerClient {}
+
+class _FakeScreensaverController extends Fake implements ScreensaverController {
+  final gameActive = <bool>[];
+
+  @override
+  void setGameActive(bool value) => gameActive.add(value);
+}
 
 /// Real wakelock plugins talk to a native platform channel that has no
 /// handler in the widget-test harness. See the identical stub in
@@ -1005,6 +1013,23 @@ void main() {
         expect(find.textContaining('PlayStation disc image'), findsOneWidget);
         expect(player.romPath, isNull);
       } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a game that fails to start lets the TV sleep', (
+      tester,
+    ) async {
+      final screensaver = _FakeScreensaverController();
+      GetIt.instance.registerSingleton<ScreensaverController>(screensaver);
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openZippedDisc(tester, {
+          'GZnkJzlCwmDBOkwvDBGq.pkg': List<int>.filled(4096, 7),
+        });
+        expect(screensaver.gameActive, [true, false]);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
         debugDefaultTargetPlatformOverride = null;
       }
     });

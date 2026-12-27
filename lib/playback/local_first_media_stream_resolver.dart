@@ -149,7 +149,11 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver
       // player call, so it describes those and nothing else.
       final mediaStreams = local.isTranscoded
           ? transcodedDownloadSubtitleStreams(local)
-          : local.mediaStreams;
+          : [
+              // Audio kept in its own file isn't downloaded.
+              for (final s in local.mediaStreams)
+                if (s['Type'] != 'Audio' || s['IsExternal'] != true) s,
+            ];
 
       return StreamResolutionResult(
         streamUrl: local.url,
@@ -175,6 +179,10 @@ class LocalFirstMediaStreamResolver extends MediaStreamResolver
             ),
         ],
         mediaStreams: mediaStreams,
+        // A transcoded file's one audio track isn't numbered like the original's.
+        selectedAudioStreamIndex: local.isTranscoded
+            ? null
+            : local.defaultAudioStreamIndex,
         isLocalMedia: true,
       );
     } catch (_) {

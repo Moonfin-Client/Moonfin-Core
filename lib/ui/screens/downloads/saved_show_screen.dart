@@ -90,12 +90,12 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final episodes = ref
-        .watch(downloadedEpisodesProvider(widget.seriesId))
-        .maybeWhen(
-          data: (value) => value,
-          orElse: () => const <DownloadedItem>[],
-        );
+    final saved = ref.watch(downloadedEpisodesProvider(widget.seriesId));
+    // The episodes are still being read, which is not the same as none left.
+    if (saved.isLoading && !saved.hasValue) {
+      return const Scaffold(backgroundColor: Colors.transparent);
+    }
+    final episodes = saved.valueOrNull ?? const <DownloadedItem>[];
     final seasons = _seasons(l10n, episodes);
 
     // Deleting the last episode from here empties the screen, so go back
@@ -273,7 +273,7 @@ class _SavedShowScreenState extends ConsumerState<SavedShowScreen> {
             context,
             title: l10n.savedMediaDeleteDownload,
             message: [
-              ?episodeNumberLabel(episode),
+              ?episodeNumberLabel(l10n, episode),
               episode.name,
             ].join(' • '),
             itemIds: [episode.itemId],

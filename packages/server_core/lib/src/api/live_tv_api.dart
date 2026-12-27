@@ -7,6 +7,7 @@ abstract class LiveTvApi {
     String? fields,
     bool? enableTotalRecordCount,
     String? userId,
+    bool? addCurrentProgram,
   });
 
   /// A genre flag ([isMovie], [isSeries], [isSports], [isNews], [isKids]) makes

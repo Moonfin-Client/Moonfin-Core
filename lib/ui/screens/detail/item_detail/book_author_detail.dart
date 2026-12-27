@@ -105,8 +105,8 @@ class _BookAuthorDetailScreenState extends State<_BookAuthorDetailScreen> {
       try {
         final personId = widget.authorPersonId!.trim();
         final person = await client.itemsApi.getItem(personId);
-        final overview = (person['Overview'] as String?)?.trim();
-        if (overview != null && overview.isNotEmpty) {
+        final overview = cleanOverview(person['Overview'] as String?).trim();
+        if (overview.isNotEmpty) {
           biography = overview;
         }
 
@@ -155,8 +155,8 @@ class _BookAuthorDetailScreenState extends State<_BookAuthorDetailScreen> {
 
     if (biography == null || biography.isEmpty) {
       for (final book in books) {
-        final overview = book.overview?.trim();
-        if (overview != null && overview.isNotEmpty) {
+        final overview = cleanOverview(book.overview).trim();
+        if (overview.isNotEmpty) {
           biography = overview;
           break;
         }

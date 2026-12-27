@@ -40,6 +40,8 @@ const _games = AggregatedLibrary(
 );
 
 void main() {
+  setUp(() => linkedStacklessPath = null);
+
   GoRouter buildRouter() => GoRouter(
     initialLocation: '/search',
     routes: [
@@ -90,6 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('/watch-party'), findsOneWidget);
     expect(router.canPop(), isTrue);
+    expect(linkedStacklessPath, isNull);
   });
 
   testWidgets('other links replace the stack', (tester) async {
@@ -99,6 +102,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('/item/1'), findsOneWidget);
     expect(router.canPop(), isFalse);
+    expect(linkedStacklessPath, '/item/1');
+  });
+
+  testWidgets('a link to Home leaves nothing to go back to', (tester) async {
+    final router = buildRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(openLinkedRoute(router, '/item/1'));
+    await tester.pumpAndSettle();
+    unawaited(openLinkedRoute(router, '/home'));
+    await tester.pumpAndSettle();
+    expect(find.text('/home'), findsOneWidget);
+    expect(linkedStacklessPath, isNull);
   });
 
   group('library links', () {
@@ -158,6 +173,23 @@ void main() {
       views.views.complete([_movies]);
       await tester.pumpAndSettle();
       expect(find.text('/item/1'), findsOneWidget);
+    });
+
+    testWidgets('a linked page keeps its way Home while a library link '
+        'looks its library up', (tester) async {
+      final views = registerViews();
+      final router = buildRouter();
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      unawaited(openLinkedRoute(router, '/item/1'));
+      await tester.pumpAndSettle();
+
+      unawaited(openLinkedRoute(router, '/library/movies1'));
+      await tester.pump();
+      expect(linkedStacklessPath, '/item/1');
+
+      views.views.complete([_movies]);
+      await tester.pumpAndSettle();
+      expect(linkedStacklessPath, '/library/movies1');
     });
   });
 }

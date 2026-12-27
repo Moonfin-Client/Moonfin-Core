@@ -17,6 +17,11 @@ class _FrenchSinceYouWatched extends AppLocalizationsEn {
       'Parce que vous avez regardé « $title »';
 }
 
+class _GermanRewatch extends AppLocalizationsEn {
+  @override
+  String get rewatchRowTitle => 'Noch einmal ansehen';
+}
+
 // The wording the Seerr page showed while these titles were hardcoded in the
 // view model. They are spelled out as literals on purpose, because comparing
 // against the l10n getters would restate the implementation and pass either
@@ -50,6 +55,40 @@ void main() {
 
   test('the pinned wording covers every row type', () {
     expect(_englishTitles.keys.toSet(), SeerrRowType.values.toSet());
+  });
+
+  test('a favorites row is titled by its id, whatever title it carries', () {
+    const titles = {
+      'favorites_movies': 'Favorite Movies',
+      'favorites_series': 'Favorite Series',
+      'favorites_episodes': 'Favorite Episodes',
+      'favorites_people': 'Favorite People',
+      'favorites_artists': 'Favorite Artists',
+      'favorites_musicvideos': 'Favorite Music Videos',
+      'favorites_albums': 'Favorite Albums',
+      'favorites_songs': 'Favorite Songs',
+    };
+    for (final entry in titles.entries) {
+      final row = HomeRow(
+        id: entry.key,
+        title: 'Favorites',
+        rowType: HomeRowType.favorites,
+      );
+      expect(localizeHomeRowTitle(row: row, l10n: _l10n), entry.value);
+    }
+  });
+
+  test('the rewatch row takes its title from the translations', () {
+    const row = HomeRow(
+      id: 'rewatch',
+      title: 'Rewatch',
+      rowType: HomeRowType.latestMedia,
+    );
+    expect(localizeHomeRowTitle(row: row, l10n: _l10n), 'Rewatch');
+    expect(
+      localizeHomeRowTitle(row: row, l10n: _GermanRewatch()),
+      'Noch einmal ansehen',
+    );
   });
 
   group('a Since You Watched row', () {

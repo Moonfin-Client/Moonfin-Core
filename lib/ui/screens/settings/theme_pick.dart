@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -7,6 +8,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
+import '../../layout_tree/screen_layout.dart';
 import '../../theme/app_theme_controller.dart';
 import '../detail/layout/detail_layout.dart';
 import '../../widgets/adaptive/adaptive_dialog.dart';
@@ -19,19 +21,26 @@ Future<void> pickTheme(BuildContext context, String themeId) async {
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
   final prefs = GetIt.instance<UserPreferences>();
-  await AppThemeScope.of(context).applyThemeById(prefs, themeId);
+  // Read before applying, since Keep runs while the preview still draws the
+  // proposed theme.
+  final controller = AppThemeScope.of(context);
+  final inUse = controller.pickedTheme;
+  await controller.applyThemeById(prefs, themeId);
   final spec = ThemeRegistry.availableThemes[themeId];
   if (spec == null || !context.mounted) return;
 
   final sync = GetIt.instance<PluginSyncService>();
   final changes = sync.themeLayoutChanges(spec.layout);
+  final screensOn = prefs.get(UserPreferences.themeScreenLayouts);
+  final mediaBarOn = prefs.get(UserPreferences.themeMediaBarLayout);
   final details =
-      !prefs.get(UserPreferences.themeScreenLayouts) &&
       (detailsScreen.layoutIn(spec) != null ||
-          personScreen.layoutIn(spec) != null);
+          personScreen.layoutIn(spec) != null) &&
+      (!screensOn ||
+          _treesDiffer(inUse, spec, [detailsScreen, personScreen]));
   final mediaBar =
-      !prefs.get(UserPreferences.themeMediaBarLayout) &&
-      mediaBarScreen.layoutIn(spec) != null;
+      mediaBarScreen.layoutIn(spec) != null &&
+      (!mediaBarOn || _treesDiffer(inUse, spec, [mediaBarScreen]));
   if (changes.isEmpty && !details && !mediaBar) return;
   final labels = [
     for (final key in changes.keys) _layoutLabel(l10n, key),
@@ -62,6 +71,13 @@ Future<void> pickTheme(BuildContext context, String themeId) async {
         alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
       );
     }
+  } else {
+    // With a switch on, the new theme's tree would draw anyway, so Keep mine
+    // turns that switch off. Restore can bring it back.
+    await sync.declineThemeLayout(
+      screens: details && screensOn,
+      mediaBar: mediaBar && mediaBarOn,
+    );
   }
 }
 
@@ -90,6 +106,19 @@ Future<void> previewTheme(
   } finally {
     controller.endPreview();
   }
+}
+
+/// Whether [spec] has a different tree than [inUse] for any of [screens]. A
+/// re-pick of the same theme is never asked about.
+bool _treesDiffer(ThemeSpec inUse, ThemeSpec spec, List<ThemeScreen> screens) {
+  if (identical(inUse, spec)) return false;
+  const equality = DeepCollectionEquality();
+  return screens.any(
+    (screen) => !equality.equals(
+      screen.treeIn(inUse),
+      screen.treeIn(spec),
+    ),
+  );
 }
 
 /// The label each layout key has on its own settings screen.

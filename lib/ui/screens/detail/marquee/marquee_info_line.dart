@@ -14,6 +14,7 @@ import '../../../widgets/status_pill.dart';
 import '../detail_metadata_parts.dart';
 import '../item_detail_screen.dart';
 import '../upcoming_episode_badge.dart';
+import 'marquee_collection.dart';
 import 'marquee_layout.dart';
 import 'marquee_music.dart';
 import 'marquee_theme.dart';
@@ -155,12 +156,6 @@ class MarqueeInfoLine extends StatelessWidget {
     );
   }
 
-  /// A collection's titles, the ones the library lacks included.
-  List<AggregatedItem> get _collection => [
-    ...vm.collectionItems,
-    ...vm.missingCollectionItems,
-  ];
-
   List<String> _textOf(
     DetailMetadataItem entry,
     List<DetailMetadataPart> data,
@@ -169,13 +164,22 @@ class MarqueeInfoLine extends StatelessWidget {
     UserPreferences prefs,
   ) {
     switch (entry) {
+      // Held back with the Films row, so the count and years match it.
+      case DetailMetadataItem.year || DetailMetadataItem.runtimeAndSeasons
+          when item.type == 'BoxSet' && marqueeFilmsAwaitPages(vm, prefs):
+        return const [];
       case DetailMetadataItem.year when item.type == 'BoxSet':
-        return [?marqueeYearSpan(_collection)];
+        return [
+          ?marqueeYearSpan([
+            ...vm.collectionItems,
+            ...marqueeMissingFilms(vm, prefs),
+          ]),
+        ];
       case DetailMetadataItem.runtimeAndSeasons when item.type == 'BoxSet':
         // How many films, then their total time, or how many the library
         // holds when Seerr lists the others.
         final owned = vm.collectionItems;
-        final missing = vm.missingCollectionItems;
+        final missing = marqueeMissingFilms(vm, prefs);
         if (owned.isEmpty && missing.isEmpty) return const [];
         final total = owned.fold(
           Duration.zero,
@@ -215,8 +219,9 @@ class MarqueeInfoLine extends StatelessWidget {
         }
         if (item.type == 'MusicArtist') {
           return [
-            if (vm.albums.isNotEmpty) l10n.spotlightAlbumsCount(vm.albums.length),
-            if (vm.tracks.isNotEmpty) l10n.trackCount(vm.tracks.length),
+            if (vm.albums.isNotEmpty) artistAlbumsCount(l10n, vm.albums),
+            if (vm.tracks.isNotEmpty && !areAudiobooks(vm.albums))
+              l10n.trackCount(vm.tracks.length),
             ?marqueeTotalLabel(vm.tracks),
           ];
         }

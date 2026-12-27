@@ -358,6 +358,72 @@ void main() {
     expect(tester.getTopLeft(find.byKey(const ValueKey('actions'))), page);
   });
 
+  testWidgets('dragging a row of cards past its end moves the rail', (
+    tester,
+  ) async {
+    Widget cards(String id) => SizedBox(
+      key: ValueKey(id),
+      height: 100,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [for (var i = 0; i < 20; i++) const SizedBox(width: 100)],
+      ),
+    );
+    await _pump(
+      tester,
+      LayoutTreeView(
+        root: _tree({
+          'type': 'column',
+          'children': [
+            {
+              'type': 'rail',
+              'itemWidth': 0.6,
+              'gap': 'none',
+              'children': ['cast', 'similar'],
+            },
+            'actions',
+          ],
+        }),
+        blocks: {
+          'cast': cards('cast'),
+          'similar': cards('similar'),
+          'actions': _box('actions', 10),
+        },
+      ),
+    );
+    final before = tester.getTopLeft(find.byKey(const ValueKey('similar')));
+    await tester.drag(
+      find.byKey(const ValueKey('cast')),
+      const Offset(-200, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byKey(const ValueKey('similar'))), before);
+    await tester.drag(
+      find.byKey(const ValueKey('cast')),
+      const Offset(-3000, 0),
+    );
+    await tester.pumpAndSettle();
+    final after = tester.getTopLeft(find.byKey(const ValueKey('similar')));
+    expect(after.dx, lessThan(before.dx));
+
+    final drag = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('similar'))),
+    );
+    await drag.moveBy(const Offset(70, 0));
+    await drag.moveBy(const Offset(50, 0));
+    await tester.pump();
+    final edge = tester.getTopLeft(find.byKey(const ValueKey('similar')));
+    await drag.moveBy(const Offset(100, 0));
+    await tester.pump();
+    await drag.up();
+    await tester.pumpAndSettle();
+    final back = tester.getTopLeft(find.byKey(const ValueKey('similar')));
+    expect(back.dx - edge.dx, closeTo(100, 0.5));
+  }, variant: TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  }));
+
   testWidgets('every tree in the good fixture lays out', (tester) async {
     final details =
         (jsonDecode(

@@ -247,6 +247,7 @@ class _DetailsScreenSettingsScreenState
                     ),
                   ),
                   _TvSettingsListTile(
+                    previewKey: detailSectionLayout.hiddenPreference.key,
                     leading: const Icon(Icons.dashboard_customize_outlined),
                     title: Text(l10n.detailSections),
                     subtitle: Text(l10n.detailSectionsDescription),
@@ -422,6 +423,9 @@ const _stylesWithBackdropSize = {
 /// The styles that swap an episode's still for the series artwork.
 const _seriesThumbnailStyles = {
   DetailScreenStyle.classic,
+  DetailScreenStyle.modern,
+  DetailScreenStyle.quickLook,
+  DetailScreenStyle.frost,
   DetailScreenStyle.nouveau,
   DetailScreenStyle.minimalist,
   DetailScreenStyle.stage,

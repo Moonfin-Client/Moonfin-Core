@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "Dangos Llyfrgelloedd yn y Bar Offer",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "Dangos Llyfrgelloedd yn y Bar Offer",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "Anhryloywder Navbar",

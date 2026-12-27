@@ -37,6 +37,7 @@ class AppThemeController extends ChangeNotifier {
   bool get previewing => _previewing;
 
   /// The theme drawn when no preview is up.
+  ThemeSpec get pickedTheme => _baseSpec;
   String get pickedThemeId => _baseSpec.id;
   VisualThemeId get activeThemeId => _activeThemeId;
 

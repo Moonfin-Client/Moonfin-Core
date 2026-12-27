@@ -5,7 +5,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../widgets/adaptive/sf_symbol.dart';
 import 'marquee_layout.dart';
-import 'marquee_series.dart';
 import 'marquee_theme.dart';
 
 /// What the ticket's stub says for [item], or null for no stub.
@@ -22,7 +21,7 @@ String? marqueeStub(
 }) {
   switch (item.type) {
     case 'Episode':
-      if (marqueeEpisodeCode(item, l10n) case final code?) return code;
+      if (item.seasonEpisodeLabel(l10n) case final code?) return code;
       final runtime = item.runtime;
       return runtime == null || runtime <= Duration.zero
           ? null
@@ -33,7 +32,7 @@ String? marqueeStub(
           ? null
           : formatRuntimeShort(runtime);
     case 'Series' || 'Season':
-      return next == null ? null : marqueeEpisodeCode(next, l10n);
+      return next?.seasonEpisodeLabel(l10n);
     case 'Book':
       final percent = item.playedPercentage;
       if (percent == null || percent <= 0 || percent >= 100) return null;

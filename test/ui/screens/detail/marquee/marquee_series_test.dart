@@ -12,6 +12,8 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/auth/models/server.dart';
+import 'package:moonfin/auth/repositories/server_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/upcoming_episode_info.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
@@ -45,6 +47,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../../support/pump_cards.dart';
 import '../../../widgets/bottom_nav/bottom_nav_fakes.dart';
 
 class _Client extends Mock implements MediaServerClient {}
@@ -58,6 +61,8 @@ class _PlaybackManager extends Mock implements PlaybackManager {}
 class _PlaybackApi extends Mock implements PlaybackApi {}
 
 class _ClientFactory extends Mock implements MediaServerClientFactory {}
+
+class _ServerRepository extends Mock implements ServerRepository {}
 
 class _PluginSync extends Mock implements PluginSyncService {}
 
@@ -285,6 +290,18 @@ void main() {
     when(() => playback.queueService).thenReturn(QueueService());
     final factory = _ClientFactory();
     when(() => factory.clientForServerOrActive(any())).thenReturn(client);
+    when(() => factory.serverIdOf(client)).thenReturn('srv');
+    final servers = _ServerRepository();
+    when(() => servers.getServer('srv')).thenReturn(
+      Server(
+        id: 'srv',
+        name: 'Server',
+        address: 'http://test-server',
+        version: '12.4.0',
+        serverType: ServerType.jellyfin,
+        dateAdded: DateTime(2026),
+      ),
+    );
     final plugin = _PluginSync();
     when(() => plugin.seerrAvailable).thenReturn(false);
     when(() => plugin.seerrEntryAvailable).thenReturn(false);
@@ -298,6 +315,7 @@ void main() {
       ..registerSingleton<MediaServerClientFactory>(factory)
       ..unregister<PluginSyncService>()
       ..registerSingleton<PluginSyncService>(plugin)
+      ..registerSingleton<ServerRepository>(servers)
       ..registerSingleton<MediaServerClient>(client)
       ..registerSingleton<TmdbRepository>(tmdb)
       ..registerSingleton<MdbListRepository>(MdbListRepository(client, tmdb))
@@ -400,13 +418,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Season 2 · 2 episodes'), findsOneWidget);
     expect(find.text('E1 · Episode 2.1'), findsOneWidget);
-    expect(find.text('S2 · E1 · Episode 2.1'), findsOneWidget);
+    expect(find.text('S2:E1 · Episode 2.1'), findsOneWidget);
     expect(find.text('Remember my name.'), findsNothing);
 
     // A click on another episode puts it in the hero.
     await tester.tap(find.text('E2 · Episode 2.2'));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
@@ -448,18 +466,63 @@ void main() {
     await tester.tap(find.text('E2 · Episode 2.2'));
     await tester.pump(const Duration(milliseconds: 600));
     // The text is the new card's straight away; E1's strip waits, dimmed.
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
     expect(find.text('Overview 2.1'), findsNothing);
     expect(stripOpacity(), lessThan(1));
 
     itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
     expect(find.text('Overview 2.2'), findsOneWidget);
     expect(stripOpacity(), 1);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an episode whose progress is on another version is on that '
+      'version, until the viewer picks one', (tester) async {
+    await openShow(tester);
+    await tester.tap(find.text('Season 2').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    Map<String, dynamic> version(String id, int ticks) => {
+      ...episode(2, 1),
+      'Id': id,
+      'MediaSources': [
+        // Jellyfin 12 lists the version in progress first.
+        {'Id': 'ep-2-1-uncut', 'Name': 'Uncut'},
+        {'Id': 'ep-2-1', 'Name': 'Theatrical'},
+      ],
+      'UserData': {'Played': false, 'PlaybackPositionTicks': ticks},
+    };
+    // Answers for both versions, whichever the page asked for.
+    Future<void> answer() async {
+      for (final (id, ticks) in [
+        ('ep-2-1', 0),
+        ('ep-2-1-uncut', 10 * 60 * 10000000),
+      ]) {
+        itemsApi.pending.remove(id)?.complete(version(id, ticks));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    DetailActionButtons strip() =>
+        tester.widget(find.byType(DetailActionButtons));
+
+    await answer();
+    expect(strip().itemId, 'ep-2-1');
+    expect(strip().selectedMediaSourceId, 'ep-2-1-uncut');
+
+    // What the strip's version selector does with a pick.
+    strip().viewModel.pickedMediaSourceId = 'ep-2-1';
+    strip().onSelectedMediaSourceChanged('ep-2-1');
+    await tester.pump();
+    await answer();
+    expect(strip().selectedMediaSourceId, 'ep-2-1');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('the Direct Play check stays up from one episode to the next '
@@ -518,7 +581,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     itemsApi.pending['ep-2-2']!.complete(withFile(2, 2));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
     // Still asking about E2: E1's answer stays up rather than blinking out.
     expect(answers['ep-2-2'], isNotNull);
     expect(yes, findsOneWidget);
@@ -558,7 +621,7 @@ void main() {
     itemsApi.pending['ep-2-2']!.complete({...episode(2, 2), 'Overview': null});
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
     // Picked without taking focus, so the row doesn't slide to it.
     expect(tester.getTopLeft(find.text('E2 · Episode 2.2')).dx, cardX);
 
@@ -617,7 +680,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('S2 · E3 · Episode 2.3'), findsOneWidget);
+    expect(find.text('S2:E3 · Episode 2.3'), findsOneWidget);
     final lit = [
       for (final e in find.byType(MediaCard).evaluate())
         if ((e.widget as MediaCard).externalIsFocused ?? false)
@@ -633,7 +696,7 @@ void main() {
     itemsApi.pending['ep-2-4']!.complete(episode(2, 4));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E4 · Episode 2.4'), findsOneWidget);
+    expect(find.text('S2:E4 · Episode 2.4'), findsOneWidget);
     expect(page.pixels, bottom);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -647,7 +710,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     itemsApi.pending['ep-1-1']!.complete(episode(1, 1, played: true));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S1 · E1 · Episode 1.1'), findsOneWidget);
+    expect(find.text('S1:E1 · Episode 1.1'), findsOneWidget);
     expect(find.text('Replay'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -667,7 +730,7 @@ void main() {
     expect(find.byIcon(Icons.play_arrow_rounded), findsNWidgets(2));
     await tester.tap(find.byIcon(Icons.play_arrow_rounded).last);
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
 
     // It plays once its strip is in.
     final playback = GetIt.instance<PlaybackManager>();
@@ -704,7 +767,7 @@ void main() {
     await tester.tap(find.text('E2 · Episode 2.2'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
     verifyNever(GetIt.instance<PlaybackManager>().beginPlaybackPreparation);
     expect(find.text('player'), findsNothing);
 
@@ -868,7 +931,7 @@ void main() {
     await openShow(tester);
 
     expect(find.text('Season 1 · 2 episodes'), findsOneWidget);
-    expect(find.text('S1 · E2 · Episode 1.2'), findsOneWidget);
+    expect(find.text('S1:E2 · Episode 1.2'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
@@ -886,7 +949,7 @@ void main() {
     // The row moves after its first frame.
     await tester.pump();
 
-    expect(find.text('S1 · E4 · Episode 1.4'), findsOneWidget);
+    expect(find.text('S1:E4 · Episode 1.4'), findsOneWidget);
     expect(focusedRowTitle(), isNull);
     final card = find.text('E4 · Episode 1.4');
     final row = find
@@ -943,9 +1006,10 @@ void main() {
     );
     await openShow(tester, layout: InterfaceLayout.tv);
     await tester.pump(const Duration(seconds: 1));
+    await pumpCards(tester);
 
     expect(focusedRowTitle(), 'Season 1 · 8 episodes');
-    expect(find.text('S1 · E4 · Episode 1.4'), findsOneWidget);
+    expect(find.text('S1:E4 · Episode 1.4'), findsOneWidget);
     expect(
       [
         for (final e in find.byType(MediaCard).evaluate())
@@ -1057,7 +1121,7 @@ void main() {
     await tester.tap(find.text('E2 · Episode 2.2'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.byType(MarqueeEpisodeSheet), findsOneWidget);
-    expect(find.text('S2 · E2'), findsOneWidget);
+    expect(find.text('S2:E2'), findsOneWidget);
     expect(find.text('Episode 2.2'), findsOneWidget);
     itemsApi.pending['ep-2-2']!.complete(episode(2, 2));
     await tester.pump(const Duration(milliseconds: 600));
@@ -1250,7 +1314,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 60));
     }
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('S2 · E6 · Episode 2.6'), findsOneWidget);
+    expect(find.text('S2:E6 · Episode 2.6'), findsOneWidget);
     expect(itemsApi.pending.keys, containsAll(['ep-2-5', 'ep-2-6', 'ep-2-7']));
     expect(itemsApi.pending.keys, isNot(contains('ep-2-3')));
     expect(itemsApi.pending.keys, isNot(contains('ep-2-4')));
@@ -1291,6 +1355,7 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump(const Duration(milliseconds: 600));
+    await pumpCards(tester);
     List<String> lit() => [
       for (final e in find.byType(MediaCard).evaluate())
         if ((e.widget as MediaCard).externalIsFocused ?? false)
@@ -1576,6 +1641,7 @@ void main() {
     });
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    await pumpCards(tester);
     Offset strip() => tester.getTopLeft(find.byType(DetailActionButtons));
     final before = strip();
 
@@ -1879,7 +1945,7 @@ void main() {
     expect(find.text('3 items'), findsWidgets);
     expect(find.text('1 film  ·  1 episode  ·  1 track'), findsOneWidget);
     expect(find.text('Movie · 2016'), findsOneWidget);
-    expect(find.text('Breaking Bad · S2 · E3'), findsOneWidget);
+    expect(find.text('Breaking Bad · S2:E3'), findsOneWidget);
     expect(find.text('Daft Punk · Random Access Memories'), findsOneWidget);
     expect(find.text('1h 56m'), findsOneWidget);
     expect(find.text('6:00'), findsOneWidget);
@@ -2304,7 +2370,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('S2 · E2 · Episode 2.2'), findsOneWidget);
+    expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
     expect(
       FocusManager.instance.primaryFocus?.debugLabel,
       'detailInitialContent',

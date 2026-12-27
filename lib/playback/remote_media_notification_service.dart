@@ -9,6 +9,7 @@ import '../data/services/media_server_client_factory.dart';
 import '../data/services/socket_handler.dart';
 import '../l10n/current_app_localizations.dart';
 import '../preference/user_preferences.dart';
+import '../util/episode_labels.dart';
 import '../util/platform_detection.dart';
 
 /// Snapshot of an active remote playback session mirrored into the Android
@@ -649,12 +650,12 @@ class RemoteMediaNotificationService {
     if (type == 'Episode') {
       final series = seriesName?.trim() ?? '';
       if (series.isNotEmpty) parts.add(series);
-      final epTag = switch ((seasonNumber, episodeNumber)) {
-        (final int s, final int e) => 'S${s}E$e',
-        (null, final int e) => 'E$e',
-        _ => '',
-      };
-      if (epTag.isNotEmpty) parts.add(epTag);
+      final epTag = seasonEpisodeText(
+        currentAppLocalizations(),
+        season: seasonNumber,
+        episode: episodeNumber,
+      );
+      if (epTag != null) parts.add(epTag);
     } else if (type == 'Audio' ||
         type == 'AudioBook' ||
         type == 'MusicVideo' ||

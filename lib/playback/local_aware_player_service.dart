@@ -37,7 +37,9 @@ class LocalAwarePlayerService implements PlayerService {
   }) : _canReachServer = canReachServer,
        _onStopped = onStopped;
 
+  /// Skips a zero position, which would overwrite the row's resume point.
   Future<void> _recordLocal(dynamic mediaItem, int positionTicks) async {
+    if (positionTicks <= 0) return;
     try {
       final itemId = MediaStreamResolver.extractItemId(mediaItem);
       await _offlineRepo.updatePlaybackPosition(itemId, positionTicks);

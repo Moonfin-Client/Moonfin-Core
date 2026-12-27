@@ -3,11 +3,33 @@ import 'package:flutter/services.dart';
 
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
+import '../../../../preference/detail_section_layout.dart';
+import '../../../../preference/user_preferences.dart';
 import '../../../../util/focus/dpad_keys.dart';
 import '../../../../util/item_watch_state.dart';
 import 'marquee_layout.dart';
 import 'marquee_series.dart';
 import 'marquee_theme.dart';
+
+/// The titles a collection lacks, when Seerr may show them (never in Kids
+/// Mode, whose rating check they haven't had).
+List<AggregatedItem> marqueeMissingFilms(
+  ItemDetailViewModel vm,
+  UserPreferences prefs,
+) =>
+    vm.showsMissingCollectionItems(prefs) &&
+        !prefs.get(UserPreferences.kidsModeEnabled)
+    ? vm.missingCollectionItems
+    : const [];
+
+/// Whether the Films row waits for the rest of the collection. A later page
+/// can sort in among the titles already on screen or push the missing ones
+/// along, so a reordered row reads the whole collection up front instead of
+/// paging while it's browsed.
+bool marqueeFilmsAwaitPages(ItemDetailViewModel vm, UserPreferences prefs) =>
+    vm.collectionPagesPending &&
+    (DetailSectionVisibility.of(prefs).shows(DetailSection.playlistOrder) ||
+        marqueeMissingFilms(vm, prefs).isNotEmpty);
 
 /// A collection's titles for its Films row. [owned] in the order Play goes
 /// through them ([playOrder], the ids Play sorts its queue by) when

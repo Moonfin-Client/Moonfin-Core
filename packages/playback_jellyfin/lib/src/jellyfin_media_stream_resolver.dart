@@ -139,7 +139,7 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
       rethrow;
     }
 
-    final source = _selectBestSource(info.mediaSources, preferredId: resolvedMediaSourceId);
+    final source = PlaybackMediaSource.selectBest(info.mediaSources, preferredId: resolvedMediaSourceId);
     final hasKnownMediaStreams = source.mediaStreams.isNotEmpty;
     final hasVideoStream = source.mediaStreams.any((stream) => stream['Type'] == 'Video');
     final isAudioByStreams = hasKnownMediaStreams && !hasVideoStream;
@@ -284,28 +284,6 @@ class JellyfinMediaStreamResolver implements MediaStreamResolver {
         .map((entry) => '${entry.key}=${Uri.encodeQueryComponent(entry.value)}')
         .join('&');
     return _appendAuth('${_client.baseUrl}/Audio/$itemId/main.m3u8?$query');
-  }
-
-  PlaybackMediaSource _selectBestSource(
-    List<PlaybackMediaSource> sources, {
-    String? preferredId,
-  }) {
-    if (preferredId != null) {
-      final preferred = sources.where((s) => s.id == preferredId).firstOrNull;
-      if (preferred != null) {
-        return preferred;
-      }
-    }
-    PlaybackMediaSource? directStream;
-    PlaybackMediaSource? transcode;
-    for (final s in sources) {
-      if (s.supportsDirectPlay) {
-        return s;
-      }
-      directStream ??= s.supportsDirectStream ? s : null;
-      transcode ??= s.supportsTranscoding ? s : null;
-    }
-    return directStream ?? transcode ?? sources.first;
   }
 
   bool _isServerUrl(String url) => url.startsWith(_client.baseUrl);

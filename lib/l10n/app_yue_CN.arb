@@ -3375,8 +3375,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "在工具栏中显示库",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "在工具栏中显示库",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "导航栏不透明度",

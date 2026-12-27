@@ -70,9 +70,9 @@ void main() {
       expect(out.colors.surfaceVariant, _black);
     });
 
-    test('the card token is crushed from its fixed-palette default', () {
+    test('the card token follows surface and is crushed in OLED mode', () {
       final base = _spec();
-      expect(base.colors.card, const Color(0xFF202020));
+      expect(base.colors.card, base.colors.surface);
       expect(applyOled(base, OledTuning.vivid).colors.card, _black);
     });
 

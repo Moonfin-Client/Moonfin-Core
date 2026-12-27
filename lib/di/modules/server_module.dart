@@ -19,6 +19,7 @@ import '../../data/services/saved_media_presence.dart';
 import '../../data/services/seerr_notification_service.dart';
 import '../../data/services/socket_handler.dart';
 import '../../data/services/storage_path_service.dart';
+import '../../l10n/current_app_localizations.dart';
 import '../../platform/auto_download_background_binding.dart';
 import '../../playback/current_playing_item.dart';
 import '../../playback/server_transcode_capabilities.dart';
@@ -221,6 +222,7 @@ void _notifyStorageFull(List<BlockedEpisode> blocked) {
     _getIt<DownloadNotificationService>().showStorageFull(
       count: blocked.length,
       firstLabel: downloadNotificationLabel(
+        currentAppLocalizations(),
         name: first.name,
         seriesName: first.seriesName,
         season: first.parentIndexNumber,

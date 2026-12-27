@@ -1,11 +1,19 @@
 import 'package:flutter/widgets.dart';
 
-/// Marks [child] as the layout tree's block [id] while it's mounted, so the
-/// theme editor can be told where it landed. It adds no render object, so
-/// the block lays out as it would without it.
+/// Marks [child] as the block [id] of [screen]'s layout tree while it's
+/// mounted, so the theme editor can be told where it landed. It adds no
+/// render object, so the block lays out as it would without it.
 class PreviewBlockBounds extends StatefulWidget {
-  const PreviewBlockBounds({super.key, required this.id, required this.child});
+  const PreviewBlockBounds({
+    super.key,
+    required this.screen,
+    required this.id,
+    required this.child,
+  });
 
+  /// The theme screen whose tree placed it, so a page the viewer opened from
+  /// inside the app isn't outlined as the screen being arranged.
+  final String screen;
   final String id;
   final Widget child;
 
@@ -54,12 +62,13 @@ class _PreviewBlockBoundsState extends State<PreviewBlockBounds> {
   }
 }
 
-/// Every block on screen with its rect, `[x, y, width, height]` in logical
-/// pixels from the view's top left, rounded to whole numbers.
+/// Every block on screen with its screen and rect, `[x, y, width, height]`
+/// in logical pixels from the view's top left, rounded to whole numbers.
 List<Map<String, Object>> previewBlockRects() => [
   for (final block in _mounted)
     if (block._rect case final rect?)
       {
+        'screen': block.widget.screen,
         'id': block.widget.id,
         'rect': [
           for (final v in [rect.left, rect.top, rect.width, rect.height])

@@ -924,6 +924,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
       final effectiveAudio = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        serverAudioIndex: mediaSource['DefaultAudioStreamIndex'],
         originalLanguage: item.originalLanguage,
         selectedIndex: requestedAudioIndex,
         activePlaybackIndex:
@@ -932,6 +933,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
 
       final parsed = await fetchDetailPlaybackInfo(
         itemId: requestedItemId,
+        serverId: item.serverId,
         mediaSourceId: requestedMediaSourceId,
         audioStreamIndex: effectiveAudio,
         subtitleStreamIndex: requestedSubtitleIndex,
@@ -1120,7 +1122,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
 
     String formatLanguage(String? code) {
       if (code == null || code.isEmpty) {
-        return 'Unknown';
+        return l10n.unknown;
       }
 
       return code.toUpperCase();
@@ -1138,7 +1140,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
           formattedSize = '${mb.toStringAsFixed(0)} MB';
         }
       } else {
-        formattedSize = 'Unknown Size';
+        formattedSize = l10n.unknownSize;
       }
 
       final path = mediaSource['Path'] as String? ?? '';
@@ -1146,7 +1148,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
       fileName = path.split('/').last.split('\\').last;
 
       container =
-          mediaSource['Container']?.toString().toUpperCase() ?? 'Unknown';
+          mediaSource['Container']?.toString().toUpperCase() ?? l10n.unknown;
 
       final rawStreams =
           (mediaSource['MediaStreams'] as List?)
@@ -1171,7 +1173,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
         final video = videoStreams.first;
 
         final codec =
-            video['Codec']?.toString().toUpperCase() ?? 'Unknown Codec';
+            video['Codec']?.toString().toUpperCase() ?? l10n.unknownCodec;
 
         final profile = video['Profile']?.toString();
 
@@ -1232,6 +1234,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
       activeAudioIndex = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        serverAudioIndex: mediaSource['DefaultAudioStreamIndex'],
         originalLanguage: item.originalLanguage,
         selectedIndex: _vm.selectedAudioIndex,
         activePlaybackIndex: isPlayingThisItem
@@ -2056,7 +2059,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
               final title =
                   stream['DisplayTitle']?.toString() ??
                   stream['Codec']?.toString().toUpperCase() ??
-                  'Unknown';
+                  l10n.unknown;
 
               final language = formatLanguage(stream['Language']?.toString());
 

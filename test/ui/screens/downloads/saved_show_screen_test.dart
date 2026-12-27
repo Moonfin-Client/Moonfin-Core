@@ -158,8 +158,8 @@ void main() {
     ]);
 
     // The show name is already the heading here.
-    expect(find.text('S1 E1 • Original'), findsOneWidget);
-    expect(find.text('Breaking Bad • S1 E1'), findsNothing);
+    expect(find.text('S1:E1 • Original'), findsOneWidget);
+    expect(find.text('Breaking Bad • S1:E1'), findsNothing);
   });
 
   // The episode row that holds focus, read off its title.
@@ -212,20 +212,17 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          // Watching the episodes up front has them loaded before the show
-          // opens, like the list does; an empty show closes itself.
-          home: Consumer(
-            builder: (context, ref, _) {
-              ref.watch(downloadedEpisodesProvider('bb'));
-              return TextButton(
-                autofocus: true,
-                onPressed: () => context.pushSettingsScreen(
-                  const SavedShowScreen(seriesId: 'bb', title: 'Breaking Bad'),
-                  autofocus: false,
-                ),
-                child: const Text('open'),
-              );
-            },
+          // The list doesn't load the episodes, so the show opens while they
+          // are still being read and must not close itself.
+          home: Builder(
+            builder: (context) => TextButton(
+              autofocus: true,
+              onPressed: () => context.pushSettingsScreen(
+                const SavedShowScreen(seriesId: 'bb', title: 'Breaking Bad'),
+                autofocus: false,
+              ),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),

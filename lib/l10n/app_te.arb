@@ -3383,8 +3383,8 @@
     "@showFavoritesButton": {
         "description": "Setting for showing favorites button"
     },
-    "showLibrariesInToolbar": "టూల్‌బార్‌లో లైబ్రరీలను చూపండి",
-    "@showLibrariesInToolbar": {
+    "showLibrariesInButton": "టూల్‌బార్‌లో లైబ్రరీలను చూపండి",
+    "@showLibrariesInButton": {
         "description": "Setting for showing libraries in toolbar"
     },
     "navbarOpacity": "నవబార్ అస్పష్టత",

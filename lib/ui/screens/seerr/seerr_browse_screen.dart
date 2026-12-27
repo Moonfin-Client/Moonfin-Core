@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -14,6 +15,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -61,7 +63,9 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
   bool _initializing = true;
   final _scrollController = ScrollController();
   final _prefs = GetIt.instance<UserPreferences>();
-  SeerrDiscoverItem? _focusedItem;
+
+  /// Its own notifier, so moving between cards leaves the grid alone.
+  final _focusedItem = ValueNotifier<SeerrDiscoverItem?>(null);
 
   double get _cardWidth {
     final size = _prefs.resolveScreenPosterSize(UserPreferences.seerrPosterSize);
@@ -116,6 +120,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
     _vm?.removeListener(_onChanged);
     _vm?.dispose();
     _prefs.removeListener(_onChanged);
+    _focusedItem.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -237,11 +242,15 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
       builder: (context, constraints) {
         final isMobile = _isCompact(context);
         final gridPadding = isMobile ? 16.0 : _horizontalPadding;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gridPadding),
+        );
         final spacing = cardExpansion && !isMobile
             ? MediaCard.focusGap(cardWidth)
             : 12.0;
         final crossAxisCount = ((constraints.maxWidth -
-                    gridPadding * 2 +
+                    sides.horizontal +
                     spacing) /
                 (cardWidth + spacing))
             .floor()
@@ -249,7 +258,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
 
         final cellWidth =
             (constraints.maxWidth -
-                gridPadding * 2 -
+                sides.horizontal -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
         final hasSubtitles = s.items.any(
@@ -269,7 +278,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
           controller: _scrollController,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(gridPadding, topPadding, gridPadding, 16),
+              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
@@ -313,7 +322,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     onFocus: isMobile
                         ? null
                         : () {
-                            setState(() => _focusedItem = item);
+                            _focusedItem.value = item;
                             if (index >= s.items.length - 8) {
                               _vm?.loadMore();
                             }
@@ -321,11 +330,11 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     onHoverStart:
                         isMobile
                             ? null
-                            : () => setState(() => _focusedItem = item),
+                            : () => _focusedItem.value = item,
                     onHoverEnd:
                         isMobile
                             ? null
-                            : () => setState(() => _focusedItem = null),
+                            : () => _focusedItem.value = null,
                     onTap: () {
                       final mt = item.mediaType ?? _vm!.mediaType;
                       context.push(
@@ -381,7 +390,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
 
 class _SeerrBrowseHeader extends StatelessWidget {
   final String title;
-  final SeerrDiscoverItem? focusedItem;
+  final ValueListenable<SeerrDiscoverItem?> focusedItem;
   final SeerrBrowseFilter filter;
   final String letterFilter;
   final FocusNode? allLetterFocusNode;
@@ -393,7 +402,7 @@ class _SeerrBrowseHeader extends StatelessWidget {
 
   const _SeerrBrowseHeader({
     required this.title,
-    this.focusedItem,
+    required this.focusedItem,
     required this.filter,
     required this.letterFilter,
     this.allLetterFocusNode,
@@ -419,7 +428,10 @@ class _SeerrBrowseHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -439,7 +451,10 @@ class _SeerrBrowseHeader extends StatelessWidget {
           ),
           if (!isMobile) ...[
             const SizedBox(height: 6),
-            _FocusedItemHud(item: focusedItem),
+            ValueListenableBuilder(
+              valueListenable: focusedItem,
+              builder: (context, item, _) => _FocusedItemHud(item: item),
+            ),
           ],
           const SizedBox(height: 6),
           Row(
@@ -930,7 +945,10 @@ class _SeerrBrowseStatusBar extends StatelessWidget {
       SeerrBrowseFilter.requested => l10n.seerrRequestedStatus,
     };
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

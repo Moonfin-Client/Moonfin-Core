@@ -27,6 +27,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../../support/pump_cards.dart';
 import '../../../widgets/bottom_nav/bottom_nav_fakes.dart';
 
 class _Client extends Mock implements MediaServerClient {}
@@ -229,6 +230,7 @@ void main() {
       itemsApi.pending['item-1']!.complete(movie);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
+      await pumpCards(tester);
 
       expect(find.text('Why are they here?'), findsOneWidget);
       expect(find.textContaining('Chapters'), findsOneWidget);
@@ -284,6 +286,7 @@ void main() {
 
       await tester.tap(find.text('Movie'));
       await tester.pump(const Duration(milliseconds: 600));
+      await pumpCards(tester);
       expect(find.text('1 · Opening'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -358,6 +361,160 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Less'), findsOneWidget);
     expect(tester.getSize(find.text(long)).height, greaterThan(cut));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// Opens a collection of [count] films whose saved order runs newest first,
+  /// the opposite of the server's pages. [onPage] runs before each page is
+  /// answered, so a test can hold or fail one.
+  Future<void> openCollection(
+    WidgetTester tester, {
+    required int count,
+    required InterfaceLayout layout,
+    required Size size,
+    required Future<void> Function(int start) onPage,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(layout);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    await prefs.set(
+      UserPreferences.detailScreenStyle,
+      DetailScreenStyle.marquee,
+    );
+    final films = [
+      for (var i = 0; i < count; i++)
+        {
+          'Id': 'film-$i',
+          'Name': 'Film $i',
+          'Type': 'Movie',
+          'ProductionYear': 1960 + i,
+          'ServerId': 'server-1',
+        },
+    ];
+    when(
+      () => itemsApi.getItems(
+        parentId: 'box-1',
+        startIndex: any(named: 'startIndex'),
+        limit: any(named: 'limit'),
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer((call) async {
+      final start = call.namedArguments[#startIndex] as int? ?? 0;
+      final limit = call.namedArguments[#limit] as int? ?? count;
+      await onPage(start);
+      return {
+        'Items': films.skip(start).take(limit).toList(),
+        'TotalRecordCount': count,
+      };
+    });
+    final plugin = GetIt.instance<PluginSyncService>();
+    final client = GetIt.instance<MediaServerClient>();
+    when(() => plugin.collectionOrderSupported(client)).thenReturn(true);
+    when(() => plugin.fetchCustomCollectionOrder(client, 'box-1')).thenAnswer(
+      (_) async => [for (final f in films.reversed) f['Id']! as String],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(ThemeRegistry.active),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ItemDetailScreen(itemId: 'box-1'),
+      ),
+    );
+    itemsApi.pending['box-1']!.complete({
+      'Id': 'box-1',
+      'Name': 'Many Films',
+      'Type': 'BoxSet',
+    });
+    await settle(tester);
+  }
+
+  testWidgets('a collection in its own order reads every page before the '
+      'films row settles', (tester) async {
+    final pageTwo = Completer<void>();
+    await openCollection(
+      tester,
+      count: 60,
+      layout: InterfaceLayout.desktop,
+      size: const Size(1440, 900),
+      onPage: (start) async {
+        if (start == 50) await pageTwo.future;
+      },
+    );
+
+    expect(find.textContaining('50 films'), findsNothing);
+    expect(find.text('Film 49'), findsNothing);
+    pageTwo.complete();
+    await settle(tester);
+    verify(
+      () => itemsApi.getItems(
+        parentId: 'box-1',
+        startIndex: 50,
+        limit: any(named: 'limit'),
+        fields: any(named: 'fields'),
+      ),
+    ).called(1);
+    expect(find.textContaining('60 films'), findsWidgets);
+    // The newest film, from the second page, leads the row.
+    expect(find.text('Film 59'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a page that loads late leaves the films row and its focus alone', (
+    tester,
+  ) async {
+    final pageTwo = Completer<void>();
+    final pageThree = Completer<void>();
+    var fail = true;
+    await openCollection(
+      tester,
+      count: 160,
+      layout: InterfaceLayout.tv,
+      size: const Size(960, 540),
+      onPage: (start) async {
+        if (start == 50 && fail) throw Exception('offline');
+        if (start == 50) await pageTwo.future;
+        if (start == 100) await pageThree.future;
+      },
+    );
+
+    String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+
+    // The second page failed, so the row shows what the first one brought.
+    final row = find.byWidgetPredicate((w) => w is LockedFocusRow);
+    expect(row, findsOneWidget);
+
+    // Focus near the end asks for that page again.
+    fail = false;
+    tester.state<LockedFocusRowState<dynamic>>(row).requestFocusAt(45);
+    await tester.pump(const Duration(milliseconds: 50));
+    final onRow = focused();
+    expect(onRow, isNotNull);
+    pageTwo.complete();
+    await settle(tester);
+    expect(row, findsOneWidget, reason: 'the row stays while pages load');
+    expect(focused(), onRow);
+    pageThree.complete();
+    await settle(tester);
+    await settle(tester);
+    expect(row, findsOneWidget);
+    expect(focused(), onRow);
+    expect(find.textContaining('160 films'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

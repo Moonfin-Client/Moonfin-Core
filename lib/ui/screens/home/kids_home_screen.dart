@@ -184,7 +184,7 @@ class _KidsHomeScreenState extends State<KidsHomeScreen> with RouteAware {
   void _focusBelowHeader() => _firstContent?.requestFocus();
 
   Future<void> _confirmExit() async {
-    if (!_prefs.get(UserPreferences.confirmExit)) {
+    if (!_prefs.shouldConfirmExit) {
       await AppExit.closeApp();
       return;
     }

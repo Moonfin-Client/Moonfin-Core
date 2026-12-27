@@ -22,6 +22,7 @@ import 'package:moonfin/auth/repositories/session_repository.dart';
 import 'package:moonfin/ui/screens/detail/detail_screen_picker.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/kids/kids_detail_content.dart';
+import 'package:moonfin/ui/screens/detail/minimalist/widgets/minimalist_episodes_section.dart';
 import 'package:moonfin/ui/screens/detail/modern/modern_detail_content.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
@@ -486,6 +487,17 @@ void main() {
     expect(find.text('The Backyardigans'), findsOneWidget);
   });
 
+  testWidgets('an episode lists its season unless More Episodes is hidden', (
+    tester,
+  ) async {
+    await pumpContent(tester, viewModel('Episode'));
+    expect(find.byType(MinimalistEpisodesSection), findsOneWidget);
+
+    await prefs.set(detailSectionLayout.hiddenPreference, 'moreEpisodes');
+    await pumpContent(tester, viewModel('Episode'));
+    expect(find.byType(MinimalistEpisodesSection), findsNothing);
+  });
+
   testWidgets('a hidden logo leaves the title in its place', (tester) async {
     final data = itemData('Movie')..['ImageTags'] = {'Logo': 'logo-tag'};
     final branding = find.byKey(const ValueKey('minimalist-branding'));
@@ -615,13 +627,13 @@ void main() {
     );
   });
 
-  testWidgets('one season hides the tabs and still shows the episodes', (
+  testWidgets('one season keeps its tab and still shows the episodes', (
     tester,
   ) async {
     await pumpContent(tester, seriesWithSeasons(1));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(SlidingPillTabs), findsNothing);
+    expect(find.byType(SlidingPillTabs), findsOneWidget);
     expect(find.byKey(const ValueKey('minimalist-episode-rail')), findsOneWidget);
   });
 
@@ -660,19 +672,20 @@ void main() {
     expect(find.text('Gag reel'), findsOneWidget);
   });
 
-  testWidgets('with the tabs gone the rail takes over as the way in', (
+  testWidgets('with one season the rail stays the way in, not its tab', (
     tester,
   ) async {
-    // Coming down from the play button aims at one node. If that node belongs
-    // to tabs that are not on screen, the press escapes the screen entirely
-    // and lands on the navbar.
+    // Coming down from the play button aims at one node, and a lone tab
+    // there would only cost an extra press on the way to the episodes.
     await pumpContent(tester, seriesWithSeasons(1));
     await tester.pump(const Duration(milliseconds: 500));
 
     final rail = tester.widget<LockedFocusRow<AggregatedItem>>(
       find.byType(LockedFocusRow<AggregatedItem>),
     );
+    final tabs = tester.widget<SlidingPillTabs>(find.byType(SlidingPillTabs));
     expect(rail.focusNode, isNotNull);
+    expect(tabs.focusNode, isNot(same(rail.focusNode)));
   });
 
   testWidgets('more than one season puts the entry on the tabs instead', (

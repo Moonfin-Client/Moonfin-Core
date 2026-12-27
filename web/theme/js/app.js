@@ -1280,8 +1280,8 @@ function rebuildGlow(){
       ${mkCrow('Color','borders.focusGlow.'+i+'.color')}
       ${mkNrow('Blur','borders.focusGlow.'+i+'.blurRadius',0,64,1)}
       ${mkNrow('Spread','borders.focusGlow.'+i+'.spreadRadius',-32,32,.5)}
-      ${mkNrow('Offset X','borders.focusGlow.'+i+'.offsetX',-50,50,1)}
-      ${mkNrow('Offset Y','borders.focusGlow.'+i+'.offsetY',-50,50,1)}
+      ${mkNrow('Offset X','borders.focusGlow.'+i+'.offsetX',-500,500,1)}
+      ${mkNrow('Offset Y','borders.focusGlow.'+i+'.offsetY',-500,500,1)}
     </div>`).join('');
   if(shadows.length<8) html+=`<button class="addbtn" onclick="addGlow()">+ Add Shadow</button>`;
   const el=document.getElementById('glowBody');
@@ -1301,8 +1301,8 @@ function rebuildAdv(){
       <div class="shadow-hd"><span>Glow ${i+1}</span><button class="rmbtn" onclick="rmTG(${i})">✕</button></div>
       ${mkCrow('Color','textGlow.'+i+'.color')}
       ${mkNrow('Blur','textGlow.'+i+'.blurRadius',0,64,1)}
-      ${mkNrow('Offset X','textGlow.'+i+'.offsetX',-20,20,1)}
-      ${mkNrow('Offset Y','textGlow.'+i+'.offsetY',-20,20,1)}
+      ${mkNrow('Offset X','textGlow.'+i+'.offsetX',-500,500,1)}
+      ${mkNrow('Offset Y','textGlow.'+i+'.offsetY',-500,500,1)}
     </div>`; });
   if(tg.length<8) html+=`<button class="addbtn" onclick="addTG()">+ Add Glow</button>`;
   const el=document.getElementById('advBody');
@@ -1643,8 +1643,9 @@ function buildExport(){
   if(s.borders.navBorder==null) delete s.borders.navBorder;
   if(!s.textGlow.length) delete s.textGlow;
   if(!s.navColorCycle.length) delete s.navColorCycle;
-  // 3.1 apps read only the old flag, so it follows navSurface whenever it's set.
-  if(typeof s.navSurface==='string') s.transparentNavbarSurface=s.navSurface==='transparent'||s.navSurface==='glass';
+  // 3.1 apps read only the old flag. Fill it from navSurface only when the
+  // theme leaves it out, so a theme that set it to false keeps false.
+  if(s.transparentNavbarSurface==null&&typeof s.navSurface==='string') s.transparentNavbarSurface=s.navSurface==='transparent'||s.navSurface==='glass';
   return {schemaVersion:2,exportedByEditorVersion:EDITOR_EXPORT_VERSION,id:s.id,displayName:s.displayName,...s};
 }
 

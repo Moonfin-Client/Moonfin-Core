@@ -44,9 +44,10 @@ class SettingsPreviewController extends ChangeNotifier {
       ? GetIt.instance<UserPreferences>()
       : null;
 
-  /// How long focus has to rest before quick moves redraw the preview. Longer
-  /// than the gap between quick presses on a remote.
-  static const focusRest = Duration(milliseconds: 250);
+  /// How long focus has to rest before the preview redraws. Longer than the
+  /// list's own animation and the gap between quick presses on a remote, since
+  /// a redraw takes a TV several frames.
+  static const focusRest = Duration(milliseconds: 200);
 
   Timer? _focusTimer;
 
@@ -71,6 +72,7 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_show_favorites_button': SettingsPreviewScene.home,
     'pref_show_live_tv_button': SettingsPreviewScene.home,
     'pref_show_syncplay_button': SettingsPreviewScene.home,
+    'pref_syncplay_enabled': SettingsPreviewScene.home,
     'pref_show_seerr_button': SettingsPreviewScene.home,
     'pref_show_calendar_button': SettingsPreviewScene.home,
     'pref_show_libraries_in_toolbar': SettingsPreviewScene.home,
@@ -81,6 +83,8 @@ class SettingsPreviewController extends ChangeNotifier {
     'navbarColor': SettingsPreviewScene.home,
     'navbarOpacity': SettingsPreviewScene.home,
     'focus_color': SettingsPreviewScene.home,
+    'pref_oled_mode': SettingsPreviewScene.home,
+    'browsingBackgroundBlurAmount': SettingsPreviewScene.home,
     'pref_desktop_ui_scale': SettingsPreviewScene.home,
     'pref_home_rows_style': SettingsPreviewScene.home,
     'pref_home_rows_fullscreen': SettingsPreviewScene.home,
@@ -90,6 +94,10 @@ class SettingsPreviewController extends ChangeNotifier {
     'mediaBarOverlayColor': SettingsPreviewScene.home,
     'mediaBarOverlayOpacity': SettingsPreviewScene.home,
     'mediaBarRowPeek': SettingsPreviewScene.home,
+    'mediaBarItemCount': SettingsPreviewScene.home,
+    'mediaBarNewReleaseBanner': SettingsPreviewScene.home,
+    'mediaBarNewReleaseKinds': SettingsPreviewScene.home,
+    'mediaBarNewMovieDetail': SettingsPreviewScene.home,
     'mediaBarEnableAdditionalRatings': SettingsPreviewScene.home,
     'mediaBarEnabledRatings': SettingsPreviewScene.home,
     'mediaBarShowRatingLabels': SettingsPreviewScene.home,
@@ -116,6 +124,7 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_display_genres_rows': SettingsPreviewScene.home,
     'pref_genres_row_sort_by': SettingsPreviewScene.home,
     'pref_genres_row_sort_order': SettingsPreviewScene.home,
+    'pref_genres_row_item_filter': SettingsPreviewScene.home,
     'pref_display_playlists_rows': SettingsPreviewScene.home,
     'pref_playlists_row_sort_by': SettingsPreviewScene.home,
     'pref_playlists_row_sort_order': SettingsPreviewScene.home,
@@ -125,9 +134,24 @@ class SettingsPreviewController extends ChangeNotifier {
     'home_sections_config': SettingsPreviewScene.home,
     'pref_merge_continue_watching_next_up': SettingsPreviewScene.home,
     'pref_merge_recent_rows_by_type': SettingsPreviewScene.home,
+    'pref_next_up_max_days': SettingsPreviewScene.home,
+    'pref_hide_watched_in_recent_rows': SettingsPreviewScene.home,
+    'recently_released_series_type': SettingsPreviewScene.home,
     'pref_display_rewatch_row': SettingsPreviewScene.home,
+    'pref_rewatch_sort_by': SettingsPreviewScene.home,
+    'pref_rewatch_include_movies': SettingsPreviewScene.home,
+    'pref_rewatch_include_shows': SettingsPreviewScene.home,
+    'pref_rewatch_include_collections': SettingsPreviewScene.home,
     'pref_display_since_you_watched_rows': SettingsPreviewScene.home,
+    'pref_since_you_watched_source': SettingsPreviewScene.home,
+    'pref_since_you_watched_source_type': SettingsPreviewScene.home,
+    'pref_since_you_watched_source_item': SettingsPreviewScene.home,
+    'pref_since_you_watched_num_rows': SettingsPreviewScene.home,
+    'pref_since_you_watched_include_watched': SettingsPreviewScene.home,
     'seasonal_row_enabled': SettingsPreviewScene.home,
+    'seasonal_row_country': SettingsPreviewScene.home,
+    'seasonal_row_all_year': SettingsPreviewScene.home,
+    'seasonal_row_hidden_holidays': SettingsPreviewScene.home,
     'pref_hide_home_watch_progress': SettingsPreviewScene.home,
     'pref_hide_home_unwatched_count': SettingsPreviewScene.home,
     'pref_watched_indicator_behavior': SettingsPreviewScene.home,
@@ -153,6 +177,10 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_detail_show_technical_details': SettingsPreviewScene.details,
     'pref_detail_show_full_date': SettingsPreviewScene.details,
     'pref_detail_expanded_tabs': SettingsPreviewScene.details,
+    'pref_detail_original_title_mode': SettingsPreviewScene.details,
+    'hiddenDetailSectionsTv': SettingsPreviewScene.details,
+    'hiddenDetailSectionsMobile': SettingsPreviewScene.details,
+    'hiddenDetailSectionsDesktop': SettingsPreviewScene.details,
     'detailMetadataOrderTv': SettingsPreviewScene.details,
     'detailMetadataOrderMobile': SettingsPreviewScene.details,
     'detailMetadataOrderDesktop': SettingsPreviewScene.details,
@@ -223,6 +251,7 @@ class SettingsPreviewController extends ChangeNotifier {
     'next_up_behavior': SettingsPreviewScene.player,
     'next_up_timeout': SettingsPreviewScene.player,
     'pref_show_next_air_date': SettingsPreviewScene.player,
+    'pref_date_format': SettingsPreviewScene.player,
     'replace_skip_outro_with_next_up': SettingsPreviewScene.player,
     'loading_animation_image': SettingsPreviewScene.player,
     'loading_animation_size': SettingsPreviewScene.player,
@@ -253,12 +282,14 @@ class SettingsPreviewController extends ChangeNotifier {
     'pref_group_items_into_collections': SettingsPreviewScene.library,
     'pref_show_media_details_on_library_page': SettingsPreviewScene.library,
     'pref_library_card_titles': SettingsPreviewScene.library,
+    'pref_library_original_title_mode': SettingsPreviewScene.library,
     'pref_use_detailed_sub_headings': SettingsPreviewScene.library,
     'pref_hide_backdrops_in_libraries': SettingsPreviewScene.library,
     'pref_hide_library_watch_progress': SettingsPreviewScene.library,
     'pref_hide_library_unwatched_count': SettingsPreviewScene.library,
     'pref_music_library_style': SettingsPreviewScene.library,
     'pref_book_library_style': SettingsPreviewScene.library,
+    'pref_show_book_discover_tab': SettingsPreviewScene.library,
   };
 
   /// The screensaver comes on over Home, and each row's type, details and
@@ -301,17 +332,22 @@ class SettingsPreviewController extends ChangeNotifier {
     final scene = sceneForKey(entry.prefKey);
     if (scene != null) _scene = scene;
     _focused.value = entry;
-    // Redrawing the preview can take longer than a frame, which makes the list
-    // stutter when every quick press does it. The first move redraws at once,
-    // and any that follow closely wait until focus rests.
-    final moving = _focusTimer != null;
     _focusTimer?.cancel();
     _focusTimer = Timer(focusRest, () {
-      _focusTimer = null;
-      if (moving) notifyListeners();
+      if (_drawn != _drawing) notifyListeners();
     });
-    if (!moving) notifyListeners();
   }
+
+  /// What the preview last drew. Settings it doesn't show all look the same in
+  /// it, so moving between them leaves it alone.
+  (SettingsPreviewScene, String?)? _drawn;
+
+  (SettingsPreviewScene, String?) get _drawing {
+    final key = focused?.prefKey;
+    return (scene, sceneForKey(key) == null ? null : key);
+  }
+
+  void markDrawn() => _drawn = _drawing;
 
   /// The option a picker has in focus, drawn in the preview before it's saved.
   void tryValue(String key, Object? value, {int? index}) {

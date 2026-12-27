@@ -15,6 +15,7 @@ import '../../../util/platform_detection.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/local_search_field.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/settings/settings_panel.dart';
 import '../../widgets/sync_indicator.dart';
@@ -210,7 +211,7 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
       targetNode: PlatformDetection.isTV ? _initialFocusNode : null,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
+        body: ScrollGutterSafeArea(
           child: Column(
             children: [
               _header(l10n, catalog.items, storage),
@@ -567,7 +568,9 @@ class _DownloadsHomeState extends ConsumerState<DownloadsHome> {
   /// The earliest saved episode nobody has started, falling back to the first
   /// one so the action always does something.
   DownloadedItem _nextUnwatched(DownloadGroup group) => group.items.firstWhere(
-    (item) => item.playbackPositionTicks == 0,
+    (item) =>
+        item.playbackPositionTicks == 0 &&
+        (item.parsedMetadata['UserData'] as Map?)?['Played'] != true,
     orElse: () => group.first,
   );
 

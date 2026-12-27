@@ -6,13 +6,15 @@ import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 
 void main() {
-  test('the native player is opt in', () {
-    expect(UserPreferences.applePlayerUi.defaultValue, ApplePlayerUi.flutter);
+  test('the native player is the default', () {
+    expect(UserPreferences.applePlayerUi.defaultValue, ApplePlayerUi.native);
   });
 
-  test('only iOS and Apple TV can pick the native player', () {
-    // Tests run on the host, which is neither, so the answer has to come back
-    // false before anything reads the preference.
+  test('only Apple platforms can pick the native player', () {
+    // The answer has to come back false before anything reads the preference,
+    // which isn't registered here.
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     expect(useNativeApplePlayer(), isFalse);
     expect(useNativeApplePlayerForRoute(const ValueKey('route')), isFalse);
   });
@@ -107,6 +109,26 @@ void main() {
     test('the owning route leaving clears the choice', () {
       latch.forRoute(const ValueKey('a'));
       latch.release(const ValueKey('a'));
+      answer = false;
+      expect(latch.current(), isFalse);
+    });
+
+    test('a held choice goes to the next route', () {
+      latch.forRoute(const ValueKey('a'));
+      latch.hold();
+      latch.release(const ValueKey('a'));
+      answer = false;
+      expect(latch.current(), isTrue);
+      expect(latch.forRoute(const ValueKey('b')), isTrue);
+      latch.release(const ValueKey('b'));
+      expect(latch.current(), isFalse);
+    });
+
+    test('dropping a held choice decides again', () {
+      latch.forRoute(const ValueKey('a'));
+      latch.hold();
+      latch.release(const ValueKey('a'));
+      latch.drop();
       answer = false;
       expect(latch.current(), isFalse);
     });

@@ -13,6 +13,17 @@ import 'package:moonfin/ui/widgets/settings/settings_panel.dart';
 void main() {
   tearDown(DialogBackSuppressor.newBackPress);
 
+  test('hasPending tracks the mark without using it', () {
+    expect(DialogBackSuppressor.hasPending, isFalse);
+    DialogBackSuppressor.markDismissed();
+    expect(DialogBackSuppressor.hasPending, isTrue);
+    expect(DialogBackSuppressor.consume(), isTrue);
+    expect(DialogBackSuppressor.hasPending, isFalse);
+    DialogBackSuppressor.markDismissed();
+    DialogBackSuppressor.newBackPress();
+    expect(DialogBackSuppressor.hasPending, isFalse);
+  });
+
   test('a mark from an earlier press is dropped when a new press starts', () {
     DialogBackSuppressor.markDismissed();
 

@@ -365,16 +365,18 @@ List<ItemContextAction> contextActionsFor(
       ));
     }
 
-    actions.add(ItemContextAction(
-      icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
-      label: item.isFavorite
-          ? l10n.contextMenuRemoveFromFavorites
-          : l10n.contextMenuAddToFavorites,
-      onSelect: () async {
-        await _changeEveryCopy(context, item, favorite: !item.isFavorite);
-        onChanged?.call();
-      },
-    ));
+    if (itemServerSupports(item.serverId, (f) => f.supportsFavoriteFor(type))) {
+      actions.add(ItemContextAction(
+        icon: item.isFavorite ? Icons.favorite : Icons.favorite_border,
+        label: item.isFavorite
+            ? l10n.contextMenuRemoveFromFavorites
+            : l10n.contextMenuAddToFavorites,
+        onSelect: () async {
+          await _changeEveryCopy(context, item, favorite: !item.isFavorite);
+          onChanged?.call();
+        },
+      ));
+    }
 
     if (canManageCollections) {
       actions.add(ItemContextAction(
@@ -580,11 +582,20 @@ List<ItemContextAction> contextActionsFor(
   }
 
   if (type == 'Episode') {
+    final onScreen = GoRouter.maybeOf(context)
+        ?.routerDelegate
+        .currentConfiguration
+        .matches
+        .lastOrNull
+        ?.matchedLocation;
     for (final (id, icon, label) in [
       (item.seasonId, Icons.video_library_outlined, l10n.contextMenuGoToSeason),
       (item.seriesId, Icons.tv_outlined, l10n.contextMenuGoToSeries),
     ]) {
       if (id == null || id.isEmpty) continue;
+      // Opened from an episode card on that very page, it would only stack a
+      // second copy of it.
+      if (onScreen == Destinations.item(id)) continue;
       actions.add(ItemContextAction(
         icon: icon,
         label: label,

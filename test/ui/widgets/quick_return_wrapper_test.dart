@@ -156,6 +156,7 @@ void main() {
 
       controller.jumpTo(500);
       await tester.pump();
+      expect(InlineBackInterceptor.wouldHandleBack, isTrue);
       expect(InlineBackInterceptor.handleBack(), isTrue);
       await tester.pumpAndSettle();
       expect(top.hasFocus, isTrue);
@@ -164,6 +165,7 @@ void main() {
       // the handler, so every later Back repeated it instead of leaving.
       controller.jumpTo(500);
       await tester.pump();
+      expect(InlineBackInterceptor.wouldHandleBack, isFalse);
       expect(InlineBackInterceptor.handleBack(), isFalse);
     });
 
@@ -257,6 +259,32 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('toggles the navbar once per trip from the start, and never '
+      'on TV', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final reports = <bool>[];
+    await tester.pumpWidget(
+      _app(
+        QuickReturnWrapper(
+          scrollController: controller,
+          onToggleNavbar: reports.add,
+          child: _scrollingBody(controller),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    controller.jumpTo(500);
+    controller.jumpTo(900);
+    controller.jumpTo(0);
+    expect(reports, [false, true]);
+
+    PlatformDetection.setTvMode(true);
+    controller.jumpTo(500);
+    expect(reports, [false, true]);
   });
 
   test('a handler with nothing to do passes Back to the one below it', () {

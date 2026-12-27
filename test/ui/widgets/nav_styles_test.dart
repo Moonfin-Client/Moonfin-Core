@@ -5,6 +5,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/widgets/nav_styles/atlas_panel.dart';
+import 'package:moonfin/ui/widgets/nav_styles/mosaic_nav.dart';
 import 'package:moonfin/ui/widgets/nav_styles/nav_art.dart';
 import 'package:moonfin/ui/widgets/nav_styles/nav_entry.dart';
 import 'package:moonfin/ui/widgets/nav_styles/reel_nav.dart';
@@ -112,6 +113,65 @@ void main() {
     final tall = navLibraryCoverSize(const Size(100, 100), 2);
     expect(tall.decode, 360);
     expect(tall.request, 480);
+  });
+
+  testWidgets('Mosaic names a library over its cover', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MosaicNav(
+            entries: [
+              NavEntry(
+                id: 'home',
+                label: 'Home',
+                icon: Icons.home,
+                onSelect: () {},
+                kind: NavEntryKind.home,
+              ),
+              NavEntry(
+                id: 'music',
+                label: 'Music',
+                icon: Icons.music_note,
+                onSelect: () {},
+                kind: NavEntryKind.library,
+                library: const AggregatedLibrary(
+                  id: 'music',
+                  name: 'Music',
+                  collectionType: 'music',
+                  serverId: 's1',
+                  imageTags: {'Primary': 'tag'},
+                ),
+              ),
+            ],
+            open: true,
+            phone: false,
+            onOpen: () {},
+            onClose: () {},
+            restFocus: focus,
+            homeFocus: focus,
+            profileFocus: focus,
+            focusFor: (_) => focus,
+            onProfile: () {},
+            avatarBuilder: (size) => SizedBox.square(dimension: size),
+            userName: 'user',
+            openLabel: 'Open',
+            liveLabel: 'LIVE',
+            featuredLabel: null,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Music'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NavLibraryCover),
+        matching: find.text('Music'),
+      ),
+      findsNothing,
+      reason: 'a name inside the cover goes away once the cover loads',
+    );
   });
 
   group('AtlasPanel', () {

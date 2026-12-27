@@ -33,11 +33,10 @@ class ThemeColorTokens {
   final Color recordingScheduled;
   final Color? error;
 
-  /// Fill for Material `Card` surfaces. Optional so themes and theme-store
-  /// JSON that leave it out keep the grey they have always had.
+  /// The fill behind media cards, or [surface] for a theme that leaves it out.
   final Color? _card;
 
-  Color get card => _card ?? const Color(0xFF202020);
+  Color get card => _card ?? surface;
 
   final Color? _accentSecondary;
 

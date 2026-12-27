@@ -79,7 +79,8 @@ class RowDataSource {
       'ParentIndexNumber,IndexNumber,Status,ImageTags,BackdropImageTags,'
       'ParentBackdropItemId,ParentBackdropImageTags,ParentThumbItemId,'
       'ParentThumbImageTag,SeriesId,SeriesPrimaryImageTag,'
-      'ParentLogoItemId,ParentLogoImageTag,PrimaryImageTag,PrimaryImageAspectRatio';
+      'ParentLogoItemId,ParentLogoImageTag,PrimaryImageTag,PrimaryImageAspectRatio,'
+      'Path';
   static const _fallbackFields =
       'DateCreated,Type,UserData,OfficialRating,RunTimeTicks,ProductionYear,SeriesName,'
       'ParentIndexNumber,IndexNumber,ImageTags,BackdropImageTags,'
@@ -191,6 +192,7 @@ class RowDataSource {
   Future<HomeRow> loadFavoritesChannels(String serverId) async {
     final response = await _client.liveTvApi.getChannels(
       fields: 'ImageTags,UserData',
+      addCurrentProgram: false,
     );
     final pairs = <(GuideChannel, AggregatedItem)>[];
     for (final item in _parseItems(response, serverId)) {
@@ -666,7 +668,6 @@ class RowDataSource {
   Future<HomeRow> loadFavorites(
     String serverId, {
     required String rowId,
-    required String title,
     List<String>? includeItemTypes,
     String sortBy = _defaultSortBy,
     String sortOrder = _defaultSortOrder,
@@ -674,7 +675,7 @@ class RowDataSource {
     return _loadSortedItemsRow(
       serverId: serverId,
       id: rowId,
-      title: title,
+      title: _l10n.favorites,
       rowType: HomeRowType.favorites,
       includeItemTypes: includeItemTypes,
       isFavorite: true,

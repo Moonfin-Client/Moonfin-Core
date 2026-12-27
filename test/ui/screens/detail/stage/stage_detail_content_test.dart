@@ -15,13 +15,19 @@ import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/detail_section_layout.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/auth/repositories/session_repository.dart';
+import 'package:moonfin/ui/layout_tree/screen_layout.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/layout/detail_layout.dart';
+import 'package:moonfin/ui/screens/detail/layout/layout_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/stage/stage_detail_content.dart';
 import 'package:moonfin/ui/screens/detail/stage/stage_track_chips.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/detail_reviews.dart';
+import 'package:moonfin/ui/widgets/focus/focusable_button.dart';
 import 'package:moonfin/ui/widgets/seerr/seerr_item_status.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -60,9 +66,13 @@ class _StubbedViewModel extends ItemDetailViewModel {
   });
 
   SeerrMediaDetailViewModel? seerrOverride;
+  List<TmdbReview>? reviewsOverride;
 
   @override
   SeerrMediaDetailViewModel? get seerr => seerrOverride ?? super.seerr;
+
+  @override
+  List<TmdbReview> get reviews => reviewsOverride ?? super.reviews;
 }
 
 Future<UserPreferences> _preferences() async {
@@ -176,6 +186,7 @@ void main() {
     ItemDetailViewModel vm, {
     Size size = const Size(1920, 1080),
     FocusNode? playNode,
+    LayoutContainer? root,
   }) async {
     // The surface as well as the MediaQuery. A faked MediaQuery alone steers
     // which layout the screen picks but leaves it laying out against the
@@ -199,16 +210,28 @@ void main() {
             // The detail screen rebuilds this whenever either one changes.
             body: ListenableBuilder(
               listenable: Listenable.merge([vm, prefs]),
-              builder: (context, _) => StageDetailContent(
-                initialFocusNode: playNode,
-                viewModel: vm,
-                prefs: prefs,
-                backdropUrl: ValueNotifier<String?>(null),
-                selectedMediaSourceId: null,
-                onSelectedMediaSourceChanged: (_) {},
-                actionsExpanded: false,
-                onActionsExpandedChanged: (_) {},
-              ),
+              builder: (context, _) => root == null
+                  ? StageDetailContent(
+                      initialFocusNode: playNode,
+                      viewModel: vm,
+                      prefs: prefs,
+                      backdropUrl: ValueNotifier<String?>(null),
+                      selectedMediaSourceId: null,
+                      onSelectedMediaSourceChanged: (_) {},
+                      actionsExpanded: false,
+                      onActionsExpandedChanged: (_) {},
+                    )
+                  // A theme's tree lays the page out from Stage's parts.
+                  : LayoutDetailContent(
+                      root: root,
+                      initialFocusNode: playNode,
+                      viewModel: vm,
+                      prefs: prefs,
+                      backdropUrl: ValueNotifier<String?>(null),
+                      onSelectedMediaSourceChanged: (_) {},
+                      actionsExpanded: false,
+                      onActionsExpandedChanged: (_) {},
+                    ),
             ),
           ),
         ),
@@ -248,6 +271,26 @@ void main() {
       ],
     };
   }
+
+  testWidgets('reviews get a rail that the Reviews switch takes away', (
+    tester,
+  ) async {
+    const TmdbReview review = (
+      author: 'Critic',
+      rating: 8.0,
+      content: 'Loved it.',
+      createdAt: null,
+      avatarUrl: null,
+      url: null,
+    );
+    final vm = viewModel('Movie')..reviewsOverride = const [review, review];
+    await pumpContent(tester, vm);
+    expect(find.byType(DetailReviewsRow), findsOneWidget);
+
+    await prefs.set(detailSectionLayout.hiddenPreference, 'reviews');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(DetailReviewsRow), findsNothing);
+  });
 
   testWidgets('a movie leads with its poster', (tester) async {
     final vm = viewModel('Movie', data: movieWithTracks());
@@ -489,6 +532,92 @@ void main() {
       final card = tester.getRect(find.text('Film 29'));
       expect(card.top, greaterThan(0));
       expect(card.bottom, lessThan(600));
+    });
+
+    testWidgets('track chips that wrap in a narrow cell of a theme tree can '
+        'all be reached', (tester) async {
+      const streams = [
+        {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+        {
+          'Type': 'Audio',
+          'Index': 1,
+          'DisplayTitle': 'English Dolby TrueHD Atmos 7.1 theatrical mix',
+          'Language': 'eng',
+          'IsDefault': true,
+        },
+        {
+          'Type': 'Audio',
+          'Index': 2,
+          'DisplayTitle': 'Spanish EAC3 5.1',
+          'Language': 'spa',
+        },
+        {
+          'Type': 'Subtitle',
+          'Index': 3,
+          'DisplayTitle': 'English SDH for the hard of hearing',
+          'Language': 'eng',
+          'IsDefault': true,
+        },
+      ];
+      final data = {
+        ...itemData('Movie'),
+        'MediaStreams': streams,
+        'MediaSources': [
+          {
+            'Id': 'source-1',
+            'Name': 'Ultra HD Blu-ray remux with Dolby Vision',
+            'MediaStreams': streams,
+          },
+          {'Id': 'source-2', 'Name': '1080p', 'MediaStreams': streams},
+        ],
+      };
+      final root = parseScreenLayout({
+        'type': 'column',
+        'children': [
+          'title',
+          'actions',
+          {
+            'type': 'grid',
+            'columns': 2,
+            'children': ['tracks', 'overview'],
+          },
+        ],
+      }, detailsLayoutBlocks).root!;
+      await pumpContent(tester, viewModel('Movie', data: data), root: root);
+      await tester.pump();
+
+      final chips = find.descendant(
+        of: find.byKey(const ValueKey('stage-track-chips')),
+        matching: find.byType(FocusableButton),
+      );
+      expect(chips, findsNWidgets(3));
+      final tops = [
+        for (var i = 0; i < 3; i++) tester.getRect(chips.at(i)).top,
+      ];
+      expect(tops.toSet().length, greaterThan(1), reason: 'they wrap');
+
+      FocusNode node(int i) => Focus.of(
+        tester.element(
+          find.descendant(of: chips.at(i), matching: find.byType(Text)).first,
+        ),
+      );
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      // Down from the first line reaches the chip that wrapped under it, and
+      // Up goes back.
+      node(0).requestFocus();
+      await tester.pump();
+      await press(LogicalKeyboardKey.arrowDown);
+      expect(node(2).hasPrimaryFocus, isTrue);
+      await press(LogicalKeyboardKey.arrowUp);
+      expect(node(0).hasPrimaryFocus, isTrue);
+      node(1).requestFocus();
+      await tester.pump();
+      await press(LogicalKeyboardKey.arrowDown);
+      expect(node(2).hasPrimaryFocus, isTrue);
     });
   });
 }

@@ -111,7 +111,7 @@ void main() {
     expect(rail(tester).focusedIndex, 4);
   });
 
-  testWidgets('a viewer already in a rail without tabs keeps their place '
+  testWidgets('a viewer already in a one-season rail keeps their place '
       'when next up arrives', (tester) async {
     when(() => vm.seriesEpisodes)
         .thenReturn([for (var i = 1; i <= 12; i++) _episode(1, i)]);

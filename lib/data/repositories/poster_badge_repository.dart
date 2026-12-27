@@ -92,8 +92,10 @@ class PosterBadgeRepository {
   /// The server's fingerprint of the admin's rules, null until the first answer.
   String? _version;
 
-  /// Goes up when the admin changes the rules, so posters on screen ask again.
-  final rulesChanged = ValueNotifier<int>(0);
+  /// Called when the admin changes the rules, so posters on screen ask again. A set,
+  /// because every poster on screen is in here and a notifier would search its whole
+  /// list for each one that scrolls away.
+  final rulesListeners = <VoidCallback>{};
 
   /// The admin's default look as a label with no text, null until a server that
   /// sends it has answered. The anime pills over artwork draw in it.
@@ -254,7 +256,9 @@ class PosterBadgeRepository {
   void _forgetLabels() {
     _badges.clear();
     _failedAt.clear();
-    if (!_disposed) rulesChanged.value++;
+    for (final listener in rulesListeners.toList()) {
+      listener();
+    }
   }
 
   void _markFailed(List<String> ids) {
@@ -308,7 +312,7 @@ class PosterBadgeRepository {
     _failedAt.clear();
     _dio.close(force: true);
     available.dispose();
-    rulesChanged.dispose();
+    rulesListeners.clear();
     defaultLook.dispose();
   }
 }

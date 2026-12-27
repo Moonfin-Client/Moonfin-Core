@@ -13,6 +13,14 @@ AggregatedLibrary _library(String name, String collectionType) {
 }
 
 void main() {
+  test('every word the server may hold for TV shows is read', () {
+    for (final word in ['tvshows', 'shows', 'tv']) {
+      expect(shuffleTypeFromSetting(word), 'show', reason: word);
+    }
+    expect(shuffleTypeFromSetting('movies'), 'movie');
+    expect(shuffleTypeFromSetting('both'), isNull);
+  });
+
   group('supportsShuffleLibraryForContentType', () {
     // A mixed content library holds movies and shows together, and the server says so by
     // sending no collection type, so it has to survive every content type.

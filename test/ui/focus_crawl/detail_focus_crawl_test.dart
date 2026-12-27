@@ -51,6 +51,9 @@ class _ItemsApi extends Fake implements ItemsApi {
   /// What a collection named by id holds.
   Map<String, List<Map<String, dynamic>>> children = {};
 
+  /// Every episode of the show on the page.
+  List<Map<String, dynamic>> episodes = const [];
+
   @override
   Future<List<Map<String, dynamic>>> getAncestors(String itemId) async =>
       ancestors;
@@ -67,6 +70,12 @@ class _ItemsApi extends Fake implements ItemsApi {
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #getEpisodes) {
+      return Future<Map<String, dynamic>>.value({
+        'Items': episodes,
+        'TotalRecordCount': episodes.length,
+      });
+    }
     final held = invocation.memberName == #getItems
         ? children[invocation.namedArguments[#parentId]]
         : null;
@@ -257,6 +266,7 @@ void main() {
     Duration wait = const Duration(seconds: 3),
     ThemeSpec? spec,
     NavbarPosition navbar = NavbarPosition.top,
+    Locale? locale,
   }) async {
     useTvView(tester);
     if (spec != null) {
@@ -300,6 +310,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         theme: AppTheme.buildTheme(ThemeRegistry.active),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: tvAppBuilder,
@@ -313,10 +324,16 @@ void main() {
     await settleFocus(tester);
   }
 
-  Future<void> crawl(WidgetTester tester) async {
+  Future<void> crawl(
+    WidgetTester tester, {
+    Future<void> Function()? repump,
+    bool arrowsFollowScreen = false,
+  }) async {
     final problems = await crawlFocus(
       tester,
       screen: find.byType(ItemDetailScreen),
+      repump: repump,
+      arrowsFollowScreen: arrowsFollowScreen,
     );
     expect(problems, isEmpty, reason: problems.join('\n'));
   }
@@ -349,6 +366,21 @@ void main() {
         );
       });
     }
+  }
+
+  for (final navbar in NavbarPosition.values) {
+    testWidgets('right to left, Left and Right on Frost details go the way '
+        'they point with the navbar at the ${navbar.name}', (tester) async {
+      await pumpDetails(
+        tester,
+        ThemeRegistry.moonfinId,
+        DetailScreenStyle.frost,
+        item: _fullMovie,
+        navbar: navbar,
+        locale: const Locale('he'),
+      );
+      await crawl(tester, arrowsFollowScreen: true);
+    });
   }
 
   // A theme's tree lays the page out from Stage's parts, and focus moves
@@ -386,6 +418,78 @@ void main() {
     expect(find.byType(DetailMetadataSection), findsOneWidget);
     await crawl(tester);
   });
+
+  // A show with one season still gets a season tab that opens the season
+  // page on OK, so Up from its episodes has to reach it.
+  final oneSeason = [
+    for (var i = 1; i <= 3; i++)
+      {
+        'Id': 'ep-$i',
+        'Name': 'Episode $i',
+        'Type': 'Episode',
+        'IndexNumber': i,
+        'ParentIndexNumber': 1,
+        'SeasonId': 'season-1',
+        'SeriesId': 'item-1',
+      },
+  ];
+  final show = {..._fullMovie, 'Type': 'Series', 'ChildCount': 1};
+
+  for (final style in [
+    DetailScreenStyle.minimalist,
+    DetailScreenStyle.nouveau,
+    DetailScreenStyle.stage,
+    DetailScreenStyle.premiere,
+    null,
+  ]) {
+    final name = style?.name ?? 'the fixture tv tree';
+    Future<void> pumpShow(WidgetTester tester) async {
+      itemsApi.episodes = oneSeason;
+      await pumpDetails(
+        tester,
+        ThemeRegistry.moonfinId,
+        style ?? DetailScreenStyle.stage,
+        item: show,
+        spec: style == null
+            ? _withTree(ThemeRegistry.moonfinId, trees['tv'] as Object)
+            : null,
+      );
+    }
+
+    testWidgets('a one-season show on $name', (tester) async {
+      await pumpShow(tester);
+      expect(find.text('Season 1'), findsOneWidget);
+      await crawl(tester, repump: () async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pumpShow(tester);
+      });
+    });
+
+    testWidgets('Up from a one-season show\'s episodes on $name reaches the '
+        'season tab, which opens the season', (tester) async {
+      await pumpShow(tester);
+      final episodes = switch (style) {
+        DetailScreenStyle.minimalist => 'MinimalistEpisodes',
+        DetailScreenStyle.nouveau => 'LockedFocusRow:nouveau-episodes-',
+        _ => 'detail-episodes',
+      };
+      FocusManager.instance.rootScope.descendants
+          .firstWhere((node) => node.debugLabel?.startsWith(episodes) == true)
+          .requestFocus();
+      await settleFocus(tester);
+      for (final key in [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.select,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await settleFocus(tester);
+      }
+      expect(
+        tester.widget<ItemDetailScreen>(find.byType(ItemDetailScreen)).itemId,
+        'season-1',
+      );
+    });
+  }
 
   testWidgets('the fixture tv tree beside a sidebar', (tester) async {
     await pumpDetails(

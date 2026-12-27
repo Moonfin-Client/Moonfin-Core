@@ -18,6 +18,9 @@ import 'package:moonfin/di/modules/auth_module.dart';
 import 'package:moonfin/di/modules/preference_module.dart';
 import 'package:moonfin/di/modules/server_module.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/preference_constants.dart'
+    show NavbarPosition;
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/preview/preview_mode.dart';
 import 'package:moonfin/preview/preview_scenes.dart';
 import 'package:moonfin/preview/preview_session.dart';
@@ -33,6 +36,7 @@ import 'package:moonfin/ui/screens/search/search_screen.dart';
 import 'package:moonfin/ui/screens/seerr/seerr_discover_screen.dart';
 import 'package:moonfin/ui/screens/settings/settings_side_panel.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -155,6 +159,14 @@ void main() {
         reportError?.call(details);
       };
       await tester.runAsync(_registerApp);
+      Future<void> useNavbar(NavbarPosition position) => tester.runAsync(
+        () => GetIt.instance<UserPreferences>().set(
+          UserPreferences.navbarPosition,
+          position,
+        ),
+      );
+      // The default is worked out once, for whichever profile ran first.
+      if (profile == 'mobile') await useNavbar(NavbarPosition.bottom);
       final catalog = await tester.runAsync(
         () => loadSample('test/fixtures/preview/library.json'),
       );
@@ -183,13 +195,17 @@ void main() {
       ))!;
       expect(scenes.available, PreviewScenes.ids);
 
-      for (final scene in scenes.available) {
+      Future<void> open(String scene) async {
         final opening = scenes.open(appRouter, scene);
         for (var i = 0; i < 8; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
         await opening;
         await tester.pump(const Duration(milliseconds: 500));
+      }
+
+      for (final scene in scenes.available) {
+        await open(scene);
         expect(
           find.byType(_screens[scene]!),
           findsWidgets,
@@ -199,22 +215,66 @@ void main() {
           expect(find.textContaining(title), findsWidgets, reason: scene);
         }
         expect(tester.takeException(), isNull, reason: scene);
+        if (scene == 'seerr' && profile == 'mobile') {
+          // The buttons share the back button's line, with no room left over
+          // for a navbar that sits along the bottom.
+          Rect icon(IconData data) => tester.getRect(
+            find.descendant(
+              of: find.byType(SeerrDiscoverScreen),
+              matching: find.byIcon(data),
+            ),
+          );
+          expect(
+            icon(Icons.move_to_inbox_outlined).center.dy,
+            closeTo(icon(Icons.arrow_back).center.dy, 4),
+          );
+          // The other navbars keep buttons of their own in that corner, so
+          // Discover's stay below them.
+          for (final position in [NavbarPosition.left, NavbarPosition.top]) {
+            await useNavbar(position);
+            await open(scene);
+            expect(
+              icon(Icons.move_to_inbox_outlined).top,
+              greaterThan(icon(Icons.arrow_back).bottom),
+              reason: '$position',
+            );
+          }
+          await useNavbar(NavbarPosition.bottom);
+        }
       }
 
       // A scene opened again builds afresh, so a setting it reads once shows.
       Future<State> openGuide() async {
-        final opening = scenes.open(appRouter, 'livetv');
-        for (var i = 0; i < 8; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        await opening;
-        await tester.pump(const Duration(milliseconds: 500));
+        await open('livetv');
         return tester.state(find.byType(LiveTvGuideScreen));
       }
 
       final guide = await openGuide();
       expect(await openGuide(), isNot(same(guide)));
       expect(tester.takeException(), isNull);
+
+      if (profile == 'tv') {
+        await open('settings');
+        Future<String> pageAfter(LogicalKeyboardKey key) async {
+          await tester.sendKeyEvent(key);
+          await tester.pump(const Duration(milliseconds: 20));
+          await tester.pump(const Duration(milliseconds: 20));
+          return tester
+              .widget<SettingsPreviewPath>(find.byType(SettingsPreviewPath))
+              .path
+              .single;
+        }
+
+        // A page waits for the pill to rest, unless Down asks for it first.
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Account');
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Account');
+        expect(await pageAfter(LogicalKeyboardKey.arrowDown), 'Appearance');
+        expect(await pageAfter(LogicalKeyboardKey.arrowUp), 'Appearance');
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Appearance');
+        await tester.pump(const Duration(milliseconds: 150));
+        expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Playback');
+        expect(tester.takeException(), isNull);
+      }
 
       // Lets the screens' own timers run out before the tree goes.
       await tester.pumpWidget(const SizedBox.shrink());

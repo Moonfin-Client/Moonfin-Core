@@ -2263,8 +2263,10 @@ String _coreLabel(String core) => switch (core) {
   _ => core,
 };
 
+/// Saved on the server, so a choice made on another device can reach one with
+/// no WebView.
 bool _usesEmulatorJsOverride(GameDetail game) =>
-    game.userBackendOverride == 'emulatorjs';
+    emulatorJsAvailable && game.userBackendOverride == 'emulatorjs';
 
 bool _usesNativeBackend(GameDetail game) =>
     !_usesEmulatorJsOverride(game) && usesNativeGameBackendFor(game.core);
