@@ -185,6 +185,129 @@ void main() {
     });
   });
 
+  /// Queues [names] in one batch behind a request that holds the only slot,
+  /// then waits until they are past the wait ceiling.
+  void backlog(FakeAsync async, ArtworkRequestScheduler s, List<String> names) {
+    want(s, 'in-flight');
+    async.flushMicrotasks();
+    for (final name in names) {
+      want(s, name);
+    }
+    async.elapse(
+      ArtworkRequestScheduler.defaultMaxWait + const Duration(seconds: 1),
+    );
+  }
+
+  void finish(FakeAsync async, ArtworkRequestScheduler s, int count) {
+    for (var i = 0; i < count; i++) {
+      s.release();
+      async.flushMicrotasks();
+    }
+  }
+
+  test('the page now open loads ahead of a long backlog of older pages', () {
+    // Scrolling through a big library leaves more queued than the line can
+    // send inside the wait ceiling. The page the viewer stops on must not
+    // wait for all of it, and the backlog still has to move.
+    run((async, s) {
+      final old = [for (var i = 0; i < 40; i++) 'old-$i'];
+      final page = [for (var i = 0; i < 8; i++) 'page-$i'];
+      backlog(async, s, old);
+      for (final url in page) {
+        want(s, url);
+      }
+      finish(async, s, 11);
+      expect(order.skip(1), [
+        'old-0', 'page-0', 'page-1', 'page-2', //
+        'old-1', 'page-3', 'page-4', 'page-5', //
+        'old-2', 'page-6', 'page-7',
+      ]);
+
+      // Nothing is lost for having waited.
+      finish(async, s, 60);
+      expect(order, unorderedEquals(['in-flight', ...old, ...page]));
+    });
+  });
+
+  test('a page that is itself slow to load stays ahead of the backlog', () {
+    // On a slow line the open page passes the wait ceiling too. It must not
+    // drop behind everything that was queued before it.
+    run((async, s) {
+      final page = [for (var i = 0; i < 20; i++) 'page-$i'];
+      backlog(async, s, [for (var i = 0; i < 40; i++) 'old-$i']);
+      for (final url in page) {
+        want(s, url);
+      }
+      for (var i = 0; i < 27; i++) {
+        async.elapse(const Duration(milliseconds: 500));
+        finish(async, s, 1);
+      }
+      expect(order, containsAll(page));
+    });
+  });
+
+  for (final slots in [2, 4]) {
+    test('the open page loads ahead of a backlog with $slots slots', () {
+      run(slots: slots, (async, s) {
+        for (var i = 0; i < slots; i++) {
+          want(s, 'in-flight-$i');
+        }
+        for (var i = 0; i < 40; i++) {
+          want(s, 'old-$i');
+        }
+        async.elapse(
+          ArtworkRequestScheduler.defaultMaxWait + const Duration(seconds: 1),
+        );
+        final page = [for (var i = 0; i < 8; i++) 'page-$i'];
+        for (final url in page) {
+          want(s, url);
+        }
+        finish(async, s, 11);
+        expect(order, containsAll(page));
+        expect(s.running, slots);
+      });
+    });
+  }
+
+  test('each lane keeps its own share for overdue requests', () {
+    // An overdue hero image must not lose its turn to an ordinary poster
+    // that has just taken one.
+    run((async, s) {
+      backlog(async, s, ['old-poster', 'poster']);
+      want(s, 'hero', priority: ImageFetchPriority.high);
+      finish(async, s, 1);
+      finish(async, s, 1);
+      async.elapse(
+        ArtworkRequestScheduler.defaultMaxWait + const Duration(seconds: 1),
+      );
+      want(s, 'late-hero-1', priority: ImageFetchPriority.high);
+      async.elapse(
+        ArtworkRequestScheduler.defaultMaxWait + const Duration(seconds: 1),
+      );
+      want(s, 'late-hero-2', priority: ImageFetchPriority.high);
+      finish(async, s, 3);
+      expect(order, [
+        'in-flight', 'hero', 'old-poster', //
+        'late-hero-1', 'late-hero-2', 'poster',
+      ]);
+    });
+  });
+
+  test('an emptied line starts the overdue share again', () {
+    run((async, s) {
+      backlog(async, s, ['last-of-the-backlog']);
+      finish(async, s, 1);
+
+      want(s, 'waited');
+      async.elapse(
+        ArtworkRequestScheduler.defaultMaxWait + const Duration(seconds: 1),
+      );
+      want(s, 'newer');
+      finish(async, s, 1);
+      expect(order.last, 'waited');
+    });
+  });
+
   test('the wait ceiling does not disturb a settling screen', () {
     run((async, s) {
       want(s, 'in-flight');

@@ -41,16 +41,24 @@ class ArtworkRequestScheduler {
   final Duration batchGap;
   static const defaultBatchGap = Duration(milliseconds: 8);
 
-  /// How long a queued request may wait before it goes next whatever has
-  /// arrived since.
+  /// How long a queued request may wait before it is overdue and gets a share
+  /// of the line whatever has arrived since.
   ///
   /// Newest batch first suits a screen that is settling, which takes a second
   /// or two. Left unbounded it also lets a screen that keeps asking for
   /// images hold an older request back for as long as it runs, which is what
   /// left screensaver slides black. Five seconds is past any settle and well
   /// inside what a viewer waits for a picture.
+  ///
+  /// Only a share, see [newerPerOverdue]. A long scroll queues more than the
+  /// line can send in five seconds, and with every overdue request going
+  /// first, the page the viewer stopped on waited for all of it.
   final Duration maxWait;
   static const defaultMaxWait = Duration(seconds: 5);
+
+  /// How many requests from the newest batch go out for each overdue one in
+  /// the same lane.
+  static const newerPerOverdue = 3;
 
   int _running = 0;
   int _batch = 0;
@@ -63,6 +71,10 @@ class ArtworkRequestScheduler {
       lane: SplayTreeMap<int, Queue<_Waiter>>(),
   };
   final Map<String, _Waiter> _waiting = <String, _Waiter>{};
+
+  /// How many of [newerPerOverdue] each lane has left before an overdue
+  /// request goes. One may go at once at zero, or when the lane has no count.
+  final Map<ImageFetchPriority, int> _newerLeft = <ImageFetchPriority, int>{};
 
   int get running => _running;
   int get queueDepth => _waiting.length;
@@ -145,6 +157,7 @@ class ArtworkRequestScheduler {
       queue.remove(waiter);
       if (queue.isEmpty) batches.remove(waiter.batch);
     }
+    if (batches.isEmpty) _newerLeft.remove(waiter.priority);
     _waiting.remove(waiter.url);
   }
 
@@ -166,7 +179,18 @@ class ArtworkRequestScheduler {
       // Batch ids climb with time, so the first key is the oldest request in
       // this lane and the last the newest.
       final oldest = batches[batches.firstKey()]!.first;
-      if (now.difference(oldest.enqueuedAt) >= maxWait) return oldest;
+      if (now.difference(oldest.enqueuedAt) < maxWait) {
+        _newerLeft.remove(lane);
+      } else {
+        final newerLeft = _newerLeft[lane] ?? 0;
+        if (newerLeft == 0) {
+          _newerLeft[lane] = newerPerOverdue;
+          return oldest;
+        }
+        // The newest batch goes whatever its own age, or a page slow enough
+        // to pass [maxWait] would fall in behind the backlog again.
+        _newerLeft[lane] = newerLeft - 1;
+      }
       return batches[batches.lastKey()]!.first;
     }
     return null;
