@@ -924,6 +924,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
       final effectiveAudio = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        serverAudioIndex: mediaSource['DefaultAudioStreamIndex'],
         originalLanguage: item.originalLanguage,
         selectedIndex: requestedAudioIndex,
         activePlaybackIndex:
@@ -1233,6 +1234,7 @@ class NouveauDetailsSectionState extends State<NouveauDetailsSection> {
       activeAudioIndex = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: item.seriesId,
+        serverAudioIndex: mediaSource['DefaultAudioStreamIndex'],
         originalLanguage: item.originalLanguage,
         selectedIndex: _vm.selectedAudioIndex,
         activePlaybackIndex: isPlayingThisItem

@@ -92,21 +92,51 @@ String? _currentOriginalLanguage(PlaybackManager manager) {
   return currentItem is AggregatedItem ? currentItem.originalLanguage : null;
 }
 
-/// The audio picked for the item about to play only counts for its subtitles.
-/// The audio selector is handed that pick directly.
+/// The audio settled for the item about to play only counts for its subtitles,
+/// which are picked after it. The audio selector is handed a pick directly.
 SessionTrackChoices _sessionTrackChoices(
   PlaybackManager manager, {
-  required bool includeExplicitAudio,
+  required bool includeSettledAudio,
 }) => SessionTrackChoices(
-  explicitAudioIndex: includeExplicitAudio && manager.audioSelectionExplicit
-      ? manager.audioStreamIndex
-      : null,
+  explicitAudioIndex: includeSettledAudio ? manager.audioStreamIndex : null,
   audioLanguage: manager.lastExplicitAudioLanguage,
   audioIndex: manager.lastExplicitAudioIndex,
   audioTitle: manager.lastExplicitAudioTitle,
   subtitleLanguage: manager.lastExplicitSubtitleLanguage,
   subtitleEnabled: manager.lastExplicitSubtitleEnabled,
 );
+
+/// Has [manager] start each item on the audio and subtitles the viewer's
+/// settings call for.
+@visibleForTesting
+void wireTrackSelectors(PlaybackManager manager, UserPreferences prefs) {
+  manager.audioTrackSelector = (audioStreams, explicitIndex, serverIndex) {
+    if (explicitIndex != null) return explicitIndex;
+
+    return selectPlaybackAudioIndex(
+      audioStreams: audioStreams,
+      prefs: prefs,
+      seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
+      serverAudioIndex: serverIndex,
+      session: _sessionTrackChoices(manager, includeSettledAudio: false),
+    );
+  };
+
+  manager
+      .subtitleTrackSelector = (subtitleStreams, audioStreams, explicitIndex) {
+    if (explicitIndex != null) return explicitIndex;
+
+    return selectPlaybackSubtitleIndex(
+      subtitleStreams: subtitleStreams,
+      audioStreams: audioStreams,
+      prefs: prefs,
+      seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
+      session: _sessionTrackChoices(manager, includeSettledAudio: true),
+    );
+  };
+}
 
 /// Why this client refuses to direct play [resolution], or null when it does
 /// not. Named rather than boolean because a client-side refusal leaves the
@@ -692,31 +722,7 @@ void registerPlaybackModule() {
   final audioArbiter = PlaybackArbiter();
   _getIt.registerSingleton<PlaybackArbiter>(audioArbiter);
   manager.setAudioArbiter(audioArbiter);
-  manager.audioTrackSelector = (audioStreams, explicitIndex) {
-    if (explicitIndex != null) return explicitIndex;
-
-    return selectPlaybackAudioIndex(
-      audioStreams: audioStreams,
-      prefs: prefs,
-      seriesId: _currentSeriesId(manager),
-      originalLanguage: _currentOriginalLanguage(manager),
-      session: _sessionTrackChoices(manager, includeExplicitAudio: false),
-    );
-  };
-
-  manager
-      .subtitleTrackSelector = (subtitleStreams, audioStreams, explicitIndex) {
-    if (explicitIndex != null) return explicitIndex;
-
-    return selectPlaybackSubtitleIndex(
-      subtitleStreams: subtitleStreams,
-      audioStreams: audioStreams,
-      prefs: prefs,
-      seriesId: _currentSeriesId(manager),
-      originalLanguage: _currentOriginalLanguage(manager),
-      session: _sessionTrackChoices(manager, includeExplicitAudio: true),
-    );
-  };
+  wireTrackSelectors(manager, prefs);
 
   _getIt.registerSingleton<PlaybackManager>(manager);
 

@@ -168,6 +168,7 @@ import '../../../util/language_matching.dart';
 import '../../../util/media_source_summary.dart';
 import '../../../util/subtitle_track_logic.dart';
 import '../../../util/audio_track_logic.dart';
+import '../../../util/detail_track_highlight.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/original_title.dart';

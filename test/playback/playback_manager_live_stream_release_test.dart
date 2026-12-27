@@ -252,7 +252,7 @@ void main() {
         ];
       final service = _TestService();
       final manager = _manager(_TestBackend(), resolver, service)
-        ..audioTrackSelector = (streams, explicitIndex) =>
+        ..audioTrackSelector = (streams, explicitIndex, _) =>
             explicitIndex ?? streams.first['Index'] as int?;
 
       await manager.playItems(<dynamic>[_channel], enableDirectPlay: false);

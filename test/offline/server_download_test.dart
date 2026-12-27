@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -26,8 +27,12 @@ class _Repo extends OfflineRepository {
   final imagePaths = <String, Map<String, String?>>{};
   final rows = <String, DownloadedItem>{};
 
+  final savedMetadata = <String, Map<String, dynamic>>{};
+
   @override
-  Future<void> upsertItem(DownloadedItemsCompanion item) async {}
+  Future<void> upsertItem(DownloadedItemsCompanion item) async =>
+      savedMetadata[item.itemId.value] =
+          jsonDecode(item.metadataJson.value) as Map<String, dynamic>;
 
   @override
   Future<void> updateDownloadStatus(
@@ -383,6 +388,26 @@ void main() {
 
     await _waitFor(() => registry.finished.isNotEmpty);
     expect(registry.finished.single.id, 'dl-1');
+    await _afterCompletionTasks();
+  });
+
+  test("saves the first version's tracks when none was picked", () async {
+    // Emby's top level streams can describe another version.
+    final first = (movie['MediaSources'] as List).first as Map;
+    movie['MediaSources'] = [
+      first,
+      {'Id': '4568', 'MediaStreams': <Map<String, dynamic>>[]},
+    ];
+    movie['MediaStreams'] = [
+      {'Type': 'Video', 'Index': 0, 'Codec': 'hevc'},
+    ];
+
+    await service.downloadItem(item());
+    await _waitFor(() => repo.statuses[item().id] == 2);
+
+    final saved = repo.savedMetadata[item().id]!;
+    expect((saved['MediaSources'] as List).first['Id'], '4567');
+    expect(saved['MediaStreams'], first['MediaStreams']);
     await _afterCompletionTasks();
   });
 
