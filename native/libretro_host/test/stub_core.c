@@ -290,6 +290,7 @@ void retro_set_environment(retro_environment_t cb) {
       {"stub_no_poll", "Never call input_poll; off|on"},
       {"stub_waits_report", "Report thread-waits state; off|on"},
       {"stub_thread_report", "Report the thread of each call; off|on"},
+      {"stub_disk", "Disk control; off|ext|legacy|incomplete"},
       {NULL, NULL},
   };
   env_cb(RETRO_ENVIRONMENT_SET_VARIABLES, (void *)vars);
@@ -532,6 +533,113 @@ void retro_set_audio_sample_batch(retro_audio_sample_batch_t cb) {
 void retro_set_input_poll(retro_input_poll_t cb) { input_poll_cb = cb; }
 void retro_set_input_state(retro_input_state_t cb) { input_state_cb = cb; }
 
+// A fake two-disc drive behind stub_disk, registered from retro_init the way
+// pcsx_rearmed does. ext asks for the interface version first and uses the
+// _EXT struct when the host answers 1 or more, legacy registers the old
+// struct, and incomplete registers an _EXT struct with set_image_index
+// missing. Closing the tray reports what the host did, through SET_MESSAGE:
+// the disc now in, how many frames the tray was open, how many trays opened,
+// whether any disk call came from a thread other than retro_init's, and
+// whether the host changed the disc with the tray shut (libretro forbids it).
+#define STUB_DISK_COUNT 2u
+static unsigned disk_index;
+static bool disk_ejected;
+static int disk_uses_ext;
+static int disk_frames;
+static int disk_eject_frame;
+static int disk_ejects;
+static int disk_off_thread;
+static int disk_closed_sets;
+
+static void disk_note_thread(void) {
+  if (stub_thread_id() != tid_init) disk_off_thread++;
+}
+
+static bool RETRO_CALLCONV stub_set_eject_state(bool ejected) {
+  disk_note_thread();
+  if (ejected == disk_ejected) return true;
+  disk_ejected = ejected;
+  if (ejected) {
+    disk_ejects++;
+    disk_eject_frame = disk_frames;
+    return true;
+  }
+  char buf[160];
+  snprintf(buf, sizeof(buf),
+           "stub disk inserted=%u gap=%d ejects=%d offthread=%d closedset=%d "
+           "ext=%d",
+           disk_index, disk_frames - disk_eject_frame, disk_ejects,
+           disk_off_thread, disk_closed_sets, disk_uses_ext);
+  struct retro_message msg = {buf, 180};
+  env_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
+  return true;
+}
+static bool RETRO_CALLCONV stub_get_eject_state(void) {
+  disk_note_thread();
+  return disk_ejected;
+}
+static unsigned RETRO_CALLCONV stub_get_image_index(void) {
+  disk_note_thread();
+  return disk_index;
+}
+static bool RETRO_CALLCONV stub_set_image_index(unsigned index) {
+  disk_note_thread();
+  if (!disk_ejected) disk_closed_sets++;
+  if (index >= STUB_DISK_COUNT) return false;
+  disk_index = index;
+  return true;
+}
+static unsigned RETRO_CALLCONV stub_get_num_images(void) {
+  disk_note_thread();
+  return STUB_DISK_COUNT;
+}
+static bool RETRO_CALLCONV stub_get_image_label(unsigned index, char *s,
+                                                size_t len) {
+  disk_note_thread();
+  if (index >= STUB_DISK_COUNT || !s || len == 0) return false;
+  snprintf(s, len, "Stub Disc %u", index + 1);
+  return true;
+}
+
+static void disk_register(void) {
+  disk_index = 0;
+  disk_ejected = false;
+  disk_uses_ext = 0;
+  disk_frames = disk_eject_frame = disk_ejects = 0;
+  disk_off_thread = disk_closed_sets = 0;
+  struct retro_variable mode = {"stub_disk", NULL};
+  env_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &mode);
+  if (!mode.value || strcmp(mode.value, "off") == 0) return;
+  unsigned version = 0;
+  if (strcmp(mode.value, "legacy") != 0 &&
+      env_cb(RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION, &version) &&
+      version >= 1) {
+    struct retro_disk_control_ext_callback ext;
+    memset(&ext, 0, sizeof(ext));
+    ext.set_eject_state = stub_set_eject_state;
+    ext.get_eject_state = stub_get_eject_state;
+    ext.get_image_index = stub_get_image_index;
+    ext.set_image_index = stub_set_image_index;
+    ext.get_num_images = stub_get_num_images;
+    ext.get_image_label = stub_get_image_label;
+    if (strcmp(mode.value, "incomplete") == 0) ext.set_image_index = NULL;
+    disk_uses_ext = 1;
+    env_cb(RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE, &ext);
+    // The host must have copied it: a core may reuse this memory.
+    memset(&ext, 0, sizeof(ext));
+    return;
+  }
+  struct retro_disk_control_callback legacy;
+  memset(&legacy, 0, sizeof(legacy));
+  legacy.set_eject_state = stub_set_eject_state;
+  legacy.get_eject_state = stub_get_eject_state;
+  legacy.get_image_index = stub_get_image_index;
+  legacy.set_image_index = stub_set_image_index;
+  legacy.get_num_images = stub_get_num_images;
+  env_cb(RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE, &legacy);
+  memset(&legacy, 0, sizeof(legacy));
+}
+
 // Real cores log from retro_init and call the pointer without checking it, so
 // the stub does the same to keep the host honest about GET_LOG_INTERFACE.
 void retro_init(void) {
@@ -554,6 +662,7 @@ void retro_init(void) {
   env_cb(RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &logging);
   log_cb = logging.log;
   logging.log(RETRO_LOG_DEBUG, "stub core init %d\n", 0);
+  disk_register();
 }
 void retro_deinit(void) {
   if (!thread_report_mode) return;
@@ -826,6 +935,7 @@ static void read_input_off_thread(void) {
 
 void retro_run(void) {
   tid_run = stub_thread_id();
+  disk_frames++;
   stash_step();
   // Joined before returning, so the read is strictly inside this retro_run
   // and the harness can assert on it right after a frame.

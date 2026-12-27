@@ -180,6 +180,24 @@ void NativeGame::HandleMethod(
       });
     }
     result->Success(flutter::EncodableValue(descriptors));
+  } else if (method == "diskInfo") {
+    // The discs of a multi-disc game; a count of 0 without disk control.
+    int current = 0;
+    const int count = host_ ? lh_disk_count(host_, &current) : -1;
+    result->Success(flutter::EncodableValue(flutter::EncodableMap{
+        {flutter::EncodableValue("count"),
+         flutter::EncodableValue(count > 0 ? count : 0)},
+        {flutter::EncodableValue("current"),
+         flutter::EncodableValue(count > 0 ? current : 0)},
+    }));
+  } else if (method == "insertDisc") {
+    const int index = method_call_args::GetInt(map, "index", -1);
+    if (host_ && index >= 0 &&
+        lh_disk_swap(host_, static_cast<unsigned>(index)) == 0) {
+      result->Success();
+    } else {
+      result->Error("insert_disc_failed", "The core refused the disc.");
+    }
   } else if (method == "pulseButton") {
     int index = method_call_args::GetInt(map, "index", -1);
     int duration = method_call_args::GetInt(map, "durationMs", 150);

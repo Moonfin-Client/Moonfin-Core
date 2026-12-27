@@ -342,6 +342,25 @@ class _FakeNativeGamePlayer implements NativeGamePlayer {
   @override
   Future<CoreInputDescriptors> getInputDescriptors() async =>
       CoreInputDescriptors.empty;
+
+  /// What the core reports; a single-disc game unless a test says otherwise.
+  DiscInfo discs = DiscInfo.none;
+  int diskInfoCount = 0;
+  final insertedDiscs = <int>[];
+  bool refuseDisc = false;
+
+  @override
+  Future<DiscInfo> diskInfo() async {
+    diskInfoCount++;
+    return discs;
+  }
+
+  @override
+  Future<void> insertDisc(int index) async {
+    if (refuseDisc) throw PlatformException(code: 'insert_disc_failed');
+    insertedDiscs.add(index);
+    discs = DiscInfo(count: discs.count, current: index);
+  }
 }
 
 /// Counts actual Navigator pops, distinct from pop *attempts* -- the bug
@@ -1101,6 +1120,199 @@ void main() {
         expect(screensaver.gameActive, [true, false]);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  });
+
+  group('Change disc', () {
+    // A PlayStation game through the real _prepare() flow, with the native
+    // side reporting [discs].
+    Future<void> openGame(WidgetTester tester, DiscInfo discs) async {
+      player.discs = discs;
+      gamesApi.detail = const GameDetail(
+        id: 'game1',
+        title: 'Final Fantasy VII (USA)',
+        system: 'PlayStation',
+        core: 'psx',
+        fileName: 'Final Fantasy VII (USA).chd',
+        sizeBytes: 3,
+        bios: [],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NativeGamePlayerScreen(
+            libraryId: 'lib1',
+            gameId: 'game1',
+            core: 'psx',
+            gameName: 'Final Fantasy VII',
+            startFresh: true,
+            hardwareRenderingEnabled: false,
+            player: player,
+          ),
+        ),
+      );
+      for (var i = 0; i < 60 && find.byType(Texture).evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(find.byType(Texture), findsOneWidget);
+    }
+
+    // The Fire TV remote and a gamepad both arrive as these button events.
+    Future<void> press(WidgetTester tester, int button) async {
+      player.emitButton(button, true);
+      await tester.pumpAndSettle();
+    }
+
+    const down = 5;
+    const confirm = 0;
+    const back = 8;
+
+    testWidgets('a single-disc game has no Change disc row', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openGame(tester, const DiscInfo(count: 1, current: 0));
+
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+
+        expect(find.text('Resume'), findsOneWidget);
+        expect(find.textContaining('Change disc'), findsNothing);
+        await press(tester, down);
+        expect(_highlightedOverlayRowLabel(tester), 'Press Start');
+        // Read once at load, not again for every menu.
+        expect(player.diskInfoCount, 1);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('the remote puts Disc 2 in and the game resumes', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openGame(tester, const DiscInfo(count: 2, current: 0));
+
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+        await press(tester, down);
+        expect(
+          _highlightedOverlayRowLabel(tester),
+          'Change disc (Disc 1 of 2)',
+        );
+
+        await press(tester, confirm);
+        expect(find.text('Change disc'), findsOneWidget);
+        expect(find.text('Disc 1'), findsOneWidget);
+        expect(find.text('Disc 2'), findsOneWidget);
+        expect(_highlightedOverlayRowLabel(tester), 'Disc 1');
+        expect(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text('Disc 1'),
+              matching: find.byType(Row),
+            ),
+            matching: find.byIcon(Icons.check),
+          ),
+          findsOneWidget,
+        );
+
+        final resumesBefore = player.resumeCount;
+        await press(tester, down);
+        await press(tester, confirm);
+
+        expect(player.insertedDiscs, [1]);
+        expect(find.text('Disc 2 inserted'), findsOneWidget);
+        expect(find.text('Resume'), findsNothing);
+        expect(player.resumeCount, greaterThan(resumesBefore));
+
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+        expect(find.text('Change disc (Disc 2 of 2)'), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('Back leaves the disc list for the menu, cursor kept', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openGame(tester, const DiscInfo(count: 2, current: 0));
+
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+        await press(tester, down);
+        await press(tester, confirm);
+        await press(tester, down);
+        await press(tester, back);
+
+        expect(find.text('Final Fantasy VII'), findsOneWidget);
+        expect(
+          _highlightedOverlayRowLabel(tester),
+          'Change disc (Disc 1 of 2)',
+        );
+        expect(player.insertedDiscs, isEmpty);
+
+        // The disc already in is not swapped for itself.
+        await press(tester, confirm);
+        await press(tester, confirm);
+        expect(player.insertedDiscs, isEmpty);
+        expect(
+          _highlightedOverlayRowLabel(tester),
+          'Change disc (Disc 1 of 2)',
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('the menu shows the disc a loaded state put back', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openGame(tester, const DiscInfo(count: 2, current: 0));
+        // Load state, or the game's own state on resume, can change discs.
+        player.discs = const DiscInfo(count: 2, current: 1);
+
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+
+        expect(find.text('Change disc (Disc 2 of 2)'), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a disc the core refuses says so and keeps playing', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openGame(tester, const DiscInfo(count: 2, current: 0));
+        player.refuseDisc = true;
+
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+        await press(tester, down);
+        await press(tester, confirm);
+        await press(tester, down);
+        await press(tester, confirm);
+
+        expect(find.text('Could not change the disc.'), findsOneWidget);
+        expect(find.text('Resume'), findsNothing);
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+        expect(find.text('Change disc (Disc 1 of 2)'), findsOneWidget);
+      } finally {
         debugDefaultTargetPlatformOverride = null;
       }
     });

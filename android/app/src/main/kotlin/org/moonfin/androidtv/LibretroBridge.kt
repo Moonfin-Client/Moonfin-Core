@@ -179,6 +179,8 @@ class LibretroBridge(
         refreshInputDescriptors().map { it.channelPayload() },
       )
       "setControllerType" -> setControllerType(args, result)
+      "diskInfo" -> result.success(diskInfo())
+      "insertDisc" -> insertDisc(args, result)
       // Refused natively while a session is live; surfaces as an empty list.
       "probeOptions" -> {
         val corePath = args["corePath"] as? String
@@ -755,6 +757,26 @@ class LibretroBridge(
     }
   }
 
+  // The discs of a multi-disc game (a PlayStation .m3u). A count of 0 when the
+  // core has no disk control or nothing is loaded.
+  private fun diskInfo(): Map<String, Int> {
+    val info = if (isActive && loadedCore != null) nativeDiskInfo() else null
+    return mapOf("count" to (info?.get(0) ?: 0), "current" to (info?.get(1) ?: 0))
+  }
+
+  private fun insertDisc(args: Map<String, Any?>, result: MethodChannel.Result) {
+    val index = (args["index"] as? Number)?.toInt()
+    if (index == null || index < 0 || !isActive || loadedCore == null) {
+      result.error("insert_disc_failed", "No disc $index to insert.", null)
+      return
+    }
+    if (nativeInsertDisc(index) < 0) {
+      result.error("insert_disc_failed", "The core refused disc $index.", null)
+    } else {
+      result.success(null)
+    }
+  }
+
   private fun refreshControllerTypes(): List<NativeControllerType> {
     if (!isActive || loadedCore == null) return advertisedControllerTypes
     advertisedControllerTypes = parseControllerTypes(nativeControllerTypes())
@@ -811,6 +833,8 @@ class LibretroBridge(
   private external fun nativeControllerTypes(): Array<String>
   private external fun nativeInputDescriptors(): Array<String>
   private external fun nativeSetControllerType(port: Int, deviceType: Long): Int
+  private external fun nativeDiskInfo(): IntArray?
+  private external fun nativeInsertDisc(index: Int): Int
   private external fun nativeProbeOptions(
     corePath: String, systemDir: String): Array<String>
   private external fun nativeSetOption(id: String, value: String)

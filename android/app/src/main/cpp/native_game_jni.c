@@ -853,6 +853,27 @@ JNI(jint, nativeSetControllerType)(JNIEnv *env, jobject thiz, jint port,
                                       (unsigned)device_type);
 }
 
+// [count, current], or null when the core has no disk control.
+JNI(jintArray, nativeDiskInfo)(JNIEnv *env, jobject thiz) {
+  (void)thiz;
+  if (!g_ctx.host) return NULL;
+  int current = 0;
+  int count = lh_disk_count(g_ctx.host, &current);
+  if (count < 0) return NULL;
+  jintArray result = (*env)->NewIntArray(env, 2);
+  if (!result) return NULL;
+  jint values[2] = {(jint)count, (jint)current};
+  (*env)->SetIntArrayRegion(env, result, 0, 2, values);
+  return result;
+}
+
+JNI(jint, nativeInsertDisc)(JNIEnv *env, jobject thiz, jint index) {
+  (void)env;
+  (void)thiz;
+  if (!g_ctx.host || index < 0) return -1;
+  return (jint)lh_disk_swap(g_ctx.host, (unsigned)index);
+}
+
 
 JNI(jobjectArray, nativeOptions)(JNIEnv *env, jobject thiz) {
   (void)thiz;

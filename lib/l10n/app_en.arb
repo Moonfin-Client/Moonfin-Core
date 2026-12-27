@@ -1181,6 +1181,44 @@
     "@gameSaveFailedStillPlaying": {
         "description": "Message shown when Save & exit could not save, so the game keeps running"
     },
+    "gameChangeDisc": "Change disc (Disc {current} of {count})",
+    "@gameChangeDisc": {
+        "description": "In-game menu action for a game on several discs (a PlayStation game, for example). Opens the list of discs and shows which one is in the drive now",
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "gameChangeDiscTitle": "Change disc",
+    "@gameChangeDiscTitle": {
+        "description": "Title of the in-game list of a game's discs, where the player picks the disc to put in the drive"
+    },
+    "gameDiscNumber": "Disc {number}",
+    "@gameDiscNumber": {
+        "description": "One disc in the in-game list of a game's discs",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "gameDiscInserted": "Disc {number} inserted",
+    "@gameDiscInserted": {
+        "description": "Short message over the game after the player put another disc in the drive",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "gameDiscChangeFailed": "Could not change the disc.",
+    "@gameDiscChangeFailed": {
+        "description": "Short message over the game when the emulator refused to change discs"
+    },
     "gamePlaybackUnsupported": "Game playback is not supported on this device yet.",
     "@gamePlaybackUnsupported": {
         "description": "Shown when the device cannot run the retro-game emulator"

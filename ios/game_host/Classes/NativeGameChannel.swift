@@ -148,6 +148,18 @@ public final class NativeGameChannel: NSObject, FlutterStreamHandler {
           message: "The core rejected device type \(device) for port \(port).",
           details: nil))
       }
+    case "diskInfo":
+      result(session?.diskInfo() ?? ["count": 0, "current": 0])
+    case "insertDisc":
+      let index = (args["index"] as? NSNumber)?.intValue ?? -1
+      if session?.insertDisc(index) == true {
+        result(nil)
+      } else {
+        result(FlutterError(
+          code: "insert_disc_failed",
+          message: "The core refused disc \(index).",
+          details: nil))
+      }
     default:
       result(FlutterMethodNotImplemented)
     }

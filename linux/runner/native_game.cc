@@ -347,6 +347,25 @@ void HandleMethod(FlMethodChannel* channel, FlMethodCall* call,
     g_autoptr(FlValue) ports = fl_value_new_int(
         g_host ? static_cast<int>(lh_analog_stick_ports(g_host)) : 0);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(ports));
+  } else if (g_strcmp0(method, "diskInfo") == 0) {
+    // The discs of a multi-disc game; a count of 0 without disk control.
+    int current = 0;
+    const int count = g_host ? lh_disk_count(g_host, &current) : -1;
+    g_autoptr(FlValue) info = fl_value_new_map();
+    fl_value_set_string_take(info, "count",
+                             fl_value_new_int(count > 0 ? count : 0));
+    fl_value_set_string_take(info, "current",
+                             fl_value_new_int(count > 0 ? current : 0));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(info));
+  } else if (g_strcmp0(method, "insertDisc") == 0) {
+    const int index = LookupInt(args, "index", -1);
+    if (g_host && index >= 0 &&
+        lh_disk_swap(g_host, static_cast<unsigned>(index)) == 0) {
+      response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+    } else {
+      response = FL_METHOD_RESPONSE(fl_method_error_response_new(
+          "insert_disc_failed", "The core refused the disc.", nullptr));
+    }
   } else if (g_strcmp0(method, "pulseButton") == 0) {
     int index = LookupInt(args, "index", -1);
     int duration = LookupInt(args, "durationMs", 150);

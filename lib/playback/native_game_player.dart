@@ -27,6 +27,30 @@ class GameLoadInfo {
   final double sampleRate;
 }
 
+/// The discs of a multi-disc game (a PlayStation .m3u, for example), as the
+/// core reports them. [current] is 0-based.
+class DiscInfo {
+  const DiscInfo({required this.count, required this.current});
+
+  /// Reads the `{count, current}` map every runner sends. Anything malformed
+  /// is [none], so a bad payload hides the menu row rather than breaking it.
+  factory DiscInfo.fromMap(Map<dynamic, dynamic>? map) {
+    final count = map?['count'];
+    final current = map?['current'];
+    if (count is! int || current is! int || count < 1) return none;
+    if (current < 0 || current >= count) return none;
+    return DiscInfo(count: count, current: current);
+  }
+
+  /// No disc changing: most systems, a single disc, or a platform without it.
+  static const none = DiscInfo(count: 0, current: 0);
+
+  final int count;
+  final int current;
+
+  bool get canChange => count > 1;
+}
+
 /// One emulator core option (from the core's variables list).
 /// Why a native game failed to start.
 ///
@@ -157,6 +181,15 @@ abstract class NativeGamePlayer {
   /// that display them should re-fetch after those events rather than
   /// caching indefinitely.
   Future<CoreInputDescriptors> getInputDescriptors();
+
+  /// The discs the core loaded for a multi-disc game. [DiscInfo.none] when
+  /// the core or the platform has no disk control (tvOS so far).
+  Future<DiscInfo> diskInfo();
+
+  /// Puts disc [index] (0-based) in the drive. The virtual tray opens now and
+  /// closes after about a second of play, so the game notices the change.
+  /// Throws when the core refuses, like [setControllerType].
+  Future<void> insertDisc(int index);
 }
 
 /// Shared method/event channel implementation. Subclasses only supply the
@@ -438,6 +471,21 @@ class MethodChannelGamePlayer implements NativeGamePlayer {
       return CoreInputDescriptors.empty;
     }
   }
+
+  @override
+  Future<DiscInfo> diskInfo() async {
+    try {
+      return DiscInfo.fromMap(
+        await _control.invokeMapMethod<dynamic, dynamic>('diskInfo'),
+      );
+    } catch (_) {
+      return DiscInfo.none;
+    }
+  }
+
+  @override
+  Future<void> insertDisc(int index) =>
+      _control.invokeMethod<void>('insertDisc', {'index': index});
 
   Future<void> _invoke(String method, [Map<String, dynamic>? arguments]) async {
     try {

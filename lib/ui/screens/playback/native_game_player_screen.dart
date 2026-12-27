@@ -232,12 +232,20 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   int _pickerSelected = 0;
   bool get _pickerOpen => _pickerOption != null;
 
+  // The discs of a multi-disc game. Read once the game is running, and again
+  // each time the menu opens, since loading a state or restarting can change
+  // the disc in the drive. The disc list replaces the pause menu while open.
+  DiscInfo _discs = DiscInfo.none;
+  bool _discPickerOpen = false;
+  int _discPickerSelected = 0;
+
   // The overlay lists are driven by an index rather than Flutter focus, so they
   // need to be scrolled to the selection by hand.
   static const double _rowExtent = 58;
   final ScrollController _overlayScroll = ScrollController();
   final ScrollController _settingsScroll = ScrollController();
   final ScrollController _pickerScroll = ScrollController();
+  final ScrollController _discPickerScroll = ScrollController();
   final GlobalKey<NativeControllerMappingScreenState> _controllerMappingKey =
       GlobalKey<NativeControllerMappingScreenState>();
   List<NativeControllerDevice> _controllerDevices = const [];
@@ -391,6 +399,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     _overlayScroll.dispose();
     _settingsScroll.dispose();
     _pickerScroll.dispose();
+    _discPickerScroll.dispose();
     GamepadSuppressor.pop();
     // Best-effort restore if disposed without going through an exit path.
     unawaited(_restoreSystemUi());
@@ -971,6 +980,17 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           );
         }
       });
+    } else if (_discPickerOpen) {
+      setState(() => _discPickerOpen = false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _overlayOpen) {
+          centerGamePlaybackMenuSelection(
+            _overlayScroll,
+            _selected,
+            rowExtent: _rowExtent,
+          );
+        }
+      });
     } else if (_settingsOpen) {
       setState(() => _settingsOpen = false);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1215,6 +1235,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           await _player.loadState(Uint8List.fromList(save));
         }
       }
+      // After the state, which puts back the disc it was saved on.
+      _discs = await _player.diskInfo();
       if (mounted) setState(() => _textureId = info.textureId);
     } catch (e) {
       _releaseGameplayArtworkBlock();
@@ -1580,6 +1602,15 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
 
   List<_OverlayAction> _mainActions() => [
     _OverlayAction('Resume', _closeOverlay),
+    // Right under Resume, where a game asking for the next disc sends the
+    // player. Only a game on more than one disc has it, so the menu of every
+    // other game is unchanged.
+    if (_discs.canChange)
+      _OverlayAction(
+        AppLocalizations.of(context)
+            .gameChangeDisc(_discs.current + 1, _discs.count),
+        _openDiscPicker,
+      ),
     _OverlayAction('Press Start', () => _pressButton(3)),
     _OverlayAction('Press Select', () => _pressButton(2)),
     _OverlayAction('Save state', _saveState),
@@ -1686,6 +1717,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         _overlayOpen = true;
         _selected = 0;
       });
+      if (_discs.canChange) unawaited(_refreshDiscs());
       unawaited(AndroidGamepadChannel.setOverlayOpen(true));
     }
   }
@@ -1699,6 +1731,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       _confirmingControllerMappingExit = false;
       _controllerMappingExitWarning = '';
       _pickerOption = null;
+      _discPickerOpen = false;
     });
     unawaited(AndroidGamepadChannel.setOverlayOpen(false));
     _player.resume();
@@ -1712,6 +1745,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       count = _options[_pickerOption!].choices.length;
       current = _pickerSelected;
       controller = _pickerScroll;
+    } else if (_discPickerOpen) {
+      count = _discs.count;
+      current = _discPickerSelected;
+      controller = _discPickerScroll;
     } else if (_settingsOpen) {
       count = _options.length;
       current = _settingsSelected;
@@ -1726,6 +1763,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     setState(() {
       if (_pickerOpen) {
         _pickerSelected = wrapped;
+      } else if (_discPickerOpen) {
+        _discPickerSelected = wrapped;
       } else if (_settingsOpen) {
         _settingsSelected = wrapped;
       } else {
@@ -1743,6 +1782,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     if (_savingForExit) return;
     if (_pickerOpen) {
       _applyPicker();
+    } else if (_discPickerOpen) {
+      unawaited(_insertDisc(_discPickerSelected));
     } else if (_settingsOpen) {
       if (_options.isNotEmpty && _settingsSelected < _options.length) {
         _openPicker(_settingsSelected);
@@ -1750,6 +1791,49 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     } else {
       final actions = _actions();
       if (_selected < actions.length) actions[_selected].onSelect();
+    }
+  }
+
+  Future<void> _refreshDiscs() async {
+    final discs = await _player.diskInfo();
+    if (mounted) setState(() => _discs = discs);
+  }
+
+  // Opens the disc list with the disc that is in the drive highlighted.
+  void _openDiscPicker() {
+    if (!_discs.canChange) return;
+    setState(() {
+      _discPickerOpen = true;
+      _discPickerSelected = _discs.current.clamp(0, _discs.count - 1);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _discPickerOpen) {
+        ensureGamePlaybackMenuSelectionVisible(
+          _discPickerScroll,
+          _discPickerSelected,
+          rowExtent: _rowExtent,
+        );
+      }
+    });
+  }
+
+  // Another disc goes in and the game resumes straight away, so it sees the
+  // tray open and close. Picking the disc already in just steps back.
+  Future<void> _insertDisc(int index) async {
+    if (index == _discs.current) {
+      _overlayBack();
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    try {
+      await _player.insertDisc(index);
+      if (!mounted) return;
+      setState(() => _discs = DiscInfo(count: _discs.count, current: index));
+      _showTransientMessage(l10n.gameDiscInserted(index + 1));
+    } catch (_) {
+      _showTransientMessage(l10n.gameDiscChangeFailed);
+    } finally {
+      if (mounted) _closeOverlay();
     }
   }
 
@@ -3116,7 +3200,11 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
 
   Widget _buildOverlay() {
     final l10n = AppLocalizations.of(context);
-    final showBack = _settingsOpen || _pickerOpen || _controllerMappingOpen;
+    final showBack =
+        _settingsOpen ||
+        _pickerOpen ||
+        _discPickerOpen ||
+        _controllerMappingOpen;
     final String title;
     if (_confirmingControllerMappingExit) {
       title = 'Player 1 unavailable';
@@ -3124,6 +3212,8 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
       title = 'Controller mapping';
     } else if (_pickerOpen) {
       title = _options[_pickerOption!].label;
+    } else if (_discPickerOpen) {
+      title = l10n.gameChangeDiscTitle;
     } else if (_settingsOpen) {
       title = l10n.gameEmulatorSettings;
     } else {
@@ -3239,6 +3329,26 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
               _applyPicker();
             },
             trailing: opt.choices[i] == opt.current ? Icons.check : null,
+          ),
+        ),
+      );
+    }
+    if (_discPickerOpen) {
+      return Flexible(
+        child: ListView.builder(
+          key: const ValueKey('discPicker'),
+          controller: _discPickerScroll,
+          shrinkWrap: true,
+          itemExtent: _rowExtent,
+          itemCount: _discs.count,
+          itemBuilder: (context, i) => _overlayRow(
+            l10n.gameDiscNumber(i + 1),
+            i == _discPickerSelected,
+            () {
+              setState(() => _discPickerSelected = i);
+              unawaited(_insertDisc(i));
+            },
+            trailing: i == _discs.current ? Icons.check : null,
           ),
         ),
       );
