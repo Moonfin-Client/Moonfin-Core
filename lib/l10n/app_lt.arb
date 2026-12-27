@@ -6385,7 +6385,7 @@
         }
     },
     "liveTv": "Tiesioginė TV",
-    "continueWatchingAndNextUp": "„Žiūrėti toliau“ ir „Kitas“",
+    "continueWatchingAndNextUp": "Žiūrėti toliau ir „Kitas“",
     "downloadingBatchProgress": "Atsisiunčiama {current}/{total} — {fileName}",
     "@downloadingBatchProgress": {
         "placeholders": {
