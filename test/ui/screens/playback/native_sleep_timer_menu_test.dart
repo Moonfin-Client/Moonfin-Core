@@ -51,6 +51,7 @@ void main() {
       () => manager.bringupStateStream,
     ).thenAnswer((_) => bringup.stream);
     when(() => manager.queueService).thenReturn(queue);
+    when(() => manager.hasTransportInterceptor).thenReturn(false);
     when(() => manager.state).thenReturn(state);
     when(
       () => manager.sessionEndedStream,
@@ -269,6 +270,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 30));
     verifyNever(() => manager.nextInQueue());
+    expect(find.byType(AppleTvPlayerHostScreen), findsOneWidget);
     expect(timer.mode, SleepTimerMode.endOfItem);
     await closePlayer(tester);
   });
@@ -314,7 +316,8 @@ void main() {
 
     expect(find.byType(AppleTvLiveTvPlayerHostScreen), findsNothing);
     expect(calls.map((c) => c.method), contains('dismiss'));
-    verify(() => manager.stop(userInitiated: true)).called(1);
+    // Stopping as the viewer would stop a whole SyncPlay group.
+    verify(() => manager.stop(userInitiated: false)).called(1);
     await closePlayer(tester);
   });
 }

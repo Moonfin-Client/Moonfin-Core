@@ -376,7 +376,13 @@ class SleepTimerController extends ChangeNotifier {
 
   void _completeAndStop() {
     try {
-      unawaited(_manager.pause());
+      // In a SyncPlay group a pause goes to every member, and the timer is
+      // only this viewer's.
+      unawaited(
+        _manager.hasTransportInterceptor
+            ? _manager.backend?.pause() ?? Future<void>.value()
+            : _manager.pause(),
+      );
     } catch (_) {}
     _expiryController.add(null);
     cancel();

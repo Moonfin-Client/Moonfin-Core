@@ -24,6 +24,18 @@ class _EndingManager extends PlaybackManager {
   Stream<void> get sessionEndedStream => ended.stream;
 }
 
+class _PausingBackend extends Fake implements PlayerBackend {
+  int pauses = 0;
+
+  @override
+  Future<void> pause() async => pauses++;
+}
+
+class _BackedManager extends PlaybackManager {
+  @override
+  final _PausingBackend backend = _PausingBackend();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -378,6 +390,28 @@ void main() {
       sleep.startEndOfNextItem(currentPositionMs: 0, totalDurationMs: 60000);
       expect(sleep.isActive, isFalse);
     });
+  });
+
+  test('running out in a SyncPlay group pauses only this player', () async {
+    final manager = _BackedManager();
+    final sleep = SleepTimerController(manager);
+    final sentToGroup = <TransportAction>[];
+    manager.setTransportInterceptor((action, {position}) async {
+      sentToGroup.add(action);
+      return true;
+    });
+    manager.state.setPlaying(true);
+    var expiries = 0;
+    sleep.onExpired.listen((_) => expiries++);
+
+    sleep.startEndOfItem(currentPositionMs: 0, totalDurationMs: 60000);
+    manager.state.setPosition(const Duration(milliseconds: 58000));
+    await pumpEventQueue();
+
+    expect(expiries, 1);
+    expect(sentToGroup, isEmpty);
+    expect(manager.backend.pauses, 1);
+    sleep.dispose();
   });
 
   test('a countdown only runs while something plays', () {

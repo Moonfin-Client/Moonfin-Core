@@ -104,6 +104,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<Map<String, dynamic>>? _actionSub;
   NativeSleepTimerMenu? _sleepTimer;
   bool _exiting = false;
+
+  /// The sleep timer closed the player, which a SyncPlay group plays on
+  /// without. Stopping as the viewer would stop everyone.
+  bool _closedBySleepTimer = false;
   // The item an exit marked finished. A remote can move the queue before
   // dispose stops it, and only this item should count as watched.
   Object? _finishedExitItem;
@@ -2493,6 +2497,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   /// take the exit's pop instead of it.
   void _onSleepTimerExpired() {
     if (!mounted || _exiting) return;
+    _closedBySleepTimer = true;
     final playerRoute = ModalRoute.of(context);
     if (playerRoute != null) {
       Navigator.of(context).popUntil((route) => route == playerRoute);
@@ -2559,7 +2564,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
             identical(manager.queueService.currentItem, _finishedExitItem)) {
           manager.stopAsFinished();
         } else {
-          manager.stop(userInitiated: true);
+          manager.stop(userInitiated: !_closedBySleepTimer);
         }
       }
     } catch (_) {}

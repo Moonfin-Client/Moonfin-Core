@@ -211,6 +211,7 @@ void main() {
         async.elapse(const Duration(minutes: 1));
         expect(h.commands.count('advanceNext'), 0);
         expect(h.commands.count('exitPlayback'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 0);
 
         // The viewer didn't dismiss the card, so it's back without the timer.
         h.tick(remainingMs: 800);

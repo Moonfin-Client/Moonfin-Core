@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
+import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -554,5 +555,26 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(AppleTvPlayerHostScreen), findsNothing);
     verify(() => manager.stop(userInitiated: true)).called(1);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('the sleep timer closes only this player in a SyncPlay group', (
+    tester,
+  ) async {
+    when(() => manager.hasTransportInterceptor).thenReturn(true);
+    playerState.setPlaying(true);
+    final sleep = SleepTimerController(manager);
+    GetIt.instance.registerSingleton<SleepTimerController>(sleep);
+    addTearDown(sleep.dispose);
+    await openPlayer(tester);
+
+    sleep.startDuration(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(AppleTvPlayerHostScreen), findsNothing);
+    verifyNever(() => manager.pause());
+    verifyNever(() => manager.stop(userInitiated: true));
+    verify(() => manager.stop(userInitiated: false)).called(1);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

@@ -549,7 +549,7 @@ final class SleepTimerMenuTests: XCTestCase {
             PlayerControlId.secondary(live: live, order: order) { _ in true }.contains(.sleepTimer)
         }
         for live in [false, true] {
-            XCTAssertTrue(shown(live: live, ["speed", "sleepTimer"]))
+            XCTAssertTrue(shown(live: live, ["speed", "sleep"]))
             XCTAssertFalse(shown(live: live, ["speed"]))
         }
     }

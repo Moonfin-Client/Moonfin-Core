@@ -203,8 +203,9 @@ enum PlayerControlId: String {
         case .cast: return "castAndCrew"
         case .castDevices: return "cast"
         case .syncplay: return "syncPlay"
+        case .sleepTimer: return "sleep"
         case .speed, .chapters, .episodes, .queue, .subtitles, .audio, .quality, .zoom, .info,
-            .favorite, .orientation, .volume, .fullscreen, .floatOnTop, .sleepTimer:
+            .favorite, .orientation, .volume, .fullscreen, .floatOnTop:
             return rawValue
         case .prev, .skipBack, .playPause, .skipForward, .next, .channels, .guide, .goLive,
             .record, .more:

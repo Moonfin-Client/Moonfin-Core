@@ -41,6 +41,12 @@ void main() {
     ]);
   });
 
+  // The Smart TV app reads and writes the same setting, so an id of our own
+  // would leave the two disagreeing about this button.
+  test('stores the sleep timer under the id the Smart TV app uses', () {
+    expect(OsdButton.sleepTimer.id, 'sleep');
+  });
+
   test('drops the buttons switched off for this kind of device', () async {
     await prefs.set(UserPreferences.hiddenOsdButtonsTv, 'favorite,speed');
 

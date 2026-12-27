@@ -72,7 +72,8 @@ class _UserLibrary implements UserLibraryApi {
 }
 
 class _Sessions extends Fake implements SessionApi {
-  final reply = Completer<List<Map<String, dynamic>>>();
+  // Lazy, because one made in setUp completes after the pumps have returned.
+  late final reply = Completer<List<Map<String, dynamic>>>();
 
   @override
   Future<List<Map<String, dynamic>>> getSessions({

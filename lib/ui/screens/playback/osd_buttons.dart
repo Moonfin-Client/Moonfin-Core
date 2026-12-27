@@ -34,7 +34,8 @@ enum OsdButton {
   quality('quality'),
   zoom('zoom'),
   orientation('orientation'),
-  sleepTimer('sleepTimer'),
+  // The Smart TV app shares this setting and calls it this.
+  sleepTimer('sleep'),
   info('info'),
   pictureInPicture('pictureInPicture'),
   fullscreen('fullscreen'),
