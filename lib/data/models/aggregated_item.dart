@@ -235,6 +235,9 @@ class AggregatedItem {
   String? get parentThumbItemId => rawData['ParentThumbItemId']?.toString();
   String? get parentThumbImageTag => rawData['ParentThumbImageTag'] as String?;
   String? get status => rawData['Status'] as String?;
+
+  /// Whether the title is only in Seerr, so no library has it.
+  bool get isSeerrOnly => serverId == 'seerr' || id.startsWith('tmdb:');
   String? get seerrMediaType => rawData['SeerrMediaType'] as String?;
   int? get seerrStatus => _toInt(rawData['SeerrStatus']);
   int? get childCount => _toInt(rawData['ChildCount']);

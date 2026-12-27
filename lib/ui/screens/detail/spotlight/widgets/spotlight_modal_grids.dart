@@ -178,9 +178,7 @@ class SpotlightMediaGridSection extends StatelessWidget {
                     // has no play state, so the watched slot goes to
                     // MediaCard's own request-status dot and the Seerr mark
                     // takes the corner a favourite would otherwise use.
-                    final isSeerrItem =
-                        entry.serverId == 'seerr' ||
-                        entry.id.startsWith('tmdb:');
+                    final isSeerrItem = entry.isSeerrOnly;
                     final isSeason = entry.type == 'Season';
                     final seasonSeerrStatus =
                         isSeason && entry.indexNumber != null

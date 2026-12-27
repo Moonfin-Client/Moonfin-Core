@@ -3656,8 +3656,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                 Builder(
                   builder: (cellContext) {
                     final entry = items[i];
-                    final isSeerrItem =
-                        entry.id.startsWith('tmdb:') || entry.serverId == 'seerr';
+                    final isSeerrItem = entry.isSeerrOnly;
                     final topRow = i < columns;
                     return MediaCard(
                       posterBadgeItemId: isSeerrItem ? null : entry.id,

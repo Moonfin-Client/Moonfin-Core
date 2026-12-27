@@ -303,8 +303,7 @@ class DetailSimilarRow extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = items[index];
           final ar = MediaCard.aspectRatioForType(item.type);
-          final isSeerrItem =
-              item.id.startsWith('tmdb:') || item.serverId == 'seerr';
+          final isSeerrItem = item.isSeerrOnly;
           return MediaCard(
             posterBadgeItemId: isSeerrItem ? null : item.id,
             title: item.name,

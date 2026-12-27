@@ -10,8 +10,7 @@ import '../../../widgets/seerr/seerr_image_urls.dart';
 /// The poster or primary image for [item], with the TMDB fallbacks a
 /// Seerr-only item needs.
 String? spotlightItemImageUrl(ImageApi imageApi, AggregatedItem item) {
-  final isLibraryItem =
-      item.serverId != 'seerr' && !item.id.startsWith('tmdb:');
+  final isLibraryItem = !item.isSeerrOnly;
   final tag = item.primaryImageTag ?? item.primaryImageTagField;
   if (isLibraryItem && tag != null) {
     return imageApi.getPrimaryImageUrl(item.id, maxHeight: 360, tag: tag);

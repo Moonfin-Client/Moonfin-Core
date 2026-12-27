@@ -99,7 +99,7 @@ class MarqueeCard {
     ({IconData icon, String tooltip, VoidCallback onTap})? action,
     int? seerrStatus,
   }) {
-    final seerr = item.id.startsWith('tmdb:') || item.serverId == 'seerr';
+    final seerr = item.isSeerrOnly;
     final poster = item.rawData['PosterPath'] as String?;
     return MarqueeCard(
       title: item.name,

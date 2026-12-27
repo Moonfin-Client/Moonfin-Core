@@ -755,7 +755,7 @@ class NouveauCollectionSectionState
   }
 
   void _showItemContextMenu(BuildContext context, AggregatedItem item) {
-    if (item.serverId == 'seerr' || item.id.startsWith('tmdb:')) {
+    if (item.isSeerrOnly) {
       return;
     }
 
@@ -1228,8 +1228,7 @@ class NouveauCollectionSectionState
                       onLeftEdge: _navbarIsLeft ? _handleLeftEdge : null,
                       itemBuilder: (context, item, index, isFocused) {
                         final hasNext = index < items.length - 1;
-                        final isSeerrItem = item.serverId == 'seerr' ||
-                            item.id.startsWith('tmdb:');
+                        final isSeerrItem = item.isSeerrOnly;
 
                         return Padding(
                           padding: EdgeInsets.only(
