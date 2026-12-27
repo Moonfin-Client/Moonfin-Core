@@ -277,6 +277,28 @@ void main() {
     ]);
   });
 
+  test('a background stop ends a seek under way, not one made after the '
+      'return', () async {
+    await start();
+    final gate = resolver.gate = Completer<void>();
+    final old = manager.seekTo(const Duration(minutes: 20));
+    await pumpEventQueue();
+    unawaited(manager.seekTo(const Duration(minutes: 21)));
+    await manager.stopForBackground(manager.queueService.currentItem);
+    resolver.gate = null;
+    await manager.startQueuedPlayback(
+      startPosition: const Duration(minutes: 20),
+      freshResolution: true,
+    );
+    await manager.seekTo(const Duration(minutes: 30));
+    gate.complete();
+    await old;
+    expect(resolver.requests.map((r) => r.position), [
+      const Duration(minutes: 20),
+      const Duration(minutes: 30),
+    ]);
+  });
+
   test(
     'a stream that seeks through the server reopens on a dropped connection',
     () async {

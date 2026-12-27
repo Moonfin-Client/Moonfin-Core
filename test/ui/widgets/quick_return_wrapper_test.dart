@@ -261,6 +261,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('toggles the navbar once per trip from the start, and never '
+      'on TV', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final reports = <bool>[];
+    await tester.pumpWidget(
+      _app(
+        QuickReturnWrapper(
+          scrollController: controller,
+          onToggleNavbar: reports.add,
+          child: _scrollingBody(controller),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    controller.jumpTo(500);
+    controller.jumpTo(900);
+    controller.jumpTo(0);
+    expect(reports, [false, true]);
+
+    PlatformDetection.setTvMode(true);
+    controller.jumpTo(500);
+    expect(reports, [false, true]);
+  });
+
   test('a handler with nothing to do passes Back to the one below it', () {
     var below = 0;
     bool closeBelow() {

@@ -14,6 +14,7 @@ import '../../../util/image_fetch_priority.dart';
 import '../../../util/system_ui.dart';
 import '../../navigation/destinations.dart';
 import '../../navigation/playback_launcher.dart';
+import '../../screensaver/screensaver_controller.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/offline_aware_image.dart';
 import 'photo_slideshow_scheduler.dart';
@@ -47,7 +48,7 @@ class _PhotoPlayerScreenState extends State<PhotoPlayerScreen>
 
   late final _slideshow = PhotoSlideshowScheduler(
     interval: _slideshowInterval,
-    onAdvance: _next,
+    onAdvance: _advanceSlideshow,
   );
 
   @override
@@ -167,6 +168,15 @@ class _PhotoPlayerScreenState extends State<PhotoPlayerScreen>
     ready.whenComplete(() {
       if (mounted) _photoReady(nextIndex, priority: ImageFetchPriority.low);
     });
+  }
+
+  /// A slideshow changes photos with no key press, so each change counts as
+  /// use. Otherwise the screensaver and the sleep timer see a TV left alone.
+  void _advanceSlideshow() {
+    if (GetIt.instance.isRegistered<ScreensaverController>()) {
+      GetIt.instance<ScreensaverController>().notifyInteraction();
+    }
+    _next();
   }
 
   void _next() {

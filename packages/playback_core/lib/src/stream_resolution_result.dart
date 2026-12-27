@@ -45,6 +45,10 @@ class StreamResolutionResult {
   final StreamPlayMethod playMethod;
   final String? container;
   final String? videoRangeType;
+
+  /// The video codec the server says the stream carries, for a file whose
+  /// [mediaStreams] aren't known (a local Silo extra).
+  final String? videoCodec;
   final String mediaType;
   final double? normalizationGainDb;
   final List<ExternalSubtitle> externalSubtitles;
@@ -112,6 +116,7 @@ class StreamResolutionResult {
     required this.playMethod,
     this.container,
     this.videoRangeType,
+    this.videoCodec,
     this.mediaType = 'video',
     this.normalizationGainDb,
     this.externalSubtitles = const [],

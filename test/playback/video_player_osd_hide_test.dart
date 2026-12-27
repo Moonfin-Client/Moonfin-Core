@@ -162,6 +162,9 @@ class _Screensaver extends Fake implements ScreensaverController {
 class _Lifecycle extends Fake implements PlaybackLifecycleHandler {
   @override
   void setScreenLocked(bool locked) {}
+
+  @override
+  Stream<void> get staleReturnStream => const Stream.empty();
 }
 
 class _InParty extends SiloWatchPartyManager {

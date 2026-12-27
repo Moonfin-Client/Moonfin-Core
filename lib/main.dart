@@ -580,8 +580,11 @@ Future<void> _detectAndSetCodecCapabilities() async {
       build: build,
     );
     // A result saved before a key was added would hide that capability until
-    // the next firmware update, so this checks for the newest key.
-    if (cached != null && cached.containsKey('amlogicDecoder')) {
+    // the next firmware update, so this checks for the newest keys. A beta
+    // can have saved only one of them.
+    if (cached != null &&
+        cached.containsKey('amlogicDecoder') &&
+        cached.containsKey('mpeg4AspDropsBFrames')) {
       PlatformDetection.setMediaCodecCapabilities(cached);
       return;
     }

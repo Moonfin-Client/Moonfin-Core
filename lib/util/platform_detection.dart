@@ -198,6 +198,8 @@ class PlatformDetection {
 
   static bool get supportsVc1 => _capabilityBool('supportsVc1');
   static bool get supportsMpeg4 => _capabilityBool('supportsMpeg4');
+  static bool get mpeg4AspDropsBFrames =>
+      _capabilityBool('mpeg4AspDropsBFrames');
 
   static int get maxResolutionAvcWidth =>
       _resolutionInt('maxResolutionAvc', 'width');

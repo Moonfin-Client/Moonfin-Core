@@ -493,7 +493,7 @@
     "@bookmark": {
         "description": "Generic bookmark mode label"
     },
-    "justNow": "Tik dabar",
+    "justNow": "Ką tik",
     "@justNow": {
         "description": "Relative time for less than a minute ago"
     },
@@ -564,7 +564,7 @@
     "@savedHighlights": {
         "description": "Section title for bookmarked content"
     },
-    "continueListening": "Klausyti toliau",
+    "continueListening": "Klausytis toliau",
     "@continueListening": {
         "description": "Section title for audiobooks in progress"
     },
@@ -930,7 +930,7 @@
     "@episodes": {
         "description": "Section header for episodes"
     },
-    "nextUp": "Toliau",
+    "nextUp": "Kitas",
     "@nextUp": {
         "description": "Home section: next up"
     },
@@ -2991,7 +2991,7 @@
     "@hardwareDecodingSubtitle": {
         "description": "Description for hardware decoding toggle"
     },
-    "nextUpAndQueuing": "Toliau ir Eilėje",
+    "nextUpAndQueuing": "Kitas ir Eilėje",
     "@nextUpAndQueuing": {
         "description": "Section title for next up and queuing"
     },
@@ -3003,7 +3003,7 @@
     "@minimal": {
         "description": "Option: minimal"
     },
-    "nextUpTimeout": "„Toliau“ skirtasis laikas",
+    "nextUpTimeout": "„Kitas“ skirtasis laikas",
     "@nextUpTimeout": {
         "description": "Setting for next up timeout"
     },
@@ -3044,7 +3044,7 @@
     "@resumeAndSkip": {
         "description": "Section title for resume and skip settings"
     },
-    "resumeRewind": "Tęsti atsukimas",
+    "resumeRewind": "Atsukimas po pratęsimo",
     "@resumeRewind": {
         "description": "Setting for resume rewind"
     },
@@ -3624,11 +3624,11 @@
     "@myMediaSmall": {
         "description": "Home section: my media small"
     },
-    "continueWatching": "Tęsti žiūrėjimą",
+    "continueWatching": "Žiūrėti toliau",
     "@continueWatching": {
         "description": "Home section: continue watching"
     },
-    "resumeAudio": "Tęsti garsą",
+    "resumeAudio": "Tęsti klausymą",
     "@resumeAudio": {
         "description": "Home section: resume audio"
     },
@@ -3668,7 +3668,7 @@
     "@configureImageTypeForEachRow": {
         "description": "Description for per-row image type selection"
     },
-    "mergeContinueWatchingAndNextUp": "Sujungti „Tęsti žiūrėjimą“ ir „Toliau“",
+    "mergeContinueWatchingAndNextUp": "Sujungti „Žiūrėti toliau“ ir „Kitas“",
     "@mergeContinueWatchingAndNextUp": {
         "description": "Setting for merging continue watching and next up"
     },
@@ -3704,7 +3704,7 @@
     "@confirmExit": {
         "description": "Setting for confirm exit"
     },
-    "showConfirmationBeforeExiting": "Prieš išeidami parodykite patvirtinimą",
+    "showConfirmationBeforeExiting": "Rodyti patvirtinimą prieš išeinant",
     "@showConfirmationBeforeExiting": {
         "description": "Description for confirm exit"
     },
@@ -5193,7 +5193,7 @@
     "adminNoPackagesAvailable": "Nėra jokių paketų",
     "adminExperimentalIntegration": "Eksperimentinė integracija",
     "adminExperimentalWarning": "Papildinių nustatymų integravimas vis dar yra eksperimentinis. Kai kurie nustatymų puslapiai gali būti rodomi netinkamai.",
-    "continueAction": "Tęsti",
+    "continueAction": "Toliau",
     "adminPluginRemoveAfterRestart": "„{name}“ bus pašalintas paleidus serverį iš naujo",
     "@adminPluginRemoveAfterRestart": {
         "placeholders": {
@@ -5341,15 +5341,15 @@
     "adminQualitySubtitle": "Mažesnės reikšmės = geresnė kokybė, didesni failai",
     "adminProcessThreads": "Apdoroti gijas",
     "adminResumeSaved": "Tęsti nustatymai išsaugoti",
-    "adminResumeLoadFailed": "Nepavyko įkelti atnaujinimo nustatymų",
+    "adminResumeLoadFailed": "Nepavyko įkelti tęsimo nuostatų",
     "adminResumeDescription": "Konfigūruokite, kada turinys turėtų būti pažymėtas kaip iš dalies arba visiškai paleistas.",
-    "adminMinResumePercentage": "Minimalus atnaujinimo procentas",
-    "adminMinResumeSubtitle": "Turinys turi būti paleistas ilgiau nei šis procentas, kad būtų išsaugota pažanga",
-    "adminMaxResumePercentage": "Maksimalus atnaujinimo procentas",
+    "adminMinResumePercentage": "Mažiausia tęsimo procentinė dalis",
+    "adminMinResumeSubtitle": "Turinys turi būti paleistas daugiau nei šis procentas, kad būtų išsaugotas progresas",
+    "adminMaxResumePercentage": "Didžiausia tęsimo procentinė dalis",
     "adminMaxResumeSubtitle": "Turinys laikomas visiškai paleistas po šio procento",
-    "adminMinResumeDuration": "Minimali gyvenimo aprašymo trukmė (sekundėmis)",
-    "adminMinResumeDurationSubtitle": "Prekės, trumpesnės nei ši, nėra atnaujinamos",
-    "adminMinAudiobookResume": "Minimalus audioknygos tęsimo procentas",
+    "adminMinResumeDuration": "Mažiausia tęsimo trukmė (sekundėmis)",
+    "adminMinResumeDurationSubtitle": "Trumpesnių nei ši riba elementų negalima tęsti",
+    "adminMinAudiobookResume": "Mažiausias audioknygos tęsimo procentas",
     "adminMaxAudiobookResume": "Didžiausias audioknygos tęsimo procentas",
     "adminNetworkingSaved": "Tinklo nustatymai išsaugoti. Gali prireikti iš naujo paleisti serverį.",
     "adminNetworkingLoadFailed": "Nepavyko įkelti tinklo nustatymų",
@@ -5634,7 +5634,7 @@
     "adminLogsTitle": "Serverio žurnalai",
     "adminLogsNewestFirst": "Naujausi pirmiausia",
     "adminLogsOldestFirst": "Seniausi Pirma",
-    "adminLogsJustNow": "Tik dabar",
+    "adminLogsJustNow": "Ką tik",
     "adminLogsMinutesAgo": "prieš {minutes} min.",
     "@adminLogsMinutesAgo": {
         "placeholders": {
@@ -5997,7 +5997,7 @@
     },
     "adminTaskTriggerTime": "Laikas",
     "adminTaskTriggerNoLimit": "Nėra limito",
-    "adminActivityJustNow": "Tik dabar",
+    "adminActivityJustNow": "Ką tik",
     "adminActivityLastHour": "Paskutinė valanda",
     "adminActivityToday": "Šiandien",
     "adminActivityYesterday": "vakar",
@@ -6076,12 +6076,12 @@
     "adminPlaybackSegmentDeletion": "Leisti ištrinti segmentą",
     "adminPlaybackSegmentKeep": "Segmentų laikymas (sekundėmis)",
     "adminPlaybackThrottleBuffering": "Buferio ribojimas",
-    "adminResumeMinPct": "Minimalus atnaujinimo procentas",
-    "adminResumeMinPctSubtitle": "Turinys turi būti paleistas ilgiau nei šis procentas, kad būtų išsaugota pažanga",
-    "adminResumeMaxPct": "Maksimalus atnaujinimo procentas",
+    "adminResumeMinPct": "Mažiausia tęsimo procentinė dalis",
+    "adminResumeMinPctSubtitle": "Turinys turi būti paleistas daugiau nei šis procentas, kad būtų išsaugotas progresas",
+    "adminResumeMaxPct": "Didžiausia tęsimo procentinė dalis",
     "adminResumeMaxPctSubtitle": "Turinys laikomas visiškai paleistas po šio procento",
-    "adminResumeMinDuration": "Minimali gyvenimo aprašymo trukmė (sekundėmis)",
-    "adminResumeMinDurationSubtitle": "Prekės, trumpesnės nei ši, nėra atnaujinamos",
+    "adminResumeMinDuration": "Mažiausia tęsimo trukmė (sekundėmis)",
+    "adminResumeMinDurationSubtitle": "Trumpesnių nei ši riba elementų negalima tęsti",
     "adminTrickplayScanBehavior": "Nuskaitymo elgsena",
     "adminTrickplayProcessPriority": "Proceso prioritetas",
     "adminTrickplayTileWidth": "Plytelių plotis",
@@ -6140,7 +6140,7 @@
     },
     "syncPlayIgnoreWait": "Ignoruoti laukimą",
     "syncPlayIgnoreWaitSubtitle": "Nelaikykite grupės iškeltos, kol šis įrenginys veikia buferyje",
-    "syncPlayContinueLocallyNoWait": "Tęskite vietoje, nelaukdami lėtų narių",
+    "syncPlayContinueLocallyNoWait": "Tęsti lokaliai, nelaukiant lėtų narių",
     "syncPlayRepeat": "Pakartoti",
     "syncPlayRepeatOne": "Vienas",
     "syncPlayShuffleModeShuffled": "Sumaišytas",
@@ -6371,11 +6371,11 @@
     "playlistNoneFound": "Nerasta jokių grojaraščių",
     "addToPlaylist": "Pridėti į grojaraštį",
     "lyricsNotAvailable": "Dainų žodžių nėra",
-    "upNext": "Toliau",
+    "upNext": "Kitas",
     "playNext": "Leisti kitą",
     "stillWatchingContent": "Atkūrimas buvo pristabdytas. Ar vis dar žiūrite?",
     "stillWatchingStop": "Stabdyti",
-    "stillWatchingContinue": "Tęsti",
+    "stillWatchingContinue": "Toliau",
     "skipSegment": "Praleisti {segment}",
     "@skipSegment": {
         "placeholders": {
@@ -6385,7 +6385,7 @@
         }
     },
     "liveTv": "Tiesioginė TV",
-    "continueWatchingAndNextUp": "Tęsti žiūrėjimą ir Toliau",
+    "continueWatchingAndNextUp": "„Žiūrėti toliau“ ir „Kitas“",
     "downloadingBatchProgress": "Atsisiunčiama {current}/{total} — {fileName}",
     "@downloadingBatchProgress": {
         "placeholders": {
@@ -6649,7 +6649,7 @@
     "@desktopUiScale": {
         "description": "Setting for desktop UI scale"
     },
-    "nextUpDisplay": "„Toliau“ rodymas",
+    "nextUpDisplay": "„Kitas“ rodymas",
     "@nextUpDisplay": {
         "description": "Setting for next up behavior"
     },
@@ -7046,8 +7046,8 @@
     "mediaPlayerBehavior": "Medija leistuvo elgsena",
     "playbackEnhancements": "Atkūrimo patobulinimai",
     "alwaysOn": "Visada įjungta.",
-    "replaceSkipOutroWithNextUpDisplay": "„Praleisti pabaigos titrus“ pakeisti „Toliau“ rodymu",
-    "replaceSkipOutroWithNextUpDisplaySubtitle": "Rodyti „Toliau“ kortelę vietoj mygtuko „Praleisti pabaigos titrus“.",
+    "replaceSkipOutroWithNextUpDisplay": "„Praleisti pabaigos titrus“ pakeisti „Kitas“ rodymu",
+    "replaceSkipOutroWithNextUpDisplaySubtitle": "Rodyti „Kitas“ kortelę vietoj mygtuko „Praleisti pabaigos titrus“.",
     "playerRouting": "Leistuvo parinkimas",
     "preferSoftwareDecoders": "Teikti pirmenybę programiniams dekoderiams",
     "preferSoftwareDecodersSubtitle": "Prieš aparatūros dekoderius naudokite FFmpeg (garso) ir libgav1 (AV1). Išjungti, jei nutrūksta HDMI garso perdavimas.",
@@ -7565,7 +7565,7 @@
     "@carServerUnreachable": {
         "description": "Shown in the car when the media server can't be reached"
     },
-    "guideNextProgram": "Toliau: {time}  {title}",
+    "guideNextProgram": "Kitas: {time}  {title}",
     "@guideNextProgram": {
         "description": "Guide card line for the upcoming program, e.g. 'Next: 9:00 PM  The News'",
         "placeholders": {
@@ -8347,7 +8347,7 @@
     "adminTunerAllowStreamSharing": "Leisti bendrinti srautą",
     "adminTunerEnableStreamLooping": "Įjungti srauto kartojimą",
     "adminTunerIgnoreDts": "Nepaisyti DTS",
-    "adminTunerReadAtNativeFramerate": "Skaityti įvestį natūraliu kadrų dažniu",
+    "adminTunerReadAtNativeFramerate": "Nuskaityti įvestį naudojant pradinį kadrų dažnį",
     "adminEditProvider": "Redaguoti tiekėją",
     "adminProviderXmltv": "XMLTV",
     "adminProviderSchedulesDirect": "Schedules Direct",
@@ -8465,11 +8465,11 @@
     "offlineBannerSubtitle": "Rodomi jūsų atsisiuntimai",
     "serverUnreachableBannerTitle": "Nepavyksta pasiekti serverio",
     "serverUnreachableBannerSubtitle": "Kol serveris neveikia, leidžiama iš atsisiuntimų",
-    "contextMenuHideFromContinueWatching": "Slėpti iš „Tęsti žiūrėjimą“",
+    "contextMenuHideFromContinueWatching": "Slėpti iš „Žiūrėti toliau“",
     "@contextMenuHideFromContinueWatching": {
         "description": "Context menu action to hide an item from the Continue Watching section"
     },
-    "contextMenuHideFromNextUp": "Slėpti iš „Toliau“",
+    "contextMenuHideFromNextUp": "Slėpti iš „Kitas“",
     "@contextMenuHideFromNextUp": {
         "description": "Context menu action to hide a show from the Next Up section"
     },
@@ -9161,7 +9161,7 @@
     "@detailSectionPoster": {
         "description": "Details screen section: the poster image beside the title"
     },
-    "detailSectionUpNext": "Toliau",
+    "detailSectionUpNext": "Kitas",
     "@detailSectionUpNext": {
         "description": "Details screen section: the next up or next episode card"
     },
@@ -9844,7 +9844,7 @@
     "@addServerDetectNote": {
         "description": "Add Server dialog: note under the address field"
     },
-    "addServerFoundNote": "Tęskite ir pasirinkite, kas prisijungia.",
+    "addServerFoundNote": "Tęskite, kad pasirinktumėte, kas prisijungia.",
     "@addServerFoundNote": {
         "description": "Add Server dialog: under the server that was found"
     },
@@ -10514,11 +10514,11 @@
     "@animeMarkerSubbed": {
         "description": "Badge on an anime episode or season whose only audio is Japanese, so it is watched with subtitles"
     },
-    "watchPartyUpNextLabel": "Toliau",
+    "watchPartyUpNextLabel": "Kitas",
     "@watchPartyUpNextLabel": {
         "description": "Label over the title a Watch Party host has staged"
     },
-    "watchPartyUpNext": "Toliau: {title}",
+    "watchPartyUpNext": "Kitas: {title}",
     "@watchPartyUpNext": {
         "description": "The item a Watch Party host has staged",
         "placeholders": {
@@ -10527,19 +10527,19 @@
             }
         }
     },
-    "continueWatchingAndNextUpHeader": "Tęsti žiūrėjimą ir Toliau",
+    "continueWatchingAndNextUpHeader": "„Žiūrėti toliau“ ir „Kitas“",
     "@continueWatchingAndNextUpHeader": {
         "description": "Header for settings section containing Continue Watching and Next Up options"
     },
-    "nextUpMaxDays": "Daugiausia dienų skiltyje „Toliau“",
+    "nextUpMaxDays": "Daugiausia dienų skiltyje „Kitas“",
     "@nextUpMaxDays": {
         "description": "Setting for how far back the Next Up row reaches"
     },
-    "continueWatchingDefaultActionDescription": "Ką daro pasirinktas „Tęsti žiūrėjimą“ ar „Toliau“ elementas",
+    "continueWatchingDefaultActionDescription": "Ką daro pasirinktas „Žiūrėti toliau“ ar „Kitas“ elementas",
     "@continueWatchingDefaultActionDescription": {
         "description": "Description for Continue Watching and Next Up default click action setting"
     },
-    "nextUpMaxDaysDescription": "Kiek laiko serialas lieka skiltyje „Toliau“ po paskutinio žiūrėjimo",
+    "nextUpMaxDaysDescription": "Kiek laiko serialas lieka skiltyje „Kitas“ po paskutinio žiūrėjimo",
     "@nextUpMaxDaysDescription": {
         "description": "Description for the Next Up window setting"
     },
@@ -14684,5 +14684,263 @@
     "siloSectionSeasonalChristmasClassics": "Kalėdinė klasika",
     "@siloSectionSeasonalChristmasClassics": {
         "description": "Title of a seasonal row on a Silo server's Home (christmas)"
+    },
+    "customRowsTitle": "Pasirinktinės eilutės",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "rewatchRowTitle": "Žiūrėti iš naujo",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Rodyti „Žiūrėti iš naujo“ eilutę",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "rewatchSortRecentlyWatched": "Neseniai žiūrėta",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Atsitiktinis",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "stillWatchingPromptDescription": "Raginimas „Žiūrėti toliau“ po X serijų iš eilės.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "navContinueIn": "Tęsti skiltyje „{section}“",
+    "@navContinueIn": {
+        "description": "Heading over the items to resume in one library, shown in the Atlas top bar panel",
+        "placeholders": {
+            "section": {
+                "type": "String"
+            }
+        }
+    },
+    "clientCertRequired": "Šiam serveriui reikalingas kliento sertifikatas (mTLS). Norėdami tęsti, pridėkite sertifikatą šiam serveriui (hostui).",
+    "@clientCertRequired": {
+        "description": "Shown on the sign-in screens when the server turned the connection away for lack of a client certificate"
+    },
+    "clientCertExpired": "Šio serverio sertifikato galiojimas baigėsi {date}. Norėdami tęsti, pakeiskite jį.",
+    "@clientCertExpired": {
+        "description": "Shown on the sign-in screen when the server turned the connection away and the stored certificate has expired",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowMergedNextUpNote": "Sujungta su „Žiūrėti toliau“ – tai nulemia šios eilutės išvaizdą.",
+    "@homeRowMergedNextUpNote": {
+        "description": "Note on the Next Up row's settings page, and its line in the Rows list, while Continue Watching and Next Up are merged into one row"
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Atidaryti išoriniame leistuve",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "watchPartyToastResumed": "Pratęsė {name}",
+    "@watchPartyToastResumed": {
+        "description": "Toast in a watch party",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "adminResumeMinAudiobookMinutes": "Mažiausias audioknygos tęsimas (minutės)",
+    "adminResumeAudiobookRemaining": "Likęs audioknygos laikas tęsimui (min.)",
+    "autoDownloadTranscodedRunningNote": "Perkoduotų atsisiuntimų negalima tęsti po pertraukimo – jie pradedami iš naujo. Originalios kokybės atsisiuntimus galima tęsti.",
+    "@autoDownloadTranscodedRunningNote": {
+        "description": "Shown under a running transcoded download that a subscription queued"
+    },
+    "adminPageDescResume": "Kada elementai laikomi pradėtais arba pabaigtais",
+    "adminResumeAudiobookRemainingHelp": "Audioknygos, kurias sustabdžius liko mažiau nei tiek minučių, laikomos perklausytomis.",
+    "adminResumeMinAudiobookHelp": "Audioknygos, sustabdytos iki šio laiko, laikomos neperklausytomis.",
+    "timesUpResumesToday": "Vėl galėsite naudoti šiandien {time}.",
+    "@timesUpResumesToday": {
+        "description": "When access returns, on the Time's up screen, for a time later today",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesTomorrow": "Vėl galėsite naudoti rytoj {time}.",
+    "@timesUpResumesTomorrow": {
+        "description": "When access returns, on the Time's up screen, for a time tomorrow",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timesUpResumesOn": "Vėl galėsite naudoti {day}, {time}.",
+    "@timesUpResumesOn": {
+        "description": "When access returns, on the Time's up screen, for a time on a later day",
+        "placeholders": {
+            "day": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "animeMarkerAnimeCanon": "Anime istorijos dalis",
+    "@animeMarkerAnimeCanon": {
+        "description": "Badge on an anime episode that is not in the source manga but is part of the anime's own continuity"
+    },
+    "animeMarkerMixed": "Mišrus",
+    "@animeMarkerMixed": {
+        "description": "Badge on an anime episode that mixes source material with filler, so it still contains story"
+    },
+    "playlistTypeMixed": "Mišrus",
+    "@playlistTypeMixed": {
+        "description": "Filter checkbox label for mixed media playlists"
+    },
+    "animeMarkerFiller": "Užpildo serija",
+    "@animeMarkerFiller": {
+        "description": "Badge on an anime episode that is filler, meaning it is not adapted from the source manga"
+    },
+    "animeMarkerMangaCanon": "Manga istorijos dalis",
+    "@animeMarkerMangaCanon": {
+        "description": "Badge on an anime episode adapted from the source manga"
+    },
+    "animeMarkerDubbed": "Dubliuotas",
+    "@animeMarkerDubbed": {
+        "description": "Badge on an anime episode or season that has an audio track in a language other than Japanese"
+    },
+    "animeMarkerSubbedAndDubbed": "Su subtitrais / dubliuotas",
+    "@animeMarkerSubbedAndDubbed": {
+        "description": "Badge on anime that carries both the original Japanese audio and a dub, so it can be watched either way"
+    },
+    "animeMarkerSubbedShort": "Sub.",
+    "@animeMarkerSubbedShort": {
+        "description": "Short form of the Subbed badge"
+    },
+    "animeMarkerDubbedShort": "Dub.",
+    "@animeMarkerDubbedShort": {
+        "description": "Short form of the Dubbed badge"
+    },
+    "animeMarkerSubbedAndDubbedShort": "Sub./Dub.",
+    "@animeMarkerSubbedAndDubbedShort": {
+        "description": "Short form of the Subbed/Dubbed badge"
+    },
+    "animeMarkerRecap": "Priminimas",
+    "@animeMarkerRecap": {
+        "description": "Badge on an anime episode that recaps earlier episodes"
+    },
+    "fullscreen": "Visas ekranas",
+    "@fullscreen": {
+        "description": "Player button that toggles fullscreen"
+    },
+    "detailSectionSeerrStats": "Statistika",
+    "@detailSectionSeerrStats": {
+        "description": "Details screen Seerr section: TMDB score, status, budget and revenue"
+    },
+    "achievementsRecap": "Priminimas",
+    "@achievementsRecap": {
+        "description": "Recap section title"
+    },
+    "achievementsStats": "Statistika",
+    "@achievementsStats": {
+        "description": "Screen of watch counters and server figures"
+    },
+    "kidsMode": "Vaikų režimas",
+    "@kidsMode": {
+        "description": "Label for the setting that strips the app back to what a child needs"
+    },
+    "kidsModeSubtitle": "Supaprastinti programėlę ir užrakinti išėjimą PIN kodu",
+    "@kidsModeSubtitle": {
+        "description": "Explanation under the Kids Mode setting"
+    },
+    "blockedRatingsCeilingHint": "Užblokavus amžiaus kategoriją, užblokuojama ir viskas, kas už ją griežtesnė.",
+    "@blockedRatingsCeilingHint": {
+        "description": "Explains that the blocked ratings list works as a ceiling"
+    },
+    "blockedRatingsUnrankedSection": "Blokuoja tik save",
+    "@blockedRatingsUnrankedSection": {
+        "description": "Heading for ratings the app can't rank, which block only the exact rating rather than everything above it"
+    },
+    "settingsLivePreview": "Tiesioginė peržiūra",
+    "@settingsLivePreview": {
+        "description": "Label over the preview in Settings that redraws a screen of the app as settings change"
+    },
+    "settingsPreviewNotShown": "Nerodoma tiesioginėje peržiūroje",
+    "@settingsPreviewNotShown": {
+        "description": "Under the Settings live preview, says the focused setting has no visible effect in the preview"
+    },
+    "clientCertTitle": "Kliento sertifikatas",
+    "@clientCertTitle": {
+        "description": "Title of the dialog that imports a TLS client certificate for a server"
+    },
+    "settingsClientCertificatesSubtitle": "Sertifikatai, kuriuos ši programėlė pateikia serveriams, reikalaujantiems sertifikato (mTLS)",
+    "@settingsClientCertificatesSubtitle": {
+        "description": "Subtitle for the client certificates settings entry"
+    },
+    "clientCertAddHostPrompt": "Kuriam serveriui reikia sertifikato?",
+    "@clientCertAddHostPrompt": {
+        "description": "Title of the prompt that asks which host a new certificate is for"
+    },
+    "settingsSync": "Nustatymų sinchronizavimas",
+    "@settingsSync": {
+        "description": "Settings screen for syncing settings through the Moonbase plugin"
+    },
+    "moonbaseFeatureSync": "Nustatymai sinchronizuojami visuose jūsų įrenginiuose",
+    "@moonbaseFeatureSync": {
+        "description": "Moonbase dialog feature"
+    },
+    "settingsAccountSubtitle": "Prisijungimas, PIN kodas, vaikų režimas, tėvų kontrolė ir nustatymų sinchronizavimas",
+    "@settingsAccountSubtitle": {
+        "description": "Subtitle for the Account settings root entry"
+    },
+    "seriesRecordingSettings": "Serialo nustatymai",
+    "@seriesRecordingSettings": {
+        "description": "Action that changes which episodes an existing series recording takes"
+    },
+    "settingsSearchHint": "Ieškoti nustatymuose",
+    "@settingsSearchHint": {
+        "description": "Hint text in the settings search field"
+    },
+    "scrollSensitivity": "Slinkimo jautrumas",
+    "@scrollSensitivity": {
+        "description": "Title of the desktop setting that scales mouse wheel scrolling."
+    },
+    "scrollSensitivitySubtitle": "Kiek pasislenka turinys per vieną pelės ratuko spragtelėjimą",
+    "@scrollSensitivitySubtitle": {
+        "description": "Explains the desktop scroll sensitivity slider."
+    },
+    "readerScroll": "Slinkti",
+    "@readerScroll": {
+        "description": "Book reader toggle that scrolls through the book instead of turning pages"
+    },
+    "scrollDirection": "Slinkimo kryptis",
+    "@scrollDirection": {
+        "description": "Section header for scroll direction selection in library display settings"
+    },
+    "scrollToTop": "Slinkti į viršų",
+    "@scrollToTop": {
+        "description": "Tooltip for the button that returns a scrolled list to the top"
+    },
+    "keyNameScrollWheel": "Slinkties ratukas",
+    "@keyNameScrollWheel": {
+        "description": "Key cap label standing for the mouse scroll wheel"
+    },
+    "shortcutScrollPage": "Slinkti puslapį (el. knygos)",
+    "@shortcutScrollPage": {
+        "description": "What the up and down arrows do in the ebook reader"
+    },
+    "setupNavbarStyleSplitHint": "Paieška gauna savo mygtuką, o juosta slenkant sumažėja.",
+    "@setupNavbarStyleSplitHint": {
+        "description": "What the Split bottom bar style gives you"
+    },
+    "settingsInputSection": "Įvestis",
+    "@settingsInputSection": {
+        "description": "Section header on the General settings screen for keyboard, remote and pointer options"
+    },
+    "settingsGeneralSubtitle": "Kalba, laikrodis, įvestis ir našumas",
+    "@settingsGeneralSubtitle": {
+        "description": "Subtitle for the General settings root entry"
     }
 }

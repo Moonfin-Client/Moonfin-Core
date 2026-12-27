@@ -96,6 +96,14 @@ void main() {
       );
     });
 
+    test('keeps the brackets around an IPv6 address', () {
+      expect(
+        normalizeServerBaseUrl('http://[fd00::2]:8096/'),
+        'http://[fd00::2]:8096',
+      );
+      expect(normalizeServerBaseUrl('[fd00::2]:8096'), '[fd00::2]:8096');
+    });
+
     test('still separates genuinely different servers', () {
       expect(
         normalizeServerBaseUrl('https://media.example.com'),

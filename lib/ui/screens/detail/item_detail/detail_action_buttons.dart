@@ -1191,8 +1191,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     );
   }
 
-  /// Whether a Series or Season row puts its everyday buttons inline and only
-  /// the management ones behind More. The Modern mobile layout, the
+  /// Whether a Series or Season row puts its everyday buttons inline and the
+  /// management ones behind More, along with any everyday ones the line has no
+  /// room for. The Modern mobile layout, the
   /// menu-overflow (Spotlight) mode, a button count the user picked and an
   /// order the user arranged all use the count split instead, the same as
   /// every other type. The management split ignores the order, so a button
@@ -2660,8 +2661,12 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
           prim.add(btn);
         }
       }
-      primaryButtons = prim;
-      extraButtons = ext;
+      // A row the host measured never wraps, so a button past what the line
+      // holds would squeeze Play.
+      primaryButtons = rowFit == null
+          ? prim
+          : prim.take(maxVisible - 1).toList();
+      extraButtons = [...prim.skip(primaryButtons.length), ...ext];
       needsOverflow = extraButtons.isNotEmpty;
     } else {
       // On mobile the full-width primary sits on its own row, so it doesn't

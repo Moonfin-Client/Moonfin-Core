@@ -82,22 +82,51 @@ Future<bool> confirmSeekHeld(
 void stripVetoedAudioCodecs(
   Map<String, dynamic> profile,
   Set<String> vetoedCodecs,
+) => _stripVetoedCodecs(profile, vetoedCodecs, 'AudioCodec');
+
+/// Removes [vetoedCodecs] from every video codec list in [profile], so the
+/// server re-encodes a video codec this device failed to decode instead of
+/// sending the original file or copying it into a remux. Their video codec
+/// profiles go too, so a limit that only held for them doesn't pass for the
+/// device's.
+void stripVetoedVideoCodecs(
+  Map<String, dynamic> profile,
+  Set<String> vetoedCodecs,
 ) {
+  _stripVetoedCodecs(profile, vetoedCodecs, 'VideoCodec');
+  _stripVetoedCodecs(
+    profile,
+    vetoedCodecs,
+    'Codec',
+    lists: const ['CodecProfiles'],
+    type: 'Video',
+  );
+}
+
+void _stripVetoedCodecs(
+  Map<String, dynamic> profile,
+  Set<String> vetoedCodecs,
+  String field, {
+  List<String> lists = const ['DirectPlayProfiles', 'TranscodingProfiles'],
+  String? type,
+}) {
   if (vetoedCodecs.isEmpty) return;
   final lowered = vetoedCodecs.map((c) => c.toLowerCase()).toSet();
-  for (final key in const ['DirectPlayProfiles', 'TranscodingProfiles']) {
+  for (final key in lists) {
     final entries = profile[key];
     if (entries is! List) continue;
     entries.removeWhere((entry) {
-      if (entry is! Map) return false;
-      final codecs = entry['AudioCodec'];
+      if (entry is! Map || (type != null && entry['Type'] != type)) {
+        return false;
+      }
+      final codecs = entry[field];
       if (codecs is! String || codecs.isEmpty) return false;
       final kept = codecs
           .split(',')
           .where((c) => !lowered.contains(c.trim().toLowerCase()))
           .toList();
       if (kept.isEmpty) return true;
-      entry['AudioCodec'] = kept.join(',');
+      entry[field] = kept.join(',');
       return false;
     });
   }
@@ -301,6 +330,10 @@ class PlaybackManager implements AudioOwnable {
   bool _forceExternalChooserOnce = false;
   bool _streamRecoveryInFlight = false;
   final Set<String> _vetoedAudioCodecs = <String>{};
+
+  /// Video codecs this device failed to decode, kept off every later resolve
+  /// and replan of the item.
+  final Set<String> _vetoedVideoCodecs = <String>{};
   bool _suppressNextGenericBackendError = false;
   // A paired generic `error` is suppressed only when its ID matches the typed
   // decoder failure that requested recovery. This survives _playCurrentItem's
@@ -329,6 +362,10 @@ class PlaybackManager implements AudioOwnable {
   /// resolution, not live stream id, because the server hands a reopened
   /// channel the same id.
   final _liveStreamReleaseClaimed = Expando<bool>();
+
+  /// Streams whose session a re-resolve kept for a replan, so a startup that
+  /// returns preempted meanwhile doesn't stop the session still in use.
+  final _replannedResolutions = Expando<bool>();
 
   /// Live recovery budget. Attempt 1 resumes in place (re-resolving if the
   /// engine can't), attempt 2 re-resolves, and attempt 3 escalates one step
@@ -478,9 +515,28 @@ class PlaybackManager implements AudioOwnable {
   /// viewer's own last pause/resume call and falls back to it.
   bool _viewerPaused = false;
 
+  /// Counts background stops, so a stream change queued before one doesn't
+  /// open the stream again after it.
+  int _backgroundStops = 0;
+
   /// Whether the viewer's last pause or resume call was a pause. On an engine
   /// that reports no `playWhenReady`, this is what tells a pause from a stall.
   bool get viewerPaused => _viewerPaused;
+
+  /// Where the current item was last asked to start. Unlike the player's own
+  /// position, this holds while the item is still being resolved.
+  Duration get lastStartPosition => _lastStartPosition;
+  Duration _lastStartPosition = Duration.zero;
+
+  /// Whether that start was asked to play once open.
+  bool get lastStartAutoPlay => _lastStartAutoPlay;
+  bool _lastStartAutoPlay = true;
+
+  /// Whether the current item is starting or changing its stream, when the
+  /// player's own state says nothing about it yet.
+  bool get isStarting =>
+      _bringupState.phase.isInProgress ||
+      (_teardownForReResolve && _reResolveStoppingOldPlayer);
 
   /// When the viewer last paused, for a stream the server drops after a
   /// long pause ([StreamResolutionResult.reopenAfterPause]).
@@ -660,6 +716,9 @@ class PlaybackManager implements AudioOwnable {
   void _beginNewPlaybackSource(String reason) {
     _abandonLiveRecovery(reason);
     _videoDecoderRecoveryAttemptedQueueItem = null;
+    _vetoedVideoCodecs.clear();
+    // A pause belongs to the item it was made on.
+    _viewerPaused = false;
   }
 
   /// Clears the live recovery attempt count, its timestamp, and any held
@@ -2283,6 +2342,20 @@ class PlaybackManager implements AudioOwnable {
     return added;
   }
 
+  /// Records [resolution]'s video codec as one this device can't decode, so
+  /// the recovery and every later resolve of the item get it re-encoded.
+  /// Only for a session the server can replan. H.264 stays, since it's what
+  /// the server transcodes to.
+  void _vetoSourceVideoCodec(StreamResolutionResult resolution) {
+    if (_replannerFor(resolution) == null) return;
+    final codec =
+        _sourceVideoCodec(resolution) ?? resolution.videoCodec?.toLowerCase();
+    if (codec == null || codec == 'h264') return;
+    // The profile names HEVC under both of its labels.
+    const hevc = {'hevc', 'h265'};
+    _vetoedVideoCodecs.addAll(hevc.contains(codec) ? hevc : {codec});
+  }
+
   /// The resolver as a [StreamCredentialRefresher] for [current]'s stream,
   /// else null. A local file needs no credentials.
   StreamCredentialRefresher? _credentialRefresherFor(
@@ -2901,6 +2974,11 @@ class PlaybackManager implements AudioOwnable {
       // it finishes as a normal start and reports a start for a session whose
       // stop already went out.
       ++_playbackSessionToken;
+      // The re-resolve marks the session too, but it can wait behind another
+      // one while that startup returns.
+      if (resolution != null && _replannerFor(resolution) != null) {
+        _replannedResolutions[resolution] = true;
+      }
       try {
         await _reResolveAtCurrentPosition(
           forceTranscode: forceTranscode,
@@ -2951,6 +3029,7 @@ class PlaybackManager implements AudioOwnable {
       // Unlike the ladder's final step, direct play also goes straight to a
       // transcode: a remux keeps the codec the device just failed to decode.
       _videoDecoderRecoveryAttemptedQueueItem = queueItem;
+      _vetoSourceVideoCodec(resolution);
       final recoveryIntent = _viewerIntentGeneration;
       await recoverViaTranscode(
         reason: 'video-decoder-recovery',
@@ -3259,7 +3338,10 @@ class PlaybackManager implements AudioOwnable {
     bool enableDirectStream = true,
     bool enableTranscoding = true,
     bool freshResolution = false,
+    bool autoPlay = true,
   }) async {
+    _viewerPaused = !autoPlay;
+    _viewerPausedAt = autoPlay ? null : clock();
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     if (freshResolution) {
@@ -3272,6 +3354,7 @@ class PlaybackManager implements AudioOwnable {
       enableDirectPlay: enableDirectPlay,
       enableDirectStream: enableDirectStream,
       enableTranscoding: enableTranscoding,
+      autoPlay: autoPlay,
     );
   }
 
@@ -3325,6 +3408,8 @@ class PlaybackManager implements AudioOwnable {
     // re-resolve's teardown as its own.
     bool reopening = false,
   }) async {
+    _lastStartPosition = startPosition;
+    _lastStartAutoPlay = autoPlay;
     _deferredStartPosition = Duration.zero;
     _deferPlaybackToExternalPlayer = false;
     // A channel started afresh -- a tune, or Retry on the card a spent budget
@@ -3441,6 +3526,7 @@ class PlaybackManager implements AudioOwnable {
     final forceTranscode = !enableDirectPlay && !enableDirectStream;
     final profile = deviceProfile(useProgressiveTranscode: forceTranscode)!;
     stripVetoedAudioCodecs(profile, _vetoedAudioCodecs);
+    stripVetoedVideoCodecs(profile, _vetoedVideoCodecs);
     if (withholdExternalPgs) {
       withholdExternalPgsSubtitles(profile);
     }
@@ -3754,6 +3840,7 @@ class PlaybackManager implements AudioOwnable {
             enableDirectStream: false,
             enableTranscoding: true,
             allowStartupRecovery: allowStartupRecovery,
+            autoPlay: autoPlay,
             autoPlayIntent: autoPlayIntent,
             withholdExternalPgs: withholdExternalPgs,
             replanFrom: resolution,
@@ -4074,6 +4161,8 @@ class PlaybackManager implements AudioOwnable {
         autoPlay = autoPlayIntent();
         backendMediaPayload['autoPlay'] = autoPlay;
       }
+      // From here a decoder failure is the new source's.
+      if (reopening) _reResolveStoppingOldPlayer = false;
       // Reset before the source opens, not after: web (and possibly
       // MediaKit) can emit playing/non-buffering from inside `open`, before
       // it returns, and a reset placed after would erase that first frame.
@@ -4720,6 +4809,12 @@ class PlaybackManager implements AudioOwnable {
     // retry waiting to fire would pass its own checks and reopen the stream
     // in the background.
     _endReconnect();
+    _backgroundStops++;
+    // A seek or stream change made after the return belongs to the new
+    // session, so it doesn't wait for one still winding down.
+    _reResolveQueue = null;
+    _seekReplanRunning = false;
+    _seekReplanTarget = null;
     return _stopAndReportCurrent(
       skipQueueChange: true,
       expectedItem: expectedItem,
@@ -4773,9 +4868,12 @@ class PlaybackManager implements AudioOwnable {
     _seekReplanTarget = position;
     if (_seekReplanRunning) return;
     _seekReplanRunning = true;
+    final backgroundStops = _backgroundStops;
     try {
       Duration? served;
-      while (_seekReplanTarget != null && _seekReplanTarget != served) {
+      while (_seekReplanTarget != null &&
+          _seekReplanTarget != served &&
+          backgroundStops == _backgroundStops) {
         // The server ended the session, and its stop is under way.
         if (_endedByServerItem != null &&
             identical(queueService.currentItem, _endedByServerItem)) {
@@ -4790,8 +4888,10 @@ class PlaybackManager implements AudioOwnable {
         served = target;
       }
     } finally {
-      _seekReplanRunning = false;
-      _seekReplanTarget = null;
+      if (backgroundStops == _backgroundStops) {
+        _seekReplanRunning = false;
+        _seekReplanTarget = null;
+      }
     }
   }
 
@@ -5620,6 +5720,7 @@ class PlaybackManager implements AudioOwnable {
     bool Function()? autoPlayIntent,
   }) {
     final previous = _reResolveQueue;
+    final backgroundStops = _backgroundStops;
 
     final run = () async {
       if (previous != null) {
@@ -5628,6 +5729,7 @@ class PlaybackManager implements AudioOwnable {
         } catch (_) {}
       }
 
+      if (backgroundStops != _backgroundStops) return;
       if (shouldProceed != null && !shouldProceed()) return;
 
       final autoPlayAfterResolve =
@@ -5707,17 +5809,28 @@ class PlaybackManager implements AudioOwnable {
         item != null && resolution != null && _replannerFor(resolution) != null
         ? resolution
         : null;
-    if (replanFrom != null && progressGeneration != null) {
-      progressGeneration.replanned = true;
+    if (replanFrom != null) {
+      _replannedResolutions[replanFrom] = true;
+      progressGeneration?.replanned = true;
     }
 
     // Stop the backend before tearing down the server session so the old
     // player can't fetch segments of a killed transcode and surface a
     // spurious source error. The flag stays set through the whole teardown
-    // because the dying player's error events arrive asynchronously.
+    // and the resolve after it, until the new source opens, because the
+    // dying player's error events arrive asynchronously.
     final teardownEpoch = _itemEpoch;
+    final teardownToken = _playbackSessionToken;
     _teardownEpoch = teardownEpoch;
     _reResolveStoppingOldPlayer = true;
+    _lastStartPosition = currentPos;
+    _lastStartAutoPlay = autoPlayAfterResolve;
+    void endTeardown() {
+      if (_teardownEpoch != teardownEpoch) return;
+      _reResolveStoppingOldPlayer = false;
+      _teardownEpoch = null;
+    }
+
     try {
       await _backend?.stop();
     } catch (_) {}
@@ -5747,9 +5860,11 @@ class PlaybackManager implements AudioOwnable {
       }
     }
 
-    _reResolveStoppingOldPlayer = false;
-    if (shouldProceed != null && !shouldProceed()) {
-      if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
+    // A stop or another item came in during the teardown. Going on would open
+    // the stream again after it, in the background when Home was that stop.
+    final overtaken = teardownToken != _playbackSessionToken;
+    if (overtaken || (shouldProceed != null && !shouldProceed())) {
+      endTeardown();
       return;
     }
 
@@ -5771,7 +5886,7 @@ class PlaybackManager implements AudioOwnable {
         reopening: true,
       );
     } finally {
-      if (_teardownEpoch == teardownEpoch) _teardownEpoch = null;
+      endTeardown();
     }
   }
 
@@ -6236,7 +6351,12 @@ class PlaybackManager implements AudioOwnable {
     StreamResolutionResult? resolution,
     Duration startPosition,
   ) {
-    if (item == null || resolution == null || resolution.isLocalMedia) return;
+    if (item == null ||
+        resolution == null ||
+        resolution.isLocalMedia ||
+        _replannedResolutions[resolution] == true) {
+      return;
+    }
     unawaited(
       _service
           ?.onPlaybackStop(
