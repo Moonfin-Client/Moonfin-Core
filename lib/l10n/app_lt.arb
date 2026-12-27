@@ -10527,7 +10527,7 @@
             }
         }
     },
-    "continueWatchingAndNextUpHeader": "„Žiūrėti toliau“ ir „Kitas“",
+    "continueWatchingAndNextUpHeader": "Žiūrėti toliau ir „Kitas“",
     "@continueWatchingAndNextUpHeader": {
         "description": "Header for settings section containing Continue Watching and Next Up options"
     },
