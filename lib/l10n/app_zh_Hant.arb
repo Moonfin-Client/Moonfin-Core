@@ -12797,5 +12797,9 @@
     "testNotificationNoDevices": "已傳送應用程式內通知，目前沒有已註冊推播的裝置。",
     "@testNotificationNoDevices": {
         "description": "Test notification result when no device is registered for push"
+    },
+    "notificationChannelRequests": "新請求",
+    "@notificationChannelRequests": {
+        "description": "Android notification channel for new media requests"
     }
 }
