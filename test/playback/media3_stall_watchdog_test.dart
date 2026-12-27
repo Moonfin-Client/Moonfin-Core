@@ -333,6 +333,22 @@ void main() {
       expect(errors.first['kind'], 'live_playback_frozen');
     });
 
+    test('fails a rapidly flickering stream within a few seconds', () async {
+      final errors = await playFrozen(isLive: true, ticks: 1);
+
+      // About two flips a second, which steady buffering never shows.
+      for (var tick = 0; tick < 2; tick++) {
+        for (var i = 0; i < 4; i++) {
+          nowMs += 500;
+          await state(positionMs: 2310000, playing: i.isOdd, buffering: i.isEven);
+        }
+        backend.runWatchdogsForTest();
+      }
+      await pumpEventQueue();
+
+      expect(errors, hasLength(1));
+    });
+
     test('an in-place resume gets a full window of its own', () async {
       final errors = await playFrozen(isLive: true, ticks: 6);
 

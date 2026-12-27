@@ -360,6 +360,7 @@ class Media3PlayerBackend extends PlayerBackend
         _networkStats = _networkStatsFrom(map);
         _isPlaying = _toBool(map['isPlaying']);
         _isBuffering = _toBool(map['isBuffering']);
+        _liveProgress.noteBuffering(_isBuffering);
         _setSubtitleLoading(_toBool(map['isSubtitleLoading']));
         // The player's own intent, which isPlaying folds away. Absent from an
         // older native side, so it stays null rather than guessing false.
@@ -1104,7 +1105,7 @@ class Media3PlayerBackend extends PlayerBackend
         )) {
       _diag(
         'Media3 watchdog: live "$_watchdogItemLabel" stuck at '
-        '${_position.inMilliseconds}ms for ${_liveProgress.windowMs ~/ 1000}s '
+        '${_position.inMilliseconds}ms for ${_liveProgress.stuckMs ~/ 1000}s '
         '(playing=$_isPlaying buffering=$_isBuffering '
         'ahead=${_bufferedAheadMs}ms), failing the stream',
         level: LogLevel.warning,
