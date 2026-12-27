@@ -18,6 +18,7 @@ import '../../../data/models/lyrics.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
 import '../../../data/services/cast/cast_service.dart';
 import '../../../data/services/cast/cast_target.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../util/audio_artwork_url.dart';
 import '../../../playback/media3_player_backend.dart';
@@ -1518,13 +1519,18 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         .whereType<AggregatedItem>()
         .toList(growable: false);
 
+    // Music has one version, so the server's is the one playing.
     await showRemotePlayToSessionDialog(
       context,
-      item: item,
-      queueItems: queueItems.length > 1 ? queueItems : null,
-      startPositionTicks: positionTicks,
-      audioStreamIndex: _manager.audioStreamIndex,
-      subtitleStreamIndex: _manager.subtitleStreamIndex,
+      PlaybackSelection(
+        item: item,
+        queueItems: queueItems.length > 1 ? queueItems : null,
+        startPositionTicks: positionTicks,
+        mediaSourceId: null,
+        pinMediaSource: false,
+        audioStreamIndex: _manager.audioStreamIndex,
+        subtitleStreamIndex: _manager.subtitleStreamIndex,
+      ),
     );
     await pauseLocalPlaybackForCastHandoff();
     _takeCastTransport();
