@@ -314,6 +314,17 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
 
   @override
   void didPopNext() {
+    // Holds the rail for the next page once the one leaving is gone, as this
+    // page may not build again.
+    final rail = _sharedRail;
+    if (_desktopRail && rail != null) {
+      _sharedRail = (
+        expanded: rail.expanded,
+        labels: rail.labels,
+        libraries: rail.libraries,
+        owner: this,
+      );
+    }
     final scroll = _sharedScroll;
     if (_desktopRail && scroll != null) {
       _takeScroll(scroll.offset);

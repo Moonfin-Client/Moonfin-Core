@@ -2308,6 +2308,23 @@ void main() {
       await expectRailsAt(tester, now, 'push');
     });
 
+    // The page that comes back may not build again once it's in, after the
+    // page it took its rail from is gone.
+    _testWidgets('opens the next page as it stands after Back', (tester) async {
+      final (:router, :mouse) = await pumpScrollingRail(tester);
+      await setGroup(tester, mouse, open: true);
+      final home = rails(tester).single;
+      home.jumpTo(home.maxScrollExtent);
+      await tester.pump();
+      final far = home.pixels;
+      unawaited(router.push('/a'));
+      await expectRailsAt(tester, far, 'push');
+      router.pop();
+      await expectRailsAt(tester, far, 'pop');
+      unawaited(router.push('/a'));
+      await expectRailsAt(tester, far, 'push again');
+    });
+
     // go() takes away the page the next rail took its place from.
     _testWidgets('keeps its place through one go() after another', (
       tester,
