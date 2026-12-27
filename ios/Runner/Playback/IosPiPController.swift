@@ -41,6 +41,7 @@ final class IosPiPController: NSObject {
     private var prismaticDuration = CMTime.invalid
     private var prismaticPlaying = false
     private var reportedReady = false
+    private var inGroup = false { didSet { applySkipButtons() } }
     private weak var nativeSubtitleWrapper: AetherPlayerWrapper?
 
     private static let prismaticOpened = Notification.Name("PrismaticVideoLayerOpened")
@@ -81,6 +82,21 @@ final class IosPiPController: NSObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] source in self?.rebindSoftware(source: source) }
             .store(in: &cancellables)
+        engine.$state
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, self.boundSoftwareSource != nil else { return }
+                self.pipController?.invalidatePlaybackState()
+            }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: AVPlayer.rateDidChangeNotification)
+            .filter {
+                $0.userInfo?[AVPlayer.rateDidChangeReasonKey] as? AVPlayer.RateDidChangeReason
+                    == .setRateCalled
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.askGroup(after: $0.object as? AVPlayer) }
+            .store(in: &cancellables)
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(onLock),
@@ -112,6 +128,9 @@ final class IosPiPController: NSObject {
             // The system ignores the stop while the app is in the background,
             // so the engine lets go of a layer it kept there.
             floatPrismatic(false)
+            result(nil)
+        case "setInGroup":
+            inGroup = call.arguments as? Bool ?? false
             result(nil)
         case "updateTimeline", "updatePlaybackState":
             followPrismatic(call.arguments as? [String: Any])
@@ -249,9 +268,44 @@ final class IosPiPController: NSObject {
         pip.delegate = self
         pip.canStartPictureInPictureAutomaticallyFromInline = true
         pipController = pip
+        applySkipButtons()
         if !reportedReady {
             reportedReady = true
             channel.invokeMethod("onPipReady", arguments: nil)
+        }
+    }
+
+    // MARK: - Groups
+
+    private var playingWrapper: AetherPlayerWrapper? {
+        AetherPlayerWrapper.activePlaybackOwner ?? wrapperProvider()
+    }
+
+    /// The lock screen's controls already ask the group.
+    private var groupControls: NowPlayingController? {
+        inGroup ? playingWrapper?.nowPlaying : nil
+    }
+
+    /// iOS doesn't tell the app about a skip on an AVPlayer, so the group would
+    /// never hear of it.
+    private func applySkipButtons() {
+        pipController?.requiresLinearPlayback = inGroup && boundPlayer != nil
+    }
+
+    /// The window has already paused or started the AVPlayer by itself. A start
+    /// is taken back, since the group starts everyone together.
+    private func askGroup(after player: AVPlayer?) {
+        guard let controls = groupControls, let player, player === boundPlayer,
+            pipController?.isPictureInPictureActive == true,
+            let wrapper = playingWrapper, wrapper.wantsPlayback != (player.rate != 0),
+            // The engine pauses too while it swaps items.
+            wrapper.isPlaying || wrapper.state == .paused
+        else { return }
+        if player.rate == 0 {
+            controls.onPause?()
+        } else {
+            wrapper.pause()
+            controls.onPlay?()
         }
     }
 
@@ -284,7 +338,7 @@ final class IosPiPController: NSObject {
         // The new native controller may exist before it takes over playback from Flutter.
         // Hide the overlay on the player that currently owns playback, and remember that
         // player so we can restore its overlay when PiP ends.
-        let wrapper = AetherPlayerWrapper.activePlaybackOwner ?? wrapperProvider()
+        let wrapper = playingWrapper
         nativeSubtitleWrapper = wrapper
         wrapper?.setNativeSubtitlePresentationRequired(true)
     }
@@ -390,10 +444,13 @@ extension IosPiPController: AVPictureInPictureSampleBufferPlaybackDelegate {
         _ pictureInPictureController: AVPictureInPictureController, setPlaying playing: Bool
     ) {
         Task { @MainActor in
-            if let source = boundSoftwareSource {
-                source.setPlaying(playing)
-            } else if boundPrismaticLayer != nil {
+            if boundSoftwareSource == nil, boundPrismaticLayer != nil {
+                // The player screen asks the group by itself.
                 channel.invokeMethod("onPiPAction", arguments: playing ? "play" : "pause")
+            } else if let controls = groupControls {
+                playing ? controls.onPlay?() : controls.onPause?()
+            } else {
+                boundSoftwareSource?.setPlaying(playing)
             }
         }
     }
@@ -434,12 +491,14 @@ extension IosPiPController: AVPictureInPictureSampleBufferPlaybackDelegate {
         completion completionHandler: @escaping () -> Void
     ) {
         Task { @MainActor in
-            if let source = boundSoftwareSource {
-                source.skip(by: skipInterval.seconds)
-            } else if boundPrismaticLayer != nil {
+            if boundSoftwareSource == nil, boundPrismaticLayer != nil {
                 // The player screen skips by the viewer's own skip length.
                 channel.invokeMethod(
                     "onPiPAction", arguments: skipInterval.seconds < 0 ? "skipBackward" : "skipForward")
+            } else if let controls = groupControls {
+                controls.onSkip?(skipInterval.seconds)
+            } else {
+                boundSoftwareSource?.skip(by: skipInterval.seconds)
             }
             completionHandler()
         }

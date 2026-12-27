@@ -63,6 +63,7 @@ import '../../../data/services/cast/cast_target.dart';
 import '../../../data/services/cast/native_airplay_channel.dart';
 import '../../../data/services/cast/native_cast_channel.dart';
 import '../../../data/services/cast/native_dlna_channel.dart';
+import '../../../data/services/cast/playback_selection.dart';
 import '../../../data/services/media_segment_service.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../data/services/theme_music_service.dart';
@@ -4895,6 +4896,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               unawaited(mediaKitBackend.hdrOutput.window.claim(this, rect)),
           onDetached: () =>
               unawaited(mediaKitBackend.hdrOutput.window.release(this)),
+          zoomMode: _effectiveZoomMode,
+          onZoomMode: (mode) =>
+              unawaited(mediaKitBackend.setNativeWindowZoom(mode)),
         ),
       );
     }
@@ -8775,20 +8779,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return;
     }
 
-    final positionTicks = _state.position.inMicroseconds * 10;
-    final startIndex = _queue.currentIndex < 0 ? 0 : _queue.currentIndex;
-    final queueItems = _queue.items
-        .skip(startIndex)
-        .whereType<AggregatedItem>()
-        .toList(growable: false);
-
     await showRemotePlayToSessionDialog(
       context,
-      item: item,
-      queueItems: queueItems.length > 1 ? queueItems : null,
-      startPositionTicks: positionTicks,
-      audioStreamIndex: _manager.audioStreamIndex,
-      subtitleStreamIndex: _manager.subtitleStreamIndex,
+      PlaybackSelection.playing(_manager, item),
     );
     await pauseLocalPlaybackForCastHandoff();
     _takeCastTransport(item);

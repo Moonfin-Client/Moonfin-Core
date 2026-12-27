@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../playback/prismatic_backend.dart';
+import '../../preference/preference_constants.dart';
 import '../screens/playback/hdr_overlay_capture.dart';
 
 /// The Prismatic Engine's video. While the engine draws on a surface of its
@@ -68,6 +69,9 @@ class _PrismaticVideoViewState extends State<PrismaticVideoView> {
           }
         },
         onDetached: () => engine.placeUnder(null, by: owner),
+        // The engine zooms its picture by itself.
+        zoomMode: ZoomMode.fit,
+        onZoomMode: (_) {},
       );
     },
   );

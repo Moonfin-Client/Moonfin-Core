@@ -7737,5 +7737,279 @@
     "avatarPickerNow": "Ahora",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "detailScreenStyleTreeDescription": "Se usa para música, libros y listas de reproducción mientras el diseño de {themeName} está activo",
+    "@detailScreenStyleTreeDescription": {
+        "description": "Explanation under the detail screen style setting while a theme's details layout is on",
+        "placeholders": {
+            "themeName": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadAllItems": "Todos los elementos",
+    "@downloadAllItems": {
+        "description": "Download scope option: everything in a collection that mixes movies, episodes or other kinds"
+    },
+    "downloadUnwatchedItems": "Todos los elementos no vistos",
+    "@downloadUnwatchedItems": {
+        "description": "Download scope option: only the items of a mixed collection not yet marked as watched"
+    },
+    "unknownSize": "Tamaño desconocido",
+    "@unknownSize": {
+        "description": "File size on a details page's file information when the server reported none"
+    },
+    "unknownCodec": "Códec desconocido",
+    "@unknownCodec": {
+        "description": "Video codec on a details page's file information when the server reported none"
+    },
+    "playerLoadingStream": "Cargando transmisión...",
+    "@playerLoadingStream": {
+        "description": "Under the loading animation while a video starts or buffers. Also shown in the loading animation preview in settings"
+    },
+    "playerStoppingPrevious": "Deteniendo la reproducción anterior...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "Restaurando la posición...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "contextMenuGoToSeason": "Ir a la temporada",
+    "@contextMenuGoToSeason": {
+        "description": "Context menu action to navigate to the season of an episode"
+    },
+    "playlistSortPill": "Ordenar: {sort}",
+    "@playlistSortPill": {
+        "description": "Button above a playlist's entries showing the order they're in. {sort} is the order, such as Date Added",
+        "placeholders": {
+            "sort": {
+                "type": "String"
+            }
+        }
+    },
+    "playlistFilterPill": "Filtrar: {filter}",
+    "@playlistFilterPill": {
+        "description": "Button above a playlist's entries showing what's filtered. {filter} is the summary, such as All or Unplayed",
+        "placeholders": {
+            "filter": {
+                "type": "String"
+            }
+        }
+    },
+    "advancedPlaybackOpenInExternalPlayer": "Abrir en reproductor externo",
+    "@advancedPlaybackOpenInExternalPlayer": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which hands the title to the external player app"
+    },
+    "advancedPlaybackTranscodeHigh": "Transcodificar: alta calidad (1080p)",
+    "@advancedPlaybackTranscodeHigh": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 1080p transcode"
+    },
+    "advancedPlaybackTranscodeMedium": "Transcodificar: calidad media (720p)",
+    "@advancedPlaybackTranscodeMedium": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 720p transcode"
+    },
+    "advancedPlaybackTranscodeLow": "Transcodificar transmisión: calidad baja (480p)",
+    "@advancedPlaybackTranscodeLow": {
+        "description": "Option in the Advanced Playback menu a long press on Play opens, which plays a 480p transcode"
+    },
+    "playbackInfoWhyAudioChannels": "Este dispositivo no puede reproducir audio {channels}",
+    "@playbackInfoWhyAudioChannels": {
+        "description": "Playback information reason: the audio channel layout, like 7.1 or 3-channel, isn't supported",
+        "placeholders": {
+            "channels": {
+                "type": "String"
+            }
+        }
+    },
+    "favoriteMoviesRow": "Películas favoritas",
+    "@favoriteMoviesRow": {
+        "description": "Title of the home screen row with favorite movies"
+    },
+    "favoriteSeriesRow": "Series favoritas",
+    "@favoriteSeriesRow": {
+        "description": "Title of the home screen row with favorite series"
+    },
+    "favoriteEpisodesRow": "Episodios favoritos",
+    "@favoriteEpisodesRow": {
+        "description": "Title of the home screen row with favorite episodes"
+    },
+    "favoritePeopleRow": "Personas favoritas",
+    "@favoritePeopleRow": {
+        "description": "Title of the home screen row with favorite people"
+    },
+    "favoriteArtistsRow": "Artistas favoritos",
+    "@favoriteArtistsRow": {
+        "description": "Title of the home screen row with favorite artists"
+    },
+    "favoriteMusicVideosRow": "Videos musicales favoritos",
+    "@favoriteMusicVideosRow": {
+        "description": "Title of the home screen row with favorite music videos"
+    },
+    "favoriteAlbumsRow": "Álbumes favoritos",
+    "@favoriteAlbumsRow": {
+        "description": "Title of the home screen row with favorite albums"
+    },
+    "favoriteSongsRow": "Canciones favoritas",
+    "@favoriteSongsRow": {
+        "description": "Title of the home screen row with favorite songs"
+    },
+    "imdbListsTitle": "Listas de IMDb",
+    "@imdbListsTitle": {
+        "description": "Settings: page and tile for sorting the IMDb chart rows on the home screen"
+    },
+    "imdbListsSubtitle": "Ordenar las filas de listas de IMDb.",
+    "@imdbListsSubtitle": {
+        "description": "Settings: subtitle of the IMDb Lists tile"
+    },
+    "tmdbListsTitle": "Listas de TMDB",
+    "@tmdbListsTitle": {
+        "description": "Settings: page and tile for sorting the TMDB chart rows on the home screen"
+    },
+    "tmdbListsSubtitle": "Ordenar las filas de listas de TMDB.",
+    "@tmdbListsSubtitle": {
+        "description": "Settings: subtitle of the TMDB Lists tile"
+    },
+    "tmdbListsNeedsKey": "Debe configurar la clave de API de TMDB en la configuración de Moonbase para usar esta función.",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "seerrRowsTitle": "Filas de Seerr",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "seerrRowsSubtitle": "Configure las filas de Explorar de Seerr.",
+    "@seerrRowsSubtitle": {
+        "description": "Settings: subtitle of the Seerr Rows tile"
+    },
+    "customRowsTitle": "Filas personalizadas",
+    "@customRowsTitle": {
+        "description": "Settings: page and tile for home rows built from external lists"
+    },
+    "customRowsSubtitle": "AVANZADO: Configure filas de inicio personalizadas de diversas fuentes.",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "mediaTypeBadgesTitle": "Insignias de tipo de contenido",
+    "@mediaTypeBadgesTitle": {
+        "description": "Settings: when external home row cards show a MOVIE or SERIES label"
+    },
+    "mediaTypeBadgesSubtitle": "Muestra las etiquetas PELÍCULA / SERIE en las tarjetas de filas externas de inicio",
+    "@mediaTypeBadgesSubtitle": {
+        "description": "Settings: description of the Media type badges setting"
+    },
+    "refreshCustomRowsTitle": "Actualizar filas personalizadas",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "refreshCustomRowsSubtitle": "Forzar una actualización completa de las cachés de filas personalizadas.",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "Actualizando filas personalizadas",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsProgressBody": "Actualizando sus filas personalizadas y sus cachés...",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "Se actualizaron sus filas personalizadas.",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsFailed": "No se pudieron actualizar las filas personalizadas: {detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "rewatchRowTitle": "Volver a ver",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "displayRewatchRow": "Mostrar fila para volver a ver",
+    "@displayRewatchRow": {
+        "description": "Settings: switch for the Rewatch home row"
+    },
+    "displayRewatchRowSubtitle": "Mostrar la fila Volver a ver en las secciones de inicio",
+    "@displayRewatchRowSubtitle": {
+        "description": "Settings: subtitle of the Display Rewatch Row switch"
+    },
+    "rewatchSortDescription": "Elija cómo ordenar los elementos completados",
+    "@rewatchSortDescription": {
+        "description": "Settings: description of how the Rewatch row is sorted"
+    },
+    "rewatchSortRecentlyWatched": "Vistos recientemente",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Aleatorio",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "Incluir películas",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "Mostrar las películas vistas en la fila para volver a ver",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "Incluir series",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "Mostrar las series vistas en la fila para volver a ver",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "Incluir colecciones",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "Mostrar las colecciones vistas en la fila para volver a ver",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "Fila de colecciones",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "Fila de colecciones de {server}",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "Fila de géneros",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "Fila de listas de reproducción",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "homeRowKindAudio": "Fila de audio",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "stillWatchingPromptDescription": "Preguntar si desea seguir viendo tras X episodios consecutivos.",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "audioRedetectTitle": "Volver a detectar y aplicar lo recomendado",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "Volver a ejecutar la detección de audio y restablecer la configuración recomendada.",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }

@@ -21757,5 +21757,66 @@
     "stillWatchingPromptDescription": "Pregunta si vols continuar mirant després de X episodis consecutius.",
     "@stillWatchingPromptDescription": {
         "description": "Settings: description of the Still Watching Prompt"
+    },
+    "playerStoppingPrevious": "S'està aturant la reproducció anterior...",
+    "@playerStoppingPrevious": {
+        "description": "Under the loading animation while the last video is still stopping"
+    },
+    "playerRestoringPosition": "S'està restaurant la posició...",
+    "@playerRestoringPosition": {
+        "description": "Under the loading animation while a video seeks to where it was left off"
+    },
+    "tmdbListsNeedsKey": "Cal configurar una clau d'API de TMDB a la configuració de Moonbase per fer servir aquesta funció.",
+    "@tmdbListsNeedsKey": {
+        "description": "Settings: subtitle of the TMDB Lists tile when the server has no TMDB key. Moonbase is the server plugin"
+    },
+    "seerrRowsTitle": "Files de Seerr",
+    "@seerrRowsTitle": {
+        "description": "Settings: page and tile for the Seerr rows on the home screen"
+    },
+    "customRowsSubtitle": "AVANÇAT: configura files d'inici personalitzades a partir de diverses fonts.",
+    "@customRowsSubtitle": {
+        "description": "Settings: subtitle of the Custom Rows tile"
+    },
+    "refreshCustomRowsTitle": "Actualitza les files personalitzades",
+    "@refreshCustomRowsTitle": {
+        "description": "Settings: tile that reloads the custom home rows"
+    },
+    "refreshCustomRowsSubtitle": "Força una actualització completa de la memòria cau de les files personalitzades.",
+    "@refreshCustomRowsSubtitle": {
+        "description": "Settings: subtitle of the Refresh Custom Rows tile"
+    },
+    "refreshCustomRowsProgressTitle": "S'estan actualitzant les files personalitzades",
+    "@refreshCustomRowsProgressTitle": {
+        "description": "Title of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsProgressBody": "S'estan actualitzant les teves files personalitzades i la seva memòria cau...",
+    "@refreshCustomRowsProgressBody": {
+        "description": "Text of the dialog shown while custom rows reload"
+    },
+    "refreshCustomRowsDone": "S'han actualitzat les teves files personalitzades.",
+    "@refreshCustomRowsDone": {
+        "description": "Snackbar after the custom rows reloaded"
+    },
+    "refreshCustomRowsFailed": "No s'han pogut actualitzar les files personalitzades: {detail}",
+    "@refreshCustomRowsFailed": {
+        "description": "Snackbar when reloading the custom rows failed; detail is the error",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindAudio": "Fila d'àudio",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "audioRedetectTitle": "Torna a detectar i aplica la configuració recomanada",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "Torna a executar la detecció d'àudio i restableix la configuració recomanada.",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }

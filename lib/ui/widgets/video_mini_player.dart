@@ -989,6 +989,8 @@ class _MpvVideoSurface extends StatelessWidget {
               unawaited(hdr.window.claim(controller, rect));
             },
             onDetached: () => unawaited(hdr.window.release(controller)),
+            zoomMode: ZoomMode.fit,
+            onZoomMode: (mode) => unawaited(backend.setNativeWindowZoom(mode)),
             followsPosition: true,
           ),
         );

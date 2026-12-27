@@ -1901,6 +1901,7 @@ class MediaKitPlayerBackend extends PlayerBackend
   /// points at a window about to be destroyed. The vo swap also drops mpv's
   /// subtitle renderer, so [sid] carries the active track across.
   Future<void> _restoreTexturePath(NativePlayer native, {String? sid}) async {
+    await _applyWindowZoom(native, ZoomMode.fit);
     if (PlatformDetection.isLinux) {
       // The render context and the subtitle renderer stay as they were, and
       // media_kit puts back the target-* options it set.
@@ -1921,6 +1922,28 @@ class MediaKitPlayerBackend extends PlayerBackend
     } catch (_) {
       // Nothing further to try; the diagnostics row reports the failure.
     }
+  }
+
+  Future<void> setNativeWindowZoom(ZoomMode mode) async {
+    final native = _player.platform;
+    if (native is! NativePlayer || !hdrOutput.isEngaged) return;
+    await _applyWindowZoom(native, mode);
+  }
+
+  static Future<void> _applyWindowZoom(
+    NativePlayer native,
+    ZoomMode mode,
+  ) async {
+    await _nativeSetProperty(
+      native,
+      'panscan',
+      mode == ZoomMode.autoCrop ? '1' : '0',
+    );
+    await _nativeSetProperty(
+      native,
+      'keepaspect',
+      mode == ZoomMode.stretch ? 'no' : 'yes',
+    );
   }
 
   /// Everything the native handover overwrites that outlives it: `gpu-api`
@@ -2287,13 +2310,13 @@ class MediaKitPlayerBackend extends PlayerBackend
   Future<void> _sizeTexture() async {
     final controller = _videoController;
     if (controller == null || _isDisposed) return;
-    final crop = _letterboxCropper.geometry?.rect;
-    (int?, int?) size = (crop?.w, crop?.h);
+    final crop = _letterboxCropper.geometry;
+    (int?, int?) size = (crop?.displayWidth, crop?.rect.h);
     final params = _decodedVideoParams;
     // mpv reports the stored size; a quarter turn shows it the other way up.
     final turned = params?.rotate == 90 || params?.rotate == 270;
-    final width = crop?.w ?? (turned ? params?.dh : params?.dw);
-    final height = crop?.h ?? (turned ? params?.dw : params?.dh);
+    final width = crop?.displayWidth ?? (turned ? params?.dh : params?.dw);
+    final height = crop?.rect.h ?? (turned ? params?.dw : params?.dh);
     final window = PlatformDispatcher.instance.implicitView?.physicalSize;
     if ((PlatformDetection.isWindows || PlatformDetection.isLinux) &&
         width != null &&

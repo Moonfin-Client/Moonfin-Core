@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
@@ -15,6 +16,7 @@ import 'cast_target.dart';
 import 'cast_transport_controls.dart';
 import 'native_airplay_channel.dart';
 import 'native_cast_channel.dart';
+import 'playback_selection.dart';
 import 'receiver_device_profiles.dart';
 
 class AirPlayProvider
@@ -23,7 +25,15 @@ class AirPlayProvider
   final NativeAirPlayChannel _nativeAirPlay;
   final MediaServerClientFactory _clientFactory;
 
-  AirPlayProvider(this._native, this._nativeAirPlay, this._clientFactory);
+  @visibleForTesting
+  final MediaStreamResolver Function(MediaServerClient)? resolverBuilder;
+
+  AirPlayProvider(
+    this._native,
+    this._nativeAirPlay,
+    this._clientFactory, {
+    this.resolverBuilder,
+  });
 
   /// The last cast's Silo session, for the cast service to report.
   CastServerPlayback? _serverPlayback;
@@ -37,6 +47,7 @@ class AirPlayProvider
 
   // The Apple TV loads the stream itself.
   MediaStreamResolver _resolverForClient(MediaServerClient client) =>
+      resolverBuilder?.call(client) ??
       serverPlaybackFor(
         client,
         siloEnvironment: () =>
@@ -72,16 +83,8 @@ class AirPlayProvider
   }
 
   @override
-  Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
+  Future<void> playToTarget(CastTarget target, PlaybackSelection selection) async {
+    final item = selection.item;
     final isAvailable = await _native.isAirPlayRoutePickerAvailable();
     if (!isAvailable) {
       throw StateError(currentAppLocalizations().airPlayRoutePickerUnavailable);
@@ -91,16 +94,15 @@ class AirPlayProvider
         _clientFactory.getClientIfExists(item.serverId) ?? GetIt.instance<MediaServerClient>();
     // An explicit track pick forces a transcode so the server applies it,
     // since AVPlayer is never told which embedded track to use.
-    final hasExplicitIndices =
-        audioStreamIndex != null || subtitleStreamIndex != null;
+    final hasExplicitIndices = selection.hasTrackPick;
     final resolution = await _resolverForClient(client).resolve(
       item,
       deviceProfile: airPlayDeviceProfile(),
-      audioStreamIndex: audioStreamIndex,
-      subtitleStreamIndex: subtitleStreamIndex,
+      audioStreamIndex: selection.audioStreamIndex,
+      subtitleStreamIndex: selection.subtitleStreamIndex,
       startTimeTicks: null,
-      mediaSourceId: mediaSourceId,
-      pinMediaSource: pinMediaSource,
+      mediaSourceId: selection.mediaSourceId,
+      pinMediaSource: selection.pinMediaSource,
       enableDirectPlay: !hasExplicitIndices,
       enableDirectStream: !hasExplicitIndices,
     );
@@ -127,7 +129,7 @@ class AirPlayProvider
     await _nativeAirPlay.loadAirPlay(
       url: streamUrl,
       title: item.name,
-      positionTicks: startPositionTicks ?? 0,
+      positionTicks: selection.startPositionTicks ?? 0,
     );
 
     await _native.showAirPlayRoutePicker();

@@ -403,6 +403,11 @@ Map<String, dynamic> _mediaSource(
   Map media,
   Map? part,
 ) {
+  // Plex marks the track it would start on. Its default flag is the file's.
+  final audio = (part?['Stream'] as List? ?? const [])
+      .whereType<Map>()
+      .where((s) => s['streamType'] == 2 && s['selected'] == true)
+      .firstOrNull;
   return {
     'Id': id,
     'ItemId': itemId,
@@ -415,6 +420,7 @@ Map<String, dynamic> _mediaSource(
     'Path': ?part?['file'],
     // The part's own address, which serves the original file.
     'DirectStreamUrl': ?part?['key'],
+    'DefaultAudioStreamIndex': ?(audio?['index'] ?? audio?['id']),
     'MediaStreams': _streams(part),
   };
 }

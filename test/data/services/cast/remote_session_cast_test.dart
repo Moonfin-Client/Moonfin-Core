@@ -6,6 +6,7 @@ import 'package:moonfin/data/services/cast/cast_provider.dart';
 import 'package:moonfin/data/services/cast/cast_service.dart';
 import 'package:moonfin/data/services/cast/cast_target.dart';
 import 'package:moonfin/data/services/cast/cast_transport_controls.dart';
+import 'package:moonfin/data/services/cast/playback_selection.dart';
 import 'package:moonfin/data/services/cast/remote_session_cast_provider.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:playback_core/playback_core.dart' show TransportAction;
@@ -81,16 +82,10 @@ class _FakeRemoteProvider
 
   @override
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
-    commands.add('playToTarget:${item.id}');
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
+    commands.add('playToTarget:${selection.item.id}');
   }
 
   @override
@@ -141,15 +136,9 @@ class _NoSkipProvider implements CastProvider, CastTransportControls {
 
   @override
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {}
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {}
 
   @override
   Future<void> play(CastTargetKind kind) async {}
@@ -169,6 +158,9 @@ class _NoSkipProvider implements CastProvider, CastTransportControls {
   @override
   Future<void> setVolume(CastTargetKind kind, {required double volume}) async {}
 }
+
+PlaybackSelection _selection(AggregatedItem item) =>
+    PlaybackSelection.serverDefaults(item: item, startPositionTicks: null);
 
 void main() {
   const target = CastTarget(
@@ -231,7 +223,7 @@ void main() {
       ),
     );
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     await Future<void>.delayed(Duration.zero);
 
     expect(service.remoteStateNotifier.value, 'playing');
@@ -265,7 +257,7 @@ void main() {
     final service = CastService([remote, noSkip]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     await service.nextTrack(CastTargetKind.jellyfinSession);
     await service.previousTrack(CastTargetKind.jellyfinSession);
 
@@ -284,7 +276,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
 
     await service.pause(CastTargetKind.jellyfinSession);
     expect(service.remoteStateNotifier.value, 'paused');
@@ -301,7 +293,7 @@ void main() {
     final provider = _FakeRemoteProvider();
     final service = CastService([provider]);
     addTearDown(service.dispose);
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     Future<void> run(Future<void> Function(CastTargetKind kind) action) =>
         action(CastTargetKind.jellyfinSession);
 
@@ -362,7 +354,7 @@ void main() {
       _FakeClientFactory(_FakeClient(sessionApi)),
     );
 
-    await provider.playToTarget(target, item: track1);
+    await provider.playToTarget(target, _selection(track1));
     await provider.nextTrack(CastTargetKind.jellyfinSession);
     await provider.previousTrack(CastTargetKind.jellyfinSession);
 
@@ -416,7 +408,7 @@ void main() {
       ),
     );
 
-    await service.playToTarget(target, item: partial);
+    await service.playToTarget(target, _selection(partial));
     await Future<void>.delayed(Duration.zero);
 
     expect(service.castItemNotifier.value?.runTimeTicks, 3890000000);
@@ -449,8 +441,8 @@ void main() {
       subtitle: 'Moonfin for Android TV',
     );
 
-    await service.playToTarget(target, item: track1);
-    await service.playToTarget(targetB, item: track2);
+    await service.playToTarget(target, _selection(track1));
+    await service.playToTarget(targetB, _selection(track2));
     await Future<void>.delayed(Duration.zero);
 
     // The stale poll from target A resolves now and mustn't overwrite target B.
@@ -488,7 +480,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     // Trigger a newer poll via nextTrack while the initial poll is still in flight.
     await service.nextTrack(CastTargetKind.jellyfinSession);
     await Future<void>.delayed(Duration.zero);
@@ -524,7 +516,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     // Start a second poll while the first is still pending.
     await service.nextTrack(CastTargetKind.jellyfinSession);
 
@@ -575,9 +567,9 @@ void main() {
       subtitle: 'Moonfin for Android TV',
     );
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     final pendingPause = service.pause(CastTargetKind.jellyfinSession);
-    await service.playToTarget(targetB, item: track2);
+    await service.playToTarget(targetB, _selection(track2));
     await Future<void>.delayed(Duration.zero);
     expect(service.remoteStateNotifier.value, 'playing');
 
@@ -595,7 +587,7 @@ void main() {
     final service = CastService([provider]);
     addTearDown(service.dispose);
 
-    await service.playToTarget(target, item: track1);
+    await service.playToTarget(target, _selection(track1));
     await service.pause(CastTargetKind.jellyfinSession);
     expect(service.remoteStateNotifier.value, 'paused');
 

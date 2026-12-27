@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../../playback/hdr_composition.dart';
 import '../../../playback/hdr_overlay_channel.dart';
+import '../../../preference/preference_constants.dart';
 import '../../../util/platform_detection.dart';
 
 /// Mirrors part of the player chrome into a layered window above the HDR
@@ -229,6 +230,8 @@ class HdrVideoGeometry extends StatefulWidget {
     super.key,
     required this.onGeometry,
     required this.onDetached,
+    required this.zoomMode,
+    required this.onZoomMode,
     this.showVideo = true,
     this.followsPosition = false,
   });
@@ -258,6 +261,10 @@ class HdrVideoGeometry extends StatefulWidget {
   /// Called when this widget goes away, so the window can be released by
   /// whoever still owns it.
   final VoidCallback onDetached;
+
+  final ZoomMode zoomMode;
+
+  final void Function(ZoomMode mode) onZoomMode;
 
   @override
   State<HdrVideoGeometry> createState() => _HdrVideoGeometryState();
@@ -292,12 +299,16 @@ class _HdrVideoGeometryState extends State<HdrVideoGeometry> {
   @override
   void initState() {
     super.initState();
+    widget.onZoomMode(widget.zoomMode);
     if (widget.followsPosition) _startFollowing();
   }
 
   @override
   void didUpdateWidget(HdrVideoGeometry oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.zoomMode != oldWidget.zoomMode) {
+      widget.onZoomMode(widget.zoomMode);
+    }
     if (widget.followsPosition) _startFollowing();
   }
 

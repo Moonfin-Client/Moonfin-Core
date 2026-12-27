@@ -414,6 +414,7 @@ class _DirectPlayChipState extends State<_DirectPlayChip> {
           highlightedAudioIndex(
             audioStreams: audio,
             seriesId: widget.item.seriesId,
+            serverAudioIndex: widget.source['DefaultAudioStreamIndex'],
             originalLanguage: widget.item.originalLanguage,
           );
       final subtitleIndex =

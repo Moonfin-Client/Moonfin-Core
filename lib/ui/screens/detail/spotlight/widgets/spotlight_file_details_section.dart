@@ -96,6 +96,7 @@ class _SpotlightFileDetailsSectionState
       final effectiveAudio = highlightedAudioIndex(
         audioStreams: audioStreams,
         seriesId: widget.item.seriesId,
+        serverAudioIndex: widget.mediaSource['DefaultAudioStreamIndex'],
         originalLanguage: widget.item.originalLanguage,
         selectedIndex: widget.vm.selectedAudioIndex,
         activePlaybackIndex:
@@ -187,6 +188,7 @@ class _SpotlightFileDetailsSectionState
     final activeAudioIndex = highlightedAudioIndex(
       audioStreams: audioStreams,
       seriesId: widget.item.seriesId,
+      serverAudioIndex: widget.mediaSource['DefaultAudioStreamIndex'],
       originalLanguage: widget.item.originalLanguage,
       selectedIndex: widget.vm.selectedAudioIndex,
       activePlaybackIndex:

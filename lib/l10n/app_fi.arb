@@ -119,7 +119,7 @@
     "@removeServer": {
         "description": "Dialog title for removing a saved server"
     },
-    "removeServerConfirmation": "Poistetaanko \"{serverName}\" palvelimiltasi?",
+    "removeServerConfirmation": "Poistetaanko \"{serverName}\" palvelimistasi?",
     "@removeServerConfirmation": {
         "description": "Confirmation message when removing a saved server",
         "placeholders": {
@@ -184,7 +184,7 @@
     "@themeNeonPulse": {
         "description": "Display name for the Neon Pulse theme"
     },
-    "themeNeonPulseSubtitle": "Synthwave-tyyli magentahehkuilla, syaanilla tekstillä ja voimakkaammalla kromikontrastilla",
+    "themeNeonPulseSubtitle": "Synthwave tyyli magentahehkuulla, syaanilla tekstillä ja voimakkaammalla kromikontrastilla",
     "@themeNeonPulseSubtitle": {
         "description": "Preview description for the Neon Pulse theme"
     },
@@ -236,7 +236,7 @@
     "@noReachableAddress": {
         "description": "Shown when a discovered server has no usable address"
     },
-    "invalidServerExchangeResponse": "Virheellinen vastaus palvelimen vaihtopisteeltä",
+    "invalidServerExchangeResponse": "Palvelimen vaihto-päätepisteeltä saatiin virheellinen vastaus",
     "@invalidServerExchangeResponse": {
         "description": "Error when server exchange returns invalid data"
     },
@@ -584,7 +584,7 @@
     "@popularNow": {
         "description": "Book rail title for popular items"
     },
-    "savedForLater": "Tallennettu myöhempää käyttöä varten",
+    "savedForLater": "Tallennettu Myöhemmäksi",
     "@savedForLater": {
         "description": "Book rail title for bookmarked items"
     },
@@ -600,7 +600,7 @@
     "@pickUpAgain": {
         "description": "Book rail title for in-progress bookmarked items"
     },
-    "bookHighlightsDescription": "Kirjasi, joissa on korostuksia, suosikkeja tai lukuedistymää.",
+    "bookHighlightsDescription": "Kirjasi, joissa on korostuksia, suosikkeja tai lukuedistymistä.",
     "@bookHighlightsDescription": {
         "description": "Subtitle for saved highlights section"
     },
@@ -724,7 +724,7 @@
     "@noBookmarkedItems": {
         "description": "Empty state for bookmarks grid"
     },
-    "nothingMatchesSection": "Tässä osiossa ei ole vielä mitään. Kokeile toista välilehteä tai palaa asiaan kirjaston synkronoinnin päätyttyä.",
+    "nothingMatchesSection": "Tälle osiolle ei löydy vielä mitään. Kokeile toista välilehteä tai palaa asiaan kirjaston synkronoinnin päätyttyä.",
     "@nothingMatchesSection": {
         "description": "Empty state for book experience when no items match"
     },
@@ -898,7 +898,7 @@
     "@trackList": {
         "description": "AppBar title for the item list screen"
     },
-    "itemListPlaceholder": "Tuoteluettelo tulee näkyviin tähän",
+    "itemListPlaceholder": "Kohdelista näkyy täällä",
     "@itemListPlaceholder": {
         "description": "Placeholder text for an empty item list screen"
     },
@@ -918,7 +918,7 @@
     "@moreLikeThis": {
         "description": "Section header for similar items"
     },
-    "castAndCrew": "Näyttelijät & tuotantoryhmä",
+    "castAndCrew": "Näyttelijät & Tekijät",
     "@castAndCrew": {
         "description": "Section header for cast and crew section"
     },
@@ -958,7 +958,7 @@
     "@discography": {
         "description": "Section header for artist discography"
     },
-    "similarArtists": "Samankaltaisia artisteja",
+    "similarArtists": "Samankaltaiset Artistit",
     "@similarArtists": {
         "description": "Section header for similar artists"
     },
@@ -7331,11 +7331,11 @@
     "@recommendationSystemTmdb": {
         "description": "Recommendation system option: TMDb Similarity"
     },
-    "recommendationsApplyParentalRatingCap": "Rajoita suositusten ikärajaa",
+    "recommendationsApplyParentalRatingCap": "Käytä Ikärajoitusta Suosituksissa",
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
-    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Recommends suosituksia kohdemedian ikärajoituksen mukaan",
+    "recommendationsApplyParentalRatingCapSubtitle": "Rajoita Moonfin Suosittelee suosituksia kohdemedian ikärajan mukaan",
     "@recommendationsApplyParentalRatingCapSubtitle": {
         "description": "Explanation under the parental rating cap setting toggle"
     },
@@ -7343,7 +7343,7 @@
     "@interfaceStyle": {
         "description": "Label for the Automatic/Apple/Material interface style setting"
     },
-    "interfaceStyleSubtitle": "Automaattinen vastaa laitettasi. Pakota tietty ulkoasu valitsemalla Apple tai Material.",
+    "interfaceStyleSubtitle": "Automaattinen sopii laitteellesi. Valitse Apple tai Material pakottaaksesi tietyn ulkoasun.",
     "@interfaceStyleSubtitle": {
         "description": "Explanation under the interface style setting"
     },
@@ -7431,7 +7431,7 @@
     "@gameEmulatorSettings": {
         "description": "In-game menu action opening the emulator settings"
     },
-    "gameNoCoreOptions": "Tällä ytimellä ei ole säädettäviä asetuksia.",
+    "gameNoCoreOptions": "Tässä ytimessä ei ole säädettäviä asetuksia.",
     "@gameNoCoreOptions": {
         "description": "Shown when a game core exposes no settings"
     },
@@ -8998,7 +8998,7 @@
     "@finalizingDownload": {
         "description": "Status label shown while a finished download is being moved to its final location and validated"
     },
-    "failedToDeleteItemWithError": "Poistotoiminto epäonnistui seuraavan virheen vuoksi: {error}",
+    "failedToDeleteItemWithError": "Poistotoiminto epäonnistui seuraavalla virheellä: {error}",
     "@failedToDeleteItemWithError": {
         "description": "Error message when item deletion fails, including the specific error details",
         "placeholders": {
@@ -10480,7 +10480,7 @@
             }
         }
     },
-    "downloadBytesOfTotal": "{received} of {total}",
+    "downloadBytesOfTotal": "{received} / {total}",
     "@downloadBytesOfTotal": {
         "description": "Transfer status of a running download, e.g. '1.2 GB of 4.6 GB'",
         "placeholders": {
@@ -10901,19 +10901,19 @@
     "@spotlightMoreActions": {
         "description": "Tooltip/semantics of the spotlight ellipsis button and the title of the overflow actions menu it opens"
     },
-    "spotlightCastCrewStudios": "Näyttelijät, tuotantoryhmä ja elokuvastudiot",
+    "spotlightCastCrewStudios": "Näyttelijät, Tuotantoryhmä ja Studiot",
     "@spotlightCastCrewStudios": {
         "description": "Title of the spotlight summary card that opens the people and studios modal"
     },
-    "spotlightChaptersExtras": "Luvut ja lisämateriaalit",
+    "spotlightChaptersExtras": "Luvut ja Lisämateriaalit",
     "@spotlightChaptersExtras": {
         "description": "Title of the spotlight summary card that opens the chapters and special features modal"
     },
-    "spotlightSimilarRecommendations": "Samankaltaiset ja suositukset",
+    "spotlightSimilarRecommendations": "Vastaavat ja Suositukset",
     "@spotlightSimilarRecommendations": {
         "description": "Title of the spotlight summary card that opens the similar titles and recommendations modal"
     },
-    "spotlightSeasonsEpisodes": "Kaudet ja jaksot",
+    "spotlightSeasonsEpisodes": "Kaudet ja Jaksot",
     "@spotlightSeasonsEpisodes": {
         "description": "Title of the spotlight summary card that opens the seasons grid modal for a series"
     },
@@ -10937,7 +10937,7 @@
     "@spotlightMoviesAndShows": {
         "description": "Subtitle of the spotlight similar and recommendations card"
     },
-    "spotlightSimilarSeerr": "Samanlainen (Seerr)",
+    "spotlightSimilarSeerr": "Samankaltaiset (Seerr)",
     "@spotlightSimilarSeerr": {
         "description": "Header of the Seerr similar-titles section when it appears beside the library's own similar section"
     },
@@ -11589,7 +11589,7 @@
     "@animeMarkerSubbedAndDubbed": {
         "description": "Badge on anime that carries both the original Japanese audio and a dub, so it can be watched either way"
     },
-    "animeMarkerPending": "Käsiteltävänä",
+    "animeMarkerPending": "Odottaa",
     "@animeMarkerPending": {
         "description": "Badge on an anime episode whose filler information the server has matched but not downloaded yet"
     },
@@ -13769,7 +13769,7 @@
     "@rendererMode": {
         "description": "Label for the TV graphics renderer setting"
     },
-    "rendererModeSubtitle": "Sovellus käyttää Impelleriä laatikoissa, joiden grafiikka pyörii sillä sulavasti, ja Skiaa kaikkialla muualla. Valitse Skia, jos animaatiot tai videot näyttävät virheellisiltä. Tulee voimaan seuraavalla käynnistyksellä.",
+    "rendererModeSubtitle": "Auto käyttää Impelleriä laatikoissa, joiden grafiikka pyörii sillä sujuvasti, ja Skiaa kaikkialla muualla. Valitse Skia, jos animaatiot tai videot näyttävät virheellisiltä. Astuu voimaan seuraavalla käynnistyksellä.",
     "@rendererModeSubtitle": {
         "description": "Explanation under the TV graphics renderer setting"
     },
@@ -14661,7 +14661,7 @@
             }
         }
     },
-    "quickConnectScanHint": "Tai skannaa tämä puhelimella, joka on kirjautuneena palvelimellesi",
+    "quickConnectScanHint": "Tai skannaa tämä puhelimella, joka on kirjautunut palvelimellesi",
     "@quickConnectScanHint": {
         "description": "Caption under the Quick Connect QR code that opens the server's web page with the code filled in"
     },
@@ -15553,7 +15553,7 @@
     "@keyboardSpace": {
         "description": "Label on the on-screen keyboard's space bar, lowercase like a printed key"
     },
-    "keyboardHoldForAccents": "Pidä painettuna isoja kirjaimia varten",
+    "keyboardHoldForAccents": "odota aksentteja",
     "@keyboardHoldForAccents": {
         "description": "On-screen keyboard hint next to an OK button cap: holding OK on a letter shows its accented versions"
     },
@@ -16507,7 +16507,7 @@
             }
         }
     },
-    "switchToUser": "Vaihda {name}",
+    "switchToUser": "Vaihda käyttäjään {name}",
     "@switchToUser": {
         "description": "Phone button in the Switch User sheet that switches to the selected account",
         "placeholders": {
@@ -16516,7 +16516,7 @@
             }
         }
     },
-    "signedInAsOnServer": "Kirjautunut sisään käyttäjänä {user} palvelimella {server}",
+    "signedInAsOnServer": "Kirjautuneena käyttäjänä {user} palvelimella {server}",
     "@signedInAsOnServer": {
         "description": "Line at the top of the Switch User screen naming the current account and its server",
         "placeholders": {
@@ -16568,11 +16568,11 @@
     "@quickLookOpenFullPage": {
         "description": "Button at the foot of the Quick Look drawer that opens the title's full details page"
     },
-    "quickLookBackToClose": "Takaisin sulkeaksesi",
+    "quickLookBackToClose": "Takaisin sulkemaan",
     "@quickLookBackToClose": {
         "description": "Hint on the Quick Look drawer telling a TV viewer that the Back button closes it"
     },
-    "quickLookSeasonPlayed": "{played} of {total}",
+    "quickLookSeasonPlayed": "{played} / {total}",
     "@quickLookSeasonPlayed": {
         "description": "How many of a season's episodes have been watched, on a season card in the Quick Look drawer",
         "placeholders": {
@@ -21520,7 +21520,7 @@
     "@avatarPickerYourPicture": {
         "description": "Caption beside the current profile picture in the TV avatar picker"
     },
-    "avatarPickerKeepCurrent": "Säilytä nykyinen kuvasi",
+    "avatarPickerKeepCurrent": "Pidä nykyinen kuvasi",
     "@avatarPickerKeepCurrent": {
         "description": "Hint beside the Back key in the TV avatar picker, which closes it without changes"
     },
@@ -21582,7 +21582,7 @@
     "@contextMenuGoToSeason": {
         "description": "Context menu action to navigate to the season of an episode"
     },
-    "detailScreenStyleTreeDescription": "Käytetään musiikille, kirjoille ja soittolistoille, kun {themeName} teema on käytössä",
+    "detailScreenStyleTreeDescription": "Käytetään musiikille, kirjoille ja soittolistoille {themeName} teeman asettelun ollessa päällä",
     "@detailScreenStyleTreeDescription": {
         "description": "Explanation under the detail screen style setting while a theme's details layout is on",
         "placeholders": {

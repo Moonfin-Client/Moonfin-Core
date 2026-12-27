@@ -284,7 +284,10 @@ void main() {
       expect(video['Height'], embyVideo['Height']);
       expect(video['Codec'], 'hevc');
       expect(video['VideoRangeType'], 'SDR');
-      expect(_ofType(source, 'Audio').single['Channels'], 2);
+      final audio = _ofType(source, 'Audio').single;
+      expect(audio['Channels'], 2);
+      // An index would have Play ask Silo for it.
+      expect(audio, isNot(contains('Index')));
       expect(source[siloTracksKey], isEmpty);
     });
   });
