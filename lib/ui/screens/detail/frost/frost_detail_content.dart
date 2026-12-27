@@ -50,6 +50,7 @@ import '../play_item_on_screen.dart';
 import '../../../../util/original_title.dart';
 import '../detail_hold.dart';
 import '../../../../util/episode_labels.dart';
+import '../../../widgets/focus/focus_pager.dart';
 
 enum _Tab {
   overview,
@@ -1248,9 +1249,11 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       _Tab.episodes => area(
         top: 108,
         _scroll(
-          Column(
-            spacing: 8,
-            children: _episodeTiles(phone: false, upFromTop: upFromTop),
+          FocusPager(
+            child: Column(
+              spacing: 8,
+              children: _episodeTiles(phone: false, upFromTop: upFromTop),
+            ),
           ),
         ),
       ),

@@ -11,6 +11,7 @@ import '../../../../../util/focus/dpad_keys.dart';
 import '../../../../../util/overview_text.dart';
 import '../../../../mixins/focus_state_mixin.dart';
 import '../../../../widgets/adaptive/sf_symbol.dart';
+import '../../../../widgets/focus/focus_pager.dart';
 import '../../../../widgets/focus/focus_theme.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 import '../../../../widgets/media_card.dart';
@@ -163,9 +164,7 @@ class SpotlightMediaGridSection extends StatelessWidget {
           maxCellWidth: 300,
         );
         final cellKeys = spotlightCellKeys(items.map((i) => i.id));
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: detailRowRingRoom),
-          child: Wrap(
+        final grid = Wrap(
             spacing: metrics.spacing,
             runSpacing: metrics.runSpacing,
             children: [
@@ -287,7 +286,12 @@ class SpotlightMediaGridSection extends StatelessWidget {
                   },
                 ),
             ],
-          ),
+          );
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: detailRowRingRoom),
+          child: items.first.type == 'Episode'
+              ? FocusPager(child: grid)
+              : grid,
         );
       },
     );

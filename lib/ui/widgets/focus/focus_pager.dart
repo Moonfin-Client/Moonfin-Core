@@ -1,0 +1,118 @@
+import 'package:flutter/widgets.dart';
+
+import '../../../util/focus/dpad_keys.dart';
+
+/// Lets fast forward and rewind (or Page Up and Down) move focus a screenful
+/// through the cards in [child], a list or grid that scrolls along [axis].
+class FocusPager extends StatefulWidget {
+  final Widget child;
+  final Axis axis;
+
+  /// A heading above [child]. The keys page on from it, but never back to it.
+  final Widget? heading;
+
+  const FocusPager({
+    super.key,
+    required this.child,
+    this.axis = Axis.vertical,
+    this.heading,
+  });
+
+  @override
+  State<FocusPager> createState() => _FocusPagerState();
+}
+
+class _FocusPagerState extends State<FocusPager> {
+  final _heading = FocusNode(canRequestFocus: false, skipTraversal: true);
+
+  @override
+  void dispose() {
+    _heading.dispose();
+    super.dispose();
+  }
+
+  bool get _vertical => widget.axis == Axis.vertical;
+
+  /// Where [node] begins along the list, growing towards its end.
+  double _start(FocusNode node) {
+    if (_vertical) return node.rect.top;
+    return Directionality.of(context) == TextDirection.rtl
+        ? -node.rect.right
+        : node.rect.left;
+  }
+
+  double _extent(FocusNode node) =>
+      _vertical ? node.rect.height : node.rect.width;
+
+  double _across(FocusNode node) => _vertical ? node.rect.left : node.rect.top;
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final direction = event.logicalKey.pageDirection;
+    if (direction == 0 || !event.isActionable) return KeyEventResult.ignored;
+    final cards = node.traversalDescendants
+        .where((card) => card.context?.mounted ?? false)
+        .toSet();
+    // Only whole cards, not the controls inside one.
+    cards.removeWhere((card) => card.ancestors.any(cards.contains));
+    final current = cards.where((card) => card.hasFocus).firstOrNull;
+    final at = current?.context;
+    if (current == null || at == null) return KeyEventResult.ignored;
+
+    final from = _start(current);
+    double distance(FocusNode card) => (_start(card) - from) * direction;
+    final ahead =
+        cards
+            .where((c) => distance(c) > 1 && !c.ancestors.contains(_heading))
+            .toList()
+          ..sort((a, b) => distance(a).compareTo(distance(b)));
+    if (ahead.isEmpty) return KeyEventResult.handled;
+
+    final screen = _vertical
+        ? MediaQuery.sizeOf(context).height
+        : MediaQuery.sizeOf(context).width;
+    final shown =
+        Scrollable.maybeOf(at, axis: widget.axis)?.position.viewportDimension ??
+        screen;
+    // The furthest card that a screen starting at this one still shows a good
+    // part of.
+    final reach = distance(
+      ahead.lastWhere(
+        (card) => distance(card) <= shown - _extent(card) / 4,
+        orElse: () => ahead.first,
+      ),
+    );
+    final across = _across(current);
+    final target = ahead
+        .where((card) => (distance(card) - reach).abs() < 1)
+        .reduce(
+          (a, b) =>
+              (_across(b) - across).abs() < (_across(a) - across).abs() ? b : a,
+        );
+    target.requestFocus();
+    if (target.context case final card?) {
+      Scrollable.ensureVisible(
+        card,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: _onKey,
+    child: widget.heading == null
+        ? widget.child
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Focus(focusNode: _heading, child: widget.heading!),
+              widget.child,
+            ],
+          ),
+  );
+}

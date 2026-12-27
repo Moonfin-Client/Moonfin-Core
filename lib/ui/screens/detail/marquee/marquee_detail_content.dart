@@ -2064,6 +2064,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
           metrics: m,
           node: node,
           hubKey: _episodesHub(season.id),
+          pageKeys: true,
           onVertical: _vertical(node),
           startIndex: start == null ? null : episodes.indexOf(start),
           onFocusIndex: m.isPhone

@@ -512,6 +512,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                   items: episodes,
                   itemKey: (item, _) => '${item.serverId}|${item.id}',
                   hubKey: hubKey,
+                  pageKeys: true,
                   itemExtent: cardWidth,
                   itemSpacing: minimalistEpisodeRailGap(
                     landscape: widget.landscape,
