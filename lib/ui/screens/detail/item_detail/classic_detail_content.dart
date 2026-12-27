@@ -15,6 +15,60 @@ void _openRequestsForPerson(BuildContext context, AggregatedItem item) {
   );
 }
 
+/// A collection's titles as Classic shows them, in the rows of
+/// [collectionGroups] but each by release date.
+List<(String, String, List<AggregatedItem>)> _releaseOrderGroups(
+  ItemDetailViewModel vm,
+  UserPreferences prefs,
+  AppLocalizations l10n,
+) {
+  // Parsed once for each title, as this runs on every tap while selecting.
+  final released = Map<AggregatedItem, DateTime?>.identity();
+  DateTime? releaseOf(AggregatedItem item) => released.putIfAbsent(
+    item,
+    () =>
+        item.premiereDate ??
+        (item.productionYear != null ? DateTime(item.productionYear!) : null),
+  );
+  int releaseSort(AggregatedItem a, AggregatedItem b) {
+    final aDate = releaseOf(a);
+    final bDate = releaseOf(b);
+    if (aDate == null && bDate == null) {
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    }
+    if (aDate == null) return 1;
+    if (bDate == null) return -1;
+    final byDate = aDate.compareTo(bDate);
+    if (byDate != 0) return byDate;
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  }
+
+  final showMissing = vm.showsMissingCollectionItems(prefs);
+  List<AggregatedItem> row(String type) {
+    final library = vm.collectionItems.where((i) => i.type == type).toList()
+      ..sort(releaseSort);
+    return showMissing
+        ? mergeMissingByReleaseOrder(
+            library,
+            vm.missingCollectionItems.where((i) => i.type == type).toList(),
+          )
+        : library;
+  }
+
+  final movies = row('Movie');
+  final series = row('Series');
+  final other =
+      vm.collectionItems
+          .where((i) => i.type != 'Movie' && i.type != 'Series')
+          .toList()
+        ..sort(releaseSort);
+  return [
+    if (movies.isNotEmpty) ('Movies', l10n.movies, movies),
+    if (series.isNotEmpty) ('Series', l10n.series, series),
+    if (other.isNotEmpty) ('Other', l10n.other, other),
+  ];
+}
+
 class _DetailContent extends StatefulWidget {
   final ItemDetailViewModel viewModel;
   final UserPreferences prefs;
@@ -42,7 +96,8 @@ class _DetailContent extends StatefulWidget {
   State<_DetailContent> createState() => _DetailContentState();
 }
 
-class _DetailContentState extends State<_DetailContent> {
+class _DetailContentState extends State<_DetailContent>
+    with CollectionPage<_DetailContent> {
   late ScrollController _scrollController;
   late FocusNode _contentFocusNode;
   final Map<String, FocusNode> _sectionFocusNodes = <String, FocusNode>{};
@@ -62,6 +117,11 @@ class _DetailContentState extends State<_DetailContent> {
   /// once per episode rather than on every rebuild.
   String? _episodesRowPlacedFor;
   final Set<FocusNode> _pendingSectionFocusRetries = <FocusNode>{};
+
+  /// Whether a collection's page has shown its crew. That can leave with the
+  /// titles taken out, and the focus point a page without crew opens on would
+  /// then take the focus from wherever it is.
+  bool _collectionHadCrew = false;
   final FocusNode _firstChapterFocusNode = FocusNode(
     debugLabel: 'detailFirstChapter',
   );
@@ -122,6 +182,19 @@ class _DetailContentState extends State<_DetailContent> {
       widget.onBackdropItemFocused;
   FocusNode? get initialFocusNode => widget.initialFocusNode;
 
+  @override
+  ItemDetailViewModel get pageViewModel => widget.viewModel;
+
+  @override
+  ScrollController get pageScroll => _scrollController;
+
+  /// Without a card left it's Play, which isn't the node the page opens on.
+  @override
+  bool focusLastCard() =>
+      super.focusLastCard() ||
+      _requestSectionFocus(_sectionFocusNode('detailBoxSetActionButtons')) ==
+          KeyEventResult.handled;
+
   FocusNode _sectionFocusNode(String debugLabel) {
     return _sectionFocusNodes.putIfAbsent(
       debugLabel,
@@ -148,6 +221,7 @@ class _DetailContentState extends State<_DetailContent> {
     if (controller == null || !controller.hasClients) {
       return false;
     }
+    forgetRowCard(sectionFocusNode);
     final position = controller.position;
     final restOffset =
         (position.minScrollExtent +
@@ -192,6 +266,8 @@ class _DetailContentState extends State<_DetailContent> {
   }
 
   bool _tryFocusNavbar() {
+    // The selection bar takes its place, wherever the page is scrolled to.
+    if (pageSelection?.focusBar() ?? false) return true;
     _scrollMainToTop();
 
     final focusNavbar = NavigationLayout.focusNavbarNotifier.value;
@@ -203,6 +279,7 @@ class _DetailContentState extends State<_DetailContent> {
   }
 
   bool _tryFocusSidebar() {
+    if (selecting) return false;
     if (prefs.get(UserPreferences.navbarPosition) != NavbarPosition.left) {
       return false;
     }
@@ -316,6 +393,16 @@ class _DetailContentState extends State<_DetailContent> {
   KeyEventResult _requestSectionFocus(FocusNode? target) {
     if (target == null) {
       return KeyEventResult.ignored;
+    }
+
+    final card = entryFor(target);
+    if (card != target) {
+      card.requestFocus();
+      // The row rather than the card, so it isn't pulled sideways.
+      unawaited(
+        _ensureSectionVisible(Scrollable.of(card.context!).context),
+      );
+      return KeyEventResult.handled;
     }
 
     final alignment = _sectionFocusAlignment(target);
@@ -657,11 +744,15 @@ class _DetailContentState extends State<_DetailContent> {
         item.type == 'Person' && _useDesktopDetailLayout(context);
     final isAlbumOrPlaylist =
         item.type == 'MusicAlbum' || item.type == 'Playlist';
+    // The header gives its top to the selection bar, so what's under that
+    // stays where it was.
+    final cut = pageSelection?.barBottom(context) ?? 0;
 
     return QuickReturnWrapper(
       scrollController: _scrollController,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      takesBack: !selecting,
       onToggleNavbar: widget.onToggleNavbar,
       child: Focus(
         focusNode: _contentFocusNode,
@@ -729,68 +820,72 @@ class _DetailContentState extends State<_DetailContent> {
               )
             else
               DetailHold(
-                child: CustomScrollView(
-                  controller: _scrollController,
-                  cacheExtent: 4000,
-                  slivers: [
-                    if (item.type != 'Person' &&
-                        item.type != 'MusicArtist' &&
-                        item.type != 'MusicAlbum' &&
-                        item.type != 'Playlist' &&
-                        !_isReadableBookItem(item))
-                      SliverToBoxAdapter(
-                        child: _HeaderSection(
-                          viewModel: widget.viewModel,
-                          prefs: widget.prefs,
-                          selectedMediaSource: selectedMediaSource,
-                          overviewFocusNode: headerOverviewFocusNode,
-                          onArrowUp: _tryFocusNavbar,
-                          onArrowDown: () {
-                            final type = item.type;
-                            final targetNode = switch (type) {
-                              'BoxSet' => _sectionFocusNode(
-                                'detailBoxSetActionButtons',
-                              ),
-                              _ =>
-                                widget.initialFocusNode ??
-                                    _sectionFocusNode('detailActionButtons'),
-                            };
-                            _requestSectionFocus(targetNode);
-                          },
-                          onArrowLeft: () => _tryFocusSidebar(),
-                          onCollapseBiography: () => setState(() {}),
+                child: underSelectionBar(
+                  topInset: cut,
+                  page: (_) => CustomScrollView(
+                    controller: _scrollController,
+                    scrollCacheExtent: const ScrollCacheExtent.pixels(4000),
+                    slivers: [
+                      if (item.type != 'Person' &&
+                          item.type != 'MusicArtist' &&
+                          item.type != 'MusicAlbum' &&
+                          item.type != 'Playlist' &&
+                          !_isReadableBookItem(item))
+                        SliverToBoxAdapter(
+                          child: _HeaderSection(
+                            viewModel: widget.viewModel,
+                            prefs: widget.prefs,
+                            selectedMediaSource: selectedMediaSource,
+                            overviewFocusNode: headerOverviewFocusNode,
+                            topCut: cut,
+                            onArrowUp: _tryFocusNavbar,
+                            onArrowDown: () {
+                              final type = item.type;
+                              final targetNode = switch (type) {
+                                'BoxSet' => _sectionFocusNode(
+                                  'detailBoxSetActionButtons',
+                                ),
+                                _ =>
+                                  widget.initialFocusNode ??
+                                      _sectionFocusNode('detailActionButtons'),
+                              };
+                              _requestSectionFocus(targetNode);
+                            },
+                            onArrowLeft: () => _tryFocusSidebar(),
+                            onCollapseBiography: () => setState(() {}),
+                          ),
                         ),
+                      SliverPadding(
+                        padding: isReadableBook
+                            ? EdgeInsets.fromLTRB(
+                                _isCompact(context) ? 16 : 48,
+                                MediaQuery.of(context).padding.top +
+                                    (_isCompact(context) ? 60 : 80),
+                                _isCompact(context) ? 16 : 48,
+                                0,
+                              )
+                            : EdgeInsets.fromLTRB(
+                                _isCompact(context) ? 16 : 48,
+                                0,
+                                _isCompact(context) ? 16 : 48,
+                                (bottomContentInset(context) + 48.0) *
+                                    _desktopUiScale(),
+                              ),
+                        sliver: isAlbumOrPlaylist
+                            ? SliverToBoxAdapter(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: _buildContentForType(context, item),
+                                ),
+                              )
+                            : SliverList(
+                                delegate: SliverChildListDelegate(
+                                  _buildContentForType(context, item),
+                                ),
+                              ),
                       ),
-                    SliverPadding(
-                      padding: isReadableBook
-                          ? EdgeInsets.fromLTRB(
-                              _isCompact(context) ? 16 : 48,
-                              MediaQuery.of(context).padding.top +
-                                  (_isCompact(context) ? 60 : 80),
-                              _isCompact(context) ? 16 : 48,
-                              0,
-                            )
-                          : EdgeInsets.fromLTRB(
-                              _isCompact(context) ? 16 : 48,
-                              0,
-                              _isCompact(context) ? 16 : 48,
-                              (bottomContentInset(context) + 48.0) *
-                                  _desktopUiScale(),
-                            ),
-                      sliver: isAlbumOrPlaylist
-                          ? SliverToBoxAdapter(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: _buildContentForType(context, item),
-                              ),
-                            )
-                          : SliverList(
-                              delegate: SliverChildListDelegate(
-                                _buildContentForType(context, item),
-                              ),
-                            ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -1268,14 +1363,15 @@ class _DetailContentState extends State<_DetailContent> {
     );
   }
 
+  /// [collectionRow] is the row's place among those of the open collection's
+  /// own titles, null for any other row.
   _SectionSpec _itemRowSpec({
     required String label,
     required String title,
     required List<AggregatedItem> items,
     TextStyle? titleStyle,
     double gap = 32,
-    void Function(AggregatedItem item)? onItemLongPress,
-    VoidCallback? onNearEnd,
+    int? collectionRow,
   }) {
     final node = _sectionFocusNode(label);
     return _SectionSpec(
@@ -1290,19 +1386,47 @@ class _DetailContentState extends State<_DetailContent> {
             items: items,
             imageApi: viewModel.imageApi,
             prefs: prefs,
-            onItemLongPress: onItemLongPress ?? _showItemContextMenu,
+            onItemLongPress: collectionRow == null
+                ? _showItemContextMenu
+                : onCollectionCardMenu,
             scrollController: _trackSectionScrollController(node, ctrl),
             firstItemFocusNode: node,
-            onItemKeyEvent: onNearEnd == null
+            selection: collectionRow == null ? null : pageSelection?.selection,
+            focusNodeFor: collectionRow == null
+                ? null
+                : cardNodesFor(label, row: collectionRow, entry: node),
+            onItemKeyEvent: collectionRow == null
                 ? keys
                 : (index, event) {
-                    if (index >= items.length - 8) onNearEnd();
-                    return keys?.call(index, event) ?? KeyEventResult.ignored;
+                    if (cardKeyToBar(event, row: collectionRow)) {
+                      return KeyEventResult.handled;
+                    }
+                    if (index >= items.length - 8) {
+                      unawaited(viewModel.loadMoreCollectionItems());
+                    }
+                    if (keys == null) return KeyEventResult.ignored;
+                    return _leaveRowInPlace(event, node, links)
+                        ? KeyEventResult.handled
+                        : keys(index, event);
                   },
           ),
         );
       },
     );
+  }
+
+  /// Up and Down from a collection's row while selecting. It stays scrolled to
+  /// where it was, rather than going back to its start, for the way back.
+  bool _leaveRowInPlace(KeyEvent event, FocusNode node, _SectionLinks links) {
+    final up = event.logicalKey.isUpKey;
+    if (!selecting ||
+        !event.isActionable ||
+        !up && !event.logicalKey.isDownKey) {
+      return false;
+    }
+    rememberRowCard(node);
+    _requestSectionFocus(up ? links.up : links.down);
+    return true;
   }
 
   _SectionSpec? _similarSpec(BuildContext context, String label) {
@@ -2677,121 +2801,45 @@ class _DetailContentState extends State<_DetailContent> {
     );
   }
 
-  /// The same menu, plus the entry that pulls the card out of this collection.
-  void _showBoxSetItemContextMenu(AggregatedItem item) {
-    unawaited(
-      showContextMenu(
-        context,
-        item,
-        onChanged: () {
-          if (!mounted) return;
-          setState(() {});
-        },
-        collectionRemoval: viewModel.canRemoveFromCollection
-            ? CollectionRemovalContext(
-                collectionName: viewModel.item?.name ?? '',
-                remove: viewModel.removeFromCollection,
-              )
-            : null,
-      ),
-    );
-  }
-
   List<Widget> _buildBoxSetContent(BuildContext context, AggregatedItem item) {
     final l10n = AppLocalizations.of(context);
-    int releaseSort(AggregatedItem a, AggregatedItem b) {
-      final aDate =
-          a.premiereDate ??
-          (a.productionYear != null ? DateTime(a.productionYear!) : null);
-      final bDate =
-          b.premiereDate ??
-          (b.productionYear != null ? DateTime(b.productionYear!) : null);
-      if (aDate == null && bDate == null) {
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      }
-      if (aDate == null) return 1;
-      if (bDate == null) return -1;
-      final byDate = aDate.compareTo(bDate);
-      if (byDate != 0) return byDate;
-      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-    }
-
-    final showMissing = viewModel.showsMissingCollectionItems(prefs);
-    final libraryMovies =
-        viewModel.collectionItems.where((i) => i.type == 'Movie').toList()
-          ..sort(releaseSort);
-    final missingMovies = viewModel.missingCollectionItems
-        .where((i) => i.type == 'Movie')
-        .toList();
-    final movies = showMissing
-        ? mergeMissingByReleaseOrder(libraryMovies, missingMovies)
-        : libraryMovies;
-
-    final librarySeries =
-        viewModel.collectionItems.where((i) => i.type == 'Series').toList()
-          ..sort(releaseSort);
-    final missingSeries = viewModel.missingCollectionItems
-        .where((i) => i.type == 'Series')
-        .toList();
-    final series = showMissing
-        ? mergeMissingByReleaseOrder(librarySeries, missingSeries)
-        : librarySeries;
-
-    final other =
-        viewModel.collectionItems
-            .where((i) => i.type != 'Movie' && i.type != 'Series')
-            .toList()
-          ..sort(releaseSort);
     final actionButtonsFocusNode = _sectionFocusNode(
       'detailBoxSetActionButtons',
     );
     final firstFocus = initialFocusNode ?? actionButtonsFocusNode;
     final metadataSpec = _metadataSpec(item, 'detailBoxSetMetadata');
-
-    _SectionSpec itemRow(
-      String label,
-      String title,
-      List<AggregatedItem> items, {
-      required bool first,
-    }) => _itemRowSpec(
-      label: label,
-      title: title,
-      items: items,
-      gap: first ? 8 : 32,
-      onItemLongPress: _showBoxSetItemContextMenu,
-      onNearEnd: () => unawaited(viewModel.loadMoreCollectionItems()),
-    );
+    if (metadataSpec != null) _collectionHadCrew = true;
 
     final specs = <_SectionSpec>[
       ?metadataSpec,
-      if (movies.isNotEmpty)
-        itemRow('detailBoxSetMovies', l10n.movies, movies, first: true),
-      if (series.isNotEmpty)
-        itemRow(
-          'detailBoxSetSeries',
-          l10n.series,
-          series,
-          first: movies.isEmpty,
-        ),
-      if (other.isNotEmpty)
-        itemRow(
-          'detailBoxSetOther',
-          l10n.other,
-          other,
-          first: movies.isEmpty && series.isEmpty,
+      for (final (row, (id, title, items)) in _releaseOrderGroups(
+        viewModel,
+        prefs,
+        l10n,
+      ).indexed)
+        _itemRowSpec(
+          label: 'detailBoxSet$id',
+          title: title,
+          items: items,
+          gap: row == 0 ? 8 : 32,
+          collectionRow: row,
         ),
       ?_castSpec(context, 'detailBoxSetCast'),
     ];
 
     return [
-      if (metadataSpec == null) _NavbarFocusPoint(focusNode: firstFocus),
+      if (!_collectionHadCrew)
+        _NavbarFocusPoint(focusNode: firstFocus, onArrowUp: _tryFocusNavbar),
+      barEntry,
       DetailActionButtons(
         viewModel: viewModel,
         itemId: viewModel.item?.id,
+        onSelectItems: pageSelection?.onSelectItems,
+        selectingItems: selecting,
         selectedMediaSourceId: selectedMediaSourceId,
         onSelectedMediaSourceChanged: onSelectedMediaSourceChanged,
         tvPlayFocusNode: actionButtonsFocusNode,
-        upTarget: _headerOverviewFocusNode(item),
+        upTarget: selecting ? barEntryNode : _headerOverviewFocusNode(item),
         onRequestFocus: _requestSectionFocus,
         downTarget: _stopsOf(specs).firstOrNull,
         autoPlay: widget.autoPlay,
@@ -2839,15 +2887,18 @@ class _SectionLinks {
 
 class _NavbarFocusPoint extends StatelessWidget {
   final FocusNode focusNode;
+  final VoidCallback onArrowUp;
 
-  const _NavbarFocusPoint({required this.focusNode});
+  const _NavbarFocusPoint({required this.focusNode, required this.onArrowUp});
 
   @override
   Widget build(BuildContext context) {
     return Focus(
       focusNode: focusNode,
       onFocusChange: (focused) {
-        if (!focused) return;
+        // As for the buttons under it, in DetailActionButtonsState.build.
+        final selection = DetailSelectionScope.maybeOf(context);
+        if (!focused || (selection?.active ?? false)) return;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final scrollable = Scrollable.maybeOf(context);
           if (scrollable == null) return;
@@ -2865,7 +2916,7 @@ class _NavbarFocusPoint extends StatelessWidget {
           return KeyEventResult.ignored;
         }
         if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-          NavigationLayout.focusNavbarNotifier.value?.call();
+          onArrowUp();
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;

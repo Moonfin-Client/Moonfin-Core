@@ -59,6 +59,9 @@ class _HeaderSection extends StatelessWidget {
   final UserPreferences prefs;
   final Map<String, dynamic>? selectedMediaSource;
   final FocusNode? overviewFocusNode;
+
+  /// How much of the space over it is gone, to the selection bar.
+  final double topCut;
   final VoidCallback? onArrowUp;
   final VoidCallback? onArrowDown;
   final VoidCallback? onArrowLeft;
@@ -69,6 +72,7 @@ class _HeaderSection extends StatelessWidget {
     required this.prefs,
     this.selectedMediaSource,
     this.overviewFocusNode,
+    this.topCut = 0,
     this.onArrowUp,
     this.onArrowDown,
     this.onArrowLeft,
@@ -260,7 +264,7 @@ class _HeaderSection extends StatelessWidget {
               : DetailPosterImage(item: item, imageApi: imageApi))
         : null;
 
-    final safeTop = MediaQuery.of(context).padding.top;
+    final safeTop = MediaQuery.of(context).padding.top - topCut;
 
     if (isMobile) {
       return Padding(

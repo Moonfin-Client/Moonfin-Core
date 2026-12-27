@@ -16,6 +16,7 @@ import 'detail_admin_actions.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -424,6 +425,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   static const _selectingScreens = {
     DetailScreen.stage,
     DetailScreen.premiere,
+    DetailScreen.classic,
+    DetailScreen.quickLook,
   };
 
   bool get _canSelect =>
@@ -433,7 +436,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
 
   /// The titles in the order the style shows them.
   List<(String, String, List<AggregatedItem>)> _collectionGroups() {
-    return collectionGroups(_viewModel, _prefs, AppLocalizations.of(context));
+    final groups = switch (_screen) {
+      DetailScreen.classic => _releaseOrderGroups,
+      _ => collectionGroups,
+    };
+    return groups(_viewModel, _prefs, AppLocalizations.of(context));
   }
 
   FocusNode _ensureInitialFocusNode() => _initialContentFocusNode ??= FocusNode(
@@ -940,7 +947,23 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
         listener: this,
         child: RequestInitialFocus(
           targetNode: node,
-          child: QuickLookFrame(child: _buildBody(context)),
+          // Of its own, as the page underneath would show its messages behind
+          // the drawer.
+          child: _selectingScope(
+            Scaffold(
+              backgroundColor: Colors.transparent,
+              resizeToAvoidBottomInset: false,
+              body: QuickLookFrame(
+                barHeight: _selection.active
+                    ? LibrarySelectionBar.heightFor(
+                        compact: _isCompact(context),
+                      )
+                    : 0,
+                // Measured from inside the panel.
+                child: Builder(builder: _buildBody),
+              ),
+            ),
+          ),
         ),
       );
     }

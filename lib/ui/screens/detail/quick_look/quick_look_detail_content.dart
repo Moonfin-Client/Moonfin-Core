@@ -40,13 +40,20 @@ Color get _surface => Color.alphaBlend(
   AppColorScheme.background,
 );
 
+/// What the sheet's grab handle takes over the title.
+const _kSheetHandleRoom = 28.0;
+
 /// The drawer down the right of a TV or a wide screen, or the sheet up from
 /// the foot of a phone, over a dimmed view of the screen it opened from. A
 /// tap on that view closes it.
 class QuickLookFrame extends StatelessWidget {
   final Widget child;
 
-  const QuickLookFrame({super.key, required this.child});
+  /// How tall the selection bar over [child] is. The sheet reaches up for what
+  /// doesn't fit in the room of its handle, so what's under it stays in place.
+  final double barHeight;
+
+  const QuickLookFrame({super.key, this.barHeight = 0, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +84,13 @@ class QuickLookFrame extends StatelessWidget {
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
         clipBehavior: Clip.antiAlias,
-        child: child,
+        // A sheet starts below the status bar, and a drawer isn't at the left.
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: !landscape,
+          removeLeft: landscape,
+          child: child,
+        ),
       ),
     );
 
@@ -106,7 +119,8 @@ class QuickLookFrame extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            top: size.height * 0.12,
+            top:
+                size.height * 0.12 - math.max(0, barHeight - _kSheetHandleRoom),
             child: panel,
           ),
       ],
@@ -231,7 +245,8 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
       ?tracks?.node,
       ?seasons?.node,
       for (final row in collection) row.node!,
-      openNode,
+      // Its room goes to the titles while they're selected.
+      if (!selecting) openNode,
     ];
 
     final ratings = RatingsRow.forDetailScreen(
@@ -325,92 +340,124 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
       ),
     );
 
+    final picture = landscape ? _headerPicture(item) : null;
+    final headerTop = !landscape
+        ? _kSheetHandleRoom
+        : picture != null
+        ? _pictureHeight - 34
+        : 64.0;
+    final open = Padding(
+      padding: EdgeInsets.fromLTRB(
+        pad,
+        8,
+        pad,
+        landscape ? 22 : 16 + MediaQuery.paddingOf(context).bottom,
+      ),
+      child: _openFullPage(openNode, l10n),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            controller: pageScroll,
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                landscape
-                    ? _drawerHeader(item, info, pad, l10n)
-                    : _sheetHeader(item, info, pad),
-                rest,
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            pad,
-            8,
-            pad,
-            landscape ? 22 : 16 + MediaQuery.paddingOf(context).bottom,
-          ),
-          child: _openFullPage(openNode, l10n),
-        ),
-      ],
-    );
-  }
-
-  /// The backdrop across the top, faded into the drawer, with the title
-  /// block running up over its foot.
-  Widget _drawerHeader(
-    AggregatedItem item,
-    Widget info,
-    double pad,
-    AppLocalizations l10n,
-  ) {
-    final url = ownBackdropUrl(item);
-    final showImage =
-        url != null && widget.prefs.get(UserPreferences.detailsBackdropEnabled);
-    final height = MediaQuery.sizeOf(context).height * 0.32;
-
-    return Stack(
-      children: [
-        if (showImage)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: height,
-            // The picture would otherwise paint a row past the fade.
-            child: ClipRect(
-              child: Stack(
-                fit: StackFit.expand,
+          child: underSelectionBar(
+            topInset: headerTop,
+            topPicture: picture,
+            page: (top) => SingleChildScrollView(
+              controller: pageScroll,
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  DetailBackdropImage(
-                    url: url,
-                    prefs: widget.prefs,
-                    duration: const Duration(milliseconds: 250),
-                    alignment: const Alignment(0, -0.4),
-                    fit: false,
-                  ),
-                  BakedGradient(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [_surface.withValues(alpha: 0), _surface],
-                      stops: const [0.4, 1],
+                  landscape
+                      ? _drawerHeader(
+                          info,
+                          pad,
+                          l10n,
+                          picture: picture,
+                          top: top,
+                          cut: headerTop - top,
+                        )
+                      : _sheetHeader(item, info, pad, top),
+                  rest,
+                  // As much longer as the page's view got without the button,
+                  // so it doesn't slide down at its end.
+                  if (selecting)
+                    Visibility(
+                      visible: false,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      maintainSize: true,
+                      child: open,
                     ),
-                  ),
                 ],
               ),
             ),
           ),
+        ),
+        if (!selecting) open,
+      ],
+    );
+  }
+
+  double get _pictureHeight => MediaQuery.sizeOf(context).height * 0.32;
+
+  /// The backdrop across the top of the drawer, faded into it. Null when
+  /// there's none or the viewer switched them off.
+  Widget? _headerPicture(AggregatedItem item) {
+    final url = ownBackdropUrl(item);
+    if (url == null ||
+        !widget.prefs.get(UserPreferences.detailsBackdropEnabled)) {
+      return null;
+    }
+    return SizedBox(
+      height: _pictureHeight,
+      // The picture would otherwise paint a row past the fade.
+      child: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DetailBackdropImage(
+              url: url,
+              prefs: widget.prefs,
+              duration: const Duration(milliseconds: 250),
+              alignment: const Alignment(0, -0.4),
+              fit: false,
+            ),
+            BakedGradient(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [_surface.withValues(alpha: 0), _surface],
+                stops: const [0.4, 1],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The title block [top] down, running up over the foot of [picture]. The
+  /// selection bar takes [cut] off the top of both.
+  Widget _drawerHeader(
+    Widget info,
+    double pad,
+    AppLocalizations l10n, {
+    required Widget? picture,
+    required double top,
+    required double cut,
+  }) {
+    return Stack(
+      children: [
+        if (picture != null)
+          Positioned(top: -cut, left: 0, right: 0, child: picture),
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            pad,
-            showImage ? height - 34 : 64,
-            pad,
-            0,
-          ),
+          padding: EdgeInsets.fromLTRB(pad, top, pad, 0),
           child: info,
         ),
-        Positioned(top: 14, right: 14, child: _closeHint(l10n)),
+        if (!selecting)
+          Positioned(top: 14, right: 14, child: _closeHint(l10n)),
       ],
     );
   }
@@ -443,21 +490,37 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
     );
   }
 
-  /// The grab handle, then the poster with the title block beside it.
-  Widget _sheetHeader(AggregatedItem item, Widget info, double pad) {
+  /// The grab handle, then the poster with the title block beside it [top]
+  /// down. The selection bar takes the place of the handle.
+  Widget _sheetHeader(
+    AggregatedItem item,
+    Widget info,
+    double pad,
+    double top,
+  ) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, 10, pad, 0),
+      padding: EdgeInsets.symmetric(horizontal: pad),
       child: Column(
         children: [
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColorScheme.onBackground.withValues(alpha: 0.3),
-              borderRadius: AppRadius.circular(2),
-            ),
+          SizedBox(
+            height: top,
+            child: selecting
+                ? null
+                : Align(
+                    alignment: Alignment.topCenter,
+                    child: Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColorScheme.onBackground.withValues(
+                          alpha: 0.3,
+                        ),
+                        borderRadius: AppRadius.circular(2),
+                      ),
+                    ),
+                  ),
           ),
-          const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -533,6 +596,8 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
       key: actionsKey,
       viewModel: _vm,
       itemId: _vm.item?.id,
+      onSelectItems: pageSelection?.onSelectItems,
+      selectingItems: selecting,
       selectedMediaSourceId: widget.selectedMediaSourceId,
       onSelectedMediaSourceChanged: widget.onSelectedMediaSourceChanged,
       tvPlayFocusNode: widget.initialFocusNode,
@@ -558,11 +623,12 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Up from the buttons has nowhere to go in a drawer.
+        // Up from the buttons has nowhere to go in a drawer but the selection
+        // bar.
         Focus(
           focusNode: actionsUpProxy,
           onFocusChange: (focused) {
-            if (focused) _toActions();
+            if (focused && !(pageSelection?.focusBar() ?? false)) _toActions();
           },
           child: const SizedBox.shrink(),
         ),
