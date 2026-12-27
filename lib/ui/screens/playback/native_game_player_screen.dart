@@ -1365,6 +1365,16 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     if (await marker.exists()) {
       final existing = await marker.readAsString();
       if (existing.isNotEmpty && await File(existing).exists()) {
+        // A multi-disc game cached before playlists were preferred booted
+        // one disc; its playlist was extracted next to it, so switch over
+        // without downloading again.
+        if (discSet && !_isPlaylist(existing)) {
+          final playlist = await _extractedPlaylist(cacheDir);
+          if (playlist != null) {
+            await marker.writeAsString(playlist);
+            return playlist;
+          }
+        }
         return existing;
       }
     }
@@ -1389,7 +1399,20 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           );
           return null;
         }
+        // A multi-disc game's .m3u lists its discs in order, so the core
+        // boots Disc 1 and can tell which disc a save state was made on.
+        // Without one, a .cue, then the largest disc, as before.
         content =
+            discs
+                .where(
+                  (entry) =>
+                      _isPlaylist(entry.name) &&
+                      _playlistIsFlat(
+                        utf8.decode(entry.content, allowMalformed: true),
+                        {for (final file in files) _baseName(file.name)},
+                      ),
+                )
+                .firstOrNull ??
             discs
                 .where((entry) => entry.name.toLowerCase().endsWith('.cue'))
                 .firstOrNull ??
@@ -1425,6 +1448,39 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     } finally {
       await input.close();
     }
+  }
+
+  static bool _isPlaylist(String path) => path.toLowerCase().endsWith('.m3u');
+
+  /// Whether every disc a playlist names is a bare file name in [names]. The
+  /// core resolves the lines next to the playlist, and extraction flattens
+  /// folders, so a playlist pointing into subfolders would leave it with no
+  /// disc to load.
+  static bool _playlistIsFlat(String playlist, Set<String> names) {
+    final lines = playlist
+        .split(RegExp(r'\r?\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty && !line.startsWith('#'))
+        .toList();
+    return lines.isNotEmpty &&
+        lines.every(
+          (line) => !line.contains(RegExp(r'[/\\]')) && names.contains(line),
+        );
+  }
+
+  static String _baseName(String path) =>
+      path.split(RegExp(r'[/\\]')).last.trim();
+
+  /// The usable playlist already extracted into [cacheDir], if any.
+  static Future<String?> _extractedPlaylist(Directory cacheDir) async {
+    final files = await cacheDir.list().where((e) => e is File).toList();
+    final names = {for (final file in files) _baseName(file.path)};
+    for (final file in files) {
+      if (!_isPlaylist(file.path)) continue;
+      final text = await File(file.path).readAsString();
+      if (_playlistIsFlat(text, names)) return file.path;
+    }
+    return null;
   }
 
   static Future<List<int>> _readSignature(File file) async {

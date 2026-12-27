@@ -1001,6 +1001,77 @@ void main() {
       }
     });
 
+    testWidgets('a multi-disc zip boots its .m3u, not the largest disc', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openZippedDisc(tester, {
+          'Game (Disc 1).chd': List<int>.filled(1024, 1),
+          'Game (Disc 2).chd': List<int>.filled(4096, 2),
+          'Game.m3u': utf8.encode('Game (Disc 1).chd\r\nGame (Disc 2).chd\r\n'),
+        });
+
+        expect(find.byType(Texture), findsOneWidget);
+        expect(player.romPath, endsWith('Game.m3u'));
+        final disc2 = File(
+          '${File(player.romPath!).parent.path}/Game (Disc 2).chd',
+        );
+        expect(await tester.runAsync(disc2.length), 4096);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a playlist naming discs in subfolders is not used, since '
+        'the discs are unpacked flat', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await openZippedDisc(tester, {
+          'Game/Game (Disc 1).chd': List<int>.filled(1024, 1),
+          'Game/Game (Disc 2).chd': List<int>.filled(4096, 2),
+          'Game.m3u': utf8.encode(
+            'Game/Game (Disc 1).chd\nGame/Game (Disc 2).chd\n',
+          ),
+        });
+
+        expect(find.byType(Texture), findsOneWidget);
+        expect(player.romPath, endsWith('Game (Disc 2).chd'));
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('a game cached when the largest disc was booted switches to '
+        'its playlist', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        final files = {
+          'Game (Disc 1).chd': List<int>.filled(1024, 1),
+          'Game (Disc 2).chd': List<int>.filled(4096, 2),
+          'Game.m3u': utf8.encode('Game (Disc 1).chd\nGame (Disc 2).chd\n'),
+        };
+        await openZippedDisc(tester, files);
+        final folder = File(player.romPath!).parent.path;
+        // What the old rule cached: the largest disc.
+        await tester.runAsync(
+          () => File(
+            '$folder/.extracted',
+          ).writeAsString('$folder/Game (Disc 2).chd'),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        player.romPath = null;
+
+        await openZippedDisc(tester, files);
+
+        expect(player.romPath, endsWith('Game.m3u'));
+        final marker = File('$folder/.extracted');
+        expect(await tester.runAsync(marker.readAsString), endsWith('Game.m3u'));
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
     testWidgets('a zip with no disc image says so instead of starting', (
       tester,
     ) async {
