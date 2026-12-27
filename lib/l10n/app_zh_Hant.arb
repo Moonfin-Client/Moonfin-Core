@@ -7885,7 +7885,7 @@
     "@seerrNotifyNewRequestsSubtitle": {
         "description": "Subtitle for the new request notifications toggle"
     },
-    "seerrNotifyLibraryAddedTitle": "請求進度更新",
+    "seerrNotifyLibraryAddedTitle": "請求更新",
     "@seerrNotifyLibraryAddedTitle": {
         "description": "Title for the toggle that notifies a requester about approvals, declines, and library availability"
     },
@@ -12651,5 +12651,17 @@
     "showSeerrAvailabilityBadgesDescription": "在整個應用程式的海報與季數上顯示 Seerr 狀態",
     "@showSeerrAvailabilityBadgesDescription": {
         "description": "Setting description for showing Seerr availability badges on posters across the app"
+    },
+    "seerrNotifyNewMediaTitle": "已新增媒體",
+    "@seerrNotifyNewMediaTitle": {
+        "description": "Title for the toggle that notifies about anything newly added to the server library, not just requested media"
+    },
+    "seerrNotifyNewMediaSubtitle": "伺服器媒體庫有新項目加入時通知",
+    "@seerrNotifyNewMediaSubtitle": {
+        "description": "Subtitle for the new media notifications toggle"
+    },
+    "seerrTestNotification": "傳送測試通知",
+    "@seerrTestNotification": {
+        "description": "Title for the button that sends a test notification from the server"
     }
 }
