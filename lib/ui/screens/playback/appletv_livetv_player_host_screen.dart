@@ -99,7 +99,8 @@ class _AppleTvLiveTvPlayerHostScreenState
   late final _captions = LiveCaptions(_manager);
   StreamSubscription<void>? _tracksChangedSub;
 
-  GuideProgram? _currentProgram;
+  final _playingProgram = ValueNotifier<GuideProgram?>(null);
+  GuideProgram? get _currentProgram => _playingProgram.value;
   final Map<String, GuideProgram> _nowPlayingByChannel = {};
   final _logoUrlCache = <(String, String?), String>{};
 
@@ -293,6 +294,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     _themeController?.removeListener(_onThemeChanged);
     _prefs.removeListener(_onPrefsChanged);
     _confirmedTuneRequest.dispose();
+    _playingProgram.dispose();
     _guideTexture.dispose();
     if (!PlatformDetection.isAppleTV) {
       _screensaverController?.setPlaybackActive(false);
@@ -580,7 +582,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       selection = await Navigator.of(context).push<GuidePlaybackSelection>(
         MaterialPageRoute(
           builder: (_) => ListenableBuilder(
-            listenable: _confirmedTuneRequest,
+            listenable: Listenable.merge([_confirmedTuneRequest, _playingProgram]),
             builder: (_, _) => LiveTvGuideScreen(
               miniPlayerMode: true,
               currentChannel: _currentChannel,
@@ -705,7 +707,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     for (final channel in _syncedChannels) {
       final program = viewModel.nowNextForChannel(channel.id).now;
       if (program != null) _nowPlayingByChannel[channel.id] = program;
-      if (channel.id == currentId) _currentProgram = program;
+      if (channel.id == currentId) _playingProgram.value = program;
     }
   }
 

@@ -920,23 +920,25 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final scope = _categoryWindowScope;
     try {
       if (_filter.isProgrammeCategory) await _refreshCategoryRows();
-      // The playing station can be showing an airing outside the category.
+      // The playing station can be outside the selected lineup.
       final previewChannelId = _previewChannelId;
       final refreshPreview = previewChannelId != null &&
           !_disposed &&
           scope == _categoryWindowScope &&
-          _filter.isProgrammeCategory &&
           nowNextForChannel(previewChannelId).now == null;
       final refreshed = await _refreshLoadedChannels(
         _now(),
         additionalChannelId: refreshPreview ? previewChannelId : null,
       );
-      if (refreshed && !_disposed && scope == _categoryWindowScope) {
+      if (refreshed &&
+          !_disposed &&
+          scope == _categoryWindowScope &&
+          previewChannelId == _previewChannelId) {
         _loadedRecordingRevision = recordingRevision;
       }
     } catch (_) {
       if (!_disposed && scope == _categoryWindowScope) {
-        await _reloadPrograms();
+        await _reloadPrograms(refreshPreview: true);
       }
     }
   }
@@ -1501,7 +1503,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     await _reloadPrograms();
   }
 
-  Future<void> _reloadPrograms({bool retryPage = false}) async {
+  Future<void> _reloadPrograms({bool retryPage = false, bool refreshPreview = false}) async {
     final loadGeneration = ++_loadGeneration;
     final recordingRevision = liveTvRecordingRevision.value;
     _programReloadGeneration = loadGeneration;
@@ -1531,8 +1533,21 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         }
       }
       if (_disposed || loadGeneration != _loadGeneration) return;
+      final preview = _previewChannelId;
+      final now = refreshPreview ? _now() : null;
+      var refreshed = true;
+      if (now != null &&
+          preview != null &&
+          !_hasLoadedPrograms(preview, now) &&
+          nowNextForChannel(preview).now == null) {
+        final (from, to) = _refreshBounds(now);
+        refreshed = await _refreshPreviewListings(preview, from, to);
+      }
+      if (_disposed || loadGeneration != _loadGeneration) return;
       _state = GuideState.ready;
-      _loadedRecordingRevision = recordingRevision;
+      if (refreshed && (!refreshPreview || preview == _previewChannelId)) {
+        _loadedRecordingRevision = recordingRevision;
+      }
     } catch (e) {
       if (_disposed || loadGeneration != _loadGeneration) return;
       _setGuideLoadError(e);
@@ -1836,13 +1851,18 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       final chunk = fromPlaybackLineup
           ? ids
           : ids.where((id) => channelForId(id) != null).toList();
-      if (!await _loadProgramsBatch(
+      final generation = _programGeneration;
+      Future<bool> fetch() => _loadProgramsBatch(
         chunk,
         window: window,
         canCommit: fromPlaybackLineup ? isCurrent : null,
-      )) {
-        return;
-      }
+      );
+      if (!await fetch()) return;
+      // Favorites First can share a pending page from an expired window.
+      if (now != null &&
+          generation == _programGeneration &&
+          chunk.any((id) => !_hasLoadedPrograms(id, now)) &&
+          !await fetch()) return;
     }
     _notifyListeners();
   }
@@ -2134,9 +2154,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         !_programsLoadedWindows.containsKey(additionalChannelId);
     final ids = _prepareRefreshIds();
     final scope = _categoryWindowScope;
-    final from = _windowStart.isBefore(now) ? _windowStart : now;
-    final rolling = now.add(_guideWindow);
-    final to = rolling.isAfter(_windowEnd) ? rolling : _windowEnd;
+    final (from, to) = _refreshBounds(now);
 
     for (var i = 0; i < ids.length; i += _programBatchSize) {
       if (additionalChannelId != null &&
@@ -2149,13 +2167,24 @@ class LiveTvGuideViewModel extends ChangeNotifier {
         from: from,
         to: to,
       );
-      if (!replaced && chunk.contains(additionalChannelId)) return false;
+      // An obsolete refresh must not supersede the newer one by fetching its preview.
+      if (!replaced && additionalChannelId != null) return false;
     }
     if (!includesPreview) return true;
     if (_disposed || scope != _categoryWindowScope) return false;
+    return _refreshPreviewListings(additionalChannelId, from, to);
+  }
+
+  (DateTime, DateTime) _refreshBounds(DateTime now) {
+    final from = _windowStart.isBefore(now) ? _windowStart : now;
+    final rolling = now.add(_guideWindow);
+    return (from, rolling.isAfter(_windowEnd) ? rolling : _windowEnd);
+  }
+
+  Future<bool> _refreshPreviewListings(String channelId, DateTime from, DateTime to) async {
     try {
       return await replacePrograms(
-        channelIds: [additionalChannelId],
+        channelIds: [channelId],
         from: from,
         to: to,
       );

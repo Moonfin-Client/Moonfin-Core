@@ -390,6 +390,120 @@ void main() {
     });
   }
 
+  for (final filter in [sportsFilter, local, favoritesFilter]) {
+    test('recording refresh fetches the playing station outside $filter', () async {
+      stubGroups(_numberedChannels(2, favorites: {0}), groups: {'c0': {'Local'}});
+      var previewCalls = 0;
+      stubListings((ids, start) {
+        if (ids.contains('c1') && ++previewCalls == 1) throw TimeoutException('preview');
+        return _listings(ids, start: start);
+      });
+      var reads = 0;
+      stubListings((ids, start) {
+        if (++reads == 2) throw TimeoutException('category refresh');
+        return _listings(['c0'], sports: true, start: start);
+      }, category: GuideFilter.sports);
+      final vm = await loadGuide(filter: filter, now: () => firstWindow, windowStart: firstWindow);
+      vm.updatePlayback('c1');
+      await vm.recordingChanged();
+      expectGuide(vm, filter, ids: ['c0']);
+      expect(previewCalls, 1);
+      await vm.reloadIfRecordingsChanged();
+      expect(vm.unfilteredProgramsForChannel('c1').single.id, 'p-c1');
+      expect(previewCalls, 2);
+    });
+  }
+
+  test('a recovered Favorites refresh includes live preview listings when browsing tomorrow', () async {
+    _stubChannels(liveTv, _numberedChannels(1, favorites: {0}));
+    var calls = 0;
+    stubListings((ids, start) {
+      if (++calls == 2) throw TimeoutException('recording refresh');
+      return _listings(ids, start: start);
+    });
+    final tomorrow = firstWindow.add(const Duration(days: 1));
+    final vm = await loadGuide(filter: favoritesFilter, now: () => firstWindow, windowStart: tomorrow);
+    vm.updatePlayback('c0');
+    await vm.recordingChanged();
+    expect(vm.hasUnfilteredListingsFor('c0', at: firstWindow), isTrue);
+    expect(vm.hasUnfilteredListingsFor('c0', at: tomorrow), isTrue);
+  });
+
+  test('a recovered category refresh includes live preview listings when browsing tomorrow', () async {
+    _stubChannels(liveTv, _numberedChannels(2));
+    final starts = <DateTime>[];
+    stubListings((ids, start) {
+      if (ids.contains('c1')) starts.add(start);
+      return _listings(ids, start: start);
+    });
+    var reads = 0;
+    stubListings((ids, start) {
+      if (++reads == 2) throw TimeoutException('category refresh');
+      return _listings(['c0'], sports: true, start: start);
+    }, category: GuideFilter.sports);
+    final tomorrow = firstWindow.add(const Duration(days: 1));
+    final vm = await loadGuide(filter: sportsFilter, now: () => firstWindow, windowStart: tomorrow);
+    vm.updatePlayback('c1');
+    await vm.recordingChanged();
+    expect(starts, [firstWindow]);
+    expect(vm.windowStart, tomorrow);
+  });
+
+  test('an older recording refresh cannot retire a newer one by loading the preview', () async {
+    _stubChannels(liveTv, _numberedChannels(2, favorites: {0}));
+    final old = Completer<void>();
+    final current = Completer<void>();
+    var reads = 0;
+    final requests = stubListings((ids, start) async {
+      if (ids.contains('c0')) {
+        if (++reads == 2) await old.future;
+        else if (reads == 3) await current.future;
+      }
+      return _listings(ids, start: start);
+    });
+    final vm = await loadGuide(filter: favoritesFilter, now: () => firstWindow, windowStart: firstWindow);
+    vm.updatePlayback('c1');
+    final first = vm.recordingChanged();
+    await pumpEventQueue();
+    final second = vm.recordingChanged();
+    await pumpEventQueue();
+    expect(reads, 3);
+    old.complete();
+    await first;
+    current.complete();
+    await second;
+    expect(requests, [['c0'], ['c0'], ['c0'], ['c1']]);
+    expect(vm.unfilteredProgramsForChannel('c1').single.id, 'p-c1');
+  });
+
+  test('a recording refresh can retry when the playing station changes', () async {
+    _stubChannels(liveTv, _numberedChannels(3));
+    final preview = Completer<void>();
+    stubListings((ids, start) async {
+      if (ids.contains('c1')) await preview.future;
+      return _listings(ids, start: start);
+    });
+    stubListings((ids, start) => _listings(['c0'], sports: true, start: start),
+        category: GuideFilter.sports);
+    final vm = LiveTvGuideViewModel(
+      client,
+      initialFilter: sportsFilter,
+      now: () => firstWindow,
+      previewChannelId: 'c1',
+    );
+    addTearDown(vm.dispose);
+    await vm.load(windowStart: firstWindow);
+
+    final refresh = vm.recordingChanged();
+    await pumpEventQueue();
+    vm.updatePlayback('c2');
+    preview.complete();
+    await refresh;
+    await vm.reloadIfRecordingsChanged();
+
+    expect(vm.unfilteredProgramsForChannel('c2').single.id, 'p-c2');
+  });
+
   test('a retired recording refresh skips the uncached mini-player preview', () async {
     const previewId = 'c50';
     _stubChannels(liveTv, _numberedChannels(51));
@@ -928,6 +1042,29 @@ void main() {
       }
     });
   }
+
+  test('carousel checks coverage after sharing a Favorites First page', () async {
+    var now = firstWindow;
+    _stubChannels(liveTv, _numberedChannels(2));
+    final pending = Completer<void>();
+    final windows = <DateTime>[];
+    final requests = stubListings((ids, start) async {
+      if (ids.contains('c1') && start == firstWindow) await pending.future;
+      return _listings(ids, start: start);
+    }, windows: windows);
+    final vm = makeGuide(now: () => now, sortBy: ChannelSortBy.favoritesFirst);
+    await vm.load(windowStart: firstWindow, initialChannelIds: ['c0']);
+    now = vm.windowEnd.add(const Duration(minutes: 1));
+    syncFavorite(vm, 'c1', true);
+    await pumpEventQueue();
+    final visible = vm.ensureProgramsForChannels(['c1'], fromPlaybackLineup: true);
+    await pumpEventQueue();
+    expect(requests, [['c0'], ['c1']]);
+    pending.complete();
+    await visible;
+    expect(vm.hasUnfilteredListingsFor('c1', at: now), isTrue);
+    expect(windows.last, now.subtract(LiveTvGuideViewModel.rollingRefreshLookback));
+  });
 
   test('a refresh retires a carousel batch until the next visible load', () async {
     var now = firstWindow;

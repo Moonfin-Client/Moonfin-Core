@@ -293,7 +293,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// a fling doesn't resubmit on every frame.
   Timer? _artworkPrefetchScrollDebounce;
   bool _didInitializeMiniPlayerMode = false;
-  ({Object token, int navigation})? _pendingMiniPlayerLookup;
+  ({Object token, int navigation})? _pendingMiniPlayerFocus;
   bool _didRestoreInitialChannelFocus = false;
   bool _usedChannelSearch = false;
   bool _pickedFilter = false;
@@ -355,16 +355,16 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   @override
   void didUpdateWidget(covariant LiveTvGuideScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final lookup = _pendingMiniPlayerLookup;
+    final restore = _pendingMiniPlayerFocus;
     final stationChanged = oldWidget.currentChannel?.id != widget.currentChannel?.id;
-    if (stationChanged && lookup != null) {
-      _pendingMiniPlayerLookup = null;
-      if (_canRestoreFocus(lookup.navigation) && !_searchOrBrowseFocused) {
+    if (stationChanged && restore != null) {
+      _pendingMiniPlayerFocus = null;
+      if (_canRestoreFocus(restore.navigation) && !_searchOrBrowseFocused) {
         _didInitializeMiniPlayerMode = false;
       }
     }
     _syncPlayback(oldWidget.initialFilter);
-    if (stationChanged && lookup != null && !_didInitializeMiniPlayerMode) {
+    if (stationChanged && restore != null && !_didInitializeMiniPlayerMode) {
       unawaited(_initializeMiniPlayerMode());
     }
   }
@@ -933,8 +933,13 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
     final navigation = _navigationRevision;
     final choice = _vm.filterChoice;
+    final restore = (token: Object(), navigation: navigation);
+    _pendingMiniPlayerFocus = restore;
     bool canRestore() {
-      if (widget.currentChannel?.id != currentChannelId) return false;
+      if (_pendingMiniPlayerFocus != restore ||
+          widget.currentChannel?.id != currentChannelId) {
+        return false;
+      }
       final ownsFocus = _canRestoreFocus(navigation) && !_searchOrBrowseFocused;
       if (ownsFocus &&
           _vm.state == GuideState.loading &&
@@ -949,14 +954,12 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         choice.$1.isProgrammeCategory &&
         canRestore()) {
       final display = _categoryDisplay;
-      final lookup = (token: Object(), navigation: navigation);
-      _pendingMiniPlayerLookup = lookup;
-      await _vm.ensureCategoryChannel(currentChannelId);
-      if (_pendingMiniPlayerLookup != lookup) return;
-      _pendingMiniPlayerLookup = null;
+      await _ensureCategoryChannel(currentChannelId, canRestore);
+      if (_pendingMiniPlayerFocus != restore) return;
       if (_vm.filterChoice != choice &&
           (_categoryDisplay == display ||
               !_vm.filteredChannels.any((row) => row.id == currentChannelId))) {
+        _pendingMiniPlayerFocus = null;
         return;
       }
     }
@@ -965,6 +968,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       canRestore,
       fallbackRow: 0,
     );
+    if (_pendingMiniPlayerFocus == restore) _pendingMiniPlayerFocus = null;
   }
 
   // A clock tick can discard a pending lookup without changing the filter.
@@ -1646,11 +1650,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _pendingGuideWindow = window;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || _pendingGuideWindow != window) return;
-      final lookup = _pendingMiniPlayerLookup;
-      if (lookup != null &&
-          _canRestoreFocus(lookup.navigation) &&
+      final restore = _pendingMiniPlayerFocus;
+      if (restore != null &&
+          _canRestoreFocus(restore.navigation) &&
           !_searchOrBrowseFocused) {
-        _pendingMiniPlayerLookup = null;
+        _pendingMiniPlayerFocus = null;
         _didInitializeMiniPlayerMode = false;
       }
       try {
@@ -1915,8 +1919,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
             mode == LiveTvCategoryDisplay.groups &&
             _vm.filter.isProgrammeCategory)) {
       if (_vm.filter.isProgrammeCategory &&
-          _pendingMiniPlayerLookup?.navigation == _navigationRevision) {
-        _pendingMiniPlayerLookup = null;
+          _pendingMiniPlayerFocus?.navigation == _navigationRevision) {
+        _pendingMiniPlayerFocus = null;
         _didInitializeMiniPlayerMode = false;
       }
       _vm.setFilter(GuideFilter.all);

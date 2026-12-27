@@ -1077,26 +1077,38 @@ void main() {
     expect(manager.playedChannelIds, ['ard']);
   });
 
-  testTvPlayer('native category Guide shows the playing programme', (tester) async {
-    await pumpGroupPlayer(tester, guideFilter: (GuideFilter.sports, null),
-        carouselChannels: const [{'Id': 'ard', 'Name': 'Das Erste'}]);
-    final api = GetIt.instance<MediaServerClient>().liveTvApi;
-    final now = DateTime.now();
-    var requestedSports = false;
-    guideRequest(api, sports: true).thenAnswer((call) async {
-      if (call.namedArguments[#isSports] == true) {
-        requestedSports = true;
-        return {'Items': []};
+  for (final late in [false, true]) {
+    testTvPlayer('native category Guide shows the playing programme (late: $late)', (tester) async {
+      await pumpGroupPlayer(tester, guideFilter: (GuideFilter.sports, null),
+          carouselChannels: const [{'Id': 'ard', 'Name': 'Das Erste'}]);
+      final api = GetIt.instance<MediaServerClient>().liveTvApi;
+      final now = DateTime.now();
+      var requestedSports = false;
+      final schedule = Completer<void>();
+      guideRequest(api, sports: true).thenAnswer((call) async {
+        if (call.namedArguments[#isSports] == true) {
+          requestedSports = true;
+          return {'Items': []};
+        }
+        if (late) await schedule.future;
+        return airingProgramme('local-news', 'ard', 'Local News', now, minutesAgo: 10, minutesLeft: 20);
+      });
+      await tester.pump(ChannelCarouselPrewarm.settleDelay);
+      await tester.pump(const Duration(seconds: 1));
+      final opened = await openGuide(tester, native: true);
+      expect(requestedSports, isTrue);
+      if (late) {
+        expect(opened.currentProgram, isNull);
+        schedule.complete();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
       }
-      return airingProgramme('local-news', 'ard', 'Local News', now, minutesAgo: 10, minutesLeft: 20);
+      final guide = tester.widget<LiveTvGuideScreen>(find.byType(LiveTvGuideScreen));
+      expect(guide.currentProgram?.name, 'Local News');
+      expect(find.text('Local News'), findsNWidgets(2));
     });
-    await tester.pump(ChannelCarouselPrewarm.settleDelay);
-    await tester.pump(const Duration(seconds: 1));
-    final guide = await openGuide(tester, native: true);
-    expect(requestedSports, isTrue);
-    expect(guide.currentProgram?.name, 'Local News');
-    expect(find.text('Local News'), findsNWidgets(2));
-  });
+  }
 
   for (final newSession in [false, true]) {
     testTvPlayer(
