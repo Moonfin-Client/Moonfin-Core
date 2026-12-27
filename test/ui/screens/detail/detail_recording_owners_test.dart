@@ -59,6 +59,9 @@ class _LookupAdapter implements HttpClientAdapter {
   /// The status every answer carries.
   int status = 200;
 
+  /// Whether to turn down a request asking about these item ids.
+  bool Function(List<Object?> itemIds)? refuses;
+
   /// While set, Lookup answers wait for it to complete.
   Completer<void>? gate;
 
@@ -70,6 +73,9 @@ class _LookupAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options.uri.path);
     await gate?.future;
+    final data = options.data;
+    final asked = data is Map ? data['itemIds'] as List? : null;
+    final refused = refuses?.call(asked ?? const []) ?? false;
     final body = options.uri.path.endsWith('/Lookup')
         ? jsonEncode({
             'timers': <String, dynamic>{},
@@ -86,7 +92,7 @@ class _LookupAdapter implements HttpClientAdapter {
         : '{}';
     return ResponseBody.fromString(
       body,
-      status,
+      refused ? 500 : status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -421,6 +427,62 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pumpAndSettle();
       expect(find.text(en.sharedDeleteOne('Alex')), findsOneWidget);
+    });
+
+    void expectUnchecked() {
+      expect(find.text(en.sharedDeleteUnknown), findsOneWidget);
+      expect(find.text(en.deleteConfirmMessage('Big Show')), findsNothing);
+    }
+
+    testWidgets('says so when the episodes cannot be listed', (tester) async {
+      owners.setSupported(true);
+      serveEpisodes(() async => throw Exception('offline'));
+      adapter.items['episode1'] = ['Me'];
+      await pumpButtons(tester, item: _series, loadedEpisodes: [_episode]);
+      await pressDelete(tester);
+      expectUnchecked();
+
+      await tester.tap(find.text(en.sharedKeep));
+      await tester.pumpAndSettle();
+      expect(find.text(en.sharedDeleteUnknown), findsNothing);
+      expect(find.text(en.deleteConfirmMessage('Big Show')), findsNothing);
+    });
+
+    testWidgets('says so when the list stops short of its total', (
+      tester,
+    ) async {
+      owners.setSupported(true);
+      var asked = 0;
+      serveEpisodes(
+        () async => {
+          'Items': [
+            if (asked++ == 0) {'Id': 'episode1'},
+          ],
+          'TotalRecordCount': 2,
+        },
+      );
+      await pumpButtons(tester, item: _series);
+      await pressDelete(tester);
+      expectUnchecked();
+    });
+
+    testWidgets('says so when one batch of owners fails', (tester) async {
+      owners.setSupported(true);
+      serveEpisodes(
+        () async => {
+          'Items': [
+            for (var i = 0; i < 250; i++) {'Id': 'show$i'},
+          ],
+          'TotalRecordCount': 250,
+        },
+      );
+      // Alex's episode is in the batch that fails.
+      adapter
+        ..items['show0'] = ['Me']
+        ..refuses = (ids) => ids.contains('show249');
+      await pumpButtons(tester, item: _series);
+      await pressDelete(tester);
+      expectUnchecked();
     });
   });
 

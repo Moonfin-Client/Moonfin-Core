@@ -290,6 +290,36 @@ void main() {
       expect(show.complete, isFalse);
     });
 
+    test('says rows are missing when a first page fails', () async {
+      serve((args) {
+        if (args[#isSeries] == true) throw Exception('offline');
+        if (args[#isMovie] == true) {
+          return {
+            'Items': [_json('film', age: 1)],
+          };
+        }
+        return none;
+      });
+      final vm = RecordingsViewModel(client);
+      await vm.load();
+      expect(vm.state, RecordingsState.ready);
+      expect(vm.rowsMissing, isTrue);
+      expect(vm.seriesEntries, isEmpty);
+      expect(vm.movieEntries, hasLength(1));
+
+      serveShow(3);
+      await vm.load();
+      expect(vm.rowsMissing, isFalse);
+      expect(vm.seriesEntries, hasLength(1));
+    });
+
+    test('a failed later page is not a missing row', () async {
+      serveShow(450, failAt: 200);
+      final vm = RecordingsViewModel(client);
+      await vm.load();
+      expect(vm.rowsMissing, isFalse);
+    });
+
     test('stops at the cap', () async {
       final starts = serveShow(5000);
       final show = await loadShow();
@@ -336,6 +366,19 @@ void main() {
       expect((vm.recentEntries.first as RecordingGroup).items, hasLength(60));
       expect(_cards(vm.recentEntries).last, 'show39');
       expect(vm.recentRecordings, hasLength(99));
+    });
+
+    test('Movies are newest first whatever order the server sends', () async {
+      serve(
+        (args) => args[#isMovie] == true
+            ? {
+                'Items': [_json('old', age: 5), _json('new', age: 1)],
+              }
+            : none,
+      );
+      final vm = RecordingsViewModel(client);
+      await vm.load();
+      expect(_cards(vm.movieEntries), ['new', 'old']);
     });
 
     test('Recent mixes shows and other recordings by date', () async {
@@ -447,6 +490,42 @@ void main() {
         findsOneWidget,
       );
     });
+
+    for (final movies in [true, false]) {
+      testWidgets(
+        'shows that failed to load can be read again, '
+        '${movies ? 'above the rows that did' : 'with nothing else to show'}',
+        (tester) async {
+          var offline = true;
+          serve((args) {
+            if (args[#isSeries] == true) {
+              if (offline) throw Exception('offline');
+              return {'Items': recordings};
+            }
+            return {
+              'Items': [
+                if (movies && args[#isMovie] == true) _json('film', age: 1),
+              ],
+            };
+          });
+          await pumpScreen(tester);
+          expect(find.text('Failed to load recordings'), findsOneWidget);
+          expect(find.text('No recordings found'), findsNothing);
+          expect(find.text('Name film'), movies ? findsWidgets : findsNothing);
+
+          offline = false;
+          await select(tester, 'Retry');
+          expect(find.text('Failed to load recordings'), findsNothing);
+          expect(find.text('Kojak'), findsWidgets);
+          // A remote still has somewhere to move from.
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pumpAndSettle();
+          final focused = FocusManager.instance.primaryFocus;
+          expect(focused, isNot(isA<FocusScopeNode>()));
+          expect(focused?.context?.mounted, isTrue);
+        },
+      );
+    }
 
     testWidgets('a single recording opens itself', (tester) async {
       await pumpScreen(tester);

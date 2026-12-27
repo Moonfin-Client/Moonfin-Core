@@ -197,6 +197,16 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
     _focusRowOnFirstLoad();
   }
 
+  /// Reads the recordings again after some or all of them failed to load.
+  Future<void> _retryRecordings() async {
+    // The owners may not have been read either, which the full load does.
+    if (_mine == null) return _load();
+    final load = ++_loads;
+    await _loadRecordings();
+    if (!mounted || load != _loads) return;
+    _lookupOwners();
+  }
+
   void _focusRowOnFirstLoad() {
     if (_pendingRowFocus && _vm.state == RecordingsState.ready) {
       _pendingRowFocus = false;
@@ -482,12 +492,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
       return Center(child: CircularProgressIndicator(color: AppColorScheme.accent));
     }
     if (_vm.state == RecordingsState.error) {
-      return Center(
-        child: Text(
-          AppLocalizations.of(context).failedToLoadRecordings,
-          style: const TextStyle(color: Colors.white54),
-        ),
-      );
+      return Center(child: _buildLoadFailure());
     }
     final l10n = AppLocalizations.of(context);
     final rows = <Widget>[];
@@ -539,6 +544,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
     addRow('sports', l10n.sports, _vm.sportsEntries);
     addRow('kids', l10n.kids, _vm.kidsEntries);
     if (rows.isEmpty) {
+      if (_vm.rowsMissing) return Center(child: _buildLoadFailure());
       return Center(
         child: Text(
           _mineOnly ? l10n.myRecordingsEmpty : l10n.noRecordingsFound,
@@ -548,7 +554,36 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
         ),
       );
     }
-    return ListView(padding: const EdgeInsets.only(bottom: 24), children: rows);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        if (_vm.rowsMissing)
+          Padding(
+            key: const ValueKey<String>('rowsMissing'),
+            padding: const EdgeInsets.fromLTRB(60, 8, 60, 0),
+            child: _buildLoadFailure(),
+          ),
+        ...rows,
+      ],
+    );
+  }
+
+  Widget _buildLoadFailure() {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 16,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          l10n.failedToLoadRecordings,
+          style: TextStyle(
+            color: AppColorScheme.onBackground.withValues(alpha: 0.7),
+          ),
+        ),
+        _RecordingsPillButton(label: l10n.retry, onPressed: _retryRecordings),
+      ],
+    );
   }
 
   Widget _buildScheduledTab() {

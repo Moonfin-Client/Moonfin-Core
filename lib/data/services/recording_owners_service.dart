@@ -255,19 +255,34 @@ class RecordingOwnersService extends ChangeNotifier {
     Iterable<String> seriesTimerIds = const [],
     Iterable<String> itemIds = const [],
   }) async {
-    if (!_supported) return;
+    await _lookup(
+      timerIds: timerIds,
+      seriesTimerIds: seriesTimerIds,
+      itemIds: itemIds,
+    );
+  }
+
+  // [lookup], saying whether every id was answered.
+  Future<bool> _lookup({
+    Iterable<String> timerIds = const [],
+    Iterable<String> seriesTimerIds = const [],
+    Iterable<String> itemIds = const [],
+  }) async {
+    if (!_supported) return false;
     final asked = [
       for (final id in timerIds.toSet()) (OwnedKind.timer, id),
       for (final id in seriesTimerIds.toSet()) (OwnedKind.series, id),
       for (final id in itemIds.map(_normalize).toSet()) (OwnedKind.item, id),
     ];
-    if (asked.isEmpty) return;
+    if (asked.isEmpty) return true;
     final generation = _generation;
     final filled = await Future.wait([
       for (var i = 0; i < asked.length; i += _lookupBatchSize)
         _lookupBatch(asked.skip(i).take(_lookupBatchSize).toList()),
     ]);
-    if (generation == _generation && filled.contains(true)) notifyListeners();
+    if (generation != _generation) return false;
+    if (filled.contains(true)) notifyListeners();
+    return !filled.contains(false);
   }
 
   /// [lookup] for the items whose owners are neither known nor being read. A
@@ -527,32 +542,38 @@ Future<List<RecordingOwner>> freshOtherOwners(OwnedKind kind, String id) async {
 
 /// The owners, other than the current user, of [knownIds] and any item
 /// [collectIds] adds to its set, each named once. When a wait runs out or a
-/// read fails, the owners known by then still count.
-Future<List<RecordingOwner>> freshOtherOwnersOfItems(
+/// read fails, the owners known by then still count, and `complete` is false
+/// since there may be more.
+Future<({List<RecordingOwner> others, bool complete})> freshOtherOwnersOfItems(
   Future<void> Function(Set<String> ids) collectIds, {
   Iterable<String> knownIds = const [],
 }) async {
   final owners = _supportedOwners();
-  if (owners == null) return const [];
+  if (owners == null) return (others: const <RecordingOwner>[], complete: true);
   final ids = {...knownIds};
+  var complete = true;
   try {
     await collectIds(ids).timeout(const Duration(seconds: 5));
   } catch (_) {
     // Look up the ids that did arrive.
+    complete = false;
   }
-  Future<void> read() async {
+  Future<bool> read() async {
+    bool answered;
     int generation;
     do {
       // A recording change meanwhile drops the answers, so ask again.
       generation = owners._generation;
-      await owners.lookup(itemIds: ids);
+      answered = await owners._lookup(itemIds: ids);
     } while (generation != owners._generation);
+    return answered;
   }
 
   try {
-    await read().timeout(const Duration(seconds: 5));
+    if (!await read().timeout(const Duration(seconds: 5))) complete = false;
   } catch (_) {
     // Keep what was cached.
+    complete = false;
   }
   final others = <String, RecordingOwner>{};
   for (final id in ids) {
@@ -563,7 +584,7 @@ Future<List<RecordingOwner>> freshOtherOwnersOfItems(
       );
     }
   }
-  return others.values.toList();
+  return (others: others.values.toList(), complete: complete);
 }
 
 /// Schedules one airing through the plugin's owner endpoints when it has them,

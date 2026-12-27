@@ -20353,6 +20353,10 @@
             }
         }
     },
+    "sharedDeleteUnknown": "Couldn't check whether other users recorded any of these episodes. Deleting removes them for everyone.",
+    "@sharedDeleteUnknown": {
+        "description": "Warning before deleting a series or season when its episodes' owners couldn't be read"
+    },
     "sharedKeep": "Keep",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"

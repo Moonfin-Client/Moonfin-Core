@@ -174,6 +174,12 @@ class RecordingsViewModel extends ChangeNotifier {
   RecordingsState _state = RecordingsState.loading;
   RecordingsState get state => _state;
 
+  bool _rowsMissing = false;
+
+  /// Whether [load] got no answer for some rows, which are left out while the
+  /// rest show.
+  bool get rowsMissing => _rowsMissing;
+
   List<RecordingItem> _recentRecordings = const [];
   List<RecordingItem> get recentRecordings => _recentRecordings;
 
@@ -238,6 +244,7 @@ class RecordingsViewModel extends ChangeNotifier {
   Future<void> load({MineIds? mine}) async {
     final load = ++_loads;
     _timerFilter = null;
+    _rowsMissing = false;
     _state = RecordingsState.loading;
     notifyListeners();
 
@@ -262,14 +269,21 @@ class RecordingsViewModel extends ChangeNotifier {
       if (load != _loads) return;
 
       if (mine != null) _setMyRecordings(my);
-      _setRecent([...series.items, ...others], complete: series.complete);
+      _rowsMissing =
+          others == null ||
+          movies == null ||
+          [series, sports, kids].any((r) => r.failed);
+      _setRecent([
+        ...series.items,
+        ...?others,
+      ], complete: series.complete);
       _seriesRecordings = series.items;
       _seriesEntries = groupRecordings(
         series.items,
         complete: series.complete,
       );
-      _movieRecordings = movies;
-      _movieEntries = _singles(movies);
+      _movieRecordings = movies ?? const [];
+      _movieEntries = _singles(_movieRecordings);
       _sportsRecordings = sports.items;
       _sportsEntries = groupRecordings(
         sports.items,
@@ -348,6 +362,7 @@ class RecordingsViewModel extends ChangeNotifier {
   Future<void> loadMine(MineIds ids) async {
     final load = ++_loads;
     _timerFilter = {for (final id in ids.timerIds) _normalizeId(id)};
+    _rowsMissing = false;
     _state = RecordingsState.loading;
     notifyListeners();
 
@@ -447,7 +462,8 @@ class RecordingsViewModel extends ChangeNotifier {
   static const _pageSize = 200;
   static const _maxRecordings = 2000;
 
-  Future<List<RecordingItem>> _fetchRecordings({
+  /// Newest first, or null when the read failed.
+  Future<List<RecordingItem>?> _fetchRecordings({
     int limit = 60,
     bool? isSeries,
     bool? isMovie,
@@ -460,15 +476,17 @@ class RecordingsViewModel extends ChangeNotifier {
         isSeries: isSeries,
         isMovie: isMovie,
       );
-      return _parseRecordings(response);
+      return _newestFirst(_parseRecordings(response));
     } catch (_) {
-      return const [];
+      return null;
     }
   }
 
   /// Every matching recording, newest first. `complete` is false when some are
-  /// missing, so counts can't be trusted.
-  Future<({List<RecordingItem> items, bool complete})> _fetchAllRecordings({
+  /// missing, so counts can't be trusted, and `failed` true when not even the
+  /// first page came.
+  Future<({List<RecordingItem> items, bool complete, bool failed})>
+  _fetchAllRecordings({
     bool? isSeries,
     bool? isSports,
     bool? isKids,
@@ -477,6 +495,7 @@ class RecordingsViewModel extends ChangeNotifier {
     final seen = <String>{};
     var start = 0;
     var complete = true;
+    var failed = false;
     while (true) {
       final List<RecordingItem> page;
       final int? total;
@@ -494,6 +513,7 @@ class RecordingsViewModel extends ChangeNotifier {
         total = (response['TotalRecordCount'] as num?)?.toInt();
       } catch (_) {
         complete = false;
+        failed = start == 0;
         break;
       }
 
@@ -519,7 +539,7 @@ class RecordingsViewModel extends ChangeNotifier {
         break;
       }
     }
-    return (items: _newestFirst(items), complete: complete);
+    return (items: _newestFirst(items), complete: complete, failed: failed);
   }
 
   void _logCapHit(int? total) {

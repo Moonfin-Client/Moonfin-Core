@@ -72,6 +72,18 @@ Future<bool> confirmSharedDelete(
   );
 }
 
+/// Asks before deleting a show when the owners of its episodes couldn't all be
+/// read, so other users may have some of them. True when it is fine to go ahead.
+Future<bool> confirmUncheckedDelete(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return _confirm(
+    context,
+    message: l10n.sharedDeleteUnknown,
+    keepLabel: l10n.sharedKeep,
+    goLabel: l10n.sharedDeleteForEveryone,
+  );
+}
+
 /// Warns that changing a series recording other users share changes it for
 /// all of them. The caller skips this when the rule has no other owners.
 Future<bool> confirmSharedSeriesChange(BuildContext context) {

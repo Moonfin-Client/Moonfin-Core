@@ -298,7 +298,8 @@ void _deleteItemInBackground(
 /// recording, so the caller shows today's confirmation. Any item is asked
 /// about, since a finished recording comes back as an Episode, Movie or Video.
 /// The plugin only names owners for recordings. A series or season asks about
-/// every episode under it, since deleting it deletes them all.
+/// every episode under it, since deleting it deletes them all, and says so when
+/// that couldn't be checked in full.
 Future<bool?> _confirmSharedRecordingDelete(
   BuildContext context,
   AggregatedItem item,
@@ -307,7 +308,7 @@ Future<bool?> _confirmSharedRecordingDelete(
   final isShow = item.type == 'Series' || item.type == 'Season';
   if (!isShow && (item.isFolder || item.type == 'Playlist')) return null;
   if (!ownersCoverServer(item.serverId)) return null;
-  final others = isShow
+  final (:others, :complete) = isShow
       ? await freshOtherOwnersOfItems(
           (ids) => _collectEpisodeIds(item, ids),
           knownIds: [
@@ -318,13 +319,18 @@ Future<bool?> _confirmSharedRecordingDelete(
             ],
           ],
         )
-      : await freshOtherOwners(OwnedKind.item, item.id);
-  if (others.isEmpty || !context.mounted) return null;
-  return confirmSharedDelete(context, others);
+      : (
+          others: await freshOtherOwners(OwnedKind.item, item.id),
+          complete: true,
+        );
+  if (!context.mounted) return null;
+  if (others.isNotEmpty) return confirmSharedDelete(context, others);
+  return complete ? null : confirmUncheckedDelete(context);
 }
 
 /// Adds the id of every episode under [show] to [ids]. No limit is sent, but a
-/// server that caps the page anyway is asked for the rest.
+/// server that caps the page anyway is asked for the rest. Throws when it stops
+/// before its own total.
 Future<void> _collectEpisodeIds(AggregatedItem show, Set<String> ids) async {
   final api = GetIt.instance<MediaServerClientFactory>()
       .clientForServerOrActive(show.serverId)
@@ -346,7 +352,8 @@ Future<void> _collectEpisodeIds(AggregatedItem show, Set<String> ids) async {
       if (id != null && id.isNotEmpty) ids.add(id);
     }
     final total = data['TotalRecordCount'] as int? ?? 0;
-    if (page.isEmpty || received >= total) return;
+    if (received >= total) return;
+    if (page.isEmpty) throw StateError('Episodes stopped at $received of $total');
   }
 }
 
