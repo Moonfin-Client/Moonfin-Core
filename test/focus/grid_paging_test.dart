@@ -358,6 +358,24 @@ void main() {
       expect(nodes[41].hasPrimaryFocus, isTrue);
     });
 
+    testWidgets('moving focus elsewhere drops a page still landing', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      // The row just above stays built, as the grid keeps some off screen.
+      nodes[17].requestFocus();
+      await tester.pump();
+      built.value = false;
+      page(tester, 17, 1);
+      await tester.pump();
+      nodes[18].requestFocus();
+      await tester.pump();
+      built.value = true;
+      await tester.pump();
+      await tester.pump();
+      expect(nodes[18].hasPrimaryFocus, isTrue);
+    });
+
     testWidgets('a page is dropped when its list is gone', (tester) async {
       await pumpGrid(tester);
       pageGrid(

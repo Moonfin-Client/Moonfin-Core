@@ -121,10 +121,17 @@ bool pageGrid(
   // Asking it for focus sooner would leave the request on a card a later repeat
   // passes over, to steal focus whenever that card is built.
   var framesLeft = _maxLandingFrames;
+  var holder = FocusManager.instance.primaryFocus;
   void landAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _pendingPageTargets[position];
-      final node = target == null || !context.mounted
+      // Focus leaves the old card on its own when that scrolls away. Leaving
+      // one that is still there means the viewer went elsewhere.
+      final focused = FocusManager.instance.primaryFocus;
+      final wentElsewhere =
+          focused != holder && (holder?.context?.mounted ?? false);
+      holder = focused;
+      final node = target == null || !context.mounted || wentElsewhere
           ? null
           : target.focusNodeFor(target.index);
       if (node != null &&
