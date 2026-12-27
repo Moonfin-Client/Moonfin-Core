@@ -848,6 +848,9 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
   late final FocusNode _outerFocusNode;
   late final FocusNode _sliderInternalNode;
   bool _outerFocused = false;
+  // A held Left or Right repeats about 20 times a second. onChangeEnd
+  // usually pushes the settings sync, so it waits for the key to come up.
+  bool _changeEndPending = false;
 
   int get _step {
     if (widget.divisions != null && widget.divisions! > 0) {
@@ -890,8 +893,21 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
     super.dispose();
   }
 
+  void _endPendingChange() {
+    if (!_changeEndPending) return;
+    _changeEndPending = false;
+    widget.onChangeEnd?.call();
+  }
+
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (!widget.enabled) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) {
+      if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
+          event.logicalKey == LogicalKeyboardKey.arrowRight) {
+        _endPendingChange();
+      }
+      return KeyEventResult.ignored;
+    }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -914,7 +930,7 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
       );
       if (next != current) {
         _binding.value = next;
-        widget.onChangeEnd?.call();
+        _changeEndPending = true;
       }
       return KeyEventResult.handled;
     }
@@ -947,6 +963,8 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
       onFocusChange: (focused) {
         if (focused) {
           ensureSettingsTileVisible(context);
+        } else {
+          _endPendingChange();
         }
         if (_outerFocused != focused && mounted) {
           setState(() => _outerFocused = focused);
@@ -1253,6 +1271,17 @@ class _MultiSelectPreferenceTileState extends State<MultiSelectPreferenceTile> {
 
   @override
   Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: widget.preference.key,
+        title: widget.title,
+        description: widget.description,
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
     return TvFocusHighlight(
       builder: (context, focused) => ValueListenableBuilder<String>(
         valueListenable: _binding,
@@ -1311,6 +1340,56 @@ class _MultiSelectPreferenceTileState extends State<MultiSelectPreferenceTile> {
     if (value == _binding.value) return;
     _binding.value = value;
     widget.onChanged?.call();
+  }
+}
+
+/// A row that opens the page or picker for [preference].
+class ActionPreferenceTile extends StatelessWidget {
+  final Preference<Object?> preference;
+  final Widget icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const ActionPreferenceTile({
+    super.key,
+    required this.preference,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsPreviewReporter(
+      describe: () => SettingsPreviewEntry(
+        prefKey: preference.key,
+        title: title,
+        description: subtitle,
+      ),
+      child: _buildTile(context),
+    );
+  }
+
+  Widget _buildTile(BuildContext context) {
+    return TvFocusHighlight(
+      builder: (ctx, focused) => ListTile(
+        focusColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        leading: buildSettingsLeadingIconShell(
+          context,
+          icon: icon,
+          focused: focused,
+          iconColor: focused && settingsTileInvertsOnFocus
+              ? AppColors.black.withValues(alpha: 0.54)
+              : AppColorScheme.onSurface.withValues(alpha: 0.78),
+        ),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        onTap: onTap,
+      ),
+    );
   }
 }
 

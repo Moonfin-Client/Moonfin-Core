@@ -445,6 +445,14 @@ class _DownloadButtonState extends State<_DownloadButton> {
                           ),
                         );
                       }
+                      // A collection can hold shows or a mix, which only the
+                      // loaded list tells.
+                      bool holdsOnly(String type) =>
+                          allItems.every((i) => i.type == type);
+                      final episodes =
+                          !isCollection ||
+                          (allItems.isNotEmpty && holdsOnly('Episode'));
+                      final movies = holdsOnly('Movie');
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -453,9 +461,11 @@ class _DownloadButtonState extends State<_DownloadButton> {
                             item: item,
                             autofocus: true,
                             icon: Icons.download_for_offline,
-                            label: isCollection
+                            label: episodes
+                                ? l10n.downloadAllEpisodes
+                                : movies
                                 ? l10n.downloadAllMovies
-                                : l10n.downloadAllEpisodes,
+                                : l10n.downloadAllItems,
                             items: allItems,
                             loading: loading,
                           ),
@@ -464,9 +474,11 @@ class _DownloadButtonState extends State<_DownloadButton> {
                             item: item,
                             autofocus: false,
                             icon: Icons.visibility_off_outlined,
-                            label: isCollection
+                            label: episodes
+                                ? l10n.downloadUnwatchedEpisodes
+                                : movies
                                 ? l10n.downloadUnwatchedMovies
-                                : l10n.downloadUnwatchedEpisodes,
+                                : l10n.downloadUnwatchedItems,
                             items: allItems.where((i) => !i.isPlayed).toList(),
                             loading: loading,
                           ),

@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gamepads/gamepads.dart';
 import 'package:get_it/get_it.dart';
+import 'package:playback_core/playback_core.dart';
 
+import '../../../playback/native_apple_player_backend.dart';
 import '../../../preference/user_preferences.dart';
 import '../../platform_detection.dart';
 import 'android_gamepad_channel.dart';
@@ -60,7 +62,9 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
     'moonfin/appletv_system',
   );
 
-  final GamepadKeyRepeater _keys = GamepadKeyRepeater(GamepadKeySynthesizer());
+  final GamepadKeyRepeater _keys = GamepadKeyRepeater(
+    _PlayerAwareSynthesizer(),
+  );
   final GamepadDuplicateGuard _duplicateGuard = GamepadDuplicateGuard();
   final GamepadAxisGate _axisGate = GamepadAxisGate(deadzone: _deadzone);
   late final GamepadScrollRepeater _scroll = GamepadScrollRepeater(
@@ -263,4 +267,38 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// The native Apple player draws over Flutter, where a synthesized key can't
+/// reach it, so while it's up the pad goes to it as remote commands.
+class _PlayerAwareSynthesizer extends GamepadKeySynthesizer {
+  static const _commands = {
+    GamepadNavKey.up: 'moveup',
+    GamepadNavKey.down: 'movedown',
+    GamepadNavKey.left: 'moveleft',
+    GamepadNavKey.right: 'moveright',
+    GamepadNavKey.select: 'select',
+    GamepadNavKey.back: 'back',
+  };
+
+  bool _sendToPlayer(GamepadNavKey key) {
+    if (!GetIt.instance.isRegistered<PlaybackManager>()) return false;
+    final backend = GetIt.instance<PlaybackManager>().backend;
+    if (backend is! NativeApplePlayerBackend || !backend.isPlayerOnScreen) {
+      return false;
+    }
+    final command = _commands[key];
+    if (command != null) unawaited(backend.sendRemoteNavigation(command));
+    return true;
+  }
+
+  @override
+  void press(GamepadNavKey key) {
+    if (!_sendToPlayer(key)) super.press(key);
+  }
+
+  @override
+  void repeat(GamepadNavKey key) {
+    if (!_sendToPlayer(key)) super.repeat(key);
+  }
 }

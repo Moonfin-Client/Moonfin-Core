@@ -10,6 +10,7 @@ import '../../../util/idiom/app_ui_idiom.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/trace.dart';
+import '../baked_gradient.dart';
 import 'preference_tiles.dart';
 import 'settings_preview_scope.dart';
 
@@ -36,6 +37,25 @@ class SettingsPanel extends StatelessWidget {
   /// the panel pops its root. A handler returns true when it used the press.
   static final backHandlers = <bool Function()>[];
 
+  static bool _hidesScreen = false;
+  static final _staleBehind = <Element>{};
+
+  /// Rebuilds the widget at [context] now, or once Settings closes when it
+  /// hides the screen behind it, so flipping a switch doesn't rebuild what
+  /// nobody can see.
+  static void rebuildWhenVisible(BuildContext context) {
+    final element = context as Element;
+    if (_hidesScreen) {
+      _staleBehind.add(element);
+    } else {
+      element.markNeedsBuild();
+    }
+  }
+
+  /// Whether [content] fills the window with a solid color. A phone's doesn't.
+  static bool _coversWindow(Widget content) =>
+      content is FullScreenSettingsContent && !PlatformDetection.useMobileUi;
+
   const SettingsPanel({
     super.key,
     required this.child,
@@ -51,6 +71,7 @@ class SettingsPanel extends StatelessWidget {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context);
     isOpenNotifier.value = true;
+    _hidesScreen = _coversWindow(content);
     final navigatorKey = GlobalKey();
     final future = showGeneralDialog<void>(
       context: context,
@@ -72,6 +93,10 @@ class SettingsPanel extends StatelessWidget {
       },
     );
     return future.whenComplete(() {
+      _hidesScreen = false;
+      _staleBehind
+        ..where((element) => element.mounted).forEach(rebuildWhenVisible)
+        ..clear();
       isOpenNotifier.value = false;
     });
   }
@@ -94,7 +119,8 @@ class SettingsPanel extends StatelessWidget {
         : (screenWidth - 16).clamp(320.0, 420.0);
     final panelCorner = fullWidth ? 0.0 : 16.0;
     final glass = AppColorScheme.isGlass;
-    final frostedForTv = appleTv && !glass;
+    final covers = _coversWindow(child);
+    final seeThrough = (glass || appleTv) && !covers;
     final surface = Theme.of(context).colorScheme.surface;
     final Widget body = SizedBox(
       width: panelWidth,
@@ -106,14 +132,30 @@ class SettingsPanel extends StatelessWidget {
       ),
     );
     Widget content;
-    if (glass) {
+    if (glass && covers) {
+      // Over a solid color the light along its top is all that shows of a glass
+      // pane, and the rest costs a TV most of a frame. The package's panes
+      // don't have that light.
+      content = GlassSettings.usePackageRenderer
+          ? body
+          : Stack(
+              children: [
+                body,
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: BakedGradient(gradient: GlassRecipe.topHighlight),
+                  ),
+                ),
+              ],
+            );
+    } else if (glass) {
       content = GlassSurface(
         cornerRadius: panelCorner,
         reinforced: true,
         fallbackColor: Colors.transparent,
         child: body,
       );
-    } else if (frostedForTv) {
+    } else if (seeThrough) {
       final sigma = GlassSettings.capSigma(32);
       final panel = DecoratedBox(
         decoration: BoxDecoration(
@@ -150,7 +192,7 @@ class SettingsPanel extends StatelessWidget {
     return Align(
       alignment: Alignment.centerRight,
       child: Material(
-        color: (glass || frostedForTv) ? Colors.transparent : surface,
+        color: seeThrough ? Colors.transparent : surface,
         borderRadius: BorderRadius.horizontal(
           left: Radius.circular(panelCorner),
         ),

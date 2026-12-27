@@ -17556,10 +17556,6 @@
     "@settingsApplePlayerUi": {
         "description": "Settings label on iPhone, iPad and Apple TV for choosing which player plays video"
     },
-    "settingsApplePlayerUiDescription": "В системном плеере Apple недоступны трансляция и «Картинка в картинке», а блокировка поворота работает только в прямом эфире",
-    "@settingsApplePlayerUiDescription": {
-        "description": "Settings description for the video player choice, listing what the native Apple style player lacks"
-    },
     "settingsApplePlayerUiStandard": "Стандартный",
     "@settingsApplePlayerUiStandard": {
         "description": "Option for the regular Moonfin video player on iPhone and iPad"
@@ -19843,5 +19839,17 @@
     "avatarPickerNow": "Сейчас",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "rewatchRowTitle": "Повторный просмотр",
+    "@rewatchRowTitle": {
+        "description": "Title of the home screen row with finished titles to watch again"
+    },
+    "rewatchSortRecentlyWatched": "Недавно просмотренное",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "Случайно",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
     }
 }

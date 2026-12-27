@@ -251,6 +251,18 @@ class MoonbaseWatchPartyApi implements WatchPartyBackend {
   Future<SiloRoom> start(String roomId, String token, {int atSeconds = 0}) =>
       _roomCall('/Rooms/$roomId/Start', token, {'position_seconds': atSeconds});
 
+  /// Moonbase stages over a playing room without reloading anyone, so the
+  /// start after it is what opens the new title for everyone.
+  @override
+  Future<SiloRoom> playNow(
+    String roomId,
+    String token,
+    String contentId,
+  ) async {
+    await stage(roomId, token, contentId);
+    return start(roomId, token);
+  }
+
   @override
   Future<SiloRoom> stop(String roomId, String token) =>
       _roomCall('/Rooms/$roomId/Stop', token, null);

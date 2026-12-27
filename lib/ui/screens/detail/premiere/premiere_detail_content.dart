@@ -12,10 +12,12 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/navigation_layout.dart';
+import '../../../widgets/quick_return_wrapper.dart';
 import '../../../widgets/rating_display.dart';
 import '../../../widgets/seerr/seerr_item_status.dart';
 import '../detail_hold.dart';
@@ -263,7 +265,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       ],
     );
 
-    return ColoredBox(
+    final body = ColoredBox(
       color: AppColorScheme.background,
       child: SingleChildScrollView(
         controller: pageScroll,
@@ -287,6 +289,13 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
           ],
         ),
       ),
+    );
+
+    return QuickReturnWrapper(
+      scrollController: pageScroll,
+      topFocusNode: widget.initialFocusNode,
+      hideNavbar: true,
+      child: body,
     );
   }
 
@@ -386,7 +395,7 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
         ),
         if (tagline != null) ...[
           const SizedBox(height: 12),
-          Text(
+          BidiText(
             tagline,
             textAlign: TextAlign.center,
             maxLines: 2,
@@ -761,7 +770,11 @@ class _PremiereSectionState extends State<_PremiereSection> {
         decoration: BoxDecoration(color: fill, borderRadius: radius),
         foregroundDecoration: BoxDecoration(
           borderRadius: radius,
-          border: Border.all(color: border, width: 2),
+          border: Border.all(
+            color: border,
+            width: 2,
+            strokeAlign: BorderSide.strokeAlignOutside,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

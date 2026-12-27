@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'bidi_text.dart';
+
 // About the pace subtitle guidelines allow, slow enough to read from across
 // the room.
 const double _readingCharsPerSecond = 17;
@@ -230,7 +232,17 @@ class _MarqueeTextState extends State<MarqueeText>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Directionality(
+    textDirection: textDirectionOf(widget.text),
+    child: _marquee(
+      screenTextAlign(
+        widget.textAlign,
+        Directionality.maybeOf(context) ?? TextDirection.ltr,
+      ),
+    ),
+  );
+
+  Widget _marquee(TextAlign textAlign) {
     final span = _span;
 
     return LayoutBuilder(
@@ -277,13 +289,13 @@ class _MarqueeTextState extends State<MarqueeText>
                       style: widget.style,
                       maxLines: widget.maxLines,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: widget.textAlign,
+                      textAlign: textAlign,
                     )
                   : Text.rich(
                       span,
                       maxLines: widget.maxLines,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: widget.textAlign,
+                      textAlign: textAlign,
                     ),
             );
           }
@@ -297,7 +309,7 @@ class _MarqueeTextState extends State<MarqueeText>
               physics: const NeverScrollableScrollPhysics(),
               child: SizedBox(
                 width: parentWidth.isFinite ? parentWidth : null,
-                child: Text.rich(span, textAlign: widget.textAlign),
+                child: Text.rich(span, textAlign: textAlign),
               ),
             ),
           );
@@ -324,7 +336,7 @@ class _MarqueeTextState extends State<MarqueeText>
               span,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textAlign: widget.textAlign,
+              textAlign: textAlign,
             );
           }
           // The first copy is padded to the group's period so every line
@@ -361,13 +373,13 @@ class _MarqueeTextState extends State<MarqueeText>
                   style: widget.style,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: widget.textAlign,
+                  textAlign: textAlign,
                 )
               : Text.rich(
                   span,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: widget.textAlign,
+                  textAlign: textAlign,
                 );
         }
 

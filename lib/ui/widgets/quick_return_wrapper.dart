@@ -38,6 +38,7 @@ class QuickReturnWrapper extends StatefulWidget {
     this.onReturn,
     this.hideNavbar = false,
     this.inVerticalBar = false,
+    this.onToggleNavbar,
   }) : assert(
          scrollController != null || isAtStart != null,
          'Give it a controller to watch or a notifier telling it where it is.',
@@ -63,6 +64,11 @@ class QuickReturnWrapper extends StatefulWidget {
   /// Runs after the scroll, for whatever returning to the start means beyond
   /// moving the offset.
   final VoidCallback? onReturn;
+
+  /// Hides the screen's navbar once it leaves its start and shows it again
+  /// when it is back. Never called on TV, where focus could still land on
+  /// the hidden navbar.
+  final ValueChanged<bool>? onToggleNavbar;
 
   @override
   State<QuickReturnWrapper> createState() => _QuickReturnWrapperState();
@@ -180,6 +186,7 @@ class _QuickReturnWrapperState extends State<QuickReturnWrapper>
         : _offset > _kScrolledAwayThreshold;
     if (isAway != _isScrolledAway) {
       setState(() => _isScrolledAway = isAway);
+      if (!PlatformDetection.isTV) widget.onToggleNavbar?.call(!isAway);
     }
     _syncInterceptor();
   }

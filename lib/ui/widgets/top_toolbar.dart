@@ -319,7 +319,7 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     if (_style != TopNavbarStyle.atlas) _closeAtlas();
     _updateClock();
     _scheduleLibrariesReload();
-    setState(() {});
+    SettingsPanel.rebuildWhenVisible(context);
   }
 
   void _onUserViewsChanged() {
@@ -391,18 +391,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
             )
           : libs;
 
-      if (mounted && !_librariesEqual(_libraries, filtered)) {
+      if (mounted && !sameLibraries(_libraries, filtered)) {
         setState(() => _libraries = filtered);
       }
     } catch (_) {}
-  }
-
-  bool _librariesEqual(List<AggregatedLibrary> a, List<AggregatedLibrary> b) {
-    if (a.length != b.length) return false;
-    for (int i = 0; i < a.length; i++) {
-      if (a[i].id != b[i].id) return false;
-    }
-    return true;
   }
 
   // Kids Mode sends /live-tv back to home, so the guide button would only be a

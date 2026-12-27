@@ -278,6 +278,18 @@ void main() {
       expect(api.requestedExcludes.last, containsAll(kDirectoryItemTypes));
     });
 
+    test('a music video library starts flat with only the videos', () async {
+      final api = _FakeItemsApi(collectionType: 'musicvideos');
+      final vm = await _viewModel(api);
+
+      await vm.load();
+      expect(vm.folderView, isFalse);
+      expect(api.requestedIncludes, [
+        ['MusicVideo'],
+      ]);
+      expect(api.requestedRecursive.first, isTrue);
+    });
+
     test('grouping steps aside while folders are shown', () async {
       final api = _FakeItemsApi(collectionType: 'movies');
       final vm = await _viewModel(api);

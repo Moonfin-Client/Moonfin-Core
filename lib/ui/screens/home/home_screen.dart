@@ -49,6 +49,7 @@ import '../../../preference/home_rows.dart';
 import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
+import '../../widgets/bidi_text.dart';
 import '../../widgets/exit_confirmation_dialog.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
@@ -79,9 +80,11 @@ import '../../widgets/left_sidebar.dart';
 import '../../widgets/library_card_art.dart';
 import '../../widgets/library_row.dart';
 import '../../widgets/media_bar.dart';
+import '../../widgets/mediabar/aya_media_bar.dart';
 import '../../widgets/mediabar/banner_media_bar.dart';
 import '../../widgets/mediabar/makd_classic.dart';
 import '../../widgets/mediabar/media_bar_layout.dart';
+import '../../widgets/mediabar/mobile_chrome_insets.dart';
 import '../../widgets/image_source.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
@@ -210,7 +213,7 @@ class _HomeShellState extends State<_HomeShell>
   int _returnRefreshes = 0;
 
   late final _selection = HomeRowSelection(
-    isOnTop: () => _observedRoute?.isCurrent ?? true,
+    isOnTop: () => _contentRowsKey.currentState?.isOnTop ?? true,
     onSelected: _onSelectionSettled,
   );
   final GlobalKey<HomeRowListState> _contentRowsKey =
@@ -229,7 +232,6 @@ class _HomeShellState extends State<_HomeShell>
   bool _lastPluginAvailable = false;
   bool _themeMusicRegistered = false;
   String? _lastObservedPath;
-  ModalRoute<dynamic>? _observedRoute;
 
   bool _lastMergeRadarrSonarrCalendars = false;
   bool _lastRadarrCalendarShowCinema = false;
@@ -342,25 +344,9 @@ class _HomeShellState extends State<_HomeShell>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final route = ModalRoute.of(context);
-    if (route == null || route == _observedRoute) return;
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-    }
-    _observedRoute = route;
-    routeLifecycleObserver.subscribe(this, route);
-  }
-
-  @override
   void dispose() {
     _partyRooms?.removeListener(_onPartyRoomsChanged);
     _partyRooms?.setHomeVisible(false);
-    if (_observedRoute != null) {
-      routeLifecycleObserver.unsubscribe(this);
-      _observedRoute = null;
-    }
     appRouter.routerDelegate.removeListener(_onRouteChanged);
     homeRefreshBus.removeListener(_onHomeRefreshRequested);
     userDataSync.removeListener(_onUserDataChanged);
@@ -505,7 +491,7 @@ class _HomeShellState extends State<_HomeShell>
       _viewModel.refresh();
     }
     _maybeRegisterThemeMusic();
-    setState(() {});
+    SettingsPanel.rebuildWhenVisible(context);
   }
 
   void _onSelectionSettled(AggregatedItem? item) {
@@ -674,16 +660,18 @@ class _HomeShellState extends State<_HomeShell>
                     ),
                   const HomeGradientScrim(),
                   Positioned.fill(
-                    child: HomeRowList(
-                      key: _contentRowsKey,
-                      viewModel: _viewModel,
-                      mediaBarViewModel: _viewModel.mediaBarViewModel,
-                      prefs: _userPrefs,
-                      selectedItemNotifier: _selection.item,
-                      onItemSelected: _selection.select,
-                      isHoverPausedNotifier: _isHoverPausedNotifier,
-                      isScrolledToTopNotifier: _isScrolledToTopNotifier,
-                      route: _observedRoute,
+                    child: RouteListener(
+                      listener: this,
+                      child: HomeRowList(
+                        key: _contentRowsKey,
+                        viewModel: _viewModel,
+                        mediaBarViewModel: _viewModel.mediaBarViewModel,
+                        prefs: _userPrefs,
+                        selectedItemNotifier: _selection.item,
+                        onItemSelected: _selection.select,
+                        isHoverPausedNotifier: _isHoverPausedNotifier,
+                        isScrolledToTopNotifier: _isScrolledToTopNotifier,
+                      ),
                     ),
                   ),
                   if (seasonalEffect != UserPreferences.seasonalNone)
@@ -746,10 +734,6 @@ class HomeRowList extends StatefulWidget {
   /// act on while it's showing.
   final String hostRoute;
 
-  /// [hostRoute] itself. The host looks it up, since asking for it here would
-  /// rebuild every row whenever a screen opens or closes on top.
-  final ModalRoute<dynamic>? route;
-
   /// Up from the top row, in place of going to the navbar.
   final VoidCallback? onUpFromTop;
 
@@ -778,7 +762,6 @@ class HomeRowList extends StatefulWidget {
     required this.onItemSelected,
     required this.isHoverPausedNotifier,
     required this.isScrolledToTopNotifier,
-    required this.route,
     this.hostRoute = Destinations.home,
     this.onUpFromTop,
     this.topBar,
@@ -798,6 +781,12 @@ class HomeRowListState extends State<HomeRowList>
     implements AudioOwnable {
   static const double _kHomeRowLabelInset = 16.0;
   static const double _kHomeRowTrailingInset = 20.0;
+  static const _kHomeRowPadding = EdgeInsetsDirectional.fromSTEB(
+    _kHomeRowLabelInset,
+    5,
+    _kHomeRowTrailingInset,
+    5,
+  );
   static const double _focusedRowExtraSpacing = 20.0;
   static const Duration _focusedRowSpacingDuration = Duration(
     milliseconds: 200,
@@ -1386,7 +1375,7 @@ class HomeRowListState extends State<HomeRowList>
   @override
   void initState() {
     super.initState();
-    if (widget.route case final route?) {
+    if (_route case final route?) {
       routeLifecycleObserver.subscribe(this, route);
     }
     HardwareKeyboard.instance.addHandler(_handleLateHardwareKey);
@@ -1503,12 +1492,9 @@ class HomeRowListState extends State<HomeRowList>
     // shows its details there.
     final firstRowBand = _rowShowsBand(0);
     final safeTop = _safeTop;
-    final navbarIsTop = prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
     final fullScreenRows = expandedHomeRows(prefs);
 
-    final navbarHeight = PlatformDetection.isTV
-        ? (fullScreenRows ? 95.0 : (navbarIsTop ? 45.0 : 15.0))
-        : (navbarIsTop ? (PlatformDetection.useMobileUi ? 60.0 : 80.0) : (fullScreenRows ? 0.0 : 80.0));
+    final navbarHeight = _rowsNavbarHeight();
 
     final listTopPadding = includeMediaBar || firstRowBand
         ? 0.0
@@ -2599,6 +2585,10 @@ class HomeRowListState extends State<HomeRowList>
         (mediaBarState is MediaBarReady && mediaBarState.items.isNotEmpty);
   }
 
+  late final _route = RouteListener.routeOf(context);
+
+  bool get isOnTop => _route?.isCurrent ?? true;
+
   bool _isHomeRouteActive() {
     // Other hosts are pushed over Home, and a push leaves the router's
     // location on Home's path, so only their own route can tell.
@@ -2607,7 +2597,7 @@ class HomeRowListState extends State<HomeRowList>
     final onHomePath =
         path == widget.hostRoute || path.startsWith('${widget.hostRoute}/');
     if ((hostIsHome && !onHomePath) || !mounted) return false;
-    return widget.route?.isCurrent ?? true;
+    return isOnTop;
   }
 
   bool _mayRestoreHomeFocus() {
@@ -2817,16 +2807,29 @@ class HomeRowListState extends State<HomeRowList>
     return screenHeight * 0.55;
   }
 
+  /// The bar's slot with no row peeking: its height, plus the top bar Banner
+  /// starts below or the room Aya keeps around its frame.
+  double _mediaBarSlot() {
+    final height = _mediaBarHeight();
+    if (_isBannerMode()) return height + topBarInset(context, widget.prefs);
+    if (_isAyaMode()) {
+      return height +
+          AyaMediaBar.insets(context, widget.prefs, height).vertical;
+    }
+    return height;
+  }
+
   /// The media bar's slot in the list. A peeking first row starts higher up,
   /// over the bottom of the bar.
   double _mediaBarExtent() =>
-      _rowPeek > 0 ? _peekedBarHeight() - _rowPeek : _mediaBarHeight();
+      _rowPeek > 0 ? _peekedBarHeight() - _rowPeek : _mediaBarSlot();
 
   /// How tall the bar draws under a peeking row: the whole screen, or the
-  /// height a theme's tree gives it.
+  /// slot a theme's tree gives it.
   double _peekedBarHeight() =>
-      (activeMediaBarLayout(widget.prefs)?.height ?? 1) *
-      MediaQuery.sizeOf(context).height;
+      activeMediaBarLayout(widget.prefs)?.height == null
+      ? MediaQuery.sizeOf(context).height
+      : _mediaBarSlot();
 
   /// Places the middle of the first row's artwork on the bottom edge of the
   /// bar when Peek Home Rows is on. MakD off TV starts the rows at 65%
@@ -4846,7 +4849,7 @@ class HomeRowListState extends State<HomeRowList>
         focusRow,
         SizedBox(height: carouselPanelGap(scale)),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             _kHomeRowLabelInset,
             0,
             _kHomeRowTrailingInset,
@@ -5125,11 +5128,18 @@ class HomeRowListState extends State<HomeRowList>
     final pageModern = _pageUsesModernLayout();
     final navbarIsTop =
         prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-    final tvTopNavbarInset =
-        navbarIsTop && PlatformDetection.isTV && !PlatformDetection.useMobileUi
-            ? tvTopNavbarRowInset
-            : 0.0;
-    final navbarLeftInset = navbarIsTop ? 16.0 + tvTopNavbarInset : 56.0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // A right to left row starts at the right edge and ends at a left sidebar.
+    final endsAtSidebar =
+        rtl && !navbarIsTop && !PlatformDetection.useMobileUi;
+    final leadingInset =
+        (navbarIsTop || rtl
+            ? 16.0 +
+                  (PlatformDetection.isTV && !PlatformDetection.useMobileUi
+                      ? tvTopNavbarRowInset
+                      : 0.0)
+            : 56.0) +
+        (pageModern ? _kHomeRowLabelInset : 0);
     final platformScale = homeRowPlatformScale(_desktopUiScaleFactor());
     final v2ImageHeight =
         modernImageHeight(posterSize, platformScale);
@@ -5145,14 +5155,15 @@ class HomeRowListState extends State<HomeRowList>
       child: ListView(
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.only(
+          left: endsAtSidebar ? 56.0 : 0,
           top: safeTop + (navbarIsTop ? 70.0 : 24.0),
           bottom: 48.0,
         ),
         children: [
           for (int i = 0; i < 4; i++) ...[
             Padding(
-              padding: EdgeInsets.only(
-                left: navbarLeftInset + (pageModern ? _kHomeRowLabelInset : 0),
+              padding: EdgeInsetsDirectional.only(
+                start: leadingInset,
                 bottom: 8.0,
                 top: i == 0 ? 0 : 24.0,
               ),
@@ -5165,8 +5176,7 @@ class HomeRowListState extends State<HomeRowList>
             SkeletonHomeRow(
               cardWidth: cardWidth,
               imageHeight: imageHeight,
-              leadingPadding:
-                  navbarLeftInset + (pageModern ? _kHomeRowLabelInset : 0),
+              leadingPadding: leadingInset,
               itemSpacing: 14.0,
               isModern: pageModern,
               count: 8,
@@ -5219,6 +5229,9 @@ class HomeRowListState extends State<HomeRowList>
         widget.prefs.get(UserPreferences.fullScreenRows);
     final navbarIsTop =
         widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
+    // Under a bottom navbar a host's top bar only has to line up with the
+    // floating back button.
+    if (widget.topBar != null && NavigationLayout.usesBottomNavbar) return 10.0;
     return PlatformDetection.isTV
         ? (fullScreenRows ? 95.0 : (navbarIsTop ? 45.0 : 15.0))
         : (navbarIsTop
@@ -5234,10 +5247,13 @@ class HomeRowListState extends State<HomeRowList>
   }
 
   /// Where Classic rows start with no band above them. A host's top bar hangs
-  /// below the navbar, so there they start under it.
-  double get _classicRowsTop => widget.topBar == null
-      ? _safeTop + 56
-      : math.max(_safeTop + 56, _infoTopPadding());
+  /// below the navbar, so there they start under it. Phones start them right
+  /// there, without the extra room TV and desktop keep.
+  double get _classicRowsTop {
+    if (widget.topBar == null) return _safeTop + 56;
+    if (PlatformDetection.useMobileUi) return _infoTopPadding();
+    return math.max(_safeTop + 56, _infoTopPadding());
+  }
 
   Widget _buildRows(BuildContext context) {
     final rowsStale = _rowsStale;
@@ -5278,7 +5294,7 @@ class HomeRowListState extends State<HomeRowList>
         ? _mediaBarHeight()
         : mediaBarUnderRows
         ? _peekedBarHeight()
-        : MediaQuery.sizeOf(context).height - _rowPeekCover;
+        : _peekedBarHeight() - _rowPeekCover;
     final mediaBarRowPeek = mediaBarUnderRows ? _rowPeekCover : 0.0;
     // The peeking row steps aside with the navbar while a trailer fills the
     // screen.
@@ -5300,15 +5316,25 @@ class HomeRowListState extends State<HomeRowList>
               ? (safeTop + navbarHeight + 8.0).clamp(56.0, double.infinity)
               : safeTop + navbarHeight + 8)
         : _classicRowsTop;
-    final tvTopNavbarInset =
-        navbarIsTop && PlatformDetection.isTV && !PlatformDetection.useMobileUi
-        ? tvTopNavbarRowInset
-        : 0.0;
-    final rowLeftInset =
-        (navbarIsLeft && !PlatformDetection.useMobileUi
-            ? 56.0
-            : tvTopNavbarInset) +
-        (!PlatformDetection.useMobileUi ? 16.0 : 0.0);
+    final sidebarOnLeft = navbarIsLeft && !PlatformDetection.useMobileUi;
+    // The room a row keeps from a screen edge with no sidebar on it.
+    final edgeInset = PlatformDetection.useMobileUi
+        ? 0.0
+        : (PlatformDetection.isTV ? tvTopNavbarRowInset : 0.0) + 16.0;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // A right to left row ends at the left sidebar, and a row that doesn't
+    // clip itself would draw its last card whole across the sidebar's icons.
+    final clipAtSidebar = rtl && sidebarOnLeft;
+    final rowInsets = EdgeInsets.only(
+      left: sidebarOnLeft ? 56.0 + 16.0 : (rtl ? 0 : edgeInset),
+      right: rtl ? edgeInset : 0,
+    );
+    Widget insetRow(Widget child) => Padding(
+      padding: rowInsets,
+      child: clipAtSidebar
+          ? ClipRect(clipper: const _SidebarEdgeClipper(), child: child)
+          : child,
+    );
     final infoTopPadding = _infoTopPadding();
     // Reserve the info band height up-front so revealing/hiding the InfoArea
     // overlay (a Stack child) does not shift row positions in the ListView.
@@ -5339,7 +5365,7 @@ class HomeRowListState extends State<HomeRowList>
       overlayBottom,
       showInfoOverlay,
       rowsFadeForTrailer,
-      rowLeftInset,
+      rowInsets,
       headerCount,
     );
     final reuseRows = !rowsStale && rowsInputs == _builtRowsInputs;
@@ -5666,9 +5692,8 @@ class HomeRowListState extends State<HomeRowList>
                         !PlatformDetection.useMobileUi || !fullScreenRows;
 
                     if (row.isLoading) {
-                      final itemWidget = Padding(
-                        padding: EdgeInsets.only(left: rowLeftInset),
-                        child: ListenableBuilder(
+                      final itemWidget = insetRow(
+                        ListenableBuilder(
                           listenable: _rowShiftInputs,
                           builder: (context, _) {
                             return _buildShiftedRow(
@@ -5704,9 +5729,8 @@ class HomeRowListState extends State<HomeRowList>
                         );
                       },
                     );
-                    final itemWidget = Padding(
-                      padding: EdgeInsets.only(left: rowLeftInset),
-                      child: ValueListenableBuilder<int?>(
+                    final itemWidget = insetRow(
+                      ValueListenableBuilder<int?>(
                         valueListenable: _activeFocusedRowNotifier,
                         builder: (context, activeRowIndex, _) {
                           return AnimatedPadding(
@@ -5760,12 +5784,13 @@ class HomeRowListState extends State<HomeRowList>
                 right: 0,
                 child: IgnorePointer(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      rowLeftInset + _kHomeRowLabelInset,
-                      infoTopPadding,
-                      16,
-                      8,
-                    ),
+                    padding: rowInsets +
+                        EdgeInsets.fromLTRB(
+                          _kHomeRowLabelInset,
+                          infoTopPadding,
+                          16,
+                          8,
+                        ),
                     child: ValueListenableBuilder<AggregatedItem?>(
                       valueListenable: widget.selectedItemNotifier,
                       builder: (context, selectedItem, _) {
@@ -5836,7 +5861,7 @@ class HomeRowListState extends State<HomeRowList>
           itemSpacing: _rowItemSpacing(squarePosterSide, cardExpansion),
           leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
           clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
-          padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
+          padding: _kHomeRowPadding,
           onIndexChanged: (_, _) {
             _onHomeRowTileFocused(null);
           },
@@ -5947,7 +5972,7 @@ class HomeRowListState extends State<HomeRowList>
       itemExtentOf: (index) => cardWidth * cells[index].width,
       itemSpacing: _rowItemSpacing(cardWidth, cardExpansion),
       clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
-      padding: EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5 + headroom),
+      padding: _kHomeRowPadding.copyWith(bottom: 5 + headroom),
       onIndexChanged: (_, item) {
         _focusedGame.value = (row.id, item);
         _onHomeRowTileFocused(item);
@@ -5996,7 +6021,7 @@ class HomeRowListState extends State<HomeRowList>
                 SizedBox(
                   height: _gameDescriptionHeight(),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       _kHomeRowLabelInset,
                       4,
                       _kHomeRowTrailingInset,
@@ -6005,11 +6030,11 @@ class HomeRowListState extends State<HomeRowList>
                     child: ValueListenableBuilder<(String, AggregatedItem)?>(
                       valueListenable: _focusedGame,
                       builder: (context, focused, _) => Container(
-                        alignment: Alignment.topLeft,
+                        alignment: AlignmentDirectional.topStart,
                         constraints: BoxConstraints(
                           maxWidth: 1200 * metadataScale,
                         ),
-                        child: Text(
+                        child: BidiText(
                           focused?.$1 == row.id
                               ? cleanOverview(
                                   focused!.$2.overview,
@@ -6088,7 +6113,7 @@ class HomeRowListState extends State<HomeRowList>
         itemSpacing: _rowItemSpacing(side, false),
         leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
         clipBehavior: Clip.hardEdge,
-        padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
+        padding: _kHomeRowPadding,
         onIndexChanged: (_, _) => _onHomeRowTileFocused(null),
         onFocusChange: (has) => _onRowFocusTracked(rowIndex, has),
         onVerticalNavigation: (isUp) => _onRowVerticalNavigation(
@@ -6117,6 +6142,8 @@ class HomeRowListState extends State<HomeRowList>
               ],
               imageUrl: contentId == null
                   ? null
+                  : card.contentType == 'Episode'
+                  ? client.imageApi.getPrimaryImageUrl(contentId, maxWidth: 480)
                   : client.imageApi.getBackdropImageUrl(
                       contentId,
                       maxWidth: 480,
@@ -6181,7 +6208,7 @@ class HomeRowListState extends State<HomeRowList>
           itemSpacing: _rowItemSpacing(squarePosterSide, cardExpansion),
           leadingPadding: _modernSpacing(row) ? _kHomeRowLabelInset : 0,
           clipBehavior: cardExpansion ? Clip.none : Clip.hardEdge,
-          padding: const EdgeInsets.fromLTRB(_kHomeRowLabelInset, 5, 20, 5),
+          padding: _kHomeRowPadding,
           onIndexChanged: (_, item) {
             _onHomeRowTileFocused(item);
           },
@@ -6416,7 +6443,7 @@ class HomeRowListState extends State<HomeRowList>
           leadingPadding: isRowsV2 ? _kHomeRowLabelInset : 0,
           glide: glide,
           clipBehavior: (isRowsV2 || cardExpansion) ? Clip.none : Clip.hardEdge,
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             _kHomeRowLabelInset,
             rowPadding,
             _kHomeRowTrailingInset,
@@ -7192,7 +7219,7 @@ class HomeRowListState extends State<HomeRowList>
           mainAxisSize: MainAxisSize.min,
           children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               _kHomeRowLabelInset,
               homeRowHeaderTop(isRowsV2),
               8,
@@ -7826,6 +7853,21 @@ class _OverlayTopClipper extends CustomClipper<Rect> {
 
   @override
   bool shouldReclip(_OverlayTopClipper oldClipper) => oldClipper.top != top;
+}
+
+class _SidebarEdgeClipper extends CustomClipper<Rect> {
+  const _SidebarEdgeClipper();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    0,
+    Rect.largest.top,
+    Rect.largest.right,
+    Rect.largest.bottom,
+  );
+
+  @override
+  bool shouldReclip(_SidebarEdgeClipper oldClipper) => false;
 }
 
 class _PreviewCardShell extends StatelessWidget {

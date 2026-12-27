@@ -5,9 +5,9 @@ import 'package:moonfin/ui/screens/playback/osd_buttons.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// The tvOS OSD is drawn natively and can't read the preferences itself, so the
-// arrangement reaches it as this list of ids. Getting the list wrong is the
-// whole setting going missing on that platform.
+// The Apple style player is drawn natively and can't read the preferences
+// itself, so the arrangement reaches it as this list of ids. Getting the list
+// wrong is the whole setting going missing there.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -25,14 +25,14 @@ void main() {
 
   test('offers every button a TV can draw and no others', () async {
     expect(visibleOsdButtonIds(prefs), [
+      OsdButton.subtitles.id,
+      OsdButton.audio.id,
       OsdButton.syncPlay.id,
       OsdButton.favorite.id,
       OsdButton.speed.id,
       OsdButton.chapters.id,
       OsdButton.episodes.id,
       OsdButton.queue.id,
-      OsdButton.subtitles.id,
-      OsdButton.audio.id,
       OsdButton.castAndCrew.id,
       OsdButton.quality.id,
       OsdButton.zoom.id,

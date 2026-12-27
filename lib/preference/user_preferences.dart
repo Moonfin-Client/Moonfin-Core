@@ -172,7 +172,6 @@ class UserPreferences extends ChangeNotifier {
     _repairMediaBarContentType();
     _repairMediaBarSourceType();
     _migrateDefaultAudioLanguagePreference();
-    _migrateSeerrPreferenceKeys();
     _migrateThemeMediaBarLayout();
     _migrateSeerrRowsVisibility();
     _enforceMediaQueuingAlwaysOn();
@@ -249,17 +248,6 @@ class UserPreferences extends ChangeNotifier {
       await _store.remove(_legacyTvOfflineDownloadsKey);
     }
     return write;
-  }
-
-  // Carry over the pre-rename jellyseerr* preference keys to their seerr* names.
-  void _migrateSeerrPreferenceKeys() {
-    const legacyBlockNsfw = 'jellyseerrBlockNsfw';
-    if (_store.containsKey(legacyBlockNsfw)) {
-      final value = _store.get(
-        Preference(key: legacyBlockNsfw, defaultValue: false),
-      );
-      _setIfMissing(seerrBlockNsfw, value);
-    }
   }
 
   // The media bar's tree used to share the screens layout switch. Its value
@@ -718,6 +706,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_detail_screen_style',
     'pref_detail_original_title_mode',
     'pref_library_original_title_mode',
+    'pref_playlists_group_by_type',
     'pref_library_style',
     'pref_book_library_style',
     'pref_music_library_style',
@@ -946,7 +935,6 @@ class UserPreferences extends ChangeNotifier {
     'pref_personal_rating_style',
     'pref_personal_rating_intervals',
     'tmdbApiKey',
-    'seerrBlockNsfw',
     'seerrShowMissingCollectionItems',
     'enabledRatings',
     'homeRowsEnableAdditionalRatings',
@@ -2979,7 +2967,7 @@ class UserPreferences extends ChangeNotifier {
   /// never.
   static final sleepAfterIdle = Preference(
     key: 'pref_sleep_after_idle',
-    defaultValue: 0,
+    defaultValue: 60,
   );
 
   static final screensaverDimming = Preference(
@@ -3377,14 +3365,11 @@ class UserPreferences extends ChangeNotifier {
     values: PlaybackEnginePreference.values,
   );
 
-  /// Which player video plays through on iOS and Apple TV. Belongs to the
-  /// device rather than the account, so it isn't synced. Apple TV keeps the
-  /// native player it always had unless the viewer switches.
+  /// Which player video plays through on iOS, Apple TV and macOS. Belongs to
+  /// the device rather than the account, so it isn't synced.
   static final applePlayerUi = EnumPreference(
     key: 'pref_apple_player_ui',
-    defaultValue: PlatformDetection.isAppleTV
-        ? ApplePlayerUi.native
-        : ApplePlayerUi.flutter,
+    defaultValue: ApplePlayerUi.native,
     values: ApplePlayerUi.values,
   );
 
@@ -4991,11 +4976,6 @@ class UserPreferences extends ChangeNotifier {
 
   static final seerrEnabled = Preference(
     key: 'seerr_enabled',
-    defaultValue: false,
-  );
-
-  static final seerrBlockNsfw = Preference(
-    key: 'seerrBlockNsfw',
     defaultValue: false,
   );
 

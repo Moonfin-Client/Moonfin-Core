@@ -20,6 +20,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/browse/book_category_screen.dart';
 import 'package:moonfin/ui/screens/browse/book_library_screen.dart';
 import 'package:moonfin/ui/widgets/book/book_navigation.dart';
+import 'package:moonfin/ui/widgets/focus/hub_focus_memory.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/util/game_library.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -346,6 +347,7 @@ Future<UserPreferences> setUpBookScreens(FakeBookLibrary library) async {
 Future<void> tearDownBookScreens() async {
   PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
   NavigationLayout.chromeFocusRoots.clear();
+  HubFocusMemory.clearAll();
   await GetIt.instance.reset();
 }
 

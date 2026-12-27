@@ -387,6 +387,7 @@ void main() {
     for (final (collectionType, types) in [
       ('movies', ['Movie']),
       ('tvshows', ['Series']),
+      ('musicvideos', ['MusicVideo']),
     ]) {
       final api = _RecordingItemsApi()..collectionType = collectionType;
       final vm = await _viewModel(api);
@@ -507,8 +508,12 @@ void main() {
     expect(api.includeItemTypes, ['Book', 'Audio', 'AudioBook']);
   });
 
-  test('genre browse outside the video libraries is left unscoped', () async {
-    for (final collectionType in ['audiobooks', 'musicvideos', 'homevideos']) {
+  test('genre browse outside movies and shows keeps the library types', () async {
+    for (final (collectionType, types) in [
+      ('audiobooks', null),
+      ('homevideos', null),
+      ('musicvideos', ['MusicVideo']),
+    ]) {
       final api = _RecordingItemsApi()..collectionType = collectionType;
       final vm = await _viewModel(
         api,
@@ -518,7 +523,7 @@ void main() {
 
       await vm.load();
 
-      expect(api.includeItemTypes, isNull, reason: collectionType);
+      expect(api.includeItemTypes, types, reason: collectionType);
       vm.dispose();
     }
   });

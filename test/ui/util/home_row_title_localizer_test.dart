@@ -17,6 +17,11 @@ class _FrenchSinceYouWatched extends AppLocalizationsEn {
       'Parce que vous avez regardé « $title »';
 }
 
+class _GermanRewatch extends AppLocalizationsEn {
+  @override
+  String get rewatchRowTitle => 'Noch einmal ansehen';
+}
+
 // The wording the Seerr page showed while these titles were hardcoded in the
 // view model. They are spelled out as literals on purpose, because comparing
 // against the l10n getters would restate the implementation and pass either
@@ -71,6 +76,19 @@ void main() {
       );
       expect(localizeHomeRowTitle(row: row, l10n: _l10n), entry.value);
     }
+  });
+
+  test('the rewatch row takes its title from the translations', () {
+    const row = HomeRow(
+      id: 'rewatch',
+      title: 'Rewatch',
+      rowType: HomeRowType.latestMedia,
+    );
+    expect(localizeHomeRowTitle(row: row, l10n: _l10n), 'Rewatch');
+    expect(
+      localizeHomeRowTitle(row: row, l10n: _GermanRewatch()),
+      'Noch einmal ansehen',
+    );
   });
 
   group('a Since You Watched row', () {

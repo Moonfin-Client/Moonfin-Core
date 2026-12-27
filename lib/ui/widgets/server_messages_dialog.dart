@@ -42,12 +42,22 @@ void openServerMessagesFromNotification() {
 
 bool _dialogOpen = false;
 
+/// Whether the messages window is open.
+bool get isServerMessagesDialogOpen => _dialogOpen;
+
 /// Opens the window listing the messages the server admin sent.
 ///
 /// Only one at a time. The window follows the service, so a message that
 /// arrives while it is open shows up in place, and opening another over it
 /// would just stack two copies of the same list.
-Future<void> showServerMessagesDialog(BuildContext context) {
+///
+/// [onClosed] runs when the window is closed: by the user, or by the app
+/// closing it on purpose. Not when it goes away because the page under it was
+/// replaced, since then nobody may have seen it.
+Future<void> showServerMessagesDialog(
+  BuildContext context, {
+  VoidCallback? onClosed,
+}) {
   if (_dialogOpen) return Future<void>.value();
   final service = GetIt.instance<ServerMessagesService>();
 
@@ -61,7 +71,12 @@ Future<void> showServerMessagesDialog(BuildContext context) {
     context,
     title: AppLocalizations.of(context).serverMessages,
     maxWidth: math.max(340.0, math.min(width - 80, 720.0)),
-    builder: (dialogContext) => _ServerMessagesBody(service: service),
+    builder: (dialogContext) => PopScope<void>(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) onClosed?.call();
+      },
+      child: _ServerMessagesBody(service: service),
+    ),
   ).whenComplete(() => _dialogOpen = false);
 }
 

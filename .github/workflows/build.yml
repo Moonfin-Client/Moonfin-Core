@@ -69,10 +69,10 @@ concurrency:
 env:
   # checks.yml reads this line with sed, so keep it on one line in this
   # form.
-  FLUTTER_VERSION: '3.47.9'
+  FLUTTER_VERSION: '3.50.4'
   # A tag on the tvOS Flutter fork, built on the version above. Bump it with
   # FLUTTER_VERSION.
-  FLUTTER_TVOS_REF: 'v3.47.9-tvos.1.11.5'
+  FLUTTER_TVOS_REF: 'v3.50.4-tvos.1.14.0'
 
 jobs:
   # Decides which platform jobs run. Job-level if can't read env, so this one
@@ -650,7 +650,17 @@ jobs:
         with:
           name: windows-exe
           path: Moonfin_Windows_v*.exe
+          # A re-run still has the last attempt's upload, and two with one name
+          # break the replace step below.
+          overwrite: true
           if-no-files-found: error
+
+      # GitHub can take a few seconds to list a new upload, and SignPath fails
+      # for good if it asks before then.
+      - name: Wait for GitHub to list the installer
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: Start-Sleep -Seconds 60
 
       # Tags only, so a pull request neither spends a signing request nor needs
       # the token. Inno Setup packs moonfin.exe and its DLLs before this runs,
@@ -777,7 +787,17 @@ jobs:
         with:
           name: windows-arm64-exe
           path: Moonfin_WindowsARM64_v*.exe
+          # A re-run still has the last attempt's upload, and two with one name
+          # break the replace step below.
+          overwrite: true
           if-no-files-found: error
+
+      # GitHub can take a few seconds to list a new upload, and SignPath fails
+      # for good if it asks before then.
+      - name: Wait for GitHub to list the installer
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: Start-Sleep -Seconds 60
 
       # Tags only, so a pull request neither spends a signing request nor needs
       # the token. Inno Setup packs moonfin.exe and its DLLs before this runs,

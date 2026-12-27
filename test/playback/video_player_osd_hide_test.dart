@@ -17,6 +17,7 @@ import 'package:moonfin/data/services/cast/cast_target.dart';
 import 'package:moonfin/data/services/cast/native_airplay_channel.dart';
 import 'package:moonfin/data/services/cast/native_cast_channel.dart';
 import 'package:moonfin/data/services/cast/native_dlna_channel.dart';
+import 'package:moonfin/data/services/cast/playback_selection.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
@@ -120,19 +121,16 @@ class _Cast extends Fake implements CastService {
 
   @override
   Future<void> playToTarget(
-    CastTarget target, {
-    required AggregatedItem item,
-    List<AggregatedItem>? queueItems,
-    int? startPositionTicks,
-    String? mediaSourceId,
-    bool pinMediaSource = false,
-    int? audioStreamIndex,
-    int? subtitleStreamIndex,
-  }) async {
-    castItemNotifier.value = item;
+    CastTarget target,
+    PlaybackSelection selection,
+  ) async {
+    selections.add(selection);
+    castItemNotifier.value = selection.item;
     activeKindNotifier.value = target.kind;
-    remotePositionNotifier.value = startPositionTicks ?? 0;
+    remotePositionNotifier.value = selection.startPositionTicks ?? 0;
   }
+
+  final selections = <PlaybackSelection>[];
 
   @override
   Future<void> play(CastTargetKind kind) async => calls.add('play');
@@ -155,7 +153,10 @@ class _Screensaver extends Fake implements ScreensaverController {
   void setPlaybackActive(bool active) {}
 }
 
-class _Lifecycle extends Fake implements PlaybackLifecycleHandler {}
+class _Lifecycle extends Fake implements PlaybackLifecycleHandler {
+  @override
+  Stream<void> get staleReturnStream => const Stream.empty();
+}
 
 class _InParty extends SiloWatchPartyManager {
   _InParty(super.playbackManager);
@@ -303,11 +304,12 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  Future<void> mountPlayer(WidgetTester tester) async {
+  Future<void> mountPlayer(WidgetTester tester, {Locale? locale}) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('en')],
+        supportedLocales: [const Locale('en'), ?locale],
         home: const VideoPlayerScreen(),
       ),
     );
@@ -770,14 +772,14 @@ void main() {
   });
 
   group('holding Left or Right on TV', () {
-    Future<void> playOnTv(WidgetTester tester) async {
+    Future<void> playOnTv(WidgetTester tester, {Locale? locale}) async {
       PlatformDetection.setTvMode(true);
       addTearDown(() => PlatformDetection.setTvMode(false));
       await GetIt.instance<UserPreferences>().set(
         UserPreferences.skipForwardLength,
         10000,
       );
-      await mountPlayer(tester);
+      await mountPlayer(tester, locale: locale);
       manager.state.setDuration(const Duration(hours: 10));
       manager.state.setPlaying(true);
       await tester.pump();
@@ -830,6 +832,38 @@ void main() {
         expect(focused(), isNot('video_player_tv_seekbar'));
         expect(manager.seeks, isEmpty, reason: 'Right moved along the buttons');
 
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('right to left, the seek bar and the buttons stay left to '
+          'right', (tester) async {
+        double focusedLeft() => FocusManager.instance.primaryFocus!.rect.left;
+        Future<void> press(LogicalKeyboardKey key, [int wait = 300]) async {
+          await tester.sendKeyEvent(key);
+          await advance(tester, wait);
+        }
+
+        await playOnTv(tester, locale: const Locale('he'));
+        manager.state.setPosition(const Duration(minutes: 10));
+        await press(LogicalKeyboardKey.arrowDown, 700);
+        expect(
+          Directionality.of(tester.element(find.byType(Slider))),
+          TextDirection.ltr,
+        );
+        await press(LogicalKeyboardKey.arrowDown);
+        final play = focusedLeft();
+        await press(LogicalKeyboardKey.arrowLeft);
+        expect(focusedLeft(), lessThan(play));
+        await press(LogicalKeyboardKey.arrowRight);
+        await press(LogicalKeyboardKey.arrowRight);
+        expect(focusedLeft(), greaterThan(play));
+        expect(manager.seeks, isEmpty);
+
+        await press(LogicalKeyboardKey.arrowUp);
+        await press(LogicalKeyboardKey.arrowLeft);
+        expect(manager.seeks.single, lessThan(const Duration(minutes: 10)));
+
+        await tester.pump(const Duration(seconds: 2));
         await tester.pumpWidget(const SizedBox());
       });
     });
@@ -1888,6 +1922,46 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a cast from the player plays the version on screen', (
+    tester,
+  ) async {
+    final cast = GetIt.instance<CastService>() as _Cast;
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'movie',
+        serverId: 'server',
+        rawData: {'Id': 'movie', 'Type': 'Movie'},
+      ),
+    ]);
+    manager.resolution = StreamResolutionResult(
+      streamUrl: 'http://server/stream',
+      mediaSourceId: 'version-4k',
+      playMethod: StreamPlayMethod.directPlay,
+    );
+    manager.subtitleIndex = 3;
+    await mountPlayer(tester);
+    manager.state.setDuration(const Duration(minutes: 10));
+    manager.state.setPosition(const Duration(seconds: 20));
+    manager.state.setPlaying(true);
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.cast));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Living Room'));
+    await tester.pump();
+    manager.state.setPlaying(false);
+    await tester.pumpAndSettle();
+
+    final selection = cast.selections.single;
+    expect(selection.item.id, 'movie');
+    expect(selection.mediaSourceId, 'version-4k');
+    expect(selection.pinMediaSource, isFalse);
+    expect(selection.subtitleStreamIndex, 3);
+    expect(selection.startPositionTicks, 20 * 10000000);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
   // Issue #1869: after a cast took over, the player's controls still drove
   // the paused copy on the phone.
   testWidgets('once cast, the controls drive the receiver', (tester) async {
@@ -1910,6 +1984,7 @@ void main() {
     await tester.tap(find.text('Living Room'));
     await tester.pump();
     expect(manager.transport, ['pause'], reason: 'the phone hands off');
+    expect(cast.selections.single.startPositionTicks, 20 * 10000000);
     manager.state.setPlaying(false);
     await tester.pumpAndSettle();
     expect(find.text('Casting to Google Cast'), findsOneWidget);

@@ -22,6 +22,7 @@ class _MpvDetectHost extends _RecordingHost {
     'y': '138',
   };
   String? hwdecCurrent;
+  String? pixelAspect;
 
   /// Holds an apply open on its crop command, so a test can land mid-apply.
   Completer<void>? cropGate;
@@ -46,6 +47,7 @@ class _MpvDetectHost extends _RecordingHost {
       return hwdecCurrent == null ? null : 'nv12';
     }
     if (key == 'sub-pos') return subtitlePosition;
+    if (key == 'video-params/par') return pixelAspect;
     for (final entry in lavfi.entries) {
       if (key == MpvLetterboxCrop.metadataProperty(entry.key)) {
         return entry.value;
@@ -701,6 +703,29 @@ void main() {
         async.flushMicrotasks();
       });
     });
+
+    for (final (pixelAspect, fills) in [
+      ('0.7', false),
+      ('0.8', true),
+      ('0', true),
+    ]) {
+      test('a crop with pixel aspect $pixelAspect is judged as shown', () {
+        fakeAsync((async) {
+          final host = _MpvDetectHost()..pixelAspect = pixelAspect;
+          final cropper = MpvLetterboxCropper(
+            host,
+            supported: true,
+            autoDelay: Duration.zero,
+            detectDuration: Duration.zero,
+          );
+          cropper.setEnabled(true);
+          async.flushMicrotasks();
+          expect(cropper.fillsWindow(width: 1920, height: 1080), fills);
+          cropper.cancel();
+          async.flushMicrotasks();
+        });
+      });
+    }
 
     test('nvdec keeps the decoder and downloads frames for cropdetect', () {
       fakeAsync((async) {

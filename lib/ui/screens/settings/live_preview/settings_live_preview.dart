@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:flutter/material.dart';
@@ -12,10 +13,12 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../data/models/aggregated_item.dart';
 import '../../../../data/models/aggregated_library.dart';
+import '../../../../data/models/calendar_entry.dart';
 import '../../../../data/models/media_bar_slide_item.dart';
 import '../../../../data/models/media_segment.dart';
 import '../../../../data/models/trickplay_preview_layout.dart';
 import '../../../../data/models/upcoming_episode_info.dart';
+import '../../../../data/repositories/calendar_repository.dart';
 import '../../../../data/repositories/poster_badge_repository.dart';
 import '../../../../data/services/plugin_sync_service.dart';
 import '../../../../data/services/voice_search_controller.dart';
@@ -35,6 +38,8 @@ import '../../../../util/playback_time_label.dart';
 import '../../../screensaver/bouncing_box.dart';
 import '../../../screensaver/screensaver_gradient_backdrops.dart';
 import '../../../screensaver/screensaver_view.dart';
+import '../../../theme/oled_mode_tuning.dart';
+import '../../../theme/vibrance.dart';
 import '../../../widgets/adaptive/sf_symbol.dart';
 import '../../../widgets/book/book_navigation.dart' show BookCategoryKind;
 import '../../../widgets/bounded_network_image.dart';
@@ -66,6 +71,7 @@ import '../../calendar/calendar_countdown_view.dart';
 import '../../calendar/calendar_month_screen.dart';
 import '../../playback/osd_buttons.dart';
 import '../../setup/setup_wizard_previews.dart';
+import 'preview_calendar_repository.dart';
 import 'preview_row_options_home.dart';
 
 String settingsPreviewSceneName(
@@ -161,6 +167,7 @@ Widget _libraryScene(String? focusedKey) => Builder(
     final books = _bookLibrary;
     if (books != null &&
         (focusedKey == UserPreferences.bookLibraryStyle.key ||
+            focusedKey == UserPreferences.showBookDiscoverTab.key ||
             (video == null && music == null))) {
       final type = books.collectionType;
       return settingsNavbarPreviewOver(
@@ -212,11 +219,29 @@ Widget _libraryScene(String? focusedKey) => Builder(
           libraryId: video.id,
           serverId: video.serverId,
           previewStyle: previewValue(context, UserPreferences.libraryStyle),
+          previewOriginalTitle: _triedOriginalTitle(context, focusedKey),
+          previewUnwatchedCount:
+              focusedKey == UserPreferences.hideLibraryUnwatchedCount.key,
         ),
       ),
     );
   },
 );
+
+/// Null while Off is both the saved choice and the one being looked at, so
+/// moving past the setting doesn't build the library's cards again.
+OriginalTitleDisplay? _triedOriginalTitle(
+  BuildContext context,
+  String? focusedKey,
+) {
+  final pref = UserPreferences.libraryOriginalTitleMode;
+  if (focusedKey != pref.key) return null;
+  final tried = previewValue(context, pref);
+  return tried == OriginalTitleDisplay.off &&
+          GetIt.instance<UserPreferences>().get(pref) == tried
+      ? null
+      : tried;
+}
 
 /// The player lays out landscape even with the phone interface, where
 /// playback rotates, so a phone or tablet gets its own screen on its side. A
@@ -230,6 +255,17 @@ Size get _playerDesignSize {
   if (PlatformDetection.useMobileUi) return const Size(844, 390);
   return const Size(1280, 800);
 }
+
+/// Skia keeps a picture of a layer that isn't quite opaque for as long as
+/// nothing in it changes, so on a TV the list can move without the preview
+/// being drawn again every frame. Impeller doesn't, so there it would only
+/// cost an extra layer.
+Widget _heldPicture(Widget child) =>
+    PlatformDetection.isAndroid &&
+        PlatformDetection.isTV &&
+        !ImageFilter.isShaderFilterSupported
+    ? Opacity(opacity: 254 / 255, child: child)
+    : child;
 
 double settingsPreviewAspect(SettingsPreviewScene scene) =>
     scene == SettingsPreviewScene.player
@@ -289,6 +325,7 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
     return ListenableBuilder(
       listenable: _previewListenable(controller),
       builder: (context, _) {
+        controller.markDrawn();
         final scene = controller.scene;
         final frame = AspectRatio(
           aspectRatio: settingsPreviewAspect(scene),
@@ -308,10 +345,18 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
                     key: ValueKey(scene),
                     child: ExcludeFocus(
                       child: IgnorePointer(
-                        child: _atTriedUiScale(
-                          context,
-                          controller,
-                          _sceneWidget(controller, scene),
+                        child: VibranceScope(
+                          filter: Vibrance.filterFor(
+                            previewValue(
+                              context,
+                              UserPreferences.oledMode,
+                            ).tuning,
+                          ),
+                          child: _atTriedUiScale(
+                            context,
+                            controller,
+                            _sceneWidget(controller, scene),
+                          ),
                         ),
                       ),
                     ),
@@ -329,11 +374,11 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
             SettingsPreviewScenes(
               controller: controller,
               focusNode: widget.sceneFocus,
-              onExitLeft: widget.onLeaveScenes,
+              onExitStart: widget.onLeaveScenes,
               onVerticalNavigation: widget.onScenesVertical,
             ),
             const SizedBox(height: 10),
-            Flexible(child: Center(child: frame)),
+            Flexible(child: Center(child: _heldPicture(frame))),
           ],
         );
       },
@@ -347,16 +392,7 @@ class _SettingsLivePreviewState extends State<SettingsLivePreview> {
     final key = controller.focused?.prefKey;
     return switch (scene) {
       SettingsPreviewScene.home => switch (key) {
-        'mediaBarMode' ||
-        'mediaBarOverlayColor' ||
-        'mediaBarOverlayOpacity' ||
-        'mediaBarEnableAdditionalRatings' ||
-        'mediaBarEnabledRatings' ||
-        'mediaBarShowRatingLabels' ||
-        'mediaBarShowRatingBadges' ||
-        'mediaBarNewReleaseBanner' ||
-        'mediaBarNewReleaseDays' ||
-        'mediaBarRowPeek' => Builder(
+        final key? when key.startsWith('mediaBar') => Builder(
           builder: (context) => mediaBarPreview(
             previewValue(context, UserPreferences.mediaBarMode),
           ),
@@ -422,8 +458,9 @@ class SettingsPreviewScenes extends StatelessWidget {
   /// focus and the preview just follows the focused setting.
   final FocusNode? focusNode;
 
-  /// Left off the first scene.
-  final VoidCallback? onExitLeft;
+  /// Off the first scene, which is Left reading left to right and Right
+  /// reading right to left.
+  final VoidCallback? onExitStart;
 
   /// Up or Down off the scenes, true when it was used.
   final bool Function(bool isUp)? onVerticalNavigation;
@@ -439,7 +476,7 @@ class SettingsPreviewScenes extends StatelessWidget {
     super.key,
     required this.controller,
     this.focusNode,
-    this.onExitLeft,
+    this.onExitStart,
     this.onVerticalNavigation,
     this.leading,
     this.onSceneTap,
@@ -449,6 +486,7 @@ class SettingsPreviewScenes extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scenes = settingsPreviewScenes;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     // The strip keeps a fixed height and measures its labels once, so the
     // scale is capped the way the category strip's is and a new one gets a
     // fresh strip.
@@ -465,7 +503,9 @@ class SettingsPreviewScenes extends StatelessWidget {
           onSceneTap?.call();
         },
         focusNode: focusNode,
-        onExitLeft: onExitLeft,
+        overFlatColor: true,
+        onExitLeft: rtl ? null : onExitStart,
+        onExitRight: rtl ? onExitStart : null,
         onVerticalNavigation: onVerticalNavigation,
         alignment: leading == null
             ? Alignment.centerRight
@@ -717,9 +757,6 @@ enum _PlayerMoment {
   watching,
 }
 
-/// The label the player shows while a stream comes up.
-const _streamLoadingLabel = 'Loading Stream...';
-
 /// Subtitle settings get the episode playing with its controls hidden, so
 /// nothing covers the line.
 bool _isSubtitleKey(String key) =>
@@ -782,7 +819,8 @@ class SettingsPlayerPreview extends StatelessWidget {
       'replace_skip_outro_with_next_up' => _PlayerMoment.outro,
       'next_up_behavior' ||
       'next_up_timeout' ||
-      'pref_show_next_air_date' => _PlayerMoment.end,
+      'pref_show_next_air_date' ||
+      'pref_date_format' => _PlayerMoment.end,
       'showDescriptionOnPause' => _PlayerMoment.paused,
       'show_loading_animation_text' => _PlayerMoment.loading,
       final key? when key.startsWith('loading_animation_') =>
@@ -829,19 +867,22 @@ class SettingsPlayerPreview extends StatelessWidget {
         _sampleOutro,
       _ => null,
     };
+    final dateFormat = focusedKey == UserPreferences.dateFormat.key;
     final upNext =
         outroNextUp ||
+        dateFormat ||
         (moment == _PlayerMoment.end && nextUp != NextUpBehavior.disabled);
     // The sample episode stands in for the newest one the library has, so
     // the card says when the next one airs.
-    final airDate = focusedKey == UserPreferences.showNextAirDate.key;
+    final airDate =
+        dateFormat || focusedKey == UserPreferences.showNextAirDate.key;
     final upNextCard = upNext && !airDate;
     final minimal = nextUp == NextUpBehavior.minimal;
     final timeout = previewValue(context, UserPreferences.nextUpTimeout);
     final airDateCard =
         upNext &&
         airDate &&
-        previewValue(context, UserPreferences.showNextAirDate);
+        (dateFormat || previewValue(context, UserPreferences.showNextAirDate));
     final paused =
         moment == _PlayerMoment.paused &&
         previewValue(context, UserPreferences.showDescriptionOnPause);
@@ -910,11 +951,18 @@ class SettingsPlayerPreview extends StatelessWidget {
                   ),
                 ),
               ),
+              // A dark scene would hide a black shadow.
+              if (focusedKey?.startsWith(UserPreferences.subtitlesShadow.key) ??
+                  false)
+                const ColoredBox(color: Color(0x73FFFFFF)),
               // The renderer draws them into the picture, under everything
               // the player puts over it.
               if (subtitles)
                 _PlayerSubtitles(
                   hdr: focusedKey?.startsWith('subtitles_hdr_') ?? false,
+                  ownSize:
+                      focusedKey ==
+                      UserPreferences.subtitlesUseEmbeddedFontSizes.key,
                   controls: controls,
                 ),
               if (trickplay == TrickplayMode.full)
@@ -1070,13 +1118,19 @@ class SettingsPlayerPreview extends StatelessWidget {
 /// The subtitle line the way the player puts it on screen: the saved look, or
 /// the HDR one while an HDR setting has focus, at the size and height this
 /// device's renderer draws it, with the secondary line stacked above it while
-/// secondary subtitles are on. While the [controls] show, it moves up clear of
-/// the seek bar so they don't cover it.
+/// secondary subtitles are on. With [ownSize] its author set the word in
+/// italics larger as well. While the [controls] show, it moves up clear of the
+/// seek bar so they don't cover it.
 class _PlayerSubtitles extends StatelessWidget {
   final bool hdr;
+  final bool ownSize;
   final bool controls;
 
-  const _PlayerSubtitles({required this.hdr, required this.controls});
+  const _PlayerSubtitles({
+    required this.hdr,
+    required this.ownSize,
+    required this.controls,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1121,6 +1175,11 @@ class _PlayerSubtitles extends StatelessWidget {
     // own styling when embedded styles are off.
     final italic =
         !media3 || read(UserPreferences.subtitlesUseEmbeddedStyles);
+    final larger =
+        ownSize &&
+        media3 &&
+        italic &&
+        read(UserPreferences.subtitlesUseEmbeddedFontSizes);
 
     Widget line(String language, double size, int color) {
       final (before, word, after) = _subtitleLine(language);
@@ -1131,7 +1190,10 @@ class _PlayerSubtitles extends StatelessWidget {
             TextSpan(
               text: word,
               style: italic
-                  ? const TextStyle(fontStyle: FontStyle.italic)
+                  ? TextStyle(
+                      fontStyle: FontStyle.italic,
+                      fontSize: larger ? size * 1.5 : null,
+                    )
                   : null,
             ),
             TextSpan(text: after),
@@ -1762,7 +1824,7 @@ class _PlayerLoadingPreview extends StatelessWidget {
       UserPreferences.showLoadingAnimationText,
     );
     Widget overlay({bool? movingLeft}) => PlayerLoadingOverlay(
-      label: _streamLoadingLabel,
+      label: AppLocalizations.of(context).playerLoadingStream,
       customImage: image,
       customSize: size,
       customPosition: position,
@@ -1951,7 +2013,8 @@ class _SettingsSeasonalPreviewState extends State<SettingsSeasonalPreview> {
 }
 
 /// The Calendar screen in the style being looked at, showing the user's own
-/// calendar, or the full month grid while Week Start has focus.
+/// calendar, or samples while it has nothing. Week Start brings up the full
+/// month grid instead.
 class SettingsCalendarPreview extends StatefulWidget {
   final String? focusedKey;
 
@@ -1963,17 +2026,45 @@ class SettingsCalendarPreview extends StatefulWidget {
 }
 
 class _SettingsCalendarPreviewState extends State<SettingsCalendarPreview> {
-  final _controller = CalendarController();
+  final _repository = PreviewCalendarRepository(
+    GetIt.instance<CalendarRepository>(),
+  );
+  late final _controller = CalendarController(repository: _repository);
+
+  static bool _unmonitored(CalendarEntry entry) => !entry.monitored;
+  static bool _movie(CalendarEntry entry) => entry.isMovie;
+
+  /// Only an unmonitored title gets a request button, and Countdown colors
+  /// little but the entry it leads with, where an episode keeps its color.
+  bool Function(CalendarEntry entry)? get _lead {
+    final key = widget.focusedKey;
+    if (key == UserPreferences.calendarRequestButton.key) return _unmonitored;
+    if (key != UserPreferences.calendarColorBy.key) return null;
+    final style = GetIt.instance<UserPreferences>().get(
+      UserPreferences.calendarStyle,
+    );
+    return style == CalendarStyle.countdown ? _movie : null;
+  }
 
   @override
   void initState() {
     super.initState();
+    _repository.lead = _lead;
+    unawaited(_controller.load());
+  }
+
+  @override
+  void didUpdateWidget(SettingsCalendarPreview old) {
+    super.didUpdateWidget(old);
+    if (_repository.lead == _lead) return;
+    _repository.lead = _lead;
     unawaited(_controller.load());
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _repository.l10n = AppLocalizations.of(context);
     _controller.scope = previewValue(context, UserPreferences.calendarScope);
   }
 
@@ -1993,7 +2084,7 @@ class _SettingsCalendarPreviewState extends State<SettingsCalendarPreview> {
         removeTop: true,
         removeBottom: true,
         child: widget.focusedKey == UserPreferences.calendarWeekStart.key
-            ? const CalendarMonthScreen()
+            ? CalendarMonthScreen(repository: _repository)
             : ListenableBuilder(
                 listenable: _controller,
                 builder: (context, _) => switch (style) {

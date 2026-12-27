@@ -1577,12 +1577,18 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     HomeSectionType section, {
     required LibrarySortBy sortBy,
     required SortDirection sortOrder,
-  }) => _loadSection(section, sort: (sortBy, sortOrder));
+    GenresRowItemFilter? genresFilter,
+  }) => _loadSection(
+    section,
+    sort: (sortBy, sortOrder),
+    genresFilter: genresFilter,
+  );
 
   Future<List<HomeRow>> _loadSection(
     HomeSectionType section, {
     bool forceRefresh = false,
     (LibrarySortBy, SortDirection)? sort,
+    GenresRowItemFilter? genresFilter,
   }) async {
     String sortBy(Preference<LibrarySortBy> saved) =>
         (sort?.$1 ?? _prefs.get<LibrarySortBy>(saved)).apiValue;
@@ -1597,9 +1603,12 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     );
     final genresSortBy = sortBy(UserPreferences.genresRowSortBy);
     final genresSortOrder = sortOrder(UserPreferences.genresRowSortOrder);
-    final genresItemFilter = _prefs
-        .get(UserPreferences.genresRowItemFilter)
-        .includeItemTypes;
+    final genresItemFilter =
+        (genresFilter ??
+                _prefs.get<GenresRowItemFilter>(
+                  UserPreferences.genresRowItemFilter,
+                ))
+            .includeItemTypes;
     switch (section) {
       case HomeSectionType.mdblistMostWatchedWeekMovies ||
           HomeSectionType.mdblistMostWatchedWeekShows ||

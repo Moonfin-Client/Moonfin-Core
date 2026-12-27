@@ -212,20 +212,17 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          // Watching the episodes up front has them loaded before the show
-          // opens, like the list does; an empty show closes itself.
-          home: Consumer(
-            builder: (context, ref, _) {
-              ref.watch(downloadedEpisodesProvider('bb'));
-              return TextButton(
-                autofocus: true,
-                onPressed: () => context.pushSettingsScreen(
-                  const SavedShowScreen(seriesId: 'bb', title: 'Breaking Bad'),
-                  autofocus: false,
-                ),
-                child: const Text('open'),
-              );
-            },
+          // The list doesn't load the episodes, so the show opens while they
+          // are still being read and must not close itself.
+          home: Builder(
+            builder: (context) => TextButton(
+              autofocus: true,
+              onPressed: () => context.pushSettingsScreen(
+                const SavedShowScreen(seriesId: 'bb', title: 'Breaking Bad'),
+                autofocus: false,
+              ),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),

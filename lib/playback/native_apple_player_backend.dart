@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
@@ -74,7 +75,13 @@ class NativeApplePlayerBackend
   /// Taken off screen by [suspendPlayer] (the Live TV guide) and not yet
   /// put back.
   bool _suspended = false;
+
+  /// From the player coming up until it has a picture. Off the television it
+  /// leaves its backdrop clear for that long, so a loading screen can show
+  /// through.
+  final ValueNotifier<bool> awaitingPicture = ValueNotifier(false);
   Timer? _audioDelayDebounce;
+  Timer? _volumeDebounce;
 
   final _positionStream = StreamController<Duration>.broadcast();
   final _durationStream = StreamController<Duration>.broadcast();
@@ -126,6 +133,7 @@ class NativeApplePlayerBackend
     if (_disposed || _playerPresented) return;
     _playerPresented = true;
     _audioOnly = audioOnly;
+    awaitingPicture.value = !audioOnly;
     // An audio delay only lasts for one player screen.
     _audioDelaySeconds = 0;
     await _invoke<void>('present', {'audioOnly': audioOnly});
@@ -181,6 +189,8 @@ class NativeApplePlayerBackend
 
   bool get isPlayerPresented => _playerPresented && !_audioOnly;
 
+  bool get isPlayerSuspended => isPlayerPresented && _suspended;
+
   /// Whether the video covers the screen now: presented and not suspended
   /// for the guide or a recording dialog. Anything Flutter draws is then
   /// hidden behind it, so a message for the viewer belongs in [showMessage].
@@ -216,8 +226,11 @@ class NativeApplePlayerBackend
         _bufferingStream.add(_isBuffering);
       case 'presented':
         _playerPresented = true;
+      case 'pictureShown':
+        awaitingPicture.value = false;
       case 'dismissed':
         _playerPresented = false;
+        awaitingPicture.value = false;
         _suspended = false;
         _isPlaying = false;
         _isBuffering = false;
@@ -247,11 +260,17 @@ class NativeApplePlayerBackend
       case 'messageAction':
       case 'toggleOrientation':
       case 'toggleFavorite':
+      case 'toggleSubtitles':
+      case 'setZoomMode':
+      case 'openCast':
+      case 'openCastPerson':
+      case 'minimize':
       case 'stillWatchingContinue':
       case 'stillWatchingStop':
       case 'nextUpPlay':
       case 'nextUpCancel':
       case 'nextUpDismiss':
+      case 'nextUpRemind':
       case 'skipSegment':
       case 'cinemaSkipAction':
       case 'userSeeked':
@@ -268,6 +287,10 @@ class NativeApplePlayerBackend
       case 'selectEpisodesSeason':
       case 'selectEpisode':
       case 'episodesClosed':
+        _uiActionStream.add(map.cast<String, dynamic>());
+      case 'volumeChanged':
+        _volume = _toDouble(map['volume']).clamp(0.0, 100.0);
+        _persistVolume();
         _uiActionStream.add(map.cast<String, dynamic>());
       case 'tracksChanged':
         _tracksKnown = true;
@@ -358,6 +381,8 @@ class NativeApplePlayerBackend
     return 0;
   }
 
+  double _toDouble(dynamic value) => value is num ? value.toDouble() : 0;
+
   bool _toBool(dynamic value) {
     if (value is bool) return value;
     if (value is num) return value != 0;
@@ -416,6 +441,9 @@ class NativeApplePlayerBackend
       'headers=${(headers.keys.toList()..sort()).join(',')} '
       'autoPlay=$autoPlay',
     );
+    if (PlatformDetection.isMacOS && !audioOnly) {
+      _volume = _prefs.get(UserPreferences.playerVolume).clamp(0.0, 100.0);
+    }
     await _ensurePlayerPresented(audioOnly: audioOnly);
 
     await _invoke<void>('setClientCertificates', {
@@ -491,10 +519,10 @@ class NativeApplePlayerBackend
 
   @override
   Future<void> resume() async {
-    // On iOS this backend only plays while its player is up. After that the
-    // manager still holds it, and a stray play from the lock screen or a
-    // headset would otherwise bring up an empty player.
-    if (PlatformDetection.isIOS && !_playerPresented) return;
+    // Beside the Flutter player this backend only plays while its own player
+    // is up. After that the manager still holds it, and a stray play from the
+    // lock screen or a headset would otherwise bring up an empty player.
+    if (!PlatformDetection.isAppleTV && !_playerPresented) return;
     await _ensurePlayerPresented();
     await _invoke<void>('play');
   }
@@ -714,6 +742,7 @@ class NativeApplePlayerBackend
     Map<String, dynamic>? liveProgram,
     Map<String, dynamic>? liveRecord,
     bool? orientationLocked,
+    bool splitAtFold = false,
     String liveChannelNumber = '',
     List<Map<String, dynamic>> channelList = const [],
     List<Map<String, dynamic>> streamStats = const [],
@@ -721,6 +750,12 @@ class NativeApplePlayerBackend
     bool canBrowseEpisodes = false,
     bool canBrowseQueue = false,
     bool? transportDocked,
+    bool canCast = false,
+    bool canMinimize = false,
+    double controlsDimming = 0,
+    // Left out where the live playback stats aren't offered.
+    Map<String, dynamic>? playbackStats,
+    List<Map<String, dynamic>> shortcuts = const [],
   }) async {
     await _invoke<void>('setUiMetadata', {
       'topTitle': topTitle,
@@ -754,6 +789,7 @@ class NativeApplePlayerBackend
       'liveRecord': ?liveRecord,
       // Left out where the player carries no rotation lock.
       'orientationLocked': ?orientationLocked,
+      'splitAtFold': splitAtFold,
       'liveChannelNumber': liveChannelNumber,
       'channelList': channelList,
       'streamStats': streamStats,
@@ -763,14 +799,34 @@ class NativeApplePlayerBackend
       'osdButtons': ?osdButtons,
       'canBrowseEpisodes': canBrowseEpisodes,
       'canBrowseQueue': canBrowseQueue,
-      // Only iOS reads it. The television always docks the transport.
+      // The television always docks the transport.
       'transportDocked': ?transportDocked,
+      'canCast': canCast,
+      'canMinimize': canMinimize,
+      'controlsDimming': controlsDimming,
+      'playbackStats': ?playbackStats,
+      'shortcuts': shortcuts,
+      'hideDelayMs': _prefs.resolveControlsHideDelay().inMilliseconds,
+      'zoomMode': _prefs.get(UserPreferences.playerZoomMode).name,
+      // A play press then goes through the host, which steps back first.
+      'rewindsOnPlay': _prefs.get(UserPreferences.unpauseRewindDuration) > 0,
+      'quickSubtitleToggle': _prefs.get(UserPreferences.quickSubtitleToggle),
+      if (PlatformDetection.isMacOS) ...{
+        'scrollWheelAction': _prefs
+            .get(UserPreferences.desktopScrollWheelAction)
+            .name,
+        'uiScale': _prefs.get(UserPreferences.desktopUiScale).scaleFactor,
+      },
       // Only iOS reads these, the touch screen's swipes.
       'swipeGestures': _prefs.get(UserPreferences.playerSwipeGestures),
       'swipeSeek': _prefs.get(UserPreferences.playerSwipeSeek),
       'gestureIndicatorsInverted':
           _prefs.get(UserPreferences.gestureIndicatorPlacement) ==
           GestureIndicatorPlacement.inverted,
+      'controlsLock': _prefs.get(UserPreferences.osdLockEnabled),
+      'keepClearOfIsland': _prefs.get(
+        UserPreferences.keepVideoClearOfDynamicIsland,
+      ),
     });
   }
 
@@ -787,23 +843,16 @@ class NativeApplePlayerBackend
     await _invoke<void>('hideEpisodeBrowser');
   }
 
-  Future<void> showNextUp({
-    required String title,
-    required String episodeInfo,
-    required String imageUrl,
-    required bool isMinimal,
-    required String countdownStyle,
-    required int timeoutMs,
-  }) async {
-    await _invoke<void>('showNextUp', {
-      'title': title,
-      'episodeInfo': episodeInfo,
-      'imageUrl': imageUrl,
-      'isMinimal': isMinimal,
-      'countdownStyle': countdownStyle,
-      'timeoutMs': timeoutMs,
-    });
-  }
+  Future<void> showNextUp(Map<String, Object?> card) =>
+      _invoke<void>('showNextUp', card);
+
+  /// New values for a card that's already up.
+  Future<void> updateNextUp(Map<String, Object?> changes) =>
+      _invoke<void>('updateNextUp', changes);
+
+  /// A line that shows at the top of the player for a few seconds.
+  Future<void> showToast(String text) =>
+      _invoke<void>('showToast', {'text': text});
 
   Future<void> hideNextUp() async {
     await _invoke<void>('hideNextUp');
@@ -1001,6 +1050,24 @@ class NativeApplePlayerBackend
     // native setter succeeds. Keep failures visible to the session receiver.
     await _control.invokeMethod<void>('setVolume', {'volume': value});
     _volume = value;
+    _persistVolume();
+  }
+
+  /// Tells the session what the Mac player's own volume is.
+  void reportVolumeTo(PlaybackManager? manager) {
+    if (!PlatformDetection.isMacOS) return;
+    manager?.reportVolumeState(volume: _volume, isMuted: _volume <= 0);
+  }
+
+  /// The Mac player has its own volume, which the next video starts at. The
+  /// others follow the device's.
+  void _persistVolume() {
+    if (!PlatformDetection.isMacOS || _audioOnly) return;
+    _volumeDebounce?.cancel();
+    _volumeDebounce = Timer(
+      const Duration(milliseconds: 400),
+      () => unawaited(_prefs.set(UserPreferences.playerVolume, _volume)),
+    );
   }
 
   @override
@@ -1152,6 +1219,7 @@ class NativeApplePlayerBackend
     _prefs.removeListener(_syncNativePreferences);
     _audioDelayDebounce?.cancel();
     _audioDelayDebounce = null;
+    _volumeDebounce?.cancel();
     unawaited(_dismissPlayer());
     unawaited(_eventSub?.cancel());
     _positionStream.close();
@@ -1164,5 +1232,6 @@ class NativeApplePlayerBackend
     _userExitStream.close();
     _uiActionStream.close();
     _tracksChangedController.close();
+    awaitingPicture.dispose();
   }
 }

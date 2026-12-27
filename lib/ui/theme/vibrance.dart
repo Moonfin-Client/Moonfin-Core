@@ -14,11 +14,11 @@ class Vibrance {
   static final ValueNotifier<ColorFilter?> filter =
       ValueNotifier<ColorFilter?>(null);
 
-  static void apply(OledTuning tuning) {
-    filter.value = tuning.isOff
-        ? null
-        : ColorFilter.matrix(saturationContrastMatrix(tuning));
-  }
+  static void apply(OledTuning tuning) => filter.value = filterFor(tuning);
+
+  static ColorFilter? filterFor(OledTuning tuning) => tuning.isOff
+      ? null
+      : ColorFilter.matrix(saturationContrastMatrix(tuning));
 
   /// Wraps [child] in the active filter, or returns it untouched when OLED
   /// Mode is off.
@@ -30,8 +30,10 @@ class Vibrance {
     return ValueListenableBuilder<ColorFilter?>(
       valueListenable: filter,
       builder: (context, value, builtChild) {
-        if (value == null) return builtChild!;
-        return ColorFiltered(colorFilter: value, child: builtChild);
+        final scope = context.dependOnInheritedWidgetOfExactType<VibranceScope>();
+        final active = scope == null ? value : scope.filter;
+        if (active == null) return builtChild!;
+        return ColorFiltered(colorFilter: active, child: builtChild);
       },
       child: child,
     );
@@ -77,4 +79,16 @@ class Vibrance {
       0, 0, 0, 1, 0, //
     ];
   }
+}
+
+/// Gives the artwork below it [filter] in place of the app's, so the settings
+/// live preview can show an OLED Mode before it's saved.
+class VibranceScope extends InheritedWidget {
+  final ColorFilter? filter;
+
+  const VibranceScope({super.key, required this.filter, required super.child});
+
+  @override
+  bool updateShouldNotify(VibranceScope oldWidget) =>
+      oldWidget.filter != filter;
 }

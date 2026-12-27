@@ -14,6 +14,7 @@ import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/genre_grid_card.dart';
@@ -464,11 +465,9 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
                 .clamp(minColumns, maxColumns);
 
         return GridView.builder(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            20,
-            horizontalPadding,
-            32,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(horizontalPadding, 20, horizontalPadding, 32),
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
@@ -544,11 +543,14 @@ class _GenresHeader extends StatelessWidget {
         ? _mobileHorizontalPadding
         : _horizontalPadding * desktopScale;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        topPadding,
-        horizontalPadding,
-        8,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          horizontalPadding,
+          topPadding,
+          horizontalPadding,
+          8,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
