@@ -7,6 +7,7 @@ import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../detail_hold.dart';
+import '../detail_selection.dart';
 
 /// Arranges the Modern detail pieces for landscape (TV, desktop, any landscape
 /// device): full-bleed backdrop, a left hero column, a floating Up Next card on
@@ -14,6 +15,10 @@ import '../detail_hold.dart';
 /// arrangement. The host builds every piece and leaves [tabBar] out when there
 /// are no tabs.
 class ModernLandscapeLayout extends StatelessWidget {
+  /// Starts the page under the selection bar, which reaches down to
+  /// [barBottom], or 0 while there is none.
+  final UnderSelectionBar underBar;
+  final double barBottom;
   final Widget backdrop;
   final Widget hero;
   final Widget? upNext;
@@ -26,6 +31,8 @@ class ModernLandscapeLayout extends StatelessWidget {
 
   const ModernLandscapeLayout({
     super.key,
+    this.underBar = noSelectionBar,
+    this.barBottom = 0,
     required this.backdrop,
     required this.hero,
     required this.tabBar,
@@ -77,81 +84,96 @@ class ModernLandscapeLayout extends StatelessWidget {
 
     final leftPadding = _leftPadding;
 
+    // What's over the page's top goes to the bar first, and what that doesn't
+    // cover comes out of the room over the heading.
+    final top =
+        (hasUpNext ? topInset - 24 : topInset - 12) / scale +
+        10 / scale +
+        (barBottom > 0 ? MediaQuery.paddingOf(context).top - barBottom : 0);
+    final cut = max(0.0, -top);
+
     return Stack(
       fit: StackFit.expand,
       children: [
         backdrop,
         DetailHold(
-          child: SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              controller: scrollController,
-              physics: PlatformDetection.isTV ? const NeverScrollableScrollPhysics() : const ScrollPhysics(),
-              padding: EdgeInsets.only(
-                top: (hasUpNext ? topInset - 24 : topInset - 12) / scale,
-                bottom: bottomContentInset(context),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      leftPadding,
-                      10 / scale,
-                      _rightPadding,
-                      0,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: heroWidth,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ?aboveHero,
-                              if (aboveHero != null) const SizedBox(height: 10),
-                              hero,
-                            ],
+          child: underBar(
+            topInset: barBottom,
+            page: (_) => SafeArea(
+              top: barBottom == 0,
+              bottom: false,
+              child: SingleChildScrollView(
+                controller: scrollController,
+                physics: PlatformDetection.isTV ? const NeverScrollableScrollPhysics() : const ScrollPhysics(),
+                padding: EdgeInsets.only(
+                  top: max(0.0, top),
+                  bottom: bottomContentInset(context),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        leftPadding,
+                        0,
+                        _rightPadding,
+                        0,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: heroWidth,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (aboveHero != null) ...[
+                                  SizedBox(height: max(0.0, 24 - cut)),
+                                  aboveHero!,
+                                  const SizedBox(height: 10),
+                                ],
+                                hero,
+                              ],
+                            ),
                           ),
-                        ),
-                        if (upNext != null)
-                          Expanded(
-                            child: Align(
-                              alignment: isBoxSet ? Alignment.topRight : Alignment.topCenter,
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  top: isBoxSet
-                                      ? 24.0 / scale
-                                      : (aboveHero != null ? 48.0 / scale : 0.0),
-                                ),
-                                child: ConstrainedBox(
-                                  constraints:
-                                      const BoxConstraints(maxWidth: 310),
-                                  child: upNext,
+                          if (upNext != null)
+                            Expanded(
+                              child: Align(
+                                alignment: isBoxSet ? Alignment.topRight : Alignment.topCenter,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    top: isBoxSet
+                                        ? max(0.0, 24.0 / scale - cut)
+                                        : (aboveHero != null ? 48.0 / scale : 0.0),
+                                  ),
+                                  child: ConstrainedBox(
+                                    constraints:
+                                        const BoxConstraints(maxWidth: 310),
+                                    child: upNext,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  if (tabBar != null)
+                    if (tabBar != null)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(leftPadding, 16 / scale, _rightPadding, 8 / scale),
+                        child: tabBar,
+                      ),
                     Padding(
-                      padding: EdgeInsets.fromLTRB(leftPadding, 16 / scale, _rightPadding, 8 / scale),
-                      child: tabBar,
+                      padding: EdgeInsets.fromLTRB(
+                        leftPadding,
+                        0,
+                        _rightPadding,
+                        40.0 / scale,
+                      ),
+                      child: tabContent,
                     ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      leftPadding,
-                      0,
-                      _rightPadding,
-                      40.0 / scale,
-                    ),
-                    child: tabContent,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

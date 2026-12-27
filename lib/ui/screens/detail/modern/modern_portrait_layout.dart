@@ -3,12 +3,16 @@ import 'package:flutter/material.dart';
 import '../../../widgets/bottom_nav/bottom_navbar.dart';
 import '../detail_layout_metrics.dart';
 import '../detail_hold.dart';
+import '../detail_selection.dart';
 
 /// Arranges the Modern detail pieces for portrait phones and tablets: a
 /// full-bleed backdrop fading into the content, then a vertical stack of hero,
 /// Up Next, tabs and the active tab content. Pure arrangement, with all of the
 /// pieces built by the host, which leaves [tabBar] out when there are no tabs.
 class ModernPortraitLayout extends StatelessWidget {
+  /// As in the landscape layout.
+  final UnderSelectionBar underBar;
+  final double barBottom;
   final Widget backdrop;
   final Widget hero;
   final Widget? upNext;
@@ -19,6 +23,8 @@ class ModernPortraitLayout extends StatelessWidget {
 
   const ModernPortraitLayout({
     super.key,
+    this.underBar = noSelectionBar,
+    this.barBottom = 0,
     required this.backdrop,
     required this.hero,
     required this.tabBar,
@@ -36,37 +42,47 @@ class ModernPortraitLayout extends StatelessWidget {
       children: [
         backdrop,
         DetailHold(
-          child: SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              controller: scrollController,
-              padding: EdgeInsets.only(bottom: bottomContentInset(context)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: detailPortraitBackdropGap(size, topInset)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: hero,
-                  ),
-                  if (upNext != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                      child: upNext!,
+          child: underBar(
+            topInset: barBottom,
+            page: (_) => SafeArea(
+              top: barBottom == 0,
+              bottom: false,
+              child: SingleChildScrollView(
+                controller: scrollController,
+                padding: EdgeInsets.only(bottom: bottomContentInset(context)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height:
+                          detailPortraitBackdropGap(size, topInset) +
+                          (barBottom > 0
+                              ? MediaQuery.paddingOf(context).top - barBottom
+                              : 0),
                     ),
-                  const SizedBox(height: 24),
-                  if (tabBar != null) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: tabBar,
+                      child: hero,
                     ),
-                    const SizedBox(height: 12),
+                    if (upNext != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                        child: upNext!,
+                      ),
+                    const SizedBox(height: 24),
+                    if (tabBar != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: tabBar,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                      child: tabContent,
+                    ),
                   ],
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                    child: tabContent,
-                  ),
-                ],
+                ),
               ),
             ),
           ),

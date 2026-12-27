@@ -427,6 +427,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     DetailScreen.premiere,
     DetailScreen.classic,
     DetailScreen.quickLook,
+    DetailScreen.modern,
   };
 
   bool get _canSelect =>
@@ -438,6 +439,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
   List<(String, String, List<AggregatedItem>)> _collectionGroups() {
     final groups = switch (_screen) {
       DetailScreen.classic => _releaseOrderGroups,
+      DetailScreen.modern => playlistOrderGroups,
       _ => collectionGroups,
     };
     return groups(_viewModel, _prefs, AppLocalizations.of(context));

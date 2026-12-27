@@ -124,6 +124,7 @@ void main() {
     when(() => vm.similar).thenReturn([]);
     when(() => vm.reviews).thenReturn(const []);
     when(() => vm.collectionItems).thenReturn([]);
+    when(() => vm.collectionPagesPending).thenReturn(false);
     when(() => vm.missingCollectionItems).thenReturn([]);
     when(() => vm.showsMissingCollectionItems(prefs)).thenAnswer(
       (_) => prefs.get(UserPreferences.seerrShowMissingCollectionItems),
