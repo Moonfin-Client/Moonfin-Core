@@ -162,6 +162,17 @@ archive_app() {
     cmd+=( -allowProvisioningUpdates ${ASC_AUTH_ARGS[@]+"${ASC_AUTH_ARGS[@]}"} )
   fi
   "${cmd[@]}"
+
+  # A linked core is loaded at launch by an install name that doesn't resolve,
+  # so the app would crash on opening. The Podfile strips those link flags.
+  local contents="$1/Products/Applications/${APP_NAME}.app/Contents"
+  local linked
+  linked="$(otool -L "$contents/MacOS/$APP_NAME" \
+    "$contents/Frameworks/moonfin_game_host.framework/moonfin_game_host")"
+  if grep -q '_libretro' <<<"$linked"; then
+    echo "Error: the app links the emulator cores, see post_install in macos/Podfile." >&2
+    exit 1
+  fi
 }
 
 echo "Preparing Flutter macOS generated files..."

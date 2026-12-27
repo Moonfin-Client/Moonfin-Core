@@ -49,7 +49,9 @@ for core in "${cores[@]}"; do
   else
     cp "$arm" "$fw/Versions/A/$name"
   fi
-  install_name_tool -id "@rpath/${name}.framework/Versions/A/${name}" "$fw/Versions/A/$name"
+  # The core keeps the install name it was built with. A framework one can
+  # fail to fit, since the buildbot reserves no header space for it, and the name
+  # isn't used: the app opens cores by path and the Podfile keeps them unlinked.
 
   # CFBundleIdentifier forbids underscores, so map them to hyphens.
   bundle_id="io.moonfin.cores.$(echo "$core" | tr '_' '-')"

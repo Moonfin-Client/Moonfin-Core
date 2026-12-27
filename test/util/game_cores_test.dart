@@ -188,6 +188,26 @@ void main() {
         macosBundledCores,
       );
     });
+
+    // The cores keep install names that don't match their place in the bundle,
+    // so an app that linked them would fail to launch.
+    test('macOS embeds the cores without linking them', () {
+      final podfile = File('macos/Podfile').readAsStringSync();
+      final pattern = RegExp(
+        r"gsub\(/(.+)/, ''\)",
+      ).firstMatch(podfile)?.group(1);
+      expect(pattern, isNotNull);
+      final unlinked = [
+        'OTHER_LDFLAGS = \$(inherited)',
+        for (final core in macosBundledCores) '-framework "${core}_libretro"',
+        '-framework "libretro_host" -framework "moonfin_game_host"',
+      ].join(' ').replaceAll(RegExp(pattern!), '');
+      expect(
+        unlinked,
+        'OTHER_LDFLAGS = \$(inherited) '
+        '-framework "libretro_host" -framework "moonfin_game_host"',
+      );
+    });
   });
 
   group('Android routing', () {
