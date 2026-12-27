@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:playback_core/playback_core.dart';
@@ -59,11 +61,20 @@ class _PlaylistItemIndexEntry {
   final DateTime? premiereDate;
   final int? productionYear;
 
+  /// The show an episode is in the playlist for.
+  final String? seriesId;
+
+  /// Whether the collection holds the title itself, so an episode that isn't
+  /// only there for its show.
+  final bool isMember;
+
   const _PlaylistItemIndexEntry({
     required this.id,
     required this.name,
     this.premiereDate,
     this.productionYear,
+    this.seriesId,
+    this.isMember = true,
   });
 
   static int compareReleaseAscending(
@@ -553,10 +564,29 @@ class ItemDetailViewModel extends ChangeNotifier {
   List<AggregatedItem> get tracks => _tracks;
 
   List<AggregatedItem> _collectionItems = const [];
-  List<AggregatedItem> get collectionItems => _collectionItems;
+  List<AggregatedItem> get collectionItems => _withoutLeaving(_collectionItems);
+
+  /// Titles that are off the page while the server still has to answer for
+  /// their removal. The lists only let go of them once it did, so there is
+  /// nothing to put back when it refuses.
+  final _leaving = <String>{};
+
+  /// Whether one of them could still come back.
+  bool get removingFromCollection => _leaving.isNotEmpty;
+
+  List<AggregatedItem> _withoutLeaving(List<AggregatedItem> items) =>
+      _leaving.isEmpty
+      ? items
+      : [
+          for (final item in items)
+            if (!_leaving.contains(item.id)) item,
+        ];
 
   List<AggregatedItem> _missingCollectionItems = const [];
   List<AggregatedItem> get missingCollectionItems => _missingCollectionItems;
+
+  /// The latest pass over the missing titles, while it runs.
+  Object? _missingItemsLoad;
 
   // --- Collection grid pagination state ---
   static const _collectionPageSize = 50;
@@ -568,6 +598,34 @@ class ItemDetailViewModel extends ChangeNotifier {
   bool _collectionLoadingMore = false;
   bool _collectionPageStalled = false;
   int _collectionLoad = 0;
+
+  /// The removals this page sent, and how many still run. The collection
+  /// can't be read a page at a time next to one, as nobody knows whether the
+  /// server counted with the title or without.
+  int _removalsSent = 0;
+  int _removalsRunning = 0;
+
+  /// Every title that left the collection, in turn. A read of the playlist's
+  /// index that began before one left takes it out again at the end.
+  final _removed = <String>[];
+
+  /// The page being read, done once it landed or failed.
+  Future<void>? _collectionPage;
+
+  /// How far [ItemMembershipService.collectionChanges] was when the
+  /// collection was last read.
+  int _collectionChangesSeen = 0;
+
+  /// Whether part of the collection still has to load, also after a page
+  /// failed, unlike [collectionPagesPending].
+  bool get collectionHasMore => _collectionHasMore;
+  bool get collectionLoadingMore => _collectionLoadingMore;
+  int get collectionFetchedCount => _collectionFetchedCount;
+
+  /// Whether the first page of the collection landed or failed. A slow server
+  /// can take longer than [actionsSettled] waits.
+  bool _collectionLoaded = false;
+  bool get collectionLoaded => _collectionLoaded;
 
   // --- Playlist index ---
 
@@ -650,13 +708,13 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   List<AggregatedItem> _playlistItems = const [];
-  List<AggregatedItem> get playlistItems => _playlistItems;
+  List<AggregatedItem> get playlistItems => _withoutLeaving(_playlistItems);
 
   /// What the collection's Playlist tab shows. Until the playlist has items,
   /// that's the collection's own playable members.
   List<AggregatedItem> get collectionPlaylistItems => _playlistItems.isNotEmpty
-      ? _playlistItems
-      : _collectionItems.where((i) => _playableTypes.contains(i.type)).toList();
+      ? playlistItems
+      : collectionItems.where((i) => _playableTypes.contains(i.type)).toList();
 
   CollectionSortOption _collectionSort = CollectionSortOption.server;
   CollectionSortOption get collectionSort => _collectionSort;
@@ -1294,6 +1352,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_isDisposed) return;
     _state = ItemDetailState.ready;
     _actionsSettled = true;
+    _collectionLoaded = true;
     notifyListeners();
   }
 
@@ -1355,6 +1414,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _parentActors = const [];
     _collectionItems = const [];
     _missingCollectionItems = const [];
+    _missingItemsLoad = null;
     _parentCollectionsRequested = false;
     _parentCollectionsLoad++;
     _parentCollections = const [];
@@ -1366,7 +1426,10 @@ class ItemDetailViewModel extends ChangeNotifier {
     _collectionHasMore = false;
     _collectionLoadingMore = false;
     _collectionLoad++;
+    _collectionLoaded = false;
     _collectionPageStalled = false;
+    _collectionChangesSeen =
+        ItemMembershipService.instance.collectionChanges.value;
     _playlistIndexBuilding = false;
     _playlistFallbackTriggered = false;
     _playlistSortRefreshing = false;
@@ -2186,12 +2249,14 @@ class ItemDetailViewModel extends ChangeNotifier {
     if (_collectionSort == option) return;
     _collectionSort = option;
     _playlistSortRefreshing = true;
+    final removed = _removed.length;
     notifyListeners();
     try {
       // A saved order arrives ready to use, so the scan is only worth paying for
       // when the sort actually needs the keys.
       if (option != CollectionSortOption.custom) {
         await _ensurePlaylistIndexEntries();
+        _dropRemovedSince(removed);
       }
       _rebuildFlattenedIds();
       _resetPlaylistPaging();
@@ -2245,10 +2310,11 @@ class ItemDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> reorderCollectionPlaylistItem(int oldIndex, int newIndex) async {
-    if (oldIndex < 0 || oldIndex >= _playlistItems.length) return;
-    if (newIndex < 0 || newIndex >= _playlistItems.length) return;
+    final shown = playlistItems;
+    if (oldIndex < 0 || oldIndex >= shown.length) return;
+    if (newIndex < 0 || newIndex >= shown.length) return;
 
-    final reordered = List<AggregatedItem>.from(_playlistItems);
+    final reordered = List<AggregatedItem>.from(shown);
     final item = reordered.removeAt(oldIndex);
     reordered.insert(newIndex, item);
     _playlistItems = reordered;
@@ -2279,105 +2345,340 @@ class ItemDetailViewModel extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Pulls one item out of this collection and rebuilds every list that
-  /// carries it, so the grid, the playlist tab and the saved order all stop
-  /// showing it without a page reload.
+  /// Pulls one item out of this collection and out of every list that carries
+  /// it, so the grid, the playlist tab and the saved order all stop showing it
+  /// without a page reload.
   ///
-  /// The lists are edited locally first so the card disappears on the tap
-  /// that confirmed it, then the server call runs. A failure restores the
-  /// prior lists and rethrows, so the caller can say it didn't take.
+  /// The card disappears on the tap that confirmed it, ahead of the server
+  /// call. A failure brings it back and rethrows, so the caller can say it
+  /// didn't take.
   Future<void> removeFromCollection(AggregatedItem item) async {
     if (_item?.type != 'BoxSet') return;
 
-    final previousCollectionItems = _collectionItems;
-    final previousPlaylistItems = _playlistItems;
-    final previousFlattenedIds = _flattenedIds;
-    final previousCustomOrderIds = _customOrderIds;
-    final previousIndexEntries = _playlistIndexEntries;
-    final previousFetchedCount = _playlistFetchedCount;
-    final previousCollectionFetched = _collectionFetchedCount;
-    final previousCollectionTotal = _collectionTotalCount;
-    final previousPlaylistHasMore = _playlistHasMore;
+    _leaving.add(item.id);
+    _removalsSent++;
+    _removalsRunning++;
+    notifyListeners();
+    try {
+      await _client.itemsApi.removeFromCollection(itemId, [item.id]);
+      _leaving.remove(item.id);
+      _dropFromCollection({item.id});
+    } catch (_) {
+      _leaving.remove(item.id);
+      notifyListeners();
+      rethrow;
+    } finally {
+      _removalsRunning--;
+    }
+    _tellRemoved([item]);
+    await _saveCollectionOrder();
+  }
 
-    // Where the item sits right now decides which read cursors move below, so
-    // both positions are taken before the splices erase them.
-    final wasInLoadedGridPage = _collectionItems.any(
-      (entry) => entry.id == item.id,
+  /// Pulls [items] out of this collection and returns how many the server
+  /// refused. Those stay in the lists, and the rest leave them as the server
+  /// takes them, which [onProgress] counts along with the refused ones.
+  ///
+  /// Nothing more goes out once [goesOn] is false. What was removed by then
+  /// still leaves the saved order, unless [sameAccount] is false as well.
+  Future<int> removeManyFromCollection(
+    List<AggregatedItem> items, {
+    required bool Function() goesOn,
+    required bool Function() sameAccount,
+    required ValueChanged<int> onProgress,
+  }) async {
+    if (_item?.type != 'BoxSet') return 0;
+    // A server that takes one title per request stops at the first it
+    // refuses, without saying which, so there they go one by one. Elsewhere
+    // an id per title makes a long collection too long for one request.
+    final size = _client.features.removesCollectionItemsTogether
+        ? _collectionPageSize
+        : 1;
+    final refused = <String>{};
+    final before = _removed.length;
+    var done = 0;
+    _removalsSent++;
+    _removalsRunning++;
+    try {
+      for (final batch in items.slices(size)) {
+        if (!goesOn() || !sameAccount()) break;
+        final ids = [for (final item in batch) item.id];
+        try {
+          await _client.itemsApi.removeFromCollection(itemId, ids);
+          if (!sameAccount()) return refused.length;
+          _dropFromCollection({...ids});
+          _tellRemoved(batch);
+        } catch (_) {
+          refused.addAll(ids);
+        }
+        onProgress(done += batch.length);
+      }
+    } finally {
+      _removalsRunning--;
+    }
+    if (!sameAccount()) return refused.length;
+    // An answer that got lost, or a title already taken out elsewhere, fails
+    // too, and only the server knows it's gone.
+    if (refused.isNotEmpty && await _syncCollectionItems()) {
+      refused.removeAll(_removed.skip(before));
+    }
+    if (_removed.length > before && sameAccount()) await _saveCollectionOrder();
+    // With few loaded titles left the page may not scroll far enough to ask
+    // for more, and with none there is no row to load more from.
+    if (_collectionItems.length < _collectionPageSize && sameAccount()) {
+      final more = loadMoreCollectionItems();
+      if (_collectionItems.isEmpty) await more;
+    }
+    return refused.length;
+  }
+
+  void _tellRemoved(List<AggregatedItem> items) {
+    ItemMembershipService.instance.notifyItemsRemovedFromCollection(
+      items.first.serverId,
+      itemId,
+      [for (final item in items) item.id],
     );
-    final flattenedIndex = _flattenedIds?.indexOf(item.id) ?? -1;
-    final wasInLoadedPlaylistPage =
-        flattenedIndex >= 0 && flattenedIndex < _playlistFetchedCount;
+    // This page already shows it.
+    _collectionChangesSeen =
+        ItemMembershipService.instance.collectionChanges.value;
+  }
 
-    _collectionItems = _collectionItems
-        .where((entry) => entry.id != item.id)
-        .toList();
-    _playlistItems = _playlistItems
-        .where((entry) => entry.id != item.id)
-        .toList();
-    final flattened = _flattenedIds;
-    if (flattened != null) {
-      _flattenedIds = flattened.where((id) => id != item.id).toList();
-    }
-    // The drag order is user data, so it drops the id too and the save
-    // below pushes the shorter list. Leaving it in would put the title
-    // back on the next open.
-    _customOrderIds = _customOrderIds?.where((id) => id != item.id).toList();
-    final entries = _playlistIndexEntries;
-    if (entries != null) {
-      _playlistIndexEntries = entries
-          .where((entry) => entry.id != item.id)
-          .toList();
-    }
+  Future<void> _saveCollectionOrder() async {
+    // The order is still being put together, and is saved after that.
+    if (_playlistIndexBuilding) return;
+    final syncService = GetIt.instance<PluginSyncService>();
+    final order = _customOrderIds;
+    if (order == null || !syncService.collectionOrderSupported(_client)) return;
+    try {
+      await syncService.saveCustomCollectionOrder(_client, itemId, order);
+    } catch (_) {}
+  }
+
+  /// Takes the members [ids] out of every list that carries them.
+  void _dropFromCollection(Set<String> ids) {
+    _removed.addAll(ids);
+
     // Both lists count how far into the collection they have read, and they
-    // page independently in orders of their own. A cursor only steps back when
-    // the hole opened behind it: stepping one that sits ahead of the hole would
-    // re-read an id the list already shows and repeat a card on the next page.
-    if (wasInLoadedPlaylistPage) _playlistFetchedCount -= 1;
-    if (wasInLoadedGridPage && _collectionFetchedCount > 0) {
-      _collectionFetchedCount -= 1;
+    // page independently in orders of their own. A cursor only steps back for
+    // a hole that opened behind it: stepping one that sits ahead of the hole
+    // would re-read an id the list already shows and repeat a card on the next
+    // page. Where the items sit decides that, so it's taken before the splices
+    // erase it.
+    _collectionFetchedCount -= _collectionItems
+        .where((entry) => ids.contains(entry.id))
+        .length;
+    _collectionItems = [
+      for (final entry in _collectionItems)
+        if (!ids.contains(entry.id)) entry,
+    ];
+    // The membership shrank for every list, wherever the cards were showing.
+    if (_collectionTotalCount > 0) {
+      _collectionTotalCount = max(0, _collectionTotalCount - ids.length);
+      _collectionHasMore = _collectionFetchedCount < _collectionTotalCount;
     }
-    // The membership shrank for every list, wherever the card was showing.
-    if (_collectionTotalCount > 0) _collectionTotalCount -= 1;
+    _dropFromPlaylist(ids);
+    notifyListeners();
+  }
+
+  /// Takes what left since [removed], a length of [_removed], out of an index
+  /// that was read meanwhile and may still have it.
+  void _dropRemovedSince(int removed) {
+    if (_removed.length > removed) {
+      _dropFromPlaylist(_removed.skip(removed).toSet());
+    }
+  }
+
+  /// Takes the members [ids] out of the playlist and its orders, a show's
+  /// episodes along with it unless they are members of their own.
+  void _dropFromPlaylist(Set<String> ids) {
+    final gone = {
+      ...ids,
+      for (final entry
+          in _playlistIndexEntries ?? const <_PlaylistItemIndexEntry>[])
+        if (!entry.isMember && ids.contains(entry.seriesId)) entry.id,
+    };
+    _playlistFetchedCount -=
+        _flattenedIds?.take(_playlistFetchedCount).where(gone.contains).length ??
+        0;
+    _playlistItems = [
+      for (final entry in _playlistItems)
+        if (!gone.contains(entry.id)) entry,
+    ];
+    List<String>? without(List<String>? list) =>
+        list?.where((id) => !gone.contains(id)).toList();
+    _flattenedIds = without(_flattenedIds);
+    // The drag order is user data, so it drops the ids too and saving it
+    // pushes the shorter list. Leaving them in would put the titles back on
+    // the next open.
+    _customOrderIds = without(_customOrderIds);
+    _playlistIndexEntries = _playlistIndexEntries
+        ?.where((entry) => !gone.contains(entry.id))
+        .toList();
+
     final remainingIds = _flattenedIds;
     if (remainingIds != null) {
       // The paged read returns at its guard once the cursor reaches the end,
       // so it never clears this itself.
       _playlistHasMore = _playlistFetchedCount < remainingIds.length;
     }
-    notifyListeners();
+    if (gone.contains(_nextUp?.id)) _resolveNextUp();
+  }
 
+  /// Waits until no removal runs. The [_removalsSent] it returns has gone up
+  /// by the time a read ends when another one started next to it.
+  Future<int> _removalsSettled() async {
+    while (_removalsRunning > 0 && !_isDisposed) {
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+    }
+    return _removalsSent;
+  }
+
+  /// Reads the loaded part of the collection again after one was changed
+  /// elsewhere, with the page, its scroll and its focus left as they are.
+  Future<void> syncCollectionIfChanged() async {
+    final changes = ItemMembershipService.instance.collectionChanges.value;
+    if (_item?.type != 'BoxSet' ||
+        _isSeerrOnly ||
+        _isCardCopy ||
+        _state != ItemDetailState.ready ||
+        _collectionChangesSeen == changes) {
+      return;
+    }
+    _collectionChangesSeen = changes;
+    final load = _collectionLoad;
+    // Tried again on the next visit when it failed.
+    if (!await _syncCollectionItems() && load == _collectionLoad) {
+      _collectionChangesSeen = -1;
+    }
+  }
+
+  Future<bool> _syncCollectionItems() async {
+    final load = _collectionLoad;
+    bool stale() => _isDisposed || load != _collectionLoad;
+    // A page already on its way counts from the old list.
+    while (_collectionPage != null || _collectionLoadingMore) {
+      await (_collectionPage ??
+          Future<void>.delayed(const Duration(milliseconds: 30)));
+      if (stale()) return false;
+    }
+    _collectionLoadingMore = true;
     try {
-      await _client.itemsApi.removeFromCollection(itemId, [item.id]);
-      ItemMembershipService.instance.notifyItemRemovedFromCollection(
-        item.serverId,
-        itemId,
-        item.id,
-      );
-      final syncService = GetIt.instance<PluginSyncService>();
-      final order = _customOrderIds;
-      if (syncService.collectionOrderSupported(_client) && order != null) {
-        await syncService.saveCustomCollectionOrder(_client, itemId, order);
+      while (true) {
+        final removals = await _removalsSettled();
+        if (stale()) return false;
+        final loaded = _collectionFetchedCount;
+        final knownTotal = _collectionTotalCount;
+        final items = <AggregatedItem>[];
+        final before = {for (final item in _collectionItems) item.id};
+        final gone = {...before};
+        var reach = max(loaded, _collectionPageSize);
+        var read = 0;
+        int? total;
+        var more = true;
+        while (more && read < reach) {
+          final page = await _readCollectionPage(
+            read,
+            min(_collectionPageSize, reach - read),
+          );
+          if (stale()) return false;
+          items.addAll(page.items);
+          gone.removeAll(page.ids);
+          read += page.read;
+          total = page.total;
+          more = page.read > 0 && page.hasMore;
+          // Titles that were added can push the ones already shown back.
+          if (total != null && knownTotal > 0) {
+            reach = max(reach, loaded + total - knownTotal);
+          }
+        }
+        if (gone.isNotEmpty && (total == null ? more : read < total)) {
+          // One that only moved past the loaded part hasn't left, and has to
+          // keep its place in the user's own order.
+          final rest = await _readCollectionPage(read, _indexScanLimit);
+          if (stale()) return false;
+          gone.removeAll(rest.ids);
+          if (rest.hasMore) gone.clear();
+        }
+        if (removals != _removalsSent) continue;
+
+        if (gone.isNotEmpty) _dropFromCollection(gone);
+        _collectionItems = items;
+        _collectionFetchedCount = read;
+        _collectionTotalCount = total ?? 0;
+        _collectionHasMore = more;
+        _collectionPageStalled = false;
+        notifyListeners();
+        if (items.any((item) => !before.contains(item.id))) {
+          unawaited(_extendPlaylistIndex());
+          // One of them can be a title that was shown as missing.
+          if (_missingCollectionItems.isNotEmpty || _missingItemsLoad != null) {
+            unawaited(_loadBoxSetSeerrItems());
+          }
+        }
+        return true;
       }
     } catch (_) {
-      _collectionItems = previousCollectionItems;
-      _playlistItems = previousPlaylistItems;
-      _flattenedIds = previousFlattenedIds;
-      _customOrderIds = previousCustomOrderIds;
-      _playlistIndexEntries = previousIndexEntries;
-      _playlistFetchedCount = previousFetchedCount;
-      _collectionFetchedCount = previousCollectionFetched;
-      _collectionTotalCount = previousCollectionTotal;
-      _playlistHasMore = previousPlaylistHasMore;
-      notifyListeners();
-      rethrow;
+      return false;
+    } finally {
+      if (!stale()) {
+        _collectionLoadingMore = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Goes over the collection again for the playlist after titles were added,
+  /// with its sort and how far it was read left as they are.
+  Future<void> _extendPlaylistIndex() async {
+    if (_flattenedIds == null || _playlistIndexBuilding) return;
+    final load = _collectionLoad;
+    final removed = _removed.length;
+    bool stale() => _isDisposed || load != _collectionLoad;
+    final entries = await _scanPlaylistIndexEntries();
+    if (entries == null || stale()) return;
+    // A page already on its way counts from the old order.
+    while (_playlistLoadingMore) {
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      if (stale()) return;
+    }
+    _playlistLoadingMore = true;
+    _playlistIndexEntries = entries;
+    _dropRemovedSince(removed);
+    final custom = _customOrderIds;
+    if (custom != null) _customOrderIds = _withNewMembers(custom);
+    _rebuildFlattenedIds();
+    try {
+      late List<String> order;
+      late List<String> ids;
+      late Map<String, AggregatedItem> byId;
+      do {
+        order = _flattenedIds!;
+        ids = order.take(max(_playlistFetchedCount, _playlistPageSize)).toList();
+        byId = await _refetchItemsById(ids, _playlistPageSize);
+        if (stale()) return;
+        // Sorting, dragging or removing meanwhile put another order in place.
+      } while (!identical(order, _flattenedIds));
+      _playlistItems = [for (final id in ids) ?byId[id]];
+      _playlistFetchedCount = ids.length;
+      _playlistHasMore = ids.length < order.length;
+      _resolveNextUp();
+    } catch (_) {
+    } finally {
+      if (load == _collectionLoad) {
+        _playlistLoadingMore = false;
+        notifyListeners();
+      }
     }
   }
 
   /// Fetches the first page of grid items.
   Future<void> _loadCollectionItems() async {
+    final load = _collectionLoad;
     try {
       await _fetchCollectionPage();
     } catch (_) {}
+    if (_isDisposed || load != _collectionLoad) return;
+    _collectionLoaded = true;
+    notifyListeners();
   }
 
   /// Fetches the next page of BoxSet top-level items for the **grid**.
@@ -2385,29 +2686,34 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// Grid and playlist are now independent.  This method only updates
   /// [_collectionItems]; playlist content is managed by [_buildPlaylistIndex]
   /// and [_fetchPlaylistPage].
-  Future<void> _fetchCollectionPage() async {
+  ///
+  /// Returns how many members it read.
+  Future<int> _fetchCollectionPage() {
+    final fetch = _appendCollectionPage();
+    late final Future<void> page;
+    page = fetch.then<void>((_) {}, onError: (_) {}).whenComplete(() {
+      if (identical(_collectionPage, page)) _collectionPage = null;
+    });
+    _collectionPage = page;
+    return fetch;
+  }
+
+  Future<int> _appendCollectionPage() async {
     final load = _collectionLoad;
-    // Deliberately not recursive and not filtered by type. The server returns
-    // exactly the collection's own members this way, episodes included, where
-    // a recursive read either drags in every episode of a member series or,
-    // filtered, drops episode members and leaves the grid blank.
-    final data = await _client.itemsApi.getItems(
-      parentId: itemId,
-      startIndex: _collectionFetchedCount,
-      limit: _collectionPageSize,
-      fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+    final removals = await _removalsSettled();
+    if (_isDisposed || load != _collectionLoad) return 0;
+    final page = await _readCollectionPage(
+      _collectionFetchedCount,
+      _collectionPageSize,
     );
-    if (_isDisposed || load != _collectionLoad) return;
-    final newItems = _mapItems((data['Items'] as List?) ?? []);
-    final total = data['TotalRecordCount'] as int?;
-    if (total != null) _collectionTotalCount = total;
-    _collectionFetchedCount += newItems.length;
-    // A server that leaves the total out would otherwise strand the grid on its
-    // first page, so a full page is taken to mean there is more behind it.
-    _collectionHasMore = total != null
+    if (_isDisposed || load != _collectionLoad) return 0;
+    if (removals != _removalsSent) return _appendCollectionPage();
+    if (page.total != null) _collectionTotalCount = page.total!;
+    _collectionFetchedCount += page.read;
+    _collectionHasMore = page.total != null
         ? _collectionFetchedCount < _collectionTotalCount
-        : newItems.length == _collectionPageSize;
-    _collectionItems = [..._collectionItems, ...newItems];
+        : page.hasMore;
+    _collectionItems = [..._collectionItems, ...page.items];
     if ((_playlistIndexEntries == null || _playlistIndexEntries!.isEmpty) &&
         !_playlistIndexBuilding &&
         !_playlistFallbackTriggered) {
@@ -2415,6 +2721,46 @@ class ItemDetailViewModel extends ChangeNotifier {
       _buildPlaylistIndex();
     }
     notifyListeners();
+    return page.read;
+  }
+
+  /// Reads up to [limit] of the collection's own members from [start] on.
+  /// [read] and [ids] have the ones the viewer may not see as well, since the
+  /// next page starts after them.
+  Future<
+    ({
+      List<AggregatedItem> items,
+      Set<String> ids,
+      int read,
+      int? total,
+      bool hasMore,
+    })
+  >
+  _readCollectionPage(int start, int limit) async {
+    // Deliberately not recursive and not filtered by type. The server returns
+    // exactly the collection's own members this way, episodes included, where
+    // a recursive read either drags in every episode of a member series or,
+    // filtered, drops episode members and leaves the grid blank.
+    final data = await _client.itemsApi.getItems(
+      parentId: itemId,
+      startIndex: start,
+      limit: limit,
+      fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+    );
+    final raw = (data['Items'] as List?) ?? [];
+    final total = data['TotalRecordCount'] as int?;
+    return (
+      items: _mapItems(raw),
+      ids: {for (final item in raw) '${item['Id']}'},
+      read: raw.length,
+      total: total,
+      // A server that leaves the total out would otherwise strand the grid on
+      // its first page, so a full page is taken to mean there is more behind
+      // it.
+      hasMore: total != null
+          ? start + raw.length < total
+          : raw.length == limit,
+    );
   }
 
   /// Whether a collection's page slots in the titles the library lacks. A
@@ -2437,6 +2783,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     final item = _item;
     if (item == null || item.type != 'BoxSet') return;
     if (!_showMissingCollectionItems) return;
+    final load = _missingItemsLoad = Object();
     try {
       final repo = await GetIt.instance.getAsync<SeerrRepository>();
       await repo.ensureInitialized();
@@ -2456,10 +2803,13 @@ class ItemDetailViewModel extends ChangeNotifier {
         collectionId,
         members,
       );
-      if (_isDisposed || _item?.id != item.id) return;
+      if (_isDisposed || !identical(load, _missingItemsLoad)) return;
       _missingCollectionItems = missing;
       notifyListeners();
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      if (identical(load, _missingItemsLoad)) _missingItemsLoad = null;
+    }
   }
 
   /// Seerr's missing-title pass for the parent collections, run after they
@@ -2573,6 +2923,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// the collection, then starts the first page.
   Future<void> _buildPlaylistIndex() async {
     _playlistIndexBuilding = true;
+    final removed = _removed.length;
     notifyListeners();
 
     try {
@@ -2588,16 +2939,7 @@ class ItemDetailViewModel extends ChangeNotifier {
           if (customOrder != null && customOrder.isNotEmpty) {
             _customOrderIds = customOrder;
             await _ensurePlaylistIndexEntries();
-            final customSet = customOrder.toSet();
-            final remaining = (_playlistIndexEntries ?? [])
-                .where((e) => !customSet.contains(e.id))
-                .toList()
-              ..sort(_PlaylistItemIndexEntry.compareReleaseAscending);
-            final seenIds = <String>{};
-            _flattenedIds = [
-              for (final id in [...customOrder, ...remaining.map((e) => e.id)])
-                if (seenIds.add(id)) id,
-            ];
+            _flattenedIds = _withNewMembers(customOrder);
             _customOrderIds = _flattenedIds;
             _collectionSort = CollectionSortOption.custom;
           }
@@ -2610,13 +2952,26 @@ class ItemDetailViewModel extends ChangeNotifier {
         _rebuildFlattenedIds();
       }
 
+      _dropRemovedSince(removed);
       _resetPlaylistPaging();
     } catch (_) {}
 
     _playlistIndexBuilding = false;
     notifyListeners();
+    if (_removed.length > removed) unawaited(_saveCollectionOrder());
 
     await loadMorePlaylistItems();
+  }
+
+  /// The saved [order] with the members it doesn't have yet on the end, in
+  /// release order.
+  List<String> _withNewMembers(List<String> order) {
+    final ordered = order.toSet();
+    final remaining = (_playlistIndexEntries ?? [])
+        .where((e) => !ordered.contains(e.id))
+        .toList()
+      ..sort(_PlaylistItemIndexEntry.compareReleaseAscending);
+    return {...order, for (final entry in remaining) entry.id}.toList();
   }
 
   /// Walks the collection once to build [_playlistIndexEntries], the id and
@@ -2626,6 +2981,27 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// [_fetchPlaylistPage], so a collection of any size settles at a few KB.
   Future<void> _ensurePlaylistIndexEntries() async {
     if (_playlistIndexEntries != null) return;
+    _playlistIndexEntries = await _scanPlaylistIndexEntries();
+    if (_playlistIndexEntries == null || _playlistIndexEntries!.isEmpty) {
+      if (_collectionItems.isNotEmpty) {
+        final seenIds = <String>{};
+        _playlistIndexEntries = _collectionItems
+            .where((i) => _playableTypes.contains(i.type) && seenIds.add(i.id))
+            .map(
+              (i) => _PlaylistItemIndexEntry(
+                id: i.id,
+                name: i.name,
+                premiereDate: i.premiereDate,
+                productionYear: i.productionYear,
+              ),
+            )
+            .toList();
+      }
+    }
+  }
+
+  /// Null when the collection couldn't be read.
+  Future<List<_PlaylistItemIndexEntry>?> _scanPlaylistIndexEntries() async {
     try {
       // Deliberately not recursive. The scan reads the collection's own members
       // and then asks each series for its episodes below, so walking the tree
@@ -2675,38 +3051,27 @@ class ItemDetailViewModel extends ChangeNotifier {
             item,
       ];
 
+      final members = {for (final item in allTopLevel) item.id};
       final seenIds = <String>{};
       final uniqueFlat = [
         for (final item in flat)
           if (seenIds.add(item.id)) item,
       ];
 
-      _playlistIndexEntries = uniqueFlat
+      return uniqueFlat
           .map(
             (i) => _PlaylistItemIndexEntry(
               id: i.id,
               name: i.name,
               premiereDate: i.premiereDate,
               productionYear: i.productionYear,
+              seriesId: i.seriesId,
+              isMember: members.contains(i.id),
             ),
           )
           .toList();
-    } catch (_) {}
-    if (_playlistIndexEntries == null || _playlistIndexEntries!.isEmpty) {
-      if (_collectionItems.isNotEmpty) {
-        final seenIds = <String>{};
-        _playlistIndexEntries = _collectionItems
-            .where((i) => _playableTypes.contains(i.type) && seenIds.add(i.id))
-            .map(
-              (i) => _PlaylistItemIndexEntry(
-                id: i.id,
-                name: i.name,
-                premiereDate: i.premiereDate,
-                productionYear: i.productionYear,
-              ),
-            )
-            .toList();
-      }
+    } catch (_) {
+      return null;
     }
   }
 
@@ -2728,6 +3093,8 @@ class ItemDetailViewModel extends ChangeNotifier {
       ids: batch,
       fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People,Overview',
     );
+    // Sorting, dragging or removing meanwhile put another order in place.
+    if (!identical(ids, _flattenedIds)) return _fetchPlaylistPage();
     final items = _mapItems((data['Items'] as List?) ?? []);
 
     // The by-id endpoint answers in whatever order it likes.
@@ -2771,14 +3138,14 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> loadMoreCollectionItems() async {
     if (_isDisposed || _collectionLoadingMore || !_collectionHasMore) return;
     final load = _collectionLoad;
-    final before = _collectionFetchedCount;
+    var read = 0;
     _collectionLoadingMore = true;
     notifyListeners();
     try {
-      await _fetchCollectionPage();
+      read = await _fetchCollectionPage();
     } catch (_) {}
     if (_isDisposed || load != _collectionLoad) return;
-    _collectionPageStalled = _collectionFetchedCount == before;
+    _collectionPageStalled = read == 0;
     _collectionLoadingMore = false;
     notifyListeners();
   }

@@ -509,6 +509,13 @@ class ItemMembershipService {
     String serverId,
     String collectionId,
     String itemId,
+  ) => notifyItemsRemovedFromCollection(serverId, collectionId, [itemId]);
+
+  /// Updates cache when several items are removed from a collection at once.
+  void notifyItemsRemovedFromCollection(
+    String serverId,
+    String collectionId,
+    List<String> itemIds,
   ) {
     final serverKey = _canonicalServerKey(serverId);
     _collectionMutationGenerations[serverKey] =
@@ -516,7 +523,7 @@ class ItemMembershipService {
     final serverCollections = _collectionMembers[serverKey];
     if (serverCollections != null &&
         serverCollections.containsKey(collectionId)) {
-      serverCollections[collectionId]?.remove(itemId);
+      serverCollections[collectionId]?.removeAll(itemIds);
     }
     _collectionLastFetched.remove(serverKey);
     _collectionChanges.value++;
