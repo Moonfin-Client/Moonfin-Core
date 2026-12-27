@@ -523,6 +523,14 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                               : watched,
                           itemType: card.itemType,
                           posterBadgeItemId: card.badgeItemId,
+                          bottomRightBadge: switch (card.episode) {
+                            final episode? => RecordedByBadge(
+                              item: episode,
+                              cardWidth: width,
+                              padding: const EdgeInsets.only(top: 4),
+                            ),
+                            null => null,
+                          },
                           imageOverlays: [
                             if (card.art case final art?)
                               Positioned.fill(child: art),
@@ -531,17 +539,6 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                                 top: 4,
                                 right: 4,
                                 child: SeerrBadge(size: 18),
-                              ),
-                            if (card.episode case final episode?)
-                              Positioned(
-                                right: 8,
-                                bottom: (card.playedPercentage ?? 0) > 0
-                                    ? 18
-                                    : 8,
-                                child: RecordedByBadge(
-                                  item: episode,
-                                  cardWidth: width,
-                                ),
                               ),
                             if (card.action case final action?)
                               Positioned(

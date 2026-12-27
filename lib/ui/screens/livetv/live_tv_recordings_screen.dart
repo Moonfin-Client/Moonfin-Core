@@ -1211,11 +1211,15 @@ class _RecordingRowState extends State<_RecordingRow> {
 
   void _updateKeys() {
     final own = [for (final entry in widget.entries) _ownKey(entry)];
+    // A key another card took over stays with that card, even when the card it
+    // came from is back.
+    final taken = {for (final ownKey in own) ?_aliases[ownKey]};
     final used = <String>{};
     final keys = <String>[];
     for (final ownKey in own) {
-      var key = _aliases[ownKey] ?? ownKey;
-      while (!used.add(key)) {
+      final alias = _aliases[ownKey];
+      var key = alias ?? ownKey;
+      while ((alias == null && taken.contains(key)) || !used.add(key)) {
         key = '$key#';
       }
       keys.add(key);

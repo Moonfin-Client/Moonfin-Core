@@ -324,17 +324,21 @@ Future<bool?> _confirmSharedRecordingDelete(
           complete: true,
         );
   if (!context.mounted) return null;
-  if (others.isNotEmpty) return confirmSharedDelete(context, others);
+  if (others.isNotEmpty) {
+    return confirmSharedDelete(context, others, complete: complete);
+  }
   return complete ? null : confirmUncheckedDelete(context);
 }
 
 /// Adds the id of every episode under [show] to [ids]. No limit is sent, but a
 /// server that caps the page anyway is asked for the rest. Throws when it stops
-/// before its own total.
+/// before its own total or sends the same page again. Without a total, only an
+/// empty page is the end.
 Future<void> _collectEpisodeIds(AggregatedItem show, Set<String> ids) async {
   final api = GetIt.instance<MediaServerClientFactory>()
       .clientForServerOrActive(show.serverId)
       .itemsApi;
+  final seen = <String>{};
   var received = 0;
   while (true) {
     final data = await api.getItems(
@@ -347,13 +351,16 @@ Future<void> _collectEpisodeIds(AggregatedItem show, Set<String> ids) async {
     );
     final page = data['Items'] as List? ?? const [];
     received += page.length;
+    final before = seen.length;
     for (final episode in page) {
       final id = episode is Map ? episode['Id']?.toString() : null;
-      if (id != null && id.isNotEmpty) ids.add(id);
+      if (id != null && id.isNotEmpty && seen.add(id)) ids.add(id);
     }
     final total = data['TotalRecordCount'] as int? ?? 0;
-    if (received >= total) return;
-    if (page.isEmpty) throw StateError('Episodes stopped at $received of $total');
+    if (total > 0 ? seen.length >= total : page.isEmpty) return;
+    if (seen.length == before) {
+      throw StateError('Episodes stopped at ${seen.length} of $total');
+    }
   }
 }
 

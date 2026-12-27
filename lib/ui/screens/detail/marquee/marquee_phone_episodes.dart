@@ -143,7 +143,8 @@ class _EpisodeTile extends StatelessWidget {
                   Positioned(
                     top: 4,
                     left: 4,
-                    child: RecordedByBadge(item: episode, cardWidth: 136),
+                    // Small enough to stay above the play icon.
+                    child: RecordedByBadge(item: episode, cardWidth: 90),
                   ),
                   if (progress > 0 && !episode.isPlayed)
                     Positioned(
@@ -357,6 +358,7 @@ class MarqueeEpisodeSheet extends StatelessWidget {
             ),
             SizedBox(height: m.gap),
             MarqueeInfoLine(item: item, vm: vm, metrics: m),
+            RecordedByDetailLine(item: item, textAlign: TextAlign.center),
             if (ratings != null) ...[
               SizedBox(height: m.gap * 0.6),
               Center(child: ratings),

@@ -20357,6 +20357,10 @@
     "@sharedDeleteUnknown": {
         "description": "Warning before deleting a series or season when its episodes' owners couldn't be read"
     },
+    "sharedDeleteMaybeMore": "Not every episode could be checked, so other users may have recorded some too.",
+    "@sharedDeleteMaybeMore": {
+        "description": "Added below the shared delete warning for a series or season when only some of its episodes' owners could be read"
+    },
     "sharedKeep": "Keep",
     "@sharedKeep": {
         "description": "Button: do not cancel or delete the shared recording"

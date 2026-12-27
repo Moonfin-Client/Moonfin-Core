@@ -6,12 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
+import 'package:moonfin/data/models/live_tv_recording_state.dart';
 import 'package:moonfin/data/models/recording_group.dart';
 import 'package:moonfin/data/viewmodels/recordings_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/livetv/live_tv_recordings_screen.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -248,7 +250,9 @@ void main() {
         final start = args[#startIndex] as int? ?? 0;
         starts.add(start);
         if (failAt != null && start >= failAt) throw Exception('offline');
-        final end = (start + pageCap).clamp(0, total);
+        final limit = args[#limit] as int;
+        final size = limit < pageCap ? limit : pageCap;
+        final end = (start + size).clamp(0, total);
         return {
           'Items': [
             for (var i = start; i < end; i++)
@@ -313,19 +317,45 @@ void main() {
       expect(vm.seriesEntries, hasLength(1));
     });
 
-    test('a failed later page is not a missing row', () async {
+    test('says recordings are missing when a later page fails', () async {
       serveShow(450, failAt: 200);
       final vm = RecordingsViewModel(client);
       await vm.load();
-      expect(vm.rowsMissing, isFalse);
+      expect(vm.rowsMissing, isTrue);
+      expect(vm.seriesEntries, hasLength(1));
+    });
+
+    test('an empty page before the total leaves the count out', () async {
+      serve(
+        (args) => args[#isSeries] == true && args[#startIndex] == null
+            ? {
+                'Items': [
+                  for (var i = 0; i < 3; i++) _json('r$i', show: 's1', age: i),
+                ],
+                'TotalRecordCount': 5,
+              }
+            : none,
+      );
+      final show = await loadShow();
+      expect(show.items, hasLength(3));
+      expect(show.complete, isFalse);
     });
 
     test('stops at the cap', () async {
       final starts = serveShow(5000);
-      final show = await loadShow();
+      final vm = RecordingsViewModel(client);
+      await vm.load();
+      final show = vm.seriesEntries.single as RecordingGroup;
       expect(starts, hasLength(10));
       expect(show.items, hasLength(2000));
       expect(show.complete, isFalse);
+      // Nothing failed, so there is nothing to retry.
+      expect(vm.rowsMissing, isFalse);
+    });
+
+    test('stops at the cap when the server caps its pages lower', () async {
+      serveShow(5000, pageCap: 150);
+      expect((await loadShow()).items, hasLength(2000));
     });
 
     test('stops when the server ignores the start', () async {
@@ -410,6 +440,7 @@ void main() {
     String? opened;
 
     setUp(() async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
       SharedPreferences.setMockInitialValues(const {});
       final store = PreferenceStore();
       await store.init();
@@ -431,7 +462,10 @@ void main() {
       );
     });
 
-    tearDown(GetIt.instance.reset);
+    tearDown(() async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
+      await GetIt.instance.reset();
+    });
 
     Future<void> pumpScreen(WidgetTester tester) async {
       tester.view.physicalSize = const Size(1920, 1080);
@@ -526,6 +560,53 @@ void main() {
         },
       );
     }
+
+    testWidgets('focus stays put when a card that went away is back', (
+      tester,
+    ) async {
+      final start = DateTime.now().toUtc().add(const Duration(hours: 1));
+      var timers = ['X', 'A', 'B'];
+      when(() => liveTv.getTimers()).thenAnswer(
+        (_) async => {
+          'Items': [
+            for (final id in timers)
+              {
+                'Id': id,
+                'Name': 'Timer $id',
+                'StartDate': start.toIso8601String(),
+                'EndDate': start
+                    .add(const Duration(hours: 1))
+                    .toIso8601String(),
+              },
+          ],
+        },
+      );
+      bool focused(String title) => find
+          .descendant(
+            of: find.byElementPredicate(
+              (e) => e == FocusManager.instance.primaryFocus?.context,
+            ),
+            matching: find.text(title),
+          )
+          .evaluate()
+          .isNotEmpty;
+      Future<void> show(List<String> ids) async {
+        timers = ids;
+        notifyLiveTvRecordingsChanged();
+        await tester.pumpAndSettle();
+      }
+
+      await pumpScreen(tester);
+      Focus.of(tester.element(find.text('Timer A'))).requestFocus();
+      await tester.pumpAndSettle();
+      expect(focused('Timer A'), isTrue);
+
+      await show(['X', 'B']);
+      expect(focused('Timer B'), isTrue);
+
+      await show(['A', 'B']);
+      expect(focused('Timer B'), isTrue);
+    });
 
     testWidgets('a single recording opens itself', (tester) async {
       await pumpScreen(tester);

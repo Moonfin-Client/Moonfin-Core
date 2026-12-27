@@ -52,21 +52,24 @@ Future<bool> confirmRecordingCancel(
 /// Warns that deleting a recording other users also have removes it for all
 /// of them. Callers ask only when other owners are known; a recording nobody
 /// owns (made by another client or before the plugin kept owners) never
-/// warns, by the owner's decision. True when it is fine to go ahead.
+/// warns, by the owner's decision. Says there may be more owners when the check
+/// for them wasn't [complete]. True when it is fine to go ahead.
 Future<bool> confirmSharedDelete(
   BuildContext context,
-  List<RecordingOwner> others,
-) {
+  List<RecordingOwner> others, {
+  bool complete = true,
+}) {
   if (others.isEmpty) return Future.value(true);
   final l10n = AppLocalizations.of(context);
+  final message = _capped(
+    others,
+    one: l10n.sharedDeleteOne,
+    two: l10n.sharedDeleteTwo,
+    many: l10n.sharedDeleteMany,
+  );
   return _confirm(
     context,
-    message: _capped(
-      others,
-      one: l10n.sharedDeleteOne,
-      two: l10n.sharedDeleteTwo,
-      many: l10n.sharedDeleteMany,
-    ),
+    message: complete ? message : '$message\n\n${l10n.sharedDeleteMaybeMore}',
     keepLabel: l10n.sharedKeep,
     goLabel: l10n.sharedDeleteForEveryone,
   );

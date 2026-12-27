@@ -211,6 +211,13 @@ class SpotlightMediaGridSection extends StatelessWidget {
                     return MediaCard(
                       key: ValueKey(cellKeys[i]),
                       posterBadgeItemId: isSeerrItem ? null : entry.id,
+                      bottomRightBadge: isSeerrItem
+                          ? null
+                          : RecordedByBadge(
+                              item: entry,
+                              cardWidth: metrics.cellWidth,
+                              padding: const EdgeInsets.only(top: 4),
+                            ),
                       title: labels?.title ?? entry.name,
                       subtitle: labels?.subtitle ?? entry.personRole,
                       subtitleWidget: description == null
@@ -261,15 +268,6 @@ class SpotlightMediaGridSection extends StatelessWidget {
                             child: SeerrStatusDot(
                               status: seasonSeerrStatus,
                               size: 18,
-                            ),
-                          ),
-                        if (entry.type == 'Episode' && !isSeerrItem)
-                          Positioned(
-                            right: 6,
-                            bottom: 6,
-                            child: RecordedByBadge(
-                              item: entry,
-                              cardWidth: metrics.cellWidth,
                             ),
                           ),
                         if (entry.id == currentItemId)

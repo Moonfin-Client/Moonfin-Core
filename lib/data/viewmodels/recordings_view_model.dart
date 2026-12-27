@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
@@ -176,8 +178,8 @@ class RecordingsViewModel extends ChangeNotifier {
 
   bool _rowsMissing = false;
 
-  /// Whether [load] got no answer for some rows, which are left out while the
-  /// rest show.
+  /// Whether a request failed during [load], so some recordings are left out
+  /// while the rest show.
   bool get rowsMissing => _rowsMissing;
 
   List<RecordingItem> _recentRecordings = const [];
@@ -483,8 +485,8 @@ class RecordingsViewModel extends ChangeNotifier {
   }
 
   /// Every matching recording, newest first. `complete` is false when some are
-  /// missing, so counts can't be trusted, and `failed` true when not even the
-  /// first page came.
+  /// missing, so counts can't be trusted, and `failed` true when that is because
+  /// a request failed.
   Future<({List<RecordingItem> items, bool complete, bool failed})>
   _fetchAllRecordings({
     bool? isSeries,
@@ -496,13 +498,14 @@ class RecordingsViewModel extends ChangeNotifier {
     var start = 0;
     var complete = true;
     var failed = false;
+    int? total;
     while (true) {
+      final limit = math.min(_pageSize, _maxRecordings - start);
       final List<RecordingItem> page;
-      final int? total;
       try {
         final response = await _client.liveTvApi.getRecordings(
           startIndex: start == 0 ? null : start,
-          limit: _pageSize,
+          limit: limit,
           fields: _recordingFields,
           enableImages: true,
           isSeries: isSeries,
@@ -510,10 +513,10 @@ class RecordingsViewModel extends ChangeNotifier {
           isKids: isKids,
         );
         page = _parseRecordings(response);
-        total = (response['TotalRecordCount'] as num?)?.toInt();
+        total = (response['TotalRecordCount'] as num?)?.toInt() ?? total;
       } catch (_) {
         complete = false;
-        failed = start == 0;
+        failed = true;
         break;
       }
 
@@ -531,8 +534,12 @@ class RecordingsViewModel extends ChangeNotifier {
       // A server may cap a page below the limit, so its total decides.
       final done = total != null && total > 0
           ? start >= total
-          : page.length < _pageSize;
-      if (done || page.isEmpty) break;
+          : page.length < limit;
+      if (done) break;
+      if (page.isEmpty) {
+        complete = false;
+        break;
+      }
       if (start >= _maxRecordings) {
         complete = false;
         _logCapHit(total);

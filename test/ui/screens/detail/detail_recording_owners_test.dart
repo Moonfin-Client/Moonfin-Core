@@ -22,6 +22,7 @@ import 'package:moonfin/l10n/app_localizations_en.dart';
 import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
+import 'package:moonfin/ui/screens/detail/marquee/marquee_phone_episodes.dart';
 import 'package:moonfin/ui/widgets/live_tv/recorded_by.dart';
 import 'package:moonfin/ui/widgets/live_tv/recording_owner_badge.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -426,7 +427,13 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pumpAndSettle();
-      expect(find.text(en.sharedDeleteOne('Alex')), findsOneWidget);
+      // The rest of the episodes went unchecked, so it says that too.
+      expect(
+        find.text(
+          '${en.sharedDeleteOne('Alex')}\n\n${en.sharedDeleteMaybeMore}',
+        ),
+        findsOneWidget,
+      );
     });
 
     void expectUnchecked() {
@@ -466,6 +473,64 @@ void main() {
       expectUnchecked();
     });
 
+    testWidgets('says so when the server repeats a page', (tester) async {
+      owners.setSupported(true);
+      serveEpisodes(
+        () async => {
+          'Items': [
+            {'Id': 'episode1'},
+            {'Id': 'episode2'},
+          ],
+          'TotalRecordCount': 4,
+        },
+      );
+      await pumpButtons(tester, item: _series);
+      await pressDelete(tester);
+      expectUnchecked();
+    });
+
+    testWidgets('reads on when the server gives no total', (tester) async {
+      owners.setSupported(true);
+      final pages = [
+        ['episode1'],
+        ['episode2'],
+        <String>[],
+      ];
+      serveEpisodes(
+        () async => {
+          'Items': [
+            for (final id in pages.removeAt(0)) {'Id': id},
+          ],
+        },
+      );
+      adapter.items['episode2'] = ['Alex'];
+      await pumpButtons(tester, item: _series);
+      await pressDelete(tester);
+      expect(find.text(en.sharedDeleteOne('Alex')), findsOneWidget);
+    });
+
+    testWidgets('says so while the plugin is not answering', (tester) async {
+      when(
+        () => sync.refreshAvailability(client),
+      ).thenAnswer((_) async => false);
+      owners.setSupported(true);
+      serveEpisodes(twoEpisodes);
+      adapter.status = 503;
+      await tester.runAsync(() => owners.lookup(itemIds: ['other']));
+      expect(owners.supported, isFalse);
+      await pumpButtons(tester, item: _series);
+      await pressDelete(tester);
+      expectUnchecked();
+      await tester.tap(find.text(en.sharedKeep));
+      await tester.pumpAndSettle();
+
+      // Once it says it doesn't keep owners, there is nothing to check.
+      owners.setSupported(false);
+      await pressDelete(tester);
+      expect(find.text(en.sharedDeleteUnknown), findsNothing);
+      expect(find.text(en.deleteConfirmMessage('Big Show')), findsOneWidget);
+    });
+
     testWidgets('says so when one batch of owners fails', (tester) async {
       owners.setSupported(true);
       serveEpisodes(
@@ -483,6 +548,12 @@ void main() {
       await pumpButtons(tester, item: _series);
       await pressDelete(tester);
       expectUnchecked();
+
+      // With no screen left to tell, the failed lookup isn't tried again.
+      await tester.pumpWidget(const SizedBox.shrink());
+      final asked = adapter.requests.length;
+      await tester.pump(const Duration(minutes: 5));
+      expect(adapter.requests, hasLength(asked));
     });
   });
 
@@ -596,5 +667,106 @@ void main() {
     await settle();
     expect(adapter.requests, hasLength(2));
     expect(owners.ownersOf(OwnedKind.item, 'episode1'), hasLength(1));
+  });
+
+  group('after a failed lookup', () {
+    late int asks;
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+    }
+
+    void listen() {
+      asks = 0;
+      owners.addListener(() {
+        asks++;
+        unawaited(owners.lookupUnknownItems(['episode1']));
+      });
+    }
+
+    testWidgets('the owners are asked for again a minute later', (
+      tester,
+    ) async {
+      owners.setSupported(true);
+      listen();
+      adapter
+        ..items['episode1'] = ['Alex']
+        ..status = 500;
+      // A plain lookup, as the Recordings screen makes.
+      unawaited(owners.lookup(itemIds: ['episode1']));
+      await settle(tester);
+      expect(owners.supported, isTrue);
+      expect(adapter.requests, hasLength(1));
+
+      adapter.status = 200;
+      await tester.pump(const Duration(minutes: 1));
+      await settle(tester);
+      expect(adapter.requests, hasLength(2));
+      expect(owners.ownersOf(OwnedKind.item, 'episode1'), hasLength(1));
+    });
+
+    testWidgets('an outage is pinged each minute until it is over', (
+      tester,
+    ) async {
+      var pings = 0;
+      when(() => sync.refreshAvailability(client)).thenAnswer((_) async {
+        final back = ++pings == 3;
+        owners.setSupported(back, answered: back);
+        return back;
+      });
+      owners.setSupported(true);
+      listen();
+      adapter
+        ..items['episode1'] = ['Alex']
+        ..status = 503;
+      unawaited(owners.lookup(itemIds: ['episode1']));
+      await settle(tester);
+      expect(pings, 1);
+      expect(owners.supported, isFalse);
+
+      adapter.status = 200;
+      await tester.pump(const Duration(minutes: 1));
+      await settle(tester);
+      expect(pings, 2);
+      expect(owners.supported, isFalse);
+
+      await tester.pump(const Duration(minutes: 1));
+      await settle(tester);
+      expect(pings, 3);
+      expect(owners.ownersOf(OwnedKind.item, 'episode1'), hasLength(1));
+
+      await tester.pump(const Duration(minutes: 5));
+      expect(pings, 3);
+      expect(asks, lessThan(10));
+    });
+  });
+
+  testWidgets('many owners stay clear of the play icon in Marquee on a phone', (
+    tester,
+  ) async {
+    owners.setSupported(true);
+    adapter.items['episode1'] = ['Me', 'Alex', 'Sam', 'Kim'];
+    await tester.runAsync(() => owners.lookupUnknownItems(['episode1']));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+        home: Scaffold(
+          body: MarqueeEpisodeList(
+            episodes: [_episode],
+            imageUrlOf: (_) => null,
+            overviewOf: (_) => null,
+            onPlay: (_) {},
+            onOpen: (_) {},
+          ),
+        ),
+      ),
+    );
+    final badge = tester.getRect(find.byType(RecordingOwnerBadge));
+    final play = tester.getRect(find.byIcon(Icons.play_circle_fill_rounded));
+    expect(badge.overlaps(play), isFalse);
   });
 }

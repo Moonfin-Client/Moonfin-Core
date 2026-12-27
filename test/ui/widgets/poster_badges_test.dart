@@ -8,6 +8,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/repositories/poster_badge_repository.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/ui/widgets/poster_badge_flags.dart';
 import 'package:moonfin/ui/widgets/poster_badges.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -137,5 +138,23 @@ void main() {
     // Nothing drawn there leaves the label where it always was.
     await pump(const SizedBox.shrink());
     expect(tester.getRect(find.byType(PosterBadgePill)), alone);
+
+    // A media card stacks its own badge the same way.
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: MediaCard(
+            aspectRatio: 16 / 9,
+            width: 200,
+            posterBadgeItemId: 'ep',
+            bottomRightBadge: SizedBox(key: owner, width: 40, height: 40),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getRect(find.byType(PosterBadgePill)).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byKey(owner)).top),
+    );
   });
 }

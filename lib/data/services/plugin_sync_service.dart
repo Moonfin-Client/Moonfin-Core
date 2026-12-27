@@ -453,7 +453,7 @@ class PluginSyncService extends ChangeNotifier {
       }
       if (pingResult == null) {
         _incompleteRecordings?.setSupported(false);
-        _recordingOwners?.setSupported(false);
+        _recordingOwners?.setSupported(false, answered: false);
         _stopSettingsStream();
         notifyListeners();
         return _PluginAvailabilityStatus.unknown;
