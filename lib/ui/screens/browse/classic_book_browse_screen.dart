@@ -109,7 +109,8 @@ class _ClassicBookBrowseScreenState extends State<ClassicBookBrowseScreen> {
             _vm.isLoading ||
             !canClaimInitialFocus(context) ||
             LeftSidebar.isFocusedNotifier.value ||
-            TopToolbar.isFocusedNotifier.value) {
+            TopToolbar.isFocusedNotifier.value ||
+            BottomNavbar.isFocusedNotifier.value) {
           return;
         }
         // The first load lands on the top of the content. After that, an

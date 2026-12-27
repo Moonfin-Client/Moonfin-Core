@@ -18,6 +18,9 @@ class StripBarView extends StatelessWidget {
   final double bottomInset;
   final double horizontalInset;
   final bool tabsVisible;
+  final FocusNode? Function(int index)? itemFocusNode;
+  final FocusOnKeyEventCallback? Function(int index)? itemOnKeyEvent;
+  final Color? focusColor;
 
   const StripBarView({
     super.key,
@@ -29,6 +32,9 @@ class StripBarView extends StatelessWidget {
     this.onTap,
     this.miniPlayer,
     this.tabsVisible = true,
+    this.itemFocusNode,
+    this.itemOnKeyEvent,
+    this.focusColor,
   });
 
   static const double _tickWidth = 22;
@@ -144,6 +150,9 @@ class StripBarView extends StatelessWidget {
       color: color,
       labelStyle: theme.label(active: active, color: color),
       onTap: onTap == null ? null : () => onTap!(i),
+      focusNode: itemFocusNode?.call(i),
+      onKeyEvent: itemOnKeyEvent?.call(i),
+      focusColor: focusColor,
     );
   }
 }

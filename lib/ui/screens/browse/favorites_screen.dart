@@ -63,9 +63,10 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   int _selectedTab = 0;
   final _tabsFocusNode = FocusNode(debugLabel: 'favorites_tabs');
 
-  /// D-pad focus navigation applies on TV and desktop. Mobile is touch.
-  bool get _usesDpad =>
-      PlatformDetection.isTV || PlatformDetection.useDesktopUi;
+  /// D-pad / game-controller focus navigation works on every layout, including
+  /// Android handhelds running the mobile UI. Touch stays clean because
+  /// [InputModeTracker] suppresses focus visuals while pointer input is active.
+  bool get _usesDpad => true;
 
   @override
   void initState() {

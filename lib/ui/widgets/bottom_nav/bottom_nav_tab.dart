@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../../util/focus/input_mode_tracker.dart';
 import '../unread_badge.dart';
 import 'bottom_nav_metrics.dart';
 import '../user_avatar_image.dart';
@@ -23,14 +24,19 @@ class BottomNavItemView {
   });
 }
 
-/// One tab: icon over label, lit when [active].
-class BottomNavTabCell extends StatelessWidget {
+/// One tab: icon over label, lit when [active] and visibly ringed when focused
+/// via controller or keyboard.
+class BottomNavTabCell extends StatefulWidget {
   final BottomNavItemView item;
   final bool active;
   final Color color;
   final TextStyle labelStyle;
   final bool showLabel;
   final VoidCallback? onTap;
+  final FocusNode? focusNode;
+  final FocusOnKeyEventCallback? onKeyEvent;
+  final ValueChanged<bool>? onFocusChange;
+  final Color? focusColor;
 
   const BottomNavTabCell({
     super.key,
@@ -40,10 +46,40 @@ class BottomNavTabCell extends StatelessWidget {
     required this.labelStyle,
     this.showLabel = true,
     this.onTap,
+    this.focusNode,
+    this.onKeyEvent,
+    this.onFocusChange,
+    this.focusColor,
   });
 
   @override
+  State<BottomNavTabCell> createState() => _BottomNavTabCellState();
+}
+
+class _BottomNavTabCellState extends State<BottomNavTabCell> {
+  bool _focused = false;
+
+  void _handleFocusChange(bool focused) {
+    if (_focused != focused) {
+      setState(() => _focused = focused);
+    }
+    widget.onFocusChange?.call(focused);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final showFocus = InputModeTracker.showFocusVisuals(context, _focused);
+    final ringColor = widget.focusColor ?? AppColorScheme.accent;
+    final effectiveColor = showFocus
+        ? Color.lerp(widget.color, Colors.white, 0.35)!
+        : widget.color;
+    final effectiveLabelStyle = showFocus
+        ? widget.labelStyle.copyWith(
+            color: effectiveColor,
+            fontWeight: FontWeight.w700,
+          )
+        : widget.labelStyle;
+
     // Labels share a narrow cell, so a large text setting shrinks them to fit
     // rather than pushing the icon out of the bar.
     final textScaler = MediaQuery.textScalerOf(context).clamp(
@@ -53,39 +89,77 @@ class BottomNavTabCell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         UnreadBadge(
-          count: item.badge,
-          child: item.icon(active, BottomNavMetrics.iconSize, color),
+          count: widget.item.badge,
+          child: widget.item.icon(
+            widget.active || showFocus,
+            BottomNavMetrics.iconSize,
+            effectiveColor,
+          ),
         ),
-        if (showLabel) ...[
+        if (widget.showLabel) ...[
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              item.label,
+              widget.item.label,
               maxLines: 1,
               textScaler: textScaler,
-              style: labelStyle,
+              style: effectiveLabelStyle,
             ),
           ),
         ],
       ],
     );
 
-    Widget cell = InkResponse(
-      onTap: onTap,
-      containedInkWell: true,
-      highlightShape: BoxShape.rectangle,
-      borderRadius: AppRadius.circular(BottomNavMetrics.indicatorRadius),
-      child: SizedBox.expand(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Center(child: content),
+    final radius = AppRadius.circular(BottomNavMetrics.indicatorRadius);
+    Widget cell = Focus(
+      focusNode: widget.focusNode,
+      canRequestFocus: widget.onTap != null,
+      onFocusChange: _handleFocusChange,
+      onKeyEvent: widget.onKeyEvent,
+      child: InkResponse(
+        canRequestFocus: false,
+        onTap: widget.onTap,
+        containedInkWell: true,
+        highlightShape: BoxShape.rectangle,
+        borderRadius: radius,
+        child: SizedBox.expand(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+            child: AnimatedScale(
+              scale: showFocus ? 1.06 : 1.0,
+              duration: AppMotion.fast,
+              curve: AppMotion.enterCurve,
+              child: AnimatedContainer(
+                duration: AppMotion.fast,
+                curve: AppMotion.enterCurve,
+                decoration: BoxDecoration(
+                  color: showFocus
+                      ? ringColor.withValues(alpha: 0.22)
+                      : Colors.transparent,
+                  borderRadius: radius,
+                  border: showFocus
+                      ? Border.all(color: ringColor, width: 2)
+                      : null,
+                  boxShadow: showFocus
+                      ? [
+                          BoxShadow(
+                            color: ringColor.withValues(alpha: 0.35),
+                            blurRadius: 10,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Center(child: content),
+              ),
+            ),
+          ),
         ),
       ),
     );
-    if (!showLabel) {
+    if (!widget.showLabel) {
       cell = Tooltip(
-        message: item.label,
+        message: widget.item.label,
         excludeFromSemantics: true,
         child: cell,
       );
@@ -93,8 +167,8 @@ class BottomNavTabCell extends StatelessWidget {
 
     return Semantics(
       button: true,
-      selected: active,
-      label: item.label,
+      selected: widget.active,
+      label: widget.item.label,
       excludeSemantics: true,
       child: cell,
     );

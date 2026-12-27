@@ -19,6 +19,9 @@ class DockBarView extends StatelessWidget {
 
   /// False while a screen hides the navigation chrome. The mini player stays.
   final bool tabsVisible;
+  final FocusNode? Function(int index)? itemFocusNode;
+  final FocusOnKeyEventCallback? Function(int index)? itemOnKeyEvent;
+  final Color? focusColor;
 
   const DockBarView({
     super.key,
@@ -30,6 +33,9 @@ class DockBarView extends StatelessWidget {
     this.onTap,
     this.miniPlayer,
     this.tabsVisible = true,
+    this.itemFocusNode,
+    this.itemOnKeyEvent,
+    this.focusColor,
   });
 
   @override
@@ -118,6 +124,9 @@ class DockBarView extends StatelessWidget {
       color: color,
       labelStyle: theme.label(active: active, color: color),
       onTap: onTap == null ? null : () => onTap!(i),
+      focusNode: itemFocusNode?.call(i),
+      onKeyEvent: itemOnKeyEvent?.call(i),
+      focusColor: focusColor,
     );
   }
 }

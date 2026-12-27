@@ -121,7 +121,8 @@ abstract class LibraryPageState<T extends StatefulWidget> extends State<T> {
           isLoading ||
           !canClaimInitialFocus(context) ||
           LeftSidebar.isFocusedNotifier.value ||
-          TopToolbar.isFocusedNotifier.value) {
+          TopToolbar.isFocusedNotifier.value ||
+          BottomNavbar.isFocusedNotifier.value) {
         return;
       }
       // The first load lands under the header. After that, an update only

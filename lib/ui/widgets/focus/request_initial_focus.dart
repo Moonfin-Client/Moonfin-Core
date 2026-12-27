@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../bottom_nav/bottom_navbar.dart';
 import '../left_sidebar.dart';
 import '../top_toolbar.dart';
 import 'can_claim_initial_focus.dart';
@@ -81,7 +82,8 @@ class _RequestInitialFocusState extends State<RequestInitialFocus> {
       // still wins over chrome, just never over focused content.
       final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
       final chromeHasFocus = LeftSidebar.isFocusedNotifier.value ||
-          TopToolbar.isFocusedNotifier.value;
+          TopToolbar.isFocusedNotifier.value ||
+          BottomNavbar.isFocusedNotifier.value;
       // The scope itself holding focus, as it does after a loading screen with
       // nothing focusable, counts as nothing focused yet.
       final scope = FocusScope.of(context);

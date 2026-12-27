@@ -528,7 +528,15 @@ class _SearchScreenState extends State<SearchScreen>
     }
     if (key.isDownKey) {
       final target = index + columns;
-      if (target >= count) return KeyEventResult.handled;
+      if (target >= count) {
+        if (_userPreferences.get(UserPreferences.navbarPosition) ==
+            NavbarPosition.bottom) {
+          return _tryFocusNavbar()
+              ? KeyEventResult.handled
+              : KeyEventResult.handled;
+        }
+        return KeyEventResult.handled;
+      }
       _focusGridCell(target);
       return KeyEventResult.handled;
     }
@@ -830,14 +838,21 @@ class _SearchScreenState extends State<SearchScreen>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    final navPos = _userPreferences.get(UserPreferences.navbarPosition);
     if (event.logicalKey.isDownKey) {
-      if (_tabCount == 0) return KeyEventResult.ignored;
+      if (_tabCount == 0) {
+        if (navPos == NavbarPosition.bottom) {
+          return _tryFocusNavbar()
+              ? KeyEventResult.handled
+              : KeyEventResult.ignored;
+        }
+        return KeyEventResult.ignored;
+      }
       _tabsFocusNode.requestFocus();
       return KeyEventResult.handled;
     }
     if (event.logicalKey.isUpKey) {
-      if (_userPreferences.get(UserPreferences.navbarPosition) ==
-          NavbarPosition.top) {
+      if (navPos == NavbarPosition.top || navPos == NavbarPosition.bottom) {
         return _tryFocusNavbar()
             ? KeyEventResult.handled
             : KeyEventResult.ignored;

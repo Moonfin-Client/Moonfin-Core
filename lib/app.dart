@@ -78,6 +78,7 @@ import 'util/idiom/app_ui_idiom.dart';
 import 'util/idiom/glass_capability.dart';
 import 'util/platform_detection.dart';
 import 'util/tv_ui_scale.dart';
+import 'ui/widgets/navigation_layout.dart';
 import 'ui/widgets/overlay_sheet.dart';
 import 'ui/widgets/selector_builder.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -931,6 +932,21 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     return false;
   }
 
+  bool _canTakeNavbarControllerShortcut() {
+    if (_isPlayerRoute()) return false;
+    if (TimesUpGate.isShowing() || _exitDialogShowing) return false;
+    if (SettingsPanel.isOpenNotifier.value) return false;
+    if (OverlaySheetController.hasOpenSheet) return false;
+    if (CustomTVTextField.hasOpenKeyboard) return false;
+    final navigatorState = appRouter.routerDelegate.navigatorKey.currentState;
+    final popup = openPopupFor(
+      focus: FocusManager.instance.primaryFocus,
+      root: navigatorState,
+    );
+    if (popup != null) return false;
+    return true;
+  }
+
   bool _onHardwareKeyEvent(KeyEvent event) {
     // This runs before anything can mark the press, so it only clears a mark
     // an earlier press left behind.
@@ -946,6 +962,18 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     }
 
     final key = event.logicalKey;
+    if (_canTakeNavbarControllerShortcut()) {
+      if (key.isLeftBumper && NavigationLayout.stepBottomTab(-1)) {
+        return true;
+      }
+      if (key.isRightBumper && NavigationLayout.stepBottomTab(1)) {
+        return true;
+      }
+      if ((key.isSelectButton || key.isStartButton) &&
+          NavigationLayout.toggleNavbarFocus()) {
+        return true;
+      }
+    }
     if ((key == LogicalKeyboardKey.guide || key.isRecordingsKey) &&
         _canTakeLiveTvShortcut()) {
       unawaited(_openLiveTvShortcut(key));

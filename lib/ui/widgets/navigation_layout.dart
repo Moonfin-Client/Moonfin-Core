@@ -69,6 +69,10 @@ class NavigationLayout extends StatefulWidget {
   static final focusContentFromNavbarNotifier = ValueNotifier<VoidCallback?>(
     null,
   );
+  static final stepBottomTabNotifier = ValueNotifier<bool Function(int delta)?>(
+    null,
+  );
+  static final returnFromNavbarNotifier = ValueNotifier<bool Function()?>(null);
   static final focusDetailsPlayButtonNotifier = ValueNotifier<FocusNode?>(null);
 
   /// Hands focus to the play button a details page registered, and says
@@ -127,6 +131,36 @@ class NavigationLayout extends StatefulWidget {
     callback();
 
     return true;
+  }
+
+  /// Steps controller focus across the visible bottom navbar tabs by [delta]
+  /// (`-1` for LB, `+1` for RB), expanding a minimized Split bar when needed.
+  static bool stepBottomTab(int delta) {
+    final callback = stepBottomTabNotifier.value;
+    if (callback == null) return false;
+    return callback(delta);
+  }
+
+  /// Toggles controller focus between the active navigation chrome and page
+  /// content so controller users can jump to and from tabs from anywhere.
+  static bool toggleNavbarFocus() {
+    final navbarFocused =
+        BottomNavbar.isFocusedNotifier.value ||
+        TopToolbar.isFocusedNotifier.value ||
+        LeftSidebar.isFocusedNotifier.value;
+    if (navbarFocused) {
+      final returnFromNavbar = returnFromNavbarNotifier.value;
+      if (returnFromNavbar != null && returnFromNavbar()) {
+        return true;
+      }
+      final returnToContent = focusContentFromNavbarNotifier.value;
+      if (returnToContent != null) {
+        returnToContent();
+        return true;
+      }
+      return false;
+    }
+    return focusNavbar();
   }
 
   const NavigationLayout({
@@ -362,21 +396,25 @@ class _NavigationLayoutState extends State<NavigationLayout>
           // it would hide the field that brought it up.
           child: IgnorePointer(
             ignoring: _keyboardVisible,
-            child: AnimatedSlide(
-              offset: _keyboardVisible ? const Offset(0, 1.2) : Offset.zero,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              child: BottomNavbar(
-                activeRoute: widget.activeRoute,
-                chromeVisible: widget.showNavigationChrome,
-                minimized: _bottomMinimized,
-                onExpand: _expandBottomBar,
-                // The download progress bar pads the system inset itself,
-                // which it no longer touches once the bar sits under it.
-                header: MediaQuery.removePadding(
-                  context: context,
-                  removeBottom: true,
-                  child: const DownloadProgressBar(),
+            child: ExcludeFocus(
+              excluding: !widget.showNavigationChrome || _keyboardVisible,
+              child: AnimatedSlide(
+                offset: _keyboardVisible ? const Offset(0, 1.2) : Offset.zero,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: BottomNavbar(
+                  activeRoute: widget.activeRoute,
+                  chromeVisible: widget.showNavigationChrome,
+                  contentFocusNode: _contentFocusNode,
+                  minimized: _bottomMinimized,
+                  onExpand: _expandBottomBar,
+                  // The download progress bar pads the system inset itself,
+                  // which it no longer touches once the bar sits under it.
+                  header: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: const DownloadProgressBar(),
+                  ),
                 ),
               ),
             ),

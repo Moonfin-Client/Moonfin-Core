@@ -32,8 +32,12 @@ class _FakeUserRepository extends Fake implements UserRepository {
 
 class _FakeUserViewsRepository extends ChangeNotifier
     implements UserViewsRepository {
+  _FakeUserViewsRepository([this.views = const []]);
+
+  final List<AggregatedLibrary> views;
+
   @override
-  Future<List<AggregatedLibrary>> getUserViews() async => [];
+  Future<List<AggregatedLibrary>> getUserViews() async => views;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -60,6 +64,9 @@ class _FakeSessionRepository extends Fake implements SessionRepository {
 }
 
 class _FakeGameLibraryRegistry extends Fake implements GameLibraryRegistry {
+  @override
+  bool get loaded => false;
+
   @override
   Future<void> refresh() async {}
 }
@@ -91,6 +98,7 @@ const testTrack = AggregatedItem(
 Future<({UserPreferences prefs, FakePlaybackManager playback})>
     setUpBottomNav({
   BottomNavbarStyle style = BottomNavbarStyle.dock,
+  List<AggregatedLibrary> libraries = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
   final store = PreferenceStore();
@@ -101,7 +109,9 @@ Future<({UserPreferences prefs, FakePlaybackManager playback})>
   getIt.registerSingleton<PreferenceStore>(store);
   getIt.registerSingleton<UserPreferences>(prefs);
   getIt.registerSingleton<UserRepository>(_FakeUserRepository());
-  getIt.registerSingleton<UserViewsRepository>(_FakeUserViewsRepository());
+  getIt.registerSingleton<UserViewsRepository>(
+    _FakeUserViewsRepository(libraries),
+  );
   getIt.registerSingleton<PluginSyncService>(_FakePluginSyncService());
   getIt.registerSingleton<SeerrPreferences>(
     SeerrPreferences(store, _FakeSessionRepository()),
@@ -121,6 +131,10 @@ Future<void> tearDownBottomNav() async {
   PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic);
   ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
   NavigationLayout.chromeFocusRoots.clear();
+  NavigationLayout.focusNavbarNotifier.value = null;
+  NavigationLayout.focusNavbarAvatarNotifier.value = null;
+  NavigationLayout.stepBottomTabNotifier.value = null;
+  NavigationLayout.returnFromNavbarNotifier.value = null;
   await GetIt.instance.reset();
 }
 

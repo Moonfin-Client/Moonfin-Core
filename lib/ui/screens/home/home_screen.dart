@@ -1274,7 +1274,9 @@ class HomeRowListState extends State<HomeRowList>
         primary is FocusScopeNode ||
         identical(primary, globalShortcutFocusNode) ||
         identical(primary, _returnHoldFocusNode);
-    final onToolbar = TopToolbar.isFocusedNotifier.value;
+    final onToolbar =
+        TopToolbar.isFocusedNotifier.value ||
+        BottomNavbar.isFocusedNotifier.value;
     final chromeFocusActive =
         SettingsPanel.isOpenNotifier.value ||
         (!onIdleFocus && !desktopUnfocused && !onMediaBar && !hasRowContext);
@@ -1439,6 +1441,7 @@ class HomeRowListState extends State<HomeRowList>
     SettingsPanel.isOpenNotifier.addListener(_onSettingsPanelOpenChanged);
     LeftSidebar.isFocusedNotifier.addListener(_onGlobalFocusChanged);
     TopToolbar.isFocusedNotifier.addListener(_onGlobalFocusChanged);
+    BottomNavbar.isFocusedNotifier.addListener(_onGlobalFocusChanged);
     _lastMedia3PreviewPreference = _useMedia3InlinePreview();
     widget.prefs.addListener(_onPreviewPrefsChanged);
     // The top navbar only hands focus down to Home's rows.
@@ -1694,6 +1697,7 @@ class HomeRowListState extends State<HomeRowList>
     SettingsPanel.isOpenNotifier.removeListener(_onSettingsPanelOpenChanged);
     LeftSidebar.isFocusedNotifier.removeListener(_onGlobalFocusChanged);
     TopToolbar.isFocusedNotifier.removeListener(_onGlobalFocusChanged);
+    BottomNavbar.isFocusedNotifier.removeListener(_onGlobalFocusChanged);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _scrollOffsetNotifier.dispose();
@@ -1852,7 +1856,10 @@ class HomeRowListState extends State<HomeRowList>
         navbarPosition == NavbarPosition.top && global.dy < 140;
     final isLeftSidebarFocus =
         navbarPosition == NavbarPosition.left && global.dx < 240;
-    return isTopNavbarFocus || isLeftSidebarFocus;
+    final isBottomNavbarFocus =
+        navbarPosition == NavbarPosition.bottom &&
+        BottomNavbar.isFocusedNotifier.value;
+    return isTopNavbarFocus || isLeftSidebarFocus || isBottomNavbarFocus;
   }
 
   static bool _supportsPreview(AggregatedItem item, String mode) {
@@ -3163,7 +3170,10 @@ class HomeRowListState extends State<HomeRowList>
                 navbarPosition == NavbarPosition.top && global.dy < 120;
             final isLeftSidebarFocus =
                 navbarPosition == NavbarPosition.left && global.dx < 220;
-            if (isTopNavbarFocus || isLeftSidebarFocus) {
+            final isBottomNavbarFocus =
+                navbarPosition == NavbarPosition.bottom &&
+                BottomNavbar.isFocusedNotifier.value;
+            if (isTopNavbarFocus || isLeftSidebarFocus || isBottomNavbarFocus) {
               return;
             }
           }
@@ -3877,7 +3887,9 @@ class HomeRowListState extends State<HomeRowList>
   /// Runs before the pushed route's focus change lands, so the outgoing focus
   /// still reads true here.
   void _noteLeavingHome() {
-    final fromNavbar = TopToolbar.isFocusedNotifier.value;
+    final fromNavbar =
+        TopToolbar.isFocusedNotifier.value ||
+        BottomNavbar.isFocusedNotifier.value;
     _returnFocusToHost =
         widget.onUpFromTop != null &&
         !fromNavbar &&
@@ -3935,7 +3947,8 @@ class HomeRowListState extends State<HomeRowList>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_mayRestoreHomeFocus()) return;
       if (TopToolbar.isFocusedNotifier.value ||
-          LeftSidebar.isFocusedNotifier.value) {
+          LeftSidebar.isFocusedNotifier.value ||
+          BottomNavbar.isFocusedNotifier.value) {
         return;
       }
       _realignScrollAfterReturn();
@@ -4232,7 +4245,21 @@ class HomeRowListState extends State<HomeRowList>
         unawaited(_focusAdjacentRowItem(widget.viewModel.rows, rowIndex, -1));
       }
     } else {
-      unawaited(_focusAdjacentRowItem(widget.viewModel.rows, rowIndex, 1));
+      final rows = widget.viewModel.rows;
+      var hasRowBelow = false;
+      for (var i = rowIndex + 1; i < rows.length; i++) {
+        if (_rowHasFocusableItems(rows[i])) {
+          hasRowBelow = true;
+          break;
+        }
+      }
+      if (!hasRowBelow &&
+          widget.prefs.get(UserPreferences.navbarPosition) ==
+              NavbarPosition.bottom) {
+        _requestFocusToNavbar();
+      } else {
+        unawaited(_focusAdjacentRowItem(rows, rowIndex, 1));
+      }
     }
     return true;
   }
@@ -4649,8 +4676,11 @@ class HomeRowListState extends State<HomeRowList>
         OverlaySheetController.hasOpenSheet)
       return false;
     if (LeftSidebar.isFocusedNotifier.value) return false;
-    // Let the focused top navbar handle its own d-pad keys.
-    if (TopToolbar.isFocusedNotifier.value) return false;
+    // Let the focused top or bottom navbar handle its own d-pad keys.
+    if (TopToolbar.isFocusedNotifier.value ||
+        BottomNavbar.isFocusedNotifier.value) {
+      return false;
+    }
 
     if (_homeContentHasRealFocus()) return false;
     if (event.logicalKey.isBackKey) return false;
@@ -5409,9 +5439,8 @@ class HomeRowListState extends State<HomeRowList>
     final fullScreenRows =
         !PlatformDetection.useMobileUi &&
         prefs.get(UserPreferences.fullScreenRows);
-    final navbarIsTop =
-        widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.top;
-    final navbarIsLeft = !navbarIsTop;
+    final navbarIsLeft =
+        widget.prefs.get(UserPreferences.navbarPosition) == NavbarPosition.left;
     final navbarHeight = _rowsNavbarHeight();
     final firstRowBand = _rowShowsBand(0);
     final listTopPadding = includeMediaBar || firstRowBand

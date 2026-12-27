@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/bottom_nav_tabs.dart';
 import '../../../preference/preference_constants.dart';
+import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../screens/settings/settings_side_panel.dart';
 import '../adaptive/sf_symbol.dart';
 import '../friends_nav_slot.dart';
@@ -151,21 +156,10 @@ class _BottomNavbarHub extends StatelessWidget {
                   ],
                 ),
               ),
-              OutlinedButton.icon(
-                onPressed: onAccount,
-                icon: AdaptiveIcon(
-                  Icons.manage_accounts_rounded,
-                  size: 18,
-                  color: onBar,
-                ),
-                label: Text(l10n.account),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: onBar,
-                  side: BorderSide(color: onBar.withValues(alpha: 0.16)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadius.circular(18),
-                  ),
-                ),
+              _HubAccountButton(
+                label: l10n.account,
+                theme: theme,
+                onTap: onAccount,
               ),
             ],
           ),
@@ -186,6 +180,7 @@ class _BottomNavbarHub extends StatelessWidget {
                               tile: tiles[i],
                               slot: i,
                               theme: theme,
+                              autofocus: i == 0,
                               onTap: () => onTile(tiles[i]),
                             )
                           : const SizedBox.shrink(),
@@ -207,6 +202,7 @@ class _BottomNavbarHub extends StatelessWidget {
                     icon: Icons.people_alt_rounded,
                     label: l10n.friends,
                     theme: theme,
+                    autofocus: tiles.isEmpty,
                     trailing: _countBadge(controller.friendsBadge),
                     onTap: onFriends,
                   ),
@@ -215,6 +211,7 @@ class _BottomNavbarHub extends StatelessWidget {
                     icon: Icons.info_outline_rounded,
                     label: l10n.serverMessages,
                     theme: theme,
+                    autofocus: tiles.isEmpty && !controller.friendsVisible,
                     trailing: _countBadge(controller.unreadMessages),
                     onTap: onMessages,
                   ),
@@ -222,6 +219,10 @@ class _BottomNavbarHub extends StatelessWidget {
                   icon: Icons.settings_rounded,
                   label: l10n.settings,
                   theme: theme,
+                  autofocus:
+                      tiles.isEmpty &&
+                      !controller.friendsVisible &&
+                      !controller.messagesVisible,
                   onTap: onSettings,
                 ),
               ],
@@ -259,13 +260,93 @@ class _BottomNavbarHub extends StatelessWidget {
   }
 }
 
-class _HubTile extends StatelessWidget {
+class _HubAccountButton extends StatefulWidget {
+  final String label;
+  final BottomNavTheme theme;
+  final VoidCallback onTap;
+
+  const _HubAccountButton({
+    required this.label,
+    required this.theme,
+    required this.onTap,
+  });
+
+  @override
+  State<_HubAccountButton> createState() => _HubAccountButtonState();
+}
+
+class _HubAccountButtonState extends State<_HubAccountButton> {
+  final _inertFocusNode = FocusNode(canRequestFocus: false, skipTraversal: true);
+  bool _focused = false;
+
+  @override
+  void dispose() {
+    _inertFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange(bool focused) {
+    if (_focused != focused) setState(() => _focused = focused);
+    if (focused) {
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          duration: AppMotion.fast,
+          curve: AppMotion.enterCurve,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onBar = widget.theme.onBar;
+    final accent = widget.theme.accent;
+    final showFocus = InputModeTracker.showFocusVisuals(context, _focused);
+    return Focus(
+      onFocusChange: _onFocusChange,
+      onKeyEvent: (_, event) {
+        if (event is KeyDownEvent && event.logicalKey.isSelectKey) {
+          widget.onTap();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: OutlinedButton.icon(
+        focusNode: _inertFocusNode,
+        onPressed: widget.onTap,
+        icon: AdaptiveIcon(
+          Icons.manage_accounts_rounded,
+          size: 18,
+          color: onBar,
+        ),
+        label: Text(widget.label),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: onBar,
+          backgroundColor: showFocus
+              ? accent.withValues(alpha: 0.22)
+              : Colors.transparent,
+          side: BorderSide(
+            color: showFocus ? accent : onBar.withValues(alpha: 0.16),
+            width: showFocus ? 2 : 1,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.circular(18),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HubTile extends StatefulWidget {
   static const double _minHeight = 72;
   static const double _iconSize = 32;
 
   final BottomNavHubTile tile;
   final int slot;
   final BottomNavTheme theme;
+  final bool autofocus;
   final VoidCallback onTap;
 
   const _HubTile({
@@ -273,31 +354,54 @@ class _HubTile extends StatelessWidget {
     required this.slot,
     required this.theme,
     required this.onTap,
+    this.autofocus = false,
   });
+
+  @override
+  State<_HubTile> createState() => _HubTileState();
+}
+
+class _HubTileState extends State<_HubTile> {
+  bool _focused = false;
+
+  void _onFocusChange(bool focused) {
+    if (_focused != focused) setState(() => _focused = focused);
+    if (focused) {
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          duration: AppMotion.fast,
+          curve: AppMotion.enterCurve,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final onBar = theme.onBar;
-    final iconColor = theme.activeColor(slot);
-    final tab = tile.tab;
+    final onBar = widget.theme.onBar;
+    final accent = widget.theme.accent;
+    final showFocus = InputModeTracker.showFocusVisuals(context, _focused);
+    final iconColor = widget.theme.activeColor(widget.slot);
+    final tab = widget.tile.tab;
     final label = tab != null
         ? bottomNavTabLabel(l10n, tab)
         : bottomNavHubActionLabel(
             l10n,
-            tile.action!,
+            widget.tile.action!,
             silo: BottomNavController.activeServerIsSilo,
           );
     final icon = tab != null
         ? bottomNavTabIconWidget(
             tab,
-            active: false,
-            size: _iconSize,
+            active: showFocus,
+            size: _HubTile._iconSize,
             color: iconColor,
           )
         : AdaptiveIcon(
-            bottomNavHubActionIcon(tile.action!),
-            size: _iconSize,
+            bottomNavHubActionIcon(widget.tile.action!),
+            size: _HubTile._iconSize,
             color: iconColor,
           );
     // Capped so a large text setting can't stretch a two-line label's row
@@ -310,38 +414,63 @@ class _HubTile extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: AppRadius.circular(18),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: _minHeight),
-            child: Ink(
-              decoration: BoxDecoration(
-                color: onBar.withValues(alpha: 0.06),
-                borderRadius: AppRadius.circular(18),
-                border: Border.all(color: onBar.withValues(alpha: 0.06)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  icon,
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    textScaler: textScaler,
-                    style: theme.labelStyle.copyWith(
-                      color: onBar,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+      child: Focus(
+        autofocus: widget.autofocus,
+        onFocusChange: _onFocusChange,
+        onKeyEvent: (_, event) {
+          if (event is KeyDownEvent && event.logicalKey.isSelectKey) {
+            widget.onTap();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: AnimatedScale(
+          scale: showFocus ? 1.04 : 1.0,
+          duration: AppMotion.fast,
+          curve: AppMotion.enterCurve,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              canRequestFocus: false,
+              onTap: widget.onTap,
+              borderRadius: AppRadius.circular(18),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _HubTile._minHeight),
+                child: Ink(
+                  decoration: BoxDecoration(
+                    color: showFocus
+                        ? accent.withValues(alpha: 0.2)
+                        : onBar.withValues(alpha: 0.06),
+                    borderRadius: AppRadius.circular(18),
+                    border: Border.all(
+                      color: showFocus ? accent : onBar.withValues(alpha: 0.06),
+                      width: showFocus ? 2 : 1,
                     ),
                   ),
-                ],
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      icon,
+                      const SizedBox(height: 6),
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        textScaler: textScaler,
+                        style: widget.theme.labelStyle.copyWith(
+                          color: onBar,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -351,11 +480,12 @@ class _HubTile extends StatelessWidget {
   }
 }
 
-class _HubRow extends StatelessWidget {
+class _HubRow extends StatefulWidget {
   final IconData icon;
   final String label;
   final BottomNavTheme theme;
   final Widget? trailing;
+  final bool autofocus;
   final VoidCallback onTap;
 
   const _HubRow({
@@ -364,25 +494,91 @@ class _HubRow extends StatelessWidget {
     required this.theme,
     required this.onTap,
     this.trailing,
+    this.autofocus = false,
   });
 
   @override
+  State<_HubRow> createState() => _HubRowState();
+}
+
+class _HubRowState extends State<_HubRow> {
+  final _inertFocusNode = FocusNode(canRequestFocus: false, skipTraversal: true);
+  bool _focused = false;
+
+  @override
+  void dispose() {
+    _inertFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange(bool focused) {
+    if (_focused != focused) setState(() => _focused = focused);
+    if (focused) {
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          duration: AppMotion.fast,
+          curve: AppMotion.enterCurve,
+        ),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final onBar = theme.onBar;
-    return ListTile(
-      onTap: onTap,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.circular(18)),
-      leading: AdaptiveIcon(icon, size: 22, color: onBar.withValues(alpha: 0.8)),
-      title: Text(
-        label,
-        style: TextStyle(color: onBar, fontWeight: FontWeight.w600),
-      ),
-      trailing: trailing ??
-          AdaptiveIcon(
-            Icons.chevron_right_rounded,
-            size: 20,
-            color: onBar.withValues(alpha: 0.4),
+    final onBar = widget.theme.onBar;
+    final accent = widget.theme.accent;
+    final showFocus = InputModeTracker.showFocusVisuals(context, _focused);
+    final radius = AppRadius.circular(18);
+    return Focus(
+      autofocus: widget.autofocus,
+      onFocusChange: _onFocusChange,
+      onKeyEvent: (_, event) {
+        if (event is KeyDownEvent && event.logicalKey.isSelectKey) {
+          widget.onTap();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.enterCurve,
+        decoration: BoxDecoration(
+          color: showFocus ? accent.withValues(alpha: 0.18) : Colors.transparent,
+          borderRadius: radius,
+          border: Border.all(
+            color: showFocus ? accent : Colors.transparent,
+            width: 2,
           ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
+            focusNode: _inertFocusNode,
+            onTap: widget.onTap,
+            shape: RoundedRectangleBorder(borderRadius: radius),
+            leading: AdaptiveIcon(
+              widget.icon,
+              size: 22,
+              color: showFocus ? accent : onBar.withValues(alpha: 0.8),
+            ),
+            title: Text(
+              widget.label,
+              style: TextStyle(
+                color: onBar,
+                fontWeight: showFocus ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+            trailing:
+                widget.trailing ??
+                AdaptiveIcon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: showFocus ? onBar : onBar.withValues(alpha: 0.4),
+                ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../../util/focus/input_mode_tracker.dart';
 import '../adaptive/sf_symbol.dart';
 import 'bottom_nav_indicator.dart';
 import 'bottom_nav_metrics.dart';
@@ -31,6 +33,13 @@ class SplitBarView extends StatelessWidget {
   final double bottomInset;
   final double horizontalInset;
   final bool tabsVisible;
+  final FocusNode? Function(int index)? itemFocusNode;
+  final FocusOnKeyEventCallback? Function(int index)? itemOnKeyEvent;
+  final FocusNode? searchFocusNode;
+  final FocusOnKeyEventCallback? searchOnKeyEvent;
+  final FocusNode? collapsedFocusNode;
+  final FocusOnKeyEventCallback? collapsedOnKeyEvent;
+  final Color? focusColor;
 
   const SplitBarView({
     super.key,
@@ -48,6 +57,13 @@ class SplitBarView extends StatelessWidget {
     this.minimized = false,
     this.onExpand,
     this.tabsVisible = true,
+    this.itemFocusNode,
+    this.itemOnKeyEvent,
+    this.searchFocusNode,
+    this.searchOnKeyEvent,
+    this.collapsedFocusNode,
+    this.collapsedOnKeyEvent,
+    this.focusColor,
   });
 
   static const _duration = Duration(milliseconds: 300);
@@ -211,6 +227,9 @@ class SplitBarView extends StatelessWidget {
       labelStyle: theme.labelStyle,
       showLabel: false,
       onTap: onExpand,
+      focusNode: collapsedFocusNode,
+      onKeyEvent: collapsedOnKeyEvent,
+      focusColor: focusColor,
     );
   }
 
@@ -227,37 +246,130 @@ class SplitBarView extends StatelessWidget {
       labelStyle: theme.label(active: active, color: color),
       showLabel: showLabel,
       onTap: onTap == null ? null : () => onTap!(i),
+      focusNode: itemFocusNode?.call(i),
+      onKeyEvent: itemOnKeyEvent?.call(i),
+      focusColor: focusColor,
     );
   }
 
   Widget _searchButton(double size) {
-    final color = searchActive
-        ? theme.activeColor(0)
-        : theme.onBar.withValues(alpha: 0.9);
-    return AnimatedContainer(
+    return _SplitSearchButton(
+      size: size,
       duration: _duration,
       curve: _curve,
-      width: size,
-      height: size,
-      child: BottomNavSurface(
-        theme: theme,
-        radius: size / 2,
-        child: Semantics(
-          button: true,
-          selected: searchActive,
-          label: searchLabel,
-          excludeSemantics: true,
-          child: Tooltip(
-            message: searchLabel,
-            excludeFromSemantics: true,
-            child: InkResponse(
-              onTap: onSearch,
-              containedInkWell: true,
-              child: Center(
-                child: AdaptiveIcon(
-                  Icons.search_rounded,
-                  size: BottomNavMetrics.iconSize,
-                  color: color,
+      theme: theme,
+      searchLabel: searchLabel,
+      searchActive: searchActive,
+      onSearch: onSearch,
+      focusNode: searchFocusNode,
+      onKeyEvent: searchOnKeyEvent,
+      focusColor: focusColor,
+    );
+  }
+}
+
+class _SplitSearchButton extends StatefulWidget {
+  final double size;
+  final Duration duration;
+  final Curve curve;
+  final BottomNavTheme theme;
+  final String searchLabel;
+  final bool searchActive;
+  final VoidCallback? onSearch;
+  final FocusNode? focusNode;
+  final FocusOnKeyEventCallback? onKeyEvent;
+  final Color? focusColor;
+
+  const _SplitSearchButton({
+    required this.size,
+    required this.duration,
+    required this.curve,
+    required this.theme,
+    required this.searchLabel,
+    required this.searchActive,
+    this.onSearch,
+    this.focusNode,
+    this.onKeyEvent,
+    this.focusColor,
+  });
+
+  @override
+  State<_SplitSearchButton> createState() => _SplitSearchButtonState();
+}
+
+class _SplitSearchButtonState extends State<_SplitSearchButton> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final showFocus = InputModeTracker.showFocusVisuals(context, _focused);
+    final ringColor = widget.focusColor ?? AppColorScheme.accent;
+    final baseColor = widget.searchActive
+        ? widget.theme.activeColor(0)
+        : widget.theme.onBar.withValues(alpha: 0.9);
+    final color = showFocus
+        ? Color.lerp(baseColor, Colors.white, 0.35)!
+        : baseColor;
+
+    return AnimatedContainer(
+      duration: widget.duration,
+      curve: widget.curve,
+      width: widget.size,
+      height: widget.size,
+      child: AnimatedScale(
+        scale: showFocus ? 1.07 : 1.0,
+        duration: AppMotion.fast,
+        curve: AppMotion.enterCurve,
+        child: BottomNavSurface(
+          theme: widget.theme,
+          radius: widget.size / 2,
+          child: Semantics(
+            button: true,
+            selected: widget.searchActive,
+            label: widget.searchLabel,
+            excludeSemantics: true,
+            child: Tooltip(
+              message: widget.searchLabel,
+              excludeFromSemantics: true,
+              child: Focus(
+                focusNode: widget.focusNode,
+                canRequestFocus: widget.onSearch != null,
+                onFocusChange: (focused) {
+                  if (_focused != focused) setState(() => _focused = focused);
+                },
+                onKeyEvent: widget.onKeyEvent,
+                child: InkResponse(
+                  canRequestFocus: false,
+                  onTap: widget.onSearch,
+                  containedInkWell: true,
+                  child: AnimatedContainer(
+                    duration: AppMotion.fast,
+                    curve: AppMotion.enterCurve,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: showFocus
+                          ? ringColor.withValues(alpha: 0.24)
+                          : Colors.transparent,
+                      border: showFocus
+                          ? Border.all(color: ringColor, width: 2)
+                          : null,
+                      boxShadow: showFocus
+                          ? [
+                              BoxShadow(
+                                color: ringColor.withValues(alpha: 0.38),
+                                blurRadius: 10,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Center(
+                      child: AdaptiveIcon(
+                        Icons.search_rounded,
+                        size: BottomNavMetrics.iconSize,
+                        color: color,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
