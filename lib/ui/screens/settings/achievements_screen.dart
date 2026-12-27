@@ -329,7 +329,6 @@ class _AchievementsScaffold extends StatefulWidget {
 class _AchievementsScaffoldState extends State<_AchievementsScaffold> {
   final _scope = FocusScopeNode(
     debugLabel: 'AchievementsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
 
   @override

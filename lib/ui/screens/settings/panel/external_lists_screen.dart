@@ -1333,9 +1333,11 @@ class _AddEditCustomRowDialogState extends State<_AddEditCustomRowDialog> {
               key: _formKey,
               child: AbsorbPointer(
                 absorbing: _isValidating,
-            child: SizedBox(
-              width: 500,
-              child: SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: SizedBox(
+                width: double.maxFinite,
+                child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1749,6 +1751,7 @@ class _AddEditCustomRowDialogState extends State<_AddEditCustomRowDialog> {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),

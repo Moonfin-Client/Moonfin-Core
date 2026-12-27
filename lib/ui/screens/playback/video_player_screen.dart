@@ -81,6 +81,7 @@ import '../../../util/focus/back_key_release.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/gamepad/gamepad_connection_status.dart';
 import '../../../util/focus/gamepad/gamepad_key_synthesizer.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/playback_time_label.dart';
 import '../../../util/server_url.dart';
@@ -262,6 +263,38 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   }
 
   bool _playbackStatsVisible = false;
+  IconData? _centerFeedbackIcon;
+  String? _centerFeedbackLabel;
+  Timer? _centerFeedbackTimer;
+
+  void _triggerCenterFeedback(IconData icon, {String? label}) {
+    _centerFeedbackTimer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _centerFeedbackIcon = icon;
+      _centerFeedbackLabel = label;
+    });
+    _centerFeedbackTimer = Timer(const Duration(milliseconds: 650), () {
+      if (mounted) {
+        setState(() {
+          _centerFeedbackIcon = null;
+          _centerFeedbackLabel = null;
+        });
+      }
+    });
+  }
+
+  bool _isFourByThreeViewport(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return size.height > 0 && (size.width / size.height) <= 1.48;
+  }
+
+  bool _isCompactPlayerViewport(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return _isFourByThreeViewport(context) ||
+        size.height <= 540 ||
+        size.width <= 680;
+  }
 
   Media3PlayerBackend? get _activeMedia3Backend {
     final backend = _activeBackend;
@@ -1180,6 +1213,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   @override
   void dispose() {
+    _centerFeedbackTimer?.cancel();
     if (kIsWeb) unawaited(BrowserContextMenu.enableContextMenu());
     _closeQueuePanel();
     _cancelPopAfterBackKeyUp?.call();
@@ -3986,41 +4020,164 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
     final primaryFocus = FocusManager.instance.primaryFocus;
     final fromGamepad = _isGamepadSourced(event);
-    if (fromGamepad &&
-        !PlatformDetection.isTV &&
-        (event.logicalKey.isDirectional ||
-            event.logicalKey == LogicalKeyboardKey.select)) {
-      // A prompt above the player owns navigation even when the OSD is hidden.
-      if (_showNextUp) {
-        if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-          _tvNextUpDismissFocus.requestFocus();
-        } else if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
-            (primaryFocus != _tvNextUpPlayFocus &&
-                primaryFocus != _tvNextUpDismissFocus)) {
-          _tvNextUpPlayFocus.requestFocus();
-        } else if (event.logicalKey == LogicalKeyboardKey.select) {
-          return KeyEventResult.ignored;
-        }
-        return KeyEventResult.handled;
-      }
-      if (_quickSubtitleUp(event)) return KeyEventResult.handled;
-      // A session D-pad navigates the visible controls. Desktop arrow-key
-      // seek/volume shortcuts remain available to the local keyboard.
-      if (!_controlsVisible || primaryFocus == _overlayFocus) {
-        _showControls();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted ||
-              !_controlsVisible ||
-              _showNextUp ||
-              ModalRoute.of(context)?.isCurrent != true) {
-            return;
+    final key = event.logicalKey;
+
+    // Cross-platform controller playback shortcuts (Android handheld, Android
+    // TV, and Windows). Direct shortcuts work immediately while watching AND
+    // shoulder/face controls stay intuitive even while the OSD is open.
+    if (fromGamepad) {
+      // Dedicated controller buttons that work consistently whether the OSD is
+      // hidden or visible (unless a modal dialog owns focus).
+      if (event is KeyDownEvent) {
+        if (key.isRightBumper) {
+          if (_queue.hasNext) {
+            unawaited(_manager.nextInQueue());
+            _showPlayerToast(AppLocalizations.of(context).next);
+          } else {
+            unawaited(_manager.next());
+            _showPlayerToast(AppLocalizations.of(context).next);
           }
-          _primaryPlayFocus.requestFocus();
-        });
+          _triggerCenterFeedback(
+            Icons.skip_next_rounded,
+            label: AppLocalizations.of(context).next,
+          );
+          return KeyEventResult.handled;
+        }
+        if (key.isLeftBumper) {
+          unawaited(_manager.previous());
+          _showPlayerToast(AppLocalizations.of(context).playerTooltipPrevious);
+          _triggerCenterFeedback(
+            Icons.skip_previous_rounded,
+            label: AppLocalizations.of(context).playerTooltipPrevious,
+          );
+          return KeyEventResult.handled;
+        }
+        if (key.isRightTrigger) {
+          _skipWithIndicator(_prefs.get(UserPreferences.skipForwardLength));
+          return KeyEventResult.handled;
+        }
+        if (key.isLeftTrigger) {
+          _skipWithIndicator(-_prefs.get(UserPreferences.skipBackLength));
+          return KeyEventResult.handled;
+        }
+        if (key.isGameButtonX || key == LogicalKeyboardKey.contextMenu) {
+          if (_isCinemaSkipVisible) {
+            _cinemaSkip.skip();
+            return KeyEventResult.handled;
+          }
+          if (_isSkipSegmentButtonVisible) {
+            _skipCurrentSegment();
+            return KeyEventResult.handled;
+          }
+          if (_hasSubtitleChoices) {
+            _showControls();
+            _showTrackSelector(audio: false);
+            return KeyEventResult.handled;
+          }
+        }
+        if (key.isGameButtonY) {
+          _cyclePlayerZoom();
+          return KeyEventResult.handled;
+        }
+        if (key.isStartButton) {
+          if (_controlsVisible) {
+            _dismissControlsOrOverlays();
+          } else {
+            _showControls();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted || !_controlsVisible || _showNextUp) return;
+              _primaryPlayFocus.requestFocus();
+            });
+          }
+          return KeyEventResult.handled;
+        }
+        if (key.isSelectButton) {
+          setState(() => _playbackStatsVisible = !_playbackStatsVisible);
+          return KeyEventResult.handled;
+        }
+      }
+
+      // Gamepad B / Back always dismisses overlays -> hides OSD -> exits.
+      if (key.isBackKey) {
+        if (event is KeyRepeatEvent) return KeyEventResult.handled;
+        if (_isBackNavigationSuppressed()) return KeyEventResult.handled;
+        if (_dismissControlsOrOverlays()) return KeyEventResult.handled;
+        _exitPlayback();
         return KeyEventResult.handled;
       }
-      _scheduleHide();
-      return KeyEventResult.ignored;
+
+      if (!PlatformDetection.isTV &&
+          (key.isDirectional ||
+              key == LogicalKeyboardKey.select ||
+              key == LogicalKeyboardKey.gameButtonA ||
+              key == LogicalKeyboardKey.enter)) {
+        // Next Up owns navigation ahead of playback controls.
+        if (_showNextUp) {
+          if (key == LogicalKeyboardKey.arrowRight) {
+            _tvNextUpDismissFocus.requestFocus();
+          } else if (key == LogicalKeyboardKey.arrowLeft ||
+              (primaryFocus != _tvNextUpPlayFocus &&
+                  primaryFocus != _tvNextUpDismissFocus)) {
+            _tvNextUpPlayFocus.requestFocus();
+          } else if (key == LogicalKeyboardKey.select ||
+              key == LogicalKeyboardKey.gameButtonA ||
+              key == LogicalKeyboardKey.enter) {
+            return KeyEventResult.ignored;
+          }
+          return KeyEventResult.handled;
+        }
+        if (_quickSubtitleUp(event)) return KeyEventResult.handled;
+
+        // Direct Playback Mode (OSD hidden or focus on video surface):
+        // - A: INSTANT Play/Pause, no questions asked!
+        // - D-pad Right / Left: INSTANT skip forward / back!
+        // - D-pad Down / Up: Reveal OSD & focus controls (Down -> Play/Options,
+        //   Up -> Seekbar).
+        if (!_controlsVisible || primaryFocus == _overlayFocus) {
+          if (key == LogicalKeyboardKey.select ||
+              key == LogicalKeyboardKey.gameButtonA ||
+              key == LogicalKeyboardKey.enter) {
+            if (event is KeyRepeatEvent) return KeyEventResult.handled;
+            final willPause = _isPlayingShown;
+            _togglePlayPause();
+            _triggerCenterFeedback(
+              willPause ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            );
+            if (willPause) {
+              _showControls();
+            } else if (_controlsVisible) {
+              _scheduleHide(delay: const Duration(milliseconds: 1200));
+            }
+            return KeyEventResult.handled;
+          }
+          if (key == LogicalKeyboardKey.arrowRight ||
+              key == LogicalKeyboardKey.arrowLeft) {
+            final isForward = key == LogicalKeyboardKey.arrowRight;
+            final deltaMs = isForward
+                ? _prefs.get(UserPreferences.skipForwardLength)
+                : -_prefs.get(UserPreferences.skipBackLength);
+            _skipWithIndicator(deltaMs);
+            return KeyEventResult.handled;
+          }
+          // Up or Down opens the full OSD so all player options are reachable.
+          final focusSeek = key == LogicalKeyboardKey.arrowUp;
+          _showControls(focusSeekbar: focusSeek);
+          if (!focusSeek) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted ||
+                  !_controlsVisible ||
+                  _showNextUp ||
+                  ModalRoute.of(context)?.isCurrent != true) {
+                return;
+              }
+              _primaryPlayFocus.requestFocus();
+            });
+          }
+          return KeyEventResult.handled;
+        }
+        _scheduleHide();
+        return KeyEventResult.ignored;
+      }
     }
 
     if (PlatformDetection.isTV || fromGamepad) {
@@ -4090,6 +4247,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         case LogicalKeyboardKey.goBack:
         case LogicalKeyboardKey.escape:
         case LogicalKeyboardKey.browserBack:
+        case LogicalKeyboardKey.gameButtonB:
         case LogicalKeyboardKey.backspace:
           if (event is KeyRepeatEvent) {
             return KeyEventResult.handled;
@@ -4135,11 +4293,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           return KeyEventResult.ignored;
         case LogicalKeyboardKey.select:
         case LogicalKeyboardKey.enter:
+        case LogicalKeyboardKey.gameButtonA:
           if (_showNextUp) {
             return KeyEventResult.ignored;
           }
           if (!_controlsVisible) {
+            final willPause = _isPlayingShown;
             _togglePlayPause();
+            _triggerCenterFeedback(
+              willPause ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            );
             _showControls(focusSeekbar: true);
             return KeyEventResult.handled;
           }
@@ -4514,13 +4677,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               maintainFocusability: true,
                               child: Stack(
                                 children: [
-                                  const Positioned.fill(
-                                    child: IgnorePointer(
-                                      child: ColoredBox(
-                                        color: Color(0x4D000000),
-                                      ),
-                                    ),
-                                  ),
                                   // The chrome stays in the tree while mpv owns
                                   // its own window: both native windows are
                                   // WS_EX_TRANSPARENT, so these widgets are still
@@ -4586,6 +4742,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                       if (PlatformDetection.useMobileUi)
                         _buildBrightnessOverlay(),
                       _buildSkipIndicatorOverlay(),
+                      _buildCenterFeedbackOverlay(),
                       if (_temporarySpeedActive && !PlatformDetection.isTV)
                         _buildTemporarySpeedOverlay(),
                       _buildSwipeSeekOverlay(),
@@ -5286,77 +5443,157 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _scheduleOverlayMeasurement();
     final l10n = AppLocalizations.of(context);
     final padding = MediaQuery.of(context).padding;
+    final compact = _isCompactPlayerViewport(context);
+    final fourByThree = _isFourByThreeViewport(context);
     // Apple TV reports its overscan margins as side insets, so a TV keeps the
     // same fixed margin as its bottom bar.
     final sides = PlatformDetection.isTV ? EdgeInsets.zero : padding;
+    final horizontalPad = compact ? 14.0 : AppSpacing.spaceLg;
+    final speed = _state.playbackSpeed;
+    final zoomMode = _prefs.get(UserPreferences.playerZoomMode);
     return Positioned(
       top: 0,
       left: 0,
       right: 0,
-      child: Container(
-        key: _topOverlayKey,
-        padding: EdgeInsets.only(
-          top: padding.top + AppSpacing.spaceSm,
-          left: math.max(AppSpacing.spaceLg, sides.left),
-          right: math.max(AppSpacing.spaceLg, sides.right),
-          bottom: AppSpacing.spaceMd,
-        ),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.black87, Colors.transparent],
+      child: RepaintBoundary(
+        child: Container(
+          key: _topOverlayKey,
+          padding: EdgeInsets.only(
+            top: padding.top + (compact ? 8 : AppSpacing.spaceMd),
+            left: math.max(horizontalPad, sides.left),
+            right: math.max(horizontalPad, sides.right),
+            bottom: compact ? 18 : 28,
           ),
-        ),
-        child: Row(
-          children: [
-            if (!PlatformDetection.useLeanbackUi && !PlatformDetection.isTV)
-              IconButton(
-                onPressed: _exitPlayback,
-                tooltip: PlatformDetection.useDesktopUi
-                    ? _tooltipMessage(l10n.back, shortcut: 'Esc')
-                    : null,
-                icon: AdaptiveIcon(
-                  Icons.arrow_back,
-                  color: Colors.white,
-                  size: 24 * _osdButtonScale,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.0, 0.55, 1.0],
+              colors: [Color(0xD9000000), Color(0x6E000000), Colors.transparent],
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (!PlatformDetection.useLeanbackUi && !PlatformDetection.isTV)
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.36),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.14),
+                    ),
+                  ),
+                  child: IconButton(
+                    onPressed: _exitPlayback,
+                    visualDensity: compact
+                        ? VisualDensity.compact
+                        : VisualDensity.standard,
+                    tooltip: PlatformDetection.useDesktopUi
+                        ? _tooltipMessage(l10n.back, shortcut: 'Esc')
+                        : null,
+                    icon: AdaptiveIcon(
+                      Icons.arrow_back_rounded,
+                      color: Colors.white,
+                      size: (compact ? 20 : 22) * _osdButtonScale,
+                    ),
+                  ),
                 ),
-              ),
-            const SizedBox(width: AppSpacing.spaceSm),
-            Expanded(child: _buildTitleInfo()),
-            if (_canMinimize)
-              IconButton(
-                onPressed: _minimizePlayer,
-                tooltip: l10n.playerTooltipMinimize,
-                icon: AdaptiveIcon(
-                  Icons.picture_in_picture_alt_rounded,
-                  color: Colors.white,
-                  size: 30 * _osdButtonScale,
+              SizedBox(width: compact ? 10 : AppSpacing.spaceMd),
+              Expanded(child: _buildTitleInfo(compact: compact)),
+              if ((speed - 1.0).abs() > 0.01) ...[
+                const SizedBox(width: 8),
+                _buildPlayerStatusChip(
+                  '${speed.toStringAsFixed(speed == speed.roundToDouble() ? 0 : 2)}x',
+                  accent: true,
+                  compact: compact,
                 ),
-              ),
-            if (PlatformDetection.useMobileUi &&
-                _prefs.get(UserPreferences.osdLockEnabled))
-              IconButton(
-                onPressed: () {
-                  _hideTimer?.cancel();
-                  setState(() {
-                    _controlsVisible = false;
-                    _isOsdLocked = true;
-                  });
-                },
-                icon: const AdaptiveIcon(
-                  Icons.lock_outline,
-                  color: Colors.white,
-                  size: 22,
+              ],
+              if (zoomMode != ZoomMode.fit && !fourByThree) ...[
+                const SizedBox(width: 6),
+                _buildPlayerStatusChip(
+                  zoomModeLabel(l10n, zoomMode),
+                  compact: compact,
                 ),
-              ),
-          ],
+              ],
+              if (_canMinimize) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: _minimizePlayer,
+                  visualDensity: compact
+                      ? VisualDensity.compact
+                      : VisualDensity.standard,
+                  tooltip: l10n.playerTooltipMinimize,
+                  icon: AdaptiveIcon(
+                    Icons.picture_in_picture_alt_rounded,
+                    color: Colors.white,
+                    size: (compact ? 22 : 26) * _osdButtonScale,
+                  ),
+                ),
+              ],
+              if (PlatformDetection.useMobileUi &&
+                  _prefs.get(UserPreferences.osdLockEnabled)) ...[
+                const SizedBox(width: 4),
+                IconButton(
+                  onPressed: () {
+                    _hideTimer?.cancel();
+                    setState(() {
+                      _controlsVisible = false;
+                      _isOsdLocked = true;
+                    });
+                  },
+                  visualDensity: compact
+                      ? VisualDensity.compact
+                      : VisualDensity.standard,
+                  icon: AdaptiveIcon(
+                    Icons.lock_outline,
+                    color: Colors.white,
+                    size: compact ? 20 : 22,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTitleInfo() {
+  Widget _buildPlayerStatusChip(
+    String label, {
+    bool accent = false,
+    bool compact = false,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 10,
+        vertical: compact ? 3 : 4,
+      ),
+      decoration: BoxDecoration(
+        color: accent
+            ? AppColorScheme.accent.withValues(alpha: 0.24)
+            : Colors.black.withValues(alpha: 0.48),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: accent
+              ? AppColorScheme.accent.withValues(alpha: 0.65)
+              : Colors.white.withValues(alpha: 0.16),
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: compact ? 11 : 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTitleInfo({bool compact = false}) {
     final item = _queue.currentItem;
     if (item == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
@@ -5386,8 +5623,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final titleText = [
       ?episodeInfo,
       title,
-    ].where((s) => s.isNotEmpty).join(' - ');
+    ].where((s) => s.isNotEmpty).join(' · ');
     final logoUrl = _logoUrlForQueueItem(item);
+    final titleFontSize = compact
+        ? AppTypography.fontSizeMd
+        : AppTypography.fontSizeLg;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -5395,48 +5635,52 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       children: [
         if (logoUrl != null) ...[
           PlayerLogo(
+            maxHeight: compact ? 34 : 50,
             image: offlineAwareImageProvider(
               logoUrl,
               headers: serverImageHeaders,
             ),
             errorBuilder: (_, _, _) => Text(
               seriesName ?? titleText,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
-                fontSize: AppTypography.fontSizeLg,
+                fontSize: titleFontSize,
                 fontWeight: FontWeight.w600,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (episodeInfo != null)
+          if (episodeInfo != null) ...[
+            SizedBox(height: compact ? 2 : 4),
             Text(
               titleText,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: AppTypography.fontSizeLg,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.9),
+                fontSize: compact ? 13 : 15,
                 fontWeight: FontWeight.w600,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
+          ],
         ] else ...[
           if (seriesName != null)
             Text(
               seriesName,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white70,
-                fontSize: AppTypography.fontSizeSm,
+                fontSize: compact ? 11.5 : AppTypography.fontSizeSm,
+                fontWeight: FontWeight.w500,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           Text(
             titleText,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontSize: AppTypography.fontSizeLg,
+              fontSize: titleFontSize,
               fontWeight: FontWeight.w600,
             ),
             maxLines: 1,
@@ -5547,104 +5791,222 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   Widget _buildStandardBottomOverlay(BuildContext context) {
     final padding = MediaQuery.of(context).padding;
+    final compact = _isCompactPlayerViewport(context);
+    final sideInset = compact ? 12.0 : AppSpacing.spaceLg;
     final sidePadding = EdgeInsets.only(
-      left: math.max(AppSpacing.spaceLg, padding.left),
-      right: math.max(AppSpacing.spaceLg, padding.right),
+      left: math.max(sideInset, padding.left),
+      right: math.max(sideInset, padding.right),
     );
     return Positioned(
       bottom: 0,
       left: 0,
       right: 0,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(padding: sidePadding, child: _buildTrickplaySeekPreview()),
-          Container(
-            key: _bottomOverlayKey,
-            padding: sidePadding.copyWith(
-              bottom: padding.bottom + AppSpacing.spaceSm,
-            ),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [Color(0xCC000000), Colors.transparent],
+      child: RepaintBoundary(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(padding: sidePadding, child: _buildTrickplaySeekPreview()),
+            Container(
+              key: _bottomOverlayKey,
+              padding: sidePadding.copyWith(
+                top: compact ? 12 : 20,
+                bottom: padding.bottom + (compact ? 8 : AppSpacing.spaceMd),
               ),
-            ),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.42),
-                borderRadius: AppRadius.circular(22),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x66000000),
-                    blurRadius: 24,
-                    offset: Offset(0, 10),
-                  ),
-                ],
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  stops: [0.0, 0.65, 1.0],
+                  colors: [
+                    Color(0xDB000000),
+                    Color(0x66000000),
+                    Colors.transparent,
+                  ],
+                ),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildSeekbar(),
-                  const SizedBox(height: AppSpacing.spaceXs),
-                  if (_transportDocked)
-                    _withSeekbarUpTarget(_buildDockedControlsRow())
-                  else
-                    _withSeekbarUpTarget(_buildSecondaryControlsRow()),
+                  Container(
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 10 : 16,
+                      compact ? 6 : 10,
+                      compact ? 10 : 16,
+                      compact ? 6 : 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xD60D1017),
+                      borderRadius: AppRadius.circular(compact ? 16 : 20),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.13),
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x73000000),
+                          blurRadius: 20,
+                          offset: Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildSeekbar(),
+                        SizedBox(height: compact ? 2 : AppSpacing.spaceXs),
+                        if (_transportDocked)
+                          _withSeekbarUpTarget(_buildDockedControlsRow())
+                        else
+                          _withSeekbarUpTarget(_buildSecondaryControlsRow()),
+                      ],
+                    ),
+                  ),
+                  if (_controllerUiActive) ...[
+                    SizedBox(height: compact ? 5 : 7),
+                    _buildControllerHintBar(compact: compact),
+                  ],
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildTvBottomOverlay(BuildContext context) {
     final padding = MediaQuery.of(context).padding;
+    final compact = _isCompactPlayerViewport(context);
+    final sideInset = compact ? 14.0 : AppSpacing.spaceLg;
     return Positioned(
       bottom: 0,
       left: 0,
       right: 0,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-              left: AppSpacing.spaceLg,
-              right: AppSpacing.spaceLg,
+      child: RepaintBoundary(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(left: sideInset, right: sideInset),
+              child: _buildTrickplaySeekPreview(),
             ),
-            child: _buildTrickplaySeekPreview(),
-          ),
-          Container(
-            key: _bottomOverlayKey,
-            padding: EdgeInsets.only(
-              bottom: padding.bottom + AppSpacing.spaceSm,
-              left: AppSpacing.spaceLg,
-              right: AppSpacing.spaceLg,
-            ),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [Colors.black87, Colors.transparent],
+            Container(
+              key: _bottomOverlayKey,
+              padding: EdgeInsets.only(
+                top: compact ? 12 : 20,
+                bottom: padding.bottom + (compact ? 8 : AppSpacing.spaceMd),
+                left: sideInset,
+                right: sideInset,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  stops: [0.0, 0.65, 1.0],
+                  colors: [
+                    Color(0xDB000000),
+                    Color(0x66000000),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 10 : 16,
+                      compact ? 6 : 10,
+                      compact ? 10 : 16,
+                      compact ? 6 : 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xD60D1017),
+                      borderRadius: AppRadius.circular(compact ? 16 : 20),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.13),
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildSeekbar(),
+                        SizedBox(height: compact ? 2 : AppSpacing.spaceXs),
+                        _buildTvBottomControlsRow(),
+                      ],
+                    ),
+                  ),
+                  if (_controllerUiActive) ...[
+                    SizedBox(height: compact ? 5 : 7),
+                    _buildControllerHintBar(compact: compact),
+                  ],
+                ],
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildSeekbar(),
-                const SizedBox(height: AppSpacing.spaceXs),
-                _buildTvBottomControlsRow(),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildControllerHintBar({required bool compact}) {
+    final hints = <(String, String)>[
+      ('A', _isPlayingShown ? 'Pause' : 'Play'),
+      ('◄►', 'Seek'),
+      ('LB/RB', 'Episode'),
+      if (!compact) ('X', 'Subs'),
+      if (!compact) ('Y', 'Zoom'),
+      ('B', 'Back'),
+    ];
+    return IgnorePointer(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < hints.length; i++) ...[
+              if (i > 0) SizedBox(width: compact ? 10 : 14),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(5),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: Text(
+                      hints[i].$1,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: compact ? 10 : 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    hints[i].$2,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: compact ? 10.5 : 11.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -6208,12 +6570,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final l10n = AppLocalizations.of(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
+    final compact = _isCompactPlayerViewport(context);
 
     return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: osdDockedTransport(
         landscape: isLandscape,
         scale: _osdButtonScale,
+        compact: compact,
         build: (button, size, extent) => switch (button) {
           OsdTransportButton.previous => _controlButton(
             Icons.skip_previous_rounded,
@@ -6370,8 +6734,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
         final isLandscape =
             MediaQuery.of(context).orientation == Orientation.landscape;
+        final compact = _isCompactPlayerViewport(context);
         final scale = _osdButtonScale;
-        final rowSize = osdRowButtonSize(landscape: isLandscape);
+        final rowSize = osdRowButtonSize(
+          landscape: isLandscape,
+          compact: compact,
+        );
         final secondaryIconSize = rowSize.icon * scale;
         final secondaryExtent = rowSize.extent * scale;
         final secondaryTextSize = isLandscape
@@ -7465,38 +7833,123 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final accum = isForward ? _skipForwardAccum : _skipBackwardAccum;
     final seconds = accum ~/ 1000;
     if (seconds <= 0) return const SizedBox.shrink();
+    final compact = _isCompactPlayerViewport(context);
     return Positioned.fill(
       child: IgnorePointer(
         child: Align(
           alignment: isForward
-              ? const Alignment(0.6, 0.0)
-              : const Alignment(-0.6, 0.0),
+              ? const Alignment(0.58, 0.0)
+              : const Alignment(-0.58, 0.0),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: AppRadius.circular(40),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 16 : 22,
+              vertical: compact ? 10 : 13,
             ),
-            child: Column(
+            decoration: BoxDecoration(
+              color: const Color(0xD80D1017),
+              borderRadius: AppRadius.circular(40),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.18),
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x80000000),
+                  blurRadius: 18,
+                  offset: Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 AdaptiveIcon(
                   isForward
                       ? Icons.fast_forward_rounded
                       : Icons.fast_rewind_rounded,
-                  color: Colors.white,
-                  size: 32,
+                  color: AppColorScheme.accent,
+                  size: compact ? 24 : 28,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(width: 8),
                 Text(
                   AppLocalizations.of(context).secondsCount(seconds),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontSize: compact ? 13 : 15,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCenterFeedbackOverlay() {
+    final icon = _centerFeedbackIcon;
+    if (icon == null) return const SizedBox.shrink();
+    final compact = _isCompactPlayerViewport(context);
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Center(
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey('$icon:${_centerFeedbackLabel ?? ''}'),
+            tween: Tween(begin: 0.86, end: 1.0),
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOutCubic,
+            builder: (context, scale, child) => Transform.scale(
+              scale: scale,
+              child: child,
+            ),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: _centerFeedbackLabel == null
+                    ? (compact ? 18 : 22)
+                    : (compact ? 18 : 24),
+                vertical: compact ? 14 : 18,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xD80D1017),
+                shape: _centerFeedbackLabel == null
+                    ? BoxShape.circle
+                    : BoxShape.rectangle,
+                borderRadius: _centerFeedbackLabel == null
+                    ? null
+                    : AppRadius.circular(36),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.18),
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x88000000),
+                    blurRadius: 22,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AdaptiveIcon(
+                    icon,
+                    color: Colors.white,
+                    size: compact ? 30 : 38,
+                  ),
+                  if (_centerFeedbackLabel != null) ...[
+                    const SizedBox(width: 10),
+                    Text(
+                      _centerFeedbackLabel!,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: compact ? 13 : 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -7581,8 +8034,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           final l10n = AppLocalizations.of(context);
           final isPlaying = _isPlayingShown;
 
+          final compact = _isCompactPlayerViewport(context);
           return osdCenterTransport(
             _osdButtonScale,
+            compact: compact,
             (button, size, extent) => switch (button) {
               OsdTransportButton.previous => _controlButton(
                 Icons.skip_previous_rounded,
@@ -9163,53 +9618,73 @@ class _OsdIconButtonState extends State<_OsdIconButton> {
   @override
   Widget build(BuildContext context) {
     final ring = widget.emphasized ? Colors.white : AppColorScheme.accent;
-    return SizedBox(
-      width: widget.extent,
-      height: widget.extent,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          IgnorePointer(
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 130),
-              curve: Curves.easeOut,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.emphasized
-                    ? AppColorScheme.accent.withValues(
-                        alpha: _focused ? 1.0 : 0.88,
-                      )
-                    : (_focused
-                          ? Colors.white.withValues(alpha: 0.20)
-                          : Colors.transparent),
-                border: _focused ? Border.all(color: ring, width: 2) : null,
-                boxShadow: _focused
-                    ? [
-                        BoxShadow(
-                          color: ring.withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          spreadRadius: 1,
-                        ),
-                      ]
-                    : null,
-              ),
+    return RepaintBoundary(
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (_, event) {
+          if (!event.logicalKey.isSelectKey || widget.onPressed == null) {
+            return KeyEventResult.ignored;
+          }
+          if (event is KeyDownEvent) widget.onPressed!();
+          return KeyEventResult.handled;
+        },
+        child: AnimatedScale(
+          scale: _focused ? 1.08 : 1.0,
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOutCubic,
+          child: SizedBox(
+            width: widget.extent,
+            height: widget.extent,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                IgnorePointer(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    curve: Curves.easeOutCubic,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: widget.emphasized
+                          ? AppColorScheme.accent.withValues(
+                              alpha: _focused ? 1.0 : 0.88,
+                            )
+                          : (_focused
+                                ? Colors.white.withValues(alpha: 0.22)
+                                : Colors.transparent),
+                      border: _focused
+                          ? Border.all(color: ring, width: 2)
+                          : null,
+                      boxShadow: _focused
+                          ? [
+                              BoxShadow(
+                                color: ring.withValues(alpha: 0.32),
+                                blurRadius: 10,
+                                spreadRadius: 0.5,
+                              ),
+                            ]
+                          : null,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  focusNode: _node,
+                  onPressed: widget.onPressed,
+                  tooltip: widget.tooltip,
+                  focusColor: Colors.transparent,
+                  hoverColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  icon: widget.icon,
+                  padding: EdgeInsets.zero,
+                  constraints: BoxConstraints.tightFor(
+                    width: widget.extent,
+                    height: widget.extent,
+                  ),
+                ),
+              ],
             ),
           ),
-          IconButton(
-            focusNode: _node,
-            onPressed: widget.onPressed,
-            tooltip: widget.tooltip,
-            focusColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            icon: widget.icon,
-            padding: EdgeInsets.zero,
-            constraints: BoxConstraints.tightFor(
-              width: widget.extent,
-              height: widget.extent,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

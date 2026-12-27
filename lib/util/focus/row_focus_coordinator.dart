@@ -67,8 +67,8 @@ class RowFocusCoordinator {
       Scrollable.ensureVisible(
         ctx,
         alignment: 0.25,
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
       );
     }
     return true;

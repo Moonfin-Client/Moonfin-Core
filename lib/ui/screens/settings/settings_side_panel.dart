@@ -36,6 +36,8 @@ import '../../../playback/apple_player_ui.dart';
 import '../../../playback/display_hdr_probe.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/gamepad/gamepad_navigation_scope.dart';
+import '../../../util/focus/input_mode_tracker.dart';
+import '../../widgets/focus/dpad_list_tile.dart';
 import '../../../util/language_codes.dart';
 import '../../../util/live_tv_library.dart';
 import '../../../util/locale_names.dart';
@@ -329,10 +331,12 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   /// that screen sits on top of whichever tab the search started from.
   _SettingsCategory? _searchedCategory;
 
-  /// On a TV the list can't take focus while the pill or search has it, so a
+  /// The list can't take focus while the category strip or search has it, so a
   /// category screen's own initial focus doesn't pull the D-pad off the pill
   /// while categories are being browsed.
-  bool _topBarFocused = PlatformDetection.useLeanbackUi;
+  bool _topBarFocused = true;
+  bool _hasSidePreview = false;
+  bool _compactPreviewExpanded = false;
 
   bool get _tv => PlatformDetection.useLeanbackUi;
   bool get _phone => PlatformDetection.useMobileUi;
@@ -417,17 +421,9 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     SettingsPanel.backHandlers.add(_handleBack);
     _searchController.addListener(_onSearchChanged);
     _pillFocus.addListener(_onPillFocusChanged);
-    if (PlatformDetection.useDesktopUi) {
-      // Attached to the node so it runs before the text field consumes the
-      // key. Down leaves the field for the list, left and right stay caret
-      // moves.
-      _searchFieldFocus.onKeyEvent = _onDesktopSearchKey;
-    }
-    if (!_phone) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _pillFocus.requestFocus();
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _pillFocus.requestFocus();
+    });
   }
 
   @override
@@ -450,8 +446,8 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   }
 
   /// Back leaves the scenes for the setting they were reached from, then
-  /// pops the list column, then (on a TV or desktop) returns to the category
-  /// pill, and only then lets the panel close.
+  /// pops the list column, then returns to the category pill, and only then
+  /// lets the panel close.
   bool _handleBack() {
     if (_scenesFocus.hasFocus) {
       _leaveScenes();
@@ -462,7 +458,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       navigator.pop();
       return true;
     }
-    if (!_phone && !_pillFocus.hasFocus) {
+    if (!_pillFocus.hasFocus) {
       _pillFocus.requestFocus();
       return true;
     }
@@ -473,7 +469,6 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     final query = _searchController.text.trim();
     if (query == _query) return;
     setState(() => _query = query);
-    if (_phone) return;
     // If the focused result just filtered away, fall back to the field so the
     // d-pad is never stranded on a dead node. Skipped while the TV keyboard
     // is up so it cannot pull key events away from the keyboard grid.
@@ -487,18 +482,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     });
   }
 
-  KeyEventResult _onDesktopSearchKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    if (event.logicalKey.isDownKey) {
-      _enterList();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
-
-  KeyEventResult _onTvSearchKey(FocusNode node, KeyEvent event) {
+  KeyEventResult _onSearchNavKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -552,11 +536,14 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     }
     if (up) {
       _pillFocus.requestFocus();
-    } else {
+      return KeyEventResult.handled;
+    }
+    if (_hasSidePreview) {
       _scenesReturnFocus = primary;
       _scenesFocus.requestFocus();
+      return KeyEventResult.handled;
     }
-    return KeyEventResult.handled;
+    return KeyEventResult.ignored;
   }
 
   void _leaveScenes() {
@@ -578,7 +565,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
 
   void _enterList() {
     if (_pageTimer?.isActive ?? false) _showCategory();
-    if (_tv && _topBarFocused) setState(() => _topBarFocused = false);
+    if (_topBarFocused) setState(() => _topBarFocused = false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _listScope.requestFocus();
@@ -790,11 +777,12 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
         labels: [for (final category in _categories) category.title],
         selectedIndex: _categoryIndex,
         onChanged: _selectCategory,
+        onSelectCurrent: _enterList,
         focusNode: _pillFocus,
         overFlatColor: true,
         alignment: _phone ? Alignment.centerLeft : Alignment.center,
         onVerticalNavigation: (isUp) {
-          if (isUp || _phone) return false;
+          if (isUp) return false;
           _enterList();
           return true;
         },
@@ -808,13 +796,40 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       tvFieldKey: _searchTvFieldKey,
       hint: l10n.settingsSearchHint,
       onClear: _searchController.clear,
+      onMoveDown: _enterList,
+      onMoveBack: _pillFocus.requestFocus,
     );
 
     return SettingsPreviewScope(
       controller: _preview,
-      child: _phone
-          ? _buildPhone(context, l10n, pill, search, list, searching)
-          : _buildWide(context, l10n, pill, search, list),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final showSidePreview =
+              constraints.maxWidth >= 880 &&
+              constraints.maxHeight >= 460 &&
+              !DeviceHinge.isLaptopPosture(context);
+          _hasSidePreview = showSidePreview;
+          if (showSidePreview) {
+            return _buildWide(
+              context,
+              l10n,
+              pill,
+              search,
+              list,
+              constraints,
+            );
+          }
+          return _buildCompact(
+            context,
+            l10n,
+            pill,
+            search,
+            list,
+            searching,
+            constraints,
+          );
+        },
+      ),
     );
   }
 
@@ -853,17 +868,15 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       ],
     );
     body = FocusScope(node: _listScope, child: body);
-    if (_tv) {
-      body = ExcludeFocus(
-        excluding: _topBarFocused,
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: _onListKey,
-          child: body,
-        ),
-      );
-    }
+    body = ExcludeFocus(
+      excluding: _topBarFocused,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _onListKey,
+        child: body,
+      ),
+    );
     return body;
   }
 
@@ -873,48 +886,58 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     Widget pill,
     Widget search,
     Widget list,
+    BoxConstraints constraints,
   ) {
+    final listWidth = (constraints.maxWidth * 0.40).clamp(320.0, 440.0);
+    final searchWidth = (constraints.maxWidth * 0.21).clamp(168.0, 230.0);
+    final compactHeight = constraints.maxHeight < 560;
+    final horizontalPad = constraints.maxWidth < 1040 ? 20.0 : 32.0;
+
     final topBar = Focus(
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: (focused) {
-        if (_tv && focused != _topBarFocused) {
+        if (focused != _topBarFocused) {
           setState(() => _topBarFocused = focused);
         }
       },
       child: SizedBox(
-        height: 56,
+        height: compactHeight ? 48 : 56,
         child: Row(
           children: [
-            // A TV leaves with its remote's Back, but desktop needs a way out.
+            // A TV leaves with its remote's Back, but desktop/handhelds show a
+            // clickable back arrow that stays out of D-pad traversal so
+            // controller focus starts cleanly on the category strip.
             if (!_tv) ...[
-              BackButton(
-                color: AppColorScheme.onSurface,
-                onPressed: _closeSettingsPanel,
+              Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                child: BackButton(
+                  color: AppColorScheme.onSurface,
+                  onPressed: _closeSettingsPanel,
+                ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
             ],
             Text(
               l10n.settings,
               style: TextStyle(
-                fontSize: 24,
+                fontSize: compactHeight ? 20 : 24,
                 fontWeight: FontWeight.w600,
                 color: AppColorScheme.onSurface,
               ),
             ),
-            const SizedBox(width: 24),
+            SizedBox(width: compactHeight ? 14 : 24),
             Expanded(child: Center(child: pill)),
-            const SizedBox(width: 16),
+            const SizedBox(width: 12),
             SizedBox(
-              width: 230,
-              child: _tv
-                  ? Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
-                      onKeyEvent: _onTvSearchKey,
-                      child: search,
-                    )
-                  : search,
+              width: searchWidth,
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onKeyEvent: _onSearchNavKey,
+                child: search,
+              ),
             ),
           ],
         ),
@@ -926,18 +949,23 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       color: AppColorScheme.background.withValues(alpha: 1),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 20, 32, 24),
+          padding: EdgeInsets.fromLTRB(
+            horizontalPad,
+            compactHeight ? 12 : 20,
+            horizontalPad,
+            compactHeight ? 14 : 24,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               topBar,
-              const SizedBox(height: 18),
+              SizedBox(height: compactHeight ? 12 : 18),
               Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      width: 440,
+                      width: listWidth,
                       child: ClipRRect(
                         borderRadius: AppRadius.circular(20),
                         child: ColoredBox(
@@ -946,12 +974,13 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 24),
+                    SizedBox(width: compactHeight ? 16 : 24),
                     Expanded(
                       // A frame after the list, so opening Settings doesn't
                       // wait on both.
                       child: _previewPane ??= StaggeredBuild(
-                        builder: _buildPreviewPane,
+                        builder: (ctx) =>
+                            _buildPreviewPane(ctx, sideBySide: compactHeight),
                       ),
                     ),
                   ],
@@ -970,7 +999,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
   /// short to stack them without shrinking the preview to a thumbnail.
   Widget _buildPreviewPane(BuildContext context, {bool sideBySide = false}) {
     final preview = SettingsLivePreview(
-      sceneFocus: _tv ? _scenesFocus : null,
+      sceneFocus: _scenesFocus,
       onLeaveScenes: _leaveScenes,
       // Up climbs to the category pill and Down stays.
       onScenesVertical: (isUp) {
@@ -1017,59 +1046,123 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     );
   }
 
-  Widget _buildPhone(
+  /// Compact / handheld / 4:3 / portrait layout. Keeps the settings options
+  /// immediately visible and reachable by controller — never crushing
+  /// Appearance, General, or Playback beneath a tall stacked preview.
+  Widget _buildCompact(
     BuildContext context,
     AppLocalizations l10n,
     Widget pill,
     Widget search,
     Widget list,
     bool searching,
+    BoxConstraints constraints,
   ) {
-    final prefs = GetIt.instance<UserPreferences>();
-    final previewHidden = prefs.get(UserPreferences.settingsPreviewHidden);
     final category = _searchedCategory ?? _categories[_categoryIndex];
-    // An opened folding phone or a tablet on its side has the room desktop
-    // uses to keep the preview beside the list.
-    final size = MediaQuery.sizeOf(context);
-    final twoPane =
-        PlatformDetection.hasTabletSizedScreen(size) &&
-        size.width > size.height;
-    final head = [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: search),
-      if (_categories.length > 1)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: pill,
-        ),
-    ];
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: _closeSettingsPanel,
-          icon: const Icon(Icons.close),
-        ),
-        automaticallyImplyLeading: false,
-        title: Text(l10n.settings),
+    final isShort = constraints.maxHeight < 580;
+    final canTogglePreview = !searching && category.preview;
+    final previewHeight = (constraints.maxHeight * 0.32).clamp(132.0, 210.0);
+
+    final topBar = Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (focused) {
+        if (focused != _topBarFocused) {
+          setState(() => _topBarFocused = focused);
+        }
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              12,
+              isShort ? 6 : 10,
+              12,
+              isShort ? 6 : 8,
+            ),
+            child: Row(
+              children: [
+                if (!_tv)
+                  Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    child: IconButton(
+                      onPressed: _closeSettingsPanel,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                Text(
+                  l10n.settings,
+                  style: TextStyle(
+                    fontSize: isShort ? 18 : 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onKeyEvent: _onSearchNavKey,
+                    child: search,
+                  ),
+                ),
+                if (canTogglePreview) ...[
+                  const SizedBox(width: 6),
+                  Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    child: IconButton(
+                      tooltip: l10n.settingsLivePreview,
+                      visualDensity: VisualDensity.compact,
+                      isSelected: _compactPreviewExpanded,
+                      icon: const Icon(Icons.visibility_outlined, size: 20),
+                      selectedIcon: Icon(
+                        Icons.visibility_off_outlined,
+                        size: 20,
+                        color: AppColorScheme.accent,
+                      ),
+                      onPressed: () {
+                        setState(
+                          () => _compactPreviewExpanded =
+                              !_compactPreviewExpanded,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (_categories.length > 1)
+            Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 12, isShort ? 6 : 10),
+              child: pill,
+            ),
+        ],
       ),
-      // An opened folding phone keeps the clock in a screen corner, over the
-      // end of the search field.
-      body: SafeArea(
-        top: false,
+    );
+
+    return Material(
+      color: AppColorScheme.background.withValues(alpha: 1),
+      child: SafeArea(
         bottom: false,
-        // Half open like a laptop, the preview stands on the upper half and
-        // the settings lie on the lower one.
         child: DeviceHinge.isLaptopPosture(context)
             ? DeviceHinge.splitAtFold(
                 context,
-                topOffset: MediaQuery.paddingOf(context).top + kToolbarHeight,
+                topOffset: MediaQuery.paddingOf(context).top,
                 upper: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: _buildPreviewPane(context, sideBySide: true),
                 ),
                 lower: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ...head,
+                    topBar,
                     Expanded(child: list),
                   ],
                 ),
@@ -1077,38 +1170,40 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ...head,
-                  if (twoPane)
-                    Expanded(
+                  topBar,
+                  if (canTogglePreview && _compactPreviewExpanded)
+                    ExcludeFocus(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(child: list),
-                            const SizedBox(width: 16),
-                            Expanded(child: _buildPreviewPane(context)),
-                          ],
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        child: SizedBox(
+                          height: previewHeight,
+                          child: _PhoneLivePreview(
+                            hidden: false,
+                            maxPreviewHeight: previewHeight - 46,
+                            onToggle: () {
+                              setState(() => _compactPreviewExpanded = false);
+                            },
+                          ),
                         ),
                       ),
-                    )
-                  else ...[
-                    if (!searching && category.preview)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        child: _PhoneLivePreview(
-                          hidden: previewHidden,
-                          onToggle: () async {
-                            await prefs.set(
-                              UserPreferences.settingsPreviewHidden,
-                              !previewHidden,
-                            );
-                            if (mounted) setState(() {});
-                          },
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        0,
+                        12,
+                        isShort ? 8 : 12,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: AppRadius.circular(16),
+                        child: ColoredBox(
+                          color: AppColorScheme.surface,
+                          child: list,
                         ),
                       ),
-                    Expanded(child: list),
-                  ],
+                    ),
+                  ),
                 ],
               ),
       ),
@@ -1199,8 +1294,13 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
 class _PhoneLivePreview extends StatelessWidget {
   final bool hidden;
   final VoidCallback onToggle;
+  final double maxPreviewHeight;
 
-  const _PhoneLivePreview({required this.hidden, required this.onToggle});
+  const _PhoneLivePreview({
+    required this.hidden,
+    required this.onToggle,
+    this.maxPreviewHeight = 160,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1223,32 +1323,31 @@ class _PhoneLivePreview extends StatelessWidget {
     );
     if (hidden) return scenes;
     final landscape = controller.scene == SettingsPreviewScene.player;
+    final bodyHeight = maxPreviewHeight.clamp(96.0, 220.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         scenes,
-        const SizedBox(height: 10),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
+        const SizedBox(height: 6),
+        Expanded(
           child: landscape
-              ? const SizedBox(
-                  height: 168,
-                  child: Center(child: SettingsLivePreview(showHeader: false)),
-                )
-              : SizedBox(
-                  height: 250,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      SettingsLivePreview(showHeader: false),
-                      SizedBox(width: 14),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: SettingsPreviewInspector(),
-                        ),
-                      ),
-                    ],
+              ? SizedBox(
+                  height: bodyHeight,
+                  child: const Center(
+                    child: SettingsLivePreview(showHeader: false),
                   ),
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    SettingsLivePreview(showHeader: false),
+                    SizedBox(width: 14),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: SettingsPreviewInspector(),
+                      ),
+                    ),
+                  ],
                 ),
         ),
       ],

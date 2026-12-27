@@ -45,6 +45,8 @@ class _BakedBlurImageState extends State<BakedBlurImage> {
   ImageInfo? _source;
   ui.Image? _baked;
   Size? _bakedSize;
+  Size? _pendingSize;
+  int _bakeGeneration = 0;
 
   @override
   void didChangeDependencies() {
@@ -58,6 +60,7 @@ class _BakedBlurImageState extends State<BakedBlurImage> {
     if (widget.image != oldWidget.image) _resolve();
     if (widget.sigma != oldWidget.sigma || widget.fit != oldWidget.fit) {
       _bakedSize = null;
+      _pendingSize = null;
     }
   }
 
@@ -73,15 +76,63 @@ class _BakedBlurImageState extends State<BakedBlurImage> {
       _source?.dispose();
       _source = info;
       _bakedSize = null;
+      _pendingSize = null;
     });
   }
 
   @override
   void dispose() {
+    _bakeGeneration++;
     _stream?.removeListener(_listener);
     _source?.dispose();
     _baked?.dispose();
     super.dispose();
+  }
+
+  void _scheduleBake(ui.Image source, Size box) {
+    _pendingSize = box;
+    final gen = ++_bakeGeneration;
+    // Clone the source handle so it stays valid while rasterizing off-thread.
+    final handle = source.clone();
+    final fitted = applyBoxFit(
+      widget.fit,
+      Size(handle.width.toDouble(), handle.height.toDouble()),
+      box,
+    );
+    final sigma = widget.sigma * fitted.source.width / fitted.destination.width;
+    final shrink = math.min(1.0, _bakedSigma / sigma);
+    final width = math.max(1, (handle.width * shrink).round());
+    final height = math.max(1, (handle.height * shrink).round());
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawImageRect(
+      handle,
+      Rect.fromLTWH(0, 0, handle.width.toDouble(), handle.height.toDouble()),
+      Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: sigma * shrink,
+          sigmaY: sigma * shrink,
+          tileMode: TileMode.decal,
+        ),
+    );
+    final picture = recorder.endRecording();
+    picture.toImage(width, height).then((baked) {
+      picture.dispose();
+      handle.dispose();
+      if (!mounted || gen != _bakeGeneration) {
+        baked.dispose();
+        return;
+      }
+      setState(() {
+        _baked?.dispose();
+        _baked = baked;
+        _bakedSize = box;
+      });
+    }, onError: (_, _) {
+      picture.dispose();
+      handle.dispose();
+    });
   }
 
   @override
@@ -92,11 +143,10 @@ class _BakedBlurImageState extends State<BakedBlurImage> {
         final source = _source;
         if (source != null &&
             size != _bakedSize &&
+            size != _pendingSize &&
             size.isFinite &&
             !size.isEmpty) {
-          _baked?.dispose();
-          _baked = _bake(source.image, size);
-          _bakedSize = size;
+          _scheduleBake(source.image, size);
         }
         return RawImage(
           image: _baked,
@@ -105,39 +155,5 @@ class _BakedBlurImageState extends State<BakedBlurImage> {
         );
       },
     );
-  }
-
-  ui.Image _bake(ui.Image source, Size box) {
-    final fitted = applyBoxFit(
-      widget.fit,
-      Size(source.width.toDouble(), source.height.toDouble()),
-      box,
-    );
-    // The blur runs on the decoded pixels, which are scaled up or down to
-    // the box, so the sigma follows that scale.
-    final sigma = widget.sigma * fitted.source.width / fitted.destination.width;
-    // Blurred, the image has no detail finer than its sigma, so the bake
-    // shrinks with it.
-    final shrink = math.min(1.0, _bakedSigma / sigma);
-    final width = math.max(1, (source.width * shrink).round());
-    final height = math.max(1, (source.height * shrink).round());
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder).drawImageRect(
-      source,
-      Rect.fromLTWH(0, 0, source.width.toDouble(), source.height.toDouble()),
-      Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
-      Paint()
-        // Averages the pixels it shrinks away instead of skipping them.
-        ..filterQuality = FilterQuality.medium
-        ..imageFilter = ui.ImageFilter.blur(
-          sigmaX: sigma * shrink,
-          sigmaY: sigma * shrink,
-          tileMode: TileMode.decal,
-        ),
-    );
-    final picture = recorder.endRecording();
-    final baked = picture.toImageSync(width, height);
-    picture.dispose();
-    return baked;
   }
 }

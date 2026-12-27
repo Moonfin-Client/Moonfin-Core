@@ -101,38 +101,73 @@ class _BottomNavTabsScreenState extends State<_BottomNavTabsScreen> {
             adaptiveListSection(
               children: [
                 for (var i = 0; i < pinned.length; i++)
-                  ListTile(
-                    leading: icon(pinned[i], enabled: gates.offers(pinned[i])),
-                    title: Text(bottomNavTabLabel(l10n, pinned[i])),
-                    subtitle: gates.offers(pinned[i])
-                        ? null
-                        : Text(l10n.bottomNavbarTabTurnedOff),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: l10n.moveUp,
-                          icon: const Icon(Icons.keyboard_arrow_up),
-                          onPressed: i == 0
-                              ? null
-                              : () => _move(pinned, i, i - 1),
+                  TvFocusHighlight(
+                    builder: (context, focused) => Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      onKeyEvent: (_, event) {
+                        if (event is! KeyDownEvent &&
+                            event is! KeyRepeatEvent) {
+                          return KeyEventResult.ignored;
+                        }
+                        if (event.logicalKey.isLeftKey && i > 0) {
+                          _move(pinned, i, i - 1);
+                          return KeyEventResult.handled;
+                        }
+                        if (event.logicalKey.isRightKey &&
+                            i < pinned.length - 1) {
+                          _move(pinned, i, i + 1);
+                          return KeyEventResult.handled;
+                        }
+                        if (event.logicalKey.isSelectKey && pinned.length > 1) {
+                          _write([...pinned]..removeAt(i));
+                          return KeyEventResult.handled;
+                        }
+                        return KeyEventResult.ignored;
+                      },
+                      child: ListTile(
+                        leading: icon(
+                          pinned[i],
+                          enabled: gates.offers(pinned[i]),
                         ),
-                        IconButton(
-                          tooltip: l10n.moveDown,
-                          icon: const Icon(Icons.keyboard_arrow_down),
-                          onPressed: i == pinned.length - 1
-                              ? null
-                              : () => _move(pinned, i, i + 1),
+                        title: Text(bottomNavTabLabel(l10n, pinned[i])),
+                        subtitle: gates.offers(pinned[i])
+                            ? null
+                            : Text(l10n.bottomNavbarTabTurnedOff),
+                        onTap: () {},
+                        trailing: ExcludeFocus(
+                          excluding:
+                              InputModeTracker.of(context) ==
+                              InputMode.keyboard,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: l10n.moveUp,
+                                icon: const Icon(Icons.keyboard_arrow_up),
+                                onPressed: i == 0
+                                    ? null
+                                    : () => _move(pinned, i, i - 1),
+                              ),
+                              IconButton(
+                                tooltip: l10n.moveDown,
+                                icon: const Icon(Icons.keyboard_arrow_down),
+                                onPressed: i == pinned.length - 1
+                                    ? null
+                                    : () => _move(pinned, i, i + 1),
+                              ),
+                              // The bar always keeps one tab between Home and You.
+                              IconButton(
+                                tooltip: l10n.remove,
+                                icon: const Icon(Icons.remove_circle_outline),
+                                onPressed: pinned.length <= 1
+                                    ? null
+                                    : () => _write([...pinned]..removeAt(i)),
+                              ),
+                            ],
+                          ),
                         ),
-                        // The bar always keeps one tab between Home and You.
-                        IconButton(
-                          tooltip: l10n.remove,
-                          icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: pinned.length <= 1
-                              ? null
-                              : () => _write([...pinned]..removeAt(i)),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
               ],
@@ -148,7 +183,7 @@ class _BottomNavTabsScreenState extends State<_BottomNavTabsScreen> {
                 for (final tab in BottomNavTab.values)
                   if (!pinned.contains(tab) &&
                       (tab != BottomNavTab.liveTv || liveTvOnAnyServer))
-                    ListTile(
+                    DpadListTile(
                       enabled: gates.offers(tab) && !full,
                       leading: icon(tab, enabled: gates.offers(tab) && !full),
                       title: Text(bottomNavTabLabel(l10n, tab)),
@@ -163,13 +198,10 @@ class _BottomNavTabsScreenState extends State<_BottomNavTabsScreen> {
             if (!_automatic)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: _reset,
-                    icon: const Icon(Icons.restart_alt),
-                    label: Text(l10n.bottomNavbarTabsReset),
-                  ),
+                child: DpadListTile(
+                  leading: const Icon(Icons.restart_alt),
+                  title: Text(l10n.bottomNavbarTabsReset),
+                  onTap: _reset,
                 ),
               ),
           ],

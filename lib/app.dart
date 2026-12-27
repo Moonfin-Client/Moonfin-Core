@@ -79,6 +79,7 @@ import 'util/idiom/glass_capability.dart';
 import 'util/platform_detection.dart';
 import 'util/tv_ui_scale.dart';
 import 'ui/widgets/overlay_sheet.dart';
+import 'ui/widgets/selector_builder.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'util/focus/key_event_utils.dart';
 import 'util/focus/gamepad/gamepad_navigation_scope.dart';
@@ -438,21 +439,19 @@ class _MoonfinAppState extends State<MoonfinApp> {
                   ],
                 );
 
-                final app = ListenableBuilder(
+                final app = SelectorBuilder<(double, bool, double)>(
                   listenable: _prefs,
-                  builder: (context, _) {
-                    // Read here rather than hoisted above the builder, so a
-                    // change to the interface layout override is picked up.
-                    final mainChild = PlatformDetection.isTV
-                        ? TvUiScale(child: overlay)
-                        : overlay;
-                    final scale = _prefs
-                        .get(UserPreferences.desktopUiScale)
-                        .scaleFactor;
+                  select: () => (
+                    _prefs.get(UserPreferences.desktopUiScale).scaleFactor,
+                    PlatformDetection.isTV,
+                    ThemeRegistry.active.textScale,
+                  ),
+                  builder: (context, values) {
+                    final (scale, isTv, pixelScale) = values;
+                    final mainChild = isTv ? TvUiScale(child: overlay) : overlay;
                     final systemScale = MediaQuery.textScalerOf(
                       context,
                     ).scale(1.0);
-                    final pixelScale = ThemeRegistry.active.textScale;
                     return MediaQuery(
                       data: MediaQuery.of(context).copyWith(
                         textScaler: TextScaler.linear(
@@ -1210,7 +1209,10 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
     final altPressed = keys.contains(LogicalKeyboardKey.altLeft) ||
         keys.contains(LogicalKeyboardKey.altRight);
 
-    if ((key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.select) && !altPressed) {
+    if ((key == LogicalKeyboardKey.enter ||
+            key == LogicalKeyboardKey.select ||
+            key == LogicalKeyboardKey.gameButtonA) &&
+        !altPressed) {
       return activateFocusedTarget(context);
     }
 

@@ -219,12 +219,19 @@ class AndroidStickNavigator {
       'down' => GamepadNavKey.down,
       'left' => GamepadNavKey.left,
       'right' => GamepadNavKey.right,
+      'lt' => GamepadNavKey.leftTrigger,
+      'rt' => GamepadNavKey.rightTrigger,
       _ => null,
     };
     if (key == null) return;
 
+    final repeats =
+        key == GamepadNavKey.up ||
+        key == GamepadNavKey.down ||
+        key == GamepadNavKey.left ||
+        key == GamepadNavKey.right;
     _heldByAxis[axis] = key;
-    _keys.press(key);
+    _keys.press(key, repeat: repeats);
   }
 
   /// Drops all held state, so a direction held while a game takes or releases

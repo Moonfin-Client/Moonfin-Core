@@ -263,20 +263,16 @@ class SpotlightMediaGridSection extends StatelessWidget {
                             ),
                           ),
                         if (entry.id == currentItemId)
-                          Positioned.fill(
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
                             child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius:
-                                      ThemeRegistry.active.borders.cardRadius,
-                                  border: Border.all(
-                                    color: edgeGlow
-                                        ? AppColorScheme.accentSecondary
-                                        : AppColorScheme.accent
-                                              .withValues(alpha: 0.7),
-                                    width: 1.5,
-                                  ),
-                                ),
+                              child: Container(
+                                height: 3,
+                                color: edgeGlow
+                                    ? AppColorScheme.accentSecondary
+                                    : AppColorScheme.accent,
                               ),
                             ),
                           ),

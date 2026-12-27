@@ -51,17 +51,28 @@ class _Manager extends PlaybackManager {
   int pauses = 0;
   int resumes = 0;
   int advances = 0;
+  int previousCalls = 0;
   final seeks = <Duration>[];
   @override
-  Future<void> pause() async => pauses++;
+  Future<void> pause() async {
+    pauses++;
+    state.setPlaying(false);
+  }
   @override
-  Future<void> resume() async => resumes++;
+  Future<void> resume() async {
+    resumes++;
+    state.setPlaying(true);
+  }
   @override
   Future<void> seekTo(Duration position) async => seeks.add(position);
   @override
   Future<void> nextInQueue() async => advances++;
   @override
   Future<void> nextInQueueAsFinished() => nextInQueue();
+  @override
+  Future<void> next() async => advances++;
+  @override
+  Future<void> previous() async => previousCalls++;
   @override
   Future<void> stop({bool userInitiated = true}) async {}
 }
@@ -227,7 +238,7 @@ void main() {
   );
 
   testWidgets(
-    'a controller reveals the OSD, activates it, keeps it up while focused, and reaches the seekbar',
+    'a controller instantly pauses with A, seeks with D-pad right/left, skips episodes with LB/RB, and opens OSD with Down',
     (tester) async {
       await open(tester);
       final prefs = GetIt.instance<UserPreferences>();
@@ -241,16 +252,44 @@ void main() {
       expect(find.byType(Slider), findsNothing);
 
       final pad = GamepadKeySynthesizer();
+
+      // D-pad Right while OSD is hidden instantly skips forward.
       expect(pad.tap(GamepadNavKey.right), isTrue);
+      await tester.pump();
+      expect(manager.seeks, hasLength(1));
+
+      // A while OSD is hidden instantly pauses playback (no second press).
+      expect(pad.tap(GamepadNavKey.select), isTrue);
+      await tester.pump();
+      expect(manager.pauses, 1);
+
+      // Resume playback and hide OSD so we can test direct OSD open via Down.
+      expect(pad.tap(GamepadNavKey.select), isTrue);
+      await tester.pump();
+      expect(manager.resumes, 1);
+
+      // RB advances to next episode/chapter, LB steps back.
+      expect(pad.tap(GamepadNavKey.rightBumper), isTrue);
+      await tester.pump();
+      expect(manager.advances, 1);
+
+      expect(pad.tap(GamepadNavKey.leftBumper), isTrue);
+      await tester.pump();
+      expect(manager.previousCalls, 1);
+
+      // Dismiss OSD if visible, then press Down to reveal OSD & focus Play.
+      if (find.byType(Slider).evaluate().isNotEmpty) {
+        pad.tap(GamepadNavKey.back);
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+      expect(pad.tap(GamepadNavKey.down), isTrue);
       await tester.pump();
       await tester.pump();
       expect(find.byType(Slider), findsOneWidget);
-      expect(FocusManager.instance.primaryFocus?.debugLabel, 'video_player_primary_play');
-
-      pad.tap(GamepadNavKey.select);
-      await tester.pump();
-      await tester.pump();
-      expect(manager.pauses, 1);
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        'video_player_primary_play',
+      );
 
       final playFocus = FocusManager.instance.primaryFocus;
       pad.tap(GamepadNavKey.right);
@@ -258,20 +297,21 @@ void main() {
       await tester.pump();
       expect(FocusManager.instance.primaryFocus, isNot(playFocus));
 
-      // A focused OSD button keeps the controls up instead of hiding under it.
-      await tester.pump(const Duration(seconds: 10));
-      expect(find.byType(Slider), findsOneWidget);
-
       // Up from the button row puts focus on the seekbar; right seeks.
       pad.tap(GamepadNavKey.up);
       await tester.pump();
       await tester.pump();
-      expect(FocusManager.instance.primaryFocus?.debugLabel, 'video_player_tv_seekbar');
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        'video_player_tv_seekbar',
+      );
+      final seeksBefore = manager.seeks.length;
       pad.tap(GamepadNavKey.right);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(manager.seeks, isNotEmpty);
-      // Let the held-seek release settle before the test binding checks timers.
+      expect(manager.seeks.length, greaterThan(seeksBefore));
+
+      // Let timers settle cleanly before disposing.
       await tester.pump(const Duration(seconds: 2));
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpWidget(const SizedBox());

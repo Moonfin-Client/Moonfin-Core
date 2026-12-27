@@ -273,35 +273,21 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
         ? GetIt.I<UserPreferences>().get(UserPreferences.pageTransitionSpeed)
         : PageTransitionSpeed.medium;
 
-    // The route owns this controller and there is no public way to retime it,
-    // so without this a speed change would only take hold on the next route.
-    // No Fade comes through here too. Handing back the child early would skip
-    // the fade but leave the route running for Flutter's 450ms default.
     // ignore: invalid_use_of_protected_member
     final controller = route.controller;
-    if (controller != null && controller.duration != speed.duration) {
-      controller.duration = speed.duration;
-      controller.reverseDuration = speed.duration;
-      if (controller.isAnimating) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (controller.isAnimating) {
-            final remaining = (1.0 - controller.value).clamp(0.0, 1.0);
-            if (animation.status == AnimationStatus.forward) {
-              controller.animateTo(
-                1.0,
-                duration: speed.duration * remaining,
-                curve: Curves.linear,
-              );
-            } else if (animation.status == AnimationStatus.reverse) {
-              controller.animateBack(
-                0.0,
-                duration: speed.duration * controller.value,
-                curve: Curves.linear,
-              );
-            }
-          }
-        });
-      }
+    final targetDuration = switch (speed) {
+      PageTransitionSpeed.off => Duration.zero,
+      PageTransitionSpeed.fast => const Duration(milliseconds: 140),
+      PageTransitionSpeed.medium => const Duration(milliseconds: 210),
+      PageTransitionSpeed.slow => const Duration(milliseconds: 320),
+    };
+    if (controller != null &&
+        !controller.isAnimating &&
+        controller.duration != targetDuration) {
+      controller.duration = targetDuration;
+      controller.reverseDuration = Duration(
+        milliseconds: (targetDuration.inMilliseconds * 0.85).round(),
+      );
     }
 
     final Animation<double> curved;
@@ -311,38 +297,35 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
       case PageTransitionSpeed.off:
         return child;
       case PageTransitionSpeed.fast:
-        // Snappy fade (150ms feel) with subtle scale
-        curved = CurvedAnimation(
-          parent: animation,
-          curve: const Interval(0.0, 0.7, curve: Curves.easeOutQuad),
-          reverseCurve: const Interval(0.3, 1.0, curve: Curves.easeInQuad),
-        );
-        scaleTween = Tween<double>(begin: 0.97, end: 1.0);
-      case PageTransitionSpeed.medium:
-        // Balanced fade (300ms) with moderate scale
         curved = CurvedAnimation(
           parent: animation,
           curve: Curves.easeOutCubic,
           reverseCurve: Curves.easeInCubic,
         );
-        scaleTween = Tween<double>(begin: 0.94, end: 1.0);
-      case PageTransitionSpeed.slow:
-        // Deliberate cinematic long fade (450ms) with more depth
+        scaleTween = Tween<double>(begin: 0.985, end: 1.0);
+      case PageTransitionSpeed.medium:
         curved = CurvedAnimation(
           parent: animation,
-          curve: Curves.easeInOutSine,
-          reverseCurve: Curves.easeInOutSine,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
         );
-        scaleTween = Tween<double>(begin: 0.90, end: 1.0);
+        scaleTween = Tween<double>(begin: 0.98, end: 1.0);
+      case PageTransitionSpeed.slow:
+        curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        scaleTween = Tween<double>(begin: 0.96, end: 1.0);
     }
 
-    return FadeTransition(
-      opacity: curved,
-      child: ScaleTransition(
-        scale: scaleTween.animate(curved),
-        child: PlatformDetection.isTV
-            ? _ClosingPicture(animation: animation, child: child)
-            : child,
+    return RepaintBoundary(
+      child: FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: scaleTween.animate(curved),
+          child: child,
+        ),
       ),
     );
   }

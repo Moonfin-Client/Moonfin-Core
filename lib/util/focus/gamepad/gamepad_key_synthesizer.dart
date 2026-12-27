@@ -4,7 +4,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The navigation semantics a gamepad can express, in the app's own terms.
-enum GamepadNavKey { up, down, left, right, select, back, contextMenu }
+enum GamepadNavKey {
+  up,
+  down,
+  left,
+  right,
+  select,
+  back,
+  contextMenu,
+  buttonY,
+  leftBumper,
+  rightBumper,
+  leftTrigger,
+  rightTrigger,
+  start,
+  view,
+}
 
 /// Translates gamepad input into real key events and pushes them through
 /// Flutter's key pipeline.
@@ -39,6 +54,13 @@ class GamepadKeySynthesizer {
     GamepadNavKey.select: LogicalKeyboardKey.select,
     GamepadNavKey.back: LogicalKeyboardKey.escape,
     GamepadNavKey.contextMenu: LogicalKeyboardKey.contextMenu,
+    GamepadNavKey.buttonY: LogicalKeyboardKey.gameButtonY,
+    GamepadNavKey.leftBumper: LogicalKeyboardKey.gameButtonLeft1,
+    GamepadNavKey.rightBumper: LogicalKeyboardKey.gameButtonRight1,
+    GamepadNavKey.leftTrigger: LogicalKeyboardKey.gameButtonLeft2,
+    GamepadNavKey.rightTrigger: LogicalKeyboardKey.gameButtonRight2,
+    GamepadNavKey.start: LogicalKeyboardKey.gameButtonStart,
+    GamepadNavKey.view: LogicalKeyboardKey.gameButtonSelect,
   };
 
   /// Whether [key] came from this class rather than a real keyboard.
@@ -167,8 +189,8 @@ enum _EventKind { down, repeat, up }
 class GamepadKeyRepeater {
   GamepadKeyRepeater(this._synthesizer);
 
-  static const Duration _initialDelay = Duration(milliseconds: 450);
-  static const Duration _subsequentDelay = Duration(milliseconds: 130);
+  static const Duration _initialDelay = Duration(milliseconds: 280);
+  static const Duration _subsequentDelay = Duration(milliseconds: 85);
 
   final GamepadKeySynthesizer _synthesizer;
   final Map<GamepadNavKey, Timer> _timers = <GamepadNavKey, Timer>{};

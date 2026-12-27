@@ -11,7 +11,6 @@ class _SyncPlaySettingsScreen extends StatefulWidget {
 class _SyncPlaySettingsScreenState extends State<_SyncPlaySettingsScreen> {
   final _syncPlayScope = FocusScopeNode(
     debugLabel: 'SyncPlaySettingsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
   late final PreferenceBinding<double> _minDelaySpeed;
   late final PreferenceBinding<double> _maxDelaySpeed;

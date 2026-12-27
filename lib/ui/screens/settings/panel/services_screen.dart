@@ -10,7 +10,6 @@ class _ServicesScreen extends StatefulWidget {
 class _ServicesScreenState extends State<_ServicesScreen> {
   final _servicesScope = FocusScopeNode(
     debugLabel: 'ServicesSettingsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
 
   @override

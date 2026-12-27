@@ -446,44 +446,47 @@ class _OverlaySheetState<T> extends State<_OverlaySheet<T>>
 
   @override
   Widget build(BuildContext context) {
+    final sheetBody = widget.anchor == null
+        ? Align(
+            alignment: widget.alignment,
+            child: Builder(builder: widget.builder),
+          )
+        : CustomSingleChildLayout(
+            delegate: _AnchoredSheetLayout(widget.anchor!),
+            child: Builder(builder: widget.builder),
+          );
     return _OverlaySheetScope(
       close: (result, {restoreFocus = true}) =>
           _close(result as T?, restoreFocus),
-      child: FadeTransition(
-        opacity: _fade,
-        child: Stack(
-          children: [
-            Positioned.fill(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: FadeTransition(
+              opacity: _fade,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.barrierDismissible ? () => _close() : null,
                 child: ColoredBox(color: widget.barrierColor),
               ),
             ),
-            Positioned.fill(
-              child: FocusScope(
-                node: _scopeNode,
-                autofocus: true,
-                onKeyEvent: _onKey,
-                child: SlideTransition(
-                  position: _slide,
-                  child: widget.anchor == null
-                      ? Align(
-                          alignment: widget.alignment,
-                          child: AnimatedContainer(
-                            duration: FocusTheme.animationDuration,
-                            child: Builder(builder: widget.builder),
-                          ),
-                        )
-                      : CustomSingleChildLayout(
-                          delegate: _AnchoredSheetLayout(widget.anchor!),
-                          child: Builder(builder: widget.builder),
-                        ),
+          ),
+          Positioned.fill(
+            child: FocusScope(
+              node: _scopeNode,
+              autofocus: true,
+              onKeyEvent: _onKey,
+              child: RepaintBoundary(
+                child: FadeTransition(
+                  opacity: _fade,
+                  child: SlideTransition(
+                    position: _slide,
+                    child: sheetBody,
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

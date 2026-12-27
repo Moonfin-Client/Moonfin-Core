@@ -166,9 +166,15 @@ String zoomModeLabel(AppLocalizations l10n, ZoomMode mode) => switch (mode) {
 };
 
 /// The size of the buttons along the bottom of the controls, a docked
-/// transport's included, before the UI scale.
-({double icon, double extent}) osdRowButtonSize({required bool landscape}) =>
-    landscape ? (icon: 28.0, extent: 56.0) : (icon: 24.0, extent: 48.0);
+/// transport's included, before the UI scale. Adapts cleanly for 4:3 and
+/// compact handheld viewports so controls never cramp or overflow.
+({double icon, double extent}) osdRowButtonSize({
+  required bool landscape,
+  bool compact = false,
+}) {
+  if (compact) return (icon: 22.0, extent: 42.0);
+  return landscape ? (icon: 26.0, extent: 50.0) : (icon: 24.0, extent: 46.0);
+}
 
 enum OsdTransportButton { previous, seekBack, playPause, seekForward, next }
 
@@ -180,24 +186,34 @@ typedef OsdTransportBuilder = Widget Function(
 
 /// The transport in the middle of the picture, with play centered and the
 /// seeks and skips spreading out from it.
-Widget osdCenterTransport(double scale, OsdTransportBuilder build) {
+Widget osdCenterTransport(
+  double scale,
+  OsdTransportBuilder build, {
+  bool compact = false,
+}) {
   Widget side(Alignment alignment, List<Widget> buttons) => Expanded(
     child: Align(
       alignment: alignment,
       child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
     ),
   );
+  final prevIcon = (compact ? 30.0 : 38.0) * scale;
+  final prevExtent = (compact ? 52.0 : 66.0) * scale;
+  final seekIcon = (compact ? 34.0 : 44.0) * scale;
+  final seekExtent = (compact ? 58.0 : 74.0) * scale;
+  final playIcon = (compact ? 48.0 : 60.0) * scale;
+  final playExtent = (compact ? 70.0 : 86.0) * scale;
   return Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       side(Alignment.centerRight, [
-        build(OsdTransportButton.previous, 40 * scale, 72 * scale),
-        build(OsdTransportButton.seekBack, 46 * scale, 78 * scale),
+        build(OsdTransportButton.previous, prevIcon, prevExtent),
+        build(OsdTransportButton.seekBack, seekIcon, seekExtent),
       ]),
-      build(OsdTransportButton.playPause, 64 * scale, 92 * scale),
+      build(OsdTransportButton.playPause, playIcon, playExtent),
       side(Alignment.centerLeft, [
-        build(OsdTransportButton.seekForward, 46 * scale, 78 * scale),
-        build(OsdTransportButton.next, 40 * scale, 72 * scale),
+        build(OsdTransportButton.seekForward, seekIcon, seekExtent),
+        build(OsdTransportButton.next, prevIcon, prevExtent),
       ]),
     ],
   );
@@ -209,24 +225,25 @@ Widget osdDockedTransport({
   required bool landscape,
   required double scale,
   required OsdTransportBuilder build,
+  bool compact = false,
 }) {
-  final size = osdRowButtonSize(landscape: landscape);
+  final size = osdRowButtonSize(landscape: landscape, compact: compact);
   Widget button(OsdTransportButton button) =>
       build(button, size.icon * scale, size.extent * scale);
   return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: EdgeInsets.symmetric(vertical: compact ? 4 : 8),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         button(OsdTransportButton.previous),
-        const SizedBox(width: 4),
+        SizedBox(width: compact ? 2 : 4),
         button(OsdTransportButton.seekBack),
-        const SizedBox(width: 8),
+        SizedBox(width: compact ? 4 : 6),
         button(OsdTransportButton.playPause),
-        const SizedBox(width: 8),
+        SizedBox(width: compact ? 4 : 6),
         button(OsdTransportButton.seekForward),
-        const SizedBox(width: 4),
+        SizedBox(width: compact ? 2 : 4),
         button(OsdTransportButton.next),
       ],
     ),
@@ -274,17 +291,22 @@ Widget osdButtonRow({
   );
 }
 
-/// The seek bar's look. A TV whitens the thumb while the bar has focus.
+/// The seek bar's look. Thicker and crisper when focused so controller
+/// scrubbing is unmistakable on both 4:3 and 16:9 displays.
 SliderThemeData osdSeekBarTheme({required bool thumbFocused}) =>
     SliderThemeData(
-      trackHeight: 4,
-      thumbShape: const RoundSliderThumbShape(
-        enabledThumbRadius: TrickplayPreviewLayout.seekThumbRadius,
+      trackHeight: thumbFocused ? 6.0 : 4.5,
+      thumbShape: RoundSliderThumbShape(
+        enabledThumbRadius: thumbFocused
+            ? TrickplayPreviewLayout.seekThumbRadius + 2.0
+            : TrickplayPreviewLayout.seekThumbRadius,
       ),
-      overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-      activeTrackColor: AppColorScheme.rangeProgress,
-      secondaryActiveTrackColor: AppColorScheme.seekbarBuffered,
-      inactiveTrackColor: AppColorScheme.rangeTrack,
-      thumbColor: thumbFocused ? Colors.white : AppColorScheme.rangeThumb,
-      overlayColor: AppColorScheme.rangeThumb.withValues(alpha: 0.2),
+      overlayShape: RoundSliderOverlayShape(
+        overlayRadius: thumbFocused ? 16 : 12,
+      ),
+      activeTrackColor: AppColorScheme.accent,
+      secondaryActiveTrackColor: Colors.white.withValues(alpha: 0.28),
+      inactiveTrackColor: Colors.white.withValues(alpha: 0.16),
+      thumbColor: thumbFocused ? Colors.white : AppColorScheme.accent,
+      overlayColor: AppColorScheme.accent.withValues(alpha: 0.26),
     );

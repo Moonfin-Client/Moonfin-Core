@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -9,7 +10,7 @@ import '../../../data/services/storage_path_service.dart';
 import '../../../data/services/theme_store_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
-import '../../../util/platform_detection.dart';
+import '../../../util/focus/dpad_keys.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/adaptive/adaptive_dialog.dart';
 import '../../widgets/focus/request_initial_focus.dart';
@@ -244,9 +245,9 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
     return withCleanSettingsTypography(
       context,
       RequestInitialFocus(
-        targetNode: PlatformDetection.isTV
-            ? (_catalog.isNotEmpty ? _firstItemFocusNode : _refreshFocusNode)
-            : null,
+        targetNode: _catalog.isNotEmpty
+            ? _firstItemFocusNode
+            : _refreshFocusNode,
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
@@ -337,9 +338,18 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
         ? const Icon(Icons.storefront_outlined)
         : _Swatch(entry.swatch);
 
-    if (PlatformDetection.isTV) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (_, event) {
+          if (busy || !event.logicalKey.isSelectKey) {
+            return KeyEventResult.ignored;
+          }
+          if (event is KeyDownEvent) unawaited(_showActions(entry, saved));
+          return KeyEventResult.handled;
+        },
         child: TvFocusHighlight(
           builder: (context, focused) => ListTile(
             focusNode: index == 0 ? _firstItemFocusNode : null,
@@ -349,19 +359,6 @@ class _ThemeStoreScreenState extends State<ThemeStoreScreen> {
             trailing: trailing,
             onTap: busy ? null : () => unawaited(_showActions(entry, saved)),
           ),
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Card(
-        child: ListTile(
-          leading: leading,
-          title: Text(entry.displayName),
-          subtitle: Text(subtitle),
-          trailing: trailing,
-          onTap: busy ? null : () => unawaited(_showActions(entry, saved)),
         ),
       ),
     );

@@ -428,7 +428,9 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                       (event.logicalKey ==
                                               LogicalKeyboardKey.select ||
                                           event.logicalKey ==
-                                              LogicalKeyboardKey.enter)) {
+                                              LogicalKeyboardKey.enter ||
+                                          event.logicalKey ==
+                                              LogicalKeyboardKey.gameButtonA)) {
                                     primaryAction();
                                     return KeyEventResult.handled;
                                   }
@@ -511,7 +513,9 @@ class _NextUpOverlayState extends State<NextUpOverlay>
                                   (event.logicalKey ==
                                           LogicalKeyboardKey.select ||
                                       event.logicalKey ==
-                                          LogicalKeyboardKey.enter)) {
+                                          LogicalKeyboardKey.enter ||
+                                      event.logicalKey ==
+                                          LogicalKeyboardKey.gameButtonA)) {
                                 widget.onDismiss();
                                 return KeyEventResult.handled;
                               }
@@ -569,17 +573,29 @@ class _NextUpOverlayState extends State<NextUpOverlay>
       ),
     );
 
-    // A landscape phone has no room above the bottom controls, so the card
-    // sits centered on the right edge there.
-    if (PlatformDetection.useMobileUi) {
+    final size = MediaQuery.sizeOf(context);
+    final isCompactAspect =
+        size.height > 0 && (size.width / size.height) <= 1.48;
+    // A landscape phone or compact 4:3 screen has tighter vertical space above
+    // the dock, so keep the card cleanly clear of controls.
+    if (PlatformDetection.useMobileUi && !isCompactAspect) {
       return Positioned(
         top: 0,
         bottom: 0,
-        right: 24,
+        right: 20,
         child: Center(widthFactor: 1, child: card),
       );
     }
-    return Positioned(right: 24, bottom: 120, child: card);
+    return Positioned(
+      right: isCompactAspect ? 16 : 24,
+      bottom: isCompactAspect ? 96 : 120,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: isCompactAspect ? (size.width * 0.62).clamp(240.0, 320.0) : 360,
+        ),
+        child: card,
+      ),
+    );
   }
 }
 

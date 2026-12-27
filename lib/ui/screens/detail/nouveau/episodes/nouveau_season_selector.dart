@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../shared/nouveau_segmented_selector.dart';
@@ -522,32 +523,21 @@ class _PhoneSeasonMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = Theme.of(context).colorScheme.onSurface;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: ClipRRect(
+    final sigma = GlassSettings.capSigma(12);
+    final panel = DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFF17191D).withValues(alpha: sigma > 0 ? 0.78 : 0.92),
         borderRadius: BorderRadius.circular(
           NouveauSeasonSelectorState._phoneMenuRadius,
         ),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: 18,
-            sigmaY: 18,
-            tileMode: TileMode.clamp,
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xFF17191D).withValues(alpha: 0.72),
-              borderRadius: BorderRadius.circular(
-                NouveauSeasonSelectorState._phoneMenuRadius,
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.16),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.34),
-                  blurRadius: 30,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.16),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.34),
+            blurRadius: 20,
                   offset: const Offset(0, 14),
                 ),
               ],
@@ -573,8 +563,23 @@ class _PhoneSeasonMenu extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+    );
+    return Material(
+      type: MaterialType.transparency,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          NouveauSeasonSelectorState._phoneMenuRadius,
         ),
+        child: sigma > 0
+            ? BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: sigma,
+                  sigmaY: sigma,
+                  tileMode: TileMode.clamp,
+                ),
+                child: panel,
+              )
+            : panel,
       ),
     );
   }

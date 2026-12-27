@@ -9,6 +9,7 @@ import '../../../playback/subtitle_fonts.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/idiom/app_ui_idiom.dart';
 import '../../../util/platform_detection.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
@@ -369,7 +370,6 @@ class _SubtitleCustomizationScreenState
                           max: primarySubtitleMaxOffset,
                           divisions: 18,
                           step: 0.02,
-                          swallowDown: true,
                           normalizeStepGrid: true,
                           labelBuilder: (v) =>
                               l10n.percentValue((v * 100).round()),
@@ -403,15 +403,20 @@ class _SubtitleCustomizationScreenState
     required String Function(double) labelBuilder,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    final useTvFocusStyling = PlatformDetection.isTV;
-    final activeFocusStyling = useTvFocusStyling && focused;
+    final activeFocusStyling = InputModeTracker.showFocusVisuals(
+      context,
+      focused,
+    );
     final tile = ValueListenableBuilder<double>(
       valueListenable: binding,
       builder: (context, value, _) => Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         child: Focus(
           focusNode: outerNode,
-          onFocusChange: onFocusChange,
+          onFocusChange: (f) {
+            if (f) ensureSettingsTileVisible(context);
+            onFocusChange(f);
+          },
           onKeyEvent: (node, event) => _sliderKeyHandler(
             node: node,
             event: event,
@@ -422,9 +427,10 @@ class _SubtitleCustomizationScreenState
             swallowDown: swallowDown,
             normalizeStepGrid: normalizeStepGrid,
           ),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 90),
-            curve: Curves.easeOut,
+          child: RepaintBoundary(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
               color: activeFocusStyling
                   ? AppColorScheme.onSurface
@@ -488,6 +494,7 @@ class _SubtitleCustomizationScreenState
               ),
             ),
           ),
+        ),
         ),
       ),
     );

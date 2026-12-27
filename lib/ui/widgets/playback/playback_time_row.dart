@@ -22,9 +22,11 @@ class PlaybackTimeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      color: Colors.white70,
+      color: Colors.white.withValues(alpha: 0.84),
       fontSize: AppTypography.fontSizeXs,
-      fontWeight: bold ? FontWeight.w600 : null,
+      fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
+      fontFeatures: const [FontFeature.tabularFigures()],
+      letterSpacing: 0.2,
     );
     Widget cell(String text, TextAlign align) => Expanded(
       child: Text(

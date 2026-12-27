@@ -60,6 +60,8 @@ internal class GameInputRouter(
         padStates.getOrPut(descriptorOf(device)) { PadState() }
     private var navX = 0
     private var navY = 0
+    private var navLtPressed = false
+    private var navRtPressed = false
 
     // Device IDs can change after reconnecting; cache identity by descriptor
     // for the active session only.
@@ -80,6 +82,8 @@ internal class GameInputRouter(
         // back on has to read as a change.
         navX = 0
         navY = 0
+        navLtPressed = false
+        navRtPressed = false
     }
 
     /**
@@ -158,6 +162,24 @@ internal class GameInputRouter(
         if (!gameActive && navigationEnabled && isJoystickMove(event)) {
             updateNavigation("h", axisDirection(event, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_X), navX) { navX = it }
             updateNavigation("v", axisDirection(event, MotionEvent.AXIS_HAT_Y, MotionEvent.AXIS_Y), navY) { navY = it }
+            val ltVal = maxOf(
+                event.getAxisValue(MotionEvent.AXIS_LTRIGGER),
+                event.getAxisValue(MotionEvent.AXIS_BRAKE),
+            )
+            val rtVal = maxOf(
+                event.getAxisValue(MotionEvent.AXIS_RTRIGGER),
+                event.getAxisValue(MotionEvent.AXIS_GAS),
+            )
+            val nextLt = if (navLtPressed) ltVal > 0.25f else ltVal >= 0.5f
+            if (nextLt != navLtPressed) {
+                navLtPressed = nextLt
+                callbacks.onNavigate("lt", if (nextLt) "lt" else "none")
+            }
+            val nextRt = if (navRtPressed) rtVal > 0.25f else rtVal >= 0.5f
+            if (nextRt != navRtPressed) {
+                navRtPressed = nextRt
+                callbacks.onNavigate("rt", if (nextRt) "rt" else "none")
+            }
         }
         return false
     }
@@ -190,6 +212,8 @@ internal class GameInputRouter(
         descriptorsByDeviceId.clear()
         navX = 0
         navY = 0
+        navLtPressed = false
+        navRtPressed = false
         deviceCache.clear()
         NativeInputDeviceClassifier.invalidate()
     }

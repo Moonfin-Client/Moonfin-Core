@@ -274,7 +274,7 @@ Widget buildSettingsSelectionBubble(
 
 void ensureSettingsTileVisible(
   BuildContext context, {
-  double alignment = 0.9,
+  double alignment = 0.35,
 }) {
   // Only a D-pad or keyboard scrolls here. On touch, autofocus fires again
   // whenever a lazy list rebuilds the tile and would pull the list back to it.
@@ -287,8 +287,8 @@ void ensureSettingsTileVisible(
       context,
       alignment: alignment,
       alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOutCubic,
     );
   });
 }
@@ -434,24 +434,49 @@ class _SwitchPreferenceTileState extends State<SwitchPreferenceTile> {
 
         return ValueListenableBuilder<bool>(
           valueListenable: _binding,
-          builder: (context, value, _) => SwitchListTile.adaptive(
-            focusNode: widget.focusNode,
-            secondary: secondary,
-            title: Text(widget.title, style: _kSettingsTitleTextStyle),
-            subtitle: widget.subtitle != null
-                ? Text(widget.subtitle!, style: _kSettingsSubtitleTextStyle)
-                : null,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            value: widget.inverted ? !value : value,
-            onChanged: widget.enabled
-                ? (v) {
-                    final targetValue = widget.inverted ? !v : v;
-                    _binding.value = targetValue;
-                    widget.onChanged?.call();
-                    widget.onChangedValue?.call(targetValue);
-                  }
-                : null,
-          ),
+          builder: (context, value, _) {
+            void toggle() {
+              if (!widget.enabled) return;
+              final nextDisplay = !(widget.inverted ? !value : value);
+              final targetValue = widget.inverted ? !nextDisplay : nextDisplay;
+              _binding.value = targetValue;
+              widget.onChanged?.call();
+              widget.onChangedValue?.call(targetValue);
+            }
+
+            return Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (_, event) {
+                if (!widget.enabled || !event.logicalKey.isSelectKey) {
+                  return KeyEventResult.ignored;
+                }
+                if (event is KeyDownEvent) toggle();
+                return KeyEventResult.handled;
+              },
+              child: SwitchListTile.adaptive(
+                focusNode: widget.focusNode,
+                secondary: secondary,
+                title: Text(widget.title, style: _kSettingsTitleTextStyle),
+                subtitle: widget.subtitle != null
+                    ? Text(widget.subtitle!, style: _kSettingsSubtitleTextStyle)
+                    : null,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                value: widget.inverted ? !value : value,
+                onChanged: widget.enabled
+                    ? (v) {
+                        final targetValue = widget.inverted ? !v : v;
+                        _binding.value = targetValue;
+                        widget.onChanged?.call();
+                        widget.onChangedValue?.call(targetValue);
+                      }
+                    : null,
+              ),
+            );
+          },
         );
       },
     );
@@ -722,10 +747,18 @@ class SettingsPickerOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final appleCheck =
         AppUiIdiomResolver.isApple || AppUiIdiomResolver.appleTvStyle;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: selected,
-      child: TvFocusHighlight(
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        if (!event.logicalKey.isSelectKey) return KeyEventResult.ignored;
+        if (event is KeyDownEvent) onTap();
+        return KeyEventResult.handled;
+      },
+      child: Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: selected,
+        child: TvFocusHighlight(
         quiet: true,
         builder: (_, focused) {
           final invert = focused && settingsTileInvertsOnFocus;
@@ -774,6 +807,7 @@ class SettingsPickerOption extends StatelessWidget {
             onTap: onTap,
           );
         },
+      ),
       ),
     );
   }
@@ -913,12 +947,14 @@ class _SliderPreferenceTileState extends State<SliderPreferenceTile> {
     }
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowUp) {
-      node.previousFocus();
-      return KeyEventResult.handled;
+      return node.focusInDirection(TraversalDirection.up)
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
     }
     if (key == LogicalKeyboardKey.arrowDown) {
-      node.nextFocus();
-      return KeyEventResult.handled;
+      return node.focusInDirection(TraversalDirection.down)
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
     }
     if (key == LogicalKeyboardKey.arrowLeft ||
         key == LogicalKeyboardKey.arrowRight) {
@@ -1594,11 +1630,12 @@ class _TvFocusHighlightState extends State<TvFocusHighlight> {
             (widget.quiet
                 ? const EdgeInsets.symmetric(vertical: 1)
                 : _settingsTileOuterPadding(context)),
-        child: Opacity(
-          opacity: widget.enabled ? 1.0 : 0.45,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 90),
-            curve: Curves.easeOut,
+        child: RepaintBoundary(
+          child: Opacity(
+            opacity: widget.enabled ? 1.0 : 0.45,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOutCubic,
             decoration: widget.quiet && settingsTileInvertsOnFocus
                 ? BoxDecoration(
                     color: focusVisible ? AppColorScheme.buttonFocused : null,
@@ -1645,6 +1682,7 @@ class _TvFocusHighlightState extends State<TvFocusHighlight> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

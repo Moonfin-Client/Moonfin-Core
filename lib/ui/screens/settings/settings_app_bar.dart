@@ -17,15 +17,28 @@ AppBar? buildSettingsAppBar(
   List<Widget>? actions,
   Widget? leading,
 }) {
-  if (PlatformDetection.useMobileUi &&
-      context.getInheritedWidgetOfExactType<SettingsCategoryRoot>() != null) {
+  final isCategoryRoot =
+      context.getInheritedWidgetOfExactType<SettingsCategoryRoot>() != null;
+  if (isCategoryRoot &&
+      (PlatformDetection.useMobileUi || MediaQuery.sizeOf(context).width < 880)) {
     return null;
   }
+  final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
+  final effectiveLeading = PlatformDetection.isTV
+      ? const SizedBox.shrink()
+      : leading ??
+            (canPop
+                ? Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    child: const BackButton(),
+                  )
+                : null);
   return AppBar(
     title: title,
     actions: actions,
-    automaticallyImplyLeading: !PlatformDetection.isTV,
-    leading: PlatformDetection.isTV ? const SizedBox.shrink() : leading,
+    automaticallyImplyLeading: false,
+    leading: effectiveLeading,
     scrolledUnderElevation: 0,
   );
 }

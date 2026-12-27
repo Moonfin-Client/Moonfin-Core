@@ -414,23 +414,27 @@ class _NouveauPosterCardState extends State<NouveauPosterCard> {
         duration: _secondaryActive ? _infoShowDuration : _infoHideDuration,
         curve: Curves.easeOutCubic,
         child: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-            child: Container(
-              width: double.infinity,
-              height: overlayHeight,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.34),
-                border: Border(
-                  top: BorderSide(color: foreground.withValues(alpha: 0.08)),
-                ),
+          child: Container(
+            width: double.infinity,
+            height: overlayHeight,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.58),
+                  Colors.black.withValues(alpha: 0.82),
+                ],
               ),
-              child: _buildInfoContent(
-                context: context,
-                title: title,
-                subtitle: subtitle,
-                foreground: foreground,
+              border: Border(
+                top: BorderSide(color: foreground.withValues(alpha: 0.10)),
               ),
+            ),
+            child: _buildInfoContent(
+              context: context,
+              title: title,
+              subtitle: subtitle,
+              foreground: foreground,
             ),
           ),
         ),

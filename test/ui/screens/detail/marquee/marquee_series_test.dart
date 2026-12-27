@@ -619,12 +619,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('S2:E3 · Episode 2.3'), findsOneWidget);
+    // Picked card shows the subtle bottom indicator without faking focus ring.
+    expect(find.byKey(const ValueKey('marquee-picked-E3 · Episode 2.3')), findsOneWidget);
     final lit = [
       for (final e in find.byType(MediaCard).evaluate())
         if ((e.widget as MediaCard).externalIsFocused ?? false)
           (e.widget as MediaCard).title,
     ];
-    expect(lit, ['E3 · Episode 2.3']);
+    expect(lit, isEmpty);
     expect(page.pixels, bottom);
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'marquee-row-click');
 
@@ -813,10 +815,15 @@ void main() {
     rowOf('E1 · Episode 2.1').requestFocusAt(3);
     await tester.pump(const Duration(milliseconds: 600));
 
-    // Season 1, all watched, opens on its first episode, the only one lit.
+    // Season 1, all watched, opens on its first episode with a subtle picked
+    // indicator and no duplicate static focus ring.
     await tester.tap(find.text('Season 1').first);
     await tester.pump(const Duration(milliseconds: 600));
-    expect(lit(), ['E1 · Episode 1.1']);
+    expect(lit(), isEmpty);
+    expect(
+      find.byKey(const ValueKey('marquee-picked-E1 · Episode 1.1')),
+      findsOneWidget,
+    );
 
     // The Series tab has no poster picked, so nothing lit.
     rowOf('E1 · Episode 1.1').requestFocusAt(3);
@@ -2445,8 +2452,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('a picked poster without focus has its own look: a faint '
-      'ring and no zoom', (tester) async {
+  testWidgets('a picked poster without focus uses a subtle bottom indicator '
+      'instead of a duplicate focus ring', (tester) async {
     await openShow(tester);
     final poster = find.text('Season 2').last;
     await tester.ensureVisible(poster);
@@ -2456,9 +2463,11 @@ void main() {
     final card = tester.widget<MediaCard>(
       find.ancestor(of: poster, matching: find.byType(MediaCard)),
     );
-    expect(card.externalIsFocused, isTrue);
-    expect(card.cardFocusExpansion, isFalse);
-    expect(card.focusColor!.a, lessThan(1));
+    expect(card.externalIsFocused, isFalse);
+    expect(
+      find.byKey(const ValueKey('marquee-picked-Season 2')),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

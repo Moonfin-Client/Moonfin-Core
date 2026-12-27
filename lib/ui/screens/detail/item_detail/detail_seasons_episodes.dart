@@ -630,30 +630,37 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
                       ),
                   ],
                 ),
-                if (showFocusBorder || widget.isCurrent)
+                if (widget.isCurrent && !showFocusBorder)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      child: Container(
+                        height: 3,
+                        decoration: BoxDecoration(
+                          color: AppColorScheme.edgeGlow
+                              ? AppColorScheme.accentSecondary
+                              : AppColorScheme.accent,
+                          borderRadius: const BorderRadius.vertical(
+                            bottom: Radius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (showFocusBorder)
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: AppRadius.circular(8),
-                          border: showFocusBorder
-                              ? Border.fromBorderSide(
-                                  ThemeRegistry.active.borders.focusBorder
-                                      .copyWith(
-                                        color: focusColor,
-                                        width: 1.5,
-                                      ),
-                                )
-                              : Border.fromBorderSide(
-                                  ThemeRegistry.active.borders.focusBorder
-                                      .copyWith(
-                                        color: AppColorScheme.edgeGlow
-                                            ? AppColorScheme.accentSecondary
-                                            : AppColorScheme.accent
-                                                  .withValues(alpha: 0.7),
-                                        width: 1.5,
-                                      ),
-                                ),
+                          border: Border.fromBorderSide(
+                            ThemeRegistry.active.borders.focusBorder.copyWith(
+                              color: focusColor,
+                              width: 1.5,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -1230,30 +1237,35 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
                     ],
                   ),
                 ),
-                if (showFocusBorder || widget.isActive)
+                if (widget.isActive && !showFocusBorder)
+                  Positioned(
+                    left: 0,
+                    top: 6,
+                    bottom: 6,
+                    child: IgnorePointer(
+                      child: Container(
+                        width: 3,
+                        decoration: BoxDecoration(
+                          color: AppColorScheme.edgeGlow
+                              ? AppColorScheme.accentSecondary
+                              : AppColorScheme.accent,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (showFocusBorder)
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: AppRadius.circular(8),
-                          border: showFocusBorder
-                              ? Border.fromBorderSide(
-                                  ThemeRegistry.active.borders.focusBorder
-                                      .copyWith(
-                                        color: focusColor,
-                                        width: 1.5,
-                                      ),
-                                )
-                              : Border.fromBorderSide(
-                                  ThemeRegistry.active.borders.focusBorder
-                                      .copyWith(
-                                        color: AppColorScheme.edgeGlow
-                                            ? AppColorScheme.accentSecondary
-                                            : AppColorScheme.accent
-                                                  .withValues(alpha: 0.7),
-                                        width: 1.5,
-                                      ),
-                                ),
+                          border: Border.fromBorderSide(
+                            ThemeRegistry.active.borders.focusBorder.copyWith(
+                              color: focusColor,
+                              width: 1.5,
+                            ),
+                          ),
                         ),
                       ),
                     ),

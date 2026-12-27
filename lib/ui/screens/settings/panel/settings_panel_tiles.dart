@@ -74,18 +74,16 @@ class _EditableStringPreferenceTileState
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // A one-line field spends Down on its caret, so a TV remote
-            // could never reach the buttons below it.
+            // A one-line field spends Down on its caret, so controllers and
+            // remotes could never reach the buttons below it without this.
             Shortcuts(
-              shortcuts: PlatformDetection.isTV
-                  ? const {
-                      SingleActivator(LogicalKeyboardKey.arrowDown):
-                          DirectionalFocusIntent(
-                            TraversalDirection.down,
-                            ignoreTextFields: false,
-                          ),
-                    }
-                  : const {},
+              shortcuts: const {
+                SingleActivator(LogicalKeyboardKey.arrowDown):
+                    DirectionalFocusIntent(
+                      TraversalDirection.down,
+                      ignoreTextFields: false,
+                    ),
+              },
               child: TextField(
                 controller: controller,
                 autofocus: true,
@@ -180,12 +178,14 @@ class _DoubleSliderTileState extends State<_DoubleSliderTile> {
     }
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowUp) {
-      node.previousFocus();
-      return KeyEventResult.handled;
+      return node.focusInDirection(TraversalDirection.up)
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
     }
     if (key == LogicalKeyboardKey.arrowDown) {
-      node.nextFocus();
-      return KeyEventResult.handled;
+      return node.focusInDirection(TraversalDirection.down)
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
     }
     if (key == LogicalKeyboardKey.arrowLeft ||
         key == LogicalKeyboardKey.arrowRight) {
@@ -222,8 +222,8 @@ class _DoubleSliderTileState extends State<_DoubleSliderTile> {
           }
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 90),
-          curve: Curves.easeOut,
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             color: _outerFocused
                 ? AppColorScheme.onSurface

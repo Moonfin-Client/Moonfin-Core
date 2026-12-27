@@ -48,6 +48,10 @@ Future<void> _pumpBaked(
     () => Future<void>.delayed(const Duration(milliseconds: 200)),
   );
   await tester.pump();
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
+  await tester.pump();
 }
 
 void main() {

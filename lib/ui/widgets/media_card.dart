@@ -12,6 +12,7 @@ import '../../util/artwork_request_size.dart';
 import '../../util/platform_detection.dart';
 import '../../util/tv_ui_scale.dart';
 import '../../util/focus/dpad_keys.dart';
+import '../../util/focus/input_mode_tracker.dart';
 import '../../util/focus/key_event_utils.dart';
 import '../../util/item_watch_state.dart';
 import '../../util/focus/scroll_utils.dart';
@@ -455,18 +456,18 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     final titleLineHeight = lineHeight(titleStyle);
     final subtitleLineHeight = lineHeight(subtitleStyle);
     final labelGap = classic ? tvPx(16) : MediaCard._labelGap;
+    final pointerMode = InputModeTracker.of(context) == InputMode.pointer;
+    final activeHover = hovered && pointerMode;
     final externallyDriven = widget.externalIsFocused != null;
     final hasNodeFocus = widget.focusNode?.hasFocus ?? false;
     final effectiveFocused = externallyDriven
-        ? (widget.externalIsFocused! || hovered)
+        ? (widget.externalIsFocused! || activeHover)
         : (focused || hasNodeFocus);
-    final showMarquee = hovered || effectiveFocused;
+    final showMarquee = activeHover || effectiveFocused;
     final cardActive =
         widget.cardFocusExpansion &&
         (externallyDriven ? effectiveFocused : showFocusBorder);
-    final focusCurve = PlatformDetection.isAppleTV
-        ? Curves.easeOutCubic
-        : Curves.linear;
+    const focusCurve = Curves.easeOutCubic;
     final inner = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => widget.onPressStart?.call(),

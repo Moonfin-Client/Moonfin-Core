@@ -80,27 +80,36 @@ Future<Set<String>?> showMultiSelectDialog({
                           spacing: 8,
                           children: [
                             if (maxSelected == null)
-                              TextButton(
-                                onPressed: () {
-                                  setDialogState(
-                                    () => working.addAll(items.keys),
-                                  );
-                                },
-                                child: Text(l10n.selectAll),
+                              TvFocusHighlight(
+                                quiet: true,
+                                builder: (_, _) => TextButton(
+                                  onPressed: () {
+                                    setDialogState(
+                                      () => working.addAll(items.keys),
+                                    );
+                                  },
+                                  child: Text(l10n.selectAll),
+                                ),
                               ),
-                            TextButton(
-                              onPressed: () {
-                                setDialogState(() => working.clear());
-                              },
-                              child: Text(l10n.clear),
+                            TvFocusHighlight(
+                              quiet: true,
+                              builder: (_, _) => TextButton(
+                                onPressed: () {
+                                  setDialogState(() => working.clear());
+                                },
+                                child: Text(l10n.clear),
+                              ),
                             ),
-                            FilledButton(
-                              onPressed: () {
-                                if (popped) return;
-                                popped = true;
-                                Navigator.pop(dialogContext, working);
-                              },
-                              child: Text(l10n.save),
+                            TvFocusHighlight(
+                              quiet: true,
+                              builder: (_, _) => FilledButton(
+                                onPressed: () {
+                                  if (popped) return;
+                                  popped = true;
+                                  Navigator.pop(dialogContext, working);
+                                },
+                                child: Text(l10n.save),
+                              ),
                             ),
                           ],
                         ),

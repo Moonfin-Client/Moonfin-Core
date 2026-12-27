@@ -10,7 +10,6 @@ class _GeneralScreen extends StatefulWidget {
 class _GeneralScreenState extends State<_GeneralScreen> {
   final _generalScope = FocusScopeNode(
     debugLabel: 'GeneralSettingsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
 
   @override

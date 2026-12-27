@@ -78,17 +78,24 @@ class SettingsPanel extends StatelessWidget {
       barrierDismissible: true,
       barrierLabel: l10n.settings,
       barrierColor: AppColorScheme.scrim.withValues(alpha: wide ? 0.72 : 0.54),
-      transitionDuration: const Duration(milliseconds: 220),
+      transitionDuration: const Duration(milliseconds: 190),
       pageBuilder: (_, anim, _) =>
           SettingsPanel(navigatorKey: navigatorKey, wide: wide, child: content),
       transitionBuilder: (context, anim, secondAnim, child) {
+        final curved = CurvedAnimation(
+          parent: anim,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
         final slide = Tween<Offset>(
-          begin: const Offset(1.0, 0.0),
+          begin: const Offset(0.08, 0.0),
           end: Offset.zero,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic));
-        return SlideTransition(
-          position: slide,
-          child: FadeTransition(opacity: anim, child: child),
+        ).animate(curved);
+        return RepaintBoundary(
+          child: SlideTransition(
+            position: slide,
+            child: FadeTransition(opacity: curved, child: child),
+          ),
         );
       },
     );
@@ -156,11 +163,11 @@ class SettingsPanel extends StatelessWidget {
         child: body,
       );
     } else if (seeThrough) {
-      final sigma = GlassSettings.capSigma(32);
+      final sigma = GlassSettings.capSigma(14);
       final panel = DecoratedBox(
         decoration: BoxDecoration(
           // Without blur behind it the panel needs more opacity to read.
-          color: surface.withValues(alpha: sigma > 0 ? 0.62 : 0.86),
+          color: surface.withValues(alpha: sigma > 0 ? 0.78 : 0.90),
           border: Border(
             left: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
           ),
@@ -168,9 +175,11 @@ class SettingsPanel extends StatelessWidget {
         child: body,
       );
       content = sigma > 0
-          ? BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-              child: panel,
+          ? RepaintBoundary(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                child: panel,
+              ),
             )
           : panel;
     } else {

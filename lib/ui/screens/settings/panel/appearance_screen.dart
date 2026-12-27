@@ -10,7 +10,6 @@ class _AppearanceScreen extends StatefulWidget {
 class _AppearanceScreenState extends State<_AppearanceScreen> {
   final _appearanceScope = FocusScopeNode(
     debugLabel: 'AppearanceSettingsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
 
   @override

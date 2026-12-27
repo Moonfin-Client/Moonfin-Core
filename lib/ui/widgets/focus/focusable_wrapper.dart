@@ -237,11 +237,10 @@ class _FocusableWrapperState extends State<FocusableWrapper>
     // A touch leaves focus parked on whatever it hit, which shouldn't read as
     // a pick, so background focus only lights for a remote, a keyboard or the
     // mouse.
+    final isKeyboardMode = InputModeTracker.of(context) == InputMode.keyboard;
     final highlighted = widget.useBackgroundFocus
-        ? (InputModeTracker.of(context) == InputMode.keyboard
-              ? _focused
-              : _hovered)
-        : _focused || _hovered;
+        ? (isKeyboardMode ? _focused : _hovered)
+        : (_focused || (!isKeyboardMode && _hovered));
     final decoration = widget.useBackgroundFocus
         ? FocusTheme.solidFocusDecoration(
             active: highlighted,
@@ -302,11 +301,13 @@ class _FocusableWrapperState extends State<FocusableWrapper>
       ],
     );
 
-    Widget content = AnimatedContainer(
-      duration: FocusTheme.animationDuration,
-      curve: Curves.easeOut,
-      decoration: decoration,
-      child: childWithOverlay,
+    Widget content = RepaintBoundary(
+      child: AnimatedContainer(
+        duration: FocusTheme.animationDuration,
+        curve: Curves.easeOutCubic,
+        decoration: decoration,
+        child: childWithOverlay,
+      ),
     );
 
     if (!widget.disableScale) {

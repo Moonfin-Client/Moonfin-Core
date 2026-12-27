@@ -1145,12 +1145,13 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
           ),
         AnimatedPositioned(
           duration: _kExpandDuration,
-          curve: Curves.easeInOut,
+          curve: Curves.easeOutCubic,
           left: _isExpanded ? 0 : -expandedWidth,
           top: 0,
           bottom: 0,
           width: expandedWidth,
-          child: FocusScope(
+          child: RepaintBoundary(
+            child: FocusScope(
             node: _sidebarFocus,
             onFocusChange: _onSidebarFocusChange,
             onKeyEvent: _onKeyEvent,
@@ -1211,6 +1212,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
                   : _buildContent(),
             ),
                   ),
+          ),
           ),
         ),
         if (!_isExpanded)
@@ -1281,10 +1283,11 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
         (PlatformDetection.isDesktop || (PlatformDetection.isWeb && !PlatformDetection.useMobileUi)) && !PlatformDetection.isTV;
     final railWidth = _isExpanded ? _kExpandedWidthTV : _kCollapsedWidthTV;
 
-    final rail = AnimatedContainer(
-      duration: _kExpandDuration,
-      curve: Curves.easeInOut,
-      width: railWidth,
+    final rail = RepaintBoundary(
+      child: AnimatedContainer(
+        duration: _kExpandDuration,
+        curve: Curves.easeOutCubic,
+        width: railWidth,
       child: ClipRect(
         child: FocusScope(
           node: _sidebarFocus,
@@ -1347,7 +1350,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
                 alignment: Alignment.centerLeft,
                 child: AnimatedContainer(
                   duration: _kExpandDuration,
-                  curve: Curves.easeInOut,
+                  curve: Curves.easeOutCubic,
                   width: _isExpanded ? _kExpandedBackdropWidthTV : _kCollapsedWidthTV,
                   child: _buildContent(),
                 ),
@@ -1355,6 +1358,7 @@ class _LeftSidebarState extends State<LeftSidebar> with RouteAware {
             ],
           ),
         ),
+      ),
       ),
     );
 

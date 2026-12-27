@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../../../data/models/aggregated_item.dart';
+import '../../../../../util/focus/input_mode_tracker.dart';
 import '../../../../../util/playback_time_label.dart';
 import '../../../../widgets/media_badge.dart';
 import '../../../../widgets/offline_aware_image.dart';
@@ -82,7 +83,9 @@ class MinimalistEpisodeCard extends StatefulWidget {
 class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
   bool _hovered = false;
 
-  bool get _highlighted => widget.isFocused || _hovered;
+  bool get _highlighted =>
+      widget.isFocused ||
+      (_hovered && InputModeTracker.of(context) == InputMode.pointer);
 
   @override
   Widget build(BuildContext context) {
@@ -120,18 +123,14 @@ class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
                 width: widget.width,
                 height: thumbHeight,
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 120),
+                  duration: const Duration(milliseconds: 140),
+                  curve: Curves.easeOutCubic,
                   foregroundDecoration: BoxDecoration(
                     borderRadius: AppRadius.circular(14),
                     border: Border.all(
                       color: _highlighted
                           ? AppColorScheme.onSurface
-                          : widget.isCurrent
-                              ? (AppColorScheme.edgeGlow
-                                    ? AppColorScheme.accentSecondary
-                                    : AppColorScheme.accent
-                                          .withValues(alpha: 0.7))
-                              : Colors.transparent,
+                          : Colors.transparent,
                       width: 3,
                     ),
                   ),
@@ -141,6 +140,20 @@ class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
                       fit: StackFit.expand,
                       children: [
                         _buildImage(),
+                        if (widget.isCurrent && !_highlighted)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: IgnorePointer(
+                              child: Container(
+                                height: 3,
+                                color: AppColorScheme.edgeGlow
+                                    ? AppColorScheme.accentSecondary
+                                    : AppColorScheme.accent,
+                              ),
+                            ),
+                          ),
                         if (number != null)
                           Positioned(
                             left: 8,

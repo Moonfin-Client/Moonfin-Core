@@ -316,26 +316,35 @@ class _MediaBarState extends State<MediaBar>
       ? 56.0
       : 0.0;
 
-  /// Fades the backdrop out toward the bar's bottom edge, so the rows below
-  /// it, or one peeking up into it, meet a soft fade instead of a hard line.
-  /// Desktop and web only, since the mask redraws with every frame of the
-  /// backdrop's slow zoom.
+  /// Fades the backdrop out toward the bar's bottom edge using a lightweight
+  /// gradient overlay instead of a per-frame ShaderMask saveLayer.
   Widget _fadeBackdropBottom(Widget backdrop) {
     if (!PlatformDetection.useDesktopUi) return backdrop;
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (bounds) {
-        final fade = widget.rowPeek > 0
-            ? widget.rowPeek * 1.5
-            : bounds.height * 0.2;
-        return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: const [Colors.white, Colors.transparent],
-          stops: [(1 - fade / bounds.height).clamp(0.0, 1.0), 1.0],
-        ).createShader(bounds);
-      },
-      child: backdrop,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        backdrop,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: widget.rowPeek > 0 ? widget.rowPeek * 1.5 : 140,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColorScheme.background.withValues(alpha: 0.0),
+                    AppColorScheme.background,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -3833,15 +3842,7 @@ class _SlideInfoCard extends StatelessWidget {
             )
           : ClipRRect(
               borderRadius: AppRadius.circular(16),
-              child: GlassSettings.blursBackdrop
-                  ? BackdropFilter(
-                      filter: ImageFilter.blur(
-                        sigmaX: GlassSettings.capSigma(20),
-                        sigmaY: GlassSettings.capSigma(20),
-                      ),
-                      child: infoCard,
-                    )
-                  : infoCard,
+              child: infoCard,
             ),
     );
   }

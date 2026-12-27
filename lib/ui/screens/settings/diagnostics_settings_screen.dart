@@ -75,28 +75,21 @@ class _DiagnosticsSettingsScreenState extends State<DiagnosticsSettingsScreen> {
   bool get _supportsUpload => _log.canUploadToServer;
 
   Future<void> _pickFilter() async {
-    final selected = await showFocusRestoringModalBottomSheet<_FilterChoice>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: RadioGroup<LogCategory?>(
-          groupValue: _filter,
-          onChanged: (value) => Navigator.pop(ctx, _FilterChoice(value)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RadioListTile<LogCategory?>(
-                title: const Text('All categories'),
-                value: null,
-              ),
-              for (final category in LogCategory.values)
-                RadioListTile<LogCategory?>(
-                  title: Text(_categoryLabel(category)),
-                  value: category,
-                ),
-            ],
-          ),
-        ),
-      ),
+    final choices = <_FilterChoice>[
+      const _FilterChoice(null),
+      for (final category in LogCategory.values) _FilterChoice(category),
+    ];
+    final current = choices.firstWhere(
+      (c) => c.value == _filter,
+      orElse: () => choices.first,
+    );
+    final selected = await showSettingsPicker<_FilterChoice>(
+      context,
+      title: 'Filter logs',
+      values: choices,
+      current: current,
+      labelOf: (c) =>
+          c.value == null ? 'All categories' : _categoryLabel(c.value!),
     );
     if (selected != null && mounted) {
       setState(() => _filter = selected.value);

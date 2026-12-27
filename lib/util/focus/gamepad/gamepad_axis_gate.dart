@@ -39,7 +39,7 @@ class GamepadAxisGate {
 class GamepadScrollRepeater {
   GamepadScrollRepeater({required this.deadzone, required this.onStep});
 
-  static const Duration _interval = Duration(milliseconds: 60);
+  static const Duration _interval = Duration(milliseconds: 28);
 
   final double deadzone;
   final void Function(GamepadAxis axis, int direction) onStep;

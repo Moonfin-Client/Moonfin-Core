@@ -10,6 +10,7 @@ import 'package:server_core/server_core.dart' show UserConfiguration;
 import '../../../data/models/aggregated_library.dart';
 import '../../../data/repositories/user_views_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/focus/scroll_utils.dart';
 import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
@@ -175,6 +176,9 @@ class _LibraryOrderScreenState extends State<LibraryOrderScreen> {
     final ready = libraries != null && libraries.isNotEmpty;
     final initialFocusId = _initialFocusId;
 
+    final useControllerList =
+        PlatformDetection.isTV ||
+        InputModeTracker.of(context) == InputMode.keyboard;
     return RequestInitialFocus(
       child: withCleanSettingsTypography(
         context,
@@ -195,10 +199,7 @@ class _LibraryOrderScreenState extends State<LibraryOrderScreen> {
                       _buildMessage(l10n.noLibrariesFound),
                   ],
                 )
-              : PlatformDetection.isTV
-              // Nothing is focusable on TV while the rows load, so the outer
-              // request settles on the route and never passes focus on. The
-              // rows ask for it themselves once they show up.
+              : useControllerList
               ? RequestInitialFocus(
                   key: const ValueKey('library_order_rows'),
                   targetNode: initialFocusId != null

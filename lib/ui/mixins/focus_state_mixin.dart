@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/focus/input_mode_tracker.dart';
 
 /// The Focus Border Color the user picked. Theme Default follows the theme.
 Color userFocusColor() {
@@ -15,8 +16,10 @@ mixin FocusStateMixin<T extends StatefulWidget> on State<T> {
 
   bool get focused => _focused;
   bool get hovered => _hovered;
-  bool get showFocusBorder => _hovered || _focused;
-  
+  bool get showFocusBorder =>
+      _focused ||
+      (_hovered && InputModeTracker.of(context) == InputMode.pointer);
+
   Color get focusColor => userFocusColor();
 
   bool get cardFocusExpansion =>

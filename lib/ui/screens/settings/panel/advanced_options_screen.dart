@@ -10,7 +10,6 @@ class _AdvancedOptionsScreen extends StatefulWidget {
 class _AdvancedOptionsScreenState extends State<_AdvancedOptionsScreen> {
   final _advancedScope = FocusScopeNode(
     debugLabel: 'AdvancedOptionsSettingsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
 
   @override

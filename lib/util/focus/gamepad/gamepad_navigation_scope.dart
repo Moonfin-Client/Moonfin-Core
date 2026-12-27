@@ -69,11 +69,14 @@ class GamepadNavigationScope extends StatefulWidget {
 
 class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
   /// Below this the stick counts as centred.
-  static const double _deadzone = 0.5;
+  static const double _deadzone = 0.35;
 
   /// While a direction is held the stick has to fall back inside this before
   /// it lets go, so noise around the deadzone edge can't chatter focus.
-  static const double _releaseDeadzone = 0.3;
+  static const double _releaseDeadzone = 0.20;
+
+  static const double _triggerPressThreshold = 0.5;
+  static const double _triggerReleaseThreshold = 0.25;
 
   static const MethodChannel _appleTvSystem = MethodChannel(
     'moonfin/appletv_system',
@@ -97,6 +100,7 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
 
   /// Last quantised direction per axis, one of -1, 0 or 1.
   final Map<GamepadAxis, int> _axisDirection = <GamepadAxis, int>{};
+  final Set<GamepadAxis> _heldTriggers = <GamepadAxis>{};
 
   @override
   void initState() {
@@ -227,6 +231,7 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
 
   void _releaseEverything() {
     _axisDirection.clear();
+    _heldTriggers.clear();
     _keys.releaseAll();
     _scroll.stop();
   }
@@ -266,6 +271,13 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
     GamepadButton.a => GamepadNavKey.select,
     GamepadButton.b => GamepadNavKey.back,
     GamepadButton.x => GamepadNavKey.contextMenu,
+    GamepadButton.y => GamepadNavKey.buttonY,
+    GamepadButton.leftBumper => GamepadNavKey.leftBumper,
+    GamepadButton.rightBumper => GamepadNavKey.rightBumper,
+    GamepadButton.leftTrigger => GamepadNavKey.leftTrigger,
+    GamepadButton.rightTrigger => GamepadNavKey.rightTrigger,
+    GamepadButton.start => GamepadNavKey.start,
+    GamepadButton.back => GamepadNavKey.view,
     _ => null,
   };
 
@@ -276,7 +288,22 @@ class _GamepadNavigationScopeState extends State<GamepadNavigationScope> {
       _scroll.onAxis(axis, value);
       return;
     }
-    // Triggers are unmapped.
+    // Analog triggers synthesize leftTrigger / rightTrigger presses with
+    // hysteresis so media playback shortcuts work across Xbox/DualSense/8BitDo.
+    if (axis == GamepadAxis.leftTrigger || axis == GamepadAxis.rightTrigger) {
+      final navKey = axis == GamepadAxis.leftTrigger
+          ? GamepadNavKey.leftTrigger
+          : GamepadNavKey.rightTrigger;
+      final isHeld = _heldTriggers.contains(axis);
+      if (!isHeld && value >= _triggerPressThreshold) {
+        _heldTriggers.add(axis);
+        _press(navKey);
+      } else if (isHeld && value <= _triggerReleaseThreshold) {
+        _heldTriggers.remove(axis);
+        _release(navKey);
+      }
+      return;
+    }
     if (axis != GamepadAxis.leftStickX && axis != GamepadAxis.leftStickY) {
       return;
     }

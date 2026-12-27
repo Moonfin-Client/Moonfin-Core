@@ -10,7 +10,6 @@ class _PluginScreen extends StatefulWidget {
 class _PluginScreenState extends State<_PluginScreen> {
   final _pluginScope = FocusScopeNode(
     debugLabel: 'PluginSettingsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
   final _scrollController = ScrollController();
   final _refreshFocusNode = FocusNode(debugLabel: 'PluginRefreshButton');

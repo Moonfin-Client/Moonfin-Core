@@ -12,6 +12,7 @@ import '../../../preference/home_section_config.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../widgets/adaptive/adaptive_list_section.dart';
+import '../../widgets/overlay_sheet.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/local_search_field.dart';
@@ -178,13 +179,11 @@ class _HomeRowTogglesScreenState extends State<HomeRowTogglesScreen> {
 
   Future<void> _openStudioSelectionDialog(BuildContext context) async {
     final currentIds = _prefs.get(UserPreferences.studiosRowSelectedIds);
-    final previousFocus = FocusManager.instance.primaryFocus;
-    final result = await showDialog<String>(
+    final result = await showFocusRestoringDialog<String>(
       context: context,
       useRootNavigator: true,
       builder: (ctx) => StudioSelectionDialog(selectedIdsCsv: currentIds),
     );
-    previousFocus?.requestFocus();
     if (result != null && result != currentIds && mounted) {
       await _prefs.set(UserPreferences.studiosRowSelectedIds, result);
       final hasSelected = result.split(',').any((s) => s.trim().isNotEmpty);

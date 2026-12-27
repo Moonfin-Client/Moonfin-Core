@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/platform_detection.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/focus/focusable_button.dart';
@@ -152,9 +155,19 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
         unawaited(sync.restoreThemeLayout());
       },
     );
-    return PlatformDetection.isTV
-        ? TvFocusHighlight(builder: (context, focused) => tile())
-        : Card(child: tile());
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        if (!event.logicalKey.isSelectKey) return KeyEventResult.ignored;
+        if (event is KeyDownEvent) {
+          FocusManager.instance.primaryFocus?.nextFocus();
+          unawaited(sync.restoreThemeLayout());
+        }
+        return KeyEventResult.handled;
+      },
+      child: TvFocusHighlight(builder: (context, focused) => tile()),
+    );
   }
 
   static String _titleForTheme(AppLocalizations l10n, ThemeSpec spec) {
@@ -214,41 +227,52 @@ class _ThemePreviewCardState extends State<_ThemePreviewCard> {
 
     final borderTokens = ThemeRegistry.active.borders;
 
-    final borderSide = _focused
+    final showFocus = InputModeTracker.showFocusVisuals(context, _focused);
+    final borderSide = showFocus
         ? borderTokens.focusBorder.copyWith(
-            color: AppColorScheme.accent.withValues(alpha: 0.72),
-            width: 2.0,
+            color: AppColorScheme.accent,
+            width: 2.5,
           )
         : (widget.selected
               ? borderTokens.chipBorder.copyWith(
-                  color: AppColorScheme.accent,
-                  width: 2.0,
+                  color: AppColorScheme.accent.withValues(alpha: 0.72),
+                  width: 1.5,
                 )
               : borderTokens.chipBorder.copyWith(
                   color: theme.colorScheme.outlineVariant,
                   width: 1.0,
                 ));
 
-    final shadow = _focused
+    final shadow = showFocus
         ? (borderTokens.focusGlow.isNotEmpty
               ? borderTokens.focusGlow
               : [
                   BoxShadow(
                     color: AppColorScheme.accent.withValues(alpha: 0.22),
-                    blurRadius: 14,
+                    blurRadius: 12,
                     spreadRadius: 0.5,
                   ),
                 ])
         : null;
 
-    return InkWell(
-      autofocus: false,
-      borderRadius: AppRadius.circular(18),
-      onFocusChange: (f) {
-        setState(() => _focused = f);
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        if (!event.logicalKey.isSelectKey) return KeyEventResult.ignored;
+        if (event is KeyDownEvent) unawaited(pickTheme(context, widget.themeId));
+        return KeyEventResult.handled;
       },
-      onTap: () => unawaited(pickTheme(context, widget.themeId)),
-      child: Ink(
+      child: InkWell(
+        autofocus: false,
+        borderRadius: AppRadius.circular(18),
+        onFocusChange: (f) {
+          if (f) ensureSettingsTileVisible(context);
+          setState(() => _focused = f);
+        },
+        onTap: () => unawaited(pickTheme(context, widget.themeId)),
+        child: RepaintBoundary(
+          child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
@@ -316,7 +340,9 @@ class _ThemePreviewCardState extends State<_ThemePreviewCard> {
             ),
           ],
         ),
+        ),
       ),
+    ),
     );
   }
 }

@@ -177,11 +177,11 @@ class ModernGlideBuilder extends StatelessWidget {
         return TweenAnimationBuilder<double>(
           tween: Tween(end: hoverOpen ? 1.0 : 0.0),
           duration: duration,
-          curve: Curves.easeInOutCubic,
+          curve: Curves.easeOutCubic,
           builder: (context, hover, _) => TweenAnimationBuilder<double>(
             tween: Tween(end: elsewhere ? 0.0 : 1.0),
             duration: duration,
-            curve: Curves.easeInOutCubic,
+            curve: Curves.easeOutCubic,
             builder: (context, keep, _) => SelectorBuilder<double>(
               listenable: glide,
               select: () => glide.openness(index),
@@ -264,8 +264,10 @@ class ModernExpandingCard extends StatelessWidget {
         card,
         if (details != null) ...[
           const SizedBox(height: 4),
-          if (open == null)
+          if (open == null || detailsOpacity >= 0.995)
             details
+          else if (detailsOpacity <= 0.005)
+            const SizedBox.shrink()
           else
             Opacity(
               opacity: detailsOpacity,
@@ -280,7 +282,7 @@ class ModernExpandingCard extends StatelessWidget {
     if (open != null) return column;
     return AnimatedSize(
       duration: prefs.get(UserPreferences.modernCardTransitionSpeed).duration,
-      curve: Curves.easeInOutCubic,
+      curve: Curves.easeOutCubic,
       alignment: Alignment.topLeft,
       clipBehavior: Clip.none,
       child: column,

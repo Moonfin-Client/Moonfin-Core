@@ -55,21 +55,33 @@ Future<T?> showStyledPlayerDialog<T>(
               titleBuilder?.call(dialogContext) ??
               Text(title, style: playerDialogTitleStyle);
 
+          final screenW = mediaQuery.size.width;
+          final screenH = mediaQuery.size.height;
+          final isCompactDialog =
+              screenW <= 720 || (screenH > 0 && (screenW / screenH) <= 1.48);
+          final effectiveMinWidth = math.min(
+            isCompactDialog ? 260.0 : 340.0,
+            math.max(220.0, screenW - (isCompactDialog ? 32.0 : 80.0)),
+          );
+          final effectiveMaxWidth = math.min(
+            maxWidth,
+            math.max(effectiveMinWidth, screenW - (isCompactDialog ? 32.0 : 64.0)),
+          );
           final inner = playerDialogPanel(
             constraints: sidePanel
                 ? BoxConstraints.tightFor(
                     width: math.min(
-                      math.max(mediaQuery.size.width * 0.55, 340.0),
-                      maxWidth,
+                      math.max(screenW * (isCompactDialog ? 0.68 : 0.55), effectiveMinWidth),
+                      effectiveMaxWidth,
                     ),
                     height: maxDialogHeight,
                   )
                 : BoxConstraints(
-                    minWidth: 340,
-                    maxWidth: maxWidth,
+                    minWidth: effectiveMinWidth,
+                    maxWidth: effectiveMaxWidth,
                     maxHeight: maxDialogHeight,
                   ),
-            padding: const EdgeInsets.symmetric(vertical: 20),
+            padding: EdgeInsets.symmetric(vertical: isCompactDialog ? 14 : 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -144,8 +156,16 @@ Future<T?> showStyledPlayerDialog<T>(
             insetPadding: sidePanel
                 ? const EdgeInsets.all(12)
                 : shiftUp
-                ? const EdgeInsets.fromLTRB(40, 20, 40, 360)
-                : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+                ? EdgeInsets.fromLTRB(
+                    isCompactDialog ? 16 : 40,
+                    20,
+                    isCompactDialog ? 16 : 40,
+                    360,
+                  )
+                : EdgeInsets.symmetric(
+                    horizontal: isCompactDialog ? 16 : 40,
+                    vertical: isCompactDialog ? 14 : 24,
+                  ),
             backgroundColor: Colors.transparent,
             child: inner,
           );

@@ -164,6 +164,7 @@ class TablineTabLabel extends StatelessWidget {
               const Flexible(flex: 4, child: SizedBox(height: 4)),
               AnimatedContainer(
                 duration: _duration,
+                curve: Curves.easeOutCubic,
                 height: 3,
                 decoration: BoxDecoration(
                   color: underline,

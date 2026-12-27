@@ -368,9 +368,12 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     return offset;
   }
 
+  double _cachedGlideDrift = 0;
+
   void _runGlide() {
     final glide = widget.glide;
     if (glide == null) return;
+    _cachedGlideDrift = _layoutDrift();
     final ticker = _glideTicker ??= createTicker(_onGlideTick);
     if (ticker.isActive) return;
     if (_scrollController.hasClients) {
@@ -401,7 +404,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   }
 
   double _glideScrollOffset(RowGlide glide) => glide.scrollOffset(
-    leading: -widget.leadingPadding - widget.focusOutset + _layoutDrift(),
+    leading: -widget.leadingPadding - widget.focusOutset + _cachedGlideDrift,
     stride: widget.itemExtent + widget.itemSpacing,
   );
 

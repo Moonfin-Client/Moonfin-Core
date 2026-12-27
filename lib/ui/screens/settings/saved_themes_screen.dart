@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -8,12 +9,12 @@ import '../../../data/services/storage_path_service.dart';
 import '../../../data/services/theme_store_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/focus/dpad_keys.dart';
 import '../../theme/app_theme_controller.dart';
 import '../../widgets/adaptive/adaptive_dialog.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import 'settings_app_bar.dart';
 import 'theme_pick.dart';
-import '../../../util/platform_detection.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -201,11 +202,9 @@ class _SavedThemesScreenState extends State<SavedThemesScreen> {
     return withCleanSettingsTypography(
       context,
       RequestInitialFocus(
-        targetNode: PlatformDetection.isTV
-            ? (_savedThemes.isNotEmpty
-                  ? _firstItemFocusNode
-                  : _refreshFocusNode)
-            : null,
+        targetNode: _savedThemes.isNotEmpty
+            ? _firstItemFocusNode
+            : _refreshFocusNode,
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
@@ -260,8 +259,19 @@ class _SavedThemesScreenState extends State<SavedThemesScreen> {
                   ),
                 ),
               for (final (i, entry) in _savedThemes.indexed) ...[
-                if (PlatformDetection.isTV) ...[
-                  TvFocusHighlight(
+                Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: (_, event) {
+                    if (!event.logicalKey.isSelectKey) {
+                      return KeyEventResult.ignored;
+                    }
+                    if (event is KeyDownEvent) {
+                      unawaited(_showThemeActionsDialog(entry));
+                    }
+                    return KeyEventResult.handled;
+                  },
+                  child: TvFocusHighlight(
                     builder: (context, focused) => ListTile(
                       focusNode: i == 0 ? _firstItemFocusNode : null,
                       leading: Icon(
@@ -277,66 +287,25 @@ class _SavedThemesScreenState extends State<SavedThemesScreen> {
                               )
                             : entry.spec.id,
                       ),
-                      onTap: () =>
-                          unawaited(_showThemeActionsDialog(entry)),
+                      onTap: () => unawaited(_showThemeActionsDialog(entry)),
                       trailing: _deletingThemeId == entry.spec.id
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : entry.fromStore
                           ? Icon(
                               Icons.delete_outline,
                               color: focused
-                                  ? AppColors.black.withValues(
-                                      alpha: 0.54,
-                                    )
+                                  ? AppColors.black.withValues(alpha: 0.54)
                                   : null,
                             )
                           : null,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                ] else ...[
-                  Card(
-                    child: ListTile(
-                      leading: Icon(
-                        entry.fromStore
-                            ? Icons.storefront_outlined
-                            : Icons.download_done_outlined,
-                      ),
-                      title: Text(entry.spec.displayName),
-                      subtitle: Text(
-                        selectedCustomId == entry.spec.id
-                            ? l10n.savedThemesCurrentThemeId(
-                                entry.spec.id,
-                              )
-                            : entry.spec.id,
-                      ),
-                      onTap: () => unawaited(pickTheme(context, entry.spec.id)),
-                      trailing: _deletingThemeId == entry.spec.id
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : entry.fromStore
-                          ? IconButton(
-                              onPressed: () =>
-                                  unawaited(_confirmDelete(entry)),
-                              icon: const Icon(Icons.delete_outline),
-                              tooltip: l10n.savedThemesDeleteTooltip,
-                            )
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
+                ),
+                const SizedBox(height: 8),
               ],
             ],
           ),

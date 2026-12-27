@@ -1109,7 +1109,7 @@ class HomeRowListState extends State<HomeRowList>
   static const _previewStartDelay = Duration(milliseconds: 1200);
   static Duration get _focusHandoffDuration => navigationAnimationDuration;
   // Ease out so the scroll starts moving as soon as the key is pressed.
-  static const _focusHandoffCurve = Curves.easeOutSine;
+  static const _focusHandoffCurve = Curves.easeOutCubic;
   static const _mediaBarFadeDuration = Duration(milliseconds: 220);
   static const double _activeRowRecalcDistance = 48.0;
   static const double _rowsCacheExtent = 600.0;
@@ -5852,26 +5852,32 @@ class HomeRowListState extends State<HomeRowList>
                       return itemWidget;
                     }
 
-                    final shiftedRow = ListenableBuilder(
-                      listenable: _rowShiftInputs,
-                      builder: (context, _) {
-                        return _buildShiftedRow(
-                          child: shownRowChild,
-                          rowIndex: rowIndex,
-                          rowTopOffsets: rowTopOffsets,
-                          rowExtents: rowExtents,
-                          showInfoOverlay: showInfoOverlay,
-                          overlayBottom: overlayBottom,
-                        );
-                      },
-                    );
+                    final fullScreenV2Row =
+                        _pageUsesModernLayout() && fullScreenRows;
+                    final needsShiftListener =
+                        showInfoOverlay || fullScreenV2Row;
+                    final shiftedRow = needsShiftListener
+                        ? ListenableBuilder(
+                            listenable: _rowShiftInputs,
+                            builder: (context, _) {
+                              return _buildShiftedRow(
+                                child: shownRowChild,
+                                rowIndex: rowIndex,
+                                rowTopOffsets: rowTopOffsets,
+                                rowExtents: rowExtents,
+                                showInfoOverlay: showInfoOverlay,
+                                overlayBottom: overlayBottom,
+                              );
+                            },
+                          )
+                        : shownRowChild;
                     final itemWidget = insetRow(
                       ValueListenableBuilder<int?>(
                         valueListenable: _activeFocusedRowNotifier,
                         builder: (context, activeRowIndex, _) {
                           return AnimatedPadding(
                             duration: _focusedRowSpacingDuration,
-                            curve: Curves.easeOut,
+                            curve: Curves.easeOutCubic,
                             padding: EdgeInsets.symmetric(
                               vertical:
                                   (PlatformDetection.isTV &&

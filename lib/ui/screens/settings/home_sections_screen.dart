@@ -23,6 +23,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../preference/seerr_preferences.dart';
 import '../../../preference/seerr_row_config.dart';
 import '../../../util/extensions.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/focus/scroll_utils.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_section_title.dart';
@@ -1997,7 +1998,8 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
               ignoring: _isLoading,
               child: Stack(
                 children: [
-                  PlatformDetection.isTV
+                  (PlatformDetection.isTV ||
+                          InputModeTracker.of(context) == InputMode.keyboard)
                       ? _buildTvList(l10n)
                       : _buildReorderableList(l10n),
                   if (_showOverlay) _buildLoadingOverlay(context),

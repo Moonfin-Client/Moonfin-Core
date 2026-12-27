@@ -56,28 +56,32 @@ class _FocusableToolbarButtonState extends State<FocusableToolbarButton>
   Widget build(BuildContext context) {
     final focusColor = widget.accentColor ?? this.focusColor;
 
-    Widget content = AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      width: widget.size,
-      height: widget.size,
-      decoration: FocusTheme.focusDecoration(
-        isFocused: showFocusBorder,
-        radius: 6,
-        color: focusColor,
-        backgroundColor: _backgroundColor(),
-        suppressFocusGlow: AppColorScheme.edgeGlow,
-      ),
-      child: Icon(
-        widget.icon,
-        size: widget.iconSize,
-        color: _iconColor(),
+    Widget content = RepaintBoundary(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutCubic,
+        width: widget.size,
+        height: widget.size,
+        decoration: FocusTheme.focusDecoration(
+          isFocused: showFocusBorder,
+          radius: 6,
+          color: focusColor,
+          backgroundColor: _backgroundColor(),
+          suppressFocusGlow: AppColorScheme.edgeGlow,
+        ),
+        child: Icon(
+          widget.icon,
+          size: widget.iconSize,
+          color: _iconColor(),
+        ),
       ),
     );
 
     if (widget.scaleOnFocus != 1.0) {
       content = AnimatedScale(
         scale: showFocusBorder ? widget.scaleOnFocus : 1.0,
-        duration: const Duration(milliseconds: 120),
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutCubic,
         child: content,
       );
     }

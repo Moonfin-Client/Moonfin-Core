@@ -12,7 +12,6 @@ class _DetailsScreenSettingsScreenState
     extends State<_DetailsScreenSettingsScreen> {
   final _detailsScreenScope = FocusScopeNode(
     debugLabel: 'DetailsScreenSettingsScope',
-    traversalEdgeBehavior: TraversalEdgeBehavior.stop,
   );
 
   @override

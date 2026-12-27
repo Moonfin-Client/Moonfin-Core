@@ -81,10 +81,7 @@ class RowGlide extends ChangeNotifier {
   /// Moves the springs on by [dt] seconds and returns whether anything is
   /// still moving.
   bool tick(double dt) {
-    final cardSpeed =
-        _prefs.get(UserPreferences.modernCardTransitionSpeed).duration;
-    final navSpeed = _prefs.get(UserPreferences.navigationAnimationSpeed).duration;
-    final settle = (cardSpeed > navSpeed ? cardSpeed : navSpeed) * 1.5;
+    final settle = _cachedSettleDuration();
     // A critically damped spring is within 5% of its target after
     // 4.74 / stiffness seconds.
     final stiffness =
@@ -93,7 +90,7 @@ class RowGlide extends ChangeNotifier {
     _position.step(_target.toDouble(), stiffness, dt);
     _open.step(
       openTarget,
-      cardSpeed == Duration.zero ? double.infinity : stiffness,
+      _cachedCardZero ? double.infinity : stiffness,
       dt,
     );
     _gap.step(0, stiffness, dt);
@@ -101,6 +98,30 @@ class RowGlide extends ChangeNotifier {
     return !_position.isAt(_target.toDouble()) ||
         !_open.isAt(openTarget) ||
         !_gap.isAt(0);
+  }
+
+  Duration? _settleCache;
+  bool _cachedCardZero = false;
+  int _lastPrefReadMs = -10000;
+
+  Duration _cachedSettleDuration() {
+    // Refresh from preferences at most every 500ms instead of on every frame.
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    if (_settleCache != null && nowMs - _lastPrefReadMs < 500) {
+      return _settleCache!;
+    }
+    _lastPrefReadMs = nowMs;
+    final cardSpeed =
+        _prefs.get(UserPreferences.modernCardTransitionSpeed).duration;
+    final navSpeed = _prefs.get(UserPreferences.navigationAnimationSpeed).duration;
+    _cachedCardZero = cardSpeed == Duration.zero;
+    final base = cardSpeed > navSpeed ? cardSpeed : navSpeed;
+    // Tighter 1.1x settle keeps spring glide snappy and immediate without lag.
+    final settle = Duration(
+      microseconds: math.max(1000, (base.inMicroseconds * 1.1).round()),
+    );
+    _settleCache = settle;
+    return settle;
   }
 }
 

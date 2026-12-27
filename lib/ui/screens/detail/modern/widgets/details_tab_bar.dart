@@ -175,6 +175,7 @@ class _DetailsTabItemState extends State<_DetailsTabItem> {
   @override
   void initState() {
     super.initState();
+    _isFocused = widget.focusNode.hasFocus;
     widget.focusNode.addListener(_onFocusChanged);
   }
 
@@ -183,6 +184,7 @@ class _DetailsTabItemState extends State<_DetailsTabItem> {
     super.didUpdateWidget(oldWidget);
     if (widget.focusNode != oldWidget.focusNode) {
       oldWidget.focusNode.removeListener(_onFocusChanged);
+      _isFocused = widget.focusNode.hasFocus;
       widget.focusNode.addListener(_onFocusChanged);
     }
   }

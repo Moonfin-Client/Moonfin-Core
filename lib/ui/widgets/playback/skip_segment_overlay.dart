@@ -165,7 +165,8 @@ class _SkipSegmentOverlayState extends State<SkipSegmentOverlay> {
             }
             if (event is KeyDownEvent &&
                 (event.logicalKey == LogicalKeyboardKey.select ||
-                    event.logicalKey == LogicalKeyboardKey.enter)) {
+                    event.logicalKey == LogicalKeyboardKey.enter ||
+                    event.logicalKey == LogicalKeyboardKey.gameButtonA)) {
               widget.onSkip();
               return KeyEventResult.handled;
             }

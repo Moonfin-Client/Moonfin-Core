@@ -63,10 +63,10 @@ void main() {
           .autofocus,
       isFalse,
     );
-    expect(find.byType(TvFocusHighlight), findsNothing);
+    expect(find.byType(TvFocusHighlight), findsNWidgets(2));
   });
 
-  testWidgets('outerPadding overrides the shared tile margins on TV only', (
+  testWidgets('outerPadding overrides the shared tile margins on all platforms', (
     tester,
   ) async {
     Future<EdgeInsets> tileOuterPadding() async {
@@ -120,7 +120,11 @@ void main() {
       ),
     );
 
-    expect(find.byType(TvFocusHighlight), findsNothing);
+    expect(
+      await tileOuterPadding(),
+      const EdgeInsets.symmetric(vertical: 4),
+      reason: 'non-TV platforms also keep controller-ready TvFocusHighlight margins',
+    );
   });
 
   testWidgets('tile subtitle palette inverts with focus on TV', (

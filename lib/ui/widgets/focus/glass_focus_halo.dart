@@ -74,7 +74,7 @@ class GlassFocusHalo extends StatelessWidget {
 
     final content = AnimatedContainer(
       duration: duration,
-      curve: Curves.easeOut,
+      curve: Curves.easeOutCubic,
       padding: padding ?? EdgeInsets.zero,
       foregroundDecoration: ringOverPaints
           ? BoxDecoration(borderRadius: radius, border: border)
@@ -86,14 +86,14 @@ class GlassFocusHalo extends StatelessWidget {
         boxShadow: focused && apple
             ? const [
                 BoxShadow(
-                  color: Color(0x40FFFFFF),
-                  blurRadius: 14,
-                  spreadRadius: 1,
+                  color: Color(0x38FFFFFF),
+                  blurRadius: 10,
+                  spreadRadius: 0.5,
                 ),
                 BoxShadow(
-                  color: Color(0x59000000),
-                  blurRadius: 18,
-                  offset: Offset(0, 8),
+                  color: Color(0x4D000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 6),
                 ),
               ]
             : null,
@@ -102,12 +102,14 @@ class GlassFocusHalo extends StatelessWidget {
     );
 
     final pressed = GlassPressScale(growth: pressGrowth, child: content);
-    if (scale == 1.0) return pressed;
-    return AnimatedScale(
-      scale: focused ? scale : 1.0,
-      duration: duration,
-      curve: Curves.easeOutCubic,
-      child: pressed,
+    if (scale == 1.0) return RepaintBoundary(child: pressed);
+    return RepaintBoundary(
+      child: AnimatedScale(
+        scale: focused ? scale : 1.0,
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        child: pressed,
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/platform_detection.dart';
 import '../settings/preference_tiles.dart';
 
@@ -74,32 +75,17 @@ class DpadListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (PlatformDetection.isTV) {
-      return Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: (_, event) {
-          if (!event.logicalKey.isSelectKey || !enabled || onTap == null) {
-            return KeyEventResult.ignored;
-          }
-          if (event is KeyDownEvent) onTap!();
-          return KeyEventResult.handled;
-        },
-        child: _settingsTile(),
-      );
-    }
-
-    if (useSettingsIconShell) return _settingsTile();
-
-    return ListTile(
-      enabled: enabled,
-      leading: leading,
-      title: title,
-      subtitle: subtitle,
-      trailing: trailing,
-      contentPadding: contentPadding,
-      onTap: enabled ? onTap : null,
-      onLongPress: enabled ? onLongPress : null,
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        if (!event.logicalKey.isSelectKey || !enabled || onTap == null) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent) onTap!();
+        return KeyEventResult.handled;
+      },
+      child: _settingsTile(),
     );
   }
 }
@@ -162,29 +148,17 @@ class DpadSwitchListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canToggle = enabled && onChanged != null;
-    if (PlatformDetection.isTV) {
-      return Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: (_, event) {
-          if (!event.logicalKey.isSelectKey || !canToggle) {
-            return KeyEventResult.ignored;
-          }
-          if (event is KeyDownEvent) onChanged!(!value);
-          return KeyEventResult.handled;
-        },
-        child: _settingsTile(canToggle),
-      );
-    }
-
-    if (useSettingsIconShell) return _settingsTile(canToggle);
-
-    return SwitchListTile.adaptive(
-      secondary: secondary,
-      title: title,
-      subtitle: subtitle,
-      value: value,
-      onChanged: canToggle ? onChanged : null,
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        if (!event.logicalKey.isSelectKey || !canToggle) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent) onChanged!(!value);
+        return KeyEventResult.handled;
+      },
+      child: _settingsTile(canToggle),
     );
   }
 }
@@ -205,7 +179,8 @@ class DpadRadioGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (PlatformDetection.isTV) {
+    if (PlatformDetection.isTV ||
+        InputModeTracker.of(context) == InputMode.keyboard) {
       return _DpadRadioGroupScope<T>(
         groupValue: groupValue,
         onChanged: onChanged,
@@ -257,11 +232,10 @@ class DpadRadioListTile<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (PlatformDetection.isTV) {
-      final group = context
-          .dependOnInheritedWidgetOfExactType<_DpadRadioGroupScope<T>>();
-      assert(group != null, 'DpadRadioListTile must be inside DpadRadioGroup.');
-      final selected = group?.groupValue == value;
+    final group = context
+        .dependOnInheritedWidgetOfExactType<_DpadRadioGroupScope<T>>();
+    if (group != null) {
+      final selected = group.groupValue == value;
       return Semantics(
         checked: selected,
         inMutuallyExclusiveGroup: true,
@@ -271,7 +245,7 @@ class DpadRadioListTile<T> extends StatelessWidget {
           title: title,
           subtitle: subtitle,
           trailing: selected ? const Icon(Icons.check) : null,
-          onTap: () => group?.onChanged(value),
+          onTap: () => group.onChanged(value),
         ),
       );
     }

@@ -218,25 +218,28 @@ class SeasonCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (isNextUp)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: IgnorePointer(
+                    child: Container(
+                      height: 3,
+                      color: AppColorScheme.edgeGlow
+                          ? AppColorScheme.accentSecondary
+                          : AppColorScheme.accent,
+                    ),
+                  ),
+                ),
               Positioned.fill(
                 child: IgnorePointer(
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: radius,
-                      border: isNextUp
-                          ? Border.fromBorderSide(
-                              ThemeRegistry.active.borders.focusBorder.copyWith(
-                                color: AppColorScheme.edgeGlow
-                                    ? AppColorScheme.accentSecondary
-                                    : AppColorScheme.accent.withValues(
-                                        alpha: 0.7,
-                                      ),
-                                width: 1.5,
-                              ),
-                            )
-                          : Border.all(
-                              color: AppColorScheme.onSurface.withValues(alpha: 0.12),
-                            ),
+                      border: Border.all(
+                        color: AppColorScheme.onSurface.withValues(alpha: 0.12),
+                      ),
                     ),
                   ),
                 ),

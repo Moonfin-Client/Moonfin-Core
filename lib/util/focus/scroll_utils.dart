@@ -13,7 +13,7 @@ Duration get navigationAnimationDuration {
   return NavigationAnimationSpeed.medium.duration;
 }
 
-const Curve _kScrollCurve = Curves.easeOut;
+const Curve _kScrollCurve = Curves.easeOutCubic;
 
 Future<void> scrollListToIndex(
   ScrollController controller,

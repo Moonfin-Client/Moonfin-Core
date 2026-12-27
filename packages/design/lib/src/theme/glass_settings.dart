@@ -18,10 +18,11 @@ enum GlassTier { liquid, frost, sheen, solid }
 class GlassSettings {
   GlassSettings._();
 
-  // GPU cost of BackdropFilter scales with sigma while perceived frost
-  // barely changes above 18, so both blur tiers share the same ceiling.
-  static const double liquidSigmaCap = 18;
-  static const double frostSigmaCap = 18;
+  // GPU cost of BackdropFilter scales sharply with sigma while perceived frost
+  // barely changes above 12, so keeping the cap tight preserves 60/120fps on
+  // handhelds and desktop GPUs.
+  static const double liquidSigmaCap = 14;
+  static const double frostSigmaCap = 12;
 
   static GlassTier tier = GlassTier.solid;
 

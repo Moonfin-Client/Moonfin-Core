@@ -10,6 +10,7 @@ import '../../../preference/button_layout.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/extensions.dart';
 import '../../../util/focus/dpad_keys.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/platform_detection.dart';
 import 'preference_tiles.dart';
 
@@ -239,21 +240,20 @@ class _ButtonLayoutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isTv = PlatformDetection.isTV;
+    final singleStop =
+        PlatformDetection.isTV ||
+        InputModeTracker.of(context) == InputMode.keyboard;
 
     return TvFocusHighlight(
       builder: (context, focused) {
         final iconColor = focused && settingsTileInvertsOnFocus
             ? AppColors.black.withValues(alpha: 0.54)
             : (Theme.of(context).iconTheme.color ?? AppColorScheme.onSurface);
-        // On a remote this node is the row's only focus stop, which is what
-        // lets a button with no switch still be highlighted and moved.
-        // Everywhere else it just gives the row somewhere to scroll to.
         return Focus(
           focusNode: focusNode,
-          canRequestFocus: isTv,
-          skipTraversal: !isTv,
-          onKeyEvent: isTv ? _onKey : null,
+          canRequestFocus: singleStop,
+          skipTraversal: !singleStop,
+          onKeyEvent: singleStop ? _onKey : null,
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -268,11 +268,9 @@ class _ButtonLayoutRow extends StatelessWidget {
             title: Text(entry.title),
             subtitle: entry.subtitle != null ? Text(entry.subtitle!) : null,
             titleAlignment: ListTileTitleAlignment.center,
-            onTap: !isTv && entry.canHide ? _toggle : null,
-            // A remote works the whole row from the outside, so nothing in
-            // here should collect a highlight of its own.
+            onTap: !singleStop && entry.canHide ? _toggle : null,
             trailing: ExcludeFocus(
-              excluding: isTv,
+              excluding: singleStop,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

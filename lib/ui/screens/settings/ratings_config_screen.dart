@@ -18,6 +18,7 @@ import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
 import 'settings_app_bar.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/focus/scroll_utils.dart';
 
 // The rating sources MDBList actually returns, plus the Jellyfin community
@@ -208,10 +209,13 @@ class _RatingsConfigScreenState extends State<RatingsConfigScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final useControllerList =
+        PlatformDetection.isTV ||
+        InputModeTracker.of(context) == InputMode.keyboard;
     return withCleanSettingsTypography(
       context,
       RequestInitialFocus(
-        targetNode: PlatformDetection.isTV
+        targetNode: useControllerList
             ? (_items.isNotEmpty ? _focusNodes[0] : _restoreFocusNode)
             : null,
         child: Scaffold(
@@ -236,7 +240,7 @@ class _RatingsConfigScreenState extends State<RatingsConfigScreen> {
               title: l10n.ratingSources,
               description: l10n.ratingSourcesDescription,
             ),
-            child: PlatformDetection.isTV
+            child: useControllerList
                 ? _buildTvList(l10n)
                 : _buildReorderableList(l10n),
           ),

@@ -470,10 +470,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                   : null,
               // MediaCard takes the width its parent hands it.
               itemBuilder: (context, card, index, focused) {
-                // The pick, while focus is elsewhere: a faint ring, so it
-                // reads as "in the hero" rather than as focus.
-                // While the row has focus, focus alone is lit: the pick lags
-                // focus by a moment, and two boxes would show as it moves.
+                // Only actual focus renders the focus ring; a selected card
+                // uses a subtle bottom bar so two focus outlines never appear.
                 final picked = card.selected && !_rowFocused && !focused;
                 return Align(
                 alignment: AlignmentDirectional.topStart,
@@ -503,11 +501,8 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                           title: card.title,
                           subtitle: card.subtitle,
                           imageUrl: card.imageUrl,
-                          externalIsFocused:
-                              (focused || picked) && m.drawsFocus,
-                          focusColor: picked
-                              ? focusColor.withValues(alpha: 0.45)
-                              : focusColor,
+                          externalIsFocused: focused && m.drawsFocus,
+                          focusColor: focusColor,
                           cardFocusExpansion: detailCardFocusExpansion,
                           isPlayed: card.isPlayed,
                           playedPercentage: card.playedPercentage,
@@ -521,6 +516,22 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
                           imageOverlays: [
                             if (card.art case final art?)
                               Positioned.fill(child: art),
+                            if (picked)
+                              Positioned(
+                                key: ValueKey('marquee-picked-${card.title}'),
+                                left: 10,
+                                right: 10,
+                                bottom: 0,
+                                child: IgnorePointer(
+                                  child: Container(
+                                    height: 3,
+                                    decoration: BoxDecoration(
+                                      color: focusColor.withValues(alpha: 0.85),
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             if (card.seerr)
                               const Positioned(
                                 top: 4,

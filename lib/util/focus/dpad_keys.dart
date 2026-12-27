@@ -75,6 +75,16 @@ extension DpadKeyExtension on LogicalKeyboardKey {
   bool get isContextMenuKey => _contextMenuKeys.contains(this);
   bool get isRecordingsKey => _recordingsKeys.contains(this);
   bool get isDirectional => isUpKey || isDownKey || isLeftKey || isRightKey;
+  bool get isGameButtonA => this == LogicalKeyboardKey.gameButtonA;
+  bool get isGameButtonB => this == LogicalKeyboardKey.gameButtonB;
+  bool get isGameButtonX => this == LogicalKeyboardKey.gameButtonX;
+  bool get isGameButtonY => this == LogicalKeyboardKey.gameButtonY;
+  bool get isLeftBumper => this == LogicalKeyboardKey.gameButtonLeft1;
+  bool get isRightBumper => this == LogicalKeyboardKey.gameButtonRight1;
+  bool get isLeftTrigger => this == LogicalKeyboardKey.gameButtonLeft2;
+  bool get isRightTrigger => this == LogicalKeyboardKey.gameButtonRight2;
+  bool get isStartButton => this == LogicalKeyboardKey.gameButtonStart;
+  bool get isSelectButton => this == LogicalKeyboardKey.gameButtonSelect;
 
   /// 1 pages a viewport forward, -1 back, 0 when the key doesn't page.
   int get pageDirection {

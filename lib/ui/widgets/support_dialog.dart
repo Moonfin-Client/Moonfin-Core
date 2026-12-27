@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../util/focus/dpad_keys.dart';
 import '../../util/platform_detection.dart';
+import 'settings/preference_tiles.dart';
 import 'track_selector_dialog.dart';
 
 const _supportUrl = 'https://buymeacoffee.com/moonfin';
@@ -72,23 +75,42 @@ Future<void> showQrOrLaunch(
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
-        InkWell(
-          onTap: () => Navigator.of(ctx).pop('open'),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.open_in_browser,
-                  size: 22,
-                  color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+        TvFocusHighlight(
+          quiet: true,
+          builder: (_, _) => Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: (_, event) {
+              if (!event.logicalKey.isSelectKey) return KeyEventResult.ignored;
+              if (event is KeyDownEvent) Navigator.of(ctx).pop('open');
+              return KeyEventResult.handled;
+            },
+            child: InkWell(
+              onTap: () => Navigator.of(ctx).pop('open'),
+              borderRadius: AppRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
                 ),
-                const SizedBox(width: 16),
-                Text(
-                  AppLocalizations.of(ctx).openLink,
-                  style: TextStyle(fontSize: 15, color: AppColorScheme.onSurface),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.open_in_browser,
+                      size: 22,
+                      color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+                    ),
+                    const SizedBox(width: 16),
+                    Text(
+                      AppLocalizations.of(ctx).openLink,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColorScheme.onSurface,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
