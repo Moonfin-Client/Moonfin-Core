@@ -15012,5 +15012,9 @@
     "setupDetailMarqueeHint": "Šviečiantys skirtukai virš pavadinimo, bilieto formos paleidimo mygtukas ir atskiri skirtukai kiekvienai puslapio daliai.",
     "@setupDetailMarqueeHint": {
         "description": "What the Marquee detail screen style gives you"
+    },
+    "setupDetailPremiereHint": "Pavadinimas per vidurį virš viso ekrano fono, o visa kita – žemiau puslapyje.",
+    "@setupDetailPremiereHint": {
+        "description": "What the Premiere detail screen style gives you"
     }
 }
