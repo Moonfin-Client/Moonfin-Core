@@ -5,6 +5,7 @@
 library;
 
 export 'src/media_server_client.dart';
+export 'src/util/id_chunks.dart';
 export 'src/util/language_codes.dart';
 export 'src/util/server_date.dart';
 export 'src/profile_aware_client.dart';
