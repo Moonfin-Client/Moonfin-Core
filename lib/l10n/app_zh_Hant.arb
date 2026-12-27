@@ -12817,5 +12817,9 @@
     "notificationChannelMessages": "伺服器訊息",
     "@notificationChannelMessages": {
         "description": "Android notification channel for messages from the server admin"
+    },
+    "notificationChannelWatchParty": "觀影派對",
+    "@notificationChannelWatchParty": {
+        "description": "Android notification channel for watch party alerts"
     }
 }
