@@ -730,6 +730,44 @@ void main() {
       expect(owners.ownersOf(OwnedKind.item, 'episode1'), hasLength(1));
     });
 
+    testWidgets('other items are still asked for, and one retry covers all', (
+      tester,
+    ) async {
+      owners.setSupported(true);
+      owners.addListener(() {});
+      adapter.items['episode1'] = ['Alex'];
+      unawaited(owners.lookup(itemIds: ['episode1']));
+      await settle(tester);
+      expect(adapter.requests, hasLength(1));
+
+      // A refresh fails, which keeps the owners already shown.
+      adapter.status = 500;
+      unawaited(owners.lookup(itemIds: ['episode1']));
+      await settle(tester);
+      expect(owners.ownersOf(OwnedKind.item, 'episode1'), hasLength(1));
+
+      await tester.pump(const Duration(seconds: 30));
+      unawaited(owners.lookup(itemIds: ['episode3']));
+      await settle(tester);
+      expect(adapter.requests, hasLength(3));
+
+      adapter
+        ..status = 200
+        ..items['episode1'] = ['Alex', 'Sam']
+        ..items['episode2'] = ['Kim'];
+      unawaited(owners.lookupUnknownItems(['episode2', 'episode3']));
+      await settle(tester);
+      expect(adapter.requests, hasLength(4));
+      expect(owners.ownersOf(OwnedKind.item, 'episode2'), hasLength(1));
+      expect(owners.isMine(OwnedKind.item, 'episode3'), isNull);
+
+      await tester.pump(const Duration(seconds: 30));
+      await settle(tester);
+      expect(adapter.requests, hasLength(5));
+      expect(owners.ownersOf(OwnedKind.item, 'episode1'), hasLength(2));
+      expect(owners.isMine(OwnedKind.item, 'episode3'), isFalse);
+    });
+
     testWidgets('an outage is pinged each minute until it is over', (
       tester,
     ) async {

@@ -453,7 +453,8 @@ class PluginSyncService extends ChangeNotifier {
       }
       if (pingResult == null) {
         _incompleteRecordings?.setSupported(false);
-        _recordingOwners?.setSupported(false, answered: false);
+        // A 404 is an answer: the plugin was removed.
+        _recordingOwners?.setSupported(false, answered: _lastPingNotFound);
         _stopSettingsStream();
         notifyListeners();
         return _PluginAvailabilityStatus.unknown;

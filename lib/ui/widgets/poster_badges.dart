@@ -187,7 +187,8 @@ class PosterBadgeCorners extends StatelessWidget {
   /// Where the bottom labels start, above the card's progress bar when it has one.
   final double bottom;
 
-  /// Sits in the bottom-right corner, with that corner's labels above it.
+  /// Sits in the bottom-right corner, with that corner's labels above it. The
+  /// two shrink together when they would reach above [top].
   final Widget? bottomRight;
 
   const PosterBadgeCorners({
@@ -229,21 +230,33 @@ class PosterBadgeCorners extends StatelessWidget {
               children: [
                 Positioned.fill(child: labels),
                 Positioned(
+                  top: top,
                   bottom: bottom,
                   left: 6,
                   right: 6,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    verticalDirection: VerticalDirection.up,
-                    children: [
-                      bottomRight,
-                      PosterBadges(
-                        itemId: itemId,
-                        scale: scale,
-                        corner: PosterBadgeCorner.bottomRight,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.bottomRight,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          verticalDirection: VerticalDirection.up,
+                          children: [
+                            bottomRight,
+                            PosterBadges(
+                              itemId: itemId,
+                              scale: scale,
+                              corner: PosterBadgeCorner.bottomRight,
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ],

@@ -10,6 +10,7 @@ import 'package:moonfin/data/repositories/poster_badge_repository.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/ui/widgets/poster_badge_flags.dart';
+import 'package:moonfin/ui/widgets/media_badge.dart';
 import 'package:moonfin/ui/widgets/poster_badges.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -156,5 +157,38 @@ void main() {
       tester.getRect(find.byType(PosterBadgePill)).bottom,
       lessThanOrEqualTo(tester.getRect(find.byKey(owner)).top),
     );
+
+    // On a small watched card the stack shrinks to stay below the tick.
+    when(() => repository.peek('ep')).thenReturn([
+      for (final label in ['4K', 'HDR'])
+        PosterBadge(
+          label: label,
+          color: '#2563EB',
+          corner: PosterBadgeCorner.bottomRight,
+        ),
+    ]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: MediaCard(
+            aspectRatio: 16 / 9,
+            width: 168,
+            isPlayed: true,
+            itemType: 'Episode',
+            posterBadgeItemId: 'ep',
+            bottomRightBadge: SizedBox(key: owner, width: 34, height: 38),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(PosterBadgePill), findsNWidgets(2));
+    final tick = tester.getRect(find.byType(MediaWatchedBadge));
+    for (final label in ['4K', 'HDR']) {
+      expect(
+        tester.getRect(find.text(label)).top,
+        greaterThanOrEqualTo(tick.bottom),
+      );
+    }
   });
 }

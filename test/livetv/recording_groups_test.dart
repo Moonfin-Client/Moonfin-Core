@@ -581,15 +581,9 @@ void main() {
           ],
         },
       );
-      bool focused(String title) => find
-          .descendant(
-            of: find.byElementPredicate(
-              (e) => e == FocusManager.instance.primaryFocus?.context,
-            ),
-            matching: find.text(title),
-          )
-          .evaluate()
-          .isNotEmpty;
+      // The card's own node, so focus left on the page doesn't count.
+      bool focused(String title) =>
+          Focus.of(tester.element(find.text(title))).hasPrimaryFocus;
       Future<void> show(List<String> ids) async {
         timers = ids;
         notifyLiveTvRecordingsChanged();
@@ -606,6 +600,12 @@ void main() {
 
       await show(['A', 'B']);
       expect(focused('Timer B'), isTrue);
+
+      // A card that left in the meantime has no claim on the focused one's key.
+      await show(['A']);
+      expect(focused('Timer A'), isTrue);
+      await show(['B', 'A']);
+      expect(focused('Timer A'), isTrue);
     });
 
     testWidgets('a single recording opens itself', (tester) async {

@@ -107,10 +107,13 @@ class RecordingOwnersService extends ChangeNotifier {
   // The endpoints went away and no Ping has said since whether the plugin still
   // keeps owners.
   bool _outage = false;
-  // Runs for a minute after a lookup or the Ping that follows it fails.
+  // Runs for a minute after the endpoints went away or the Ping that follows
+  // fails.
   Timer? _lookupRest;
-  // The items whose lookup failed, asked for again when the rest ends.
+  // The items whose lookup failed, asked for again when [_failedRetry] ends.
+  // Other items aren't held up by them.
   Set<String> _failedItems = {};
+  Timer? _failedRetry;
 
   RecordingOwnersService({
     required MediaServerClient? Function() client,
@@ -128,6 +131,7 @@ class RecordingOwnersService extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _lookupRest?.cancel();
+    _failedRetry?.cancel();
     liveTvRecordingRevision.removeListener(_onRecordingsChanged);
     super.dispose();
   }
@@ -294,9 +298,10 @@ class RecordingOwnersService extends ChangeNotifier {
     return !filled.contains(false);
   }
 
-  /// [lookup] for the items whose owners are neither known nor being read. A
-  /// failed id stays pending while listeners are told, and a plugin that says
-  /// it keeps owners but can't answer gets a rest, so listeners can't loop.
+  /// [lookup] for the items whose owners are neither known, being read nor
+  /// waiting for a retry. A failed id stays pending while listeners are told,
+  /// and a plugin that says it keeps owners but can't answer gets a rest, so
+  /// listeners can't loop.
   Future<void> lookupUnknownItems(Iterable<String> itemIds) async {
     if (_lookupRest != null) return;
     if (!_supported) {
@@ -307,7 +312,10 @@ class RecordingOwnersService extends ChangeNotifier {
     final pending = _pendingItems;
     final ids = {
       for (final id in itemIds.map(_normalize))
-        if (!known.containsKey(id) && !pending.contains(id)) id,
+        if (!known.containsKey(id) &&
+            !pending.contains(id) &&
+            !_failedItems.contains(id))
+          id,
     };
     if (ids.isEmpty) return;
     pending.addAll(ids);
@@ -319,8 +327,8 @@ class RecordingOwnersService extends ChangeNotifier {
   }
 
   // When the rest ends the plugin is pinged again if it never answered.
-  // Otherwise listeners are told, and what failed is asked for again. Nothing
-  // is asked while no screen listens.
+  // Otherwise listeners are told, so they ask again by themselves. Nothing is
+  // asked while no screen listens.
   void _restLookups() {
     if (_disposed) return;
     _lookupRest?.cancel();
@@ -331,10 +339,24 @@ class RecordingOwnersService extends ChangeNotifier {
         _pingForOwners(this);
         return;
       }
+      notifyListeners();
+    });
+  }
+
+  // Asks for [items] again in a minute, together with any that failed before.
+  // Owners already known are kept until then.
+  void _retryLater(List<String> items) {
+    if (_disposed) return;
+    _failedItems.addAll(items);
+    _failedRetry ??= Timer(const Duration(minutes: 1), () {
+      _failedRetry = null;
       final failed = _failedItems;
       _failedItems = {};
-      notifyListeners();
-      unawaited(lookupUnknownItems(failed));
+      if (!hasListeners || failed.isEmpty) return;
+      final pending = _pendingItems..addAll(failed);
+      unawaited(
+        lookup(itemIds: failed).whenComplete(() => pending.removeAll(failed)),
+      );
     });
   }
 
@@ -364,8 +386,7 @@ class RecordingOwnersService extends ChangeNotifier {
           _restLookups();
           _ownersWentAway(this);
         } else if (items.isNotEmpty && generation == _generation) {
-          _failedItems.addAll(items);
-          _restLookups();
+          _retryLater(items);
         }
       }
       return false;
@@ -385,6 +406,7 @@ class RecordingOwnersService extends ChangeNotifier {
     fill(OwnedKind.timer, timers, data['timers']);
     fill(OwnedKind.series, series, data['seriesTimers']);
     fill(OwnedKind.item, items, data['items']);
+    _failedItems.removeAll(items);
     // Older plugins leave this out, so the asked items stay unknown.
     final recordings = data['recordingItemIds'];
     if (recordings is List) {
