@@ -9656,7 +9656,7 @@
             }
         }
     },
-    "timesUpBackIn": "{minutes, plural, =1{一分鐘後恢復} other{Back in {minutes} 分鐘後恢復}}",
+    "timesUpBackIn": "{minutes, plural, =1{1 分鐘後恢復} other{Back in {minutes} 分鐘後恢復}}",
     "@timesUpBackIn": {
         "description": "Countdown on the Time's up screen when the user's access schedule opens again in less than an hour",
         "placeholders": {
@@ -9864,7 +9864,7 @@
     "@spotlightRecommendationsSeerr": {
         "description": "Header of the Seerr recommendations section when it appears in the Spotlight recommendations modal"
     },
-    "spotlightPeopleCount": "{count, plural, =1{一人} other{{count} 人}}",
+    "spotlightPeopleCount": "{count, plural, =1{1 人} other{{count} 人}}",
     "@spotlightPeopleCount": {
         "description": "Count fragment on spotlight summary cards: people",
         "placeholders": {
@@ -9873,7 +9873,7 @@
             }
         }
     },
-    "spotlightFactsCount": "{count, plural, =1{一項資訊} other{{count} 項資訊}}",
+    "spotlightFactsCount": "{count, plural, =1{1 項資訊} other{{count} 項資訊}}",
     "@spotlightFactsCount": {
         "description": "Count fragment on spotlight summary cards: Seerr facts",
         "placeholders": {
@@ -9882,7 +9882,7 @@
             }
         }
     },
-    "spotlightTagsCount": "{count, plural, =1{一個標籤} other{{count} 個標籤}}",
+    "spotlightTagsCount": "{count, plural, =1{1 個標籤} other{{count} 個標籤}}",
     "@spotlightTagsCount": {
         "description": "Count fragment on spotlight summary cards: genres, networks and keywords",
         "placeholders": {
@@ -9891,7 +9891,7 @@
             }
         }
     },
-    "spotlightStudiosCount": "{count, plural, =1{一間工作室} other{{count} 間工作室}}",
+    "spotlightStudiosCount": "{count, plural, =1{1 間工作室} other{{count} 間工作室}}",
     "@spotlightStudiosCount": {
         "description": "Count fragment on spotlight summary cards: studios",
         "placeholders": {
@@ -9900,7 +9900,7 @@
             }
         }
     },
-    "spotlightChaptersCount": "{count, plural, =1{一個章節} other{{count} 個章節}}",
+    "spotlightChaptersCount": "{count, plural, =1{1 個章節} other{{count} 個章節}}",
     "@spotlightChaptersCount": {
         "description": "Count fragment on spotlight summary cards: chapters",
         "placeholders": {
@@ -9909,7 +9909,7 @@
             }
         }
     },
-    "spotlightExtrasCount": "{count, plural, =1{一項花絮} other{{count} 項花絮}}",
+    "spotlightExtrasCount": "{count, plural, =1{1 項花絮} other{{count} 項花絮}}",
     "@spotlightExtrasCount": {
         "description": "Count fragment on spotlight summary cards: extras/special features",
         "placeholders": {
@@ -9918,7 +9918,7 @@
             }
         }
     },
-    "spotlightSeasonsCount": "{count, plural, =1{一季} other{{count} 季}}",
+    "spotlightSeasonsCount": "{count, plural, =1{1 季} other{{count} 季}}",
     "@spotlightSeasonsCount": {
         "description": "Count fragment on spotlight summary cards: seasons",
         "placeholders": {
@@ -9927,7 +9927,7 @@
             }
         }
     },
-    "spotlightEpisodesCount": "{count, plural, =1{一集} other{{count} 集}}",
+    "spotlightEpisodesCount": "{count, plural, =1{1 集} other{{count} 集}}",
     "@spotlightEpisodesCount": {
         "description": "Count fragment on spotlight summary cards: episodes",
         "placeholders": {
@@ -9936,7 +9936,7 @@
             }
         }
     },
-    "spotlightMoviesCount": "{count, plural, =1{一部電影} other{{count} 部電影}}",
+    "spotlightMoviesCount": "{count, plural, =1{1 部電影} other{{count} 部電影}}",
     "@spotlightMoviesCount": {
         "description": "Count fragment on spotlight summary cards: movies",
         "placeholders": {
@@ -9945,7 +9945,7 @@
             }
         }
     },
-    "spotlightShowsCount": "{count, plural, =1{一部劇集} other{{count} 部劇集}}",
+    "spotlightShowsCount": "{count, plural, =1{1 部劇集} other{{count} 部劇集}}",
     "@spotlightShowsCount": {
         "description": "Count fragment on spotlight summary cards: series/shows",
         "placeholders": {
@@ -9954,7 +9954,7 @@
             }
         }
     },
-    "spotlightTracksCount": "{count, plural, =1{一首曲目} other{{count} 首曲目}}",
+    "spotlightTracksCount": "{count, plural, =1{1 首曲目} other{{count} 首曲目}}",
     "@spotlightTracksCount": {
         "description": "Count fragment on spotlight summary cards: audio tracks",
         "placeholders": {
@@ -9963,7 +9963,7 @@
             }
         }
     },
-    "spotlightItemsCount": "{count, plural, =1{一個項目} other{{count} 個項目}}",
+    "spotlightItemsCount": "{count, plural, =1{1 個項目} other{{count} 個項目}}",
     "@spotlightItemsCount": {
         "description": "Count fragment on spotlight summary cards: generic items",
         "placeholders": {
@@ -9972,7 +9972,7 @@
             }
         }
     },
-    "spotlightAlbumsCount": "{count, plural, =1{一張專輯} other{{count} 張專輯}}",
+    "spotlightAlbumsCount": "{count, plural, =1{1 張專輯} other{{count} 張專輯}}",
     "@spotlightAlbumsCount": {
         "description": "Count fragment on spotlight summary cards: albums",
         "placeholders": {
@@ -9981,7 +9981,7 @@
             }
         }
     },
-    "spotlightCollectionsCount": "{count, plural, =1{一個合輯} other{{count} 個合輯}}",
+    "spotlightCollectionsCount": "{count, plural, =1{1 個合輯} other{{count} 個合輯}}",
     "@spotlightCollectionsCount": {
         "description": "Count fragment on spotlight summary cards: collections",
         "placeholders": {
@@ -9990,7 +9990,7 @@
             }
         }
     },
-    "spotlightTitlesCount": "{count, plural, =1{一部作品} other{{count} 部作品}}",
+    "spotlightTitlesCount": "{count, plural, =1{1 部作品} other{{count} 部作品}}",
     "@spotlightTitlesCount": {
         "description": "Count fragment on the spotlight similar card: titles across the library and Seerr sections",
         "placeholders": {
@@ -12821,5 +12821,37 @@
     "notificationChannelWatchParty": "觀影派對",
     "@notificationChannelWatchParty": {
         "description": "Android notification channel for watch party alerts"
+    },
+    "rewatchSortRecentlyWatched": "最近觀看",
+    "@rewatchSortRecentlyWatched": {
+        "description": "Settings: Rewatch row sort option, last watched first"
+    },
+    "rewatchSortRandom": "隨機",
+    "@rewatchSortRandom": {
+        "description": "Settings: Rewatch row sort option, random order"
+    },
+    "rewatchIncludeMovies": "包含電影",
+    "@rewatchIncludeMovies": {
+        "description": "Settings: switch for movies in the Rewatch row"
+    },
+    "rewatchIncludeMoviesSubtitle": "在「重看」列中顯示已觀看的電影",
+    "@rewatchIncludeMoviesSubtitle": {
+        "description": "Settings: subtitle of the Include Movies switch"
+    },
+    "rewatchIncludeShows": "包含影集",
+    "@rewatchIncludeShows": {
+        "description": "Settings: switch for TV shows in the Rewatch row"
+    },
+    "rewatchIncludeShowsSubtitle": "在「重看」列中顯示已觀看的影集",
+    "@rewatchIncludeShowsSubtitle": {
+        "description": "Settings: subtitle of the Include Shows switch"
+    },
+    "rewatchIncludeCollections": "包含合集",
+    "@rewatchIncludeCollections": {
+        "description": "Settings: switch for collections in the Rewatch row"
+    },
+    "rewatchIncludeCollectionsSubtitle": "在「重看」列中顯示已觀看的合集",
+    "@rewatchIncludeCollectionsSubtitle": {
+        "description": "Settings: subtitle of the Include Collections switch"
     }
 }
