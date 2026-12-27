@@ -197,8 +197,10 @@ void main() {
         'macos/Podfile',
       ).readAsStringSync().replaceAll('\r\n', '\n');
       // The flags only go if the hook edits every xcconfig file and saves it.
+      // The match stops at the hook's own end, since a method nothing calls
+      // could hold the same lines.
       final pattern = RegExp(
-        r"^post_install do .*glob\('\*\*/\*\.xcconfig'\)\.each do \|path\|\n"
+        r"^post_install do (?:(?!^end$).)*glob\('\*\*/\*\.xcconfig'\)\.each do \|path\|\n"
         r"\s+settings = path\.read\n"
         r"\s+unlinked = settings\.gsub\(/([^\n]+)/, ''\)\n"
         r"\s+path\.write\(unlinked\) unless unlinked == settings\n",
