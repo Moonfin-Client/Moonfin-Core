@@ -192,7 +192,10 @@ void main() {
     // The cores keep install names that don't match their place in the bundle,
     // so an app that linked them would fail to launch.
     test('macOS embeds the cores without linking them', () {
-      final podfile = File('macos/Podfile').readAsStringSync();
+      // Git on Windows can check the Podfile out with CRLF line endings.
+      final podfile = File(
+        'macos/Podfile',
+      ).readAsStringSync().replaceAll('\r\n', '\n');
       // The flags only go if the hook edits every xcconfig file and saves it.
       final pattern = RegExp(
         r"^post_install do .*glob\('\*\*/\*\.xcconfig'\)\.each do \|path\|\n"
