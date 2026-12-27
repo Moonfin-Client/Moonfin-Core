@@ -12725,5 +12725,17 @@
     "notificationsNewEpisodesWatching": "僅限我觀看的影集",
     "@notificationsNewEpisodesWatching": {
         "description": "Option that notifies only about new episodes of shows the user favorited or started"
+    },
+    "notificationsRecordingsSubtitle": "排程錄影完成或失敗時通知",
+    "@notificationsRecordingsSubtitle": {
+        "description": "Subtitle of the Live TV recording notifications toggle"
+    },
+    "quietHours": "勿擾時段",
+    "@quietHours": {
+        "description": "Title of the quiet hours setting for notifications"
+    },
+    "quietHoursSubtitle": "暫停手機通知，並於時段結束後彙整傳送",
+    "@quietHoursSubtitle": {
+        "description": "Subtitle of the quiet hours switch"
     }
 }
