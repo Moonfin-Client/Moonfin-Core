@@ -12853,5 +12853,42 @@
     "rewatchIncludeCollectionsSubtitle": "在「重看」列中顯示已觀看的合集",
     "@rewatchIncludeCollectionsSubtitle": {
         "description": "Settings: subtitle of the Include Collections switch"
+    },
+    "homeRowKindCollections": "合集列",
+    "@homeRowKindCollections": {
+        "description": "Rows settings: under a home row that shows a collection"
+    },
+    "homeRowKindCollectionsFrom": "來自 {server} 的合集列",
+    "@homeRowKindCollectionsFrom": {
+        "description": "Rows settings: under a home row that shows a collection of another server",
+        "placeholders": {
+            "server": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRowKindGenres": "類型列",
+    "@homeRowKindGenres": {
+        "description": "Rows settings: under a home row that shows a genre"
+    },
+    "homeRowKindPlaylists": "播放清單列",
+    "@homeRowKindPlaylists": {
+        "description": "Rows settings: under a home row that shows a playlist"
+    },
+    "homeRowKindAudio": "音訊列",
+    "@homeRowKindAudio": {
+        "description": "Rows settings: under a home row that shows music or audiobooks"
+    },
+    "stillWatchingPromptDescription": "連續播放 X 集後提示是否繼續觀看。",
+    "@stillWatchingPromptDescription": {
+        "description": "Settings: description of the Still Watching Prompt"
+    },
+    "audioRedetectTitle": "重新偵測並套用建議設定",
+    "@audioRedetectTitle": {
+        "description": "Audio settings: tile that detects the audio setup again and resets the audio settings"
+    },
+    "audioRedetectSubtitle": "重新執行音訊偵測，並重設為建議設定。",
+    "@audioRedetectSubtitle": {
+        "description": "Audio settings: subtitle of the re-detect tile"
     }
 }
