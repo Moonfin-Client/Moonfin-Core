@@ -12663,5 +12663,19 @@
     "seerrTestNotification": "傳送測試通知",
     "@seerrTestNotification": {
         "description": "Title for the button that sends a test notification from the server"
+    },
+    "seerrTestNotificationDesc": "驗證應用程式內通知與背景推播是否正常送達",
+    "@seerrTestNotificationDesc": {
+        "description": "Subtitle for the send test notification button"
+    },
+    "seerrTestNotificationSentBody": "已派送至 {count, plural, =1{1 部裝置} other{{count} 部裝置}}.",
+    "@seerrTestNotificationSentBody": {
+        "description": "Body message shown when a test notification is sent to registered devices",
+        "placeholders": {
+            "count": {
+                "type": "num",
+                "format": "compact"
+            }
+        }
     }
 }
