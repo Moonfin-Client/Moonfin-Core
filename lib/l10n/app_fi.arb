@@ -119,7 +119,7 @@
     "@removeServer": {
         "description": "Dialog title for removing a saved server"
     },
-    "removeServerConfirmation": "Poistetaanko \"{serverName}\" palvelimiltasi?",
+    "removeServerConfirmation": "Poistetaanko \"{serverName}\" palvelimistasi?",
     "@removeServerConfirmation": {
         "description": "Confirmation message when removing a saved server",
         "placeholders": {
@@ -10901,19 +10901,19 @@
     "@spotlightMoreActions": {
         "description": "Tooltip/semantics of the spotlight ellipsis button and the title of the overflow actions menu it opens"
     },
-    "spotlightCastCrewStudios": "Näyttelijät, tuotantoryhmä ja elokuvastudiot",
+    "spotlightCastCrewStudios": "Näyttelijät, Tuotantoryhmä ja Studiot",
     "@spotlightCastCrewStudios": {
         "description": "Title of the spotlight summary card that opens the people and studios modal"
     },
-    "spotlightChaptersExtras": "Luvut ja lisämateriaalit",
+    "spotlightChaptersExtras": "Luvut ja Lisämateriaalit",
     "@spotlightChaptersExtras": {
         "description": "Title of the spotlight summary card that opens the chapters and special features modal"
     },
-    "spotlightSimilarRecommendations": "Samankaltaiset ja suositukset",
+    "spotlightSimilarRecommendations": "Vastaavat ja Suositukset",
     "@spotlightSimilarRecommendations": {
         "description": "Title of the spotlight summary card that opens the similar titles and recommendations modal"
     },
-    "spotlightSeasonsEpisodes": "Kaudet ja jaksot",
+    "spotlightSeasonsEpisodes": "Kaudet ja Jaksot",
     "@spotlightSeasonsEpisodes": {
         "description": "Title of the spotlight summary card that opens the seasons grid modal for a series"
     },
@@ -10937,7 +10937,7 @@
     "@spotlightMoviesAndShows": {
         "description": "Subtitle of the spotlight similar and recommendations card"
     },
-    "spotlightSimilarSeerr": "Samanlainen (Seerr)",
+    "spotlightSimilarSeerr": "Samankaltaiset (Seerr)",
     "@spotlightSimilarSeerr": {
         "description": "Header of the Seerr similar-titles section when it appears beside the library's own similar section"
     },
@@ -21582,7 +21582,7 @@
     "@contextMenuGoToSeason": {
         "description": "Context menu action to navigate to the season of an episode"
     },
-    "detailScreenStyleTreeDescription": "Käytetään musiikille, kirjoille ja soittolistoille, kun {themeName} teema on käytössä",
+    "detailScreenStyleTreeDescription": "Käytetään musiikille, kirjoille ja soittolistoille {themeName} teeman asettelun ollessa päällä",
     "@detailScreenStyleTreeDescription": {
         "description": "Explanation under the detail screen style setting while a theme's details layout is on",
         "placeholders": {
