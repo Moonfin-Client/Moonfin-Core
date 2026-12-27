@@ -574,6 +574,42 @@ void main() {
     await unmount(tester);
   });
 
+  for (final type in ['MusicAlbum', 'Playlist']) {
+    testWidgets('a $type card the page has to wait on keeps the navbar away '
+        'while it loads on TV', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1920, 1080);
+      addTearDown(tester.view.reset);
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+      // An unrated card waits for the full item while a rating is blocked.
+      await prefs.set(UserPreferences.blockedParentalRatings, 'TV-MA');
+      bool chrome() => tester
+          .widget<NavigationLayout>(find.byType(NavigationLayout).first)
+          .showNavigationChrome;
+
+      await pumpScreen(
+        tester,
+        AggregatedItem(
+          id: 'list-1',
+          serverId: 'srv1',
+          rawData: {'Id': 'list-1', 'Name': 'A list', 'Type': type},
+        ),
+      );
+      await tester.pump();
+      expect(find.text('A list'), findsNothing, reason: 'card copy drawn');
+      expect(chrome(), isFalse, reason: 'shown while it loads');
+      itemsApi.pending['list-1']!.complete({
+        'Id': 'list-1',
+        'Name': 'A list',
+        'Type': type,
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(chrome(), isFalse);
+      await unmount(tester);
+    });
+  }
+
   bool navbarShown(WidgetTester tester) => tester
       .widget<NavigationLayout>(find.byType(NavigationLayout))
       .showNavigationChrome;

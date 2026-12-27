@@ -809,8 +809,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     // Albums and playlists hide the chrome on TV and desktop, since their split
     // hero owns the top area. On mobile they need the back arrow like every
     // other screen. The navbar stays up while the page loads, so it doesn't
-    // blink out and back in on the way.
-    final isAlbumOrPlaylist = type == 'MusicAlbum' || type == 'Playlist';
+    // blink out and back in on the way. The card's type counts, so an album
+    // that still loads hides it from the start.
+    final knownType = _knownType;
+    final isAlbumOrPlaylist =
+        knownType == 'MusicAlbum' || knownType == 'Playlist';
     final showNavigationChrome =
         (_viewModel.state == ItemDetailState.ready ||
             _viewModel.state == ItemDetailState.loading) &&
