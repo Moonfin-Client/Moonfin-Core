@@ -553,7 +553,36 @@ class PlaybackManager implements AudioOwnable {
   /// independent streams, so `isPlaying` can stay true through a stall while
   /// `isBuffering` is what actually flips. Everywhere recovery reads
   /// progress must use this, not `state.isPlaying` alone.
-  bool get _isActuallyPlaying => state.isPlaying && !state.isBuffering;
+  /// A live channel the engine reported frozen doesn't count either until its
+  /// position moves, however ready the engine says it is.
+  bool get _isActuallyPlaying =>
+      state.isPlaying && !state.isBuffering && !_livePositionFrozen;
+
+  /// Set by a `live_playback_frozen` error, cleared when the position moves on
+  /// or a recovery attempt starts.
+  bool _livePositionFrozen = false;
+
+  /// When the live position last moved forward, null until it does. Some
+  /// engines report no live position at all.
+  DateTime? _livePositionMovedAt;
+
+  void _onLivePositionMoved() {
+    _livePositionMovedAt = clock();
+    if (!_livePositionFrozen) {
+      // Some engines report playing and buffering only when they change, so
+      // this may be the only sign that playback carried on.
+      if (_isActuallyPlaying) _armLiveRecoveryProven();
+      return;
+    }
+    _livePositionFrozen = false;
+    _onProgressStreamsUpdated();
+    _evaluateLiveStallWatchdog();
+  }
+
+  void _forgetLivePosition() {
+    _livePositionFrozen = false;
+    _livePositionMovedAt = null;
+  }
 
   /// Whether the current state looks like a stall worth recovering from,
   /// rather than a pause. On an engine that reports its own intent
@@ -610,6 +639,13 @@ class PlaybackManager implements AudioOwnable {
       _liveRecoveryProvenTimer = null;
       if (intent != _viewerIntentGeneration || _liveRecoveryInFlight) return;
       if (!_isActuallyPlaying) return;
+      // Ready but standing still proves nothing; the position moving on starts
+      // the count again.
+      final movedAt = _livePositionMovedAt;
+      if (movedAt != null &&
+          clock().difference(movedAt) > const Duration(seconds: 5)) {
+        return;
+      }
       _diagnosticLogger?.call(
         'Live recovery: playing for ${_liveRecoveryProvenAfter.inSeconds}s '
         'after attempt $_liveRecoveryAttempts, budget restored',
@@ -720,6 +756,7 @@ class PlaybackManager implements AudioOwnable {
   /// retry timer.
   void _resetLiveRecoveryBudget() {
     _cancelLiveRecoveryProven();
+    _forgetLivePosition();
     _liveRecoveryAttempts = 0;
     _lastLiveRecoveryAt = null;
     _liveRecoveryRetry?.cancel();
@@ -1634,7 +1671,9 @@ class PlaybackManager implements AudioOwnable {
     _streamSubs.addAll([
       backend.positionStream.listen((pos) {
         final position = _mediaPosition(pos);
+        final movedForward = position > state.position;
         state.setPosition(position);
+        if (movedForward && _currentItemIsLive) _onLivePositionMoved();
         if (pos > Duration.zero) _lastKnownPosition = position;
         // A backend can refuse a speed it was given - bitstreamed audio cannot
         // be time stretched - so track what it actually settled on rather than
@@ -1931,6 +1970,7 @@ class PlaybackManager implements AudioOwnable {
       _liveRecoveryAttempts = 0;
     }
     _cancelLiveRecoveryProven();
+    _forgetLivePosition();
     _lastLiveRecoveryAt = now;
     final attempt = ++_liveRecoveryAttempts;
     _liveRecoveryInFlight = true;
@@ -2843,7 +2883,8 @@ class PlaybackManager implements AudioOwnable {
           );
           return;
         }
-        await _recoverStalledStream(trigger: 'source-error');
+        if (kind == 'live_playback_frozen') _livePositionFrozen = true;
+        await _recoverStalledStream(trigger: kind ?? 'source-error');
         return;
       }
 

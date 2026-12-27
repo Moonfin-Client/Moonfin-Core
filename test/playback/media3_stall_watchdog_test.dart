@@ -325,18 +325,12 @@ void main() {
       return errors;
     }
 
-    test('fails the stream so the channel is retuned', () async {
-      final errors = await playFrozen(isLive: true);
-
-      expect(errors, hasLength(1));
-      expect(errors.single['event'], 'error');
-      expect(errors.single['kind'], 'live_playback_frozen');
-    });
-
     test('keeps failing the stream while it stays frozen', () async {
       final errors = await playFrozen(isLive: true, ticks: 16);
 
       expect(errors, hasLength(2));
+      expect(errors.first['event'], 'error');
+      expect(errors.first['kind'], 'live_playback_frozen');
     });
 
     test('an in-place resume gets a full window of its own', () async {
