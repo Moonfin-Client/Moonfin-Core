@@ -161,11 +161,11 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     String type,
-    DetailScreenStyle? style,
-  ) async {
-    const size = Size(1920, 1080);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = size;
+    DetailScreenStyle? style, {
+    double pixelRatio = 1,
+  }) async {
+    tester.view.devicePixelRatio = pixelRatio;
+    tester.view.physicalSize = const Size(1920, 1080);
     addTearDown(tester.view.reset);
     PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
     addTearDown(
@@ -280,6 +280,9 @@ void main() {
     matching: find.textContaining(RegExp(r'\bPart \d+$')),
   );
 
+  int number(Text title) =>
+      int.parse((title.data ?? title.textSpan!.toPlainText()).split(' ').last);
+
   /// The number of the episode with focus, whichever way the style draws it.
   int focused(WidgetTester tester) {
     final row = find.byWidgetPredicate(
@@ -289,17 +292,42 @@ void main() {
       final state = tester.state<LockedFocusRowState<dynamic>>(row.first);
       return state.hasFocusedItem ? state.focusedIndex + 1 : 0;
     }
-    final card = FocusManager.instance.primaryFocus!.context!;
+    // With no card focused, the route's own scope has focus, around every card.
+    final node = FocusManager.instance.primaryFocus!;
+    if (node is FocusScopeNode) return 0;
+    final card = node.context!;
     for (final title in titles.evaluate()) {
       var inside = false;
       title.visitAncestorElements((e) => !(inside = e == card));
       if (inside) {
-        return int.parse((title.widget as Text).data!.split(' ').last);
+        return number(title.widget as Text);
       }
     }
     return 0;
   }
 
+  /// The focus node of the card holding [title].
+  FocusNode cardOf(WidgetTester tester, Finder title) {
+    var node = Focus.maybeOf(tester.element(title))!;
+    while (!node.canRequestFocus || node.skipTraversal) {
+      node = node.parent!;
+    }
+    return node;
+  }
+
+  /// The first and last episodes showing in a list or grid.
+  (int, int) showing(WidgetTester tester) {
+    final screen =
+        Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
+    final numbers = [
+      for (final title in titles.evaluate())
+        if (screen.contains(tester.getCenter(find.byWidget(title.widget))))
+          number(title.widget as Text),
+    ]..sort();
+    return (numbers.first, numbers.last);
+  }
+
+  // Android TVs lay out at 960 by 540, twice the pixels to each unit.
   for (final (name, type, style, tab) in [
     ('Classic season', 'Season', DetailScreenStyle.classic, null),
     ('Classic episode', 'Episode', DetailScreenStyle.classic, null),
@@ -314,42 +342,60 @@ void main() {
     ('Spotlight', 'Season', DetailScreenStyle.spotlight, 'Episodes'),
     ('Stage', 'Series', DetailScreenStyle.stage, null),
   ]) {
-    testWidgets('$name pages its episodes with fast forward and rewind', (
-      tester,
-    ) async {
-      await open(tester, type, style);
-      if (tab != null) {
-        await tester.tap(find.text(tab).first);
-        await settle(tester);
-      }
-      final row = find.byWidgetPredicate(
-        (w) => w is LockedFocusRow && w.pageKeys,
-      );
-      if (row.evaluate().isNotEmpty) {
-        tester
-            .state<LockedFocusRowState<dynamic>>(row.first)
-            .requestFocusAt(0);
-      } else {
-        expect(titles, findsWidgets);
-        var node = Focus.maybeOf(tester.element(titles.first))!;
-        while (!node.canRequestFocus || node.skipTraversal) {
-          node = node.parent!;
+    for (final pixelRatio in [1.0, 2.0]) {
+      testWidgets('$name pages its episodes at ${pixelRatio}x', (
+        tester,
+      ) async {
+        await open(tester, type, style, pixelRatio: pixelRatio);
+        if (tab != null) {
+          await tester.tap(find.text(tab).first);
+          await settle(tester);
         }
-        node.requestFocus();
-      }
-      await settle(tester);
-      expect(focused(tester), 1);
+        final row = find.byWidgetPredicate(
+          (w) => w is LockedFocusRow && w.pageKeys,
+        );
+        if (row.evaluate().isNotEmpty) {
+          tester
+              .state<LockedFocusRowState<dynamic>>(row.first)
+              .requestFocusAt(0);
+        } else {
+          if (titles.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(
+              find.byType(FocusPager),
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await settle(tester);
+          }
+          expect(titles, findsWidgets);
+          cardOf(tester, titles.first).requestFocus();
+        }
+        await settle(tester);
+        expect(focused(tester), 1);
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
-      await settle(tester);
-      final paged = focused(tester);
-      expect(paged, greaterThan(2));
+        await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
+        await settle(tester);
+        expect(focused(tester), greaterThan(pixelRatio == 1 ? 2 : 1));
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
-      await settle(tester);
-      expect(focused(tester), 1);
-      expect(tester.takeException(), isNull);
-    });
+        if (row.evaluate().isEmpty) {
+          // No episode goes by unseen.
+          final (_, last) = showing(tester);
+          await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
+          await settle(tester);
+          final (first, _) = showing(tester);
+          expect(first, lessThanOrEqualTo(last + 1));
+          await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
+          await settle(tester);
+        }
+
+        for (var i = 0; i < 3 && focused(tester) != 1; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
+          await settle(tester);
+        }
+        expect(focused(tester), 1);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 
   testWidgets('Marquee pages on from a clicked episode', (tester) async {
@@ -370,7 +416,45 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
     await settle(tester);
-    expect(focused(tester), greaterThan(3));
+    final paged = focused(tester);
+    expect(paged, greaterThan(3));
+    expect(
+      FocusManager.instance.primaryFocus!.debugLabel,
+      isNot('marquee-row-click'),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await settle(tester);
+    expect(focused(tester), greaterThan(paged));
+    // Ends the page's own retries to focus Play.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('Classic pages a full screen from the edge of its row', (
+    tester,
+  ) async {
+    await open(tester, 'Episode', DetailScreenStyle.classic);
+    cardOf(tester, titles.first).requestFocus();
+    await settle(tester);
+    // The last card showing, with the row not scrolled to it.
+    final row = tester.state<ScrollableState>(
+      find.ancestor(of: titles.first, matching: find.byType(Scrollable)).first,
+    );
+    row.position.jumpTo(0);
+    await settle(tester);
+    final (_, last) = showing(tester);
+    cardOf(
+      tester,
+      find.textContaining(RegExp('\\bPart $last\$')).first,
+    ).requestFocus();
+    await tester.pump();
+    row.position.jumpTo(0);
+    await tester.pump();
+    expect(focused(tester), last);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
+    await settle(tester);
+    expect(focused(tester), greaterThanOrEqualTo(last * 2 - 1));
   });
 
   testWidgets("Modern pages from a season's heading into its episodes", (

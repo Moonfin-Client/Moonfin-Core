@@ -95,6 +95,46 @@ void main() {
     });
   });
 
+  // Scaled to fill the 600 px high screen, like Frost's stage on a TV.
+  for (final (scale, landsOn) in [(0.75, 7), (1.0, 5), (1.5, 3)]) {
+    testWidgets('a list drawn at ${scale}x pages by what it shows', (
+      tester,
+    ) async {
+      final cards = List.generate(20, (_) => FocusNode());
+      addTearDown(() {
+        for (final card in cards) {
+          card.dispose();
+        }
+      });
+      await pump(
+        tester,
+        FittedBox(
+          child: SizedBox(
+            width: 1000 / scale,
+            height: 600 / scale,
+            child: SingleChildScrollView(
+              child: FocusPager(
+                child: Column(
+                  children: [
+                    for (final card in cards)
+                      Focus(
+                        focusNode: card,
+                        child: const SizedBox(height: 100, width: 300),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      cards.first.requestFocus();
+      await tester.pumpAndSettle();
+      await press(tester, _forward);
+      expect(cards.indexWhere((card) => card.hasPrimaryFocus), landsOn);
+    });
+  }
+
   group('a list of cards', () {
     late List<FocusNode> nodes;
     late FocusNode outside;

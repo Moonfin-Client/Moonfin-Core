@@ -67,12 +67,16 @@ class _FocusPagerState extends State<FocusPager> {
           ..sort((a, b) => distance(a).compareTo(distance(b)));
     if (ahead.isEmpty) return KeyEventResult.handled;
 
-    final screen = _vertical
-        ? MediaQuery.sizeOf(context).height
-        : MediaQuery.sizeOf(context).width;
-    final shown =
-        Scrollable.maybeOf(at, axis: widget.axis)?.position.viewportDimension ??
-        screen;
+    // Measured on screen, as the cards are, since the page may be drawn scaled.
+    final list = Scrollable.maybeOf(at, axis: widget.axis)?.context
+        .findRenderObject();
+    final view = list is RenderBox && list.hasSize
+        ? MatrixUtils.transformRect(
+            list.getTransformTo(null),
+            Offset.zero & list.size,
+          ).size
+        : MediaQuery.sizeOf(context);
+    final shown = _vertical ? view.height : view.width;
     // The furthest card that a screen starting at this one still shows a good
     // part of.
     final reach = distance(
