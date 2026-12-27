@@ -63,8 +63,12 @@ double gridLineStart(GridGeometry geometry, int index) =>
 }
 
 /// Page targets whose focus hasn't landed yet, so key repeats arriving before
-/// it does page on from there instead of from the old card.
-final _pendingPageTargets = Expando<int>('pendingPageTarget');
+/// it does page on from there instead of from the old card. Each carries its own
+/// lookup, as the list can grow between one repeat and the next.
+final _pendingPageTargets =
+    Expando<({int index, FocusNode? Function(int index) focusNodeFor})>(
+      'pendingPageTarget',
+    );
 
 /// Frames to wait for a target card to build before asking it anyway.
 const _maxLandingFrames = 60;
@@ -98,7 +102,7 @@ bool pageGrid(
   final pending = _pendingPageTargets[position];
   final page = gridPageTarget(
     geometry,
-    fromIndex: pending ?? fromIndex,
+    fromIndex: pending?.index ?? fromIndex,
     direction: direction,
     itemCount: itemCount,
     scrollOffset: position.pixels,
@@ -107,7 +111,10 @@ bool pageGrid(
   );
   if (page == null) return false;
   position.jumpTo(page.offset);
-  _pendingPageTargets[position] = page.index;
+  _pendingPageTargets[position] = (
+    index: page.index,
+    focusNodeFor: focusNodeFor,
+  );
   if (pending != null) return true;
 
   // A TV builds cards a few a frame, so the target can take several to appear.
@@ -119,7 +126,7 @@ bool pageGrid(
       final target = _pendingPageTargets[position];
       final node = target == null || !context.mounted
           ? null
-          : focusNodeFor(target);
+          : target.focusNodeFor(target.index);
       if (node != null &&
           !(node.context?.mounted ?? false) &&
           framesLeft-- > 0) {

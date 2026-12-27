@@ -337,6 +337,27 @@ void main() {
       expect(nodes[1].hasPrimaryFocus, isTrue);
     });
 
+    testWidgets('a repeat looks its card up in the list as it is by then', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      void pageOver(List<FocusNode> loaded) => pageGrid(
+        tester.element(find.byType(GridView)),
+        controller: controller,
+        geometry: geometry,
+        fromIndex: 1,
+        direction: 1,
+        itemCount: loaded.length,
+        focusNodeFor: (i) => loaded[i],
+      );
+      pageOver(nodes.sublist(0, 30));
+      // More arrive before the page lands.
+      pageOver(nodes);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(nodes[41].hasPrimaryFocus, isTrue);
+    });
+
     testWidgets('a page is dropped when its list is gone', (tester) async {
       await pumpGrid(tester);
       pageGrid(
