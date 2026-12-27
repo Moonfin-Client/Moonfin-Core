@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/data/services/access_schedule_service.dart';
@@ -87,6 +88,8 @@ String _time(DateTime moment, {bool use24Hour = false}) =>
     (use24Hour ? DateFormat.Hm('en') : DateFormat.jm('en')).format(moment);
 
 void main() {
+  setUpAll(() => initializeDateFormatting('en'));
+
   testWidgets('shows nothing while the user is allowed', (tester) async {
     final service = _closedService([_entry('Monday', 8, 22)]);
     service.setUser('child');

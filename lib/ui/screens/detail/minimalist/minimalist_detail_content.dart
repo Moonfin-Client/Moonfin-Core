@@ -15,6 +15,7 @@ import '../../../../preference/detail_section_layout.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../navigation/destinations.dart';
 import '../../../navigation/playback_launcher.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/logo_view.dart';
 import '../../../widgets/offline_aware_image.dart';
@@ -189,7 +190,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     final tagline = detailTagline(item, sections);
     final taglineLine = tagline == null
         ? null
-        : Text(
+        : BidiText(
             tagline,
             // The landscape layouts have no room to spare above the rail.
             maxLines: landscape ? 1 : 2,

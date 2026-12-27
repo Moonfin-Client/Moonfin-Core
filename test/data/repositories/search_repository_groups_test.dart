@@ -112,6 +112,31 @@ void main() {
         .called(1);
   });
 
+  test('chapter files of one book come back as one result', () async {
+    when(() => searchFor(null, exclude: any(named: 'excludeItemTypes')))
+        .thenAnswer(
+          (_) async => {
+            'Items': [
+              for (final chapter in [2, 1])
+                {
+                  'Id': 'chapter-$chapter',
+                  'Name': 'Chapter $chapter',
+                  'Type': 'AudioBook',
+                  'Album': 'Winter Harbor',
+                  'Path': '/books/Winter Harbor/Chapter $chapter.mp3',
+                },
+            ],
+          },
+        );
+
+    final found = await SearchRepository(client)
+        .searchGroups('harry potter', groups, perGroup: 24, limit: 240);
+
+    expect(found.map((item) => '${item.id} ${item.name}'), [
+      'chapter-1 Winter Harbor',
+    ]);
+  });
+
   for (final type in [ServerType.emby, ServerType.plex, ServerType.silo]) {
     test(
       '${type.name} keeps its one search even when the page is full',

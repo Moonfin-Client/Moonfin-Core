@@ -20,7 +20,7 @@ List<Map<String, dynamic>> chaptersForItem(
   if (item is AggregatedItem) {
     raw = itemChaptersForSource(item, mediaSourceId);
   } else if (item is String) {
-    raw = (offlineMetadata?['Chapters'] as List?)?.cast<Map<String, dynamic>>();
+    raw = AggregatedItem.chaptersFrom(offlineMetadata?['Chapters']);
   }
   if (raw == null) return const [];
 
@@ -45,12 +45,7 @@ List<Map<String, dynamic>> itemChaptersForSource(
     for (final source in item.mediaSources) {
       if ('${source['Id']}' != mediaSourceId) continue;
       final chapters = source['Chapters'];
-      if (chapters is List) {
-        return chapters
-            .whereType<Map>()
-            .map((c) => c.cast<String, dynamic>())
-            .toList(growable: false);
-      }
+      if (chapters is List) return AggregatedItem.chaptersFrom(chapters);
     }
   }
   return item.chapters;

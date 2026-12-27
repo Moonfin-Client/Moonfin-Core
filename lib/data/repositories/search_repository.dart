@@ -2,6 +2,7 @@ import 'package:server_core/server_core.dart';
 
 import '../models/aggregated_item.dart';
 import '../utils/blocked_ratings.dart';
+import '../utils/split_audiobooks.dart';
 
 class SearchRepository {
   final MediaServerClient _client;
@@ -12,7 +13,7 @@ class SearchRepository {
       'Type,UserData,ProductionYear,SeriesName,ParentIndexNumber,IndexNumber,'
       'AlbumArtist,Album,ImageTags,BackdropImageTags,ParentBackdropItemId,'
       'ParentBackdropImageTags,SeriesId,SeriesPrimaryImageTag,OfficialRating,'
-      'ProviderIds';
+      'ProviderIds,Path';
 
   SearchRepository(this._client);
 
@@ -115,7 +116,7 @@ class SearchRepository {
     List<String>? includeItemTypes,
     String? parentId,
     int? limit,
-  }) async => withoutBlockedItems(
+  }) async => _shown(
     await _search(
       query,
       includeItemTypes: includeItemTypes,
@@ -123,6 +124,9 @@ class SearchRepository {
       limit: limit,
     ),
   );
+
+  List<AggregatedItem> _shown(List<AggregatedItem> found) =>
+      oneCardPerBook(withoutBlockedItems(found), wholeBooks: false);
 
   // Types a search across every library turns up that have no group, since
   // people and channels come from their own requests.
@@ -157,7 +161,7 @@ class SearchRepository {
       excludeItemTypes: _ungroupedTypes,
       limit: limit,
     );
-    if (page.length < limit) return withoutBlockedItems(page);
+    if (page.length < limit) return _shown(page);
     final refills = await Future.wait([
       for (final group in groups)
         if (!group.contains('Program') &&
@@ -169,7 +173,7 @@ class SearchRepository {
           ).catchError((Object _) => <AggregatedItem>[]),
     ]);
     final seen = {for (final item in page) item.id};
-    return withoutBlockedItems([
+    return _shown([
       ...page,
       for (final item in refills.expand((items) => items))
         if (seen.add(item.id)) item,

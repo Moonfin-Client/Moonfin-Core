@@ -1296,9 +1296,7 @@ enum SinceYouWatchedNumRows {
 
 enum RewatchSortBy {
   recentlyWatched,
-  random;
-
-  String get displayName => this == recentlyWatched ? 'Recently Watched' : 'Random';
+  random,
 }
 
 /// Which record dates a show in the recently released row of a TV library. A

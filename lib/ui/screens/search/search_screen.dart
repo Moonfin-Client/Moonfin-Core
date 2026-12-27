@@ -46,6 +46,7 @@ import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 
@@ -988,7 +989,7 @@ class _SearchScreenState extends State<SearchScreen>
         activeRoute: Destinations.search,
         showBackButton: true,
         pinTopToolbar: true,
-        child: SafeArea(
+        child: ScrollGutterSafeArea(
           child: Column(
             children: [
               const SizedBox(height: 30),

@@ -9781,5 +9781,154 @@
     "avatarPickerNow": "Nå",
     "@avatarPickerNow": {
         "description": "Caption under the current profile picture in the avatar picker, beside the new one"
+    },
+    "personalRatingStars": "5 stjerner",
+    "@personalRatingStars": {
+        "description": "Personal rating style using a five-star scale."
+    },
+    "loadingAnimationSize": "Animasjonsstørrelse",
+    "@loadingAnimationSize": {
+        "description": "Title for loading animation size selection"
+    },
+    "loadingAnimationPosition": "Animasjonsposisjon",
+    "@loadingAnimationPosition": {
+        "description": "Title for loading animation position selection"
+    },
+    "loadingAnimationSpeed": "Animasjonshastighet",
+    "@loadingAnimationSpeed": {
+        "description": "Title for loading animation speed selection"
+    },
+    "modernCardsTransitionSpeedSubtitle": "Endre animasjonshastighet når du utvider moderne kort",
+    "@modernCardsTransitionSpeedSubtitle": {
+        "description": "Description for modern cards transition speed setting"
+    },
+    "actionButtonsOnScreenPlayOnly": "1 (avspilling)",
+    "@actionButtonsOnScreenPlayOnly": {
+        "description": "Option showing only the play action button on screen"
+    },
+    "friendsAdd": "Legg til venner",
+    "@friendsAdd": {
+        "description": "Entry that opens the people search"
+    },
+    "friendsAccept": "Aksepter",
+    "@friendsAccept": {
+        "description": "Accept a friend request"
+    },
+    "friendsSendRequest": "Legg til som venn",
+    "@friendsSendRequest": {
+        "description": "Action that sends a friend request to someone"
+    },
+    "chatAddMember": "Legg til personer",
+    "@chatAddMember": {
+        "description": "Action that adds friends to a group chat"
+    },
+    "achievementsUnlockedNotification": "Prestasjon opplåst",
+    "@achievementsUnlockedNotification": {
+        "description": "Title of the notification for one newly unlocked badge"
+    },
+    "detailSectionCastSubtitle": "Også på samlesider",
+    "@detailSectionCastSubtitle": {
+        "description": "Subtitle for the cast section switch"
+    },
+    "detailSectionMoreLikeThisSubtitle": "Også lignende album og artister",
+    "@detailSectionMoreLikeThisSubtitle": {
+        "description": "Subtitle for the More Like This section switch"
+    },
+    "profileAppliesEverywhere": "Gjelder overalt",
+    "@profileAppliesEverywhere": {
+        "description": "Subtitle of the Global settings profile card"
+    },
+    "additionalParts": "Tileggsdeler",
+    "@additionalParts": {
+        "description": "Heading for the other files of a movie split across several files, like DVD1 and DVD2"
+    },
+    "libraryAToZ": "A til Å",
+    "@libraryAToZ": {
+        "description": "Library bottom bar button that turns the alphabet on and off"
+    },
+    "adminExternalIdTypeAlbumArtist": "Album Artist",
+    "librarySortAlbumArtist": "Album Artist",
+    "@librarySortAlbumArtist": {
+        "description": "Sort option for music: by album artist"
+    },
+    "playbackInfoSurround51": "5.1 surround",
+    "@playbackInfoSurround51": {
+        "description": "Playback information value: six channel surround audio"
+    },
+    "playbackInfoSurround71": "7.1 surround",
+    "@playbackInfoSurround71": {
+        "description": "Playback information value: eight channel surround audio"
+    },
+    "recordPromptAlsoRecordLater": "Ta også opp fremtidige serier for å få et komplett opptak?",
+    "@recordPromptAlsoRecordLater": {
+        "description": "Record prompt question when a future showing is shown below it"
+    },
+    "recordPromptSearchLater": "Også ta opp fremtidige, når en er funnet for å få et komplett opptak",
+    "@recordPromptSearchLater": {
+        "description": "Record prompt question when no future showing is known yet and Moonfin will look for one"
+    },
+    "recordPromptAlreadyScheduled": "Allerede satt til å ta opp",
+    "@recordPromptAlreadyScheduled": {
+        "description": "Note in the future showing's card when a recording is already scheduled for it, by anyone"
+    },
+    "allArtists": "Alle artister",
+    "@allArtists": {
+        "description": "Artists screen switch: every artist, not only those credited on albums"
+    },
+    "allSongsAToZ": "Alle sanger fra A til Å",
+    "@allSongsAToZ": {
+        "description": "Songs screen button that opens the full list of songs by name"
+    },
+    "musicMixEverythingSubtitle": "300 tilfeldige sanger",
+    "@musicMixEverythingSubtitle": {
+        "description": "Line under the Everything mix card"
+    },
+    "setupNavbarLeftHint": "En tynn meny med ikoner nede på venstre side.",
+    "@setupNavbarLeftHint": {
+        "description": "What the Left Sidebar navigation position gives you"
+    },
+    "setupMediaBarBannerHint": "En kortere banner over dine rader, så mer av de kan få plass på skjermen.",
+    "@setupMediaBarBannerHint": {
+        "description": "What the Banner media bar style looks like"
+    },
+    "setupDetailQuickLookHint": "En meny over skjermen du var på, med avspillingsknapp og det grunnleggende, og en full side ett trykk unna.",
+    "@setupDetailQuickLookHint": {
+        "description": "What the Quick Look detail screen style gives you"
+    },
+    "calendarAllDay": "Hele dagen",
+    "@calendarAllDay": {
+        "description": "Time column of a calendar entry with no time of day, like a movie release"
+    },
+    "calendarSettingsStyleAgenda": "Agenda",
+    "@calendarSettingsStyleAgenda": {
+        "description": "Calendar style that lists episodes and movies day by day"
+    },
+    "calendarSettingsUnmonitoredSubtitle": "Også list episoder og filmer Sonarr og Radarr ikke laster ned",
+    "@calendarSettingsUnmonitoredSubtitle": {
+        "description": "Subtitle of the Include unmonitored calendar setting"
+    },
+    "setupMoonbaseTitle": "Legg til Moonbase til din server",
+    "@setupMoonbaseTitle": {
+        "description": "Row on the last setup wizard step that opens the Moonbase server plugin dialog"
+    },
+    "setupMoonbaseHint": "En gratis server plugin som låser opp mer av Moonfin",
+    "@setupMoonbaseHint": {
+        "description": "Line under the Moonbase row on the last setup wizard step"
+    },
+    "moonbaseFeatureCalendar": "En kalender med hva som kommer",
+    "@moonbaseFeatureCalendar": {
+        "description": "Moonbase dialog feature, upcoming episodes and movies"
+    },
+    "watchPartyReplyAgain": "Igjen!",
+    "@watchPartyReplyAgain": {
+        "description": "TV quick reply in a watch party chat"
+    },
+    "siloSectionSeasonalHalloweenAnimated": "Animert Halloween",
+    "@siloSectionSeasonalHalloweenAnimated": {
+        "description": "Title of a seasonal row on a Silo server's Home (halloween)"
+    },
+    "siloSectionSeasonalSaturdayMorningNineties": "90-tallets lørdagsmorgen",
+    "@siloSectionSeasonalSaturdayMorningNineties": {
+        "description": "Title of a seasonal row on a Silo server's Home (saturdayMorning)"
     }
 }

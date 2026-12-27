@@ -11,6 +11,7 @@ import '../../../util/overview_text.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/playback_time_label.dart';
 import '../offline_aware_image.dart';
+import '../rating_display.dart';
 import 'media_bar_new_release_label.dart';
 
 /// Sizes for the MakD bar, which follows the Classic layout of makd's Jellyfin
@@ -181,9 +182,10 @@ class MakdSlideIn extends StatelessWidget {
     child: child,
     builder: (context, t, child) {
       final faded = Opacity(opacity: 0.7 + 0.3 * t, child: child);
-      if (!blur || t >= 1) return faded;
+      if (!blur) return faded;
       final sigma = 8 * (1 - t);
       return ImageFiltered(
+        enabled: t < 1,
         imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: faded,
       );
@@ -471,19 +473,17 @@ class MakdPieces {
   }) {
     final l10n = AppLocalizations.of(context);
     final style = _archivo(m.rem, FontWeight.w500);
-    final enabled = enabledRatings
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .map((s) => s == 'popcorn' ? 'tomatoes_audience' : s)
-        .toList();
-    bool shows(String source) =>
-        !enableAdditionalRatings || enabled.contains(source);
+    final enabled = pickedRatingSources(enabledRatings);
+    bool shows(String source) => ratingSourceShows(
+      source,
+      additionalRatings: enableAdditionalRatings,
+      picked: enabled,
+    );
     double? extra(String source) =>
         enableAdditionalRatings ? ratings[source] : null;
 
-    final community = _inScale(item.communityRating ?? extra('stars'), 10);
-    final critic = _inScale(
+    final community = ratingInScale(item.communityRating ?? extra('stars'), 10);
+    final critic = ratingInScale(
       item.criticRating?.toDouble() ?? extra('tomatoes'),
       100,
     )?.round();
@@ -522,7 +522,7 @@ class MakdPieces {
         ),
       if (scores && enableAdditionalRatings)
         for (final source in enabled)
-          if (!const {'stars', 'tomatoes', 'personal'}.contains(source))
+          if (!coreRatingSources.contains(source))
             if (_extraRating(source) case final value?)
               if (RatingIconProvider.getIconAssetPath(source, value.round())
                   case final asset?)
@@ -571,11 +571,6 @@ class MakdPieces {
         : ratings[source];
     return value != null && value.isFinite && value > 0 ? value : null;
   }
-
-  static double? _inScale(double? rating, double max) =>
-      rating == null || !rating.isFinite || rating <= 0 || rating > max
-      ? null
-      : rating;
 }
 
 /// A wrapping line with the original's small round separator between items.

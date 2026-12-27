@@ -127,6 +127,9 @@ class SyncPlayManager extends ChangeNotifier {
   /// The queue loaded paused for the group's handshake; a Playing state that
   /// arrives without an Unpause (the server ignoring our wait) starts it.
   bool _startedPausedForHandshake = false;
+
+  /// This player created the group, and the group has no queue yet.
+  bool _createdEmptyGroup = false;
   int _suppressBufferingUntilMs = 0;
   Timer? _suppressedBufferingRecheckTimer;
 
@@ -352,6 +355,7 @@ class SyncPlayManager extends ChangeNotifier {
     if (api == null) return;
     _setLoading(true);
     _errorMessage = null;
+    _createdEmptyGroup = withCurrentQueueSnapshot;
     try {
       await api.createGroup(name);
       _state.enabled = true;
@@ -362,6 +366,7 @@ class SyncPlayManager extends ChangeNotifier {
         await syncCurrentPlaybackQueueToGroup();
       }
     } catch (e) {
+      _createdEmptyGroup = false;
       _errorMessage = 'Failed to create group';
       _logger.w('SyncPlay createGroup failed', error: e);
     }
@@ -397,17 +402,19 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   Future<void> leaveGroup() async {
-    final api = _api;
-    if (api != null) {
-      try {
-        await api.leaveGroup();
-      } catch (_) {}
-    }
     _resetState();
+    try {
+      await _api?.leaveGroup();
+    } catch (_) {}
+  }
+
+  void _onPreferencesChanged() {
+    if (!syncPlayConfigured) unawaited(leaveGroup());
   }
 
   void _resetState() {
     _state = SyncPlayState();
+    _createdEmptyGroup = false;
     _stopTimeSync();
     _stopPingLoop();
     _stopPlaybackObservers();
@@ -582,7 +589,9 @@ class SyncPlayManager extends ChangeNotifier {
         _handleSeek(command);
         break;
       case SyncPlayCommandType.stop:
-        _handleStop();
+        // The server stops whoever creates a group, which would throw away a
+        // video that's still loading.
+        if (!_createdEmptyGroup) _handleStop();
         break;
     }
   }
@@ -680,6 +689,7 @@ class SyncPlayManager extends ChangeNotifier {
   }
 
   void _applyQueueUpdate(SyncPlayPlayQueueUpdate update) {
+    _createdEmptyGroup = false;
     final pendingFinished = _pendingFinishedAdvance;
     final previousPlaylistItemId = _state.currentPlaylistItemId;
     _state.queue = update.playlist;
@@ -694,6 +704,11 @@ class SyncPlayManager extends ChangeNotifier {
     _state.lastUpdateAt = update.lastUpdate;
 
     final reason = update.reason;
+    // The server doesn't announce that a new queue ends the idle state.
+    if (reason == SyncPlayQueueUpdateReason.newPlaylist &&
+        _state.groupState == SyncPlayGroupState.idle) {
+      _state.groupState = SyncPlayGroupState.waiting;
+    }
     final isItemSwitch = reason == SyncPlayQueueUpdateReason.newPlaylist ||
         reason == SyncPlayQueueUpdateReason.setCurrentItem ||
         reason == SyncPlayQueueUpdateReason.nextItem ||
@@ -1300,6 +1315,7 @@ class SyncPlayManager extends ChangeNotifier {
     _queueChangedSub ??= pm.queueService.queueChangedStream
         .listen((_) => _onLocalQueueChanged());
     pm.setTransportInterceptor(_interceptTransport);
+    _preferences.addListener(_onPreferencesChanged);
   }
 
   void _stopPlaybackObservers() {
@@ -1328,6 +1344,7 @@ class SyncPlayManager extends ChangeNotifier {
     _startedPausedForHandshake = false;
     _pendingFinishedAdvance = null;
     _playbackManager.setTransportInterceptor(null);
+    _preferences.removeListener(_onPreferencesChanged);
   }
 
   Future<bool> _interceptTransport(
