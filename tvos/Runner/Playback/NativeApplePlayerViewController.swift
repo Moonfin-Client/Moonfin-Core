@@ -1269,7 +1269,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .audio: return !isLive || audioTracks.count > 1
         case .cast: return hasCast
         case .castDevices: return canCast
-        case .syncplay: return syncPlay != nil || party != nil
+        case .syncplay: return isGroupCoordinated
         case .orientation: return orientationLock != nil
         case .info: return !streamInfoSections.isEmpty
         case .channels: return !channelList.isEmpty
@@ -2641,8 +2641,16 @@ final class NativeApplePlayerViewController: UIViewController {
         send(["event": "cinemaSkipAction", "action": action, "generation": cinemaSkipGeneration])
     }
 
+    private var isGroupCoordinated: Bool { party != nil || syncPlay != nil }
+
     private func togglePlayPause() {
-        if party != nil {
+        if party == nil && scrub.targetMs != nil && !clickpadSeekingAllowed {
+            // Let the play/pause press act on the current player state,
+            // without the abandoned preview resuming playback first.
+            scrub.resumesAfter = false
+            abandonScrub()
+        }
+        if isGroupCoordinated {
             if scrub.targetMs != nil {
                 scrub.commit()
                 return
@@ -2655,12 +2663,6 @@ final class NativeApplePlayerViewController: UIViewController {
         }
         // During a paused scrub session play means go to the scrubbed spot
         // and carry on from there, not resume where the video was paused.
-        if scrub.targetMs != nil && !clickpadSeekingAllowed {
-            // Let the play/pause press act on the current player state,
-            // without the abandoned preview resuming playback first.
-            scrub.resumesAfter = false
-            abandonScrub()
-        }
         if scrub.targetMs != nil {
             scrub.resumesAfter = true
             scrub.commit()
@@ -2699,7 +2701,7 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func setupScrub() {
         scrub.isLive = { [weak self] in self?.isLive == true }
-        scrub.inParty = { [weak self] in self?.party != nil }
+        scrub.inParty = { [weak self] in self?.isGroupCoordinated == true }
         scrub.send = { [weak self] in self?.send($0) }
         scrub.onChange = { [weak self] in
             self?.renderProgress()
@@ -2714,7 +2716,8 @@ final class NativeApplePlayerViewController: UIViewController {
 
     private func step(byMs deltaMs: Int) {
         guard !isLive || rewindRange != nil else { return }
-        scrub.jump(toMs: scrub.positionMs + deltaMs)
+        let fromMs = party == nil ? scrub.stepBaseMs : scrub.positionMs
+        scrub.jump(toMs: fromMs + deltaMs)
     }
 
     func seekFromHost(toSeconds seconds: TimeInterval) {
@@ -4011,7 +4014,8 @@ extension NativeApplePlayerViewController {
     /// for a hold. Live can't run ahead of the broadcast.
     private var canHoldForSpeed: Bool {
         presentedViewController == nil && !nextUpVisible && !cinemaSkipActive && !isLive
-            && !isOsdOnScreen && scrub.targetMs == nil && player.state == .playing && party == nil
+            && !isOsdOnScreen && scrub.targetMs == nil && player.state == .playing
+            && !isGroupCoordinated
     }
 
     @objc private func handleSpeedHold(_ recognizer: UILongPressGestureRecognizer) {

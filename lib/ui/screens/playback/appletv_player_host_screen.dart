@@ -736,6 +736,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     prefs.get(UserPreferences.trickPlayFollowScrubPosition),
     prefs.get(UserPreferences.trickPlayPauseWhileScrubbing),
     prefs.get(UserPreferences.appleTvClickpadSeekMode).name,
+    prefs.get(UserPreferences.syncPlayEnabled),
     // A track is saved when it changes, which a session remote can do too.
     _manager?.subtitleStreamIndex,
     _manager?.audioStreamIndex,
@@ -1743,7 +1744,11 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   Map<String, dynamic>? _syncPlayPayload() {
     final sync = _syncPlay;
-    if (sync == null || !sync.state.enabled) return null;
+    // With the setting off the group ignores the player, so it has to move
+    // itself.
+    if (sync == null || !sync.state.enabled || !sync.syncPlayEnabled) {
+      return null;
+    }
     return {
       'groupName': sync.state.groupName ?? 'SyncPlay',
       'participants': sync.state.participants,
@@ -2276,9 +2281,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
           _prompts?.onUserSeeked();
         }
       case 'userSeeked':
-        // The native player has already seeked itself; the manager is told
-        // so that whatever coordinates playback (SyncPlay's group seek) hears
-        // about it without the player being moved a second time.
+        // The native player has already moved, or waits for its group to move
+        // it, so the manager only passes the seek on.
         final seekedToMs = (action['positionMs'] as num?)?.toInt();
         if (seekedToMs != null) {
           final to = Duration(milliseconds: seekedToMs);
