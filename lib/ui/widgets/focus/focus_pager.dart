@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -105,14 +106,22 @@ class _FocusPagerState extends State<FocusPager> {
               (_across(b) - across).abs() < (_across(a) - across).abs() ? b : a,
         );
     target.requestFocus();
-    if (target.context case final card?) {
-      Scrollable.ensureVisible(
-        card,
-        alignment: 0.5,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    }
+    // The cards scroll themselves elsewhere on focus, some a frame later, so
+    // this goes after them.
+    scheduleMicrotask(() {
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) {
+          final card = target.context;
+          if (card == null || !card.mounted || !target.hasFocus) return;
+          Scrollable.ensureVisible(
+            card,
+            alignment: 0.5,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+          );
+        })
+        ..ensureVisualUpdate();
+    });
     return KeyEventResult.handled;
   }
 

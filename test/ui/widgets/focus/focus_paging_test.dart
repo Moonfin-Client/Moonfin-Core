@@ -166,6 +166,20 @@ void main() {
                   for (final card in cards)
                     Focus(
                       focusNode: card,
+                      // Cards scroll themselves near the top on focus, some
+                      // at once and some a frame later.
+                      onFocusChange: (focused) {
+                        void scroll() => Scrollable.ensureVisible(
+                          card.context!,
+                          alignment: 0.2,
+                          duration: const Duration(milliseconds: 220),
+                        );
+                        if (!focused) return;
+                        if (cards.indexOf(card).isEven) return scroll();
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => scroll(),
+                        );
+                      },
                       child: const SizedBox.square(dimension: 90),
                     ),
                 ],
@@ -189,6 +203,8 @@ void main() {
           await tester.pump();
           await press(tester, key);
           final (firstNow, lastNow) = showing();
+          final to = cards.indexWhere((card) => card.hasPrimaryFocus);
+          expect(to, key == _forward ? greaterThan(from) : lessThan(from));
           if (key == _forward) {
             // The card cut off at the edge may be the one cut off now.
             expect(firstNow, lessThanOrEqualTo(last + 2), reason: '$from');

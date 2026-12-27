@@ -430,6 +430,40 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('Frost shows every episode paging from the foot of its list', (
+    tester,
+  ) async {
+    await open(tester, 'Series', DetailScreenStyle.frost, pixelRatio: 2);
+    await tester.tap(find.text('Episodes').first);
+    await settle(tester);
+    final list = tester.state<ScrollableState>(
+      find.ancestor(of: titles.first, matching: find.byType(Scrollable)).first,
+    );
+    final view = tester.getRect(find.byWidget(list.widget));
+    Iterable<int> whole() => [
+      for (final title in titles.evaluate())
+        if (view.contains(tester.getCenter(find.byWidget(title.widget))))
+          number(title.widget as Text),
+    ];
+    final last = whole().last;
+    cardOf(
+      tester,
+      find.textContaining(RegExp('\\bPart $last\$')).first,
+    ).requestFocus();
+    await tester.pump();
+    list.position.jumpTo(0);
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
+    await settle(tester);
+    expect(focused(tester), greaterThan(last));
+    expect(whole().first, lessThanOrEqualTo(last + 1));
+    final middle = tester.getCenter(
+      find.textContaining(RegExp('\\bPart ${focused(tester)}\$')).first,
+    );
+    expect(middle.dy, closeTo(view.center.dy, view.height / 6));
+  });
+
   testWidgets('Classic shows every episode paging from the edge of its row', (
     tester,
   ) async {
