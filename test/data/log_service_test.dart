@@ -7,6 +7,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/services/log_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/run_log_file.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:server_core/server_core.dart';
@@ -387,6 +388,84 @@ void main() {
       expect(text, contains('entry 7'));
       expect(text, isNot(contains('entry 6')));
       expect(text, contains('Entries: 3'));
+    });
+  });
+
+  group('the previous run', () {
+    late Directory folder;
+    late File file;
+
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('run_log_test');
+      file = File('${folder.path}/run.log');
+    });
+    tearDown(() => folder.deleteSync(recursive: true));
+
+    Future<void> saved(bool Function(String text) done) async {
+      while (!file.existsSync() || !done(file.readAsStringSync())) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    }
+
+    test('is in the next report, with what it logged before saving', () async {
+      final killed = await _service(loggingEnabled: true);
+      killed.log(LogCategory.general, 'first');
+      await killed.saveIn(folder);
+      killed.log(LogCategory.general, 'token=abc123 last');
+      await saved((text) => text.contains('last'));
+
+      final next = await _service(loggingEnabled: true);
+      await next.saveIn(folder);
+      final report = next.exportText();
+      expect(report, contains('lines of the previous run:'));
+      expect(report, contains('first'));
+      expect(report, contains('token=[REDACTED] last'));
+      final short = next.exportText(maxEntries: 1);
+      expect(short, contains('The last 1 lines of the previous run:'));
+      expect(short, isNot(contains('first')));
+
+      // The run after that only has the one before it.
+      await saved((text) => text.contains('Diagnostic logging enabled'));
+      final later = await _service();
+      await later.saveIn(folder);
+      expect(later.exportText(), isNot(contains('first')));
+    });
+
+    test('goes when the logs are cleared', () async {
+      file.writeAsStringSync('old line\n');
+      final logs = await _service(loggingEnabled: true);
+      await logs.saveIn(folder);
+      expect(logs.exportText(), contains('old line'));
+      logs.clear();
+      expect(logs.exportText(), isNot(contains('previous run')));
+      await saved((text) => text.isEmpty);
+      logs.log(LogCategory.general, 'fresh');
+      await saved((text) => text.contains('fresh'));
+      expect(file.readAsLinesSync(), hasLength(1));
+    });
+
+    test('keeps to its newest entries', () async {
+      final log = RunLogFile(file);
+      for (var i = 0; i < 1000; i++) {
+        log.add('entry $i.');
+        if (i % 50 == 0) await saved((text) => text.contains('entry $i.'));
+      }
+      await saved((text) => text.contains('entry 999.'));
+      expect(file.readAsLinesSync().length, lessThanOrEqualTo(600));
+
+      // Half a character, as a write that was cut short leaves.
+      file.writeAsBytesSync([0xc3], mode: FileMode.append);
+      final last = await RunLogFile(file).takeLastRun();
+      expect(last, hasLength(300));
+      expect(last[298], 'entry 999.');
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('is empty where nothing can be saved', () async {
+      final logs = await _service(loggingEnabled: true);
+      await logs.saveIn(Directory('${folder.path}/gone'));
+      logs.log(LogCategory.general, 'still logged');
+      expect(logs.exportText(), contains('still logged'));
     });
   });
 

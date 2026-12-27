@@ -268,6 +268,7 @@ class PrismaticBackend
 
   Future<void> _onSurface(Future<PrismaticWindows> Function() windows) async {
     _surface = windows;
+    _log("the video view's surfaces came up");
     final waited = _surfaceCame;
     _surfaceCame = null;
     if (waited != null) return waited.complete();
@@ -336,7 +337,10 @@ class PrismaticBackend
       final windows = await _askSurface();
       if (windows != null) return windows;
       // Surfaces that came in the meantime are asked without a wait.
-      if (identical(asked, _surface)) await _nextSurface();
+      if (identical(asked, _surface)) {
+        _log("waiting for the video view's surfaces");
+        await _nextSurface();
+      }
     }
   }
 

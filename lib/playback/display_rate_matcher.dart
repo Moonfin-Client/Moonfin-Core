@@ -81,10 +81,14 @@ class DisplayRateMatcher {
     release(now: _views == 0);
   }
 
-  void viewCame() => _views++;
+  void viewCame() {
+    _views++;
+    _log('a video view came up, $_views now');
+  }
 
   void viewLeft() {
     _views--;
+    _log('a video view went, $_views left');
     if (_views == 0 && !_playing) release();
   }
 
@@ -92,6 +96,11 @@ class DisplayRateMatcher {
   Future<void> release({bool now = true}) async {
     if (!_holding) return;
     if (now) _holding = false;
+    _log(
+      now
+          ? 'the display goes back to its own mode'
+          : 'the display goes back to its own mode unless a video follows',
+    );
     await _channel.invokeMethod<void>('release', {'now': now});
   }
 }

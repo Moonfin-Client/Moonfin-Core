@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:developer' as developer;
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
@@ -11,6 +13,7 @@ import '../../util/platform_detection.dart';
 import 'media_server_client_factory.dart';
 import 'moonbase_client_log_api.dart';
 import 'plugin_sync_service.dart';
+import 'run_log_file.dart';
 
 enum LogLevel { debug, info, warning, error }
 
@@ -146,6 +149,9 @@ class LogService extends ChangeNotifier {
 
   final Queue<LogEntry> _entries = Queue<LogEntry>();
 
+  RunLogFile? _saved;
+  List<String> _lastRun = const [];
+
   bool _enabled = false;
 
   bool get isEnabled => _enabled;
@@ -153,6 +159,17 @@ class LogService extends ChangeNotifier {
   List<LogEntry> get entries => List.unmodifiable(_entries);
 
   int get entryCount => _entries.length;
+
+  /// Takes what the last run left in [folder] into the report, and saves this
+  /// run's entries there for the next one.
+  Future<void> saveIn(Directory folder) async {
+    final saved = RunLogFile(File('${folder.path}/run.log'));
+    _lastRun = await saved.takeLastRun();
+    for (final entry in _entries) {
+      saved.add(entry.format());
+    }
+    _saved = saved;
+  }
 
   void _onPrefsChanged() => _syncFromPreferences();
 
@@ -238,6 +255,7 @@ class LogService extends ChangeNotifier {
     while (_entries.length > _maxEntries) {
       _entries.removeFirst();
     }
+    _saved?.add(entry.format());
     notifyListeners();
   }
 
@@ -275,15 +293,17 @@ class LogService extends ChangeNotifier {
 
   void clear() {
     _entries.clear();
+    _lastRun = const [];
+    _saved?.clear();
     notifyListeners();
   }
 
-  /// [maxEntries] bounds the report to that many of the newest entries.
+  /// [maxEntries] bounds the report to that many of the newest entries, and as
+  /// many of the last run's lines.
   String exportText({int? maxEntries}) {
-    var start = 0;
-    if (maxEntries != null && _entries.length > maxEntries) {
-      start = _entries.length - maxEntries;
-    }
+    int startOf(int length) =>
+        maxEntries == null ? 0 : math.max(0, length - maxEntries);
+    final start = startOf(_entries.length);
     final buffer = StringBuffer()
       ..writeln('Moonfin diagnostic report')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
@@ -305,6 +325,13 @@ class LogService extends ChangeNotifier {
     buffer.writeln('=' * 60);
     for (final entry in _entries.skip(start)) {
       buffer.writeln(entry.format());
+    }
+    final lastRun = _lastRun.sublist(startOf(_lastRun.length));
+    if (lastRun.isNotEmpty) {
+      buffer
+        ..writeln('=' * 60)
+        ..writeln('The last ${lastRun.length} lines of the previous run:')
+        ..writeln(lastRun.join('\n'));
     }
     return buffer.toString();
   }

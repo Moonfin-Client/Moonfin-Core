@@ -216,12 +216,23 @@ void _captureCrash(Object error, StackTrace? stack) {
   }
 }
 
-void _startProcessExitReporter() {
+Future<void> _saveLog() async {
+  if (PlatformDetection.isWeb) return;
+  try {
+    final folder = await getApplicationCacheDirectory();
+    await GetIt.instance<LogService>().saveIn(folder);
+  } catch (_) {
+    // Reports just go without the previous run.
+  }
+}
+
+void _startProcessExitReporter(Future<void> logSaved) {
   final reporter = ProcessExitReporter(
     GetIt.instance<LogService>(),
     GetIt.instance<CrashReportService>(),
   );
-  unawaited(reporter.reportPreviousExits());
+  // Waits for the log of the run that crashed, which its report includes.
+  unawaited(logSaved.then((_) => reporter.reportPreviousExits()));
   reporter.watch(
     routeChanges: appRouter.routerDelegate,
     // A player is pushed over the tab that opened it, so the last match is
@@ -967,7 +978,8 @@ void main() async {
 
   await configureDependencies();
   _installCrashHandlers();
-  if (PlatformDetection.isAndroid) _startProcessExitReporter();
+  final logSaved = _saveLog();
+  if (PlatformDetection.isAndroid) _startProcessExitReporter(logSaved);
   // When the system runs the auto-download refresh task against this
   // engine, the native side retries its call until this handler is bound.
   if (AutoDownloadService.isSupportedPlatform) {
