@@ -814,6 +814,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Kids Mode has a pill for episodes with no season number', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    when(
+      () => itemsApi.getEpisodes(
+        any(),
+        seasonId: any(named: 'seasonId'),
+        fields: any(named: 'fields'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (final (id, season) in [('numbered', 1), ('stray', null)])
+            {
+              'Id': id,
+              'Name': id,
+              'Type': 'Episode',
+              'IndexNumber': season,
+              'ParentIndexNumber': season,
+              'SeasonId': 'season-$season',
+              'SeriesId': 'item-1',
+            },
+        ],
+      },
+    );
+
+    await pumpContent(
+      tester,
+      viewModel('Series'),
+      kids: true,
+      size: const Size(1280, 720),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    List<String> shown() => [
+      for (final e
+          in tester
+              .widget<LockedFocusRow<AggregatedItem>>(
+                find.byType(LockedFocusRow<AggregatedItem>),
+              )
+              .items)
+        e.id,
+    ];
+    expect(shown(), ['numbered']);
+
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(shown(), ['stray']);
+  });
+
   testWidgets('Kids Mode gives a movie Play, Favorite and its other movies', (
     tester,
   ) async {

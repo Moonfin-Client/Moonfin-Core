@@ -23,6 +23,7 @@ import '../../../../widgets/seerr/seerr_item_status.dart';
 import '../../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../detail_layout_metrics.dart';
+import '../../episode_seasons.dart';
 import '../../item_detail_screen.dart';
 import '../../open_season_page.dart';
 import '../discovery/nouveau_discovery_rail.dart';
@@ -121,17 +122,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
   }
 
   List<AggregatedItem> get _sortedEpisodes {
-    return [..._sourceEpisodes]..sort((a, b) {
-      final seasonCompare = (a.parentIndexNumber ?? 0).compareTo(
-        b.parentIndexNumber ?? 0,
-      );
-
-      if (seasonCompare != 0) {
-        return seasonCompare;
-      }
-
-      return (a.indexNumber ?? 0).compareTo(b.indexNumber ?? 0);
-    });
+    return [..._sourceEpisodes]..sort(_vm.compareInSeasons);
   }
 
   @override
@@ -319,13 +310,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
 
     final episode = _scrollSyncEpisodes[index];
 
-    final seasonNumber = episode.parentIndexNumber;
-
-    if (seasonNumber == null) {
-      return;
-    }
-
-    _setSelectedSeason(seasonNumber);
+    _setSelectedSeason(_vm.seasonOf(episode));
   }
 
   void _beginEpisodesLoad() {
@@ -419,7 +404,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
       return true;
     }
 
-    final seasonNumbers = _seasonNumbersFor(episodes);
+    final seasonNumbers = _vm.seasonsOf(episodes);
 
     if (seasonNumbers.isEmpty) {
       final rememberedIndex = HubFocusMemory.peek(_episodeHubKey);
@@ -539,15 +524,9 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
         return widget.onNavigateUp?.call() ?? false;
       }
 
-      final seasonNumbers = _seasonNumbersFor(episodes);
+      final seasonNumbers = _vm.seasonsOf(episodes);
 
       if (seasonNumbers.isEmpty) {
-        return widget.onNavigateUp?.call() ?? false;
-      }
-
-      final seasonNumber = episode.parentIndexNumber;
-
-      if (seasonNumber == null) {
         return widget.onNavigateUp?.call() ?? false;
       }
 
@@ -557,7 +536,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
         return widget.onNavigateUp?.call() ?? false;
       }
 
-      selector.requestFocusAtSeason(seasonNumber);
+      selector.requestFocusAtSeason(_vm.seasonOf(episode));
 
       return true;
     }
@@ -612,11 +591,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
       return;
     }
 
-    final seasonNumber = episode.parentIndexNumber;
-
-    if (seasonNumber != null) {
-      _setSelectedSeason(seasonNumber);
-    }
+    _setSelectedSeason(_vm.seasonOf(episode));
   }
 
   void _handleEpisodeDetailsFocusChange(AggregatedItem episode, bool hasFocus) {
@@ -643,15 +618,6 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     setState(() {
       _focusedEpisodeDetailsId = null;
     });
-  }
-
-  List<int> _seasonNumbersFor(List<AggregatedItem> episodes) {
-    return episodes
-        .map((episode) => episode.parentIndexNumber)
-        .whereType<int>()
-        .toSet()
-        .toList()
-      ..sort();
   }
 
   int _effectiveSelectedSeason(List<int> seasonNumbers) {
@@ -737,14 +703,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
       return false;
     }
 
-    AggregatedItem? season;
-
-    for (final candidate in _vm.seasons) {
-      if (candidate.indexNumber == seasonNumber) {
-        season = candidate;
-        break;
-      }
-    }
+    final season = _vm.seasonItem(seasonNumber);
 
     final series = _vm.item;
 
@@ -823,7 +782,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     }
 
     final firstEpisodeIndex = episodes.indexWhere(
-      (episode) => episode.parentIndexNumber == seasonNumber,
+      (episode) => _vm.seasonOf(episode) == seasonNumber,
     );
 
     if (firstEpisodeIndex < 0 || !mounted) {
@@ -899,7 +858,7 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
       return const SizedBox.shrink();
     }
 
-    final seasonNumbers = _seasonNumbersFor(episodes);
+    final seasonNumbers = _vm.seasonsOf(episodes);
 
     if (_isSeries && seasonNumbers.isEmpty && !reservingInitialLoad) {
       return const SizedBox.shrink();
@@ -1180,19 +1139,13 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
   }
 
   String _seasonName(BuildContext context, int seasonNumber) {
-    for (final season in _vm.seasons) {
-      if (season.indexNumber != seasonNumber) {
-        continue;
-      }
+    final name = _vm.seasonItem(seasonNumber)?.name.trim() ?? '';
 
-      final name = season.name.trim();
-
-      if (name.isNotEmpty) {
-        return name;
-      }
+    if (name.isNotEmpty) {
+      return name;
     }
 
-    return AppLocalizations.of(context).seasonNumber(seasonNumber);
+    return _vm.seasonLabel(AppLocalizations.of(context), seasonNumber);
   }
 
   String? _imageUrl(AggregatedItem item) {

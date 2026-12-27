@@ -26,6 +26,7 @@ import '../../../widgets/seerr/seerr_stats_card.dart';
 import '../../../widgets/seerr/seerr_tags_dialog.dart' show SeerrTagsContent;
 import '../collection_sort_dialog.dart';
 import '../detail_extras.dart';
+import '../episode_seasons.dart';
 import '../item_detail_screen.dart'
     show DetailTrackList, selectedMediaSourceForItem;
 import '../modern/modern_detail_content.dart' show studioLogoIndex;
@@ -842,39 +843,32 @@ class _SpotlightCardsBuilder {
     final episodes = allEpisodes.isNotEmpty ? allEpisodes : vm.episodes;
     if (episodes.isEmpty) return null;
 
-    final defaultSeason =
-        allEpisodes.isNotEmpty ? 0 : (item.parentIndexNumber ?? 1);
-    final sorted = [...episodes]..sort((a, b) {
-      final sa = a.parentIndexNumber ?? defaultSeason;
-      final sb = b.parentIndexNumber ?? defaultSeason;
-      if (sa != sb) return sa.compareTo(sb);
-      final ea = a.indexNumber ?? 0;
-      final eb = b.indexNumber ?? 0;
-      if (ea != eb) return ea.compareTo(eb);
-      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-    });
+    final currentSeasonNumber = vm.seasonOf(item);
+    // Until the whole show is in, these came from one season's list, so one
+    // that names no season at all belongs with this episode.
+    int seasonOf(AggregatedItem ep) =>
+        allEpisodes.isEmpty &&
+            ep.parentIndexNumber == null &&
+            (ep.seasonId ?? '').isEmpty
+        ? currentSeasonNumber
+        : vm.seasonOf(ep);
+    final sorted = [...episodes]
+      ..sort((a, b) {
+        final season = seasonOf(a).compareTo(seasonOf(b));
+        return season != 0 ? season : vm.compareInSeason(a, b);
+      });
 
     final Map<int, List<AggregatedItem>> seasonGroups = {};
     for (final ep in sorted) {
-      final s = ep.parentIndexNumber ?? defaultSeason;
-      seasonGroups.putIfAbsent(s, () => []).add(ep);
+      seasonGroups.putIfAbsent(seasonOf(ep), () => []).add(ep);
     }
 
-    final currentSeasonNumber = item.parentIndexNumber;
     final sections = <SpotlightModalSection>[];
     for (final entry in seasonGroups.entries) {
       final seasonNum = entry.key;
       final seasonEpisodes = entry.value;
-      final isCurrent = currentSeasonNumber != null
-          ? seasonNum == currentSeasonNumber
-          : seasonEpisodes.any(
-              (e) =>
-                  e.id == item.id ||
-                  (item.seasonId != null && e.seasonId == item.seasonId),
-            );
-      final seasonTitle = seasonNum == 0
-          ? l10n.specials
-          : l10n.seasonNumber(seasonNum);
+      final isCurrent = seasonNum == currentSeasonNumber;
+      final seasonTitle = vm.seasonLabel(l10n, seasonNum);
       sections.add(
         SpotlightModalSection(
           id: 'season_$seasonNum',

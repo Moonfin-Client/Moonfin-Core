@@ -678,6 +678,28 @@ class ItemDetailViewModel extends ChangeNotifier {
       ? _features
       : [..._features, ..._pickedSeasonExtras];
 
+  /// Stands in for the number of a season that has none, where the server files
+  /// episodes it can't place. Past every real season, so it sorts last.
+  static const unknownSeason = 1 << 30;
+
+  /// For an episode that no season holds at all. Past every [unknownSeason].
+  static const noSeason = unknownSeason + (1 << 20);
+
+  /// The number [season] goes by among [seasons]: its own, else one counted up
+  /// from [unknownSeason], so that two without a number stay apart.
+  static int seasonNumberIn(
+    List<AggregatedItem> seasons,
+    AggregatedItem season,
+  ) {
+    final number = season.indexNumber;
+    if (number != null) return number;
+    final at = seasons
+        .where((s) => s.indexNumber == null)
+        .toList()
+        .indexWhere((s) => s.id == season.id);
+    return unknownSeason + (at < 0 ? 0 : at);
+  }
+
   int? _pickedSeason;
   List<AggregatedItem> _pickedSeasonExtras = const [];
 
@@ -1715,7 +1737,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       unawaited(_loadReviews());
       unawaited(_syncSeriesTrackChoices());
       futures.add(forActions(_loadRatings()));
-      futures.add(forActions(_loadSeasons()));
+      futures.add(forActions(_seasonsLoad = _loadSeasons()));
       futures.add(forActions(_loadNextUp()));
       futures.add(_loadSimilar());
       futures.add(forActions(_loadFeatures()));
@@ -1782,6 +1804,8 @@ class ItemDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void>? _seasonsLoad;
+
   Future<void> _loadSeasons() async {
     try {
       final data = await _client.itemsApi.getSeasons(
@@ -1802,20 +1826,32 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// The season a show's page with no season picker goes by: the one up
   /// next, else the first that isn't Specials.
   int? get nextUpSeason {
-    final numbers = [for (final s in _seasons) ?s.indexNumber]..sort();
+    final numbers = [for (final s in _seasons) seasonNumberIn(_seasons, s)]
+      ..sort();
     if (numbers.isEmpty) return null;
-    final next = _nextUp?.parentIndexNumber;
+    final nextUp = _nextUp;
+    var next = nextUp?.parentIndexNumber;
+    if (nextUp != null && next == null) {
+      final season = _seasons
+          .where((s) => s.id == nextUp.seasonId)
+          .firstOrNull;
+      if (season != null) next = seasonNumberIn(_seasons, season);
+    }
     if (numbers.contains(next)) return next;
     return numbers.firstWhere((n) => n > 0, orElse: () => numbers.first);
   }
 
-  /// The season a show's page has picked, by number. Safe to call while
+  AggregatedItem? _numberedSeason(int? number) =>
+      _seasons.where((s) => seasonNumberIn(_seasons, s) == number).firstOrNull;
+
+  /// The season a show's page has picked, by [seasonNumberIn], or null for
+  /// none. Safe to call while
   /// building, since the lookup waits until the frame is done.
   void pickSeason(int? number) {
     if (_item?.type != 'Series' || number == _pickedSeason) return;
     _pickedSeason = number;
     // The last season's extras go now rather than when this one's land.
-    final season = _seasons.where((s) => s.indexNumber == number).firstOrNull;
+    final season = _numberedSeason(number);
     final shown = _pickedSeasonExtras;
     _pickedSeasonExtras = _seasonExtras[season?.id] ?? const [];
     if (!identical(shown, _pickedSeasonExtras)) {
@@ -1827,7 +1863,7 @@ class ItemDetailViewModel extends ChangeNotifier {
   /// Asks only for a season the server says has extras, and each one once.
   Future<void> _loadPickedSeasonExtras() async {
     final number = _pickedSeason;
-    final season = _seasons.where((s) => s.indexNumber == number).firstOrNull;
+    final season = _numberedSeason(number);
     var extras = const <AggregatedItem>[];
     if (season != null &&
         ((season.rawData['SpecialFeatureCount'] as num?) ?? 0) > 0) {
@@ -1910,10 +1946,21 @@ class ItemDetailViewModel extends ChangeNotifier {
         fields: _episodeOverviewFields,
       );
       final items = (data['Items'] as List?) ?? [];
-      _seriesEpisodes = _mapItems(
+      var episodes = _mapItems(
         items,
         fallbackRating: _item?.officialRating,
       );
+      // Only the seasons say where an episode with no season number goes, and
+      // placing it later would move it under the viewer.
+      if (item.type == 'Series' &&
+          !_seasonsLoaded &&
+          episodes.any((e) => e.parentIndexNumber == null)) {
+        await (_seasonsLoad ??= _loadSeasons());
+        if (_isDisposed) return;
+        // Picks up a watched mark made during the wait.
+        episodes = userDataSync.applyAll(episodes);
+      }
+      _seriesEpisodes = episodes;
       _seriesEpisodesLoaded = true;
       notifyListeners();
     } catch (_) {

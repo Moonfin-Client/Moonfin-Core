@@ -93,6 +93,8 @@ SpotlightCardActions _actions({
   collectionSortFocusNode: collectionSortFocusNode,
 );
 
+class _FakeContext extends Fake implements BuildContext {}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -359,6 +361,26 @@ void main() {
     expect(cards.single.sections.single.initiallyExpanded, isTrue);
   });
 
+  test('an episode that names no season keeps its place among the rest', () {
+    AggregatedItem episode(int n, int? season) => AggregatedItem(
+          id: 'ep-$n',
+          serverId: 'server-1',
+          rawData: {
+            'Id': 'ep-$n',
+            'Type': 'Episode',
+            'Name': 'E$n',
+            'ParentIndexNumber': season,
+            'IndexNumber': n,
+          },
+        );
+    when(() => vm.episodes).thenReturn([episode(2, 1), episode(1, null)]);
+    final cards = cardsFor(_item('Episode', {'ParentIndexNumber': 1}));
+
+    final grid = cards.single.sections.single.builder(_FakeContext(), null)
+        as SpotlightMediaGridSection;
+    expect([for (final e in grid.items) e.id], ['ep-1', 'ep-2']);
+  });
+
   test('an episode groups multiple seasons with only current season expanded', () {
     when(() => vm.seriesEpisodes).thenReturn([
       AggregatedItem(
@@ -398,7 +420,7 @@ void main() {
     expect(cards.single.sections[1].initiallyExpanded, isTrue);
   });
 
-  test('an episode in seriesEpisodes with null season groups under Specials', () {
+  test('an episode in seriesEpisodes with no season gets its own group, last', () {
     when(() => vm.seriesEpisodes).thenReturn([
       AggregatedItem(
         id: 'ep-s1-1',
@@ -425,8 +447,8 @@ void main() {
     final cards = cardsFor(_item('Episode', {'ParentIndexNumber': 1}));
 
     expect(cards.single.sections.length, 2);
-    expect(cards.single.sections[0].title, 'Specials');
-    expect(cards.single.sections[1].title, 'Season 1');
+    expect(cards.single.sections[0].title, 'Season 1');
+    expect(cards.single.sections[1].title, _l10n.other);
   });
 
   test('a music album gets the track list card', () {

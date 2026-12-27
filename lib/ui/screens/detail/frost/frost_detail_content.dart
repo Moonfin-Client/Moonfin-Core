@@ -44,6 +44,7 @@ import '../detail_layout_metrics.dart';
 import '../detail_page.dart';
 import '../minimalist/widgets/minimalist_episodes_section.dart'
     show minimalistEpisodeImageUrl;
+import '../episode_seasons.dart';
 import '../item_detail_screen.dart';
 import '../open_season_page.dart';
 import '../play_item_on_screen.dart';
@@ -486,13 +487,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   List<AggregatedItem> get _allEpisodes =>
       _vm.item?.type == 'Season' ? _vm.episodes : _vm.seriesEpisodes;
 
-  List<int> get _seasonNumbers =>
-      _allEpisodes
-          .map((episode) => episode.parentIndexNumber)
-          .whereType<int>()
-          .toSet()
-          .toList()
-        ..sort();
+  List<int> get _seasonNumbers => _vm.seasonsOf(_allEpisodes);
 
   /// OK on a show's season opens its page, so even one season gets a picker,
   /// but a season page's own season would only lead back to itself.
@@ -505,15 +500,18 @@ class _FrostDetailContentState extends State<FrostDetailContent>
   int? get _shownSeason {
     var numbers = _seasonNumbers;
     if (numbers.isEmpty) {
-      numbers = _vm.seasons.map((s) => s.indexNumber).whereType<int>().toList()
-        ..sort();
+      numbers = [
+        for (final season in _vm.seasons)
+          ItemDetailViewModel.seasonNumberIn(_vm.seasons, season),
+      ]..sort();
     }
     if (numbers.isEmpty) return null;
     final item = _vm.item;
+    final nextUp = _vm.nextUp;
     final current =
         _season ??
-        (item?.type == 'Episode' ? item?.parentIndexNumber : null) ??
-        _vm.nextUp?.parentIndexNumber;
+        (item != null && item.type == 'Episode' ? _vm.seasonOf(item) : null) ??
+        (nextUp == null ? null : _vm.seasonOf(nextUp));
     if (numbers.contains(current)) return current;
     return numbers.firstWhere(
       (number) => number > 0,
@@ -525,7 +523,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
     final season = _shownSeason;
     return [
       for (final episode in _allEpisodes)
-        if (episode.parentIndexNumber == season) episode,
+        if (_vm.seasonOf(episode) == season) episode,
     ];
   }
 
@@ -1922,7 +1920,7 @@ class _FrostDetailContentState extends State<FrostDetailContent>
       tab: _Tab.episodes,
       labels: [
         for (final number in numbers)
-          number == 0 ? l10n.specials : l10n.seasonNumber(number),
+          _vm.seasonLabel(l10n, number),
       ],
       selected: numbers.indexOf(_shownSeason!),
       onPick: (index) {

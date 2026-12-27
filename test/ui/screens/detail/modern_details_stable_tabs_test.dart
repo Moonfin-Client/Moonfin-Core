@@ -448,6 +448,32 @@ void main() {
     expect(find.text('BBC Two'), findsOneWidget);
   });
 
+  testWidgets('episodes with no season number get their own group, last', (tester) async {
+    AggregatedItem episode(String id, int? season) => AggregatedItem(
+          id: id,
+          serverId: 'server-1',
+          rawData: {
+            'Id': id,
+            'Name': id,
+            'Type': 'Episode',
+            'ParentIndexNumber': season,
+          },
+        );
+    when(() => vm.item).thenReturn(seriesItem());
+    when(() => vm.seriesEpisodes).thenReturn([episode('stray', null), episode('numbered', 1)]);
+    when(() => vm.seriesEpisodesLoaded).thenReturn(true);
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Episodes').first);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Season 0'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Season 1')).dy,
+      lessThan(tester.getTopLeft(find.text('Other')).dy),
+    );
+  });
+
   testWidgets('a Series with no seasons says so once the fetch is done', (tester) async {
     when(() => vm.item).thenReturn(seriesItem());
     when(() => vm.seasons).thenReturn([]);
