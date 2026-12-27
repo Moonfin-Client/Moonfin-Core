@@ -6,9 +6,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/util/episode_playability.dart';
+import 'package:moonfin/util/playback_track_selection.dart';
 import 'package:moonfin/util/season_queue_context.dart';
 import 'package:server_core/server_core.dart';
 import 'package:server_silo/server_silo.dart';
+
+import '../util/media_segment_fakes.dart';
 
 /// The episode queue Moonfin builds, and the next season it moves on to,
 /// from Silo's answers as the app reads them.
@@ -135,6 +138,19 @@ void main() {
     final season = resolveQueueSeason(queue);
     expect(season?.seasonId, _s1);
     expect(season?.seasonNumber, 1);
+  });
+
+  test('a listed episode leaves the audio to Silo', () async {
+    final episode = (await _episodes(_client(), _s1)).first;
+    final audio = [
+      for (final s in episode.mediaStreams)
+        if (s['Type'] == 'Audio') s,
+    ];
+    expect(audio, hasLength(1));
+    expect(
+      selectPlaybackAudioIndex(audioStreams: audio, prefs: await testPrefs()),
+      isNull,
+    );
   });
 
   test('the last episode ends the season; the next season follows', () async {

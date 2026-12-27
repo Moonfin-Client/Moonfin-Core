@@ -60,7 +60,7 @@ class LockedFocusRow<T> extends StatefulWidget {
   final VoidCallback? onBack;
   final VoidCallback? onLeftEdge;
   final VoidCallback? onRightEdge;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
   final double height;
   final bool autofocus;
   final Clip clipBehavior;
@@ -322,9 +322,11 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   /// before it has shrunk back, and the list keeps that in-between width for
   /// every card after it until the row scrolls back to its start.
   double _layoutDrift() {
-    final leading = Directionality.of(context) == TextDirection.rtl
-        ? widget.padding.right
-        : widget.padding.left;
+    final direction = Directionality.of(context);
+    final padding = widget.padding.resolve(direction);
+    final leading = direction == TextDirection.rtl
+        ? padding.right
+        : padding.left;
     for (var i = 0; i < _itemKeys.length; i++) {
       final box = _itemKeys[i].currentContext?.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;

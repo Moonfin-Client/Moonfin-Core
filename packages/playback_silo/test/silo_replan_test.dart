@@ -278,4 +278,62 @@ void main() {
       throwsA(isA<PlaybackRefusedException>()),
     );
   });
+
+  test('only a failure replan reads the capabilities again, and the session '
+      'keeps them', () async {
+    final s = await _started(_reanchored());
+    final start = s.server.bodies(startPath).single;
+    final withoutHevc =
+        jsonDecode(jsonEncode(_profile)) as Map<String, dynamic>;
+    stripVetoedVideoCodecs(withoutHevc, {'hevc', 'h265'});
+    var stream = s.stream;
+    Future<Map<String, dynamic>> replan(
+      ReplanReason reason,
+      Map<String, dynamic> profile,
+    ) async {
+      stream = await s.resolver.replan(
+        _item,
+        stream,
+        ReplanRequest(
+          reason: reason,
+          position: const Duration(minutes: 1),
+          deviceProfile: profile,
+        ),
+      );
+      return s.server.bodies(_replanPath).last;
+    }
+
+    for (final reason in const [
+      ReplanReason.seek,
+      ReplanReason.trackChange,
+      ReplanReason.qualityChange,
+    ]) {
+      final body = await replan(reason, withoutHevc);
+      for (final part in const [
+        'client_features',
+        'client_capabilities',
+        'client_playback_context',
+      ]) {
+        expect(body[part], start[part], reason: '${reason.name} $part');
+      }
+    }
+
+    final unchanged = await replan(ReplanReason.failure, _profile);
+    expect(unchanged['client_capabilities'], start['client_capabilities']);
+
+    List<dynamic> video(Map<String, dynamic> body) =>
+        (body['client_capabilities'] as Map)['codecs_video'] as List;
+    final failed = await replan(ReplanReason.failure, withoutHevc);
+    expect(siloSchemaErrors('PlaybackReplanBody', failed), isEmpty);
+    expect(video(start), contains('hevc'));
+    expect(video(failed), isNot(contains('hevc')));
+    expect(video(failed), contains('h264'));
+    final hls =
+        ((failed['client_playback_context'] as Map)['deliveries'] as Map)['hls']
+            as Map;
+    expect(hls['video_codecs'], isNot(contains('hevc')));
+
+    final later = await replan(ReplanReason.seek, _profile);
+    expect(video(later), isNot(contains('hevc')));
+  });
 }

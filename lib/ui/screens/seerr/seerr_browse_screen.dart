@@ -15,6 +15,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/overlay_sheet.dart';
@@ -241,11 +242,15 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
       builder: (context, constraints) {
         final isMobile = _isCompact(context);
         final gridPadding = isMobile ? 16.0 : _horizontalPadding;
+        final sides = withSafeSides(
+          context,
+          EdgeInsets.symmetric(horizontal: gridPadding),
+        );
         final spacing = cardExpansion && !isMobile
             ? MediaCard.focusGap(cardWidth)
             : 12.0;
         final crossAxisCount = ((constraints.maxWidth -
-                    gridPadding * 2 +
+                    sides.horizontal +
                     spacing) /
                 (cardWidth + spacing))
             .floor()
@@ -253,7 +258,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
 
         final cellWidth =
             (constraints.maxWidth -
-                gridPadding * 2 -
+                sides.horizontal -
                 (crossAxisCount - 1) * spacing) /
             crossAxisCount;
         final hasSubtitles = s.items.any(
@@ -273,7 +278,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
           controller: _scrollController,
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(gridPadding, topPadding, gridPadding, 16),
+              padding: EdgeInsets.fromLTRB(sides.left, topPadding, sides.right, 16),
               sliver: SliverGrid(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
@@ -423,7 +428,10 @@ class _SeerrBrowseHeader extends StatelessWidget {
     final hPad = isMobile ? 16.0 : _horizontalPadding;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(hPad, topPad, hPad, 4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -937,7 +945,10 @@ class _SeerrBrowseStatusBar extends StatelessWidget {
       SeerrBrowseFilter.requested => l10n.seerrRequestedStatus,
     };
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      padding: withSafeSides(
+        context,
+        EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

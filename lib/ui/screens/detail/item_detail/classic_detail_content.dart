@@ -24,6 +24,7 @@ class _DetailContent extends StatefulWidget {
   final ValueChanged<AggregatedItem>? onBackdropItemFocused;
   final FocusNode? initialFocusNode;
   final bool autoPlay;
+  final ValueChanged<bool>? onToggleNavbar;
 
   const _DetailContent({
     required this.viewModel,
@@ -34,6 +35,7 @@ class _DetailContent extends StatefulWidget {
     this.onBackdropItemFocused,
     this.initialFocusNode,
     this.autoPlay = false,
+    this.onToggleNavbar,
   });
 
   @override
@@ -660,6 +662,7 @@ class _DetailContentState extends State<_DetailContent> {
       scrollController: _scrollController,
       topFocusNode: widget.initialFocusNode,
       hideNavbar: true,
+      onToggleNavbar: widget.onToggleNavbar,
       child: Focus(
         focusNode: _contentFocusNode,
         child: Stack(
@@ -2119,7 +2122,9 @@ class _DetailContentState extends State<_DetailContent> {
         _SectionSpec(
           focusNode: albumsFocusNode,
           build: (links) => HorizontalScrollSection(
-            title: l10n.discography,
+            title: areAudiobooks(viewModel.albums)
+                ? l10n.audiobooks
+                : l10n.discography,
             builder: (_, ctrl) => _AlbumsRow(
               albums: viewModel.albums,
               imageApi: viewModel.imageApi,
@@ -2142,7 +2147,9 @@ class _DetailContentState extends State<_DetailContent> {
           _visibility.shows(DetailSection.moreLikeThis))
         _itemRowSpec(
           label: 'detailArtistSimilar',
-          title: l10n.similarArtists,
+          title: areAudiobooks(viewModel.albums)
+              ? l10n.moreLikeThis
+              : l10n.similarArtists,
           items: viewModel.similar,
         ),
     ];
@@ -2213,6 +2220,7 @@ class _DetailContentState extends State<_DetailContent> {
 
     final canDownloadAll =
         userCanDownload() &&
+        itemIsOnActiveServer(item.serverId) &&
         (item.type == 'MusicAlbum' ||
             item.type == 'AudioBook' ||
             (item.type == 'Playlist' &&
