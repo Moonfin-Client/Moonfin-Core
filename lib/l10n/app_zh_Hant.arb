@@ -12801,5 +12801,9 @@
     "notificationChannelRequests": "新請求",
     "@notificationChannelRequests": {
         "description": "Android notification channel for new media requests"
+    },
+    "notificationChannelRequestUpdates": "請求更新",
+    "@notificationChannelRequestUpdates": {
+        "description": "Android notification channel for approved, declined and available requests"
     }
 }
