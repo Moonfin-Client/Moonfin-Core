@@ -62,16 +62,24 @@ double gridLineStart(GridGeometry geometry, int index) =>
   return (index: index, offset: offset);
 }
 
-/// Page targets whose focus hasn't landed yet, so key repeats arriving before
-/// it does page on from there instead of from the old card. Each carries its own
-/// lookup, as the list can grow between one repeat and the next.
-final _pendingPageTargets =
-    Expando<({int index, FocusNode? Function(int index) focusNodeFor})>(
-      'pendingPageTarget',
-    );
+/// A page whose focus hasn't landed yet. Each press makes its own, as the list
+/// can grow between one repeat and the next.
+class _PendingPage {
+  _PendingPage(this.index, this.focusNodeFor);
 
-/// Frames to wait for a target card to build before dropping the page.
-const _maxLandingFrames = 60;
+  final int index;
+  final FocusNode? Function(int index) focusNodeFor;
+
+  /// Frames left for the card to build before the page is dropped.
+  int framesLeft = 60;
+
+  /// Whether the viewer has moved focus since the press.
+  bool wentElsewhere = false;
+}
+
+/// Pages still landing, so key repeats arriving before they do page on from
+/// there instead of from the old card.
+final _pendingPages = Expando<_PendingPage>('pendingPage');
 
 FocusNode? _pagedFocus;
 
@@ -99,9 +107,12 @@ bool pageGrid(
   final position = controller.position;
   if (!position.hasPixels || !position.hasContentDimensions) return false;
   _pagedFocus = null;
-  final pending = _pendingPageTargets[position];
-  // A page still landing on a list that has since been replaced is no start.
-  final landing = pending != null && pending.focusNodeFor(pending.index) != null
+  final pending = _pendingPages[position];
+  // A page the viewer left, or whose list has been replaced, is no start.
+  final landing =
+      pending != null &&
+          !pending.wentElsewhere &&
+          pending.focusNodeFor(pending.index) != null
       ? pending.index
       : null;
   final page = gridPageTarget(
@@ -115,44 +126,42 @@ bool pageGrid(
   );
   if (page == null) return false;
   position.jumpTo(page.offset);
-  _pendingPageTargets[position] = (
-    index: page.index,
-    focusNodeFor: focusNodeFor,
-  );
+  _pendingPages[position] = _PendingPage(page.index, focusNodeFor);
   if (pending != null) return true;
 
   // A TV builds cards a few a frame, so the target can take several to appear.
   // Asking it for focus sooner would leave the request on a card a later repeat
   // passes over, to steal focus whenever that card is built.
-  var framesLeft = _maxLandingFrames;
   final focusManager = FocusManager.instance;
   var holder = focusManager.primaryFocus;
-  var wentElsewhere = false;
   // Focus leaves the old card on its own when that scrolls away. Leaving one
   // that is still there means the viewer went elsewhere, which only shows as it
   // happens: by the end of the frame the old card can be gone either way.
   void onFocusMoved() {
     final focused = focusManager.primaryFocus;
     if (identical(focused, holder)) return;
-    if (holder?.context?.mounted ?? false) wentElsewhere = true;
+    if (holder?.context?.mounted ?? false) {
+      _pendingPages[position]?.wentElsewhere = true;
+    }
     holder = focused;
   }
 
   focusManager.addListener(onFocusMoved);
   void landAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _pendingPageTargets[position];
       onFocusMoved();
-      final node = target == null || !context.mounted || wentElsewhere
+      final target = _pendingPages[position];
+      final node =
+          target == null || !context.mounted || target.wentElsewhere
           ? null
           : target.focusNodeFor(target.index);
       final built = node?.context?.mounted ?? false;
-      if (node != null && !built && framesLeft-- > 0) {
+      if (node != null && !built && target!.framesLeft-- > 0) {
         landAfterFrame();
         return;
       }
       focusManager.removeListener(onFocusMoved);
-      _pendingPageTargets[position] = null;
+      _pendingPages[position] = null;
       if (node == null || !built) return;
       if (!node.hasPrimaryFocus) _pagedFocus = node;
       node.requestFocus();

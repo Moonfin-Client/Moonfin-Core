@@ -410,6 +410,35 @@ void main() {
       expect(nodes[21].hasFocus, isFalse);
     });
 
+    testWidgets('each press gets the full wait for its card', (tester) async {
+      await pumpGrid(tester);
+      built.value = false;
+      for (var press = 0; press < 2; press++) {
+        page(tester, 1, 1);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+      }
+      built.value = true;
+      await tester.pump();
+      await tester.pump();
+      expect(nodes[41].hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('a press from another card replaces the page it dropped', (
+      tester,
+    ) async {
+      await pumpGrid(tester);
+      nodes[17].requestFocus();
+      await tester.pump();
+      page(tester, 17, 1);
+      nodes[18].requestFocus();
+      await tester.idle();
+      page(tester, 18, 1);
+      await tester.pump();
+      expect(nodes[38].hasPrimaryFocus, isTrue);
+    });
+
     testWidgets('a press after the list is replaced starts from its own card', (
       tester,
     ) async {
