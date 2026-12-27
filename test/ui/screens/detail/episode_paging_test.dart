@@ -430,7 +430,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('Classic pages a full screen from the edge of its row', (
+  testWidgets('Classic shows every episode paging from the edge of its row', (
     tester,
   ) async {
     await open(tester, 'Episode', DetailScreenStyle.classic);
@@ -454,7 +454,8 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.mediaFastForward);
     await settle(tester);
-    expect(focused(tester), greaterThanOrEqualTo(last * 2 - 1));
+    expect(focused(tester), greaterThan(last + 1));
+    expect(showing(tester).$1, lessThanOrEqualTo(last + 1));
   });
 
   testWidgets("Modern pages from a season's heading into its episodes", (

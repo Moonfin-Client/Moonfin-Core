@@ -348,10 +348,10 @@ class _EpisodesRow extends StatelessWidget {
       child: FocusPager(
         axis: Axis.horizontal,
         child: ListView.separated(
-          // Paging moves to a card that's already built, and the focused one
-          // may be at the edge, so a page past it is built too.
+          // Paging moves to a card that's already built, and never further than
+          // half a screen past the last one showing.
           scrollCacheExtent: ScrollCacheExtent.pixels(
-            MediaQuery.sizeOf(context).width,
+            MediaQuery.sizeOf(context).width / 2,
           ),
           controller: scrollController,
           scrollDirection: Axis.horizontal,

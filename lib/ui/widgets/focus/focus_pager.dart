@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../../util/focus/dpad_keys.dart';
@@ -33,13 +35,15 @@ class _FocusPagerState extends State<FocusPager> {
 
   bool get _vertical => widget.axis == Axis.vertical;
 
-  /// Where [node] begins along the list, growing towards its end.
-  double _start(FocusNode node) {
-    if (_vertical) return node.rect.top;
+  /// Where [rect] begins along the list, growing towards its end.
+  double _startOf(Rect rect) {
+    if (_vertical) return rect.top;
     return Directionality.of(context) == TextDirection.rtl
-        ? -node.rect.right
-        : node.rect.left;
+        ? -rect.right
+        : rect.left;
   }
+
+  double _start(FocusNode node) => _startOf(node.rect);
 
   double _extent(FocusNode node) =>
       _vertical ? node.rect.height : node.rect.width;
@@ -74,14 +78,22 @@ class _FocusPagerState extends State<FocusPager> {
         ? MatrixUtils.transformRect(
             list.getTransformTo(null),
             Offset.zero & list.size,
-          ).size
-        : MediaQuery.sizeOf(context);
+          )
+        : Offset.zero & MediaQuery.sizeOf(context);
     final shown = _vertical ? view.height : view.width;
+    // From this card's middle to the edge of the view being paged towards.
+    final middle = from + _extent(current) / 2;
+    final toEdge = direction > 0
+        ? _startOf(view) + shown - middle
+        : middle - _startOf(view);
     // The furthest card that a screen starting at this one still shows a good
-    // part of.
+    // part of. The card lands mid-screen, so from near the edge it's less, or
+    // the cards between the two screens would never show.
     final reach = distance(
       ahead.lastWhere(
-        (card) => distance(card) <= shown - _extent(card) / 4,
+        (card) =>
+            distance(card) <=
+            math.min(shown - _extent(card) / 4, toEdge + shown / 2),
         orElse: () => ahead.first,
       ),
     );

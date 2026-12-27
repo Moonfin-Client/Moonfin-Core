@@ -135,6 +135,71 @@ void main() {
     });
   }
 
+  for (final (axis, rtl) in [
+    (Axis.vertical, false),
+    (Axis.horizontal, false),
+    (Axis.horizontal, true),
+  ]) {
+    testWidgets('no card goes by unseen, ${axis.name}${rtl ? ' rtl' : ''}', (
+      tester,
+    ) async {
+      final cards = List.generate(60, (_) => FocusNode());
+      final controller = ScrollController();
+      addTearDown(() {
+        controller.dispose();
+        for (final card in cards) {
+          card.dispose();
+        }
+      });
+      await pump(
+        tester,
+        Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: SingleChildScrollView(
+            controller: controller,
+            scrollDirection: axis,
+            child: FocusPager(
+              axis: axis,
+              child: Flex(
+                direction: axis,
+                children: [
+                  for (final card in cards)
+                    Focus(
+                      focusNode: card,
+                      child: const SizedBox.square(dimension: 90),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final length = axis == Axis.vertical ? 600.0 : 1000.0;
+      (int, int) showing() => (
+        (controller.offset / 90).ceil(),
+        ((controller.offset + length) / 90).floor() - 1,
+      );
+      for (final key in [_forward, _back]) {
+        controller.jumpTo(2000);
+        final (first, last) = showing();
+        for (var from = first; from <= last; from++) {
+          cards[from].requestFocus();
+          await tester.pumpAndSettle();
+          controller.jumpTo(2000);
+          await tester.pump();
+          await press(tester, key);
+          final (firstNow, lastNow) = showing();
+          if (key == _forward) {
+            // The card cut off at the edge may be the one cut off now.
+            expect(firstNow, lessThanOrEqualTo(last + 2), reason: '$from');
+          } else {
+            expect(lastNow, greaterThanOrEqualTo(first - 2), reason: '$from');
+          }
+        }
+      }
+    });
+  }
+
   group('a list of cards', () {
     late List<FocusNode> nodes;
     late FocusNode outside;
