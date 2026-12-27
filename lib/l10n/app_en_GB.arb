@@ -986,7 +986,7 @@
     "@noBiographyAvailable": {
         "description": "Placeholder when no biography text is available"
     },
-    "noBooksFound": "No books found for this author.",
+    "noBooksFound": "No Books Found",
     "@noBooksFound": {
         "description": "Placeholder when no books are found for an author"
     },
@@ -2564,7 +2564,7 @@
     "@contentRatingRestrictions": {
         "description": "Parental controls description"
     },
-    "bitRateResolutionBehavior": "Bitrate, resolution, behavior",
+    "bitRateResolutionBehavior": "Bitrate, resolution, behaviour",
     "@bitRateResolutionBehavior": {
         "description": "Playback settings description"
     },
@@ -2632,7 +2632,7 @@
     "@pluginAndRequests": {
         "description": "Integrations section description"
     },
-    "customizeAccountPlaybackInterface": "Customize account, playback, and interface behavior",
+    "customizeAccountPlaybackInterface": "Customise account, playback, and interface behaviour",
     "@customizeAccountPlaybackInterface": {
         "description": "Settings screen subtitle"
     },
@@ -2847,7 +2847,7 @@
     "@osdLockButtonDescription": {
         "description": "Description for OSD lock button"
     },
-    "audioBehavior": "Audio Behavior",
+    "audioBehavior": "Audio Behaviour",
     "@audioBehavior": {
         "description": "Setting for audio behavior"
     },
@@ -2979,7 +2979,7 @@
     "@unsafeAdvancedMpvOptions": {
         "description": "Setting for unsafe mpv options"
     },
-    "unsafeMpvOptionsDescription": "Allow a wider set of mpv options. May break playback behavior.",
+    "unsafeMpvOptionsDescription": "Allow a wider set of mpv options. May break playback behaviour.",
     "@unsafeMpvOptionsDescription": {
         "description": "Description for unsafe mpv options"
     },
@@ -3395,7 +3395,7 @@
     "@navbarColor": {
         "description": "Setting for navbar color"
     },
-    "gray": "Gray",
+    "gray": "Grey",
     "@gray": {
         "description": "Color: gray"
     },
@@ -5326,7 +5326,7 @@
     "adminEnableHardwareAcceleration": "Enable hardware acceleration",
     "adminEnableKeyFrameExtraction": "Enable key frame only extraction",
     "adminKeyFrameSubtitle": "Faster but lower accuracy",
-    "adminScanBehavior": "Scan behavior",
+    "adminScanBehavior": "Scan behaviour",
     "adminProcessPriority": "Process priority",
     "adminImageSettings": "Image Settings",
     "adminIntervalMs": "Interval (ms)",
@@ -6081,7 +6081,7 @@
     "adminResumeMaxPctSubtitle": "Content is considered fully played after this percentage",
     "adminResumeMinDuration": "Minimum resume duration (seconds)",
     "adminResumeMinDurationSubtitle": "Items shorter than this are not resumable",
-    "adminTrickplayScanBehavior": "Scan behavior",
+    "adminTrickplayScanBehavior": "Scan behaviour",
     "adminTrickplayProcessPriority": "Process priority",
     "adminTrickplayTileWidth": "Tile width",
     "adminTrickplayTileHeight": "Tile height",
@@ -6560,7 +6560,7 @@
     "settingsPlaybackEngineMpvLegacy": "mpv (legacy)",
     "settingsPlaybackEngineMpvRecommended": "mpv (recommended)",
     "settingsDolbyVisionFallback": "Dolby Vision Fallback",
-    "settingsDolbyVisionFallbackDescription": "Behavior for Dolby Vision titles on devices without Dolby Vision decoding.",
+    "settingsDolbyVisionFallbackDescription": "Behaviour for Dolby Vision titles on devices without Dolby Vision decoding.",
     "settingsAskEachTime": "Ask each time",
     "settingsPreferHdr10Fallback": "Prefer HDR10 fallback",
     "settingsPreferServerTranscode": "Prefer server transcode",
@@ -6697,7 +6697,7 @@
     "@mediaSources": {
         "description": "Section heading for media source options"
     },
-    "behavior": "Behavior",
+    "behavior": "Behaviour",
     "@behavior": {
         "description": "Section heading for behavior options"
     },
@@ -7052,7 +7052,7 @@
     "settingsAudioDtsXPassthrough": "DTS:X (DTS UHD) Passthrough",
     "settingsAudioBitstreamDtsXToExternalDecoder": "Bitstream DTS:X (DTS UHD) to external decoder.",
     "settingsAudioTrueHdJocPassthrough": "TrueHD with Atmos (JOC) Passthrough",
-    "mediaPlayerBehavior": "Media Player Behavior",
+    "mediaPlayerBehavior": "Media Player Behaviour",
     "playbackEnhancements": "Playback Enhancements",
     "alwaysOn": "Always on.",
     "replaceSkipOutroWithNextUpDisplay": "Replace Skip Outro with Next Up Display",
@@ -7106,7 +7106,7 @@
     "webDiagnosticsCorsChecklist": "CORS Checklist",
     "webDiagnosticsCorsChecklistItem1": "• Allow the browser origin in Access-Control-Allow-Origin.",
     "webDiagnosticsCorsChecklistItem2": "• Include Authorisation, X-Emby-Authorisation, and X-Emby-Token in Access-Control-Allow-Headers.",
-    "webDiagnosticsCorsChecklistItem3": "• Expose Content-Range and Accept-Ranges for streaming and seek behavior.",
+    "webDiagnosticsCorsChecklistItem3": "• Expose Content-Range and Accept-Ranges for streaming and seek behaviour.",
     "webDiagnosticsCorsChecklistItem4": "• Return 204 to OPTIONS preflight requests.",
     "webDiagnosticsHeaderSnippetTitle": "Example Header Snippet (nginx-style)",
     "note": "Note",
@@ -7613,7 +7613,7 @@
     "@expandedTabsSubtitle": {
         "description": "Explanation under the expanded tabs setting"
     },
-    "showTechnicalDetails": "Show Technical Details?",
+    "showTechnicalDetails": "Show Technical Details",
     "@showTechnicalDetails": {
         "description": "Label for the detail screen setting to show stream/codec technical details"
     },
@@ -7637,7 +7637,7 @@
     "@recommendationSystemTmdb": {
         "description": "Recommendation system option: TMDb Similarity"
     },
-    "recommendationsApplyParentalRatingCap": "Apply Parental Rating Cap?",
+    "recommendationsApplyParentalRatingCap": "Apply Rating Limit to Recommendations",
     "@recommendationsApplyParentalRatingCap": {
         "description": "Label for the toggle that controls whether similar suggestions are capped by target media parental rating"
     },
@@ -8685,7 +8685,7 @@
     "adminLibGroupMovies": "Group movies into collections",
     "adminLibGroupShows": "Group shows into collections",
     "adminLibExternalSuggestions": "Show external content in suggestions",
-    "adminLibDateAddedSection": "Date added behavior",
+    "adminLibDateAddedSection": "Date added behaviour",
     "adminLibDateAddedLabel": "Use date added from",
     "adminLibDateAddedImport": "Date scanned into the library",
     "adminLibDateAddedFile": "Date the file was created",
@@ -11012,7 +11012,7 @@
     "@loadingAnimationSpeedUltra": {
         "description": "Loading animation speed option: Ultra"
     },
-    "showLoadingAnimationText": "Show Text?",
+    "showLoadingAnimationText": "Show Text",
     "@showLoadingAnimationText": {
         "description": "Setting toggle for showing loading animation text"
     },
@@ -12827,7 +12827,7 @@
     "@siloSectionSeasonalValentinesFavorites": {
         "description": "Title of a seasonal row on a Silo server's Home (valentines)"
     },
-    "bookFavoriteCount": "{count, plural, =1{1 favourite} other{{count}\nfavourites}}",
+    "bookFavoriteCount": "{count, plural, =1{1 favourite} other{{count} favourites}}",
     "@bookFavoriteCount": {
         "description": "Book library Favorites screen header count",
         "placeholders": {
@@ -15313,7 +15313,7 @@
     "embyPremiereSaveAnyway": "Save anyway",
     "embyPremiereEnterKey": "Enter key",
     "adminPremiereNote": "Requires Emby Premiere. The server keeps this setting but won't use it until Premiere is active.",
-    "adminExternalIdLabel": "{name} ID",
+    "adminExternalIdLabel": "{name} Id",
     "@adminExternalIdLabel": {
         "placeholders": {
             "name": {
